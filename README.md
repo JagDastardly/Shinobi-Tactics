@@ -40,5 +40,4 @@ To change it, start with [docs/DEVELOPING.md](docs/DEVELOPING.md) for how to bui
 - **[zoned2042](https://github.com/zoned2042)** made [shinobi-life](https://github.com/zoned2042/shinobi-life), the game this one grew out of. Shinobi Tactics is a separate version, made by somebody else, that began from its public code at version 13.2. It would not exist without that work.
 - **JagDastardly** leads Shinobi Tactics.
 - **Masashi Kishimoto** created Naruto, and everything here that comes from it is his and his publishers'.
-- **WoN**, a BYOND ninja game whose makers let anybody use their work, and other sources are listed in [docs/credits](docs/credits/README.md).
 - Code and paper art since version 14 were made with the help of Claude, an AI model by Anthropic.
