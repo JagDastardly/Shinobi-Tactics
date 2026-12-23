@@ -1,0 +1,29 @@
+{
+  "name": "shinobi-tactics",
+  "version": "18.0.0",
+  "private": true,
+  "license": "MIT",
+  "author": "JagDastardly",
+  "contributors": ["zoned2042 (shinobi-life, the original project)"],
+  "description": "Shinobi Tactics: a Naruto-inspired life simulator with a tactics battlefield.",
+  "type": "module",
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/index.css -o ./style.css --minify",
+    "build:js": "node esbuild.config.js",
+    "check": "node tools/check-modules.cjs",
+    "words": "node tools/check-words.cjs",
+    "squads": "node tools/squads.mjs",
+    "balance": "node tools/balance.mjs",
+    "build": "npm run build:css && npm run build:js",
+    "test": "node tests/run.cjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.23.1",
+    "tailwindcss": "^3.4.13",
+    "autoprefixer": "^10.4.20"
+  }
+}

@@ -1,0 +1,20 @@
+/* People who see something in you. There is a number behind it, and nobody says it: the reading is off by as much as
+   luck allows, so an omen is worth thinking about and not worth believing. */
+import { P, cl, rr } from "../core/helpers.js";
+import { destinyOf } from "../core/growth.js";
+import { onYear } from "./registry.js";
+import { queueScene, scenes } from "./scenes.js";
+
+const read = (c) => { const n = destinyOf(c) + rr(-24, 24); return n >= 72 ? 2 : n >= 34 ? 1 : 0; };
+const by = (s, three) => three[s.r === undefined ? 1 : s.r];
+scenes({
+  "om:cards": { who: false, head: "AT THE FESTIVAL", t: "The woman with the cards", d: (c) => "Two hundred ryo, and she does everybody. She tells the boy in front of you that he will be tall. Then she turns yours over, one at a time, and stops talking.",
+    a: [{ t: "“Well?”", e: (c, L, s) => P(L, by(s, ["“Work hard,” she said, and gave you your money back. She had not given anybody else their money back.", "“A long road,” she said, “with a good many people on it.” It is what she says to most people. She did look twice.", "She put the cards away and shut the tent. She bowed to you, a little, when she thought you had gone."]), "n") }, { t: "Walk away before she says it", e: (c, L) => { c.stats.int = cl(c.stats.int + 1); P(L, "You have wondered about it since. It has done you no harm to wonder.", "n"); } }] },
+  "om:animal": { who: false, head: "ON THE ROAD", t: "The fox in the road", d: () => "It is nearly dark, and it is sitting in the exact middle. Foxes do not sit in the middle of anything. Your squad has stopped behind you without being told to.",
+    a: [{ t: "Sit down as well", e: (c, L, s) => { c.health = cl(c.health + 4); P(L, by(s, ["It looked at you the way people look at a house with nobody in it. Then it went round.", "It looked at you for about as long as anything looks at anybody, and went to see to something in the hedge.", "It would not look at you. It looked at your shadow, and at the road behind you, and lay down flat until you had passed."]), "n"); } }, { t: "Go round it", e: (c, L) => { P(L, "It turned its head to follow you, and that was all. Nobody in the squad has brought it up.", "n"); } }] },
+  "om:monk": { who: false, head: "AT THE TEMPLE", t: "The old man sweeping", d: () => "He has swept this step for sixty years. He asks to see your hands, and turns them over, and turns them back. “Hm,” he says.",
+    a: [{ t: "“Good or bad?”", e: (c, L, s) => P(L, by(s, ["“Yours,” he said. “All of it. Nobody helped.” You think that it was a compliment. He held on to your hands for a while.", "“Hands,” he said, and went back to sweeping.", "“Somebody has been holding a door for you,” he said. “You should go through it. They get tired.”"]), "n") }, { t: "Take the broom for an hour", e: (c, L) => { c.health = cl(c.health + 6); c.stats.con = cl(c.stats.con + 2); P(L, "He watched you do it wrong. He said that it was the best conversation he had had all year.", "g"); } }] },
+  "om:dream": { who: false, head: "IN THE NIGHT", t: "A dream you have had before", d: () => "There is a river, and people you know are on the other side, and every one of them is young. Somebody is counting something. You can never hear how high they get.",
+    a: [{ t: "Listen", e: (c, L, s) => { c.health = cl(c.health + 3); P(L, by(s, ["It was a small number. They were all so proud of you.", "You nearly had it. You woke up with your mouth open to say it.", "They were still counting when you woke up."]), "e"); } }, { t: "Wave to them", e: (c, L) => { c.health = cl(c.health + 6); P(L, "They all waved back. You lay there until it was light, and you were not sad.", "e"); } }] },
+});
+onYear("omens", (c) => { if (c.watching || !c.destiny) return; c.omens = c.omens || []; [["om:cards", 9, 16], ["om:animal", 20, 31], ["om:monk", 36, 48], ["om:dream", 56, 90]].forEach(([k, a, b]) => { if (c.age >= a && c.age <= b && !c.omens.includes(k) && Math.random() < 0.22 && queueScene(c, k, { r: read(c) })) c.omens.push(k); }); });

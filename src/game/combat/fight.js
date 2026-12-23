@@ -1,0 +1,202 @@
+/* A fight from the first look to the last. begin() makes one, step() plays one of your turns and the
+   answer to it. Everything a screen, a test or a simulation needs is here, and nothing else is. */
+import { FORMS, ULT_RULES } from "../battle/forms.js";
+import { cl, roll } from "../core/helpers.js";
+import { rolesOf } from "../data/skillRoles.js";
+import { joinList } from "../war/greatwars.js";
+import { SPEC_COMBAT } from "./core.js";
+import { act as foeActs, plan } from "./foe.js";
+import { call, findAlly, together, turn as allyActs } from "./ally.js";
+import { cleanse } from "./effects.js";
+import { breakFree, down, effectTick, fadeGround, hit, hurt, rattle, say, setGround, settle } from "./rules.js";
+import { eachTurn, opening, phase } from "./traits.js";
+
+export function begin(p, e, o) {
+  const opt = o || {};
+  const b = { p, e, log: [], turn: 1, over: false, win: false, used: {}, cool: {}, field: null, link: 0, ally: opt.c ? findAlly(opt.c, opt.ctx) : null, ...(opt.more || {}) };
+  const r = opt.range || "mid"; p.range = r; e.range = r;
+  p.momentum = opt.adv > 0 ? 1.5 : opt.adv < 0 ? -1 : 0; e.momentum = -p.momentum;
+  if (opt.rules) { const R = opt.rules; b.rules = R; if (R.ck) p.ck = Math.round(p.ckMax * R.ck); if (R.hp) p.hp = Math.round(p.max * R.hp); if (R.style) e.style = R.style; if (R.ground) b.field = { k: R.ground, left: 99 }; if (R.solo) b.ally = null; }
+  if (opt.ground) b.field = { k: opt.ground, left: 4 };
+  (opt.lines || []).forEach((l) => b.log.push(l));
+  opening(b);
+  if (opt.rules && opt.rules.ground) b.field = { k: opt.rules.ground, left: 99 };
+  if (p.spec && SPEC_COMBAT[p.spec]) say(b, "You fight as a " + SPEC_COMBAT[p.spec].label + ". " + SPEC_COMBAT[p.spec].p, "n");
+  if (b.ally) say(b, b.ally.n + " is with you.", "g");
+  plan(b);
+  return b;
+}
+
+/* a technique big enough that it cannot be thrown in one breath */
+export const isBig = (m) => !!m && (m.kind === "nin" || m.kind === "gen") && !((m.roles || []).includes("snap")) && (!!((ULT_RULES[m.name] || {}).charge) || ((m.tier || 0) >= 6 && (m.pow || 0) >= 150));
+export const FOCUS = (p) => Math.max(30, Math.round(p.ckMax * 0.24)) + (p.gp && p.gp.breath ? 10 * p.gp.breath : 0);
+
+export function applyBuff(b, f, eff) {
+  const You = f.side === "p" ? "You" : f.name;
+  if (eff === "evade") { f.evadeUses = (f.evadeUses || 0) + 1; f.fx.evade = f.fx.pin > 0 ? 0 : 1; const u = f.evadeUses; say(b, f.fx.pin > 0 ? "You reach for the swap, and your feet do not come with you." : u <= 1 ? "You set up to slip the next attack." : u === 2 ? "You go for the swap again. They are starting to watch for it." : "You reach for the same trick again, and it is written all over you.", u <= 2 && !(f.fx.pin > 0) ? "g" : "b"); }
+  if (eff === "atk") { f.fx.atk = 3; say(b, You + " draw everything up and hold it. Attack raised.", "g"); }
+  if (eff === "def") { f.fx.def = 3; f.guard = true; const v = Math.round(f.max * 0.12); f.shield = Math.min(Math.round(f.max * 0.35), (f.shield || 0) + v); say(b, "You put something solid between you. Guard up, and a shield worth " + v + ".", "g"); }
+  if (eff === "acc") { f.fx.acc = 4; settle(f, 12); say(b, "You read every movement now.", "g"); }
+  if (eff === "sage") { f.fx.atk = 3; f.fx.def = 2; f.fx.acc = 3; settle(f, 20); say(b, "You gather, and hold it. Attack, guard and senses all rise.", "e"); }
+  if (eff === "izanagi") { f.fx.izanagi = true; say(b, "The eye is open and the world has gone provisional. Whatever happens next, you can decide it did not.", "e"); }
+  if (eff === "baryon") { f.fx.baryon = 5; f.fx.atk = 3; f.fx.acc = 3; say(b, "You enter Baryon Mode. Every strike now lands like a Kage's, and every second costs years.", "e"); }
+  if (eff === "gate") { f.fx.atk = 4; f.hp = Math.max(1, f.hp - 10); settle(f, 25); say(b, "You force a gate open. Power surges, body screams.", "e"); }
+}
+
+export function tick(b, f) {
+  const P = f.side === "p"; const g = P ? "b" : "g"; const F = P ? "You" : f.name; const sick = f.lvl >= 80 ? 0.75 : 1;
+  ["atk", "def", "acc", "sage", "blind", "fear", "seal", "pin", "pinSafe", "evade", "open"].forEach((k) => { if (f.fx[k] > 0) f.fx[k] -= 1; });
+  if (f.fx.stun > 0) f.fx.stun -= 1;
+  const boom = effectTick(b, f); if (boom) { hurt(b, f, boom, { soft: true }); rattle(b, f, 9); }
+  if (f.second > 0 && !f.breathed && f.hp > 0 && f.hp < f.max * 0.25) { f.breathed = true; const n = Math.round(f.ckMax * 0.3 * f.second); f.ck = Math.min(f.ckMax, f.ck + n); f.fx.quick = 2; say(b, "You find another breath, from wherever it is that you keep them. +" + n + " chakra.", "e"); }
+  if (f.steady > 0) f.steady -= 1;
+  if (f.pas && f.pas.med_pulse && f.hp > 0) f.hp = Math.min(f.max, f.hp + Math.round(f.max * 0.02));
+  settle(f, P ? 5 : 4 + f.lvl * 0.02);
+  if (f.weak > 0) f.weak -= 1;
+  if (f.form) {
+    const fm = FORMS[f.form]; f.formLeft -= 1;
+    if (fm.upkeep) f.ck = Math.max(0, (f.ck || 0) - fm.upkeep);
+    if (fm.hpTick) { f.hp -= fm.hpTick; say(b, F + " hold the form and pay for it in flesh. −" + fm.hpTick + " HP.", g); }
+    const dry = fm.upkeep && (f.ck || 0) <= 0;
+    if (f.formLeft <= 0 || dry) { const ex = fm.exhaust || {}; f.form = null; f.weak = ex.turnsWeak || 2; if (ex.hp) f.hp -= ex.hp; say(b, dry ? "You run dry. The form collapses and leaves you shaking." : "You can no longer hold it. The power drains out and the cost remains.", g); }
+  }
+  if (f.fx.held > 0) {
+    const d = Math.round((3 + f.fx.held * 3) + (P ? b.e.gen : b.p.gen) * 0.035 * f.fx.held); hurt(b, f, d, { inside: true });
+    say(b, F + (P ? " are" : " is") + " still trapped inside it. " + d + " damage from a fight that is not happening.", g);
+    if (roll(12 + (f.gen || 0) * 0.3 + (f.doujutsu ? 30 : 0))) { f.fx.held = 0; say(b, F + (P ? " find" : " finds") + " the seam and" + (P ? " tear" : " tears") + " free.", P ? "g" : "b"); }
+  }
+  if (f.fx.baryon > 0) { f.fx.baryon -= 1; const d = Math.round(f.max * 0.08); f.hp = Math.max(1, f.hp - d); say(b, "You burn lifespan as fuel. −" + d + " HP. The air itself feels thinner.", "b"); }
+  if (f.fx.burn > 0) { const d = Math.round(10 + f.max * 0.012); f.hp -= d; f.fx.burn -= 1; say(b, "Fire is still eating at " + (P ? "you" : f.name) + ". −" + d + ".", g); }
+  if (f.fx.bleed > 0) { const d = Math.round(f.max * 0.014 * sick * f.fx.bleedN) + 2; f.hp -= d; f.fx.bleed -= 1; if (!f.fx.bleed) f.fx.bleedN = 0; say(b, F + (P ? " lose" : " loses") + " " + d + " to the bleeding.", g); }
+  if (f.fx.poison > 0) { const d = Math.round(f.max * 0.009 * sick * f.fx.poisonN) + 2; f.hp -= d; f.fx.poison -= 1; f.fx.poisonN = f.fx.poison ? Math.min(5, f.fx.poisonN + 1) : 0; say(b, "The poison takes " + d + " from " + (P ? "you" : f.name) + ".", g); }
+  if (f.momentum > 0) f.momentum = Math.max(0, f.momentum - 0.35);
+  if (f.momentum < 0) f.momentum = Math.min(0, f.momentum + 0.35);
+}
+
+const finish = (b, who) => { b.over = true; b.win = who === "e"; say(b, who === "e" ? b.e.name + " goes down. The dust hangs in the air a moment longer, then nothing." : "You cannot stand. The last thing you see is the sky.", who === "e" ? "e" : "b"); return true; };
+const check = (b) => { const w = down(b); return w ? finish(b, w) : false; };
+
+/* everything after your own move */
+export function answer(b, env) {
+  const { p, e } = b; const E = env || {};
+  const echo = (side) => { const x = (b.echo || []).find((y) => y.side === side && y.at !== b.turn); if (!x) return; b.echo = b.echo.filter((y) => y !== x); const t = side === "p" ? e : p; say(b, "What was left of " + x.n + " hits again. " + x.d + " damage.", side === "p" ? "g" : "b"); hurt(b, t, x.d, { soft: true }); };
+  (b.echo || []).forEach((x) => { if (x.at === undefined) x.at = b.turn; });
+  allyActs(b); if (E.extra) E.extra(b);
+  echo("p"); if (check(b)) return b;
+  foeActs(b); echo("e");
+  b.lastGuard = p.guard; p.guard = false;
+  if (E.god) { p.hp = p.max; p.ck = p.ckMax; p.fx.stun = 0; p.fx.held = 0; p.poise = 0; }
+  if (check(b)) return b;
+  const reel = p.fx.stun > 0;
+  tick(b, p); tick(b, e); fadeGround(b); eachTurn(b); phase(b);
+  if (check(b)) return b;
+  Object.keys(b.cool).forEach((k) => { if (b.cool[k] > 0) b.cool[k] -= 1; });
+  if (b.rules && b.rules.ground) b.field = { k: b.rules.ground, left: 99 };
+  if (b.rules && b.rules.turns && b.turn >= b.rules.turns) { b.over = true; b.win = false; b.timeUp = true; say(b, "Somebody strikes the bell. Time.", "b"); return b; }
+  b.turn += 1; b.freeItem = false; plan(b);
+  if (reel && !b.reeled) { b.reeled = true; say(b, "You lose the turn getting your breath back.", "b"); answer(b, E); b.reeled = false; }
+  return b;
+}
+
+/* why a technique cannot be used just now, or null */
+export function limitOf(b, m) {
+  const r = ULT_RULES[m.name]; if (!r) return null;
+  if (r.once && (b.used[m.name] || 0) >= r.once) return "You have already spent that technique in this fight.";
+  if (r.cd && (b.cool[m.name] || 0) > 0) return m.name + " is still cooling. " + b.cool[m.name] + " more.";
+  if (r.needsForm && !r.needsForm.includes(b.p.form)) return m.name + " needs " + joinList(r.needsForm.map((f) => (FORMS[f] || {}).n || f)) + ".";
+  return null;
+}
+/* a turn of yours. Returns false when nothing happened and the turn is still yours */
+export function step(b, a, env) {
+  const { p, e } = b; const E = env || {}; const no = (t) => { say(b, t, "b"); return false; };
+  if (b.over) return false;
+  const m = a.move; if (b.rules) { const k = a.t === "move" ? (["ken", "wep"].includes(m.kind) ? "tai" : m.kind) : a.t; if ((b.rules.ban || []).includes(k)) return no("Not in this trial."); }
+  b.stopped = null; b.broke = null;
+  if (p.weaving && !["release", "item"].includes(a.t)) { const w = p.weaving; p.weaving = null; p.ck = Math.min(p.ckMax, p.ck + Math.round(w.paid * 0.5)); say(b, "You let " + w.move.name + " go.", "n"); }
+
+  if (a.t === "guard") { p.guard = true; settle(p, 16); p.ck = Math.min(p.ckMax, p.ck + 12); say(b, "You set your feet and close your guard. It will take more than half of whatever comes, unless it comes from inside your own head.", "g"); answer(b, E); return true; }
+  if (a.t === "focus") { const n = FOCUS(p); p.ck = Math.min(p.ckMax, p.ck + n); settle(p, 8); say(b, "You stop, and mould. +" + n + " chakra. You are wide open while you do it.", "g"); answer(b, E); return true; }
+  if (a.t === "kai") { breakFree(b, p, !!a.trained); answer(b, E); return true; }
+  if (a.t === "together") { if (!b.ally || !b.ally.up || b.link < 4) return no("You are not in step with each other yet."); together(b); if (check(b)) return true; answer(b, E); return true; }
+  if (a.t === "call") {
+    const cost = p.spec === "sum" ? 10 : 24; if (b.called) return no("It has already come once. It will not come twice."); if (p.ck < cost) return no("Not enough chakra to call it."); p.ck -= cost; b.called = true;
+    call(b, a.name, Math.round((p.nin * 0.5 + p.ckMax * 0.12) * (p.spec === "sum" ? 1.45 : 1) * (p.pas && p.pas.sum_blood ? 1.2 : 1))); if (check(b)) return true; answer(b, E); return true;
+  }
+  if (a.t === "range") {
+    const cost = rangeCost(b, m); if (a.to === p.range) return no("You are already at that distance."); if (p.fx.pin > 0) return no("You are held. You cannot change the distance."); if (p.ck < cost) return no("Not enough chakra to shift range.");
+    p.ck -= cost; p.range = e.range = a.to; say(b, a.to === "close" ? "Body Flicker. Dust and leaves explode outward. Close range." : a.to === "far" ? "You leap back hard. Twenty metres. Long range." : "You reset to mid range.", "n");
+    /* it is hard to hit somebody who is not where the plan was */
+    if (b.intent && b.intent.m && b.intent.act === "tai" && a.to === "far") { p.eva += 22; answer(b, E); p.eva -= 22; return true; }
+    answer(b, E); return true;
+  }
+  if (a.t === "item") {
+    const it = a.item; const wep = p.spec === "wep" || (p.gp && p.gp.quick); const free = wep && !b.freeItem && !E.noFree; if (free) b.freeItem = true;
+    useItem(b, it, p.spec === "wep" ? 1.5 : 1); if (check(b)) return true;
+    if (free) { say(b, "Your other hand was already free. You still have your turn.", "g"); return true; }
+    answer(b, E); return true;
+  }
+  if (a.t === "release") { const w = p.weaving; if (!w) return no("There is nothing left of it."); p.weaving = null; pay(b, w.move); if (E.oneShot) b.finalKill = true; hit(b, p, w.move, { acc: w.acc, woven: true, kill: E.oneShot }); after(b, w.move); remember(b, w.move); if (check(b)) return true; answer(b, E); return true; }
+
+  /* ---------- a technique ---------- */
+  if (!m) return false;
+  const rule = ULT_RULES[m.name]; const stop = limitOf(b, m); if (stop) return no(stop);
+  const cost = a.cost === undefined ? m.cost || 0 : a.cost;
+  if (cost > p.ck) return no("Not enough chakra: " + cost + " needed.");
+  p.ck -= cost;
+  if (rule) { b.used[m.name] = (b.used[m.name] || 0) + 1; if (rule.cd) b.cool[m.name] = rule.cd + 1; /* this turn does not count */ }
+  if (isBig(m) && !E.oneShot) { p.weaving = { move: m, acc: a.acc, paid: cost }; say(b, "You begin " + m.name + ". It needs another turn, and they can see you doing it.", "e"); answer(b, E); return true; }
+  pay(b, m);
+  if (m.kind === "buff") { applyBuff(b, p, m.eff || "atk"); setGround(b, m.eff === "def" && /earth|mud|rock/i.test(m.name) ? "earth" : /mist/i.test(m.name) ? "mist" : null); answer(b, E); return true; }
+  if (m.kind === "heal") {
+    const h = Math.min(Math.round((m.pow || 20) * (0.6 + Math.min(1, a.acc === undefined ? 1 : a.acc) * 0.4) * (p.spec === "med" ? 1.5 : 1)), p.max - p.hp); p.hp += h;
+    const cured = p.fx.bleed || p.fx.poison; p.fx.bleed = p.fx.bleedN = 0; p.fx.poison = 0; p.fx.mend = 2; say(b, m.name + ". Green light. +" + h + " HP." + (cured ? " The bleeding stops." : ""), "g"); answer(b, E); return true;
+  }
+  if (E.oneShot) b.finalKill = true;
+  const r = hit(b, p, m, { acc: a.acc, kill: E.oneShot });
+  if (!r.miss) after(b, m, a);
+  remember(b, m);
+  if (check(b)) return true;
+  answer(b, E); return true;
+}
+
+export const remember = (b, m) => { b.recent = (b.recent || []).concat(m.name).slice(-4); };
+export function pay(b, m) {
+  const p = b.p; const x = (ULT_RULES[m.name] || {}).cost2 || {};
+  if (x.hp) { p.hp -= x.hp; say(b, "It takes " + x.hp + " out of you to fire.", "b"); }
+  if (x.blind) { b.eyeCost = (b.eyeCost || 0) + x.blind; say(b, "Your vision tunnels.", "b"); }
+  if (x.eye) { b.eyeGone = true; say(b, "That eye is finished.", "b"); }
+  if (x.lifespan) b.lifeCost = (b.lifeCost || 0) + x.lifespan;
+  if (x.fatal) { b.fatalUse = m.name; say(b, "You called it knowing what it takes.", "b"); }
+}
+export function after(b, m, a) {
+  const { p, e } = b; if (e.hp <= 0) return;
+  if (m.eff === "izanami") { const legend = (e.lvl || 0) >= 88; e.fx.stun = legend ? 4 : 99; e.fx.izanami = true; say(b, legend ? e.name + " is in it now. The same few seconds, again, and again. They are strong enough to be dragged back out of it eventually, but not soon." : e.name + " is in the loop. They will go round it until they accept what they are, and they have stopped trying to reach you.", "g"); }
+  if (m.eff === "izanagi") applyBuff(b, p, "izanagi");
+  if (["acc", "evade", "atk", "def"].includes(m.eff)) applyBuff(b, p, m.eff);
+  if (m.self) { p.hp = Math.max(1, p.hp - m.self); say(b, "The technique costs you " + m.self + " HP.", "b"); }
+  if (rolesOf(m).includes("call") && !(b.ally && b.ally.up)) call(b, (a && a.beast) || "Something with too many teeth", Math.round(p.nin * 0.55));
+}
+
+/* ---------- items ---------- */
+export function useItem(b, it, x) {
+  const { p, e } = b; const v = it.v || 0; const T = (t, k) => say(b, it.n + ". " + t, k || "g"); const mul = x || 1;
+  const boom = (d, roles) => { hurt(b, e, d); Object.assign(b, { shake: (b.shake || 0) + 1, flash: "#e2b24a", pop: d, crit: false }); (roles || []).forEach((r) => r()); };
+  if (it.f === "ck") { p.ck = Math.min(p.ckMax, p.ck + v); T("Bitter. +" + v + " chakra floods back."); }
+  if (it.f === "hp") { const h = Math.round(v * (p.spec === "med" ? 1.5 : 1)); p.hp = Math.min(p.max, p.hp + h); T("The worst of the damage knits. +" + h + " HP."); }
+  if (it.f === "evade") { p.fx.evade = 1; setGround(b, "mist", null, 2); T("Grey wall. You are gone inside it."); }
+  if (it.f === "dmg") { const d = Math.round(v * mul); T("The blast hits before they finish a seal. " + d + " damage."); boom(d); if (e.hp > 0) { rattle(b, e, 12); } }
+  if (it.f === "snap") { const d = Math.round(v * mul); T((e.weaving ? "It goes through the middle of the seal they were forming. " : "It catches a hand. ") + d + " damage."); if (e.weaving) { const w = e.weaving; e.weaving = null; b.intent = { act: "reel" }; say(b, w.move.name + " comes to nothing.", "g"); } boom(d); }
+  if (it.f === "poison") { e.fx.poison = Math.min(6, (e.fx.poison || 0) + 4); e.fx.poisonN = Math.max(2, e.fx.poisonN || 0); T("It is already in them."); boom(Math.round(8 * mul)); }
+  if (it.f === "pin") { e.fx.pin = 3; e.fx.evade = 0; e.fx.pinSafe = 5; T("Wire goes tight round " + e.name + "'s legs."); }
+  if (it.f === "blind") { e.fx.blind = 3; T("White light, and " + e.name + " stumbling somewhere behind it."); if (e.weaving && roll(50)) { e.weaving = null; b.intent = { act: "reel" }; } }
+  if (it.f === "lay") { e.fx[it.k] = Math.max(e.fx[it.k] || 0, it.t); T({ oil: "It breaks on " + e.name + "'s shoulder and runs down inside the collar.", chill: "It goes off without a sound, and " + e.name + "'s breath comes out white.", mark: "A white hand's breadth of chalk, right over the heart." }[it.k]); }
+  if (it.f === "cure") { cleanse(p); p.hp = Math.min(p.max, p.hp + v); T("It tastes like a riverbed. Whatever was on you comes off."); }
+  if (it.f === "calm") { p.poise = 0; p.fx.fear = 0; p.steady = Math.max(p.steady, 2); T("Your hands stop shaking."); }
+  if (it.f === "wake") { p.fx.held = 0; p.fx.blind = 0; T("The smell goes through your skull like a nail. You are awake."); }
+  if (it.f === "ward") { const s = Math.round(p.max * v); p.shield = Math.min(Math.round(p.max * 0.4), (p.shield || 0) + s); T("Lines of ink stand up out of the paper. A shield worth " + s + "."); }
+  if (it.f === "ground") { b.field = null; setGround(b, it.g, null, 4); T("You break it open on the ground."); }
+  if (it.f === "atk") { p.fx.atk = 4; p.hp = Math.max(1, p.hp - v); T("Your heart does something it should not. Attack up. −" + v + " HP."); }
+  if (it.f === "crack") { const d = Math.round(v * mul); e.guard = false; e.shield = 0; T("It takes their guard apart. " + d + " damage."); boom(d); if (e.hp > 0) rattle(b, e, 24); }
+}
+export const rangeCost = (b, m) => ((m && m.cost) || 4) * (b.field && b.field.k === "earth" ? 2 : 1);
+export const kaiChance = (p) => cl(Math.round((p.gen || 0) * 0.45 + 24 + (p.doujutsu ? 25 : 0) - (p.fx.held || 1) * 6 + (p.wise || 0) * 9 + (p.pas && p.pas.stubborn ? 20 : 0)), 12, 97);

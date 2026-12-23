@@ -1,0 +1,26 @@
+/* A year, and who gets it. Duty is missions, war, office and the law. Your own time is training and study.
+   People is family, friends, squads and students. Spare goes to whoever asks first.
+   Duty eats into everything when it runs out, the way it does. People can have your own time. Training can only
+   ever have its own and the spare: that is what stops a year of nothing else. */
+export const TIME = { duty: ["Duty", "Missions, war, office and the law. It eats into the rest when it runs out."], own: ["Training", "Training and study. Only this and spare time can go on them."], people: ["People", "Family, friends, your squad and your students. They can have your training time too."], any: ["Spare", "For anything at all."] };
+const ORDER = { duty: ["duty", "any", "own", "people"], own: ["own", "any"], people: ["people", "any", "own", "duty"] };
+/* how a year divides, from who you are. Nothing before four: there is nothing yet that a year could go on.
+   Whatever is given here must have something to spend it on at that age. tests/years.cjs checks */
+export function shareOf(c) {
+  const home = (c.spouse && c.spouse.alive !== false ? 1 : 0) + ((c.kids || []).some((k) => !k.dead && k.age < 16) ? 1 : 0); const lead = c.rank >= 6 && !c.retired || c.founded || (c.iron && c.iron.seated);
+  if (c.age < 4) return { duty: 0, own: 0, people: 0, any: 0 }; if (c.age < 6) return { duty: 0, own: 1, people: 1, any: 0 }; if (c.rank < 2 && c.age < 16) return { duty: 0, own: 3, people: 1, any: 0 };
+  if (lead) return { duty: 4, own: 1, people: 1 + Math.min(1, home), any: 1 }; if (c.rogue) return { duty: 2, own: 2, people: Math.min(1, home), any: 1 };
+  if (c.retired || c.age >= 65) return { duty: 1, own: 2, people: 2, any: 1 };
+  return { duty: c.rank >= 5 ? 3 : 2, own: 1, people: (c.rank >= 4 ? 2 : 1) + (home > 1 ? 1 : 0), any: 1 };
+}
+const sum = (t) => t.duty + t.own + t.people + t.any;
+/* more time than the year gives everybody: (c) => { kind: n } or null. systems/masteries.js adds to it */
+export const TIME_BONUS = [];
+export const bonusOf = (c) => TIME_BONUS.reduce((a, f) => { const b = f(c); if (b) Object.keys(b).forEach((k) => { a[k] = (a[k] || 0) + b[k]; }); return a; }, {});
+export function newYear(c) { c.time = shareOf(c); const b = bonusOf(c); Object.keys(b).forEach((k) => { c.time[k] += b[k]; }); c.actions = sum(c.time); c.timeFull = { ...c.time }; }
+/* anything that set the count directly, an older save among them, still adds up */
+export function timeOf(c) {
+  const t = { duty: 0, own: 0, people: 0, any: 0, ...(c.time || {}) }; let d = Math.max(0, c.actions || 0) - sum(t); if (d > 0) t.any += d; for (const k of ["duty", "people", "own", "any"]) { if (d >= 0) break; const n = Math.min(t[k], -d); t[k] -= n; d += n; } return t;
+}
+export const hasTime = (c, kind) => !!(c.cheats && c.cheats.infActions) || ORDER[kind].some((k) => timeOf(c)[k] > 0);
+export function spendTime(c, kind) { const t = timeOf(c), k = ORDER[kind || "duty"].find((q) => t[q] > 0); if (k) t[k] -= 1; c.time = t; c.actions = k ? sum(t) : (c.actions || 0) - (kind === "own" ? 0 : 1); return !!k; }

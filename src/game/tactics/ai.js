@@ -1,0 +1,61 @@
+/* Everybody who is not you. For each tile they could reach and each thing they could do from it, they
+   guess what would happen and take the best, coloured by how they like to fight. The board is small
+   enough that they can simply try everything. */
+import { STYLES } from "../data/fighters.js";
+import { rolesOf } from "../data/skillRoles.js";
+import { groundMult } from "../combat/rules.js";
+import { isBig, limitOf } from "../combat/fight.js";
+import { TERRAIN, alive, at, canStop, dist, flood, reach, unitAt } from "./board.js";
+import { aimOf, covers, inRange } from "./shapes.js";
+import { canLift, questPull } from "./field.js";
+import { basic, endTurn, forecast, hero, optionsFor, perform, team, walk } from "./battle.js";
+
+const LIKES = { brawler: 1, duelist: 1, berserker: 1, guardian: 2, tactician: 3, trickster: 2, caster: 4, illusionist: 4 };
+const isHit = (m) => ["tai", "nin", "gen", "ken", "wep"].includes(m.kind);
+
+export function think(b, u, list, calm) {
+  const W = (STYLES[u.style] || STYLES.tactician).w; const foes = team(b, u.team === "p" ? "e" : "p"), pals = b.units.filter((q) => q.team === u.team && !q.gone && q !== u); if (!foes.length) return null;
+  const r = reach(b, u); const spots = Object.values(r).filter((n) => canStop(b, u, n)); const kit = (list || optionsFor(u)).filter((m) => (m.cost || 0) <= u.ck);
+  const like = LIKES[u.style] || 2; const ox = u.x, oy = u.y; let best = null; const hurt = u.hp / u.max; const h = hero(b);
+  const goal = foes.slice().sort((p, q) => dist(u, p) - dist(u, q) + (p.hp / p.max - q.hp / q.max) * 2)[0]; const f = flood(b, goal.x, goal.y, u.jump);
+  const seat = (n) => { const t = at(b, n.x, n.y); const d = Math.min(...foes.map((q) => dist(n, q))); let s = t.h * 1.3 - Math.abs(d - like) * 1.1 - n.c * 0.15; if (t.g && t.g.k === "fire") s -= 9; if (t.g && t.g.k === "mist") s += like > 2 ? 1 : 0; if (t.loot && u.team === "p") s += 5; b.casts.forEach((c) => { if (c.kind !== "echo" && Math.abs(c.x - n.x) + Math.abs(c.y - n.y) <= 2 && (c.kind || c.u !== u.id)) s -= 14; }); if (hurt < 0.3) s += d * 0.9; if (TERRAIN[t.k].deep && u.team === "p") s -= u.ck < 14 ? 12 : 2; if (u.carry && b.quest && b.quest.k !== "rescue") s += d * 1.2; return s + questPull(b, u, n); };
+  const offer = (score, n, act) => { const s = (score + seat(n)) * (calm ? 1 : 0.86 + Math.random() * 0.28 * (1.4 - Math.min(1, (u.lvl || 50) / 100))) ; if (!best || s > best.s) best = { s, to: { x: n.x, y: n.y }, act }; };
+  spots.forEach((n) => {
+    u.x = n.x; u.y = n.y;
+    kit.forEach((m) => {
+      const aim = aimOf(m, u);
+      if (isHit(m)) {
+        const roles = m.roles || rolesOf(m); const big = m.big || isBig(m);
+        (aim.r === 0 ? [u] : foes).forEach((d) => {
+          if (!inRange(b, u, d.x, d.y, aim)) return; let s = 0, hits = 0; const many = aim.a !== "one";
+          covers(b, u, d.x, d.y, aim).forEach(([x, y]) => { const q = unitAt(b, x, y); if (!q || q === u || !alive(q)) return; const e = forecast(b, u, q, m, null, many); const worth = Math.min(1.1, e.dmg / Math.max(1, q.hp)) * 52 + e.dmg * 0.12 + (e.kill ? 38 : 0) + (q.hero ? 3 : 0) + (q.boss ? 6 : 0) + (b.quest && q.id === b.quest.id ? 4 : 0) - (q.ghost ? 12 : 0); const v = worth * e.odds / 100; if (q.team === u.team) s -= v * 1.5 + 12; else { hits += 1; s += v; if (q.weaving && (roles.includes("snap") || roles.includes("rattle"))) s += 26; if (e.blocked) s -= 5; if (q.guard && roles.includes("crack")) s += 8; if (roles.includes("pin") && !(q.fx.pin > 0)) s += 3; if (roles.includes("bleed") || roles.includes("poison")) s += 3; if (m.kind === "gen" && q.fx.held >= 3) s -= 12; } });
+          if (!hits) return; const k = ["ken", "wep"].includes(m.kind) ? "tai" : m.kind; s *= 0.6 + 0.4 * Math.min(2, W[k] === undefined ? 1 : W[k]); if (m.nature) s *= Math.sqrt(groundMult({ field: at(b, d.x, d.y).g ? { k: at(b, d.x, d.y).g.k } : null }, m.nature)); if (big) s *= 0.62 * (W.weave || 1); if (u.last === m.name && u.team === "e") s *= 0.88; s -= (m.cost || 0) * 0.08; offer(s, n, { m, x: d.x, y: d.y });
+        });
+      } else if (m.kind === "heal") pals.concat(u).filter((q) => !q.ghost).forEach((q) => { if (!(q === u ? aim.on !== "none" : inRange(b, u, q.x, q.y, aim))) return; const lack = 1 - Math.max(0, q.hp) / q.max; if (q.down ? q.hero || lack > 0.5 : lack > 0.35) offer(q.down ? (q.hero ? 120 : 40) : lack * 34 * (u.kind === "medic" ? 1.4 : 1), n, { m, x: q.x, y: q.y }); });
+      else if (n.c === 0 || !spots.length) {
+        if (m.kind === "buff" && !(u.fx.atk > 0) && (m.eff || "atk") !== "def") offer(9 * (W.buff || 1) + (Math.min(...foes.map((q) => dist(u, q))) > u.move + 1 ? 8 : 0), n, { m, x: u.x, y: u.y });
+        if (m.kind === "guard") offer(8 * (W.guard || 1) * (hurt < 0.4 ? 1.7 : 0.9), n, { m, x: u.x, y: u.y });
+        if (m.kind === "evade" && !(u.fx.evade > 0) && !(u.fx.pin > 0)) offer(7 * (W.evade || 1), n, { m, x: u.x, y: u.y });
+      }
+    });
+    if (u.team === "p" && u.kind !== "civil") canLift(b, u).forEach((q) => { const vip = b.quest && b.quest.k === "rescue" && q.id === b.quest.id; if (vip ? u.hero || !h.down : q.hero && q.count < 3) offer(vip ? 80 : 58, n, { k: "lift", id: q.id }); });
+    if (u.fx.held > 1 || (u.fx.held > 0 && n.c === 0)) offer(8 * u.fx.held, n, { k: "kai" });
+    if (u.team === "p" && u.ck < u.ckMax * 0.22 && n.c === 0 && hurt > 0.35) offer(16, n, { k: "focus" });
+    /* nothing in reach: get closer, or hold on */
+    const step = f[n.x + "," + n.y]; offer((h && h.down && u.team === "p" ? 0 : 6) - (step === undefined ? 20 : Math.abs(step - (like > 2 ? 3 : 1)) * 2.1) , n, u.team === "p" && u.ck < u.ckMax * 0.3 ? { k: "focus" } : hurt < 0.5 ? { k: "guard" } : null);
+  });
+  u.x = ox; u.y = oy; return best;
+}
+
+/* two beats: walk, then do. The screen shows them one at a time */
+export function takeTurn(b, u, o) {
+  const E = o || {};
+  if (!b.plan || b.plan.id !== u.id) { const t = think(b, u, E.list, false) || { to: { x: u.x, y: u.y }, act: null }; b.plan = { id: u.id, ...t }; if (t.to.x !== u.x || t.to.y !== u.y) { walk(b, u, t.to.x, t.to.y); return "moved"; } }
+  const a = b.plan.act; b.plan = null;
+  if (a && a.m) { u.last = a.m.name; perform(b, u, a.m, a.x, a.y, { acc: u.hero ? E.acc : undefined, cost: a.m.cost, beast: E.beast, kill: u.hero && E.kill }); }
+  else if (a && a.k) basic(b, u, a.k, a.id);
+  if (!b.over && b.active === u.id) { const foe = team(b, u.team === "p" ? "e" : "p").sort((p, q) => dist(u, p) - dist(u, q))[0]; if (foe && !(a && a.m)) u.face = Math.abs(foe.x - u.x) > Math.abs(foe.y - u.y) ? (foe.x > u.x ? 1 : 3) : foe.y > u.y ? 2 : 0; endTurn(b); }
+  return "acted";
+}
+/* what the player's own list looks like to the same mind */
+export const heroList = (b, moves) => moves.filter((m) => !["range", "focus"].includes(m.kind) && !limitOf({ p: b.p, used: b.p.used, cool: b.p.cool }, m) && !((b.rules || {}).ban || []).includes(["ken", "wep"].includes(m.kind) ? "tai" : m.kind) && !(m.kind === "buff" && ["izanagi", "baryon"].includes(m.eff)));

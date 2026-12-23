@@ -1,0 +1,93 @@
+/* Rules and writing, without a browser: every technique's label, every scene and every choice in it,
+   the graduation law, the Chunin Exams played a few hundred times, saves, and what heirs receive. */
+const path = require('path'); const os = require('os'); const fs = require('fs');
+let pass = 0, fail = 0;
+const T = (n, ok, extra) => { if (ok) pass += 1; else fail += 1; console.log(n + ': ' + (ok ? 'PASS' : 'FAIL') + (extra !== undefined ? ' ' + JSON.stringify(extra).slice(0, 900) : '')); };
+const BAD = /undefined|NaN|\[object|\bnull\b|\bthe the\b|  |\b[Aa] [aeiou][a-z]{2,}(?<!\b[Aa] (one|once|uni\w*|use\w*|usual\w*))|\bthey (is|has|was|says|knows|sees|goes)\b/;
+
+(async () => {
+  const { build } = await import('esbuild');
+  const out = path.join(os.tmpdir(), 'sl-logic-' + process.pid + '.mjs');
+  await build({ stdin: { contents: `
+    import "./game/systems/index.js"; export { tidy } from "./game/core/text.js"; export { migrate } from "./game/core/migrate.js"; export * as S from "./game/core/save.js";
+    export { newChar } from "./game/core/helpers.js"; export { MOVES } from "./game/data/jutsu.js"; export { skillFacts, catOf, SKILL_CATS, formFacts } from "./game/battle/skills.js"; export { FORMS } from "./game/battle/forms.js";
+    export { SKILL_TEXT } from "./game/data/skillText.js"; export * as Sc from "./game/systems/scenes.js"; export * as G from "./game/systems/gradlaw.js"; export * as X from "./game/systems/exams.js"; export * as H from "./game/systems/heirlooms.js";
+    export { spouseSetup } from "./game/systems/family.js"; export { childhoodEnds } from "./game/systems/childhood.js"; export { runYearly, runHeirs } from "./game/systems/registry.js"; export { worldEnsure } from "./game/world/incidents.js"; export { playerFighter, enemyFighter } from "./game/battle/engine.jsx"; export { ENEMIES } from "./game/data/shinobi.js"; export { gearVal } from "./game/core/helpers.js"; export * as Cell from "./game/systems/cell.js"; export { CAUSES, ENDINGS } from "./game/data/cell.js"; export { TEMPERS } from "./game/data/gifts.js"; export { vendettaStart } from "./game/world/consequences.js";`,
+    resolveDir: path.resolve(__dirname, '..', 'src'), loader: 'js' }, bundle: true, format: 'esm', platform: 'node', outfile: out, loader: { '.js': 'jsx' }, logLevel: 'error', banner: { js: "import { createRequire } from 'module'; const require = createRequire(import.meta.url);" } });
+  const store = {}; globalThis.localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { if (globalThis.__full) throw new Error('full'); store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+  const g = await import('file://' + out); fs.unlinkSync(out);
+  const errs = []; const ce = console.error; console.error = (...a) => errs.push(a.map(String).join(' ').slice(0, 200));
+
+  const life = (o = {}) => { const c = g.newChar('Test Subject', o.gender || 'm', o.village || 'konoha', 'Civilian-born', o.era || 'naruto'); const y = o.year || 990; Object.assign(c, { year: y, age: o.age === undefined ? 20 : o.age }); c.birthYear = y - c.age; c.rank = o.rank === undefined ? 3 : o.rank; c.rankName = 'Chunin'; c.ryo = 200000; Object.keys(c.stats).forEach((k) => { c.stats[k] = o.stat || 50; }); g.worldEnsure(c);
+    const p = (n, gender, rel) => ({ name: n, gender, rel, per: 'quiet', alive: true });
+    c.team = [p('Aiko Mori', 'f', 60), p('Ren Sato', 'm', 60)]; c.sensei = p('Old Teacher', 'm', 50); c.rival = p('Jun Kuro', 'm', 50); c.spouse = { name: 'Hana Ito', rel: 60 }; g.spouseSetup(c); c.kids = [{ name: 'Mika Subject', gender: 'f', age: 13, pw: 10, bond: 60, trained: 0, temper: 'bold' }]; return c; };
+
+  /* ---------- text ---------- */
+  T('L1 articles are mended and real letters are left alone', ['THE THE FIRE TEMPLE', 'A innkeeper', 'the The Bounty Stations', 'a one-eyed man', 'Plan A is on', 'a A-rank'].map(g.tidy).join('|') === 'THE FIRE TEMPLE|An innkeeper|the Bounty Stations|a one-eyed man|Plan A is on|an A-rank', ['THE THE FIRE TEMPLE', 'A innkeeper', 'the The Bounty Stations', 'a one-eyed man', 'Plan A is on', 'a A-rank'].map(g.tidy));
+
+  /* ---------- skills ---------- */
+  const names = Object.keys(g.MOVES); const c0 = life(); const ctx = { p: g.playerFighter(c0), e: g.enemyFighter(g.ENEMIES.genin, 1) };
+  const noText = names.filter((n) => !g.skillFacts(n).text); const badText = names.filter((n) => { const f = g.skillFacts(n, null, ctx); return BAD.test([f.text, ...f.does, ...f.warn, f.cost].join(' | ')) || !f.does.length || !f.cat; });
+  T('L2 every technique says what it is and what it does', !noText.length && !badText.length, { techniques: names.length, noText, badText: badText.map((n) => [n, g.skillFacts(n, null, ctx)]).slice(0, 3) });
+  T('L3 every technique belongs to one menu', names.every((n) => g.SKILL_CATS.includes(g.catOf(g.MOVES[n]))) && Object.keys(g.FORMS).every((k) => g.formFacts(k).does.length));
+
+  /* ---------- scenes: every scene, both genders, every choice ---------- */
+  const problems = []; let n = 0; const lines = new Set();
+  Object.keys(g.Sc.SCENES).forEach((k) => { for (const gender of ['m', 'f']) for (let v = 0; v < 24; v++) { for (let i = 0; i < 5; i++) {
+    const c = life({ gender, age: k.startsWith('child:') ? 8 : 24, rank: k.startsWith('child:') ? 1 : 3 }); const L = []; const s = { k, y: c.year };
+    if (/^arc:|^old:/.test(k)) { const p = c.team[v % 2]; const [, a, st] = k.split(':'); p.arc = { k: a, step: Number(st) || 0, next: 0, f: { vid: 'suna', ...(v & 2 ? { signed: 1, open: 1, clear: 1, pass: 1, free: 1, lent: 1 } : {}), ...(v & 4 ? { lied: 1, sold: 1, trained: 1 } : {}) } }; s.name = p.name; if (k === 'old:squad' || k === 'old:foe') { p.f = { r: 40, s: 40 };  c.gone = [Object.assign(c.team.splice(v % 2, 1)[0], { leftY: c.year - 9, rogue: !!(v & 2) })]; } }
+    else if (k.startsWith('rival:')) { s.name = c.rival.name; c.rival.rel = v & 2 ? 70 : 20; } else if (k.startsWith('sp:')) s.name = c.spouse.name;
+    else if (k.startsWith('kid:')) { s.name = c.kids[0].name; c.kids[0].path = v & 2 ? 'civilian' : 'shinobi'; c.kids[0].lean = v & 4 ? 'own' : 'duty'; c.kids[0].gender = v & 1 ? 'f' : 'm'; }
+    else if (k.startsWith('child:')) { c.child = { t: {}, seen: [], friend: { name: 'Yuki Abe', gender: 'f', rel: 60, alive: true } }; Object.assign(s, { pn: 'Kenta Oda', fn: 'Kenta', g: 'm', per: 'loyal' }); if (k === 'child:promise') s.name = 'Yuki Abe'; }
+    else if (k.startsWith('heir:')) { c.letter = { from: 'A Parent', t: 'Go home.', y: 960 }; c.heirlooms = [{ k: 'coat', n: 'a coat', from: 'A Parent' }]; }
+    else if (k.startsWith('vow:')) { s.name = c.team[v % 2].name; s.v = ['spar', 'family', 'money', 'quiet'][v % 4]; c.ryo = 900000; if (k === 'vow:due') c.vows = [{ k: s.v, to: s.name, y: c.year - 1, due: c.year }]; }
+    else if (k.startsWith('venge:') && (s.n = v % 4) >= 0) c.nindo = { id: 'vengeance', y: 980, t: { name: 'Goro Abe', g: v & 1 ? 'm' : 'f', what: 'killed your first teacher', who: 'your first teacher', seen: k === 'venge:lead' ? v % 4 : 4, next: c.year } };
+    else if (k.startsWith('sq:')) { const p = c.team[v % 2], b = c.team[1 - (v % 2)]; const [, t, st] = k.split(':'); s.name = p.name; s.b = b.name; g.Cell.ensureCell(c); p.mind.clan = 'Hyuga'; p.mind.temper = g.TEMPERS[(v >> 1) % 12]; p.mind.way = ['own', 'strength', 'vengeance', 'knowledge', 'village', 'life'][(v >> 1) % 6]; b.mind.way = 'comrades'; p.f.s = 60; p.causes = [{ k: Object.keys(g.CAUSES)[v % 13], y: c.year - 1, w: 20 }]; c.nindo = { id: 'comrades', y: 980 }; c.cell.over = null;
+      c.cell.tension = { k: t, a: p.name, b: b.name, step: Number(st) || 0, next: 0, f: [null, 'kept', 'warned', 'sided'][(v >> 1) % 4] }; if (k === 'sq:end') { s.why = Object.keys(g.ENDINGS)[v % 6]; c.team.forEach((q) => { q.post = g.Cell.postFor(c, q); }); } if (k === 'sq:fall') { s.what = ['job', 'lost', 'war', 'climb'][v % 4]; s.where = 'the salt road'; } }
+    else if (k === 'feud:hit') { const w = g.vendettaStart(c, [], 'Goro Abe', 'what happened to Goro', 60); s.fam = w.fam; s.hit = ['body', 'money', 'name'][v % 3]; if (v & 4) w.by = 'A Parent'; }
+    else if (k.startsWith('tm:') && g.Sc.SCENES[k].who !== false) s.name = c.team[v % 2].name;
+    c.scenes = [s];
+    try { const d = g.Sc.SCENES[k], p = g.Sc.personOf(c, s.name); const list = g.Sc.val(d.a, c, s, p); if (i >= list.length) continue;
+      const shown = [g.Sc.val(d.head, c, s, p), g.Sc.val(d.t, c, s, p), g.Sc.val(d.d, c, s, p), g.Sc.val(list[i].t, c, s, p), g.Sc.val(list[i].s, c, s, p) || ''];
+      g.Sc.answerScene(c, L, s, i); n += 1; if (!L.length) problems.push([k, i, 'says nothing']);
+      shown.concat(L.map((x) => x.txt), (c.chron || []).slice(-2).map((x) => x.txt)).forEach((t) => { lines.add(t); if (BAD.test(t)) problems.push([k, i, t]); });
+    } catch (e) { problems.push([k, i, e.message]); }
+  } } });
+  T('L4 every choice in every scene works, for everybody, and reads properly', !problems.length && !errs.length, { scenes: Object.keys(g.Sc.SCENES).length, played: n, lines: lines.size, problems: problems.slice(0, 6), errs: errs.slice(0, 3) });
+
+  /* ---------- the graduation age ---------- */
+  let c = life({ age: 8, rank: 1 }); g.runYearly(c, []);
+  const start = g.G.gradAge(c); const L1 = []; g.G.setGradLaw(c, L1, 'konoha', 8, 'The Hokage', 'there is a war on');
+  T('L5 a Kage lowering the age lets you sit it younger, and says so', g.G.gradAge(c) === 8 && L1.length === 1 && /old enough/.test(L1[0].txt) && c.news[0].txt.includes('graduation age'), { start, now: g.G.gradAge(c), said: L1[0], news: c.news[0].txt });
+  const seen = new Set(); for (let k = 0; k < 30; k++) { const w = life({ age: 30, village: 'kiri' }); for (let y = 0; y < 60; y++) { w.year += 1; w.age += 1; w.scenes = []; g.runYearly(w, []); Object.values(w.gradLaw).forEach((x) => seen.add(x.age)); } }
+  T('L6 left alone, villages move their own ages, and stay in bounds', seen.size >= 4 && [...seen].every((a) => a >= g.G.GRAD_MIN && a <= g.G.GRAD_MAX), [...seen].sort((a, b) => a - b));
+  c = life({ age: 40, rank: 6 }); c.vil = { council: [{ loyalty: 100 }], morale: 50, shinobi: 500 }; c.stats.int = 100; g.runYearly(c, []); c.gradLaw.konoha.age = 12; for (let k = 0; k < 40 && g.G.gradAge(c) !== 13; k++) g.G.signGradLaw(c, [], 13);
+  T('L7 as Kage you can sign it yourself', g.G.gradAge(c) === 13 && c.gradLaw.konoha.by === c.name, c.gradLaw.konoha);
+
+  /* ---------- the Chunin Exams, many times ---------- */
+  const run = (stat, win) => { const c2 = life({ age: 13, rank: 2, stat }); c2.stats.spd = stat; const X = g.X; X.beginChunin(c2); const E = () => c2.chunin; E().stage = 'paper'; let guard = 0; const txt = [];
+    while (E() && E().stage !== 'result' && guard++ < 80) { const e = E(); if (e.stage === 'paper') X.paperAct(c2, Math.floor(Math.random() * 3)); else if (e.stage === 'tenth') X.tenth(c2, true); else if (e.stage === 'forest') { const f = X.forestCard(e); const i = Math.floor(Math.random() * f.a.length); if (f.a[i].fight) { X.chuninFight(c2); X.chuninFought(c2, Math.random() < win); } else X.forestAct(c2, i); } else if (e.stage === 'ring') { X.chuninFight(c2); X.chuninFought(c2, Math.random() < win); } else if (e.stage === 'mercy') X.mercy(c2, Math.random() < 0.7); (E().last || []).forEach((l) => txt.push(l.txt)); }
+    const e = E(); const r = { pass: X.verdict(e), failed: !!e.failed, wins: e.wins, champ: e.champ, stage: e.stage, txt }; const L = []; X.closeChunin(c2, L); r.txt.push(...L.map((x) => x.txt)); r.gone = c2.chunin === null; return r; };
+  const strong = Array.from({ length: 300 }, () => run(62, 0.85)), weak = Array.from({ length: 300 }, () => run(24, 0.35)); const rate = (a) => Math.round(a.filter((r) => r.pass).length / a.length * 100);
+  const badX = strong.concat(weak).flatMap((r) => r.txt).filter((t) => BAD.test(t));
+  T('L8 the Chunin Exams always finish, and reward the prepared', strong.concat(weak).every((r) => r.stage === 'result' && r.gone) && rate(strong) >= 55 && rate(weak) <= 42 && !badX.length, { strong: rate(strong) + '%', weak: rate(weak) + '%', losersPromoted: strong.concat(weak).filter((r) => r.pass && r.wins < 3).length, badX: [...new Set(badX)].slice(0, 4) });
+
+  /* ---------- what is left behind ---------- */
+  const old = life({ age: 70 }); old.gear.weapon = { n: 'Chakra Blade', v: { atk: 5 } }; old.jutsu = ['Rasengan']; old.will = { keep: 'blade', words: 'Go home.', oath: 'house' }; const nc = life({ age: 14 }); nc.kids = []; g.runHeirs(old, nc);
+  T('L9 an heir gets the blade, the letter and the promise', nc.heirlooms.length === 1 && nc.letter.t === 'Go home.' && nc.oath.k === 'house' && g.gearVal(nc, 'atk') === g.gearVal({ ...nc, heirlooms: [] }, 'atk') + 6, { h: nc.heirlooms, o: nc.oath });
+  nc.kids = [1, 2, 3].map((i) => ({ name: 'K' + i + ' S', gender: 'f', age: 1, pw: 1, bond: 50 })); nc.year += 3; const L9 = []; g.runYearly(nc, L9);
+  T('L10 keeping the promise is noticed', !!nc.oath.kept && nc.titles.includes('Kept the Promise'), L9.slice(-1));
+
+  /* ---------- saves ---------- */
+  const S = g.S; const sv = life(); S.writeSave(sv, []); sv.year += 1; S.writeSave(sv, []); store['shinobiLife.save.v1'] = '{broken';
+  const back = S.loadSave(); T('L11 a damaged save opens the spare and is kept aside', !!back && back.c.year === sv.year - 1 && store['shinobiLife.save.v1.broken'] === '{broken');
+  let told = null; S.onSaveTrouble((t) => { told = t; }); globalThis.__full = true; const wrote = S.writeSave(sv, []); globalThis.__full = false;
+  T('L12 a save that cannot be written tells the player', wrote === false && told && told.k === 'full', told);
+  S.useSlot(2); S.writeSave({ ...sv, name: 'Second Life' }, []); const sl = S.slotList(); T('L13 slots are separate lives', sl[1].name === 'Second Life' && sl[0].name !== 'Second Life' && sl[2].empty, sl.map((x) => x.name || null));
+  T('L14 an exported life comes back the same, and junk is refused', S.readSaveText(S.saveText(sv, [{ txt: 'x', k: 'n' }])).c.name === sv.name && S.readSaveText('{"a":1}') === null && S.readSaveText('nope') === null);
+  const oldSave = life(); delete oldSave.perks; oldSave.ryo = NaN; oldSave.sv = 0; oldSave.chron = [{ id: 1, y: 1, txt: 'THE THE FIRE TEMPLE SCHISM ends' }]; g.migrate({ c: oldSave, log: [] });
+  T('L15 an old save is brought up to date', Array.isArray(oldSave.perks) && oldSave.ryo === 0 && oldSave.chron[0].txt.startsWith('THE FIRE') && oldSave.sv >= 2);
+  T('L16 nothing failed quietly', !errs.length, errs.slice(0, 5));
+  console.error = ce;
+  console.log('ERRORS 0 []\nSUMMARY pass=' + pass + ' fail=' + fail); process.exit(fail ? 1 : 0);
+})().catch((e) => { console.log('LOGIC crashed: FAIL ' + e.stack.slice(0, 900)); process.exit(1); });

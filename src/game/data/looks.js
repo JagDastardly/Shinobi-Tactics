@@ -1,0 +1,171 @@
+/* What a person looks like: one small object, the same for you, your children and everybody in the world.
+     { v, skin, build, height, head, eyes, eyeL, eyeR, brow, mouth, nose, mark, markC, scar, beard,
+       hairF, hairB, hairC, hairC2, hairM, glasses, mask, hat, bandC,
+       top, topC, trimC, legs, legsC, coat, coatC, coatP, patC, feet, feetC, neck, neckC, hands, carry }
+   Every part is an id from PARTS; every colour is a hex. ui/figures.js draws it. Leave something out and
+   mend() fills it in, so an old save or a new part never breaks anybody.
+
+   Many of the hairstyles and clothes are redrawn from sprites in WoN, a BYOND game whose makers let anybody
+   use them (docs/credits). Skin runs evenly from very light to very dark, after the Monk Skin Tone Scale. */
+import { F_NAMES } from "./names.js";
+
+export const SKINS = ["#fbe6d4", "#f7d7bd", "#f0c7a2", "#e6b48a", "#d9a074", "#c58a5e", "#ad7349", "#925b39", "#77472e", "#5d3725", "#46291d", "#33201a"];
+export const ODD_SKINS = [["#b9bfc8", "Ash"], ["#8db3c6", "Tide"], ["#d8d2ea", "Moonlit"]];
+export const HAIRS = ["#17151c", "#2d2320", "#4a3021", "#6d4327", "#96602f", "#c79a4a", "#e6cf8c", "#ece8df", "#9aa0a8", "#a8643c", "#b5402c", "#7d2430", "#d9789a", "#7a4d8f", "#3d4f94", "#4f9ac2", "#3f8a78", "#5c7a3c", "#e08a35", "#5d6470"];
+export const EYES = ["#2b2024", "#4b2f1f", "#7a4f28", "#a9772f", "#c9a03a", "#5f7f3a", "#2f7d5f", "#2f7f9c", "#3b62b5", "#7fa9d6", "#7d55b0", "#b04a6d", "#b8392e", "#d9762b", "#8a9099", "#d8dde6"];
+export const CLOTHS = ["#1f2430", "#2b3950", "#35506f", "#4f7fa3", "#24474a", "#2f5a45", "#5d6b4a", "#8a8f52", "#51402c", "#7a5534", "#a9824f", "#d2b87e", "#5a2f2c", "#8f3a2f", "#c25a35", "#d9912f", "#e3c04a", "#4a3140", "#6b4a80", "#a8587a", "#3d3a36", "#6a6964", "#a9a8a2", "#ece9df"];
+
+const P = (id, n, o) => ({ id, n, ...(o || {}) });
+/* need: a key of UNLOCKS. common: strangers may wear it without asking */
+export const PARTS = {
+  build: [P("slim", "Slim"), P("mid", "Medium"), P("broad", "Broad"), P("big", "Heavy")],
+  height: [P("short", "Short"), P("mid", "Average"), P("tall", "Tall")],
+  head: [P("round", "Round"), P("oval", "Oval"), P("square", "Square"), P("sharp", "Sharp")],
+  eyes: [P("open", "Open"), P("wide", "Wide"), P("soft", "Soft"), P("narrow", "Narrow"), P("sharp", "Sharp"), P("tired", "Tired"), P("droop", "Gentle"), P("fierce", "Fierce"), P("lashes", "Long lashes"), P("almond", "Almond"), P("dot", "Dots"), P("shut", "Smiling shut"), P("blank", "Bored")],
+  brow: [P("plain", "Plain"), P("thin", "Thin"), P("thick", "Thick"), P("angry", "Angry"), P("worry", "Worried"), P("short", "Short"), P("split", "Split"), P("none", "None")],
+  mouth: [P("flat", "Flat"), P("smile", "Smile"), P("grin", "Grin"), P("smirk", "Smirk"), P("frown", "Frown"), P("small", "Small"), P("fang", "Fang"), P("open", "Shouting"), P("straw", "Grass stem")],
+  nose: [P("none", "None"), P("dot", "Small"), P("line", "Straight"), P("strong", "Strong")],
+  mark: [P("none", "None"), P("freckles", "Freckles"), P("blush", "Rosy"), P("mole", "Beauty mark"), P("shade", "Dark rings"), P("fangs", "Cheek fangs"), P("stripe", "Cheek stripe"), P("lines", "Eye lines"), P("brow", "Forehead mark"), P("dots", "Brow dots"), P("band", "War paint"), P("half", "Half painted"), P("chin", "Chin stripe"), P("tears", "Tear lines"), P("plaster", "Nose plaster"), P("seal", "Spreading seal", { need: "seal" })],
+  scar: [P("none", "None"), P("eyeR", "Over one eye"), P("eyeL", "Over the other"), P("cheek", "Cheek"), P("cross", "Crossed cheek"), P("nose", "Across the nose"), P("lip", "Lip"), P("brow", "Forehead"), P("burn", "Burn")],
+  beard: [P("none", "None"), P("stubble", "Stubble"), P("tache", "Moustache"), P("goatee", "Goatee"), P("full", "Full beard"), P("strap", "Chin strap"), P("long", "Long beard"), P("burns", "Sideburns")],
+  hairF: [P("bald", "Bald"), P("buzz", "Buzzed"), P("short", "Neat"), P("bowl", "Bowl"), P("part", "Side part"), P("curtain", "Curtains"), P("sweep", "Over one eye"), P("spiky", "Spiky"), P("wild", "Wild"), P("slick", "Swept back"), P("flame", "Flame"), P("mohawk", "Mohawk"), P("afro", "Afro"), P("hightop", "High top"), P("locs", "Locs"), P("rows", "Cornrows"), P("curls", "Curls"), P("tufts", "Rough cut"), P("widow", "Widow's peak"), P("veil", "Over both eyes"), P("hime", "Princess cut"), P("bolt", "Lightning"), P("peaks", "Two peaks"), P("pomp", "Pompadour"), P("twists", "Short twists"), P("under", "Undercut"), P("wind", "Windswept"), P("choppy", "Choppy fringe"), P("crown", "Crown braid"), P("thin", "Receding")],
+  hairB: [P("none", "Nothing"), P("nape", "To the nape"), P("bob", "Bob"), P("flick", "Flicked out"), P("shoulder", "To the shoulders"), P("long", "Long"), P("floor", "Very long"), P("wave", "Long waves"), P("high", "High ponytail"), P("low", "Low ponytail"), P("side", "Side ponytail"), P("messy", "Messy ponytail"), P("twin", "Twin tails"), P("twinlow", "Low twin tails"), P("buns", "Two buns"), P("knot", "Topknot"), P("puffs", "Two puffs"), P("braid", "Braid"), P("braids", "Two braids"), P("locs", "Long locs"), P("mane", "Mane"), P("wrap", "Wrapped tail"), P("half", "Half up"), P("rings", "Ringlets"), P("sprout", "Short tail"), P("trio", "Three braids")],
+  hairM: [P("none", "One colour"), P("streak", "Streak"), P("tips", "Dyed tips"), P("split", "Half and half"), P("roots", "Dark roots")],
+  glasses: [P("none", "None"), P("round", "Round"), P("square", "Square"), P("shades", "Dark"), P("goggles", "Goggles, pushed up"), P("patchR", "Eyepatch"), P("patchL", "Eyepatch, other eye"), P("mono", "One lens")],
+  mask: [P("none", "None"), P("cloth", "Cloth mask"), P("wraps", "Bandaged jaw"), P("filter", "Filter mask"), P("scarf", "Pulled-up scarf"), P("cat", "Cat mask", { need: "anbu" }), P("bird", "Bird mask", { need: "anbu" }), P("blank", "White mask", { need: "anbu" }), P("oni", "Demon mask", { need: "trials" })],
+  hat: [P("none", "Nothing"), P("band", "Headband", { need: "genin", common: true }), P("tilt", "Headband, over one eye", { need: "genin", common: true }), P("cap", "Headband, tied over", { need: "genin", common: true }), P("cut", "Headband, cut through", { need: "rogue" }), P("straw", "Straw hat"), P("beanie", "Wool hat"), P("hood", "Hood"), P("flower", "Flower"), P("ribbon", "Ribbon"), P("feather", "Feather"), P("clip", "Hair clips"), P("ears", "Festival ears"), P("horns", "Small horns", { need: "beast" }), P("kage", "The hat", { need: "kage" }), P("crown", "Paper crown", { need: "stair" })],
+  top: [P("tee", "T-shirt"), P("mesh", "Mesh shirt"), P("collar", "High collar"), P("gi", "Wrapped jacket"), P("open", "Open jacket"), P("vest", "Flak vest"), P("track", "Tracksuit"), P("wrap", "Sleeveless wrap"), P("tunic", "Tunic"), P("bind", "Chest wraps"), P("hoodie", "Hoodie"), P("blazer", "School blazer"), P("suit", "Suit and tie"), P("monk", "One bare shoulder"), P("stripes", "Striped"), P("dress", "Battle dress"), P("armour", "Lacquered armour"), P("robe", "Robe"), P("bare", "Nothing at all")],
+  legs: [P("trousers", "Trousers"), P("shorts", "Shorts"), P("wide", "Wide trousers"), P("skirt", "Skirt"), P("leggings", "Skirt and leggings"), P("cargo", "Pouches"), P("wrapped", "Wrapped shins"), P("torn", "Torn"), P("long", "Long skirt"), P("crop", "Cropped")],
+  coat: [P("none", "None"), P("cape", "Short cape"), P("cloak", "Long cloak"), P("high", "High-collared cloak"), P("haori", "Haori"), P("trench", "Long coat"), P("poncho", "Poncho"), P("medic", "Medic's coat"), P("fur", "Fur collar"), P("toggle", "Toggled greatcoat"), P("ragged", "Ragged cloak", { need: "left" }), P("kage", "Kage's robe", { need: "kage" })],
+  coatP: [P("none", "Plain"), P("hem", "Banded hem"), P("checks", "Checks"), P("mist", "Morning mist", { need: "dquiet" }), P("waves", "Harbour waves", { need: "dwayhome" }), P("peaks", "Mountain border", { need: "dslowclimb" }), P("leaves", "Falling leaves", { need: "dbroughthome" }), P("embers", "Embers", { need: "dnextflame" }), P("stars", "Constellation", { need: "doddsagainst" }), P("lamps", "Lit windows", { need: "dlights" }), P("seams", "Mended seams", { need: "dmended" }), P("plumes", "White feathers", { need: "dkeeper" }), P("rings", "Five rings", { need: "deverynature" }), P("rain", "Falling rain", { need: "akatsuki" })],
+  feet: [P("sandals", "Sandals"), P("tall", "Tall sandals"), P("boots", "Boots"), P("bare", "Bare"), P("wraps", "Foot wraps"), P("geta", "Wooden clogs"), P("shoes", "Shoes")],
+  neck: [P("none", "None"), P("scarf", "Scarf"), P("long", "Long scarf"), P("band", "Headband", { need: "genin", common: true }), P("beads", "Beads"), P("collar", "Choker"), P("stone", "Crystal necklace")],
+  hands: [P("none", "Bare"), P("gloves", "Gloves"), P("fingerless", "Fingerless"), P("plated", "Plated"), P("wraps", "Wraps"), P("band", "Arm bands")],
+  carry: [P("none", "Nothing"), P("sword", "Sword on the back"), P("hip", "Sword at the hip"), P("scroll", "Great scroll"), P("fan", "War fan"), P("umbrella", "Umbrella"), P("gourd", "Gourd"), P("twin", "Two swords"), P("staff", "Staff"), P("pouch", "Pouches"), P("cleaver", "Great cleaver", { need: "legend" })],
+};
+/* What has to have happened before you may wear something. What you were given for who you are is yours, and the next
+   life earns it again. What you made, won or can hand down belongs to the family once anybody in it has earned it.
+   n: how, to somebody who has not.  ok(c): has this life done it.  at(c): how far along, or null.  live: only while it is true */
+const some1 = (o) => Object.values(o.gear || {}).concat(o.bag || []);
+export const UNLOCKS = {
+  genin: { n: "Become a Genin", ok: (c) => c.rank >= 2 || !!c.rogue, live: true },
+  rogue: { n: "Leave a village behind", ok: (c) => !!c.rogue },
+  anbu: { n: "Serve in the ANBU", ok: (c) => !!c.anbu },
+  kage: { n: "Become Kage", ok: (c) => c.rank >= 6 },
+  akatsuki: { n: "Join the Akatsuki", ok: (c) => !!c.akatsuki },
+  beast: { n: "Hold a tailed beast", ok: (c) => !!c.beast },
+  seal: { n: "Carry a curse mark", ok: (c) => !!c.curse },
+  legend: { n: "Own a legendary weapon", ok: (c) => some1(c).some((g) => g && g.legend), live: true },
+  trials: { n: "Pass twelve trials", fam: true, ok: (c) => trials(c) >= 12, at: (c) => trials(c) + " of 12" },
+  stair: { n: "Reach step 15 of the Stair", fam: true, ok: (c) => ((c.prove || {}).best || 0) >= 15, at: (c) => ((c.prove || {}).best || 0) + " of 15" },
+  left: { n: "Somebody in the family leaves a village behind", fam: true, ok: (c) => !!c.rogue },
+};
+/* coat patterns: one for each of these Deeds, and the family keeps them. [the Deed, how it is done] */
+export const WOVEN = { quiet: "Reach seventy without taking a life", wayhome: "Leave your village, earn a pardon, and come back", slowclimb: "Become a Jonin after thirty-five", broughthome: "Complete fifty missions without losing a teammate", nextflame: "Raise a child who grows stronger than you", oddsagainst: "Beat ten opponents as strong as you or stronger", lights: "Stay married for thirty years", mended: "Win back a child who had stopped coming by", keeper: "Do what a parent asked of you", everynature: "Hold all five chakra natures" };
+Object.keys(WOVEN).forEach((d) => { UNLOCKS["d" + d] = { n: WOVEN[d], fam: true, ok: (c) => !!(c.deeds || {})[d], by: (c) => ({ by: c.deeds[d].who, y: c.deeds[d].y }) }; });
+/* what the Akatsuki wear: a greatcoat with the rain of the village they started in */
+export const RAINCOAT = { coat: "toggle", coatC: "#2f3b4d", coatP: "rain", patC: "#c4d2da", mask: "none" };
+/* what a Deed lets the family wear, by name */
+export const wovenFor = (d) => (PARTS.coatP.find((p) => p.need === "d" + d) || {}).n || null;
+const trials = (c) => Object.keys((c.prove || {}).done || {}).length;
+export const NEEDS = Object.fromEntries(Object.entries(UNLOCKS).map(([k, u]) => [k, u.n]));
+const did = (c, k) => { try { return !!UNLOCKS[k].ok(c); } catch (e) { return false; } };
+/* everything this person may wear: what they have done, and what the family has */
+export const earned = (c) => (c ? Object.keys(UNLOCKS).filter((k) => did(c, k) || (!UNLOCKS[k].live && (UNLOCKS[k].fam ? (c.fam || {})[k] : (c.unl || {})[k]))) : []);
+/* written down when it happens, with the name and the year, so that it is still there when it has stopped being true */
+export function noteEarned(c) { const fresh = []; Object.keys(UNLOCKS).forEach((k) => { const u = UNLOCKS[k]; if (u.live || !did(c, k)) return; const f = u.fam ? "fam" : "unl"; c[f] = c[f] || {}; if (c[f][k]) return; c[f][k] = u.fam ? (u.by ? u.by(c) : { by: c.name, y: c.year }) : c.year || 1; fresh.push(k); }); return fresh; }
+/* looks saved to wear again, in any life in this browser. got: what the browser had opened before unlocks belonged to anybody */
+const KEY = "shinobiLife.wardrobe.v1";
+export function wardrobe() { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { got: Array.isArray(v.got) ? v.got : [], fits: Array.isArray(v.fits) ? v.fits : [] }; } catch (e) { return { got: [], fits: [] }; } }
+export function saveWardrobe(w) { try { localStorage.setItem(KEY, JSON.stringify(w)); } catch (e) { /* it only means asking again */ } }
+export const partOf = (slot, id) => (PARTS[slot] || []).find((p) => p.id === id);
+export const mayWear = (slot, id, got) => { const p = partOf(slot, id); return !!p && (!p.need || got.includes(p.need)); };
+/* how each temperament stands */
+export const STANCE = { loyal: "chest", stubborn: "cross", curious: "chin", merciful: "open", jealous: "hip", reckless: "fist", patient: "low", charming: "wave", blunt: "hips", greedy: "pockets", gentle: "clasp", suspicious: "half" };
+export const BANDS = ["band", "tilt", "cap", "cut"];
+
+/* ---------- chance, but the same chance every time for the same name ---------- */
+export const hash = (s) => { let h = 2166136261; String(s || "").split("").forEach((c) => { h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; }); return h; };
+export function dice(seed) { let a = typeof seed === "number" ? seed >>> 0 : hash(seed); const next = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return { f: next, of: (l) => l[Math.floor(next() * l.length)], p: (n) => next() * 100 < n, n: (k) => Math.floor(next() * k) }; }
+const some = (r, slot, weights) => { const list = PARTS[slot].filter((p) => (!p.need || p.common) && (!weights || weights[p.id] !== 0)); if (!weights) return r.of(list).id; const t = list.reduce((a, p) => a + (weights[p.id] || 1), 0); let x = r.f() * t; for (const p of list) { x -= weights[p.id] || 1; if (x <= 0) return p.id; } return list[0].id; };
+export const mixHex = (a, b, f) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * f).toString(16).padStart(2, "0")).join(""); };
+
+/* outfits whose colours go together, so that a random person looks dressed and not spilled on */
+const SETS = [["#2b3950", "#a9a8a2", "#1f2430", "#8f3a2f"], ["#5d6b4a", "#d2b87e", "#2b3950", "#c25a35"], ["#8f3a2f", "#ece9df", "#3d3a36", "#d9912f"], ["#24474a", "#e3c04a", "#1f2430", "#a9824f"], ["#ece9df", "#8f3a2f", "#3d3a36", "#5a2f2c"], ["#4a3140", "#d2b87e", "#3d3a36", "#a8587a"], ["#51402c", "#d2b87e", "#5d6b4a", "#c25a35"], ["#6b4a80", "#ece9df", "#1f2430", "#e3c04a"], ["#35506f", "#e3c04a", "#51402c", "#ece9df"], ["#1f2430", "#c25a35", "#1f2430", "#c25a35"], ["#2f5a45", "#ece9df", "#51402c", "#d9912f"], ["#a9a8a2", "#2b3950", "#2b3950", "#4f7fa3"], ["#d9912f", "#1f2430", "#3d3a36", "#35506f"], ["#a8587a", "#ece9df", "#4a3140", "#e3c04a"], ["#7a5534", "#ece9df", "#3d3a36", "#2f5a45"], ["#4f7fa3", "#ece9df", "#d2b87e", "#8f3a2f"]];
+/* some families run true. Loose likelihoods, not rules */
+const CLAN = {
+  Uchiha: { hair: ["#17151c"], eyes: ["#2b2024"], skin: [0, 4] }, Hyuga: { hair: ["#17151c", "#2d2320"], eyes: ["#d8dde6"], skin: [0, 4] }, Uzumaki: { hair: ["#b5402c", "#7d2430"], eyes: ["#7d55b0", "#3b62b5"] }, Senju: { hair: ["#2d2320", "#ece8df", "#4a3021"] },
+  Hatake: { hair: ["#ece8df", "#9aa0a8"] }, Yamanaka: { hair: ["#e6cf8c", "#c79a4a"], eyes: ["#4f9ac2", "#7fa9d6"] }, Nara: { hair: ["#17151c", "#2d2320"], back: "knot" }, Akimichi: { hair: ["#a8643c", "#4a3021"], build: "big" }, Inuzuka: { hair: ["#2d2320", "#4a3021"], mark: "fangs", markC: "#8f2f2a" }, Aburame: { glasses: "shades", hair: ["#2d2320"] },
+  Hozuki: { hair: ["#ece8df", "#9aa0a8"], mouth: "fang" }, Kaguya: { hair: ["#ece8df"], mark: "dots", markC: "#8f2f2a" }, Hoshigaki: { hair: ["#3d4f94"], skin: "#8db3c6", mouth: "fang" }, Otsutsuki: { hair: ["#ece8df"], skin: [0, 2] },
+};
+/* the women of the histories, by first name: the rest are read off the lists names are drawn from */
+const WOMEN = new Set("Mito Toka Tsunade Kushina Rin Kurenai Anko Shizune Sakura Hinata Hanabi Ino Tenten Temari Karin Konan Tayuya Guren Mei Samui Karui Mabui Yugito Fu Chiyo Pakura Kurotsuchi Kaguya Sarada Himawari Sumire Chocho Eida Delta Mirai Yugao Tsume Hana Moegi Mikoto Biwako Natsu Tsubaki Matsuri".split(" "));
+export const isWoman = (name) => { const w = String(name).replace(/^(Lady|Lord|Old|Elder|Captain|The) (?=\S)/, "").split(" "); return F_NAMES.includes(w[0]) || WOMEN.has(w[0]) || WOMEN.has(w[1]) && w[0].length < 3; };
+/* o: { clan, gender, rank, team, look } */
+export function randomLook(seed, o) {
+  const x = o || {}, r = dice(seed), words = String(seed).split(" "), C = CLAN[x.clan] || CLAN[words[words.length - 1]] || {}, set = r.of(SETS); const f = x.gender ? x.gender === "f" : isWoman(seed), m = !f; const vest = r.p(55), any = some(r, "top", { bare: 0.1, vest: 0.3, armour: 0.3, dress: m ? 0.1 : 1, bind: 0.5, suit: 0.3, blazer: 0.4 }), plain = r.p(80);
+  const skin = typeof C.skin === "string" ? C.skin : Array.isArray(C.skin) ? SKINS[C.skin[0] + r.n(C.skin[1] - C.skin[0] + 1)] : r.of(SKINS); const dark = SKINS.indexOf(skin) >= 7;
+  const hair = C.hair ? r.of(C.hair) : r.p(dark ? 82 : 62) ? r.of(HAIRS.slice(0, dark ? 4 : 7)) : r.of(HAIRS); const eye = C.eyes ? r.of(C.eyes) : r.p(55) ? r.of(EYES.slice(0, 5)) : r.of(EYES);
+  const hairF = some(r, "hairF", { bald: 0.5, thin: 0, mohawk: 0.5, veil: 0.5, afro: dark ? 3 : 0.5, locs: dark ? 3 : 0.5, rows: dark ? 3 : 0.3, hightop: dark ? 2 : 0.3, hime: m ? 0.3 : 2, twists: dark ? 3 : 0.3, crown: m ? 0.15 : 1.2, under: f ? 0.4 : 1.2, buzz: f ? 0.4 : 1.2 });
+  const alone = ["bald", "buzz", "afro", "hightop", "mohawk", "thin"].includes(hairF);
+  return mend({
+    skin, build: C.build || some(r, "build", { mid: 4, big: 0.6 }), height: some(r, "height", { mid: 3 }), head: some(r, "head"), eyes: some(r, "eyes", { shut: 0.3, dot: 0.6, lashes: m ? 0.3 : 2 }), eyeL: eye, eyeR: r.p(3) ? r.of(EYES) : eye,
+    brow: some(r, "brow", { none: 0.3, plain: 3 }), mouth: C.mouth || some(r, "mouth", { flat: 3, open: 0.3, straw: 0.4, fang: 0.5 }), nose: some(r, "nose", { none: 2, dot: 3 }), mark: C.mark || (r.p(28) ? some(r, "mark", { none: 0 }) : "none"), markC: C.markC || r.of(["#8f2f2a", "#3d4f94", "#2b2024", "#7a4d8f"]), scar: r.p(12) ? some(r, "scar", { none: 0 }) : "none", beard: m && r.p(20) ? some(r, "beard", { none: 0, long: 0.4 }) : "none",
+    hairF, hairB: C.back && r.p(60) ? C.back : alone ? "none" : hairF === "locs" ? r.of(["locs", "none", "high", "nape"]) : hairF === "rows" ? r.of(["braids", "nape", "puffs", "none", "braid"]) : some(r, "hairB", { none: m ? 6 : 1, nape: 2, floor: 0.4, puffs: dark ? 2 : 0.2, locs: 0, half: m ? 0.5 : 1.4, rings: m ? 0.1 : 1, trio: m ? 0.3 : 0.7, twin: m ? 0.1 : 1, twinlow: m ? 0.1 : 1, buns: m ? 0.1 : 1, braids: m ? 0.3 : 1 }), hairC: hair, hairC2: r.of(HAIRS), hairM: r.p(9) ? some(r, "hairM", { none: 0 }) : "none",
+    glasses: C.glasses || (r.p(10) ? some(r, "glasses", { none: 0, mono: 0.3, patchL: 0.4, patchR: 0.4 }) : "none"), mask: r.p(9) ? r.of(["cloth", "wraps", "scarf", "filter"]) : "none", hat: x.civil ? (plain ? "none" : ["straw", "beanie", "flower", "ribbon"][hash(seed) % 4]) : r.of(["band", "band", "band", "tilt", "cap", "none", "clip"]), bandC: r.of(["#23304a", "#23304a", "#5a2420", "#1f2430", "#2f5a45"]),
+    top: x.rank >= 3 && vest ? "vest" : x.civil && ["vest", "armour", "bare", "bind"].includes(any) ? "tunic" : any, topC: set[0], trimC: set[1], legs: some(r, "legs", { trousers: 3, skirt: m ? 0.05 : 1, leggings: m ? 0.05 : 1.4, long: m ? 0.1 : 0.7 }), legsC: set[2], coat: r.p(14) ? some(r, "coat", { none: 0 }) : "none", coatC: r.of([set[2], set[3], "#1f2430"]), coatP: ["none", "none", "none", "hem", "checks"][hash("cloth:" + seed) % 5], patC: set[1],
+    feet: some(r, "feet", { sandals: 4, geta: 0.4, bare: 0.3 }), feetC: "#23232b", neck: r.p(24) ? some(r, "neck", { none: 0 }) : "none", neckC: set[3], hands: r.p(40) ? some(r, "hands", { none: 0 }) : "none", carry: r.p(48) ? some(r, "carry", { none: 0, umbrella: 0.4, gourd: 0.3, fan: 0.4 }) : "none",
+  });
+}
+const COLOURS = { skin: SKINS[3], eyeL: EYES[1], eyeR: EYES[1], markC: "#8f2f2a", hairC: HAIRS[1], hairC2: HAIRS[10], bandC: "#23304a", topC: CLOTHS[1], trimC: CLOTHS[11], legsC: CLOTHS[20], coatC: CLOTHS[0], patC: CLOTHS[23], feetC: "#23232b", neckC: CLOTHS[13] };
+const PLAIN = { build: "mid", height: "mid", hat: "band" };
+export function mend(l) { const o = { ...(l || {}), v: 1 }; Object.keys(PARTS).forEach((k) => { if (!partOf(k, o[k])) o[k] = PLAIN[k] || (partOf(k, "none") ? "none" : PARTS[k][0].id); }); Object.keys(COLOURS).forEach((k) => { if (!/^#[0-9a-f]{6}$/i.test(o[k] || "")) o[k] = COLOURS[k]; }); return o; }
+/* Who can have a beard: men, from sixteen. Everything that draws or changes somebody goes through this, so there is
+   no way round it: not the mirror, a saved look, an old save or a stranger's name. who: { gender, age } */
+export const BEARD_AGE = 16;
+export const canBeard = (who) => !!who && who.gender !== "f" && !(typeof who.age === "number" && who.age < BEARD_AGE);
+export const shave = (l, who) => (l && l.beard && l.beard !== "none" && !canBeard(who) ? { ...l, beard: "none" } : l);
+/* the look a person has always had, if nobody ever chose one. A boy keeps the beard he was given at creation, and grows it at sixteen */
+export const lookFor = (c) => shave(c.look ? mend(c.look) : randomLook(c.name, { clan: c.clan, gender: c.gender, rank: c.rank }), { gender: c.gender });
+
+/* Colouring is somewhere between two parents, and usually nearer one of them than the middle. 0 is one parent, 1 the other */
+const between = (r) => Math.sin((r.f() * Math.PI) / 2) ** 2;
+/* a child of two people: colouring from between them, features from one or the other, and their own taste in clothes */
+export function childLook(a, b, name, o) {
+  const r = dice("child:" + name), own = randomLook("own:" + name, o), A = mend(a), B = mend(b), one = (k) => (r.p(50) ? A : B)[k]; const ia = SKINS.indexOf(A.skin), ib = SKINS.indexOf(B.skin);
+  const skin = ia >= 0 && ib >= 0 ? SKINS[Math.max(0, Math.min(SKINS.length - 1, Math.round(ia + (ib - ia) * between(r))))] : one("skin"); const nat = (L) => L.born || (L.hairM === "roots" ? L.hairC2 : L.hairC); const hair = mixHex(nat(A), nat(B), between(r)); const eye = mixHex(A.eyeL, r.p(50) ? B.eyeL : B.eyeR, between(r));
+  return mend({ ...own, skin, hairC: hair, born: hair, eyeL: eye, eyeR: (A.eyeL !== A.eyeR || B.eyeL !== B.eyeR) && r.p(25) ? one("eyeR") : eye, eyes: one("eyes"), brow: one("brow"), nose: one("nose"), head: one("head"), mouth: r.p(60) ? one("mouth") : own.mouth, build: r.p(65) ? one("build") : own.build, hairF: r.p(45) ? one("hairF") : own.hairF, mark: ["fangs", "dots", "freckles", "mole", "brow"].includes(A.mark) && r.p(60) ? A.mark : ["fangs", "dots", "freckles", "mole", "brow"].includes(B.mark) && r.p(60) ? B.mark : own.mark, markC: A.markC, scar: "none", beard: "none", glasses: own.glasses, mask: "none" });
+}
+/* years show. Hair greys unless somebody is dyeing it */
+export function agedLook(l, age, dye) { if (!age || age < 45 || dye) return l; const f = Math.min(0.92, (age - 45) / 34); return { ...l, hairC: mixHex(l.hairC, "#d9d6cf", f), hairC2: mixHex(l.hairC2, "#d9d6cf", f * 0.8), old: age >= 62 }; }
+
+/* anybody at all, by name: the same person looks the same wherever you meet them */
+export const personLook = (name, o) => randomLook(name || "Nobody", o);
+export const spouseLook = (c) => (c.spouse ? (c.spouse.look ? mend(c.spouse.look) : personLook(c.spouse.name, { gender: c.spouse.gender })) : null);
+export const kidLook = (c, k) => { const other = spouseLook(c) || personLook("the other parent of " + k.name); return k.relative ? childLook(lookFor(c), personLook("aunt or uncle of " + k.name), k.name, { gender: k.gender }) : childLook(lookFor(c), other, k.name, { gender: k.gender }); };
+/* what an heir keeps when they become you */
+export const heirLook = (c, k, name, gender) => (k && k.look ? mend(k.look) : kidLook(c, k ? { ...k, name } : { name, gender }));
+/* a wound that shows */
+export function scarOn(c, id) {
+  if (id !== "scar" && id !== "eye") return; const l = lookFor(c);
+  c.look = id === "eye" ? { ...l, glasses: "patchR" } : { ...l, scar: l.scar === "none" ? ["eyeR", "eyeL", "cheek", "nose", "cross", "lip"][hash(c.name + c.year) % 6] : l.scar };
+}
+/* what you may not change in a mirror */
+export const FIXED = ["skin", "height", "build", "head", "eyes", "eyeL", "eyeR", "nose", "scar"];
+/* and what somebody born to people you played keeps as well: the hair they grew up with, though they can cut it how they like */
+export const INHERITED = ["hairC", "brow"];
+export const CLOTHES = ["glasses", "mask", "hat", "bandC", "top", "topC", "trimC", "legs", "legsC", "coat", "coatC", "coatP", "patC", "feet", "feetC", "neck", "neckC", "hands", "carry"];
+export const FULL_MASKS = ["cat", "bird", "blank", "oni"];
+export const hidden = (l) => !!l && FULL_MASKS.includes(l.mask);
+
+/* somebody you do not know, as a witness would put it */
+const HUES = [["black", "#17151c"], ["black", "#3d3b42"], ["brown", "#5a3a24"], ["fair", "#d9b765"], ["white", "#ece8df"], ["grey", "#8f959c"], ["red", "#b0402c"], ["pink", "#d9789a"], ["purple", "#7a4d8f"], ["blue", "#4569a8"], ["green", "#4d7f56"], ["orange", "#dd8438"]];
+export const hueOf = (hex) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const a = p(hex); return HUES.map(([n, h]) => [n, p(h).reduce((t, v, i) => t + (v - a[i]) ** 2, 0)]).sort((x, y) => x[1] - y[1])[0][0]; };
+const HAIRY = { spiky: "spiky", wild: "wild", afro: "an afro of", locs: "locs of", rows: "cornrows of", curls: "curly", mohawk: "a mohawk of", slick: "swept-back", bolt: "wild", peaks: "wild", flame: "tall", hightop: "a high top of", pomp: "a great wave of", twists: "twists of", wind: "windblown", crown: "braided" };
+const LONG = { long: "long", floor: "very long", wave: "long, waving", mane: "a mane of", braid: "braided", braids: "braided", high: "tied-back", twin: "twin tails of", locs: "locs of", rings: "ringlets of", trio: "braided" };
+export function describe(l) {
+  const size = l.height === "tall" ? (l.build === "big" || l.build === "broad" ? "Big and tall" : "Tall") : l.height === "short" ? "Short" : l.build === "slim" ? "Slight" : l.build === "big" ? "Heavy-set" : l.build === "broad" ? "Broad" : "Nobody you would look at twice"; const hw = LONG[l.hairB] || HAIRY[l.hairF]; const bits = [];
+  if (hidden(l)) bits.push({ cat: "a cat mask", bird: "a bird mask", blank: "a white mask", oni: "a demon's face over their own" }[l.mask]); else if (l.hat === "straw" || l.hat === "hood") bits.push(l.hat === "straw" ? "a straw hat pulled low" : "a hood"); else bits.push(l.hairF === "bald" && l.hairB === "none" ? "no hair at all" : (hw ? hw + " " : "") + hueOf(l.hairC) + " hair");
+  if (l.scar !== "none") bits.push(l.scar === "burn" ? "an old burn" : "a scar " + { eyeR: "through one eye", eyeL: "through one eye", cheek: "on the cheek", cross: "like a cross on the cheek", nose: "across the nose", lip: "through the lip", brow: "on the forehead" }[l.scar]); else if (["patchR", "patchL"].includes(l.glasses)) bits.push("an eyepatch"); else if (["cloth", "wraps", "filter", "scarf"].includes(l.mask)) bits.push("half the face covered"); else if (l.beard !== "none" && l.beard !== "stubble") bits.push("a " + { tache: "moustache", goatee: "goatee", full: "beard", strap: "thin beard", long: "long beard", burns: "pair of sideburns" }[l.beard]);
+  return size + ", with " + bits.join(" and ") + ".";
+}

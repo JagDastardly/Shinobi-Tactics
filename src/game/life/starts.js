@@ -1,0 +1,194 @@
+/* Canon starts, relationships, the Otsutsuki */
+import "../battle/engine.jsx"; /* load order: keep this line first */
+import { MOVES } from "../data/jutsu.js";
+import { P, cl, pick, roll, rr } from "../core/helpers.js";
+
+
+/* ============================ PLAYING A NAME FROM THE HISTORIES ============================ */
+/* squads as the records have them: three genin and the jonin who got them */
+export const SQUADS = {
+  team7:   { n: "Team Seven", sensei: "Kakashi Hatake", mates: ["Naruto Uzumaki", "Sakura Haruno", "Sasuke Uchiha"], d: "The team that got the Copy Ninja and never once let him rest." },
+  team8:   { n: "Team Eight", sensei: "Kurenai Yuhi", mates: ["Hinata Hyuga", "Kiba Inuzuka", "Shino Aburame"], d: "Trackers. Whatever is hiding, they find it." },
+  team10:  { n: "Team Ten", sensei: "Asuma Sarutobi", mates: ["Shikamaru Nara", "Ino Yamanaka", "Choji Akimichi"], d: "Ino-Shika-Cho, the formation their fathers ran before them." },
+  guy:     { n: "Team Guy", sensei: "Might Guy", mates: ["Rock Lee", "Neji Hyuga", "Tenten"], d: "The taijutsu team. They run everywhere and they mean it." },
+  sand:    { n: "The Sand Siblings", sensei: "Baki", mates: ["Gaara", "Temari", "Kankuro"], d: "Three of the Kazekage's children and the beast in the youngest." },
+  minato:  { n: "Team Minato", sensei: "Minato Namikaze", mates: ["Kakashi Hatake", "Obito Uchiha", "Rin Nohara"], d: "The war team. Two of the three do not come home." },
+  sannin:  { n: "The Sannin", sensei: "Hiruzen Sarutobi", mates: ["Jiraiya", "Tsunade", "Orochimaru"], d: "Three students of the Third who came out of Amegakure with a title." },
+  next7:   { n: "Team Konohamaru", sensei: "Konohamaru Sarutobi", mates: ["Boruto Uzumaki", "Sarada Uchiha", "Mitsuki"], d: "The new Team Seven, and everyone says so within earshot." },
+};
+
+/* names you can be born as, or take the seat as */
+export const CANON_STARTS = [
+  { id: "own", n: "Nobody yet", d: "Your own name, your own blood, and whatever you make of it.", era: null },
+  /* --- born as --- */
+  { id: "naruto", n: "Naruto Uzumaki", role: "born", era: "naruto", born: 983, village: "konoha", clan: "Uzumaki", squad: "team7", beast: 9,
+    stats: { nin: 46, tai: 38, gen: 12, int: 20, spd: 40, ck: 92 }, jutsu: ["Shadow Clone Jutsu", "Rasengan"], d: "The Nine-Tails is already in you and the village already hates you for it. Everything else you have to earn twice." },
+  { id: "sasuke", n: "Sasuke Uchiha", role: "born", era: "naruto", born: 983, village: "konoha", clan: "Uchiha", squad: "team7", kg: "Sharingan",
+    stats: { nin: 52, tai: 46, gen: 44, int: 58, spd: 54, ck: 48 }, jutsu: ["Fire Style: Fireball Jutsu", "Lightning Style: Lightning Blade"], d: "Your clan is dead and your brother did it. You start ahead of everyone and behind on the only thing you want." },
+  { id: "sakura", n: "Sakura Haruno", role: "born", era: "naruto", born: 983, village: "konoha", clan: "Civilian-born", squad: "team7",
+    stats: { nin: 40, tai: 30, gen: 52, int: 74, spd: 36, ck: 34 }, jutsu: ["Mystical Palm Jutsu"], d: "No clan, no bloodline, the best chakra control in the class and everyone underestimating you." },
+  { id: "hinata", n: "Hinata Hyuga", role: "born", era: "naruto", born: 983, village: "konoha", clan: "Hyuga", squad: "team8", kg: "Byakugan",
+    stats: { nin: 30, tai: 54, gen: 26, int: 52, spd: 48, ck: 44 }, jutsu: ["Gentle Fist"], d: "Heiress of the main house and quietly written off by it. Everything you are good at, they have decided not to see." },
+  { id: "ino", n: "Ino Yamanaka", role: "born", era: "naruto", born: 983, village: "konoha", clan: "Yamanaka", squad: "team10",
+    stats: { nin: 36, tai: 30, gen: 58, int: 62, spd: 42, ck: 38 }, jutsu: ["Mind Body Switch Jutsu"], d: "You go into other people's heads for a living. It is the family trade and nobody warns you what it costs." },
+  { id: "temari", n: "Temari", role: "born", era: "naruto", born: 980, village: "suna", clan: "Sabaku", squad: "sand",
+    stats: { nin: 52, tai: 34, gen: 24, int: 70, spd: 46, ck: 50 }, jutsu: ["Wind Style: Great Sickle Weasel"], d: "The Kazekage's sister, the best tactical mind in the delegation, and the one holding the family together." },
+  { id: "saradaS", n: "Sarada Uchiha", role: "born", era: "boruto", born: 1005, village: "konoha", clan: "Uchiha", squad: "next7", kg: "Sharingan",
+    stats: { nin: 44, tai: 40, gen: 38, int: 66, spd: 44, ck: 42 }, jutsu: ["Fire Style: Fireball Jutsu", "Mystical Palm Jutsu"], d: "Your father is a rumour and your mother is the strongest person you know. You have said out loud that you intend to be Hokage." },
+  { id: "shikamaru", n: "Shikamaru Nara", role: "born", era: "naruto", born: 983, village: "konoha", clan: "Nara", squad: "team10",
+    stats: { nin: 38, tai: 28, gen: 46, int: 98, spd: 30, ck: 36 }, jutsu: ["Shadow Possession Jutsu"], d: "Two hundred moves ahead and would rather be asleep." },
+  { id: "neji", n: "Neji Hyuga", role: "born", era: "naruto", born: 982, village: "konoha", clan: "Hyuga", squad: "guy", kg: "Byakugan",
+    stats: { nin: 34, tai: 62, gen: 30, int: 66, spd: 58, ck: 40 }, jutsu: ["Gentle Fist", "Eight Trigrams Sixty-Four Palms"], d: "The branch house's best, carrying a seal you did not agree to." },
+  { id: "gaara", n: "Gaara", role: "born", era: "naruto", born: 983, village: "suna", clan: "Sabaku", squad: "sand", beast: 1,
+    stats: { nin: 58, tai: 20, gen: 26, int: 44, spd: 30, ck: 76 }, jutsu: ["Magnet Style: Sand Binding Coffin", "Sand Shield"], d: "The One-Tail keeps you awake and keeps you alive. Nobody in your own village will stand near you." },
+  { id: "kakashiY", n: "Kakashi Hatake", copyNin: true, role: "born", era: "third", born: 966, village: "konoha", clan: "Hatake", squad: "minato", kg: "Sharingan", polymath: true, natures: ["Lightning"],
+    stats: { nin: 60, tai: 52, gen: 48, int: 76, spd: 62, ck: 46 }, jutsu: ["Lightning Style: Lightning Blade", "Lightning Style: False Darkness"], d: "Jonin at thirteen, your father's name around your neck, and a war on." },
+  { id: "boruto", n: "Boruto Uzumaki", role: "born", era: "boruto", born: 1006, village: "konoha", clan: "Uzumaki", squad: "next7",
+    stats: { nin: 50, tai: 44, gen: 30, int: 52, spd: 52, ck: 60 }, jutsu: ["Shadow Clone Jutsu", "Rasengan"], d: "Your father is the Hokage and is never home. The mark on your hand is nobody's fault yet." },
+  { id: "madara", n: "Madara Uchiha", role: "born", era: "warring", born: 858, village: "konoha", clan: "Uchiha", kg: "Sharingan", natures: ["Fire"],
+    stats: { nin: 52, tai: 50, gen: 44, int: 58, spd: 52, cha: 56 }, jutsu: ["Fire Style: Fireball Jutsu"],
+    d: "Eldest of five brothers in the Warring States. A river, a boy on the other bank, a clan, a village you name, a valley, sixty years beside a statue, a death that does not take, and the moon. All of it, in order." },
+  /* --- take the seat as --- */
+  { id: "hashirama", n: "Hashirama Senju", role: "kage", era: "founding", village: "konoha", clan: "Senju", kg: "Wood Release", seat: true, seatAge: 35,
+    stats: { nin: 96, tai: 82, gen: 74, int: 80, spd: 78, ck: 99 },
+    jutsu: ["Wood Style: Binding Roots", "Wood Style: Great Forest", "Wood Style: True Thousand Hands", "Water Style: Water Dragon Bullet", "Water Style: Wild Wave", "Sage Mode", "Shadow Clone Jutsu", "Body Flicker", "Substitution Jutsu"],
+    d: "The God of Shinobi, first to hold the hat, and the only man Madara ever feared." },
+  { id: "tobirama", n: "Tobirama Senju", role: "kage", era: "founding", village: "konoha", clan: "Senju", seat: true, seatAge: 38,
+    stats: { nin: 92, tai: 74, gen: 78, int: 96, spd: 90, ck: 84 },
+    jutsu: ["Water Style: Water Dragon Bullet", "Water Style: Grand Waterfall Flow", "Water Style: Hiding in Mist", "Water Style: Water Prison", "Flying Thunder God", "Shadow Clone Jutsu", "Body Flicker", "Edo Tensei"],
+    d: "Second Hokage. Invented half of what everyone else uses, and holds the seat for two years before the war takes you." },
+  { id: "hiruzen", n: "Hiruzen Sarutobi", role: "kage", era: "sannin", village: "konoha", clan: "Sarutobi", seat: true, seatAge: 22, polymath: true, natures: ["Fire", "Earth"],
+    stats: { nin: 94, tai: 76, gen: 88, int: 92, spd: 74, ck: 88 },
+    jutsu: ["Reaper Death Seal", "Fire Style: Fireball Jutsu", "Fire Style: Dragon Flame Bomb", "Fire Style: Great Fire Annihilation", "Earth Style: Mud Wall", "Earth Style: Earth Dome", "Earth Style: Mountain Uplift", "Shadow Clone Jutsu", "Body Flicker", "Substitution Jutsu", "Transformation Jutsu", "Chakra Sensing"],
+    d: "The Professor. Every technique in the village and a seat you will hold longer than anyone." },
+  { id: "minatoK", n: "Minato Namikaze", role: "kage", era: "third", village: "konoha", clan: "Namikaze", seat: true, seatAge: 23,
+    stats: { nin: 92, tai: 78, gen: 70, int: 94, spd: 99, ck: 82 },
+    jutsu: ["Flying Thunder God", "Rasengan", "Reaper Death Seal", "Contract Seal", "Five Elements Seal", "Sage Mode", "Body Flicker", "Shadow Clone Jutsu"],
+    d: "The Yellow Flash. Fourth Hokage, three years in the seat, and a night coming that you already know the shape of." },
+  { id: "tsunadeK", n: "Tsunade", role: "kage", era: "naruto", village: "konoha", clan: "Senju", seat: true, seatAge: 51,
+    stats: { nin: 84, tai: 96, gen: 62, int: 88, spd: 68, ck: 80 },
+    jutsu: ["Mystical Palm Jutsu", "Creation Rebirth", "Strength of a Hundred Seal", "Chakra Scalpel", "Poison Extraction", "Body Flicker"],
+    d: "Fifth Hokage, last of the Senju, and the best medic alive whether you want the job or not." },
+  { id: "kakashiK", n: "Kakashi Hatake", copyNin: true, role: "kage", era: "boruto", village: "konoha", clan: "Hatake", seat: true, seatAge: 31, polymath: true, natures: ["Lightning", "Water", "Earth"],
+    stats: { nin: 88, tai: 76, gen: 74, int: 92, spd: 80, ck: 70 },
+    jutsu: ["Lightning Style: Lightning Blade", "Lightning Style: Kirin", "Kamui", "Copy Wheel Eye", "Water Style: Water Dragon Bullet", "Earth Style: Mud Wall", "Fire Style: Fireball Jutsu", "Silent Killing", "Body Flicker", "Substitution Jutsu"],
+    d: "Sixth Hokage, and the only one who took the job because nobody else would." },
+  { id: "narutoK", n: "Naruto Uzumaki", role: "kage", era: "boruto", village: "konoha", clan: "Uzumaki", seat: true, seatAge: 31, beast: 9,
+    stats: { nin: 98, tai: 88, gen: 40, int: 70, spd: 90, ck: 99 },
+    jutsu: ["Shadow Clone Jutsu", "Multi-Shadow Clone Jutsu", "Rasengan", "Rasenshuriken", "Tailed Beast Rasengan", "Sage Mode", "Toad Sage Mode", "Six Paths Sage Mode", "Six Paths: Tailed Beast Rasenshuriken", "Tailed Beast Bomb", "Kurama Chakra Mode", "Baryon Mode"],
+    d: "Seventh Hokage. You got everything you said you would and the paperwork is endless." },
+];
+
+
+/* ============================ PEOPLE ============================ */
+/* relationships were a number. now they have a state, they drift when neglected,
+   and they do things on their own. */
+export const REL_STATES = [
+  { at: 0,  n: "estranged", d: "does not seek you out any more" },
+  { at: 20, n: "cool", d: "civil, and nothing past that" },
+  { at: 40, n: "steady", d: "you can rely on them for what you would ask anybody" },
+  { at: 62, n: "close", d: "would go out of their way, and has" },
+  { at: 80, n: "would die for you", d: "and both of you know it, and neither says it" },
+];
+
+export const relState = (v) => REL_STATES.filter((r) => (v || 0) >= r.at).pop() || REL_STATES[0];
+
+export function relationTick(c, L) {
+  const drift = (o, floor) => { if (!o) return; if (o.rel === undefined) return; if (roll(45)) o.rel = cl(o.rel - rr(1, 3), floor || 0, 100); };
+  /* people you do not see drift. it is not personal and that is the problem. */
+  (c.team || []).forEach((t) => { if (t.alive) drift(t, 0); });
+  if (c.sensei && c.sensei.alive) drift(c.sensei, 0);
+  (c.kids || []).forEach((k) => { if (!k.dead && roll(35)) k.bond = cl((k.bond || 50) - rr(1, 2)); });
+  /* and they act on their own */
+  if (roll(9)) {
+    const alive = (c.team || []).filter((t) => t.alive);
+    if (alive.length) {
+      const t = pick(alive);
+      const st = relState(t.rel);
+      if (t.rel >= 70 && roll(50)) { c.health = cl(c.health + rr(3, 8)); P(L, t.name + " turned up at your door with food and did not explain why. They knew.", "g"); }
+      else if (t.rel <= 22 && roll(45)) { P(L, "You have not spoken to " + t.name + " properly in two years. Neither of you has decided that, it has just happened.", "b"); }
+      else if (roll(25)) P(L, pick([
+        t.name + " asked you to stand at their wedding. You said yes before they finished.",
+        t.name + " has started requesting the same missions you take. Neither of you has mentioned it.",
+        "You and " + t.name + " got drunk and said the things people say once. Both of you were fine about it in the morning.",
+      ]), "g");
+    }
+  }
+  if ((c.kids || []).some((k) => k.bond <= 15 && !k.dead) && roll(10)) {
+    const k = c.kids.find((x) => x.bond <= 15 && !x.dead);
+    if (k && !k.estranged) { k.estranged = true; P(L, k.name + " has stopped coming by. They are old enough now to make that choice and they have made it.", "b"); }
+  }
+}
+
+
+/* ============================ THE OTSUTSUKI ============================ */
+/* They are not shinobi. They are what shinobi are made out of, and they came back for it. */
+/* the blood before you. all of them are long dead — that is the point of listing them. */
+export const OTSUTSUKI_ANCESTORS = [
+  { id: "kaguya", n: "Kaguya Otsutsuki", d: "The one who ate the fruit first. Mother of the clan as the world came to know it, and the reason there is a moon." },
+  { id: "hagoromo", n: "Hagoromo Otsutsuki", d: "The Sage of the Six Paths. Split the Ten-Tails apart rather than let the world die with him, and gave it ninjutsu on the way out." },
+  { id: "hamura", n: "Hamura Otsutsuki", d: "The quieter brother. Took the Byakugan line to the far side of the moon and founded the branch of the clan that still watches from there." },
+  { id: "ashura", n: "Ashura Otsutsuki", d: "Hagoromo's younger son. Chosen for his heart rather than his gift. The root of every will-of-fire clan since." },
+  { id: "indra", n: "Indra Otsutsuki", d: "Hagoromo's elder son. Chosen for nothing, and resented it his whole life. The root of the Sharingan line." },
+];
+
+export const DOJUTSU_PATHS = [
+  { id: "byakugan", n: "Byakugan", tier: 1,
+    d: "Three hundred and sixty degrees, through walls, down to the chakra in a person's arm.",
+    needs: () => true,
+    grants: ["Eight Trigrams Sixty-Four Palms", "Gentle Fist: Vacuum Palm"],
+    stats: { int: 8, spd: 6 } },
+  { id: "tenseigan", n: "Tenseigan", tier: 3,
+    d: "Byakugan and Otsutsuki blood in the same skull. It bends what things weigh.",
+    needs: (c) => c.eye && c.eye.t === "Byakugan" && (c.otsu || 0) >= 30,
+    grants: ["Tenseigan Chakra Mode", "Golden Wheel Reincarnation Explosion", "Gravity Seal: Pull"],
+    stats: { nin: 14, cha: 16, spd: 10 }, form: "tenseigan" },
+  { id: "rinnegan", n: "Rinnegan", tier: 4,
+    d: "The eye at the root of it. Seven paths, and life and death treated as a filing problem.",
+    needs: (c) => ((c.eye && c.eye.mangekyo) || (c.otsu || 0) >= 45),
+    grants: ["Almighty Push", "Universal Pull", "Preta Path Absorption"],
+    stats: { nin: 18, cha: 14, int: 10 } },
+  { id: "rinnesharingan", n: "Rinne Sharingan", tier: 5,
+    d: "One eye, in the middle of the forehead, older than any clan that claims a piece of it.",
+    needs: (c) => (c.otsu || 0) >= 70 && c.fruit,
+    grants: ["Infinite Tsukuyomi", "Rinne Sharingan: Reflection"],
+    stats: { nin: 20, cha: 22, gen: 20 }, form: "rinnesharingan" },
+  { id: "jogan", n: "Jogan", tier: 3,
+    d: "Nobody knows what it is. It sees the places between one world and another and opens them.",
+    needs: (c) => (c.clan === "Otsutsuki" || c.karmaHost) && c.age >= 8 && (c.otsu || 0) >= 20,
+    grants: ["Jogan: Dimensional Sight", "Vanishing Rasengan"],
+    stats: { int: 16, gen: 12 } },
+];
+
+export const OTSU_MOVES = [
+  { n: "Tenseigan Chakra Mode", t: 6, k: "buff", p: 0, c: 40, e: "atk" },
+  { n: "Golden Wheel Reincarnation Explosion", t: 6, k: "nin", p: 175, c: 62, e: "burn" },
+  { n: "Gravity Seal: Pull", t: 5, k: "nin", p: 96, c: 30, e: "stun" },
+  { n: "Infinite Tsukuyomi", t: 6, k: "gen", p: 190, c: 70, e: "stun" },
+  { n: "Rinne Sharingan: Reflection", t: 6, k: "gen", p: 150, c: 52, e: "acc" },
+  { n: "Jogan: Dimensional Sight", t: 5, k: "buff", p: 0, c: 22, e: "acc" },
+  { n: "Vanishing Rasengan", t: 5, k: "nin", p: 118, c: 36, e: null },
+  { n: "Gentle Fist: Vacuum Palm", t: 4, k: "tai", p: 84, c: 16, e: null },
+  { n: "All-Killing Ash Bones", t: 6, k: "wep", p: 168, c: 48, e: null },
+  { n: "Expansive Truth-Seeking Ball", t: 6, k: "nin", p: 182, c: 58, e: "burn" },
+  { n: "Chakra Fruit Harvest", t: 6, k: "heal", p: 140, c: 40, e: null },
+  { n: "Karma: Rewrite", t: 6, k: "buff", p: 0, c: 44, e: "def" },
+];
+
+OTSU_MOVES.forEach((m) => { if (!MOVES[m.n]) MOVES[m.n] = { name: m.n, tier: m.t, kind: m.k, nature: null, pow: m.p, cost: m.c, eff: m.e || null }; });
+
+/* they do not age the way people do, and the power is in the blood rather than the training */
+export function otsutsukiTick(c, L) {
+  if (c.clan !== "Otsutsuki" && !c.karmaHost) return;
+  c.otsu = (c.otsu || 0) + (c.clan === "Otsutsuki" ? rr(1, 3) : 1);
+  if (c.clan === "Otsutsuki") {
+    /* a century is a season to them */
+    if (c.age > 30 && roll(70)) c.health = cl(c.health + rr(1, 4));
+    if (c.age === 40) P(L, "You have stopped changing. Everybody who was your age is grey and you are not, and they have started to notice.", "e");
+  }
+  if (c.otsu === 20) P(L, "The chakra in you has stopped behaving like chakra. It does not run out the way it did.", "e");
+  if (c.otsu === 45) P(L, "You can feel the tree in the ground somewhere under all this, waiting to be planted.", "e");
+  if (c.karma && !c.karmaBack && !c.alive) { /* handled at death */ }
+}
+
+export const otsuAvailable = (c) => c.clan === "Otsutsuki" || c.karmaHost || (c.otsu || 0) >= 20 || c.karma;

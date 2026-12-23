@@ -1,0 +1,55 @@
+/* A scene on screen: the choice, then what came of it */
+import React from "react";
+import { SERIF, T } from "../core/theme.js";
+import { AH } from "../world/calendar.js";
+import { SCENES, answerScene, currentScene, personOf, val } from "../systems/scenes.js";
+import { relState } from "../life/starts.js";
+import { glass } from "../ui/art.jsx";
+import { Option, Row, useDialog } from "../ui/pieces.jsx";
+import { faceFor } from "../ui/figures.js";
+import { Figure } from "../ui/look.jsx";
+import { optionNote, suits } from "../systems/temper.js";
+
+/* keeps the keyboard and a screen reader inside whatever is being asked. There is no way out but an answer */
+export function Moment({ label, children }) { const ref = useDialog(null); return <div ref={ref} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>; }
+export function sceneModal(game) {
+  const { c, accent, commit, bt, quest, yearFlash } = game;
+  if (!c || c.alive === false || bt || quest || c.dilemma || c.scene || c.investiture || c.eyeAwake || c.chunin || c.raid || c.hit || yearFlash != null) return null;
+  const shell = (kids) => (
+    <Moment label="A moment"><div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sl-scene" style={{ background: T.bg + "ee" }}>
+      <div style={{ ...glass(accent), maxWidth: 580, width: "100%", maxHeight: "92dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise" >{kids}</div>
+    </div></Moment>
+  );
+  if (c.sceneOut) {
+    return shell(
+      <>
+        <div style={{ color: accent, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mb-2">{String(c.sceneOut.t).toUpperCase()}</div>
+        {c.sceneOut.lines.map((l, i) => <p key={i} style={{ fontFamily: SERIF, fontSize: 16, lineHeight: 1.5, color: l.k === "b" ? T.bad : l.k === "e" ? T.epic : l.k === "g" ? T.good : T.text }} className="mb-3">{l.txt}</p>)}
+        <Row label="Continue" onClick={() => { const call = c.feudCall; commit((c2) => { c2.sceneOut = null; c2.feudCall = null; }); if (call) setTimeout(() => game.feudDo(call.act, call.fam), 0); }} tone={accent} />
+      </>
+    );
+  }
+  const s = currentScene(c);
+  if (!s) return null;
+  const d = SCENES[s.k]; const p = personOf(c, s.name);
+  const bond = p && (p.rel !== undefined ? p.rel : p.bond);
+  return shell(
+    <>
+      <div className="flex items-center gap-3 mb-3">
+        {p && <span aria-hidden className="sc-face" style={{ border: "1px solid " + accent }}><Figure look={faceFor(c, p)} w={64} h={70} crop="bust" still /></span>}
+        <div className="min-w-0">
+          <div style={{ color: accent, letterSpacing: ".18em", fontSize: 12 }} className="font-bold">{val(d.head, c, s, p) || "A MOMENT"} · {AH(c.year)}</div>
+          {p && <div style={{ color: T.dim, fontSize: 12.5 }}>{p.name}{p.f && p.mind ? " · Trust " + Math.round(p.rel || 0) + " · Respect " + Math.round(p.f.r) : bond !== undefined ? " · " + relState(bond).n : ""}</div>}
+        </div>
+      </div>
+      <h2 style={{ fontFamily: SERIF, fontSize: 25, lineHeight: 1.12 }} className="font-bold mb-2">{val(d.t, c, s, p)}</h2>
+      <p style={{ fontFamily: SERIF, color: T.soft, lineHeight: 1.55, fontSize: 15.5 }} className="mb-4">{val(d.d, c, s, p)}</p>
+      {val(d.a, c, s, p).map((o, i) => {
+        if (!suits(c, o)) return null;
+        const go = () => commit((c2, L2) => answerScene(c2, L2, s, i));
+        const can = o.can ? val(o.can, c, s, p) : true;
+        return <Option key={i} note={optionNote(c, o)} label={val(o.t, c, s, p)} sub={val(o.s, c, s, p)} disabled={!can} onClick={() => (o.breaks ? game.guard(o.breaks, go) : go())} />;
+      })}
+    </>
+  );
+}

@@ -1,0 +1,26 @@
+/* The five natures and what they make together.
+   Clockwise, each beats the next: Fire, Wind, Lightning, Earth, Water, and back to Fire.
+   A combined release has no wheel of its own: it is as strong and as weak as the natures inside it. That is why
+   lightning puts out explosive clay, and why fire and ice come out even. */
+export const NATURES = ["Fire", "Wind", "Lightning", "Earth", "Water"];
+export const BEATS = { Fire: "Wind", Wind: "Lightning", Lightning: "Earth", Earth: "Water", Water: "Fire" };
+export const MADE_OF = {
+  "Ice Release": ["Water", "Wind"], "Lava Release": ["Earth", "Fire"], "Magnet Release": ["Wind", "Earth"], "Explosion Release": ["Earth", "Lightning"], "Storm Release": ["Water", "Lightning"],
+  "Boil Release": ["Fire", "Water"], "Scorch Release": ["Fire", "Wind"], "Wood Release": ["Earth", "Water"], "Dust Release": ["Earth", "Wind", "Fire"], "Crystal Release": ["Earth"],
+};
+export const partsOf = (n) => MADE_OF[n] || (BEATS[n] ? [n] : []);
+/* above 0 the first is stronger, below 0 the second is */
+export function edge(a, d) { let n = 0; partsOf(a).forEach((x) => partsOf(d).forEach((y) => { if (BEATS[x] === y) n += 1; if (BEATS[y] === x) n -= 1; })); return n; }
+/* what a technique of nature a is worth against somebody of nature d. If they also have a nature (others) that beats
+   it, they meet it with that one, and there is no advantage left. */
+export function natMult(a, d, others) {
+  if (!a || !d) return 1; const pure = BEATS[a] && BEATS[d], n = edge(a, d);
+  if (a === "Dust Release" && n <= 0) return 1.1; /* nothing holds together in front of it */
+  if (n > 0) return (others || []).some((o) => o !== d && edge(o, a) > 0) ? 1 : pure ? 1.3 : 1.2;
+  return n < 0 ? (pure ? 0.74 : 0.82) : 1;
+}
+/* the basic natures something is strong and weak against, for the labels */
+export const strongVs = (n) => NATURES.filter((x) => edge(n, x) > 0);
+export const weakTo = (n) => NATURES.filter((x) => edge(x, n) > 0);
+const and = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+export function matchLine(n) { const s = strongVs(n), w = weakTo(n), m = MADE_OF[n]; return (m && m.length > 1 ? "Made of " + and(m) + ". " : "") + (s.length ? "Strong against " + and(s) + "." : "Beats nothing outright.") + (w.length ? " Weak to " + and(w) + "." : " Weak to nothing."); }

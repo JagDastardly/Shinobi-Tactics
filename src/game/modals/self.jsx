@@ -1,0 +1,70 @@
+/* Traits and skills: how they are shown everywhere, and how a limit is broken through */
+import React, { useState } from "react";
+import { SERIF, T } from "../core/theme.js";
+import { P, STAT_KEYS } from "../core/helpers.js";
+import { GRADES, grade } from "../core/grades.js";
+import { atWall, breakWall, fading, openTo, paceWord, potential, wallCost } from "../core/growth.js";
+import { APT, TRAITS } from "../data/gifts.js";
+import { DEEDS, LV, rarityOf } from "../systems/nature.js";
+import { ON, glass } from "../ui/art.jsx";
+import { Gr, GradeBar } from "../ui/grade.jsx";
+
+const LINES = { nin: "It went off differently. Everybody in the yard turned round.", tai: "You hit the post the way you always do, and it was not there any more.", gen: "For a moment they were somewhere else, and you had not even lifted a hand.", cha: "You went to the bottom of it, as you always do, and the bottom was not there.", con: "It stopped being something you did, and became something you have.", spd: "You were already there. It took you a second to notice.", str: "The rock moved. You had only been leaning on it.", int: "It all fits. It always did. You can see the whole board." };
+export function breakThrough(game, k) { game.commit((c, L) => { const r = breakWall(c, k); if (r) P(L, LINES[k] + " " + STAT_KEYS.find((x) => x[0] === k)[1] + " is " + r.to + " now.", "e"); }); }
+export const readyWalls = (c) => STAT_KEYS.filter(([k]) => atWall(c, k) && wallCost(c, k) <= ((c.bt || {}).n || 0)).length;
+
+/* a trait in one word, with its colour, a mark for anybody who cannot tell the colours apart, and how strong it is */
+const MARK = { gift: ["\u25b2", "Gift"], flaw: ["\u25bc", "Flaw"], mixed: ["\u25c6", "Mixed"], temper: ["\u25cf", "Temperament"], broken: ["\u2715", "Broken Way"] };
+export const traitKind = (id) => { const D = TRAITS[id]; return D.temper ? "temper" : D.broken ? "broken" : D.kind; };
+export const traitTone = (id) => { const k = traitKind(id); return k === "flaw" || k === "broken" ? T.bad : k === "gift" ? T.good : k === "temper" ? T.gold : T.epic; };
+export const traitSay = (id, lv) => TRAITS[id].say || fxWords(TRAITS[id].fx[lv === undefined ? 1 : lv]);
+export const traitNote = (t) => (TRAITS[t.id].temper || TRAITS[t.id].broken ? null : (t.xp || 0) >= 2 ? (TRAITS[t.id].kind === "flaw" ? "Getting better, lately." : "Growing, lately.") : (t.xp || 0) <= -2 ? (TRAITS[t.id].kind === "flaw" ? "Getting worse, lately." : "Slipping, lately.") : null);
+export function TraitChip({ t }) {
+  const D = TRAITS[t.id], tone = traitTone(t.id), k = traitKind(t.id); const lv = k === "temper" || k === "broken" ? "" : ", " + LV[D.kind][t.lv];
+  return <span className="tc-chip" data-trait-chip={t.id} tabIndex={0} data-hint={D.n + " \u00b7 " + MARK[k][1] + lv + "|" + traitSay(t.id, t.lv) + " " + D.d} style={{ border: "1px solid " + tone + "99", color: T.text, background: tone + "1c" }}><i aria-hidden style={{ color: tone }}>{MARK[k][0]}</i>{D.n}</span>;
+}
+/* the numbers, for whoever wants them */
+export function fxNums(f) {
+  const o = [], sg = (n) => (n > 0 ? "+" : "\u2212") + Math.abs(n); Object.entries(f.pot || {}).forEach(([k, n]) => n && o.push((k === "all" ? "Every skill" : N[k]) + " comes naturally " + sg(n) + " further")); Object.entries(f.learn || {}).forEach(([k, n]) => n && o.push((k === "all" ? "All training" : N[k] + " training") + " " + sg(Math.round(n * 100)) + "%"));
+  [["study", "Learning techniques", 100], ["bond", "Bonds grow", 1], ["pay", "Pay for work", 1]].forEach(([k, w, m]) => f[k] && o.push(w + " " + sg(Math.round(f[k] * m)) + "%")); [["hp", "Battle HP"], ["ck", "Chakra"], ["atk", "Attack"], ["def", "Defence"], ["nin", "Ninjutsu"], ["gen", "Genjutsu"], ["eva", "Dodging"], ["poise", "Composure"], ["read", "Reading people"], ["heal", "Health each year"]].forEach(([k, w]) => typeof f[k] === "number" && f[k] && o.push(w + " " + sg(f[k])));
+  if (f.shun) o.push("Standing " + sg(-f.shun) + " each year"); if (f.luck) o.push(f.luck > 0 ? "Luck leans your way" : "Luck leans against you"); if (f.bear) o.push("Room for one more rare power"); return o;
+}
+const FROM = { birth: "You were born with it.", family: "It runs in the family.", other: "It came from your other parent.", temper: "You chose it at four.", life: "Life gave it to you.", raising: "It is how you were brought up.", nindo: "It is what breaking your word left behind." };
+/* name, then what it does, then the flavour. more: the numbers and where it came from, one press away */
+export function TraitCard({ id, lv, note, on, off, onClick, right, more, from }) {
+  const D = TRAITS[id]; const k = traitKind(id), tone = traitTone(id), at = lv === undefined ? 1 : lv; const Tag = onClick ? "button" : "div"; const flat = D.temper || D.broken; const [open, setOpen] = useState(false);
+  return <Tag className="tr-card" data-trait-card={id} {...(onClick ? { onClick, "aria-pressed": !!on, "data-trait": id, "aria-disabled": !!off } : {})} style={{ border: "1px solid " + (on ? tone : T.line), borderLeft: "3px solid " + tone, background: on ? tone + "22" : T.panel, color: T.text, opacity: off && !on ? 0.5 : 1 }}>
+    <span className="tr-h"><b style={{ fontFamily: SERIF }}>{D.n} <i className="tr-k" style={{ color: tone }}>{MARK[k][0]} {MARK[k][1]}</i></b>{right !== undefined ? <span style={{ color: tone }}>{right}</span> : lv === undefined || flat ? null : <span className="tr-pips" aria-label={LV[D.kind][lv]}>{[0, 1, 2].map((i) => <i key={i} style={{ background: i <= lv ? tone : "transparent", borderColor: tone }} />)}</span>}{more && <button className="tr-more" aria-expanded={open} aria-label={(open ? "Hide" : "Show") + " the exact effect of " + D.n} onClick={() => setOpen(!open)} style={{ color: T.gold }}>{open ? "Less" : "Details"}</button>}</span>
+    <span style={{ color: T.text }}>{traitSay(id, at)}</span>{note && <span style={{ color: off ? T.gold : T.soft }}>{note}</span>}<span style={{ color: T.dim, fontFamily: SERIF, fontStyle: "italic" }}>{D.d}</span>
+    {more && open && <ul className="tr-num" style={{ color: T.soft }}>{fxNums(D.fx[at]).map((x) => <li key={x}>{x}</li>)}{from && <li>{FROM[from]}</li>}{rarityOf(id) && <li>At birth: {rarityOf(id).toLowerCase()}</li>}{D.turns && <li>Overcome it, and it leaves {TRAITS[D.turns].n} behind</li>}</ul>}
+  </Tag>;
+}
+const N = Object.fromEntries(STAT_KEYS); const much = (n, a, b) => (Math.abs(n) >= b ? "much " : Math.abs(n) >= a ? "" : "a little ");
+export function fxWords(f) {
+  const o = []; if (!f) return ""; Object.entries(f.pot || {}).forEach(([k, n]) => n && o.push((k === "all" ? "Everything" : N[k]) + " comes " + much(n, 9, 18) + (n > 0 ? "more easily" : "harder")));
+  Object.entries(f.learn || {}).forEach(([k, n]) => n && o.push((k === "all" ? "all training" : N[k] + " training") + " " + much(n, 0.12, 0.3) + (n > 0 ? "faster" : "slower")));
+  if (f.study) o.push("techniques learned " + much(f.study, 0.15, 0.45) + (f.study > 0 ? "faster" : "slower")); if (f.bear) o.push("room for one more power"); if (f.fate) o.push("the rarest things may open"); if (f.luck) o.push(f.luck > 0 ? "luck leans your way" : "luck leans the other way");
+  [["hp", "health in a fight"], ["ck", "chakra in a fight"], ["poise", "composure"], ["atk", "attack"], ["def", "defence"], ["nin", "ninjutsu power"], ["gen", "genjutsu power"], ["eva", "dodging"], ["read", "reading people"]].forEach(([k, w]) => { if (typeof f[k] === "number" && f[k]) o.push((f[k] > 0 ? "more " : "less ") + w); });
+  if (f.heal) o.push(f.heal > 0 ? "heals well" : "health slips every year"); if (f.shun) o.push(f.shun > 0 ? "standing slips every year" : "standing grows by itself"); if (f.late) o.push("slow before twenty, quick after"); if (f.raise) o.push("good with students"); if (f.bond) o.push(f.bond > 0 ? "people come round to you sooner" : "slower to get close to people"); if (f.pay) o.push(f.pay > 0 ? "better paid" : "money does not stay with you"); const t = o.join(", "); return t.charAt(0).toUpperCase() + t.slice(1) + ".";
+}
+
+/* the list says what has happened; this says what to do */
+const EARN_BY = { genin: "Become a Genin", chunin: "Become a Chunin", jonin: "Become a Jonin", elite: "Reach the rank below Kage", kage: "Become Kage", mis: "Complete # missions", srank: "Complete # S-rank missions", win: "Win # fights", upset: "Beat # opponents at your level or above", name: "Defeat # famous shinobi", brink: "Win # fights at the edge of death", war: "Serve a year at war", war5: "Serve five years at war", loss: "Lose somebody who mattered, and carry on", bond: "Have # close bonds", student: "See a student through to standing on their own", jutsu: "Know # techniques", infamy: "Reach # infamy", age: "Live to #", self: "Overcome # of your flaws", stair: "Reach step 10 of the Stair", stair25: "Reach step 25 of the Stair", plot: "Buy land of your own", founder: "Found a clan", clanwar: "Win a clan war, fighting in front", saved: "Save a clan the histories say was lost", raised: "Teach a child until they become a Genin", married: "Stay married for twenty years", oath: "Keep a promise to a parent", late: "Win three fights after forty", react: "Set off 15 reactions between natures", way: "Finish your Ambition" };
+export const toEarn = (id) => { if (EARN_BY[id]) return EARN_BY[id]; const m = id.match(/^([a-z]+)(\d+)$/); const t = m && EARN_BY[m[1]]; return t ? t.replace("#", m[2]).replace(/\b1 (missions|S-rank missions|fights|opponents|close bonds)/, (x, w) => "1 " + w.replace(/s$/, "")).replace("1 of your flaws", "one of your flaws") : null; };
+
+/* the eight skills, what limits them, and what would lift the limit */
+export function Skills({ game }) {
+  const { c } = game; const B = c.bt || {}, n = B.n || 0;
+  const next = DEEDS.filter(([id, , , ok]) => { if ((B.done || {})[id]) return false; try { return !ok(c); } catch (e) { return false; } }).filter(([id], i, a) => a.findIndex((q) => q[0].replace(/\d+$/, "") === id.replace(/\d+$/, "")) === i && !(c.rogue && /^(chunin|jonin|elite|kage)$/.test(id)) && !(!c.rogue && /^infamy/.test(id))).slice(0, 7);
+  return <>
+    <div className="p-3 self-top" style={{ ...glass(T.gold) }} data-term="breakthrough" tabIndex={0}><b style={{ fontFamily: SERIF, fontSize: 30, color: T.gold, lineHeight: 1 }}>{n}</b><div><b>{n === 1 ? "Breakthrough" : "Breakthroughs"} to spend</b><p style={{ color: T.soft, fontSize: 13.5 }}>Training takes a skill to the limit of its grade. A breakthrough takes it past.</p></div></div>
+    <div className="self-stats">{STAT_KEYS.map(([k, l]) => { const at = atWall(c, k), cost = wallCost(c, k), pot = potential(c, k), top = openTo(c, k) >= GRADES.length - 1, to = GRADES[Math.min(GRADES.length - 1, openTo(c, k) + 1)][0]; const past = c.stats[k] > pot; return (
+      <div key={k} className="self-stat" data-wall={k} style={{ border: "1px solid " + (at ? T.gold + "88" : T.line), background: T.panel }}>
+        <div className="flex justify-between items-baseline"><b data-stat={k} tabIndex={0} style={{ fontSize: 14 }}>{l}</b><Gr n={c.stats[k]} size={24} /></div>
+        <GradeBar c={c} k={k} tall />
+        <span style={{ color: T.soft, fontSize: 12.5 }}>{APT[Math.max(-1, Math.min(3, (c.apt || {})[k] || 0))][0]} aptitude. {fading(c, k) ? "Past its prime, and slipping" + (((c.yr || {}).t || {})[k] >= 3 ? ", though training is holding it. " : ". Training slows that. ") : at ? "" : paceWord(c, k) + ". "}{past ? "Slow from here." : "Comes naturally up to " + grade(pot) + "."}</span>
+        {at && !top ? <button onClick={() => breakThrough(game, k)} disabled={n < cost} className="self-go" style={{ background: n >= cost ? T.gold : "transparent", color: n >= cost ? ON() : T.dim, border: "1px solid " + (n >= cost ? T.gold : T.line) }}>Break through to {to}<span>{n >= cost ? "Costs " + cost : "Needs " + cost}</span></button> : <span style={{ color: T.dim, fontSize: 12 }}>{top ? "Nothing limits this any more." : "Limit: the top of " + GRADES[openTo(c, k)][0] + (openTo(c, k) >= 2 ? ". Passing it takes " + cost + "." : ". School lifts it.")}</span>}
+      </div>); })}</div>
+    <details className="sp-later" data-next open={c.rank >= 2}><summary style={{ color: T.soft }}>Next Breakthroughs: what would earn you more</summary><ul className="self-next" style={{ color: T.soft }}>{next.map(([id, pay, say]) => <li key={id}><span>{toEarn(id) || say}</span><b style={{ color: T.gold }}>+{pay}</b></li>)}</ul></details>
+  </>;
+}

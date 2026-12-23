@@ -1,0 +1,403 @@
+/* modals/system */
+import React from "react";
+import { smithStock } from "../systems/spoils.js";
+import { Piece } from "./armoury.jsx";
+import { SERIF, T, THEMES } from "../core/theme.js";
+import { BEASTS, BEAST_STAGES } from "../data/villages.js";
+import { ADVANCED, JUTSU, MOVES, NATURES, NC } from "../data/jutsu.js";
+import { SHOP } from "../data/training.js";
+import { NAMED, eraOf, rankLabel } from "../data/shinobi.js";
+import { isDead } from "../world/named.js";
+import { situationOf } from "../world/memory.js";
+import { HUB_GROUP, destsOf, warLeadOf } from "../life/destinations.js";
+import { SIM_MODES, simMode } from "../world/minds.js";
+import { addTitle, villageExists } from "../world/kagelines.js";
+import { V11_HUBS } from "../world/news.js";
+import { claimBeast, syncBeasts } from "../world/incidents.js";
+import { CHANGELOG } from "../data/changelog.js";
+import { GATES, SUMMONS, WANDERING } from "../data/lore.js";
+import { P, RANKS, STAT_KEYS, cl, learn, makeTeam, money, pick, randName, roll } from "../core/helpers.js";
+
+import { eyeCheatNext } from "../powers/eyes.js";
+import { AKATSUKI_RINGS } from "../powers/arts.js";
+import { folkVillageName } from "../life/folk.js";
+import { Bar, EraArt, Icon, VillageArt } from "../ui/art.jsx";
+import { Choice, Btn, Modal, Row } from "../ui/pieces.jsx";
+import { clearSave } from "../core/save.js";
+import { TipOptions } from "../ui/tips.jsx";
+import { TERMS } from "../data/terms.js";
+import { BattleOptions } from "./loadout.jsx";
+import { DETAILS, GROUPS } from "../data/changes.js";
+import { PATCHES } from "../data/patches.js";
+
+export function shopModal(game) {
+  const { modal, accent, setModal, c, itemCount, buy } = game;
+  return (modal === "shop" && (
+    <Modal wide title="SHOP" accent={accent} onClose={() => setModal(null)}>
+      <div className="flex justify-between items-center mb-3">
+        <span style={{ color: T.gold }} className="font-bold">{money(c.ryo)}</span>
+        <span style={{ color: T.dim }} className="text-xs">{itemCount ? "Carrying " + itemCount + " battle items" : "No battle items"}</span>
+      </div>
+      <div className="ar-acts" style={{ marginBottom: 12 }}><button className="ar-b" onClick={() => setModal("armoury")} style={{ background: T.panel2, border: "1px solid " + accent + "88", color: T.text }}>Armoury</button></div>
+      <div className="bt-lab" style={{ color: T.gold }}>THE SMITH, THIS YEAR</div>
+      <div className="ar-list" style={{ marginBottom: 14 }}>{smithStock(c).map((it) => { const own = Object.values(c.gear).concat(c.bag || []).some((g) => g && g.id === it.id); return <Piece key={it.id} it={it} now={c.gear[it.slot] || null}><button className="ar-b" disabled={c.ryo < it.cost} onClick={() => buy(it)} style={{ background: T.panel2, border: "1px solid " + (c.ryo < it.cost ? T.line : T.gold + "88"), color: c.ryo < it.cost ? T.dim : T.text }}>{money(it.cost)}</button>{own && <span style={{ color: T.dim }}>You have one.</span>}</Piece>; })}</div>
+      {["gear", "item", "perk", "svc"].map((kind) => (
+        <div key={kind} className="mb-3">
+          <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mb-2">{kind === "gear" ? "ALWAYS ON THE SHELF" : kind === "perk" ? "PERMANENT UPGRADES" : kind === "item" ? "BATTLE ITEMS" : "SERVICES"}</div>
+          {SHOP.filter((s) => s.kind === kind && (s.rank || 1) <= Math.max(c.rank, 1) + 1).map((it) => {
+            const owned = (it.kind === "gear" && c.gear[it.slot] && c.gear[it.slot].id === it.id) || (it.kind === "perk" && c.perks.includes(it.perk));
+            if (it.id === "scroll") return <Row key={it.id} label={it.n} sub={it.d} right="Browse" onClick={() => setModal("scrolls")} />;
+            return <Row key={it.id} label={it.n} sub={it.d + (it.need && !c.jutsu.includes(it.need) ? ", you do not know it yet." : "")} right={owned ? "Owned" : money(it.cost)} onClick={() => buy(it)} disabled={owned || c.ryo < it.cost || ((it.id === "tutor" || it.id === "retreat") && c.actions < 1) || (it.need && !c.jutsu.includes(it.need))} />;
+          })}
+        </div>
+      ))}
+    </Modal>
+  ));
+}
+
+export function ownerModal(game) {
+  const { modal, setModal, cheat, c, V } = game;
+  return (modal === "owner" && (
+    <Modal wide title="◆ OWNER PANEL" accent={T.epic} onClose={() => setModal(null)}>
+      <p style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-4">Nothing here is earned. That is the point.</p>
+
+      <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mb-2">TOGGLES</div>
+      <div className="grid grid-cols-3 gap-2 mb-4">
+        {[["god", "God mode", "Unkillable, never ages out"], ["infActions", "Infinite actions", "Never run out of turns"], ["oneShot", "One-hit kills", "Every hit deletes them"]].map(([k, n, d]) => (
+          <button key={k} onClick={() => cheat((c) => { c.cheats[k] = !c.cheats[k]; if (k === "god" && c.cheats[k]) c.health = 100; })}
+            style={{ background: c.cheats && c.cheats[k] ? T.epic : T.panel, color: c.cheats && c.cheats[k] ? "#0b0d11" : T.text, border: "1px solid " + (c.cheats && c.cheats[k] ? T.epic : T.line), borderRadius: 8 }} className="px-2 py-2.5 text-left">
+            <div className="text-xs font-bold">{n}</div>
+            <div style={{ opacity: .7, fontSize: 12, lineHeight: 1.25 }}>{d}</div>
+          </button>
+        ))}
+      </div>
+
+      <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mb-2">INSTANT</div>
+      <div className="grid grid-cols-2 gap-2 mb-4">
+        <Btn onClick={() => cheat((c, L) => { STAT_KEYS.forEach(([k]) => (c.stats[k] = 100)); P(L, "Every stat maxed.", "e"); })}>Max all stats</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.ryo += 10000000; P(L, "+" + money(10000000), "e"); })}>+10,000,000 ryo</Btn>
+        <Btn onClick={() => cheat((c) => { c.health = 100; c.actions = 99; })}>Full health + actions</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.standing = 100; c.infamy = 100; P(L, "Loved and feared at the same time.", "e"); })}>Max standing + infamy</Btn>
+        <Btn onClick={() => cheat((c, L) => { Object.keys(MOVES).forEach((n) => { if (!c.jutsu.includes(n)) c.jutsu.push(n); }); P(L, "Every technique in the world, learned at once.", "e"); })}>Learn every jutsu</Btn>
+        <Btn onClick={() => cheat((c, L) => { [...NATURES, ...ADVANCED].forEach((n) => { if (!c.natures.includes(n)) c.natures.push(n); }); P(L, "Every nature and every advanced release.", "e"); })}>All chakra natures</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.gear.weapon = SHOP.find((x) => x.id === "fan"); c.gear.armor = SHOP.find((x) => x.id === "mesh"); c.perks = ["weights", "manual"]; ["pill", "food", "smoke", "tag"].forEach((i) => (c.items[i] = 99)); P(L, "Best gear, all upgrades, 99 of every item.", "e"); })}>All gear + 99 items</Btn>
+        <Btn onClick={() => cheat((c, L) => { if (!c.team) { makeTeam(c, L); } else { c.team.forEach((t) => (t.alive = true)); if (c.sensei) c.sensei.alive = true; c.team.forEach((t) => (t.rel = 100)); P(L, "Your squad is whole again.", "e"); } })}>Restore / grant squad</Btn>
+      </div>
+
+      <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mb-2">STATS</div>
+      <div className="mb-4">
+        {STAT_KEYS.map(([k, l]) => (
+          <div key={k} data-stat={k} className="flex items-center gap-2 mb-1.5">
+            <span style={{ color: T.dim, width: 72 }} className="text-xs">{l}</span>
+            <div className="flex-1"><Bar v={c.stats[k]} max={100} col={T.epic} h={5} /></div>
+            <b style={{ width: 26 }} className="text-xs text-right">{c.stats[k]}</b>
+            {[["-10", -10], ["+10", 10]].map(([lb, d]) => (
+              <button key={lb} onClick={() => cheat((c) => { c.stats[k] = cl(c.stats[k] + d); })} style={{ background: T.panel, border: "1px solid " + T.line, color: T.soft, borderRadius: 6, fontSize: 12 }} className="px-2 py-1 font-bold">{lb}</button>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mb-2">RANK</div>
+      <div className="flex flex-wrap gap-2 mb-4">
+        {(eraOf(c).ranks || RANKS).map((r, i) => (
+          <button key={r} onClick={() => cheat((c, L) => { c.rank = i; c.rankName = i === 6 ? (eraOf(c).kage || V.kage) : rankLabel(c, i); if (i === 6) { addTitle(c, V.kage); c.standing = 100; } P(L, "Rank set: " + (i === 6 ? (eraOf(c).kage || V.kage) : rankLabel(c, i)) + ".", "e"); })}
+            style={{ background: c.rank === i ? T.epic : T.panel, color: c.rank === i ? "#0b0d11" : T.soft, border: "1px solid " + T.line, borderRadius: 99 }} className="px-3 py-1.5 text-xs font-semibold">{rankLabel(c, i)}</button>
+        ))}
+        <button onClick={() => cheat((c, L) => { c.rogue = !c.rogue; c.rankName = c.rogue ? "Missing-nin" : rankLabel(c, c.rank); c.bingo = c.rogue ? "S" : null; P(L, c.rogue ? "Headband slashed." : "Welcomed back.", "e"); })} style={{ background: T.panel, color: T.blood, border: "1px solid " + T.blood + "66", borderRadius: 99 }} className="px-3 py-1.5 text-xs font-semibold">Toggle rogue</button>
+      </div>
+
+      <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mb-2">TAILED BEASTS</div>
+      <div className="flex flex-wrap gap-2 mb-2">
+        {BEASTS.map((b) => (
+          <button key={b.id} onClick={() => cheat((c, L) => {
+            c.beast = { id: b.id, name: b.name, tails: b.tails, nat: b.nat, stage: 5, rel: 100 };
+            claimBeast(c, b.id);
+            b.j.forEach((j) => learn(c, L, j));
+            BEAST_STAGES.forEach((st) => st.j.forEach((j) => learn(c, L, j)));
+            if (!c.natures.includes(b.nat) && NC[b.nat]) c.natures.push(b.nat);
+            P(L, b.name + " is yours, at perfect synchronisation.", "e");
+          })} style={{ background: c.beast && c.beast.id === b.id ? T.epic : T.panel, color: c.beast && c.beast.id === b.id ? "#0b0d11" : T.soft, border: "1px solid " + T.line, borderRadius: 99 }} className="px-3 py-1.5 text-xs font-semibold">{b.tails}· {b.name}</button>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-2 mb-4">
+        <Btn onClick={() => cheat((c, L) => {
+          c.beastsSealed = BEASTS.map((b) => b.name);
+          const k = BEASTS[8];
+          c.beast = { id: k.id, name: k.name, tails: k.tails, nat: k.nat, stage: 5, rel: 100 };
+          syncBeasts(c);
+          BEASTS.forEach((b) => b.j.forEach((j) => learn(c, L, j)));
+          BEAST_STAGES.forEach((st) => st.j.forEach((j) => learn(c, L, j)));
+          c.sixPaths = true; addTitle(c, "Six Paths", "Ten-Tails Jinchuriki");
+          ["Six Paths Sage Mode", "Truth-Seeking Orbs", "Six Paths: Tailed Beast Rasenshuriken"].forEach((j) => learn(c, L, j));
+          P(L, "All nine beasts answer to you. The Six Paths markings spread across your body.", "e");
+        })}>Seal all nine + Six Paths</Btn>
+        <Btn onClick={() => cheat((c, L) => { if (c.beast) { c.beast.stage = 5; c.beast.rel = 100; BEAST_STAGES.forEach((st) => st.j.forEach((j) => learn(c, L, j))); P(L, "Perfect synchronisation reached.", "e"); } })}>Max beast bond</Btn>
+      </div>
+
+      <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mb-2">MODES & AWAKENINGS</div>
+      <div className="grid grid-cols-2 gap-2 mb-4">
+        <Btn onClick={() => cheat((c, L) => { c.sage = true; c.sageType = "Toad Sage Mode"; if (!c.summon) c.summon = SUMMONS[0]; ["Sage Mode", "Toad Sage Mode"].forEach((j) => learn(c, L, j)); P(L, "Sage Mode unlocked.", "e"); })}>Sage Mode</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.sage = true; c.sixPaths = true; c.sageType = "Six Paths Sage Mode"; ["Six Paths Sage Mode", "Truth-Seeking Orbs"].forEach((j) => learn(c, L, j)); addTitle(c, "Six Paths"); P(L, "Six Paths Sage Mode unlocked.", "e"); })}>Six Paths Sage Mode</Btn>
+        <Btn onClick={() => cheat((c, L) => { ["Baryon Mode", "Baryon Mode: Adamantine Fist"].forEach((j) => learn(c, L, j)); addTitle(c, "Baryon Mode"); P(L, "Baryon Mode. Burning your own life as fuel.", "e"); })}>Baryon Mode</Btn>
+        <Btn onClick={() => cheat((c, L) => { ["Tailed Beast Mode", "Tailed Beast Bomb", "Kurama Chakra Mode", "Chakra Mode", "Chakra Arms"].forEach((j) => learn(c, L, j)); P(L, "Full Tailed Beast Mode unlocked.", "e"); })}>Tailed Beast Mode</Btn>
+        <Btn onClick={() => cheat((c, L) => eyeCheatNext(c, L))}>Sharingan: next stage</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.kg = "Sharingan"; c.eye = { t: "Sharingan", lv: 3, mangekyo: true, eternal: true, rinnegan: true, blind: 0 }; ["Copy Wheel Eye", "Amaterasu", "Tsukuyomi", "Susanoo", "Perfect Susanoo", "Susanoo: Yasaka Beads", "Almighty Push", "Universal Pull", "Chibaku Tensei", "Preta Path Absorption", "Outer Path: Rinne Rebirth"].forEach((j) => learn(c, L, j)); addTitle(c, "Rinnegan"); P(L, "Sharingan to Eternal Mangekyo to Rinnegan, all at once.", "e"); })}>Rinnegan (full line)</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.kg = "Byakugan"; c.eye = { t: "Byakugan", lv: 1, mangekyo: false, eternal: false, tenseigan: true, blind: 0 }; ["Gentle Fist", "Eight Trigrams Palm Rotation", "Eight Trigrams Sixty-Four Palms", "Eight Trigrams Vacuum Palm", "Tenseigan Chakra Mode", "Truth-Seeking Orbs"].forEach((j) => learn(c, L, j)); addTitle(c, "Tenseigan"); P(L, "Byakugan awakened and turned. Tenseigan.", "e"); })}>Byakugan → Tenseigan</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.gates = 8; GATES.forEach((g) => learn(c, L, g)); ["Evening Elephant", "Night Guy", "Morning Peacock"].forEach((j) => learn(c, L, j)); addTitle(c, "Opened the Eighth Gate"); P(L, "All eight gates, open, with no cost.", "e"); })}>All Eight Gates</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.curse = 2; learn(c, L, "Curse Mark: Second State"); P(L, "Curse Mark, second state.", "e"); })}>Curse Mark II</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.kg = "Wood Release"; if (!c.natures.includes("Wood Release")) c.natures.push("Wood Release"); (JUTSU["Wood Release"] || []).forEach(([j]) => learn(c, L, j)); P(L, "Wood Release awakened.", "e"); })}>Wood Release</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.summon = pick(SUMMONS); learn(c, L, "Summoning: Great Beast"); P(L, "Signed with the " + c.summon + ".", "e"); })}>Reroll summon contract</Btn>
+      </div>
+
+      <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mb-2">WORLD</div>
+      <div className="grid grid-cols-2 gap-2">
+        <Btn onClick={() => cheat((c, L) => { c.coalition = WANDERING.slice(0, 3); c.ryo += 300000; P(L, "Three clans stand with you and the treasury is full. Break ground under Allegiance.", "e"); })}>Prep own village</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.age = Math.max(0, c.age - 5); P(L, "Five years given back.", "e"); })}>Age −5 years</Btn>
+        <Btn onClick={() => cheat((c, L) => { const rg = pick(AKATSUKI_RINGS); const pp = AKATSUKI_RINGS.map((r) => r.who).filter((w) => w && NAMED[w] && !isDead(c, w)); const pr = pp.length ? pick(pp) : null; c.akatsuki = { ring: rg.ring, ringName: rg.n, since: c.year, partner: pr ? NAMED[pr].name : randName(roll(50) ? "m" : "f"), partnerId: pr, jobs: 0, sealed: 0 }; c.infamy = 100; c.bingo = "S"; if (!c.titles.includes("Wore the ring " + rg.ring)) addTitle(c, "Wore the ring " + rg.ring); P(L, "A ring (" + rg.ring + "), a cloak, and a partner named " + c.akatsuki.partner + ".", "e"); })}>Join Akatsuki</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.kills = 0; c.infamy = 0; c.bingo = null; c.rogue = false; c.standing = 100; P(L, "Record wiped clean.", "e"); })}>Wipe criminal record</Btn>
+      </div>
+    </Modal>
+  ));
+}
+
+export function lookModal(game) {
+  return game.modal === "look" ? <Options game={game} /> : null;
+}
+const OPT_TABS = [["play", "Gameplay"], ["display", "Display"], ["access", "Accessibility"]];
+function Options({ game }) {
+  const { accent, setModal, themeId, ripple, setThemeId, ui, setUi, layout, setLayout, bgMode, setBgMode, c, traitFade, setTraitFade, motion, setMotion, cinema, setCinema, engineFailed, engineMode, setEngineFailed, setEngineMode, touchFx, setTouchFx, v12Act, confirmWipe, setConfirmWipe, textSize, setTextSize, startAge, setStartAge } = game;
+  const [tab, setTab] = React.useState("play");
+  return (
+    <Modal wide title="OPTIONS" accent={accent} onClose={() => setModal(null)}>
+      <div className="ar-tabs ch-parts" role="tablist" aria-label="Options">{OPT_TABS.map(([k, n]) => <button key={k} role="tab" data-opt-tab={k} aria-selected={tab === k} onClick={() => setTab(k)} style={{ color: tab === k ? T.text : T.soft, background: tab === k ? accent + "2e" : "transparent", border: "1px solid " + (tab === k ? accent : T.line) }}>{n}</button>)}</div>
+      {tab === "play" && <>
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2">HINTS AND LABELS</div>
+      <TipOptions />
+      <div className="ch-acts"><button className="ch-b" data-do="open-tour" onClick={() => setModal("tour")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Tutorial</button><button className="ch-b" onClick={() => setModal("guide")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Guide</button></div>
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">START NEW LIVES AT</div>
+      {[["0", "Birth", "The first four years pass one moment at a time."], ["4", "Age 4", "The first years are answered for you and written into your Personal History. You start by choosing a temperament."]].map(([id, n2, d2]) => <Choice key={id} label={n2} sub={d2} on={startAge === id} onClick={() => setStartAge(id)} />)}
+      {c && <BattleOptions game={game} />}
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">HOW TRAITS CHANGE</div>
+      {[[true, "Traits can fade", "Gifts rust if you do not use them, and flaws can get worse. As the game is meant to be played."], [false, "Traits only improve", "Gifts keep, and flaws never get worse. They can still be overcome."]].map(([v, n2, d2]) => <Choice key={n2} label={n2} sub={d2} on={traitFade === v} onClick={() => setTraitFade(v)} />)}
+      {c && <><div style={{ color: accent, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4 sl-simmode">WORLD SIMULATION</div>
+      <div style={{ color: T.dim, fontSize: 12, marginBottom: 8, lineHeight: 1.5 }}>
+        How strictly the world keeps to the histories. It belongs to the world, not to {c.name}: your heirs inherit it. You can change it at any time.
+      </div>
+      {SIM_MODES.map(([k, n, d]) => (
+        <Choice key={k} label={n} sub={d} on={simMode(c) === k} onClick={() => v12Act("sim", k)} />
+      ))}
+      </>}
+      {c && <><div style={{ color: T.blood, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">START OVER</div>
+      <div style={{ color: T.dim, fontSize: 12, marginBottom: 8, lineHeight: 1.5 }}>
+        Every action in this game saves on its own. Close the tab and {c.name} will be exactly where you left them. To start another life and keep this one, go to the main menu. This erases the one you are in, and it cannot be undone.
+      </div>
+      <Row label={confirmWipe ? "Tap again to actually delete it" : "Start a brand new life"}
+        sub={confirmWipe ? "This deletes " + c.name + " for good. No undo." : "Wipes this save completely and takes you back to character creation."}
+        right={confirmWipe ? "Confirm" : "Wipe save"}
+        onClick={() => {
+          if (confirmWipe) { clearSave(); setConfirmWipe(false); game.dropLife(); game.toTitle(); }
+          else { setConfirmWipe(true); setTimeout(() => setConfirmWipe(false), 4000); }
+        }}
+        tone={T.blood} /></>}
+      </>}
+      {tab === "display" && <>
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2">THEME</div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+        {THEMES.map((th) => {
+          const on = themeId === th.id;
+          return (
+            <button key={th.id} onClick={(e) => { ripple(e); setThemeId(th.id); }}
+              className="sl-card3 text-left p-3"
+              style={{ borderRadius: 13, cursor: "pointer", color: th.p.gold,
+                background: on ? th.p.panel2 : th.p.panel,
+                border: "1px solid " + (on ? th.p.gold : th.p.line),
+                boxShadow: on ? "0 0 22px " + th.p.gold + "33" : "none" }}>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold" style={{ color: th.p.text }}>{th.n}</span>
+                <span className="flex gap-1">
+                  {[th.p.gold, th.p.blood, th.p.good, th.p.epic, th.p.ck].map((col, i) => (
+                    <span key={i} style={{ width: 11, height: 11, borderRadius: 3, background: col, border: "1px solid " + th.p.line }} />
+                  ))}
+                </span>
+              </div>
+              <div style={{ color: th.p.dim, fontSize: 12, lineHeight: 1.35, marginTop: 3 }}>{th.d}</div>
+              {on && <div style={{ color: th.p.gold, fontSize: 12, letterSpacing: ".18em", marginTop: 5, fontWeight: 800 }}>IN USE</div>}
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">BACKGROUND</div>
+      {[["village", "Your village", "The place you live, drawn behind everything."],
+        ["era", "The age you are in", "Scenery from the era you were born into."],
+        ["none", "Nothing", "Flat colour. Fastest, quietest, and easiest to read on a small screen."]].map(([id, n2, d2]) => (
+        <Choice key={id} label={n2} sub={d2} on={bgMode === id} onClick={() => setBgMode(id)} />
+      ))}
+      {c && villageExists(c, c.village) && bgMode !== "none" && (
+        <div style={{ borderRadius: 12, overflow: "hidden", marginTop: 10, border: "1px solid " + T.line }}>
+          {bgMode === "village" ? <VillageArt vid={c.village} height={150} /> : <EraArt era={c.era} height={150} />}
+        </div>
+      )}
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2">INTERFACE</div>
+      <div style={{ color: T.dim, fontSize: 12, marginBottom: 8, lineHeight: 1.5 }}>
+        A different arrangement of the whole game. All three open the same Character page.
+      </div>
+      {[["life", "A Life Worth Living", "Five pages: Home, Explore, Character, World and Chronicle. Recommended."],
+        ["dossier", "The Dossier", "The original: a header with your numbers, large tiles and side columns."],
+        ["scroll", "The Scroll", "One column. Every action is a small seal, with your life written underneath."]].map(([id, n2, d2]) => (
+        <Choice key={id} label={n2} sub={d2} on={ui === id} onClick={() => setUi(id)} />
+      ))}
+      {ui === "dossier" && <>
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2">DOSSIER LAYOUT</div>
+      {[["stacked", "Stacked", "One wide column down the middle, big tiles two across, everything else beneath it. The roomiest reading."],
+        ["classic", "Classic", "Body and record on the left, your life in the middle, the paper down the right. Roomy tiles, tall feed."],
+        ["columns", "Three columns", "The same three columns, slightly tighter, with both rails sticky so they stay with you as you scroll."],
+        ["dense", "Dense", "Everything tightened: smaller tiles, a shorter feed, roughly half the scrolling."],
+        ["fit", "Fit the screen", "The page never scrolls. Each of the three columns scrolls on its own inside one screen height."],
+        ["focus", "Just the life", "One centred column with the feed and your actions. The paper and the record live in the top bar."],
+        ["wide", "Full width", "Use the whole monitor rather than a centred strip."]].map(([id, n2, d2]) => (
+        <Choice key={id} label={n2} sub={d2} on={layout === id} onClick={() => setLayout(id)} />
+      ))}
+      </>}
+      <div style={{ color: T.epic, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">CINEMA MODE</div>
+      <div style={{ color: T.dim, fontSize: 12, marginBottom: 8, lineHeight: 1.5 }}>
+        Every fight opens like a film, and every button and window moves in three dimensions.
+        {motion === "reduced" && <span style={{ color: T.bad }}> Needs full motion, under Accessibility. Reduced motion overrides it.</span>}
+      </div>
+      {[["off", "Normal", "The usual amount of motion. This is the version everyone else gets."],
+        ["max", "Cinema Mode", "3D buttons, 3D cards, a face-off and a turning ring on every fight, modals that open in three dimensions instead of sliding up. Maximum, on purpose."]].map(([id, n2, d2]) => (
+        <Choice key={id} label={n2} sub={d2} on={cinema === id} onClick={() => setCinema(id)} />
+      ))}
+      <div style={{ color: T.ck, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">CHAKRA ENGINE</div>
+      <div style={{ color: T.dim, fontSize: 12, marginBottom: 8, lineHeight: 1.5 }}>
+        Draws a moving field of chakra behind the game on your graphics card, in place of the painted background.
+        {motion === "reduced" && <span style={{ color: T.bad }}> Needs full motion, under Accessibility. Reduced motion switches it off.</span>}
+        {engineFailed && <span style={{ color: T.bad }}> This browser would not give the game a WebGL surface, so it has fallen back to the painted backdrops.</span>}
+      </div>
+      {[["off", "Painted", "The hand-drawn village and era backdrops. No graphics card required."],
+        ["on", "The Chakra Engine", "Real-time WebGL: a shader-drawn chakra field, GPU motes, and a ring off every tap, every hit and every year that turns."]].map(([id, n2, d2]) => (
+        <Choice key={id} label={n2} sub={d2} on={engineMode === id} onClick={() => { setEngineFailed(false); setEngineMode(id); }} />
+      ))}
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">PRESS EFFECTS</div>
+      <div style={{ color: T.dim, fontSize: 12, marginBottom: 8, lineHeight: 1.5 }}>
+        What a press leaves on the screen. Needs the Chakra Engine.
+        {engineMode !== "on" && <span style={{ color: T.bad }}> The engine is off, so there is nothing to disturb.</span>}
+      </div>
+      {[["subtle", "Subtle", "A small halo where your finger lands and a fine trail behind a drag. The default."],
+        ["full", "Full", "Twice the size and twice the brightness. Closer to a struck pool than a touched one."],
+        ["off", "Off", "No ripple, no drop, no trail. The engine keeps its field and its motes."]].map(([id, n2, d2]) => (
+        <Choice key={id} label={n2} sub={d2} on={touchFx === id} onClick={() => setTouchFx(id)} />
+      ))}
+      </>}
+      {tab === "access" && <>
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">TEXT SIZE</div>
+      {[["1", "Normal", "Nothing is smaller than 12 pixels."], ["1.13", "Large", "Everything about an eighth larger."], ["1.27", "Largest", "Everything about a quarter larger."]].map(([id, n2, d2]) => <Choice key={id} label={n2} sub={d2} on={textSize === id} onClick={() => setTextSize(id)} />)}
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">MOTION</div>
+      {[["full", "Full motion", "Every animation on: drifting clouds and rain over the village art, the arrival scene when you're born, hit-shake and jutsu effects in battle, all of it."],
+        ["reduced", "Reduced motion", "Ambient animation off: backgrounds hold still, cinematics cut straight to the point. Battle feedback stays, just calmer."]].map(([id, n2, d2]) => (
+        <Choice key={id} label={n2} sub={d2} on={motion === id} onClick={() => setMotion(id)} />
+      ))}
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">CONTRAST</div>
+      <Choice label="High Contrast" sub="Black background, white text, brighter edges. It is a theme, so it is under Display as well." on={themeId === "high"} onClick={() => setThemeId("high")} />
+      <p style={{ color: T.soft, fontSize: 13, lineHeight: 1.5 }} className="mt-4">Everything works from a keyboard: Tab moves, Enter presses, Esc closes a window, and the arrow keys move between tabs. Anything explained on hover is also explained when you reach it with Tab, or press and hold.</p>
+      </>}
+    </Modal>
+  );
+}
+
+/* the same history at two lengths. Simplified is data/patches.js and, before that, the first lines of each version */
+export function changelogModal(game) { return game.modal === "changelog" ? <Changes game={game} /> : null; }
+export function LongShort({ game }) { const { longNotes, setLongNotes } = game; return <div className="ar-tabs ch-parts" role="radiogroup" aria-label="How much detail">{[[false, "Simplified"], [true, "Detailed"]].map(([v, n]) => <button key={n} role="radio" data-notes={n.toLowerCase()} aria-checked={longNotes === v} onClick={() => setLongNotes(v)} style={{ color: longNotes === v ? T.text : T.soft, background: longNotes === v ? T.gold + "2e" : "transparent", border: "1px solid " + (longNotes === v ? T.gold : T.line) }}>{n}</button>)}</div>; }
+export function Version({ v, long, first, accent }) {
+  const D = DETAILS[v.v], P2 = PATCHES.find((p) => p.v === v.v); const line = (x, j) => <li key={j} style={{ color: T.soft }}>{Array.isArray(x) ? <><b style={{ color: T.text }}>{x[0]}.</b> {x[1]}{x[2] ? <i style={{ color: T.gold }}> {x[2]}</i> : null}</> : x}</li>;
+  return <section className="cl-v" data-version={v.v}><h2><span style={{ background: first ? accent : T.panel2, color: first ? "#0b0d11" : T.soft }}>{v.v}</span><b style={{ color: T.text }}>{v.n}</b></h2>
+    {!long ? (P2 ? <><p style={{ color: T.soft }}>{P2.d}</p>{P2.look && <><h3 style={{ color: T.gold }}>Look out for</h3><ul>{P2.look.map(line)}</ul></>}</> : <ul>{v.items.slice(0, 4).map(line)}{v.items.length > 4 && <li style={{ color: T.dim }}>And {v.items.length - 4} more, under Detailed.</li>}</ul>)
+      : D ? D.map(([t, l]) => <div key={t}><h3 style={{ color: T.gold }}>{t}</h3><ul>{l.map(line)}</ul></div>) : GROUPS[v.v] ? <><p style={{ color: T.soft }}>{GROUPS[v.v].why}</p>{["New", "Changed", "Fixed"].filter((k) => GROUPS[v.v][k]).map((k) => <div key={k}><h3 style={{ color: T.gold }}>{k}</h3><ul>{GROUPS[v.v][k].map((i) => line(v.items[i], i))}</ul></div>)}</> : <ul>{v.items.map(line)}</ul>}</section>;
+}
+function Changes({ game }) {
+  const { accent, setModal, longNotes } = game; const [n, setN] = React.useState(8);
+  return <Modal wide title="CHANGELOG" accent={accent} onClose={() => setModal(null)}><LongShort game={game} />{CHANGELOG.slice(0, n).map((v, i) => <Version key={v.v} v={v} long={longNotes} first={i === 0} accent={accent} />)}{n < CHANGELOG.length && <button className="ch-b" onClick={() => setN(CHANGELOG.length)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Every older version ({CHANGELOG.length - n})</button>}</Modal>;
+}
+
+export function moreModal(game) {
+  const { modal, setModal, setDest, ui, setUi, c, openWarRoom, acts, patrolUi, folkUi, setStrikeSel, setHub,
+    setLandsTab, setChronTab, owner, accent, toTitle } = game;
+  return (modal === "more" && (() => {
+    const seen = new Set();
+    const E = (key, l, s, on, extra) => { if (seen.has(key)) return null; seen.add(key); return { key, l, s, on, ...(extra || {}) }; };
+    const fromA = (a) => (a ? E("act:" + a.id, a.label, a.sub, a.onClick, { dis: a.disabled, tone: a.tone, x: ({ proving: "proving ground", realm: "the clans", records: "the records", jutsu: "study jutsu" })[a.id] }) : null);
+    const go = (d) => () => { setModal(null); setDest(d); if (ui !== "life") setUi("life"); };
+    /* every window under the name it has now. x: other words somebody might look for it by, old names among them */
+    const ch = (tab) => () => setModal("char:" + tab); const adult = c.rank >= 2 || c.rogue;
+    const groups = [
+      ["CHARACTER", [
+        E("c1", "Traits", "Your gifts, flaws and temperament", ch("overview"), { x: "what you are made of what kind of person personality" }),
+        E("c2", "Your Nind\u014d", "Ninja Way, Outlook and Ambition", () => setModal("nindo"), { x: "ninja path way belief motto creed your way nindo philosophy" }),
+        E("c3", "Skills and Breakthroughs", "Grades, limits, senses, masteries", ch("skills"), { x: "stats walls train masteries what you are made of natures" }),
+        E("c4", "Battle Techniques", "What you bring to a fight, habits, equipment", ch("combat"), { x: "what you bring loadout combat battle mode difficulty habits signature armour weapon gear" }),
+        E("c5", "Hidden Arts", "Bloodlines, beasts, forms, forbidden techniques", ch("arts"), { x: "special powers curse mark jinchuriki sage mode gates rituals kekkei genkai" }),
+        E("c6", "Career", "Rank, exams, duties, profession", ch("career"), { x: "ninja path promotion anbu jonin chunin patrol work job retirement after the headband" }),
+        E("c7", "Lasting Injuries", (c.injuries || []).length ? c.injuries.length + " to look at" : "None at the moment", () => setModal("body"), { x: "body and work health wounds hospital treat" }),
+        E("c8", "Titles and Record", "Missions, battles, titles and epithets", () => setModal("record"), { x: "profile" }),
+        E("c9", "Appearance", "Hair, clothes and unlocks", () => setModal("mirror"), { x: "mirror looks cosmetics headband mask" }),
+        E("c10", "Armoury", "Worn, bag, workbench, materials", () => setModal("armoury"), { x: "gear equipment" }),
+      ]],
+      ["FAMILY AND PEOPLE", [
+        E("f1", "People You Know", "Everyone, and how close you are", () => setModal("people"), { x: "friends squad teammates sensei rival" }),
+        c.rank >= 2 || c.rogue ? E("party", "Who Goes With You", "Choose who fights beside you, and their techniques", () => setModal("party:home"), { x: "squad team companions allies loadout mission party" }) : null,
+        c.age >= 6 ? E("f2", "Family", "Marriage, children, the house", () => setModal("family"), { x: "spouse kids match" }) : null,
+        E("f3", "Lineage", "Your family across the generations", () => { setChronTab("line"); setModal("chronicle"); }, { x: "your line ancestors family tree" }),
+        E("f4", "Deeds of the Age", "What your family has done", () => { setChronTab("deeds"); setModal("chronicle"); }, { x: "achievements" }),
+        E("hub:people", "Trust", "Who trusts you, and who does not", () => { setHub("people"); setModal("hub"); }, { x: "relationships" }),
+        E("hub:life", "Family Feuds", "Who has sworn something against you", () => setModal("feuds"), { x: "your life feuds vendetta grudge clan" }),
+        c.age >= 6 ? E("folk", c.rogue ? "The people you left behind" : "Walk through " + folkVillageName(c), "The people who live there", () => folkUi("open"), { x: "streets villagers" }) : null,
+      ]],
+      ["WHAT YOU CAN DO", [c.war ? E("warroom", c.war.name, "Your part in it, and the War Room", () => (warLeadOf(c) || c.rank < 2 ? openWarRoom() : setModal("war")), { tone: T.blood }) : null].concat(acts.filter((a) => a.grp !== "know" && !["path", "powers", "allegiance", "hostile", "armoury"].includes(a.id)).map(fromA)).concat([
+        E("scrolls", "Scroll Shop", "Buy the technique you want", () => setModal("scrolls"), { x: "scroll broker" }),
+        adult ? E("allegiance", "Allegiance", "Move, defect, be pardoned, found a village", () => setModal("allegiance"), { x: "ninja path emigrate leave country rogue pardon defect" }) : null,
+        adult ? E("hostile", "Hostile Operations", "Strikes, invasions, coups", () => setModal("hostile"), { x: "ninja path strike assassinate terror raze march betrayal", tone: T.blood }) : null,
+        c.broadcast && !c.broadcast.answered ? E("broadcast", "Happening now: " + c.broadcast.targetName, "Being broadcast live", () => setModal("broadcast"), { tone: T.blood }) : null,
+      ])],
+      ["WORLD AND HISTORY", acts.filter((a) => a.grp === "know" && a.id !== "myclan").map(fromA).concat([
+        E("news", "The Shinobi Times", c.news.length + " stories", () => setModal("news"), { x: "newspaper" }),
+        E("board", "Ongoing Matters", situationOf(c).length + " of them, worst first", () => setModal("board"), { x: "everything ongoing needs attention" }),
+        E("map", "World Map", "Villages, wars and people on one map", () => setModal("map")),
+        E("lands", "Countries", "People, prices and unrest", () => { setLandsTab("lands"); setModal("lands"); }, { x: "the lands" }),
+        E("orgs", "Organisations", "Doctrines, rivals and founders", () => { setLandsTab("orgs"); setModal("lands"); }),
+      ]).concat(V11_HUBS.filter(([k]) => HUB_GROUP[k] === "world").map(([k, n]) => E("hub:" + k, n, HUB_SAY[k] || "", () => { setHub(k); setModal("hub"); }))).concat([
+        E("chronicle", "The Shinobi Chronicle", (c.chron || []).length + " entries", () => { setChronTab("chron"); setModal("chronicle"); }),
+        E("story", "World Timeline", "Years, generations and wars in this save", () => setModal("story"), { x: "the story of this save" }),
+        E("history", "Personal History", "Every line of this life", () => setModal("history"), { x: "your whole life log" }),
+        E("histories", "Histories", "The ages, the wars, the Kage and the clans", () => setModal("histories")),
+        E("cases", "Investigations", (c.cases || []).filter((x) => !x.done).length + " open", () => setModal("cases"), { x: "cases persons of interest cold cases" }),
+        E("hub:records", "Rumours and Secrets", "What people say, and what you know", () => { setHub("records"); setModal("hub"); }),
+      ])],
+      ["GAME", [
+        E("guide", "Guide", "Every word the game uses, explained", () => setModal("guide"), { x: "help glossary what is" }),
+        E("tour", "Tutorial", "Play any chapter of it again", () => setModal("tour"), { x: "help how to play" }),
+        E("saves", "Lives and Saves", "Your other lives, and a copy of this one", () => setModal("saves")),
+        E("look", "Options", "Gameplay, display and accessibility", () => setModal("look"), { x: "settings theme text size hints" }),
+        E("changelog", "Changelog", "Version " + CHANGELOG[0].v + ", " + CHANGELOG[0].n, () => setModal("changelog"), { x: "what has changed patch notes" }),
+        owner ? E("owner", "Owner panel", "", () => setModal("owner"), { tone: T.epic }) : null,
+      ]],
+    ];
+    return <MoreList game={game} groups={groups} go={go} />;
+  })());
+}
+const HUB_SAY = { world: "Disasters, refugees and crises", politics: "Who holds which seat, and what each village wants", society: "Institutions, generations and unrest", power: "Who is strong, and why" };
+const clean = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function MoreList({ game, groups, go }) {
+  const { accent, setModal, toTitle, c } = game; const [q, setQ] = React.useState(""); const w = clean(q).trim(); const hit = (e) => !w || w.split(/\s+/).every((x) => clean(e.l + " " + e.s + " " + (e.x || "")).includes(x));
+  /* what is called that comes before what only mentions it */
+  const score = (e) => { const l = clean(e.l); return !w ? 0 : l.startsWith(w) ? 3 : l.includes(w) ? 2 : clean(e.x).includes(w) ? 1 : 0; }; const top = (l) => Math.max(...l.map(score));
+  let list = groups.map(([t, l]) => [t, l.filter(Boolean).filter(hit)]).filter(([, l]) => l.length); if (w) list = list.map(([t, l]) => [t, l.slice().sort((a, b) => score(b) - score(a))]).sort((a, b) => top(b[1]) - top(a[1])); const terms = w.length > 2 ? Object.entries(TERMS).filter(([, t]) => clean(t.n).includes(w)).slice(0, 3) : [];
+  return (
+    <Modal wide title="MORE" accent={accent} onClose={() => setModal(null)}>
+      <label className="gd-q" style={{ color: T.soft, marginTop: 0 }}>Find anything by name<input value={q} data-more-find onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && list.length && w && !list[0][1][0].dis) list[0][1][0].on(); }} placeholder="Traits, injuries, options" style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line }} /></label>
+      {!w && <><button className="mm-b" data-do="title" onClick={toTitle} style={{ background: T.panel2, border: "1px solid " + T.gold + "88", color: T.text }}><span><b>Main menu</b><span style={{ color: T.soft }}>Your other lives, and a new one. This one is saved.</span></span></button>
+      <div className="flex gap-1.5 mb-3 flex-wrap sl-more-dests">{destsOf(c).map(([k, n, ic]) => <button key={k} onClick={go(k)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: 99, display: "flex", alignItems: "center", gap: 6 }} className="px-3 py-1.5 text-xs font-semibold"><Icon name={ic} size={13} color={accent} />{n}</button>)}</div></>}
+      {terms.map(([id, t]) => <div key={id} className="gd-t" style={{ border: "1px solid " + T.gold + "88", background: T.panel, marginBottom: 8 }}><b style={{ fontFamily: SERIF, color: T.text }}>{t.n}</b><p style={{ color: T.soft }}>{t.d}</p></div>)}
+      {!list.length && !terms.length && <p style={{ color: T.soft }}>Nothing goes by that name. Try the Guide.</p>}
+      {list.map(([t, l]) => <details key={t} className="mm-g sl-more-group" open={!!w || t === "CHARACTER" || t === "GAME"}><summary style={{ color: T.text }}>{t.charAt(0) + t.slice(1).toLowerCase()}<span style={{ color: T.dim }}>{l.length}</span></summary><div className="mm-l">{l.map((e) => <button key={e.key} data-more={e.key} disabled={!!e.dis} onClick={e.on} style={{ border: "1px solid " + (e.tone ? e.tone + "77" : T.line), background: T.panel, color: e.dis ? T.dim : T.text }}><b>{e.l}</b><span style={{ color: e.dis ? T.dim : T.soft }}>{e.s}</span></button>)}</div></details>)}
+    </Modal>);
+}

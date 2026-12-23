@@ -1,0 +1,36 @@
+/* On the death screen: what you leave to whoever comes next */
+import React, { useState } from "react";
+import { SERIF, T } from "../core/theme.js";
+import { KEEPSAKES, OATHS, keepsakesFor, oathsFor, willOf, wordsFor } from "../systems/heirlooms.js";
+import { glass } from "../ui/art.jsx";
+
+export function LastWords({ game }) {
+  const { c, commit } = game;
+  const w = willOf(c); const [own, setOwn] = useState("");
+  const set = (p) => commit((c2) => { c2.will = { ...willOf(c2), ...p }; });
+  const lab = (t) => <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".16em" }} className="font-bold mt-4 mb-2">{t}</div>;
+  const opt = (on, key, title, sub, go) => (
+    <button key={key} aria-pressed={on} onClick={go} className="lw-opt" style={{ border: "1px solid " + (on ? T.gold : T.line), background: on ? T.gold + "1f" : T.panel, color: T.text }}>
+      <span style={{ fontFamily: SERIF, fontSize: 15 }}>{title}</span>{sub && <span style={{ color: T.soft, fontSize: 12 }}>{sub}</span>}
+    </button>
+  );
+  const words = wordsFor(c);
+  return (
+    <div style={{ ...glass(T.gold) }} className="p-4 mb-3 sl-lastwords">
+      <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold">BEFORE YOU GO</div>
+      <p style={{ fontFamily: SERIF, color: T.soft, fontSize: 14, marginTop: 4 }}>Whoever plays on after you will find these.</p>
+      {lab("ONE THING YOU OWNED")}
+      <div className="lw-grid">{keepsakesFor(c).map((k) => opt(w.keep === k, k, KEEPSAKES[k].n(c), KEEPSAKES[k].d, () => set({ keep: k })))}</div>
+      {lab("THE LAST THING YOU SAID")}
+      <div className="lw-list">{words.map((t) => opt(w.words === t, t, "“" + t + "”", null, () => set({ words: t })))}
+        {!words.includes(w.words) && opt(true, "own", "“" + w.words + "”", null, () => {})}</div>
+      <form className="lw-own" onSubmit={(e) => { e.preventDefault(); const t = own.trim(); if (t) { set({ words: t }); setOwn(""); } }}>
+        <input value={own} onChange={(e) => setOwn(e.target.value)} maxLength={160} aria-label="Your own last words" placeholder="Or say it in your own words" style={{ background: T.ink, border: "1px solid " + T.line, color: T.text }} />
+        <button type="submit" disabled={!own.trim()} style={{ background: T.panel2, border: "1px solid " + T.gold + "88", color: T.gold }}>Say it</button>
+      </form>
+      {lab("SOMETHING UNFINISHED")}
+      <div className="lw-list">{oathsFor(c).map((k) => opt(w.oath === k, k, OATHS[k].t(c), null, () => set({ oath: k })))}
+        {opt(w.oath === null, "none", "Ask them for nothing", null, () => set({ oath: null }))}</div>
+    </div>
+  );
+}

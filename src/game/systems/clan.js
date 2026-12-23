@@ -1,0 +1,60 @@
+/* Land, then a house, then a clan. Buying and building, what a clan is for, how its blood grows, and handing it on.
+   The buildings are in data/house.js, the choices about blood in data/blood.js. */
+import { P, cl, learn, money } from "../core/helpers.js";
+import { CALLING_FX } from "../core/growth.js";
+import { GROW, WAYS } from "../data/blood.js";
+import { PLOT, ROOMS, WORKS, atHome, bornHouse, costOf, houseSum, houseWord, levelOf, levels } from "../data/house.js";
+import { MIXES } from "../data/realm.js";
+import { CLANS } from "../data/villages.js";
+import { KG_KINDS, kgMoves, kgStageName, registerClanKG } from "../clans/founding.js";
+import { chron } from "../world/chronicle.js";
+import { clanAt } from "../clans/realm.js";
+import { bornClan, clanRankIdx } from "../clans/ladder.js";
+import { GEAR_BONUS, onHeir, onYear } from "./registry.js";
+
+void GEAR_BONUS; void CALLING_FX;
+/* ---- land ---- */
+export const FOUND_COST = 200000, HOUSE_AT = 3, EVERY = 3;
+export const landBlock = (c) => (c.house ? "Yours already" : c.clan !== "Civilian-born" && !c.myClan ? "Your clan has a compound" : c.rank < 2 && !c.rogue ? "Nobody sells land to an Academy student" : c.ryo < PLOT ? "You cannot pay for it" : null);
+export function buyLand(c, L) { if (landBlock(c)) return false; c.ryo -= PLOT; c.house = { rooms: {}, log: [], gen: 0, own: true, y0: c.year }; P(L, "It is behind the tannery, and nobody else wanted it. " + money(PLOT) + ". You walked round the edge of it twice. It took four minutes each time.", "e"); return true; }
+/* ---- building ---- */
+export const freeWorks = (c) => ((c.house || {}).credit || 0);
+export function buildBlock(c, id) {
+  const h = c.house; if (!h) return "You need some land first"; if ((h.hurt || {})[id]) return "It has to be repaired first"; if (levelOf(c, id) >= 3) return "Finished"; if (!atHome(c)) return "You cannot go home"; if (bornClan(c) && clanRankIdx(c) < 3) return "The elders decide, until you are a War Captain"; if (freeWorks(c)) return null;
+  if ((h.gen || 0) >= WORKS) return "Three works in a lifetime. Leave some for whoever is next"; if (h.y && c.year - h.y < EVERY) return "The builders are still at it for " + (EVERY - c.year + h.y) + " more year" + (EVERY - c.year + h.y === 1 ? "" : "s"); if (c.ryo < costOf(c, id)) return "You cannot pay for it"; return null;
+}
+export function build(c, L, id) {
+  if (buildBlock(c, id)) return false; const h = c.house, free = freeWorks(c) > 0; const cost = free ? 0 : costOf(c, id); if (free) h.credit -= 1; else { c.ryo -= cost; h.gen = (h.gen || 0) + 1; h.y = c.year; } h.rooms[id] = levelOf(c, id) + 1; const l = h.rooms[id]; h.log = (h.log || []).concat([{ id, l, by: c.name, y: c.year }]).slice(-40);
+  P(L, ROOMS[id].n + ". " + (cost ? money(cost) + ". " : "") + (l === 1 ? ROOMS[id].d : l === 2 ? "They took the old one down to the beams, and kept the beams." : "There is nothing left to do to it. You stood in the doorway anyway, looking for something.") + " " + ROOMS[id].say[l - 1], "e");
+  c.standing = cl(c.standing + 2); const n = levels(c); if ([3, 9, 16, 24].includes(n)) chron(c, { cat: "people", line: c.name, txt: "The compound of " + (c.myClan ? "the " + c.myClan.name : "the family of " + c.name) + ": " + houseWord(n).toLowerCase() }); return true;
+}
+/* ---- founding ---- what is still missing: [done, words] */
+const known = (c) => (c.upsets || 0) >= 6 || new Set([...(c.defeated || []), ...(c.legendaryKills || [])]).size >= 1;
+export const foundNeeds = (c) => [[!!c.house && levels(c) >= HOUSE_AT, "Three works done on land of your own (" + levels(c) + " of " + HOUSE_AT + ")"], [c.rank >= 4 || known(c), "Be a jonin, or be known for a fight"], [c.age >= 18, "Be eighteen"], [c.ryo >= FOUND_COST, money(FOUND_COST) + " for the register, the seal and the party"]];
+export const canFound = (c) => !c.myClan && !bornClan(c) && foundNeeds(c).every(([ok]) => ok);
+/* ---- blood ---- */
+export function growBlock(c) {
+  const mc = c.myClan; if (!mc) return "No blood of your own"; const kind = KG_KINDS.find((k) => k.id === mc.kg.kind) || KG_KINDS[0], st = mc.kg.stage || 0, last = kind.stages.length - 2; if (st > last) return "It is complete"; if (c.grewBlood) return "Once in a lifetime. The next step is for somebody who comes after you";
+  const g = st === last ? GROW[2] : GROW[st]; if ((mc.heirs || 0) < g.heirs) return "It needs " + (g.heirs - (mc.heirs || 0)) + " more generation" + (g.heirs - (mc.heirs || 0) === 1 ? "" : "s"); if (levelOf(c, "shrine") < g.shrine) return "The shrine has to be level " + g.shrine; if (((c.bt || {}).n || 0) < g.bt) return "It takes " + g.bt + " breakthroughs"; return null;
+}
+export const growCost = (c) => { const mc = c.myClan, kind = KG_KINDS.find((k) => k.id === mc.kg.kind) || KG_KINDS[0], st = mc.kg.stage || 0; return st >= kind.stages.length - 2 ? GROW[2].bt : (GROW[st] || GROW[2]).bt; };
+/* whose blood could run with yours: the clan you married into, or the one your other parent came from */
+export const mixWith = (c) => [(c.spouse || {}).clan, (c.kin || {}).half].find((n) => n && MIXES[n] && !c.myClan.kg.mix) || null;
+export function growBlood(c, L, way) {
+  if (growBlock(c) || !WAYS[way] || (way === "mixed" && !mixWith(c))) return false; const kg = c.myClan.kg; if (way === "mixed") { kg.mix = MIXES[mixWith(c)]; kg.mixOf = mixWith(c); } c.bt.n -= growCost(c); kg.stage = (kg.stage || 0) + 1; kg.ways = (kg.ways || []).concat([way]); c.grewBlood = c.year; registerClanKG(c); const mv = kgMoves(kg)[kg.stage];
+  learn(c, L, mv.name, "It went further than it ever has in anybody. " + mv.name + "."); P(L, kg.name + ": " + kgStageName(kg).toLowerCase() + ". " + WAYS[way].n + ". " + WAYS[way].d, "e"); if (kg.cost === "sight") { c.eyeStrain = (c.eyeStrain || 0) + 1; P(L, "Your sight is not what it was. It is the price, and you knew it.", "b"); }
+  chron(c, { cat: "people", line: c.name, big: true, txt: "In " + c.name + ", the blood of the " + c.myClan.name + " goes further than it had." }); return true;
+}
+/* ---- what the clan is for ---- */
+export const callingBlock = (c) => (c.myClan && c.myClan.called === c.name + c.birthYear ? "Once in a lifetime" : null);
+onYear("the clan", (c, L) => {
+  if (!c.house && !c.canonId && bornClan(c)) c.house = bornHouse((CLANS.find((x) => x.n === c.clan) || {}).b, (clanAt(c, c.clan) || {}).p);
+  const d = (c.myClan || {}).doctrine; if (d === "merchant") c.ryo += 30000 + levels(c) * 6000; if (d === "service") c.standing = cl(c.standing + 2); void L;
+  const w = houseSum(c, "warm"); if (w && c.age > 3) { [c.spouse].concat(c.team || [], [c.sensei]).forEach((p) => { if (p && p.alive !== false && p.rel !== undefined && p.rel > 40) p.rel = cl(p.rel + w); }); (c.kids || []).forEach((k) => { if (!k.dead && !k.estranged && k.age < 20) k.bond = cl((k.bond || 60) + w); }); }
+});
+onHeir("the compound", (old, nc) => { if (!old.house) return; nc.house = { ...old.house, rooms: { ...old.house.rooms }, log: (old.house.log || []).slice(), gen: 0, y: 0, hurt: { ...(old.house.hurt || {}) } }; const keep = houseSum(old, "keep"); if (keep) nc.ryo = Math.round((old.ryo || 0) * (0.35 + keep)) + 50000; });
+/* a save from before there was land to build on */
+export function settleClan(c) {
+  if (c.myClan) { const mc = c.myClan, kind = KG_KINDS.find((k) => k.id === mc.kg.kind) || KG_KINDS[0]; mc.good = mc.good || [kind.stat, kind.stat === "int" ? "gen" : kind.stat === "gen" ? "int" : kind.stat === "tai" ? "str" : "cha"]; mc.crest = mc.crest || "moon"; mc.kg.iris = mc.kg.iris || "petal"; mc.kg.ways = mc.kg.ways || Array(mc.kg.stage || 0).fill("deep"); c.house = c.house || { rooms: {}, log: [], gen: 0, own: true, credit: Math.max(3, Math.min(8, mc.compound || 0)) }; }
+  else if (!c.house && c.clan !== "Civilian-born" && !c.canonId) c.house = bornHouse((CLANS.find((x) => x.n === c.clan) || {}).b);
+}

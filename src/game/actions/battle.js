@@ -1,0 +1,227 @@
+/* Between the game and a fight: who you are, who they are, what is in your pockets.
+   The rules of the fight itself are in combat/, and combat/fight.js is the way in. */
+
+import { ENEMIES, NAMED, eraOf } from "../data/shinobi.js";
+import { cl, clone, givenName, roll, rr } from "../core/helpers.js";
+import { HAND_SEALS, enemyFighter, playerFighter, sealSeqFor } from "../battle/engine.jsx";
+import { FORMS } from "../battle/forms.js";
+import { begin, step } from "../combat/fight.js";
+import { down, hurt } from "../combat/rules.js";
+import { movesOf } from "../combat/loadout.js";
+import * as Grid from "../tactics/battle.js";
+import { mapFor } from "../tactics/maps.js";
+import { pickQuest } from "../tactics/field.js";
+import { lookOfLife } from "../ui/figures.js";
+import { holds } from "../systems/nindo.js";
+
+export const EASE = { easy: ["Gentle", 0.86, "Opponents are weaker. For when you came for the story."], std: ["Standard", 1, "As written."], hard: ["Unforgiving", 1.12, "Opponents are stronger. Read them, or lose."] };
+
+/* fights somebody goes into meaning to kill. Every other win is as many dead as the person who won it wants */
+const DEADLY = ["anbu", "hit", "raid", "remnant", "terror", "atrocity", "coup", "waytop", "waykage", "warpath", "akaorder", "akhunt", "descent", "clearname"];
+export const deadly = (cx) => DEADLY.includes(cx.type) || (cx.type === "named" && !!cx.mean) || (cx.type === "feud" && cx.act === "strike") || (cx.type === "war" && !!(cx.decap || cx.kagevkage || cx.headDuel));
+
+/* carry: a fighter from the fight before, for fights that follow straight on */
+export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
+  const { c, setQuest, cinema, setBt } = game;
+  /* an unknown template used to leave the button looking dead — fall back rather than throw */
+  let tpl = ENEMIES[enemyKey] || NAMED[enemyKey];
+  if (!tpl) { enemyKey = "hunter"; tpl = ENEMIES.hunter; }
+  const cx = ctx || {};
+  /* somebody who has sworn never to take a life is asked before going into a fight that is meant to end in one */
+  if (holds(c, "life") && !cx.sworn && deadly(cx)) { game.guard("life", () => startBattle({ ...game, c: game.cRef.current }, enemyKey, { ...cx, sworn: true }, adv, opener, forced, carry)); return; }
+  if (cx.type === "war" && c.war && c.war.intel) adv = Math.max(adv, 1);
+  if (!forced && !NAMED[enemyKey] && cx.type === "war" && c.war && c.war.foeClan) {
+    forced = { name: givenName(roll(50) ? "m" : "f") + " " + c.war.foeClan, title: null };
+  }
+  if (cx.lvl) tpl = { ...tpl, lvl: cx.lvl };
+  /* the desk does not send somebody on their first B-rank against the worst of what is out there */
+  const green = ctx && ctx.type === "mission" && !ctx.beastId ? { C: Math.min(1, 0.92 + (c.missions || 0) * 0.01), B: Math.min(1, 0.84 + Math.max(0, (c.missions || 0) - 4) * 0.009), A: Math.min(1, 0.86 + Math.max(0, (c.missions || 0) - 12) * 0.006) }[ctx.key] || 1 : 1;
+  const scale = (adv > 0 ? 0.88 : adv < 0 ? 1.12 : 1) * (EASE[c.fightEase] || EASE.std)[1] * green;
+  const e = enemyFighter(tpl, scale, false, forced, eraOf(c).hideVillages, enemyKey);
+  const p = playerFighter(c);
+  p.lookData = lookOfLife(c, true);
+  if (cx.type === "proving") p.hp = p.max;
+  if (carry) { p.hp = Math.min(p.max, Math.round(carry.hp + p.max * 0.33)); p.ck = Math.min(p.ckMax, Math.round(carry.ck + p.ckMax * 0.5)); }
+  const close = ["anbu", "terror", "raid"].includes(cx.type);
+  const lines = [];
+  if (opener) lines.push({ t: opener, k: adv > 0 ? "g" : adv < 0 ? "b" : "n" });
+  lines.push({ t: e.name + ": " + e.title + ". " + e.desc, k: "e" });
+  if (close) lines.push({ t: "You are already on top of each other. No room for long-range work.", k: "n" });
+  if (p.hp < p.max * 0.9 && cx.type !== "proving") lines.push({ t: "You came into this hurt. You can feel it already.", k: "b" });
+  setQuest(null);
+  /* a fight worth a movie moment — same tiers as a kill that matters, just before the first hit lands.
+     Cinema Mode forces the same face-off and frame onto every fight, not just the legendary ones —
+     it just doesn't lie about the tier when there isn't one. */
+  const legendTier = e.lvl >= 95 ? 3 : e.lvl >= 85 ? 2 : e.lvl >= 70 ? 1 : 0;
+  const cinemaOn = cinema === "max";
+  const showIntro = (legendTier > 0 || cinemaOn) && !carry;
+  if (c.combat === "grid") {
+    const allies = (cx.rules || {}).solo ? [] : Grid.companions(c, cx);
+    setBt(Grid.begin(p, e, { map: mapFor(cx, enemyKey, cx.vid || c.village), flip: roll(50), ctx: cx, vid: cx.vid || c.village, quest: carry ? null : pickQuest(cx, enemyKey), allies, adv, lines, rules: cx.rules, more: { god: !!(c.cheats && c.cheats.god), guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro, upkeep: (c.reanimated || []).length ? game.reanimUpkeep(c) : 0 } }));
+  } else setBt(begin(p, e, { c, ctx: cx, adv, lines, rules: cx.rules, range: close ? "close" : "mid", more: { ctx: cx, guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro } }));
+  if (showIntro) setTimeout(() => setBt((prev) => (prev && prev.showIntro ? { ...prev, showIntro: false } : prev)), 2700);
+}
+
+export function enterForm(game, key) {
+  const { enterForm, setBt, c } = game;
+  setBt((b0) => {
+    if (!b0) return b0;
+    const b = b0.mode === "grid" ? Grid.openGrid(b0) : clone(b0); const p = b.p; const lg = b.log;
+    const fm = FORMS[key]; if (!fm) return b0;
+    if (p.form === key) { lg.push({ t: "You are already holding it.", k: "n" }); return b; }
+    if (p.weak > 0) { lg.push({ t: "You are still shaking from the last one. Not yet.", k: "b" }); return b; }
+    if ((fm.enter || 0) > p.ck) { lg.push({ t: fm.n + " needs " + fm.enter + " chakra to open and you have " + p.ck + ".", k: "b" }); return b; }
+    p.ck -= fm.enter || 0;
+    if (key === "sage" && roll(cl(34 - (c.stats.con || 40) * 0.28, 4, 30))) {
+      p.hp -= rr(18, 34); p.weak = 2;
+      lg.push({ t: fm.fail || "It went wrong.", k: "b" });
+      return b;
+    }
+    p.form = key; p.formLeft = fm.turns;
+    lg.push({ t: fm.line + " " + fm.n + ": " + fm.turns + " turns, " + (fm.upkeep ? fm.upkeep + " chakra a turn" : "no chakra cost") + (fm.hpTick ? " and " + fm.hpTick + " HP a turn" : "") + ".", k: "e" });
+    return b;
+  });
+}
+
+export const STRIKE = { name: "Strike", kind: "tai", pow: 14, cost: 0, nature: null, seals: 0 };
+export function playerMoves(game) {
+  const { c, sealsNeeded } = game;
+  const list = [STRIKE];
+  movesOf(c).forEach((m) => { m.seals = sealsNeeded(m); list.push(m); });
+  if (c.eye) list.push({ name: c.eye.t + " (focus)", kind: "buff", eff: "acc", cost: 8, pow: 0, seals: 0 });
+  if (c.curse) list.push({ name: "Curse Mark", kind: "buff", eff: "atk", cost: 14, pow: 0, seals: 0 });
+  list.push({ name: "Close in", kind: "range", to: "close", cost: 4 });
+  list.push({ name: "Keep distance", kind: "range", to: "far", cost: 6 });
+  list.push({ name: "Reset range", kind: "range", to: "mid", cost: 4 });
+  return list;
+}
+
+/* the dead you raised move whether or not you tell them to */
+function souls(game, b) {
+  const { c, reanimUpkeep } = game; const ids = (c.reanimated || []).filter((id) => NAMED[id]); if (!ids.length) return;
+  const up = reanimUpkeep(c);
+  if (b.p.ck < up) { b.p.ck = 0; b.log.push({ t: "You cannot feed the bindings. Your reanimations stand still this turn.", k: "b" }); return; }
+  b.p.ck -= up;
+  ids.forEach((id) => { if (!roll(48)) return; const n = NAMED[id]; const d = Math.round(n.lvl * 0.5 * (0.8 + Math.random() * 0.5)); b.log.push({ t: n.name + " moves without being told to and strikes. " + d + " damage.", k: "g" }); hurt(b, b.e, d, { soft: true }); });
+}
+
+export function openSealQTE(game, move) {
+  const { openSealQTE, bt, sealQTE, sealsNeeded, evadeCost, c, setSealQTE } = game;
+  if (!bt || bt.over || sealQTE) return;
+  const need = sealsNeeded(move);
+  const cost = move.kind === "buff" && move.eff === "evade" ? evadeCost(bt.p, move.cost || 0) : (move.cost || 0);
+  if (cost > bt.p.ck) return;
+  const sequence = sealSeqFor(move.name, need).map((id) => HAND_SEALS.find((x) => x.id === id) || HAND_SEALS[0]);
+  const mastery = ((c && c.sealMastery) || {})[move.name] || 0;
+  setSealQTE({ move, sequence, index: 0, hits: 0, results: [], picks: [], mastery, memory: mastery >= 2 });
+}
+
+export function answerSealQTE(game, pickedId) {
+  const { answerSealQTE, sealQTETimer, sealQTE, setSealQTE, setC, act } = game;
+  if (sealQTETimer.current) { clearTimeout(sealQTETimer.current); sealQTETimer.current = null; }
+  const prev = sealQTE;
+  if (!prev || prev.done || !pickedId) return;
+  const correct = prev.sequence[prev.index].id === pickedId;
+  const hits = prev.hits + (correct ? 1 : 0);
+  const results = [...prev.results, correct];
+  const picks = [...(prev.picks || []), pickedId];
+  const nextIndex = prev.index + 1;
+  if (nextIndex < prev.sequence.length) { setSealQTE({ ...prev, hits, results, picks, index: nextIndex }); return; }
+  const clean = hits === prev.sequence.length;
+  /* from memory and clean is the best a sequence gets */
+  const acc = clean && prev.memory ? 1.15 : hits / prev.sequence.length;
+  setSealQTE({ ...prev, hits, results, picks, index: nextIndex, done: true });
+  if (clean) setC((cc) => (cc ? { ...cc, sealMastery: { ...(cc.sealMastery || {}), [prev.move.name]: ((cc.sealMastery || {})[prev.move.name] || 0) + 1 } } : cc));
+  const mv = prev.move;
+  sealQTETimer.current = setTimeout(() => { sealQTETimer.current = null; act(mv, null, acc); setSealQTE(null); }, 520);
+}
+
+/* one of your turns. `move` is a technique or { kind: guard | focus | kai | release | together | call | range } */
+export function act(game, move, itemId, qteAcc) {
+  const { bt, setTsukuFx, setBt, c, ITEM_DEF, setC, evadeCost } = game;
+  if (!bt || bt.over || (!move && !itemId)) return;
+  if (bt.mode === "grid") { gridCast(game, move, qteAcc); return; }
+  const b = clone(bt); const { p, e } = b;
+  const cheats = c.cheats || {};
+  const env = { god: cheats.god, oneShot: cheats.oneShot, extra: (x) => souls(game, x) };
+  /* the moon, in the middle of a fight: anyone short of a legend is simply asleep */
+  if (move && move.name === "Infinite Tsukuyomi" && p.ck >= (move.cost || 0)) {
+    setTsukuFx(Date.now());
+    setTimeout(() => setTsukuFx(null), 4300);
+    if ((e.lvl || 0) < 100) {
+      p.ck -= move.cost || 0;
+      b.log.push({ t: "The moon turns red. " + e.name + " looks up at it like everybody else in the world, and does not look down again.", k: "e" });
+      e.hp = 0; b.over = true; b.win = true;
+      b.log.push({ t: e.name + " is dreaming the life they wanted. The fight is over.", k: "e" });
+      setBt(b); return;
+    }
+    b.log.push({ t: e.name + " is strong enough to feel the dream and refuse it. It still costs them.", k: "e" });
+  }
+  let a;
+  if (itemId) {
+    const it = ITEM_DEF[itemId]; if (!it || !c.items[itemId]) return;
+    if (!(b.rules && (b.rules.ban || []).includes("item"))) setC((prev) => { const n = clone(prev); n.items[itemId] -= 1; if (n.items[itemId] <= 0) delete n.items[itemId]; return n; });
+    a = { t: "item", item: it };
+  } else if (["guard", "focus", "release", "together", "kai"].includes(move.kind)) a = { t: move.kind };
+  else if (move.kind === "call") a = { t: "call", name: beastOf(c) };
+  else if (move.kind === "range") a = { t: "range", to: move.to, move };
+  else if (move.name === "Breaking a Genjutsu") { if (p.ck < (move.cost || 0)) return; p.ck -= move.cost || 0; a = { t: "kai", trained: true }; }
+  else a = { t: "move", move, acc: qteAcc, beast: beastOf(c), cost: move.kind === "buff" && move.eff === "evade" ? evadeCost(p, move.cost || 0) : move.cost || 0 };
+  step(b, a, env);
+  setBt(b);
+}
+export const beastOf = (c) => (c.summon ? "One of the " + String(c.summon).split(" of ")[0].toLowerCase() : "Something with too many teeth");
+
+/* the same technique, aimed at a tile. bt.pend is where */
+function gridCast(game, move, acc) {
+  const { bt, setBt, c, evadeCost, setTsukuFx } = game; const b = Grid.openGrid(bt); const at = b.pend || { x: b.p.x, y: b.p.y }; b.pend = null; b.fx = [];
+  if (b.active !== "hero") return;
+  if (move.name === "Infinite Tsukuyomi" && b.p.ck >= (move.cost || 0) && b.e.lvl < 100) {
+    setTsukuFx(Date.now()); setTimeout(() => setTsukuFx(null), 4300); b.p.ck -= move.cost || 0;
+    b.log.push({ t: "The moon turns red. Everybody looks up, and nobody looks down again.", k: "e" }); b.units.forEach((u) => { if (u.team === "e") u.gone = true; }); Grid.judge(b); setBt(b); return;
+  }
+  const no = Grid.perform(b, b.p, move, at.x, at.y, { acc, cost: move.kind === "buff" && move.eff === "evade" ? evadeCost(b.p, move.cost || 0) : move.cost || 0, beast: beastOf(c), kill: !!(c.cheats && c.cheats.oneShot) });
+  if (no) b.log.push({ t: no, k: "b" });
+  setBt(b);
+}
+
+export function orderAlly(game, k) { game.setBt((b) => (b && b.ally ? { ...b, ally: { ...b.ally, order: k } } : b)); }
+
+export function flee(game) {
+  const { bt, c, setBt } = game;
+  if (bt.mode === "grid") { gridFlee(game); return; }
+  const b = clone(bt);
+  if (b.p.fx.pin > 0) { b.log.push({ t: "You turn to run, and your feet do not come with you.", k: "b" }); setBt(b); return; }
+  const chance = cl(32 + c.stats.spd * 0.65 + (b.p.range === "far" ? 18 : b.p.range === "close" ? -12 : 0) + (b.field && b.field.k === "mist" ? 15 : 0), 18, 95);
+  if (roll(chance)) {
+    b.over = true; b.win = false; b.fled = true;
+    b.log.push({ t: "You break contact, Body Flicker, and vanish into the trees. The fight is over, for now.", k: "n" });
+  } else {
+    b.log.push({ t: "You turn to run. They are already on you. The price of the attempt is paid in blood.", k: "b" });
+    b.p.hp -= rr(14, 28);
+    if (down(b) === "p") { b.over = true; b.win = false; b.log.push({ t: "You do not get back up.", k: "b" }); }
+  }
+  setBt(b);
+}
+
+/* putting your hands up. It always works, and it always costs: some of what you are carrying, and what people say.
+   Nobody takes a surrender where the whole point was that one of you would not walk away */
+const NO_QUARTER = ["proving", "exam", "chunin", "madara", "warden", "vaultalert", "coup", "descent", "iron", "trial"];
+export const canYield = (b) => !!b && !b.over && !NO_QUARTER.includes((b.ctx || {}).type) && !(b.ctx || {}).headDuel && (b.turn || 1) >= 2;
+export function surrender(game) {
+  const { bt, setBt, c } = game; if (!canYield(bt)) return;
+  const go = () => setBt((b0) => { const b = b0.mode === "grid" ? Grid.openGrid(b0) : clone(b0); b.fx = []; b.over = true; b.win = false; b.fled = true; b.yielded = true; b.active = null; b.log.push({ t: "You put your hands where they can see them. " + b.e.name + " looks at you for a while, and then holds out a hand for your purse.", k: "n" }); return b; });
+  if (holds(c, "giveup")) game.guard("giveup", go); else go();
+}
+
+/* on the grid, the edge of the board is the way out */
+function gridFlee(game) {
+  const { bt, c, setBt } = game;
+  /* leaving somebody on the ground is a choice, and it is marked */
+  if (!game.leaving && holds(c, "comrades") && bt.units.some((q) => q.team === "p" && q.down && !q.bound && !q.hero && !q.ghost && q.id !== bt.p.carry && (c.team || []).some((t) => t.name === q.name && t.alive))) { game.guard("comrades", () => gridFlee({ ...game, leaving: true, c: game.cRef.current })); return; } const b = Grid.openGrid(bt), u = b.p; b.fx = []; if (b.active !== "hero" || b.acted) return;
+  if (u.fx.pin > 0) { b.log.push({ t: "You turn to run, and your feet do not come with you.", k: "b" }); setBt(b); return; }
+  const edge = u.x === 0 || u.y === 0 || u.x === b.w - 1 || u.y === b.h - 1; const close = Math.min(...Grid.team(b, "e").map((q) => Math.abs(q.x - u.x) + Math.abs(q.y - u.y)));
+  if (roll(edge ? (close > 1 ? 100 : 80) : cl(12 + c.stats.spd * 0.4 + close * 6, 10, 75))) { b.over = true; b.win = false; b.fled = true; b.active = null; b.leftBehind = b.units.filter((q) => q.team === "p" && q.down && !q.bound && !q.hero && q.id !== u.carry).map((q) => q.name); if (u.carry) b.brought = (b.units.find((q) => q.id === u.carry) || {}).name; b.log.push({ t: "You are over the edge of it and gone before they have turned round. The fight is over, for now.", k: "n" }); }
+  else { b.acted = true; b.log.push({ t: "You look for a way out, and they are standing in it.", k: "b" }); Grid.float(b, u, "NO WAY OUT", "word"); }
+  setBt(b);
+}

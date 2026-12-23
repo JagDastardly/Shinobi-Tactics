@@ -1,0 +1,126 @@
+/* What a technique does, in words, worked out from the same rules the fight uses.
+   Used by the battle menu, the hover labels and every list of techniques. */
+import { matchLine, partsOf } from "../data/natures.js";
+import { MOVES, NC } from "../data/jutsu.js";
+import { SKILL_TEXT } from "../data/skillText.js";
+import { FORMS, RITUALS, ULT_RULES } from "./forms.js";
+import { ROLES, groundOf, rolesOf } from "../data/skillRoles.js";
+import { calcDmg, natMult, RANGE_LABEL } from "../combat/core.js";
+import { GROUND, SEEN, missHere, multHere, seenOf } from "../combat/rules.js";
+import { REACTIONS, reactionOf } from "../combat/effects.js";
+import { isBig } from "../combat/fight.js";
+
+/* the battle menu, in order. `is` decides which techniques belong; the first match wins. */
+export const SKILL_CATS = [
+  { k: "tai", n: "Taijutsu", d: "Fists, blades and thrown steel. Best up close. No seals.", is: (m) => ["tai", "ken", "wep"].includes(m.kind) },
+  { k: "gen", n: "Genjutsu", d: "Illusions. Ignore armour, and stack.", is: (m) => m.kind === "gen" },
+  { k: "med", n: "Medical", d: "Closing your own wounds.", is: (m) => m.kind === "heal" },
+  { k: "sup", n: "Support", d: "Guards, dodges, sensing and power.", is: (m) => m.kind === "buff" },
+  { k: "nin", n: "Ninjutsu", d: "Elements and chakra. Best at range.", is: (m) => !["range", "focus"].includes(m.kind) },
+];
+/* how the menu lists them */
+export const CAT_ORDER = ["nin", "tai", "gen", "sup", "med"];
+export const catOf = (m) => SKILL_CATS.find((x) => x.is(m || {})) || SKILL_CATS[SKILL_CATS.length - 1];
+export const catInfo = (k) => SKILL_CATS.find((x) => x.k === k);
+
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const listOr = (a) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " or " + a[a.length - 1]);
+
+/* the one-line description */
+export function skillText(name, m) {
+  if (SKILL_TEXT[name]) return SKILL_TEXT[name];
+  if (RITUALS.some((r) => r.n === name)) return "A rite, not something you do in a fight. It is under Rituals.";
+  if (!m) return "";
+  if (m.d) return m.d;
+  const nat = m.nature ? m.nature.replace(/ Release$/, "").toLowerCase() + " " : "";
+  if (m.kind === "buff") return m.eff === "def" ? "A " + nat + "guard." : m.eff === "evade" ? "A way of not being there." : "Power drawn up and held.";
+  if (m.kind === "heal") return "It closes wounds.";
+  return "A" + (/^[aeiou]/.test(nat) ? "n " : " ") + nat + (m.kind === "gen" ? "illusion." : m.kind === "tai" ? "strike." : "technique.");
+}
+
+/* what it does, as facts. ctx is optional: { p, e } from a running fight adds the numbers for right now */
+export function skillFacts(name0, move, ctx) {
+  const m = move || MOVES[name0]; const name = m && m.mine ? m.name : name0;
+  if (!m) return null;
+  const cat = catOf(m);
+  const does = [], cost = [], warn = [];
+  const attack = !["buff", "heal", "range", "focus"].includes(m.kind);
+  const p = ctx && ctx.p, e = ctx && ctx.e;
+  const roles = attack ? m.roles || rolesOf(m) : [];
+  if (attack) {
+    const b = ctx && ctx.b;
+    if (p && e && m.pow) {
+      const blocked = e.guard && m.kind !== "gen" && !roles.includes("crack") && !m.pierce;
+      const mid = Math.max(1, Math.round(calcDmg(p, e, m.kind, m.pow, m.nature, m.pierce, 0.5) * multHere(b || null, p, e, m, roles, { woven: isBig(m) }) * (roles.includes("flurry") ? 1.11 : 1) * (blocked ? 0.45 : 1)));
+      const slip = e.fx && e.fx.evade > 0 && !(e.fx.pin > 0);
+      does.push("About " + mid + " damage to " + e.name + " from here" + (slip ? ". They are set to slip your next attack." : ", " + Math.round(100 - Math.min(75, missHere(b || null, p, e, m.kind) + seenOf(b, m) * 5)) + "% to land."));
+      if (blocked) warn.push("Their guard is up. This does less than half.");
+      if (seenOf(b, m)) warn.push("They have seen it recently, so it does " + Math.round((1 - SEEN[seenOf(b, m)]) * 100) + "% less" + (seenOf(b, m) > 1 ? ", and nothing but damage" : "") + ". Use something else for a while.");
+    } else if (m.pow) does.push("Deals damage. Power " + m.pow + ", and it grows with your " + (cat.k === "tai" ? "Taijutsu and Strength" : cat.k === "gen" ? "Genjutsu and Intellect" : "Ninjutsu and Chakra") + ".");
+    roles.forEach((r) => does.push(ROLES[r].d));
+    if (e && e.fx) { const k = reactionOf(e, m, roles); if (k) does.push("Right now it " + { conducts: "conducts", freezes: "freezes", setoff: "sets off the bomb on them", goesup: "sets the oil alight", steam: "turns the fire to steam", flares: "makes the fire flare", shatters: "shatters the frost", tainted: "gets into the blood" }[k] + ". " + REACTIONS[k].d); }
+    if (m.eff === "stun" && !roles.includes("rattle")) does.push("Hits their composure hard.");
+    if (m.kind === "gen") does.push("Traps them in an illusion, up to three layers. It hurts every turn, makes them miss, and ignores guards. A heavy hit can wake them.");
+    if (m.eff === "burn") does.push("Sets them burning for three turns.");
+    if (m.pierce && !roles.includes("crack")) does.push("Goes through guards and most of their defence.");
+    if (m.eff === "acc") does.push("Also sharpens your aim for a while.");
+    if (m.eff === "def") does.push("Also raises your guard, with a shield.");
+    if (m.eff === "evade") does.push("Also sets you up to slip their next attack.");
+    if (m.eff === "atk") does.push("Also raises your attack for the next two turns.");
+    if (m.eff === "izanami") does.push("Closes the loop: anyone short of a legend stops fighting for good. A legend loses four turns.");
+    if (groundOf(m)) does.push("Leaves " + GROUND[groundOf(m)].n.toLowerCase() + ". " + GROUND[groundOf(m)].d);
+    if (isBig(m)) warn.push("Takes a turn to form and lands on the next, half as hard again. A hard hit or an interruption can stop it.");
+    does.push(cat.k === "tai" ? "Strongest at close range, weak at long." : cat.k === "gen" ? "Strongest at mid or long range." : m.kind === "nin" ? "Strongest at long range, awkward up close." : "Range makes no difference.");
+    if (e && m.nature && e.nature) { const nm = natMult(m.nature, e.nature, e.natures); if (nm > 1.15) does.push(m.nature + " beats their " + e.nature + "."); else if (nm < 0.85) warn.push("Their " + e.nature + " blunts " + m.nature + "."); }
+    if (m.nature && partsOf(m.nature).length) does.push(m.nature + ". " + matchLine(m.nature) + " Thrown at a nature it beats while they are still forming it, it puts it out.");
+  } else if (m.kind === "heal") {
+    does.push(m.pow >= 900 ? "Heals you completely." : "Heals you for up to " + (m.pow || 20) + " HP."); does.push("Stops bleeding and poison, and you go on mending for two turns.");
+  } else if (m.kind === "buff") {
+    const E = m.eff || "atk";
+    if (E === "evade") does.push("You slip the next attack. Every time you lean on a dodge in the same fight it costs more and fools them less.");
+    if (E === "atk") does.push("Attack up 60% on your next turn and 30% on the one after.");
+    if (E === "def") does.push("Closes your guard for this turn, and leaves a shield worth an eighth of your health. It does not stop illusions.");
+    if (E === "acc") does.push("For three turns your attacks are much harder to dodge, you read the enemy better, and tricks fool you less. Steadies you.");
+    if (E === "sage") does.push("Attack, guard and aim all rise for the next two turns.");
+    if (E === "baryon") does.push("Attack and aim up sharply. It burns 8% of your health every turn for five turns.");
+    if (E === "gate") { does.push("Attack up 90% on your next turn, fading over two more."); warn.push("Costs 10 HP."); }
+    if (E === "izanagi") does.push("If you are killed after this, you decide that you were not. Works once.");
+  } else if (m.kind === "range") does.push("Moves the fight to " + (RANGE_LABEL[m.to] || m.to).toLowerCase() + ". " + (m.to === "close" ? "Taijutsu hits hardest here." : m.to === "far" ? "Ninjutsu hits hardest here, and it is easier to withdraw." : "Nothing is at its best and nothing is at its worst."));
+  if (m.cost) cost.push(m.cost + " chakra"); else if (m.kind !== "focus") cost.push("No chakra");
+  if (m.seals !== undefined && m.kind !== "range") cost.push(m.seals > 0 ? plural(m.seals, "hand seal") : "instant");
+  const r = ULT_RULES[name];
+  if (r) {
+    if (r.once) warn.push((r.once === 1 ? "Once" : r.once === 2 ? "Twice" : r.once + " times") + " a fight.");
+    if (r.cd && r.cd < 90) warn.push("Then " + plural(r.cd, "turn") + " before you can use it again.");
+    if (r.needsForm) warn.push("Only while you are in " + listOr(r.needsForm.map((f) => (FORMS[f] || {}).n || f)) + ".");
+    const c2 = r.cost2 || {};
+    if (c2.hp) warn.push("Takes " + c2.hp + " HP from you.");
+    if (c2.blind) warn.push("Costs you some of your sight for good.");
+    if (c2.eye) warn.push("The eye you use goes blind.");
+    if (c2.lifespan) warn.push("Takes " + plural(c2.lifespan, "year") + " off your life.");
+    if (c2.fatal) warn.push("Using it kills you.");
+  }
+  if (m.self) warn.push("Takes " + m.self + " HP from you when it lands.");
+  return { name, cat, nature: m.nature || null, col: m.nature ? NC[m.nature] || null : null, tier: m.tier || null, text: skillText(name, m), does, cost: cost.join(" · "), warn };
+}
+
+export function formFacts(k) {
+  const f = FORMS[k]; const x = f.exhaust || {};
+  const does = ["You hit " + f.atk + "× as hard" + (f.def > 1 ? " and take " + Math.round((1 - 1 / f.def) * 100) + "% less" : f.def < 1 ? ", and take " + Math.round((1 / f.def - 1) * 100) + "% more" : "") + ", for " + plural(f.turns, "turn") + ".", "Opening it does not use up your turn."];
+  const warn = [];
+  if (f.upkeep || f.hpTick) warn.push("Every turn costs " + [f.upkeep ? f.upkeep + " chakra" : null, f.hpTick ? f.hpTick + " HP" : null].filter(Boolean).join(" and ") + ".");
+  warn.push("When it ends you are weak for " + plural(x.turnsWeak || 2, "turn") + (x.hp ? " and lose " + x.hp + " HP" : "") + (x.lifespan ? ", and it takes " + x.lifespan + " years off your life" : "") + ".");
+  return { name: f.n, cat: { k: "form", n: "Transformation" }, text: f.d, does, cost: (f.enter || 0) + " chakra to open", warn };
+}
+
+/* the eight stats, by what they actually change */
+export const STAT_TEXT = {
+  nin: ["Ninjutsu", "How hard your ninjutsu hits. Also part of your overall power and of many exams and missions."],
+  tai: ["Taijutsu", "How hard fists, blades and thrown weapons hit, and part of your defence."],
+  gen: ["Genjutsu", "How hard your illusions hit, and how well you resist and break out of theirs."],
+  cha: ["Chakra", "The size of your chakra pool in a fight, a share of your ninjutsu damage, and some of your battle HP."],
+  con: ["Control", "Composure in a fight, medical work, Sage Mode and exams that need precision. It also adds to your pool."],
+  spd: ["Speed", "How often you dodge, how often you land a critical hit, and your odds of withdrawing."],
+  str: ["Strength", "Adds to taijutsu damage, defence and battle HP."],
+  int: ["Intellect", "Lets you read what an enemy is about to do. Adds to genjutsu and dodging, reads the enemy in field command, and carries most stat checks."],
+};
