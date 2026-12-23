@@ -12,14 +12,15 @@ We claim no ownership of any of it. We are not affiliated with, sponsored by, or
 
 - **Free.** It is not sold. It has no advertising and no paid features.
 - **A tribute.** It is not a replacement for the manga, the anime or the official games. If you enjoy this, please support them.
-- **Mostly our own.** The code, the writing and the cut-paper art were made for this project. It uses names, places and ideas from Naruto, and one background picture shows a village symbol from it.
+- **Mostly our own.** Much of the code and writing, and all of the cut-paper art, were made for this project. The rest grew out of shinobi-life by zoned2042. It uses names, places and ideas from Naruto, and one background picture shows a village symbol from it.
 - **Silent.** It contains no music, video or sound from the series.
 
 ## What the license covers
 
-The [MIT License](LICENSE) covers the original code, writing and cut-paper art in this repository. It does **not** cover:
+The [MIT License](LICENSE) covers the code, writing and cut-paper art made for Shinobi Tactics. It does **not** cover:
 
 - names, characters, symbols or anything else that belongs to the Naruto rights holders
+- the parts that come from [shinobi-life](https://github.com/zoned2042/shinobi-life), which belong to zoned2042 and were published without a license
 - the background pictures in `img/`, which came with the original project
 
 If you copy this project, you are responsible for how you use those parts.

@@ -1,7 +1,7 @@
 # Credits
 
-**shinobi-life** by zoned2042 (github.com/zoned2042/shinobi-life) is the original project. Shinobi Tactics began as a copy of it at version 13.2,
-and is continued with zoned2042's permission.
+**shinobi-life** by zoned2042 (github.com/zoned2042/shinobi-life) is the original project. Shinobi Tactics began from its public code
+at version 13.2. What remains of that code belongs to zoned2042.
 
 **React and React DOM** are built into `bundle.js`. Copyright Meta Platforms, Inc. and its affiliates, MIT License.
 

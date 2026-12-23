@@ -27,16 +27,17 @@ Your lives are saved in your browser and nowhere else. Before you move to a new 
 
 ## Copy it, change it, share it
 
-Anybody may copy, edit and share this project's code. That is what the [MIT License](LICENSE) is for, and you do not have to ask.
+You are welcome to copy, edit and share what was made for Shinobi Tactics. That is what the [MIT License](LICENSE) is for, and you do not have to ask.
 
 - The license covers **our own work only**. It gives nobody any right to Naruto, because we have none to give. See the [disclaimer](DISCLAIMER.md).
+- Parts of the code come from shinobi-life and still belong to zoned2042. That project is public but has no license of its own, so ask zoned2042 about reusing those parts.
 - Please keep the credits below, and please keep it free, as this is.
 
 To change it, start with [docs/DEVELOPING.md](docs/DEVELOPING.md) for how to build and test, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for where things are. Bug reports and pull requests are welcome.
 
 ## Credits
 
-- **[zoned2042](https://github.com/zoned2042)** made [shinobi-life](https://github.com/zoned2042/shinobi-life), the game this one grew out of. Shinobi Tactics is a separate version, continued with zoned2042's permission. It would not exist without that work.
+- **[zoned2042](https://github.com/zoned2042)** made [shinobi-life](https://github.com/zoned2042/shinobi-life), the game this one grew out of. Shinobi Tactics is a separate version, made by somebody else, that began from its public code at version 13.2. It would not exist without that work.
 - **JagDastardly** leads Shinobi Tactics.
 - **Masashi Kishimoto** created Naruto, and everything here that comes from it is his and his publishers'.
 - **WoN**, a BYOND ninja game whose makers let anybody use their work, and other sources are listed in [docs/credits](docs/credits/README.md).
