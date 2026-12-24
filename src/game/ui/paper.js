@@ -45,12 +45,13 @@ const deviceScale = (g) => { const m = g.getTransform ? g.getTransform() : null;
 
 /* scissors for one drawing. size: how tall the whole thing is, in the units g is using now; everything about
    the paper (how far the shadow falls, how wide the cut edge is) follows from it.
-     cut(points, colour, { flat: no shadow, plain: no grain, hold: how far off the sheet below, a: see-through }) */
+     cut(points, colour, { flat: no shadow, plain: no grain, hold: how far off the sheet below, a: see-through })
+   o.rim: another canvas, behind this one, that is given the pale edge round everything that is not a detail */
 export function scissors(g, size, o) {
-  const O = o || {}, z = deviceScale(g), real = size * z; const fine = real > 150 && !O.rough; const u = O.unit || 1; let pat = null;
+  const O = o || {}, z = deviceScale(g), real = size * z; let within = 0; const fine = real > 150 && !O.rough; const u = O.unit || 1; let pat = null;
   const px = (p) => (u === 1 ? p : p.map(([a, b]) => [a * u, b * u])); const flip = (() => { const m = g.getTransform ? g.getTransform() : { a: 1 }; return m.a < 0 ? -1 : 1; })();
   const cut = (pts, col, e) => {
-    const E = e || {}, q = path(px(pts)); const h = (E.hold || 1) * (O.hold || 1); g.save(); if (E.a !== undefined) g.globalAlpha *= E.a;
+    const E = e || {}, q = path(px(pts)); const h = (E.hold || 1) * (O.hold || 1); if (O.rim && !within && !E.flat && !(E.a < 0.7)) { const r = O.rim; r.globalAlpha = g.globalAlpha; r.fill(q); r.stroke(q); } g.save(); if (E.a !== undefined) g.globalAlpha *= E.a;
     if (!E.flat) { if (fine) { g.shadowColor = "rgba(18,8,28,.5)"; g.shadowBlur = Math.min(26, real * 0.02 * h); g.shadowOffsetX = Math.min(9, real * 0.0058 * h); g.shadowOffsetY = Math.min(11, real * 0.0078 * h); } else { g.save(); g.fillStyle = "rgba(18,8,28,.36)"; g.translate(flip * size * 0.0085 * h, size * 0.0115 * h); g.fill(q); g.restore(); } }
     g.fillStyle = col; g.fill(q); g.shadowColor = "transparent";
     if (!E.plain) { g.clip(q); if (fine) { if (!pat) { pat = g.createPattern(grain(), "repeat"); if (pat.setTransform) pat.setTransform(new DOMMatrix().scale(1 / z)); } g.globalCompositeOperation = "soft-light"; const a = g.globalAlpha; g.globalAlpha = a * 0.6; g.fillStyle = pat; g.fill(q); g.globalAlpha = a; g.globalCompositeOperation = "source-over"; }
@@ -58,6 +59,14 @@ export function scissors(g, size, o) {
     g.restore();
   };
   /* something laid inside a shape and trimmed to it */
-  const inside = (pts, fn) => { g.save(); g.clip(path(px(pts))); fn(); g.restore(); };
+  const inside = (pts, fn) => { within++; g.save(); g.clip(path(px(pts))); fn(); g.restore(); within--; };
   return { cut, inside, fine, px, g, u, strip: (p, w, col, e) => cut(limb(p, Array.isArray(w) ? w : [w, w]), col, { flat: 1, ...(e || {}) }) };
 }
+
+/* sheets to cut things out on before they are put down, kept and used again */
+const drawer = {};
+export function sheetOf(name, w, h) { const c = drawer[name] || (drawer[name] = document.createElement("canvas")); if (c.width < w + 4 || c.height < h + 4) { c.width = Math.max(c.width, w + 4); c.height = Math.max(c.height, h + 4); } const x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, w + 4, h + 4); /* a little over, or the edge of the last thing shows */ return { c, x }; }
+/* a canvas that draws pale edges, w wide */
+export function rimOn(x, w) { x.fillStyle = x.strokeStyle = "#fbf1dc"; x.lineJoin = "round"; x.lineWidth = w * 2; return x; }
+/* grain over everything already on the sheet, and the colours a little less loud for it */
+export function toothOver(x, w, h, a) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-atop"; x.globalAlpha = a; x.fillStyle = x.createPattern(grain(), "repeat"); x.fillRect(0, 0, w, h); x.restore(); }

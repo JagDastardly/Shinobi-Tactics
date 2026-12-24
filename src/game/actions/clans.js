@@ -85,7 +85,7 @@ export function foundClan(game, d) {
     const good = (d.good || []).filter((k, i, a) => k && a.indexOf(k) === i).slice(0, 2); if (good.length < 2) [kind.stat, "con", "cha"].forEach((k) => { if (good.length < 2 && !good.includes(k)) good.push(k); });
     c.myClan = {
       name: clanName, founded: c.year, land: c.founded ? c.founded.land : c.land, good, crest: d.crest || "moon",
-      kg: { name: abil, kind: kind.id, power: power.id, colour: d.colour || kind.colour, stage: 0, cost: power.cost, ways: [], iris: d.iris || "petal" },
+      kg: { name: abil, kind: kind.id, power: power.id, colour: d.colour || kind.colour, stage: 0, cost: power.cost, ways: [], iris: d.iris || "petal", nats: (d.nats || []).filter((n) => (c.natures || []).includes(n)).slice(0, 2), look: d.look || null },
       members: buildClanMembers(clanName).map((m, i) => (i === 0 ? { ...m, name: c.name, role: "Clan Head" } : m)),
       heirs: 0,
     };

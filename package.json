@@ -1,6 +1,6 @@
 {
   "name": "shinobi-tactics",
-  "version": "18.0.0",
+  "version": "19.0.0",
   "private": true,
   "license": "MIT",
   "author": "JagDastardly",
@@ -14,6 +14,10 @@
     "words": "node tools/check-words.cjs",
     "squads": "node tools/squads.mjs",
     "balance": "node tools/balance.mjs",
+    "releases": "node tools/releases.mjs",
+    "paths": "node tools/paths.mjs",
+    "families": "node tools/families.mjs",
+    "inventions": "node tools/inventions.mjs",
     "build": "npm run build:css && npm run build:js",
     "test": "node tests/run.cjs"
   },

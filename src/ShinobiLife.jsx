@@ -96,6 +96,9 @@ import { YearCtx, tellTime } from "./game/ui/timebar.jsx";
 import { nudge } from "./game/ui/nudge.js";
 import { HintPop, NudgeLayer } from "./game/ui/tips.jsx";
 import { luckyRange } from "./game/core/luck.js";
+import { sealsLeft } from "./game/core/seals.js";
+import { inventModal } from "./game/modals/invent.jsx";
+import { ask } from "./game/systems/registry.js";
 
 
 /* ============================ MAIN ============================ */
@@ -173,6 +176,9 @@ export default function ShinobiLife() {
   useEffect(() => { if (!flash) return undefined; const t = setTimeout(() => setC((p) => (p && p.killFlash ? { ...p, killFlash: null } : p)), 3400); return () => clearTimeout(t); }, [flash]); // eslint-disable-line
   const [tourAsk, setTourAsk] = useState(() => INITIAL_PREFS.tourAsk || "ask"); /* "ask" or "never": whether a new life offers the tutorial */
   const [longNotes, setLongNotes] = useState(() => !!INITIAL_PREFS.longNotes);
+  /* hand seals: "auto", the character forms them, or "hand", you do. sealFull: every seal, even the ones they know by heart */
+  const [sealMode, setSealMode] = useState(() => (INITIAL_PREFS.sealMode === "hand" ? "hand" : "auto"));
+  const [sealFull, setSealFull] = useState(() => !!INITIAL_PREFS.sealFull);
   useEffect(() => { document.documentElement.style.setProperty("--zoom", textSize); document.body.style.zoom = textSize === "1" ? "" : textSize; }, [textSize]);
   const theme = applyTheme(themeId);
   useEffect(() => { document.body.classList.toggle("sl-motion-off", motion === "reduced"); }, [motion]);
@@ -210,8 +216,8 @@ export default function ShinobiLife() {
   const dropLife = () => { hadLife.current = false; cRef.current = null; setC(null); setLog([]); setBt(null); setQuest(null); };
   useEffect(() => { setInLife(screen === "play" || screen === "dead"); }, [screen]);
 
-  useEffect(() => { writePrefs({ themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, tourAsk, v13: true }); },
-    [themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, tourAsk]);
+  useEffect(() => { writePrefs({ themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, tourAsk, sealMode, sealFull, v13: true }); },
+    [themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, tourAsk, sealMode, sealFull]);
   const [setupStep, setSetupStep] = useState(0);
   const [benchCase, setBenchCase] = useState(null);
   const [benchRiders, setBenchRiders] = useState([]);
@@ -499,7 +505,7 @@ export default function ShinobiLife() {
     { c: (x) => x.rank >= 2, f: (c, L) => { P(L, "You spent the off-season reading every scroll in the archive."); c.stats.int = cl(c.stats.int + rr(2, 5)); } },
     { c: (x) => x.rogue, f: (c, L) => { c.infamy = cl(c.infamy + rr(4, 10)); P(L, "Your page in the Bingo Book was updated. The bounty went up.", "b"); } },
     { m: 1, c: (x) => x.rank >= 4, f: (c, L) => { P(L, "A younger genin asked you to train them. You said yes. You are getting old.", "g"); c.standing = cl(c.standing + 6); } },
-    { c: (x) => x.age >= 13 && x.age <= 32 && !x.curse && x.rank >= 2, f: (c, L) => { if (!roll(28) || !door(c, L, "curse", true)) { P(L, "A pale, long-tongued shinobi watched you train from the treeline, then vanished.", "b"); return; } c.curse = 1; c.stats.nin = cl(c.stats.nin + 8); c.stats.spd = cl(c.stats.spd + 6); c.health = cl(c.health - 15); P(L, "A pale sannin bit your neck and left three tomoe burned into the skin. A Curse Mark.", "e"); } },
+    { c: (x) => x.age >= 13 && x.age <= 32 && !x.curse && x.rank >= 2, f: (c, L) => { if (!roll(28) || !ask("lead", c, "curse")) P(L, "A pale man in a white coat watched you train from the treeline, and then he was gone.", "b"); } },
     { m: 1, c: (x) => x.founded, f: (c, L) => { const g = luckyRange(c, 30000, 120000); c.ryo += g; P(L, c.founded.name + " took outside contracts. Your cut: " + money(g), "g"); } },
     { c: (x) => x.akatsuki, f: (c, L) => { P(L, "The organisation met by hologram again. Another beast went into the statue.", "e"); c.infamy = cl(c.infamy + 8); } },
   ];
@@ -807,16 +813,15 @@ export default function ShinobiLife() {
      You do not spend turns weaving while the enemy gets free hits on you. Picking a
      technique that needs seals opens the seal panel: form its seals with your hands, in
      order, from the twelve. There is no clock. Each technique always takes the same seals;
-     you read them off the scroll until you have cast it clean twice, then you form them
-     from memory for a stronger technique. Your accuracy scales how well it lands, and a
-     botched sequence still fires, just weaker. Instant techniques skip the panel. */
+     and that is only for people who like it: the character forms them otherwise, as well as
+     somebody like that would (core/seals.js). Instant techniques skip the panel. */
   function sealsNeeded(m) {
     if (!m) return 0;
     const t = m.tier || 2;
     const base = m.seals !== undefined ? m.seals : t <= 2 ? 0 : t === 3 ? 3 : t === 4 ? 4 : t === 5 ? 5 : 6;
     /* a technique the histories give a sequence to takes that sequence */
-    const canon = base > 0 ? canonSeals(m.name) : null;
-    return canon ? canon.length : base;
+    const nm = m.base || m.name, canon = base > 0 ? canonSeals(nm) : null;
+    return sealsLeft(c, nm, canon ? canon.length : base);
   }
   function sealGlyphs(n, done) {
     const total = Math.max(1, n);
@@ -829,12 +834,12 @@ export default function ShinobiLife() {
 
   /* leaning on the same evasion costs more chakra each time */
   const evadeCost = (f, base) => Math.round(base * (1 + (f.evadeUses || 0) * 0.7));
+  function castMove(m) { BattleA.cast(game, m); }
   function openSealQTE(...a) { return BattleA.openSealQTE(game, ...a); }
   function closeSealQTE() {
     if (sealQTETimer.current) { clearTimeout(sealQTETimer.current); sealQTETimer.current = null; }
     setSealQTE(null);
   }
-  function peekSealQTE() { setSealQTE((prev) => (prev && !prev.done ? { ...prev, memory: false, peeked: true } : prev)); }
   function answerSealQTE(...a) { return BattleA.answerSealQTE(game, ...a); }
   /* ---- an old word for a hall nobody advertises ----
      Type it anywhere outside a text box and the door is there. */
@@ -911,10 +916,6 @@ export default function ShinobiLife() {
       { name: b.name, title: b.tails + "-Tails" });
     setModal(null);
   }
-  function trainSage() {
-    commit((c, L) => { if (!spend(c, "own")) { P(L, "There was no time left to train or study this year.", "n"); return; } const type = SAGE_TYPES[c.summon] || "Sage Mode"; if (!door(c, L, "sage")) return; if (roll(worn(c, "sage", cl(4 + c.stats.con * 0.5 + c.stats.cha * 0.25, 3, 60)))) { c.sage = true; c.sageType = type; learn(c, L, type); c.stats.cha = cl(c.stats.cha + 10); c.stats.con = cl(c.stats.con + 6); P(L, "You held natural energy without turning to stone. " + type + " is yours.", "e"); } else { tried(c, "sage"); c.health = cl(c.health - rr(8, 20)); P(L, "You took in too much natural energy. Your legs went stone-hard for a week.", "b"); } });
-    setModal(null);
-  }
   function openGate(...a) { return PowersA.openGate(game, ...a); }
   function eyeAction(...a) { return PowersA.eyeAction(game, ...a); }
   function socialize(...a) { return PeopleA.socialize(game, ...a); }
@@ -979,8 +980,8 @@ export default function ShinobiLife() {
     motion, watchTheWorld, watchSkip, setWatchAll, watchAll, playRelative, studyJutsu, bgMode, theme, 
     arrival, arrivalLeaving, dismissArrival, yearFlash, owner, taps, setTaps, setOwner, ironTaps, ripple, 
     feedRef, setStrikeSel, openExam, log, review, huntBounty, inl, setInl, dest, openPlace, setOpenPlace, 
-    startCrime, roadDo, setChronTab, btRef, closeSealQTE, peekSealQTE, choose, modal, totaUi, 
-    setScrollTab, trainSage, setEyeReplay, huntBeast, wayUi, wayFight, raidStage, raidFight, cheat, 
+    startCrime, roadDo, setChronTab, btRef, closeSealQTE, castMove, sealMode, setSealMode, sealFull, setSealFull, choose, modal, totaUi, 
+    setScrollTab, setEyeReplay, huntBeast, wayUi, wayFight, raidStage, raidFight, cheat, 
     warSwitch, duelClanHead, clearUi, indictScopeOf, openIndict, openVault, amnestyFor, huntNamed, 
     setOpenFile, openFile, huntRemnant, anbuOp, eventId, setChronBrowse, placeId, setPlaceId, setMapMode, 
     mapMode, wrFront, setWarTab, warTab, setBvFront, bvFront, setWrFront, peaceSel, setPeaceSel, hub, 
@@ -1389,6 +1390,7 @@ export default function ShinobiLife() {
       {PeopleS.studentsModal(game)}
 
       {TrainingS.studyModal(game)}
+      {inventModal(game)}
 
       {LawS.summitModal(game)}
 

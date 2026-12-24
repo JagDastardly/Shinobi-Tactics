@@ -1678,7 +1678,7 @@ export function reanimModal(game) {
         {pool.slice(0, 40).map((id) => {
           const n = NAMED[id];
           return <Row key={id} label={n.name + " · " + n.title} sub={(c.dead.includes(id) ? "You watched this one die. " : "Died before your time. ") + n.desc}
-            right={"Lvl " + grade(n.lvl) + " · " + Math.max(3, Math.round(n.lvl / 14)) + " ck/turn"} onClick={() => reanimate(id)} disabled={c.actions < 1} />;
+            right={"Lvl " + grade(n.lvl) + " · " + Math.max(3, Math.round(n.lvl / 14)) + " chakra a turn"} onClick={() => reanimate(id)} disabled={c.actions < 1} />;
         })}
       </Modal>
     );

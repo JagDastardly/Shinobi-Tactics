@@ -2,6 +2,7 @@
    no other does. Everything here works the same for both sides, in a duel and on the field; rules.js calls
    it, and the labels and the board read the same list. Add an effect here, a role for it in
    data/skillRoles.js, and it is in the game. */
+import { actsAs } from "../data/natures.js";
 export const EFFECTS = {
   soak:   { n: "Soaked", w: "soaked", col: "#5fb4e6", d: "Fire does less, and lightning and ice do much more." },
   numb:   { n: "Numb", w: "numb", col: "#e9d95a", d: "Composure does not come back, and on the field they move one less." },
@@ -18,16 +19,17 @@ export const EFFECTS = {
 export const FX_KEYS = Object.keys(EFFECTS);
 const BAD = FX_KEYS.filter((k) => !EFFECTS[k].good);
 const on = (f, k) => (f.fx[k] || 0) > 0;
-const FIRE = ["Fire", "Scorch Release", "Lava Release"], BOLT = ["Lightning", "Storm Release"], WET = ["Water", "Boil Release"];
+const acts = (m, l) => actsAs(m.nature).some((x) => l.includes(x));
+const FIRE = ["Fire", "Scorch Release", "Lava Release", "Blaze Release"], BOLT = ["Lightning", "Storm Release"], WET = ["Water", "Boil Release", "Mud Release"];
 const phys = (m) => ["tai", "ken", "wep"].includes(m.kind);
 
 /* two things meeting. when(d, m, roles) must not change anything: the forecast asks it too */
 export const REACTIONS = {
-  conducts:  { n: "CONDUCTS", h: "Lightning on somebody soaked", d: "Hits harder, shakes their composure and leaves them numb.", mult: 1.15, col: "#ffe45c", when: (d, m) => on(d, "soak") && BOLT.includes(m.nature) },
+  conducts:  { n: "CONDUCTS", h: "Lightning on somebody soaked", d: "Hits harder, shakes their composure and leaves them numb.", mult: 1.15, col: "#ffe45c", when: (d, m) => on(d, "soak") && acts(m, BOLT) },
   freezes:   { n: "FREEZES", h: "Ice on somebody soaked", d: "Holds them where they stand.", mult: 1.1, col: "#c9f3ff", when: (d, m) => on(d, "soak") && m.nature === "Ice Release" },
-  setoff:    { n: "SET OFF", h: "Fire on somebody tagged", d: "The paper bomb goes off at once, and worse.", mult: 1, col: "#ffb03a", when: (d, m) => on(d, "tag") && FIRE.includes(m.nature) },
-  goesup:    { n: "GOES UP", h: "Fire on somebody oiled", d: "Hits harder and burns for four turns.", mult: 1.18, col: "#ff7a3a", when: (d, m) => on(d, "oil") && FIRE.includes(m.nature) },
-  steam:     { n: "STEAM", h: "Water on somebody burning", d: "Puts the fire out and blinds them.", mult: 1, col: "#e6eef2", when: (d, m) => on(d, "burn") && WET.includes(m.nature) },
+  setoff:    { n: "SET OFF", h: "Fire on somebody tagged", d: "The paper bomb goes off at once, and worse.", mult: 1, col: "#ffb03a", when: (d, m) => on(d, "tag") && acts(m, FIRE) },
+  goesup:    { n: "GOES UP", h: "Fire on somebody oiled", d: "Hits harder and burns for four turns.", mult: 1.18, col: "#ff7a3a", when: (d, m) => on(d, "oil") && acts(m, FIRE) },
+  steam:     { n: "STEAM", h: "Water on somebody burning", d: "Puts the fire out and blinds them.", mult: 1, col: "#e6eef2", when: (d, m) => on(d, "burn") && acts(m, WET) },
   flares:    { n: "FLARES", h: "Wind on somebody burning", d: "The fire takes hold again, all at once.", mult: 1.06, col: "#ff9a4a", when: (d, m) => on(d, "burn") && m.nature === "Wind" },
   shatters:  { n: "SHATTERS", h: "A heavy blow on somebody chilled", d: "Hits harder and cracks their armour.", mult: 1.2, col: "#dff6ff", when: (d, m, r) => on(d, "chill") && (r.includes("crack") || r.includes("rattle")) && (phys(m) || m.nature === "Earth") },
   tainted:   { n: "TAINTED", h: "Poison on somebody bleeding", d: "It gets into the blood and starts two steps worse.", mult: 1, col: "#b6e36a", when: (d, m, r) => on(d, "bleed") && r.includes("poison") },
@@ -37,7 +39,7 @@ export const reactionOf = (d, m, roles) => Object.keys(REACTIONS).find((k) => RE
 export function effectMult(b, a, d, m, roles) {
   let x = 1; const k = reactionOf(d, m, roles);
   if (k) { let r = REACTIONS[k].mult; if (r > 1 && b && b.field && ["water", "charge"].includes(b.field.k) && k === "conducts") r = 1.1; x *= 1 + (r - 1) * (1 + (a.react || 0)) + (a.react ? 0.04 * a.react : 0); }
-  if (on(d, "soak") && FIRE.includes(m.nature)) x *= 0.85;
+  if (on(d, "soak") && acts(m, FIRE)) x *= 0.85;
   if (on(d, "mark")) x *= 1.25;
   if (on(a, "wind") && phys(m)) x *= 0.75;
   return x;
@@ -59,7 +61,8 @@ export function lay(b, a, d, k, r, tell) {
   if (k === "soak" && r.react === "steam") return true;
   d.fx[k] = Math.max(d.fx[k] || 0, k === "tag" ? 2 : span(a, d, k === "soak" || k === "oil" ? 3 : 2));
   if (k === "tag") { d.fx.tagD = Math.max(d.fx.tagD || 0, Math.max(5, Math.round(r.total * 0.4))); tell(mine ? "There is paper on " + d.name + "'s back, and it is hissing." : "There is paper on your back, and it is hissing."); return true; }
-  tell({ soak: D + are + " soaked through.", numb: mine ? d.name + "'s fingers will not close." : "Your fingers will not close.", chill: D + are + " slower. There is frost on the sleeves.", sunder: mine ? "Something in " + d.name + "'s guard is cracked now." : "Something in your guard is cracked now.", wind: mine ? "It takes the breath out of " + d.name + "." : "It takes the breath out of you.", mark: mine ? "You have " + d.name + "'s measure. The next one will not miss." : a.name + " has your measure.", oil: D + are + " covered in oil." }[k]);
+  const paws = d.kind === "beast" || /^beast/.test(d.look || ""); /* an animal has neither fingers nor sleeves */
+  tell({ soak: D + are + " soaked through.", numb: mine ? d.name + (paws ? "'s legs will not hold." : "'s fingers will not close.") : "Your fingers will not close.", chill: D + are + " slower. There is frost " + (paws ? "all over." : "on the sleeves."), sunder: mine ? "Something in " + d.name + "'s guard is cracked now." : "Something in your guard is cracked now.", wind: mine ? "It takes the breath out of " + d.name + "." : "It takes the breath out of you.", mark: mine ? "You have " + d.name + "'s measure. The next one will not miss." : a.name + " has your measure.", oil: D + are + " covered in oil." }[k]);
   return true;
 }
 /* two things have met. Returns extra damage, dealt by whoever calls this */

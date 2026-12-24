@@ -127,7 +127,8 @@ const FXW = { bleed: "bleeding", poison: "poisoned", pin: "pinned", blind: "blin
 const snap = (u) => ({ hp: u.hp, ck: u.ck, sh: u.shield || 0, fx: { ...u.fx }, w: !!u.weaving });
 function changes(s, u) { const o = []; Object.keys(FXW).forEach((k) => { if ((u.fx[k] || 0) > (s.fx[k] || 0)) o.push(FXW[k]); }); if (u.fx.stun > 0 && !(s.fx.stun > 0)) o.push("composure broken"); if (s.w && !u.weaving) o.push("technique lost"); if ((u.shield || 0) > s.sh) o.push("shielded"); return o; }
 export function float(b, u, text, kind) { b.seq += 1; b.fx.push({ n: b.seq, id: u.id, x: u.x, y: u.y, text, kind }); }
-export function flash(b, tiles, col, kind, from) { b.seq += 1; b.fx.push({ n: b.seq, tiles, col, kind, from }); }
+/* mv: the technique, so that the screen can draw what it is made of */
+export function flash(b, tiles, col, kind, from, m) { b.seq += 1; b.fx.push({ n: b.seq, tiles, col, kind, from, ...(m ? { mv: { name: m.name, kind: m.kind, nature: m.nature || null, tier: m.tier || 2, eff: m.eff || null, roles: m.roles || rolesOf(m), tint: m.tint, made: m.made, look: m.look, house: m.house, aim: { a: kind === "wall" ? "one" : kind, dash: !!(m.aim && m.aim.dash) } } } : {}) }); }
 export const colourOf = (m) => (m.nature ? NC[m.nature] || "#e2b24a" : m.kind === "gen" ? "#b47fe0" : m.kind === "heal" ? "#6fcf97" : ["tai", "ken", "wep"].includes(m.kind) ? "#f0e6cf" : "#e2b24a");
 
 /* ---------- the ground, tile by tile ---------- */
@@ -238,7 +239,7 @@ function release(b, u, m, x, y, E) {
   if (m.kind === "guard" || m.kind === "evade") { stance(b, u, m); return; }
   if (m.kind === "heal") { const d = unitAt(b, x, y) || u; heal(b, u, d, m, E.acc); return; }
   if (aim.dash) { const d = unitAt(b, x, y); if (d && dist(u, d) > 1) { const c = near(b, d.x, d.y, 1, (cx, cy) => free(b, cx, cy)).sort((p, q) => dist(u, { x: p[0], y: p[1] }) - dist(u, { x: q[0], y: q[1] })); const back = c.find((q) => sideOf({ x: q[0], y: q[1] }, d) === "back"); const go = (rolesOf(m).includes("first") && back) || c[0]; if (go) { u.x = go[0]; u.y = go[1]; } facing(u, d.x, d.y); } }
-  flash(b, tiles, col, aim.a, from);
+  flash(b, tiles, col, aim.a, from, m);
   const hits = tiles.map(([tx, ty]) => unitAt(b, tx, ty)).filter((d) => d && d !== u && alive(d)); const many = aim.a !== "one";
   if (!hits.length) say(b, u.name + ": " + m.name + " hits nobody.", "n");
   let any = null; hits.forEach((d) => { if (alive(d) && alive(u)) { const r = strike(b, u, d, m, { ...E, many, from: aim.a === "burst" && (d.x !== x || d.y !== y) ? { x, y } : from }); if (!r.miss) any = d; } });
@@ -251,9 +252,10 @@ function release(b, u, m, x, y, E) {
 function buff(b, u, m, x, y, tiles) {
   const E = m.eff || "atk"; const v = view(b, u, u.team === "p" ? b.e : b.p);
   if (/shadow clone|multi-shadow/i.test(m.name)) { let n = 0; near(b, u.x, u.y, 2, (cx, cy) => free(b, cx, cy)).slice(0, 2).forEach(([cx, cy]) => { n += 1; const l = u.lvl || Math.round((u.atk + u.nin) / 2.6); place(b, { ...allyFighter({ lookData: u.lookData, n: u.name.split(" ")[0] + "'s clone", k: "clone", lvl: l * 0.8, ai: true, ghost: true }), id: "clone" + b.seq + n, copyOf: u.id, ct: 55 }, u.team, [cx, cy]); b.seq += 1; }); say(b, n ? "There are " + (n + 1) + " of " + (u.hero ? "you" : u.name) + "." : "There is no room for another one of you.", "g"); u.fx.atk = Math.max(u.fx.atk, 2); return; }
-  if (tiles.length && aimOf(m, u).a === "wall") { tiles.forEach(([tx, ty]) => { const t = at(b, tx, ty); t.h = Math.min(6, t.h + 2); t.raised = b.time; }); flash(b, tiles, colourOf(m), "burst", { x: u.x, y: u.y }); const s = Math.round(u.max * 0.1); u.shield = Math.min(Math.round(u.max * 0.35), (u.shield || 0) + s); u.guard = true; say(b, u.name + ": " + m.name + ". The ground comes up, and stays up.", u.team === "p" ? "g" : "b"); return; }
+  if (tiles.length && aimOf(m, u).a === "wall") { tiles.forEach(([tx, ty]) => { const t = at(b, tx, ty); t.h = Math.min(6, t.h + 2); t.raised = b.time; }); flash(b, tiles, colourOf(m), "burst", { x: u.x, y: u.y }, m); const s = Math.round(u.max * 0.1); u.shield = Math.min(Math.round(u.max * 0.35), (u.shield || 0) + s); u.guard = true; say(b, u.name + ": " + m.name + ". The ground comes up, and stays up.", u.team === "p" ? "g" : "b"); return; }
+  flash(b, [[u.x, u.y]], colourOf(m), "one", null, m);
   if (u.team === "e") { u.fx.atk = 3; u.poise = Math.max(0, u.poise - 10); say(b, u.name + " uses " + m.name + ". The next few will be worse.", "b"); float(b, u, "STRONGER", "word"); return; }
-  if (u.hero) { applyBuff(v, u, E); v.log.forEach((l) => b.log.push(l)); stash(b, v); } else { if (E === "evade") u.fx.evade = 1; else if (E === "acc") u.fx.acc = 4; else u.fx.atk = 3; say(b, u.name + " uses " + m.name + ".", "g"); }
+  if (u.hero) { applyBuff(v, u, E); v.log.forEach((l) => b.log.push(l)); stash(b, v); } else { if (E === "evade") u.fx.evade = 1; else if (E === "acc") u.fx.acc = 4; else if (E === "def") { u.fx.def = 2; u.guard = true; } else u.fx.atk = 3; say(b, u.name + " uses " + m.name + ".", "g"); }
   if (/mist/i.test(m.name)) paint(b, near(b, u.x, u.y, 2, () => true).concat([[u.x, u.y]]), "mist", 40);
   float(b, u, { evade: "READY TO SLIP", atk: "STRONGER", def: "GUARD", acc: "READING", sage: "STRONGER", gate: "STRONGER" }[E] || "READY", "word");
 }
@@ -261,7 +263,7 @@ function stance(b, u, m) { if (m.kind === "guard") { u.guard = true; u.fx.def = 
 export function heal(b, u, d, m, acc) {
   const was = d.down; const h = Math.min(d.max - Math.max(0, d.hp), Math.round((m.pow >= 900 ? d.max : m.pow || 20) * (0.6 + Math.min(1, acc === undefined ? 1 : acc) * 0.4) * (u.spec === "med" || u.kind === "medic" ? 1.5 : 1) * (1 + (u.lvl || 40) * 0.006)));
   d.hp = Math.max(0, d.hp) + h; d.fx.bleed = d.fx.bleedN = d.fx.poison = 0; d.fx.mend = 2; if (was && d.hp > 0) { d.down = false; if (d.bound) { d.bound = false; b.caught = Math.max(0, (b.caught || 0) - 1); } d.ct = 30; d.count = 0; say(b, u.name + " gets " + (d.hero ? "you" : d.name) + " back up.", "e"); } else say(b, u.name + ": " + m.name + " on " + (d === u ? "themselves" : d.name) + ". +" + h + ".", u.team === "p" ? "g" : "b");
-  float(b, d, "+" + h, "heal"); flash(b, [[d.x, d.y]], "#6fcf97", "one", { x: u.x, y: u.y });
+  float(b, d, "+" + h, "heal"); flash(b, [[d.x, d.y]], "#6fcf97", "one", { x: u.x, y: u.y }, m && m.name ? m : { name: "Mend", kind: "heal", roles: [] });
 }
 export function callBeast(b, u, name, lvl) { const c = near(b, u.x, u.y, 3, (x, y) => free(b, x, y))[0]; if (!c) { say(b, "There is nowhere for it to stand.", "b"); return false; } const o = place(b, { ...allyFighter({ n: name, k: "beast", lvl }), id: "beast" + b.seq, look: "beast", ct: 60 }, u.team, c); b.seq += 1; flash(b, [c], "#e2b24a", "burst", c); say(b, name + " comes up out of the smoke.", "g"); return o; }
 

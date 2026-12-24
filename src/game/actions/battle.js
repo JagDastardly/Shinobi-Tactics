@@ -13,6 +13,7 @@ import { mapFor } from "../tactics/maps.js";
 import { pickQuest } from "../tactics/field.js";
 import { lookOfLife } from "../ui/figures.js";
 import { holds } from "../systems/nindo.js";
+import { PERFECTS, filled, practise, quality, remembers, stepOf } from "../core/seals.js";
 
 export const EASE = { easy: ["Gentle", 0.86, "Opponents are weaker. For when you came for the story."], std: ["Standard", 1, "As written."], hard: ["Unforgiving", 1.12, "Opponents are stronger. Read them, or lose."] };
 
@@ -87,7 +88,7 @@ export const STRIKE = { name: "Strike", kind: "tai", pow: 14, cost: 0, nature: n
 export function playerMoves(game) {
   const { c, sealsNeeded } = game;
   const list = [STRIKE];
-  movesOf(c).forEach((m) => { m.seals = sealsNeeded(m); list.push(m); });
+  movesOf(c).forEach((m) => { m.full = m.seals || 0; m.seals = sealsNeeded(m); list.push(m); });
   if (c.eye) list.push({ name: c.eye.t + " (focus)", kind: "buff", eff: "acc", cost: 8, pow: 0, seals: 0 });
   if (c.curse) list.push({ name: "Curse Mark", kind: "buff", eff: "atk", cost: 14, pow: 0, seals: 0 });
   list.push({ name: "Close in", kind: "range", to: "close", cost: 4 });
@@ -105,43 +106,48 @@ function souls(game, b) {
   ids.forEach((id) => { if (!roll(48)) return; const n = NAMED[id]; const d = Math.round(n.lvl * 0.5 * (0.8 + Math.random() * 0.5)); b.log.push({ t: n.name + " moves without being told to and strikes. " + d + " damage.", k: "g" }); hurt(b, b.e, d, { soft: true }); });
 }
 
+/* a technique in the menu was chosen. Most of the time the character forms the seals; by hand is a setting */
+export function cast(game, move) { if (move.seals > 0 && game.sealMode === "hand") openSealQTE(game, move); else act(game, move); }
+
 export function openSealQTE(game, move) {
-  const { openSealQTE, bt, sealQTE, sealsNeeded, evadeCost, c, setSealQTE } = game;
+  const { bt, sealQTE, sealsNeeded, evadeCost, c, setSealQTE } = game;
   if (!bt || bt.over || sealQTE) return;
-  const need = sealsNeeded(move);
+  const need = sealsNeeded(move), name = move.base || move.name;
   const cost = move.kind === "buff" && move.eff === "evade" ? evadeCost(bt.p, move.cost || 0) : (move.cost || 0);
   if (cost > bt.p.ck) return;
-  const sequence = sealSeqFor(move.name, need).map((id) => HAND_SEALS.find((x) => x.id === id) || HAND_SEALS[0]);
-  const mastery = ((c && c.sealMastery) || {})[move.name] || 0;
-  setSealQTE({ move, sequence, index: 0, hits: 0, results: [], picks: [], mastery, memory: mastery >= 2 });
+  const sequence = sealSeqFor(name, 9).slice(0, need).map((id) => HAND_SEALS.find((x) => x.id === id) || HAND_SEALS[0]);
+  const done = game.sealFull ? 0 : Math.min(filled(c, name, sequence.length), sequence.length - 1);
+  setSealQTE({ move, sequence, index: done, hits: done, start: done, results: sequence.slice(0, done).map(() => true), picks: sequence.slice(0, done).map((q) => q.id), shown: remembers(c, name, sequence.length), step: stepOf(c, name), left: Math.max(0, PERFECTS - (bt.perfect || 0)) });
 }
 
 export function answerSealQTE(game, pickedId) {
-  const { answerSealQTE, sealQTETimer, sealQTE, setSealQTE, setC, act } = game;
+  const { sealQTETimer, sealQTE, setSealQTE, c } = game;
   if (sealQTETimer.current) { clearTimeout(sealQTETimer.current); sealQTETimer.current = null; }
   const prev = sealQTE;
   if (!prev || prev.done || !pickedId) return;
   const correct = prev.sequence[prev.index].id === pickedId;
-  const hits = prev.hits + (correct ? 1 : 0);
-  const results = [...prev.results, correct];
-  const picks = [...(prev.picks || []), pickedId];
-  const nextIndex = prev.index + 1;
+  const hits = prev.hits + (correct ? 1 : 0), results = [...prev.results, correct], picks = [...(prev.picks || []), pickedId], nextIndex = prev.index + 1;
   if (nextIndex < prev.sequence.length) { setSealQTE({ ...prev, hits, results, picks, index: nextIndex }); return; }
-  const clean = hits === prev.sequence.length;
-  /* from memory and clean is the best a sequence gets */
-  const acc = clean && prev.memory ? 1.15 : hits / prev.sequence.length;
-  setSealQTE({ ...prev, hits, results, picks, index: nextIndex, done: true });
-  if (clean) setC((cc) => (cc ? { ...cc, sealMastery: { ...(cc.sealMastery || {}), [prev.move.name]: ((cc.sealMastery || {})[prev.move.name] || 0) + 1 } } : cc));
-  const mv = prev.move;
-  sealQTETimer.current = setTimeout(() => { sealQTETimer.current = null; act(mv, null, acc); setSealQTE(null); }, 520);
+  const clean = hits === prev.sequence.length, gift = clean && prev.left > 0 ? c.sealGift || "power" : null, mv = prev.move;
+  /* it is never worse than they would have done alone */
+  const acc = gift === "power" ? 1.15 : clean ? 1 : quality(c, mv);
+  setSealQTE({ ...prev, hits, results, picks, index: nextIndex, done: true, gift });
+  sealQTETimer.current = setTimeout(() => { sealQTETimer.current = null; act(game, mv, null, { acc, clean, gift }); setSealQTE(null); }, 520);
 }
 
 /* one of your turns. `move` is a technique or { kind: guard | focus | kai | release | together | call | range } */
-export function act(game, move, itemId, qteAcc) {
+export function act(game, move0, itemId, hand) {
+  let move = move0, qteAcc = hand ? hand.acc : undefined;
+  if (move && move.full > 0 && game.bt && !game.bt.over) {
+    const nm = move.base || move.name, { c: who, setC: put } = game; if (qteAcc === undefined) qteAcc = quality(who, move);
+    if (hand && hand.gift === "thrift") move = { ...move, cost: Math.round((move.cost || 0) * 0.67) };
+    if ((move.cost || 0) <= game.bt.p.ck) put((p0) => { if (!p0) return p0; const n = { ...p0 }; const up = practise(n, nm, hand && hand.clean ? 2 : 1); if (up) n.sealUp = { n: nm, s: up }; return n; });
+    if (stepOf(who, nm) >= 4) move = { ...move, sealed: true };
+  }
   const { bt, setTsukuFx, setBt, c, ITEM_DEF, setC, evadeCost } = game;
   if (!bt || bt.over || (!move && !itemId)) return;
-  if (bt.mode === "grid") { gridCast(game, move, qteAcc); return; }
-  const b = clone(bt); const { p, e } = b;
+  if (bt.mode === "grid") { gridCast(game, move, qteAcc, hand); return; }
+  const b = clone(bt); const { p, e } = b; if (hand && hand.gift) { b.perfect = (b.perfect || 0) + 1; if (hand.gift === "quick") p.fx.quick = Math.max(p.fx.quick || 0, 2); }
   const cheats = c.cheats || {};
   const env = { god: cheats.god, oneShot: cheats.oneShot, extra: (x) => souls(game, x) };
   /* the moon, in the middle of a fight: anyone short of a legend is simply asleep */
@@ -173,8 +179,8 @@ export function act(game, move, itemId, qteAcc) {
 export const beastOf = (c) => (c.summon ? "One of the " + String(c.summon).split(" of ")[0].toLowerCase() : "Something with too many teeth");
 
 /* the same technique, aimed at a tile. bt.pend is where */
-function gridCast(game, move, acc) {
-  const { bt, setBt, c, evadeCost, setTsukuFx } = game; const b = Grid.openGrid(bt); const at = b.pend || { x: b.p.x, y: b.p.y }; b.pend = null; b.fx = [];
+function gridCast(game, move, acc, hand) {
+  const { bt, setBt, c, evadeCost, setTsukuFx } = game; const b = Grid.openGrid(bt); const at = b.pend || { x: b.p.x, y: b.p.y }; b.pend = null; b.fx = []; if (hand && hand.gift) { b.perfect = (b.perfect || 0) + 1; if (hand.gift === "quick") b.p.fx.quick = Math.max(b.p.fx.quick || 0, 2); }
   if (b.active !== "hero") return;
   if (move.name === "Infinite Tsukuyomi" && b.p.ck >= (move.cost || 0) && b.e.lvl < 100) {
     setTsukuFx(Date.now()); setTimeout(() => setTsukuFx(null), 4300); b.p.ck -= move.cost || 0;

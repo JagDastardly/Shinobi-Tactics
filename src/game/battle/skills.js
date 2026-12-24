@@ -9,6 +9,7 @@ import { calcDmg, natMult, RANGE_LABEL } from "../combat/core.js";
 import { GROUND, SEEN, missHere, multHere, seenOf } from "../combat/rules.js";
 import { REACTIONS, reactionOf } from "../combat/effects.js";
 import { isBig } from "../combat/fight.js";
+import { whoLine } from "../core/know.js";
 
 /* the battle menu, in order. `is` decides which techniques belong; the first match wins. */
 export const SKILL_CATS = [
@@ -86,6 +87,7 @@ export function skillFacts(name0, move, ctx) {
     if (E === "gate") { does.push("Attack up 90% on your next turn, fading over two more."); warn.push("Costs 10 HP."); }
     if (E === "izanagi") does.push("If you are killed after this, you decide that you were not. Works once.");
   } else if (m.kind === "range") does.push("Moves the fight to " + (RANGE_LABEL[m.to] || m.to).toLowerCase() + ". " + (m.to === "close" ? "Taijutsu hits hardest here." : m.to === "far" ? "Ninjutsu hits hardest here, and it is easier to withdraw." : "Nothing is at its best and nothing is at its worst."));
+  const who = whoLine(ctx && ctx.c ? ctx.c : null, m.base || name0); if (who) does.push(who); if (m.weak) warn.push("Without the blood for it, it does " + Math.round((1 - m.weak) * 100) + "% less.");
   if (m.cost) cost.push(m.cost + " chakra"); else if (m.kind !== "focus") cost.push("No chakra");
   if (m.seals !== undefined && m.kind !== "range") cost.push(m.seals > 0 ? plural(m.seals, "hand seal") : "instant");
   const r = ULT_RULES[name];

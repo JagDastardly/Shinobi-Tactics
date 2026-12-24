@@ -166,7 +166,7 @@ export function lookModal(game) {
 }
 const OPT_TABS = [["play", "Gameplay"], ["display", "Display"], ["access", "Accessibility"]];
 function Options({ game }) {
-  const { accent, setModal, themeId, ripple, setThemeId, ui, setUi, layout, setLayout, bgMode, setBgMode, c, traitFade, setTraitFade, motion, setMotion, cinema, setCinema, engineFailed, engineMode, setEngineFailed, setEngineMode, touchFx, setTouchFx, v12Act, confirmWipe, setConfirmWipe, textSize, setTextSize, startAge, setStartAge } = game;
+  const { accent, setModal, themeId, ripple, setThemeId, ui, setUi, layout, setLayout, bgMode, setBgMode, c, traitFade, setTraitFade, motion, setMotion, cinema, setCinema, engineFailed, engineMode, setEngineFailed, setEngineMode, touchFx, setTouchFx, v12Act, confirmWipe, setConfirmWipe, textSize, setTextSize, startAge, setStartAge, sealMode, setSealMode, sealFull, setSealFull } = game;
   const [tab, setTab] = React.useState("play");
   return (
     <Modal wide title="OPTIONS" accent={accent} onClose={() => setModal(null)}>
@@ -178,6 +178,11 @@ function Options({ game }) {
       <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">START NEW LIVES AT</div>
       {[["0", "Birth", "The first four years pass one moment at a time."], ["4", "Age 4", "The first years are answered for you and written into your Personal History. You start by choosing a temperament."]].map(([id, n2, d2]) => <Choice key={id} label={n2} sub={d2} on={startAge === id} onClick={() => setStartAge(id)} />)}
       {c && <BattleOptions game={game} />}
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">HAND SEALS</div>
+      <div className="sl-optgrid" data-set="seals">
+        {[["auto", "Automatic", "Your character forms the seals, as well as their skill and practice allow."], ["hand", "By hand", "You form them. Twice a fight, getting every seal right is worth something extra. A mistake is never worse than leaving it to them."]].map(([id, n2, d2]) => <Choice key={id} label={n2} sub={d2} on={sealMode === id} onClick={() => setSealMode(id)} />)}
+        {sealMode === "hand" && <Choice label={"Every seal: " + (sealFull ? "on" : "off")} sub="Off, the seals they know by heart are filled in for you, and a practised technique takes one or two presses." on={sealFull} onClick={() => setSealFull(!sealFull)} />}
+      </div>
       <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">HOW TRAITS CHANGE</div>
       {[[true, "Traits can fade", "Gifts rust if you do not use them, and flaws can get worse. As the game is meant to be played."], [false, "Traits only improve", "Gifts keep, and flaws never get worse. They can still be overcome."]].map(([v, n2, d2]) => <Choice key={n2} label={n2} sub={d2} on={traitFade === v} onClick={() => setTraitFade(v)} />)}
       {c && <><div style={{ color: accent, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4 sl-simmode">WORLD SIMULATION</div>
@@ -235,7 +240,7 @@ function Options({ game }) {
       ))}
       {c && villageExists(c, c.village) && bgMode !== "none" && (
         <div style={{ borderRadius: 12, overflow: "hidden", marginTop: 10, border: "1px solid " + T.line }}>
-          {bgMode === "village" ? <VillageArt vid={c.village} height={150} /> : <EraArt era={c.era} height={150} />}
+          {bgMode === "village" ? <VillageArt vid={c.village} c={c} height={150} /> : <EraArt era={c.era} height={150} />}
         </div>
       )}
       <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2">INTERFACE</div>

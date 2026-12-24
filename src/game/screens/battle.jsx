@@ -14,6 +14,7 @@ import { lookOf, lookOfLife } from "../ui/figures.js";
 import { Face, Figure } from "../ui/look.jsx";
 import { BattleMenu } from "./battleMenu.jsx";
 import { Tactics } from "./tactics.jsx";
+import { BeastFace, BeastPicture, FxStage, nineOf } from "../ui/fxStage.jsx";
 
 
 /* one side of the fight: who, how hurt, how much is left, and what is on them */
@@ -28,8 +29,6 @@ function Fighter({ side, f, name, title, col, hpCol, fx, cinema, mark, extra, lv
       {fx.flash && <div key={"f" + fx.shake} className="sl-flash" style={{ position: "absolute", inset: 0, background: fx.flash, pointerEvents: "none", opacity: 0 }} />}
       {fx.shake ? (
         <div key={"burst" + fx.shake} className="hit-burst" aria-hidden>
-          <div className="hit-core" style={{ background: "radial-gradient(circle, " + (fx.flash || T.blood) + "cc, transparent 70%)" }} />
-          {Array.from({ length: fx.crit ? 12 : 7 }).map((_, i) => <span key={i} className="hit-ray" style={{ "--ang": (i * (360 / (fx.crit ? 12 : 7))) + "deg", background: fx.flash || T.blood }} />)}
           {cinema && <div className="cinema-shock" style={{ position: "absolute", left: 0, top: 0, width: 44, height: 44, marginLeft: -22, marginTop: -22, borderRadius: "50%", border: "2px solid " + (fx.flash || T.blood) }} />}
         </div>
       ) : null}
@@ -88,13 +87,13 @@ export function FaceOff({ game }) {
             ))}
             <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 16px" }}>
               <div className="vs-tier" style={{ color: tierCol, fontSize: FS(12, 12), letterSpacing: ".5em", fontWeight: 800, textAlign: "center" }}>{tierLabel}</div>
-              <div className="flex items-center justify-center gap-3 sm:gap-6 mt-4" style={{ width: "100%", maxWidth: 640 }}>
+              <div className="flex items-end justify-center gap-3 sm:gap-6 mt-4" style={{ width: "100%", maxWidth: nineOf(bt.e) ? 820 : 640 }}>
                 <div className="vs-name-p" style={{ flex: 1, textAlign: "right", minWidth: 0 }}><div style={{ display: "flex", justifyContent: "flex-end" }}><Figure look={lookOfLife(c, true)} w={small ? 104 : 150} h={small ? 156 : 224} /></div>
                   <div style={{ fontFamily: SERIF, fontSize: FS(19, 28), fontWeight: 700, color: "#f4f2ea", lineHeight: 1.1, textShadow: "0 2px 18px rgba(0,0,0,.7)" }} className="truncate">{c.name}</div>
                   <div style={{ color: T.dim, fontSize: FS(12, 12), marginTop: 2 }}>{c.rankName}</div>
                 </div>
-                <div className="vs-clash" style={{ fontFamily: SERIF, fontSize: FS(22, 32), fontWeight: 800, color: tierCol, textShadow: "0 0 30px " + tierCol + "99", flexShrink: 0 }}>VS</div>
-                <div className="vs-name-e" style={{ flex: 1, textAlign: "left", minWidth: 0 }}><Figure look={lookOf(bt.e.look ? bt.e : { ...bt.e, team: "e", look: bt.e.key })} left w={small ? 104 : 150} h={small ? 156 : 224} />
+                <div className="vs-clash" style={{ alignSelf: "center", fontFamily: SERIF, fontSize: FS(22, 32), fontWeight: 800, color: tierCol, textShadow: "0 0 30px " + tierCol + "99", flexShrink: 0 }}>VS</div>
+                <div className="vs-name-e" style={{ flex: 1, textAlign: "left", minWidth: 0 }}>{nineOf(bt.e) ? <div style={{ margin: small ? "0 -14px 0 -22px" : "0 -20px 0 -40px" }}><BeastPicture id={nineOf(bt.e)} h={small ? 160 : 290} bare flip /></div> : <Figure look={lookOf(bt.e.look ? bt.e : { ...bt.e, team: "e", look: bt.e.key })} left w={small ? 104 : 150} h={small ? 156 : 224} />}
                   <div style={{ fontFamily: SERIF, fontSize: FS(19, 28), fontWeight: 700, color: nCol, lineHeight: 1.1, textShadow: "0 0 24px " + nCol + "88, 0 2px 18px rgba(0,0,0,.7)" }} className="truncate">{bt.e.name}</div>
                   <div style={{ color: T.dim, fontSize: FS(12, 12), marginTop: 2 }}>{bt.e.title}</div>
                 </div>
@@ -139,7 +138,7 @@ export function Result({ game }) {
 
 export function battleScreen(game) {
   if (game.bt && game.bt.mode === "grid") return <Tactics game={game} />;
-  const { bt, accent, setBt, c, btRef, sealQTE, answerSealQTE, closeSealQTE, peekSealQTE, bgMode } = game;
+  const { bt, accent, setBt, c, btRef, sealQTE, answerSealQTE, closeSealQTE, bgMode } = game;
   const eye = bt ? known(bt.p, bt.e, c, bt) : null;
   return (bt && (
     <div className="fixed inset-0 z-50 flex flex-col bt-root" style={{ background: THEME.light ? T.bg : "rgba(4,5,8,.97)",
@@ -163,13 +162,14 @@ export function battleScreen(game) {
       {bgMode !== "none" && <div aria-hidden className="bt-scene"><EraArt era={c.era} height="100%" dim /></div>}
       <div className={"bt-stage" + (bt.over ? " is-over" : "")}>
         <div className="bt-fighters">
+          <FxStage shows={bt.shows} />
           <Fighter side="p" lv={4} onLook={() => game.look({ u: "hero" })} f={bt.p} name={c.name} title={c.rankName} col={accent} hpCol={T.good} fx={{ shake: bt.shakeP, flash: bt.flashP, crit: bt.critP, pop: bt.popP, word: bt.wordP }} cinema={bt.cinemaOn} mark={<Face look={lookOfLife(c, true, bt.p.form)} size={44} />} extra={[...(c.reanimated || []).filter((id) => NAMED[id]).map((id) => [NAMED[id].name, T.epic])]} />
           <div className="bt-mid" style={{ color: T.dim }}>
             <b style={{ color: accent, fontFamily: SERIF }}>Turn {bt.turn}{bt.rules && bt.rules.turns ? " of " + bt.rules.turns : ""}</b>
             <span>{RANGE_LABEL[bt.p.range] || "Mid range"}</span>
             {bt.field && <span className="bt-ground" tabIndex={0} data-hint={GROUND[bt.field.k].n + "|" + GROUND[bt.field.k].d + (bt.field.left > 20 ? "" : " It fades in " + bt.field.left + " turn" + (bt.field.left === 1 ? "" : "s") + ".")} style={{ color: THEME.light ? T.text : GROUND[bt.field.k].col, borderColor: GROUND[bt.field.k].col }}>{GROUND[bt.field.k].n}{bt.field.left > 20 ? "" : " · " + bt.field.left}</span>}
           </div>
-          <Fighter side="e" f={bt.e} name={bt.e.name} title={bt.e.title} col={T.blood} hpCol={T.blood} fx={{ shake: bt.shake, flash: bt.flash, crit: bt.crit, pop: bt.pop, word: bt.word }} cinema={bt.cinemaOn} mark={<Face look={lookOf(bt.e.look ? bt.e : { ...bt.e, team: "e", look: bt.e.key })} size={44} />} lv={eye.lv} onLook={() => game.look({ u: "boss" })} extra={(knowsNature(bt.p, bt.e, c, bt) && partsOf(bt.e.nature).length ? [[bt.e.nature.replace(" Release", "") + (weakTo(bt.e.nature).length ? ", weak to " + weakTo(bt.e.nature).join(" and ") : ""), natureFx(bt.e.nature), bt.e.nature + "|" + matchLine(bt.e.nature)]] : []).concat(eye.style ? [[eye.style.n, T.soft, eye.style.n + "|" + eye.style.d]] : [], eye.traits.map((t) => [t.n, T.blood, t.n + "|" + t.d]), bt.e.doujutsu && eye.lv >= 1 ? [["Sees through illusions", T.blood, "Dojutsu|Illusions do half as much, and seldom last."]] : [], eye.lv < 2 ? [["Hard to read", T.dim, "Hard to read|" + LEVELS[eye.lv] + " Intellect, a sensor's training and the right eyes all tell you more."]] : [])} />
+          <Fighter side="e" f={bt.e} name={bt.e.name} title={bt.e.title} col={T.blood} hpCol={T.blood} fx={{ shake: bt.shake, flash: bt.flash, crit: bt.crit, pop: bt.pop, word: bt.word }} cinema={bt.cinemaOn} mark={nineOf(bt.e) ? <BeastFace id={nineOf(bt.e)} size={52} /> : <Face look={lookOf(bt.e.look ? bt.e : { ...bt.e, team: "e", look: bt.e.key })} size={44} />} lv={eye.lv} onLook={() => game.look({ u: "boss" })} extra={(knowsNature(bt.p, bt.e, c, bt) && partsOf(bt.e.nature).length ? [[bt.e.nature.replace(" Release", "") + (weakTo(bt.e.nature).length ? ", weak to " + weakTo(bt.e.nature).join(" and ") : ""), natureFx(bt.e.nature), bt.e.nature + "|" + matchLine(bt.e.nature)]] : []).concat(eye.style ? [[eye.style.n, T.soft, eye.style.n + "|" + eye.style.d]] : [], eye.traits.map((t) => [t.n, T.blood, t.n + "|" + t.d]), bt.e.doujutsu && eye.lv >= 1 ? [["Sees through illusions", T.blood, "Dojutsu|Illusions do half as much, and seldom last."]] : [], eye.lv < 2 ? [["Hard to read", T.dim, "Hard to read|" + LEVELS[eye.lv] + " Intellect, a sensor's training and the right eyes all tell you more."]] : [])} />
           <Intent bt={bt} />
         </div>
 
@@ -179,7 +179,7 @@ export function battleScreen(game) {
 
         <div className="bt-side">
         {bt.over ? <Result game={game} /> : sealQTE ? (
-          <SealQTEPanel qte={sealQTE} answer={answerSealQTE} cancel={closeSealQTE} peek={peekSealQTE} accent={accent} />
+          <SealQTEPanel qte={sealQTE} answer={answerSealQTE} cancel={closeSealQTE} game={game} accent={accent} />
         ) : <BattleMenu game={game} />}
         </div>
       </div>

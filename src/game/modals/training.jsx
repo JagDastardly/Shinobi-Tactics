@@ -17,12 +17,18 @@ import { EYE_DRILLS, EYE_GEN_AT, KEKKEI_TOTA, MANGEKYO_POWERS, RINNEGAN_PATHS, T
 import { BEAST_ACTS, BEAST_BOND, SCROLL_PRICE, SCROLL_TABS, beastStageName, scrollList, scrollTag } from "../powers/arts.js";
 import { Bar, glass } from "../ui/art.jsx";
 import { SharinganEye } from "../ui/scenes.jsx";
+import { BENTS } from "../data/mangekyo.js";
+import { BYAKUGAN, stepOf } from "../systems/byakugan.js";
+import { eyePower, sidesOf } from "../systems/mangekyo.js";
 import { Modal, Row } from "../ui/pieces.jsx";
 import { gainWord, tired } from "../data/training.js";
 import { studyPace } from "../core/growth.js";
 import { grade } from "../core/grades.js";
 import { hasTime } from "../core/time.js";
 import { TimeLeft } from "../ui/timebar.jsx";
+import { BeastPicture } from "../ui/fxStage.jsx";
+import { houseTier, whoLine } from "../core/know.js";
+import { CLAN_ARTS, WHO } from "../data/who.js";
 
 export function trainModal(game) {
   const { modal, c, accent, setModal, doTrain, totaUi } = game;
@@ -60,7 +66,7 @@ export function trainModal(game) {
         {!c.specialty && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-3">You have not chosen a specialty yet. Pass {TT(c, "grad")} and you will be asked.</div>}
         <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-2 font-bold">CORE TRAINING</div>
         {core.map((r) => <Row key={r.id} label={r.n} sub={r.nature ? r.d + " " + natureLine(c) : r.d} right={line(r)} time="own" onClick={() => doTrain(r)} />)}
-        <div className="sl-tota">
+        {c.tota && <div className="sl-tota">
           <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-1 font-bold">KEKKEI TOTA {"\u00b7"} THREE NATURES AT ONCE</div>
           {KEKKEI_TOTA.map((k) => {
             const has = (c.natures || []).includes(k.n);
@@ -70,7 +76,7 @@ export function trainModal(game) {
               sub={has ? "Yours. " + k.d : k.d + (miss.length ? " Needs " + joinList(k.of) + ", you are missing " + joinList(miss) + "." : " Ninjutsu, Chakra and Control at A or better make it likely" + (t ? ", and " + NAMED[t].name + " will stand over you while you try" : "") + ". Every failed try gets you closer.")}
               right={has ? "Held" : miss.length ? miss.length + " missing" : "~" + totaOdds(c, k) + "%"} onClick={() => totaUi(k.n)} time="own" disabled={has || miss.length > 0} />;
           })}
-        </div>
+        </div>}
         {other.length > 0 && (
           <>
             <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-1 font-bold">CROSS-TRAINING</div>
@@ -108,7 +114,7 @@ export function scrollsModal(game) {
             <Row label="Surprise me" sub={"A random scroll from this section only (" + tabName.toLowerCase() + "). Cheaper than choosing."} right={money(30000)} onClick={() => buyScroll(null)} disabled={c.ryo < 30000} />
             {list.map((n) => {
               const m = MOVES[n], p = SCROLL_PRICE[m.tier || 1] || 30000;
-              return <Row key={n} label={n} sub={scrollTag(m) + (m.pow ? " \u00b7 power " + m.pow : "") + " \u00b7 " + (m.cost || 0) + " chakra" + (sealsNeeded(m) ? " \u00b7 " + sealsNeeded(m) + " seals" : " \u00b7 no seals")} right={money(p)} onClick={() => buyScroll(n)} disabled={c.ryo < p} />;
+              return <Row key={n} label={n} sub={scrollTag(m) + (m.pow ? " \u00b7 power " + m.pow : "") + " \u00b7 " + (m.cost || 0) + " chakra" + (sealsNeeded(m) ? " \u00b7 " + sealsNeeded(m) + " seals" : " \u00b7 no seals") + (whoLine(c, n) ? " \u00b7 " + whoLine(c, n) : "")} right={money(p)} onClick={() => buyScroll(n)} disabled={c.ryo < p} />;
             })}
           </>
         ) : (
@@ -124,7 +130,7 @@ export function scrollsModal(game) {
 /* what can be done about each rare power, by the part of Hidden Arts it is shown in (modals/special.jsx). null where
    somebody has nothing to do with it */
 export function artParts(game) {
-  const { accent, setModal, c, enterSeal, reanimUpkeep, pw, trainSage, openGate, setEyeReplay, eyeAction, learnForbidden } = game; void accent;
+  const { accent, setModal, c, enterSeal, reanimUpkeep, pw, openGate, setEyeReplay, eyeAction, learnForbidden } = game; void accent;
   const grown = c.rank >= 2 || c.rogue; const E = c.eye || {};
   return {
     beast: !c.beast ? null : <React.Fragment key="beast">
@@ -133,6 +139,7 @@ export function artParts(game) {
         return (
           <>
             <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 8 }} className="p-3 mb-3">
+              <BeastPicture id={c.beast.id} h={190} />
               <div className="text-sm font-bold" style={{ color: T.epic }}>{c.beast.name} · {c.beast.tails}-Tails</div>
               <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mt-1">{bd.t}</div>
               <div className="mt-2"><Bar v={c.beast.rel} max={100} col={T.epic} h={5} /></div>
@@ -148,14 +155,11 @@ export function artParts(game) {
       <Row label={"Curse Mark, " + (c.curse > 1 ? "second" : "first") + " state"} sub={c.curse > 1 ? "It covers you when you let it, and it is always asking." : "A mark on your shoulder that burns when you are losing."} disabled plain tone={T.epic} />
       {c.curse === 1 && <Row label="Embrace the Curse Mark" sub="Second state. More power, less of you." onClick={() => eyeAction("curse2")} />}
     </React.Fragment>,
-    sage: !c.summon && !c.sage ? null : <React.Fragment key="sage">
-      {c.summon && !c.sage && <Row label="Train Sage Mode" sub="Natural energy, and a body that might turn to stone." onClick={trainSage} disabled={c.rank < 3} />}
-    </React.Fragment>,
-    gates: !(c.specialty === "tai" || c.gates > 0) ? null : <React.Fragment key="gates">
-      {(c.specialty === "tai" || c.gates > 0) && <Row label={c.gates >= 8 ? "All eight gates opened" : "Open the " + GATES[c.gates]} sub={c.gates === 7 ? "The Eighth Gate will kill you. It will also make you unbeatable for a moment." : c.gates + " of 8 open · needs Taijutsu " + (30 + c.gates * 6)} onClick={openGate} disabled={c.gates >= 8 || c.stats.tai < 30 + c.gates * 6} />}
+    gates: !((c.gates || 0) > 0) ? null : <React.Fragment key="gates">
+      <Row label={c.gates >= 8 ? "All eight gates opened" : c.gates === 7 ? "Open the " + GATES[7] : c.gates + " of 8 Gates open"} sub={c.gates === 7 ? "The Eighth Gate will kill you. It will also make you unbeatable for a moment." : "The body's own limits, taken off for a short time."} onClick={c.gates === 7 ? openGate : undefined} disabled={c.gates !== 7} plain={c.gates !== 7} tone={T.epic} />
     </React.Fragment>,
     eyes: !c.eye ? null : <React.Fragment key="eyes">
-      {E.t === "Byakugan" && <Row label={E.tenseigan ? "Tenseigan" : "Byakugan"} sub={E.tenseigan ? "The moon's own eyes." : "You see chakra, and almost all the way round."} disabled plain tone={T.ck} />}
+      {E.t === "Byakugan" && <Row label={E.tenseigan ? "Tenseigan" : "Byakugan, " + BYAKUGAN[stepOf(c) - 1].n.toLowerCase()} right={E.tenseigan ? undefined : stepOf(c) + " of 3"} sub={E.tenseigan ? "The eyes of the moon clan." : BYAKUGAN[stepOf(c) - 1].d + " " + BYAKUGAN[stepOf(c) - 1].s + "." + (BYAKUGAN[stepOf(c)] ? " The next step needs Control " + grade(BYAKUGAN[stepOf(c)].con) + " and age " + BYAKUGAN[stepOf(c)].age + "." : "")} disabled plain tone={T.ck} />}
       {c.eye && c.eye.t === "Sharingan" && (() => {
         const e = c.eye;
         const lv = e.lv || 0;
@@ -176,7 +180,7 @@ export function artParts(game) {
             <div className="flex gap-3 items-center">
               <button onClick={() => hist.length && replay(hist[hist.length - 1])} aria-label="Look into your eyes" title={hist.length ? "Look into your eyes" : undefined}
                 style={{ flexShrink: 0, cursor: hist.length ? "pointer" : "default", borderRadius: "50%" }} className="sl-eyebtn">
-                <SharinganEye lv={lv} mk={e.rinnegan ? null : e.mangekyo ? e.pattern || e.power || "black" : null} stage={st} uchiha size={76} />
+                <SharinganEye lv={lv} mk={e.rinnegan ? null : e.mangekyo ? e.pattern || e.power || "black" : null} stage={st} seed={e.seed} mk2={e.power2} uchiha size={76} />
               </button>
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline justify-between gap-2">
@@ -186,13 +190,15 @@ export function artParts(game) {
                   <div style={{ color: T.dim, fontSize: 12 }}>{e.rinnegan ? paths.length + " of 7 paths" : e.mangekyo ? "blindness " + (e.blind || 0) + "%" : lv ? TOMOE[Math.min(lv, 3) - 1].n : "not yet open"}</div>
                 </div>
                 <div style={{ color: T.soft, fontFamily: SERIF }} className="text-xs mt-1">
-                  {e.mangekyo || e.rinnegan ? (mk ? <><b style={{ color: T.blood }}>{mk.n}</b> {mk.d}</> : "The pattern is yours and nobody else's.")
+                  {e.mangekyo && !e.rinnegan ? (e.power2 ? "Both eyes are open." : "One eye is open. The other opens later.") + (e.glow && c.jutsu.includes("Susanoo") ? " Your Susanoo is " + e.glow + "." : "") : e.rinnegan ? (mk ? <><b style={{ color: T.blood }}>{mk.n}</b> {mk.d}</> : "The pattern is yours and nobody else's.")
                     : lv ? TOMOE[Math.min(lv, 3) - 1].d + (lv >= 3 ? " The next thing that happens to these eyes will not be training." : "")
                     : "Your blood carries it. It has not opened yet."}
                 </div>
                 {hist.length > 0 && <div style={{ color: T.dim, fontSize: 12 }} className="mt-1">Tap the eye to look into it again.</div>}
               </div>
             </div>
+            {e.bent && <p style={{ color: T.soft }} className="text-xs mt-2" data-bent={e.bent}><b style={{ color: T.text }}>Best at: {BENTS[e.bent].n}.</b> {BENTS[e.bent].d}</p>}
+            {e.mangekyo && !e.rinnegan && <div className="grid gap-2 sm:grid-cols-2 mt-3">{sidesOf(c).map(({ id, side }) => { const p = eyePower(id); return <div key={side} data-eye={side} data-power={id || ""} style={{ border: "1px solid " + (p ? T.blood + "66" : T.line), background: "rgba(0,0,0,.25)", borderRadius: 10, padding: "9px 11px", fontSize: 13 }}><div style={{ color: T.dim, fontSize: 12 }}>{side === "left" ? "Left eye" : "Right eye"}</div>{p ? <><b style={{ color: T.text, fontFamily: SERIF, fontSize: 16 }}>{p.n}</b><p style={{ color: T.soft }}>{p.d}</p>{p.j2 && <p style={{ color: T.dim, fontSize: 12, marginTop: 3 }}>{c.jutsu.includes(p.j2) ? "Second technique: " + p.j2 : "Second technique: not learned yet"}</p>}</> : <p style={{ color: T.dim }}>Not open yet</p>}</div>; })}</div>}
             {!e.mangekyo && !e.rinnegan && (
               <>
                 <div className="flex gap-1.5 mt-3 mb-2">
@@ -230,8 +236,8 @@ export function artParts(game) {
                   <div style={{ position: "absolute", top: -3, left: "calc(" + (h + 100) / 2 + "% - 6px)", width: 12, height: 12, borderRadius: 99, background: T.text, border: "2px solid " + (h >= 25 ? T.blood : h <= -25 ? T.good : T.line) }} />
                 </div>
                 <div style={{ color: T.dim, fontSize: 12 }} className="mt-1">
-                  {e.mangekyo ? (h >= 25 ? "Hatred is eating the sight faster." : h <= -25 ? "Resolve is slowing the dark down." : "Neither one has the eye yet.")
-                    : "Hatred brings the Mangekyo sooner and leans it toward Amaterasu and Tsukuyomi, but it takes the sight faster. Resolve leans it toward Susanoo, Kamui and Kotoamatsukami, and the eyes last."}
+                  {e.mangekyo ? (h >= 25 ? "Hatred is making you go blind faster." : h <= -25 ? "Resolve is slowing your blindness." : "Neither one affects your sight yet.")
+                    : "Hatred makes attack powers more likely, and the Mangekyo takes your sight faster. Resolve makes space and control powers more likely, and the eyes last longer."}
                 </div>
               </div>
             )}
@@ -264,15 +270,7 @@ export function artParts(game) {
       })()}
       {c.eye && c.eye.rinnegan && (c.eye.paths || []).length < 7 && <Row label="Open another path" sub="Seven of them and each one is a different way of being unanswerable. They get harder as you go." right={(c.eye.paths || []).length + "/7"} onClick={() => eyeAction("path")} time="own" tone={T.epic} />}
       {c.eye && c.eye.mangekyo && !c.eye.eternal && c.sibling && c.sibling.alive && <Row label="Take your sibling's eyes" sub={c.sibling.name + " has offered. It stops the blindness forever."} right={"Blindness " + c.eye.blind} onClick={() => eyeAction("eternal")} />}
-      {c.eye && c.eye.t === "Sharingan" && c.eye.mangekyo && !c.eye.rinnegan && (
-        <div className="sl-uchrin">
-          <Row label="Implant Senju cells" sub={(c.senjuCells ? "The cells from last time are still in you and have not woken the eyes yet. " : "") + "What the body says it can bear and what it can bear are different things. If they take, the Rinnegan opens" + (c.eye.eternal ? "" : ", the Eternal Mangekyo would add 20") + ". Sometimes the cells take and wait, the way Madara's did. Needs power A."}
-            right={rinCellOdds(c) < 15 ? "Almost none" : rinCellOdds(c) < 35 ? "Poor odds" : "A real chance"} onClick={() => eyeAction("rinnegan")} time="own" disabled={pw < 70} tone={T.epic} />
-          <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-3">The other road nobody asks for: the Sage's chakra finds an Uchiha strong enough to carry it (power S), most often when they are close to dying.</div>
-        </div>
-      )}
       {c.eye && c.eye.t === "Sharingan" && c.eye.rinnegan && !c.eye.rinne && <Row label="Become the Ten-Tails' jinchuriki" sub={"The Rinne Sharingan. All nine tailed beasts in you at once (" + beastsHeld(c) + " of 9" + (c.akatsuki ? ", counting the Akatsuki's statue" : "") + "), or the God Tree's fruit."} right={rinneReady(c) ? "Ready" : beastsHeld(c) + "/9"} onClick={() => eyeAction("rinne")} time="own" disabled={!rinneReady(c)} tone={T.blood} />}
-      {c.eye && c.eye.t === "Byakugan" && !c.eye.tenseigan && <Row label="Awaken the Tenseigan" sub="Enormous chakra and a great deal of luck." onClick={() => eyeAction("tenseigan")} disabled={pw < 75} />}
     </React.Fragment>,
     edo: !c.jutsu.includes("Edo Tensei") ? null : <React.Fragment key="edo">
       {c.jutsu.includes("Edo Tensei") && <Row label="Edo Tensei: raise the dead" sub={c.reanimated.length ? "Currently commanding " + c.reanimated.map((id) => NAMED[id].name).join(", ") : "Pull dead shinobi back out of the ground to fight for you."} right={c.reanimated.length ? c.reanimated.length + " bound · " + reanimUpkeep(c) + " ck/turn" : "Raise"} onClick={() => setModal("reanim")} tone={T.epic} />}
@@ -499,6 +497,13 @@ export function beastModal(game) {
   })());
 }
 
+/* what the house teaches, and what it is still keeping back. The rest of the window offers what is open */
+const PLACE = ["", "", "Untested", "Blooded", "Warrior", "War Captain"];
+function ClanArts({ c, accent }) {
+  const list = c.clan && c.clan !== "Civilian-born" && !c.myClan ? CLAN_ARTS[c.clan] || [] : []; if (!list.length || c.age < 8) return null; const have = (n) => (c.jutsu || []).includes(n), top = houseTier(c);
+  return <details className="sp-later mb-3" data-clan-arts={c.clan}><summary style={{ color: accent }}>The arts of the {c.clan}: {list.filter(have).length} of {list.length} known</summary><div className="ld-grid" style={{ marginTop: 8 }}>{list.map((n) => { const t = (MOVES[n] || {}).tier || 2; return <div key={n} className="ld-row" data-art={n} style={{ background: "transparent", border: "1px dashed " + T.line, color: have(n) ? T.text : T.soft }}><b>{n}</b><span style={{ color: T.dim }}>{have(n) ? "Known" : t > top ? "Taught to a " + PLACE[t] + " of the house" : "Open to you below"}</span></div>; })}</div></details>;
+}
+
 export function studyModal(game) {
   const { modal, c, availableJutsu, accent, setModal, studyPick } = game;
   return (modal === "study" && (() => {
@@ -512,7 +517,7 @@ export function studyModal(game) {
     /* your path decides what the archive puts in front of you. support is always
        available; everything else has to belong to the discipline you chose. */
     const opts = (myKinds
-      ? all2.filter((o) => myKinds.includes(o.m.kind) || (o.m.kind === "buff" && !myKinds.includes("wep")) || (o.m.tier || 0) >= 6)
+      ? all2.filter((o) => o.m.house || o.m.made || (WHO[o.n] && WHO[o.n].only) || myKinds.includes(o.m.kind) || (o.m.kind === "buff" && !myKinds.includes("wep")) || (o.m.tier || 0) >= 6)
       : all2).slice(0, 40);
     const cur = c.study;
     const byTier = {};
@@ -522,6 +527,8 @@ export function studyModal(game) {
     return (
       <Modal wide title="STUDY TECHNIQUES" accent={accent} onClose={() => setModal(null)}>
         <TimeLeft />
+        {(c.rank >= 3 || c.rogue) && <Row label={(c.own || []).some((x) => !x.done) ? "Your own jutsu: " + c.own.find((x) => !x.done).m.name : "Create a jutsu"} sub={(c.own || []).some((x) => !x.done) ? "Not finished yet." : (c.own || []).length ? (c.own || []).length + " invented. Improve one, or begin another." : "Invent a technique nobody else has. How strong it is depends on you."} right="Open" onClick={() => setModal("invent")} />}
+        <ClanArts c={c} accent={accent} />
         <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-3">
           {c.specialty ? "You walk the " + ((SPECIALTIES.find((x) => x.id === c.specialty) || {}).n || c.specialty) + " path, so this is what the archive puts in front of you. " : ""}
           Nobody learns a technique by deciding to. Pick what you are working on and put years into it: roughly {effort} of progress a year at your control and intellect, and the higher tiers need a great deal more than that.

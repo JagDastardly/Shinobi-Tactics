@@ -8,6 +8,7 @@ import { describe, personLook } from "../data/looks.js";
 import { NC } from "../data/jutsu.js";
 import { lookOf } from "../ui/figures.js";
 import { Figure } from "../ui/look.jsx";
+import { BeastPicture, nineOf } from "../ui/fxStage.jsx";
 import { Bar, Chip } from "../ui/art.jsx";
 import { NatureTag } from "../ui/natures.jsx";
 import { Modal } from "../ui/pieces.jsx";
@@ -48,7 +49,7 @@ export function inspectModal(game) {
   const lore = file && file.clan && CLAN_LORE[file.clan]; const title = mine ? c.rankName : inspect.who === "mate" || mate ? "Your teammate" : inspect.title || (u && u.title) || (file && file.title) || "";
   return (
     <Modal wide title="INSPECT" accent={accent} onClose={() => setModal(inspect.back || null)}>
-      <div className="in-top"><div className="in-pic" style={{ borderColor: T.line }}><Figure look={look} w={150} h={190} scene={foe ? "dusk" : "day"} label={name} /></div>
+      <div className="in-top"><div className="in-pic" style={{ borderColor: T.line }}>{nineOf(u) ? <BeastPicture id={nineOf(u)} h={190} /> : <Figure look={look} w={150} h={190} scene={foe ? "dusk" : "day"} label={name} />}</div>
         <div className="in-who"><h3 style={{ fontFamily: SERIF, color: T.text }}>{name}</h3><p style={{ color: T.soft }}>{title}{file && file.clan ? (title ? ", " : "") + "of the " + file.clan : ""}{file && file.village ? ". " + vName2(file.village) : ""}</p>
           {look.body !== "beast" && <p style={{ color: T.dim }}>{describe(look)}</p>}{(file && file.desc || u && u.desc) && <p style={{ color: T.soft, fontFamily: SERIF }}>{file ? file.desc : u.desc}</p>}
           <div className="bt-chips">{k && (k.facts.release.lv >= 2 || (u.shown || []).length > 0) && <NatureTag n={u.nature} />}{k && k.style && <span data-hint={k.style.n + "|" + k.style.d}><Chip>{k.style.n}</Chip></span>}{k && k.traits.map((t) => <span key={t.n} data-hint={t.n + "|" + t.d}><Chip col={T.blood}>{t.n}</Chip></span>)}</div></div></div>

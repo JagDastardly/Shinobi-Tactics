@@ -14,6 +14,8 @@ import { fightable } from "../combat/loadout.js";
 import { hasTime } from "../core/time.js";
 import { onHeir, onYear, provide } from "./registry.js";
 import { INFLUENCE, addRespect, ageOfMate, cellOf, ensureCell, heart, mindOf, respectOf, senseiComes, soreOf, strengthOf, trustOf, warm, willing } from "./cell.js";
+import { CLANS } from "../data/villages.js";
+import { WHO } from "../data/who.js";
 
 export const KIN = ["wed", "blood", "child"];
 export const GROUPS = [["squad", "Your squad", ["squad", "sensei"]], ["friends", "Friends and rivals", ["rival", "friend"]], ["family", "Family", KIN], ["school", "Former students", ["pupil"]]];
@@ -55,21 +57,21 @@ export const automatic = (c) => { c.party = null; };
 /* ---------- what they know, and what they bring ---------- */
 const BASE = { blade: ["Leaf Whirlwind", "Silent Killing"], medic: ["Mystical Palm Jutsu", "Chakra Scalpel"], scout: ["Dancing Leaf Shadow", "Pressure Point Strike"],
   caster: { Fire: ["Fire Style: Fireball Jutsu", "Fire Style: Phoenix Flower"], Water: ["Water Style: Water Dragon Bullet", "Water Style: Rising Tide"], Wind: ["Wind Style: Great Breakthrough", "Wind Style: Vacuum Bullet"], Earth: ["Earth Style: Mud Wall", "Earth Style: Mountain Uplift"], Lightning: ["Lightning Style: Lightning Blade", "Lightning Style: False Darkness"] } };
-const ALSO = { blade: ["tai", "ken"], medic: ["med"], scout: ["wep", "tai"], caster: ["nin"] }; const BLOOD = { Hyuga: "Byakugan" };
+const ALSO = { blade: ["tai", "ken"], medic: ["med"], scout: ["wep", "tai"], caster: ["nin"] }; const BLOOD = Object.fromEntries(CLANS.filter((x) => x.kg && !x.celestial && x.n !== "Senju" && x.n !== "Uchiha").map((x) => [x.n, x.kg]));
 const usable = (n) => !!MOVES[n] && !NEVER_IN_FIGHT.includes(n) && ["tai", "ken", "wep", "nin", "gen", "heal", "buff", "guard"].includes(MOVES[n].kind) && !["izanagi", "baryon"].includes(MOVES[n].eff);
 /* the hardest technique they could manage */
 export const reachOf = (c, p) => { const s = strengthOf(c, p); return s < 38 ? 2 : s < 54 ? 3 : 4; };
 export const kitSlots = (c, p) => reachOf(c, p);
 const pool = (k, t) => (JUTSU[k] || []).filter((x) => x[1] <= t).map((x) => x[0]);
 export function arsenal(c, p) {
-  const m = mindOf(c, p), t = reachOf(c, p), base = m.role === "caster" ? BASE.caster[m.nature] : BASE[m.role]; return [...new Set(base.concat(p.learned || [], ALSO[m.role].flatMap((k) => pool(k, t)), pool(m.nature, m.role === "caster" ? t : t - 1), BLOOD[m.clan] ? pool(BLOOD[m.clan], t) : [], ["Substitution Jutsu"]))].filter(usable);
+  const m = mindOf(c, p), t = reachOf(c, p), base = m.role === "caster" ? BASE.caster[m.nature] : BASE[m.role]; return [...new Set(base.concat(p.learned || [], ALSO[m.role].flatMap((k) => pool(k, t)), pool(m.nature, m.role === "caster" ? t : t - 1), BLOOD[m.clan] ? pool(BLOOD[m.clan], t) : [], m.clan && m.clan !== "Civilian-born" ? pool(m.clan, t) : [], ["Substitution Jutsu"]))].filter(usable);
 }
 export function kitOf(c, p) { const all = arsenal(c, p), n = kitSlots(c, p); const l = (p.load || []).filter((x) => all.includes(x)); return l.concat(all.filter((x) => !l.includes(x))).slice(0, n); }
 export function setKit(c, name, out, put) { const m = circle(c).find((x) => x.p.name === name); if (!m) return; const l = kitOf(c, m.p); if (!l.includes(out) || l.includes(put) || !arsenal(c, m.p).includes(put)) return; m.p.load = l.map((x) => (x === out ? put : x)); }
 export const usualKit = (c, name) => { const m = circle(c).find((x) => x.p.name === name); if (m) m.p.load = null; };
 /* what you could teach them: something you know, that they could manage, and that is not in your blood or theirs */
 const TAUGHT = ["general", "nin", "tai", "gen", "med", "ken", "wep"];
-export function lessons(c, p) { const t = reachOf(c, p), nat = mindOf(c, p).nature, has = arsenal(c, p); const can = new Set(TAUGHT.concat(nat).flatMap((k) => pool(k, t))); return fightable(c).filter((n) => can.has(n) && usable(n) && !has.includes(n)); }
+export function lessons(c, p) { const t = reachOf(c, p), nat = mindOf(c, p).nature, has = arsenal(c, p); const can = new Set(TAUGHT.concat(nat).flatMap((k) => pool(k, t))); return fightable(c).filter((n) => can.has(n) && usable(n) && !has.includes(n) && !(WHO[n] && WHO[n].only)); }
 export const lessonOdds = (c, p, n) => Math.round(cl(INFLUENCE.teach.o(c, p) - ((MOVES[n].tier || 2) - 1) * 7, 10, 95));
 export function lesson(c, L, name, n) {
   const m = circle(c).find((x) => x.p.name === name); if (!m || m.p.teachY === c.year || !hasTime(c, "own") || !lessons(c, m.p).includes(n)) return false; const p = m.p, f = p.name.split(" ")[0]; p.teachY = c.year;

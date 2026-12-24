@@ -236,15 +236,10 @@ export function madaraSleep(game) {
   setModal(null);
 }
 
+/* the eighth. The first seven are paths: systems/paths.js */
 export function openGate(game) {
-  const { openGate, commit, spend, setModal } = game;
-  commit((c, L) => {
-    if (!spend(c, "own")) { P(L, "There was no time left to train or study this year.", "n"); return; } const next = c.gates; if (next >= 8) return;
-    if (next === 3 && !door(c, L, "gates")) return;
-    if (next === 7) { c.gates = 8; addTitle(c, "Opened the Eighth Gate"); learn(c, L, "Evening Elephant"); learn(c, L, "Night Guy"); c.health = 12; P(L, "You opened the Gate of Death. For a few minutes you were the strongest shinobi alive. Your heart will not forgive it.", "e"); return; }
-    if (roll(worn(c, "gate" + next, cl(48 - next * 8 + c.stats.tai * 0.45, 4, 85)))) { c.gates = next + 1; c.stats.tai = cl(c.stats.tai + rr(4, 8)); c.stats.spd = cl(c.stats.spd + rr(3, 7)); learn(c, L, GATES[next], "You forced open the " + GATES[next] + "."); }
-    else { tried(c, "gate" + next); c.health = cl(c.health - rr(10, 25)); P(L, "You tried to force the " + GATES[next] + " and tore muscle instead.", "b"); }
-  });
+  const { commit, spend, setModal } = game;
+  commit((c, L) => { if (c.gates !== 7) return; if (!spend(c, "own")) { P(L, "There was no time left to train or study this year.", "n"); return; } c.gates = 8; addTitle(c, "Opened the Eighth Gate"); learn(c, L, "Evening Elephant"); learn(c, L, "Night Guy"); c.health = 12; P(L, "You opened the Gate of Death. For a few minutes you were the strongest shinobi alive. Your heart will not forgive it.", "e"); });
   setModal(null);
 }
 
@@ -270,15 +265,7 @@ export function eyeAction(game, kind) {
       } else { c.health = cl(c.health - rr(8, 20)); P(L, "You reached for a path that did not open. It took something out of you instead.", "b"); }
       return;
     }
-    if (kind === "rinnegan") {
-      if (!door(c, L, "eye")) { c.health = cl(c.health - rr(12, 24)); return; }
-      if (!c.eye || c.eye.t !== "Sharingan") { if (roll(cl(20 + (power(c) - 80) * 2, 3, 60))) { c.eye.rinnegan = true; addTitle(c, "Rinnegan"); c.eye.paths = ["deva"]; ["Almighty Push", "Universal Pull", "Chibaku Tensei"].forEach((j) => learn(c, L, j)); c.eye.blind = 0; natureAll(c, L); P(L, "The rings spread across both irises.", "e"); } else { c.health = cl(c.health - rr(15, 30)); P(L, "Your body rejected the transplant. You spent a year in the dark.", "b"); } return; }
-      if (roll(worn(c, "eye", rinCellOdds(c)))) rinneganOpen(c, L, "cells");
-      else if (!c.senjuCells && roll(45)) { c.senjuCells = c.age; c.health = cl(c.health - rr(8, 16)); P(L, "The Senju cells took. The eyes did not change. You are carrying something that might wake in a year or in thirty: Madara's took most of his life.", "e"); }
-      else { tried(c, "eye"); c.health = cl(c.health - rr(15, 30)); P(L, "Your body rejected the transplant. You spent a year in the dark.", "b"); }
-    }
     if (kind === "rinne") { if (!rinneOpen(c, L)) P(L, "Not yet. The Ten-Tails' eye needs all nine beasts in you at once, or the God Tree's fruit.", "b"); }
-    if (kind === "tenseigan") { if (!door(c, L, "eye")) return; if (roll(worn(c, "eye", cl(15 + (power(c) - 75) * 2, 2, 50)))) { c.eye.tenseigan = true; addTitle(c, "Tenseigan"); ["Tenseigan Chakra Mode", "Truth-Seeking Orbs"].forEach((j) => learn(c, L, j)); P(L, "Your Byakugan turned. Pale blue, ringed, older than your clan.", "e"); } else { tried(c, "eye"); P(L, "Nothing happened. Your eyes are still just very good eyes.", "b"); } }
     if (kind === "curse2") { if (roll(worn(c, "curse", cl(20 + c.stats.con * 0.45, 8, 65)))) { c.curse = 2; c.stats.nin = cl(c.stats.nin + 10); c.stats.str = cl(c.stats.str + 8); learn(c, L, "Curse Mark: Second State"); P(L, "You let the mark spread across your whole body. Your skin changed colour. So did your voice.", "e"); } else { tried(c, "curse"); c.health = cl(c.health - rr(15, 30)); P(L, "The mark spread and nearly ate you. You clawed it back.", "b"); } }
   });
   setModal(null);

@@ -1,6 +1,7 @@
 /* The eye, Madara and Tsukuyomi scenes */
 import "./art.jsx"; /* load order: keep this line first */
-import React, { useState, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { drawIris } from "./eyeArt.js";
 import { SERIF } from "../core/theme.js";
 import { NATURES, NC } from "../data/jutsu.js";
 import { AH } from "../world/calendar.js";
@@ -24,20 +25,10 @@ export function eyeTomoeNodes(n, burn) {
   ));
 }
 
-export function eyePatternNodes(id) {
-  const k = "#080103";
-  const rot = (n, fn) => Array.from({ length: n }, (_, i) => <g key={i} transform={"rotate(" + (i * 360) / n + ")"}>{fn(i)}</g>);
-  if (id === "avatar") return (<g>{rot(3, () => <ellipse rx="15" ry="82" fill={k} />)}<circle r="24" fill="#c3121c" /><circle r="11" fill={k} /></g>);
-  if (id === "warp") return (<g>{rot(3, () => <path d="M10 -24 C34 -30 58 -46 64 -76 C50 -60 30 -52 2 -50 C-4 -40 0 -30 10 -24 Z" fill={k} />)}<circle r="33" fill="none" stroke={k} strokeWidth="9" /><circle r="13" fill={k} /></g>);
-  if (id === "bind") return (<g>{rot(4, () => <path d="M0 -6 C28 -14 40 -52 18 -88 C8 -56 -12 -36 0 -6 Z" fill={k} />)}<circle r="15" fill={k} /></g>);
-  if (id === "chain") return (<g><circle r="36" fill="none" stroke={k} strokeWidth="8" />{rot(3, () => <path d="M-11 -32 L0 -90 L11 -32 Z" fill={k} />)}<circle r="13" fill={k} /></g>);
-  if (id === "loop") return (<g><circle r="64" fill="none" stroke={k} strokeWidth="3" />{rot(3, () => <ellipse cy="-44" rx="15" ry="32" fill={k} />)}<circle r="16" fill={k} /></g>);
-  if (id === "dream") return (<g><circle r="84" fill="none" stroke={k} strokeWidth="4" />{rot(3, () => <path d="M0 -15 C20 -26 26 -54 6 -82 C40 -64 44 -28 13 -6 Z" fill={k} />)}<circle r="19" fill={k} /></g>);
-  /* black / Amaterasu, and the default for an eye whose power was never recorded */
-  return (<g>{rot(3, () => <path d="M0 -14 C24 -30 32 -58 14 -86 C48 -64 50 -26 12 -5 Z" fill={k} />)}<circle r="19" fill={k} /></g>);
-}
 
-export function SharinganEye({ lv = 1, mk = null, stage = "", size = 280, intro = false, uchiha = false }) {
+/* the pattern somebody's Mangekyo has, the same as on their face */
+function Pattern({ p, p2, sd, eternal }) { const ref = useRef(null); useEffect(() => { const cv = ref.current; if (!cv) return; cv.width = cv.height = 480; const g = cv.getContext("2d"); g.clearRect(0, 0, 480, 480); drawIris(g, 240, 240, 211, { k: "mangekyo", p, p2, sd, e: eternal, bare: true }, 0); }, [p, p2, sd, eternal]); return <canvas ref={ref} aria-hidden style={{ width: "100%", height: "100%", display: "block" }} />; }
+export function SharinganEye({ lv = 1, mk = null, stage = "", size = 280, intro = false, uchiha = false, seed, mk2 }) {
   const uid = useRef("se" + Math.random().toString(36).slice(2, 8)).current;
   const rin = stage === "rin", rinne = stage === "rinne", ringed = rin || rinne;
   const dormant = !ringed && !mk && !lv && stage !== "mk" && stage !== "emk";
@@ -77,10 +68,7 @@ export function SharinganEye({ lv = 1, mk = null, stage = "", size = 280, intro 
         )}
         {isMk && (
           <div className={"eye-ring " + (intro ? (stage === "mk" ? "eye-bloom" : "eye-bloom eye-bloom-now") : "eye-spin-slow")} style={{ position: "absolute", inset: 0 }}>
-            <svg viewBox="-100 -100 200 200" width="100%" height="100%" aria-hidden>
-              {stage === "emk" && <g opacity=".55" transform="rotate(60) scale(.86)">{eyePatternNodes(mk === "avatar" ? "black" : "avatar")}</g>}
-              {eyePatternNodes(mk || "black")}
-            </svg>
+            <Pattern p={mk || "black"} p2={mk2} sd={seed} eternal={stage === "emk"} />
           </div>
         )}
       </div>
@@ -410,7 +398,7 @@ export function EyeAwakening({ a, onChoose }) {
         <div className="eye-t" style={{ color: col, fontSize: 12, letterSpacing: ".42em", fontWeight: 800, ...d(0.1) }}>{a.head}</div>
         <div style={{ margin: "22px 0 18px" }}>
           {emblem ? <PowerEmblem stage={a.stage} nat={a.nat} way={a.way} size="min(300px, 66vw)" intro />
-            : <SharinganEye lv={a.lv} mk={a.mk} stage={a.stage} uchiha={!!a.uchiha} size="min(300px, 66vw)" intro />}
+            : <SharinganEye lv={a.lv} mk={a.mk} stage={a.stage} seed={a.seed} mk2={a.mk2} uchiha={!!a.uchiha} size="min(300px, 66vw)" intro />}
         </div>
         <div className="eye-t eye-title" style={{ fontFamily: SERIF, fontSize: "clamp(27px, 6.4vw, 40px)", lineHeight: 1.1, fontWeight: 700, color: "#f4ede6", textShadow: "0 0 34px " + col + "66", ...d(1.7) }}>{a.title}</div>
         <div className="eye-t" style={{ color: "#cbc1b8", fontFamily: SERIF, fontSize: 15.5, lineHeight: 1.6, marginTop: 12, ...d(2.05) }}>

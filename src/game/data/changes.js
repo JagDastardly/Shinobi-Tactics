@@ -2,6 +2,7 @@
    GROUPS sorts the notes in changelog.js by their place in the list. DETAILS is written out in full where a version
    needs more than its notes: { version: [[heading, [[name, what, where or why], ...]], ...] } */
 export const GROUPS = {
+  "19.0": { why: "The rarest powers came from luck, and most characters never had a chance at them. Now they come from years of work, and from the family you belong to.", New: [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 16, 18, 24, 25], Changed: [8, 15, 17, 19, 20, 21, 26], Fixed: [22, 23] },
   "18.0": { why: "Teammates were a name and a number. Now they are the people you spend your best years with, and they have opinions about it.", New: [0, 1, 2, 3, 4, 6, 7, 11, 12, 13, 14], Changed: [5, 8, 9, 10, 17, 20, 21], Fixed: [15, 16, 18, 19] },
   "17.0": { why: "Strong characters were running out of new things to do with their strength, so this one was about choosing how you fight.", New: [1, 2, 3, 4, 10, 11, 12, 13, 14, 19], Changed: [0, 5, 6, 7, 8, 9, 15, 16, 18, 20], Fixed: [17, 21, 22] },
   "16.0": { why: "Families were a list of names. Now they are something you build and hand on.", New: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], Changed: [0, 11, 12] },
@@ -12,6 +13,49 @@ export const GROUPS = {
   "14.0": { why: "One good technique used to win every fight.", New: [0, 1, 2, 3, 5, 8, 9, 10, 12, 13, 14, 15, 16, 17], Changed: [4, 6, 7, 11] },
 };
 export const DETAILS = {
+  "19.0": [
+    ["New", [
+      ["Paths", "Fifteen of them: the Gates, Sage Mode, the Curse Mark, rare releases, dojutsu and more. Each has steps, a trial with several ways through, and a cost. At least one way never needs a fight.", "Character, Hidden Arts"],
+      ["Destiny modes", "Destiny only decides the rarest powers now: the Rinnegan, the Tenseigan, the Six Paths and the God Tree. For everything else, work matters more.", "Chosen at creation. Shown at the end of the life"],
+      ["Family secrets", "People without a bloodline may find a letter, a crest or an old story. Follow it, wait, or leave it buried for good.", "It finds you"],
+      ["Teachers", "Retired Kage, hermits, clan elders and missing-nin. Each asks for something first: money, a job, time, proof or a promise.", "Character, Hidden Arts"],
+      ["Mangekyo Sharingan", "Amaterasu, Kagutsuchi, Tsukuyomi, both kinds of Kamui, Kotoamatsukami, Ohirume and eight more. How your path ends, what kind of person you are and which powers your parents had all make some more likely. Each power has a second technique for people who have had it for years.", "Character, Hidden Arts"],
+      ["Susanoo", "It needs both eyes now. Its weapon depends on your first power: a sword, sealing blade, shuriken, bow, spear or shield.", "Some years after the second eye opens"],
+      ["Susanoo on the battle grid", "The giant stands around you while you hold the form, in your own color, with your own weapon. With Eternal eyes it has full armor and wings.", "Battle grid, Transform"],
+      ["Tailed beast cloaks on the battle grid", "The One-Tail Cloak, Version Two, Tailed Beast Mode and Baryon Mode each look different, and each looks like the beast it comes from. In Tailed Beast Mode the beast itself stands behind you.", "Battle grid, Transform"],
+      ["Transplanted eyes", "Each pair remembers whose it was. Family eyes can make a Mangekyo Eternal. A stranger's rarely do. Somebody without the bloodline can carry one eye, and pays for it in chakra.", "Character, Hidden Arts, Preserved eyes"],
+      ["The Hokage Mountain", "The faces are the Hokage of your own life, in order. Yours stays there for your children and their children.", "Konohagakure: Home, Explore and the background"],
+      ["Sealing", "Materials, helpers, a safe place and practice each improve the seal. Seals weaken over the years and can be repaired or loosened. A person who carries a beast lives with it, and so do you.", "Character, Hidden Arts"],
+      ["Create a jutsu", "From Chunin. Your skills decide how strong it can be. You can improve it later, and your family can learn it.", "Study Techniques, Create a jutsu"],
+      ["Clan techniques", "Seventy-five new ones, so that every clan has a set. Some are for the clan only, and some are weaker for outsiders.", "Study Techniques"],
+      ["Family strengths", "People, Wealth, Arts, Name and Blood. They grow from what you do and from the focus you choose, and your heirs keep them.", "Land of Your Own, or the compound"],
+      ["Family projects", "Six things too big for one life. A quiet life at home helps them most.", "Land of Your Own, The family"],
+      ["Great Gifts", "Generational Prodigy and Born a Jinchuriki. You can have one, and it comes with three flaws.", "Creation"],
+      ["Legacy perks", "Twelve more to buy, each with levels that cost more as they go up.", "Creation, and the end of a life"],
+      ["Effects", "More than forty materials and twenty-two forms. Reduced motion shows only the result.", "In battle"],
+    ]],
+    ["Changed", [
+      ["Hand seals", "Automatic by default. Practised techniques need fewer seals. If you form them yourself, choose the bonus: stronger, cheaper or harder to interrupt.", "Options, Gameplay"],
+      ["Releases", "Every release has an opening move, a defence, a main attack and a strong finisher, and something it is best at.", "Study Techniques"],
+      ["Rare powers and Power Capacity", "A power you cannot carry says so before you begin, not at the end.", "Character, Hidden Arts"],
+      ["Names of traits and perks", "Many were hard to understand. What they do has not changed.", "Creation, and Character"],
+      ["Extra Power Slot", "It stays with a family for good, as before.", "Creation"],
+      ["Pictures", "Home, the villages, the places on the Road and the six ages are drawn by the game now. You are standing in your own room.", "Home, Explore, The Road, and Creation"],
+    ]],
+    ["Your saves", [
+      ["What carries over", "Lives from 15.0 onwards open and play on, with every power, technique, trait and beast. Unspent legacy points keep their value.", "Tested with lives from 15.0, 16.0, 17.0, 17.5 and 18.0"],
+      ["Old Mangekyo eyes", "You keep the power you had. The second eye opens in a few years.", ""],
+      ["Techniques from other clans", "If you already know one, you keep it, and it works as well as it did.", ""],
+      ["What may look different", "Some techniques hit harder or softer than before. Some traits have new names.", ""],
+      ["What does not work", "A life played in 19 may not open in 18. Export a copy first if you want to go back.", "More, Lives and Saves"],
+    ]],
+    ["Fixed", [
+      ["Wrong labels", "Fifteen techniques were named after a release and got none of its benefits.", ""],
+      ["Eyes with two eyebrows", "Six eye shapes had a lid so heavy that it looked like a second eyebrow.", "Appearance"],
+      ["Fire", "Ice, crystal and bone techniques no longer set people on fire.", ""],
+      ["Tailed beasts", "They look like themselves in every part of a fight.", ""],
+    ]],
+  ],
   "18.0": [
     ["New", [
       ["Your squad", "Two teammates and a sensei, each with a role, a nature, a temperament, a Ninja Way they tell you once they trust you, and often a clan. They train, rise in rank and have their own strength.", "Character, Relationships"],

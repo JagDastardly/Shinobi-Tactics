@@ -13,6 +13,8 @@ import { earned, habitsOf } from "../combat/passives.js";
 import { sigOf, signable, yours } from "../combat/loadout.js";
 import { FORBIDDEN, FORMS, KIN_COST, RITUALS, ULT_RULES } from "../battle/forms.js";
 import { MANGEKYO_POWERS, RINNEGAN_PATHS } from "../powers/eyes.js";
+import { canSeek, vials } from "../systems/graft.js";
+import { EyeShelf } from "./eyes.jsx";
 import { KAGE_JUTSU, VILLAGE_JUTSU } from "../powers/arts.js";
 import { joinList } from "../war/greatwars.js";
 import { P, STAT_KEYS } from "../core/helpers.js";
@@ -22,6 +24,8 @@ import { MASTERIES, WORK } from "../data/masteries.js";
 import { mastActive, mastBlock, mastOf, mastUse, mastWork } from "../systems/masteries.js";
 import { grade } from "../core/grades.js";
 import { Modal, Row } from "../ui/pieces.jsx";
+import { Sealing } from "./sealing.jsx";
+import { Teacher, Trails } from "./paths.jsx";
 
 const Head = ({ t, x, col }) => <div className="flex justify-between items-baseline mt-5 mb-2 sp-head" style={{ color: col || T.dim }}><b>{t}</b><span>{x}</span></div>;
 const Note = ({ children }) => <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-2">{children}</p>;
@@ -89,14 +93,15 @@ export function HiddenArts({ game }) {
   const tech = (j, sub, col) => <Row key={j} label={j} sub={sub} right={MOVES[j] && MOVES[j].pow ? (MOVES[j].pow >= 900 ? "Full" : MOVES[j].pow + " power") : "Support"} disabled plain tone={col} />;
   const P = artParts(game), held = powersOf(c); const sect = (t, say, col, kids) => (kids.some(Boolean) ? <section className="ha" data-art={t} key={t}><Head t={t.toUpperCase()} col={col} />{say && <Note>{say}</Note>}{kids}</section> : null);
   const list = [
-    sect("Bloodline", null, T.ck, [P.eyes, ...blood.map((j) => tech(j, MOVES[j].nature + ". It cannot be taught to anybody outside your line.", T.ck)), ...eyes.map((j) => tech(j, ((MANGEKYO_POWERS.find((m) => m.j === j) || RINNEGAN_PATHS.find((r) => r.j === j) || {}).d || "") + " " + limits(j), T.blood)), P.celestial]),
+    sect("Bloodline", null, T.ck, [P.eyes, vials(c).length || canSeek(c) ? <EyeShelf key="shelf" game={game} /> : null, ...blood.map((j) => tech(j, MOVES[j].nature + ". It cannot be taught to anybody outside your line.", T.ck)), ...eyes.map((j) => tech(j, ((MANGEKYO_POWERS.find((m) => m.j === j) || RINNEGAN_PATHS.find((r) => r.j === j) || {}).d || "") + " " + limits(j), T.blood)), P.celestial]),
     sect("Sealed Within", null, T.epic, [P.beast, P.curse]),
-    sect("Transformations", "Entered in a fight. They cost chakra to open and more every turn, and leave you weak when they end.", T.epic, [...forms.map((k) => { const f = FORMS[k]; return <Row key={k} label={f.n} sub={f.d + " " + f.enter + " chakra to open" + (f.upkeep ? ", " + f.upkeep + " a turn" : "") + (f.hpTick ? ", " + f.hpTick + " health a turn" : "") + ". Lasts " + f.turns + " turns." + (f.exhaust && f.exhaust.hp ? " " + f.exhaust.hp + " damage when it ends." : "")} right={"×" + f.atk + " damage"} disabled plain tone={T.epic} />; }), P.sage, P.gates]),
+    sect("Transformations", "Entered in a fight. They cost chakra to open and more every turn, and leave you weak when they end.", T.epic, [...forms.map((k) => { const f = FORMS[k]; return <Row key={k} label={f.n} sub={f.d + " " + f.enter + " chakra to open" + (f.upkeep ? ", " + f.upkeep + " a turn" : "") + (f.hpTick ? ", " + f.hpTick + " health a turn" : "") + ". Lasts " + f.turns + " turns." + (f.exhaust && f.exhaust.hp ? " " + f.exhaust.hp + " damage when it ends." : "")} right={"×" + f.atk + " damage"} disabled plain tone={T.epic} />; }), P.gates]),
     sect("Forbidden Techniques", "The price is paid whether it works or not.", T.blood, [...forb.map((j) => { const f = FORBIDDEN.find((x) => x.n === j) || {}; return tech(j, (f.d || "") + " " + ((KIN_COST[f.cost] || {}).n || "") + ".", T.blood); }), ...rit.map((r) => <Row key={r.id} time="own" label={r.n} sub={"Ritual, done outside a fight. " + r.d + " " + r.warn} right="Perform" onClick={() => ritual(r.id)} tone={T.blood} />), P.edo, (c.reanimated || []).length > 0 ? <div key="re"><b className="ha-s" style={{ color: T.dim }}>Reanimated</b>{c.reanimated.map((id) => NAMED[id] ? <div key={id} className="self-kv"><span>{NAMED[id].name}</span><span style={{ color: T.dim }}>{NAMED[id].title}, {grade(NAMED[id].lvl)}</span></div> : null)}<Note>They fight beside you, and none of them chose to. They cost you {reanimUpkeep(c)} chakra a turn.</Note></div> : null, P.scroll]),
     sect("Legendary Techniques", null, T.gold, [...legend.map((j) => tech(j, limits(j), T.gold)), ...seat.map((j) => tech(j, "One of the Kage's secret techniques, kept for whoever holds the seat.", T.gold)), P.hunt, P.legends]),
   ].filter(Boolean); const none = !held.length && !blood.length && !forb.length && !legend.length && !eyes.length && !forms.length && !seat.length;
   return <>
     <div className="ha-cap" style={{ border: "1px solid " + T.line, background: T.panel }} data-term="capacity"><b style={{ color: T.text }}>Power Capacity</b>{held.length > 0 && <span className="tr-pips" aria-label={held.length + " held"}>{held.map(([id]) => <i key={id} style={{ background: T.epic, borderColor: T.epic }} />)}</span>}<span style={{ color: T.soft }}>{held.length ? held.map(([id, v]) => POWERS[id].n + ": " + v).join(". ") + "." : "You hold no rare power."} {Object.values(c.refused || {}).includes("full") ? "Your body has refused another." : "Nobody can tell you how much one body will carry. You find out by trying."}</span></div>
+    <Sealing game={game} /><Trails game={game} /><Teacher game={game} />
     {none && <p className="ha-none" style={{ color: T.soft, fontFamily: SERIF }}>You carry no hidden arts yet. Some are born into a family. Some are sealed into a person, or taught by an animal, or found on a scroll that was meant to stay shut.</p>}
     {list}
   </>;

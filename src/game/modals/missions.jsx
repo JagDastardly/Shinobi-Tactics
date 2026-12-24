@@ -1,5 +1,6 @@
 /* modals/missions */
 import { Coming } from "./squad.jsx";
+import { BeastPicture } from "../ui/fxStage.jsx";
 import React from "react";
 import { SERIF, T } from "../core/theme.js";
 import { BEASTS, VILLAGES } from "../data/villages.js";
@@ -74,13 +75,12 @@ export function missionModal(game) {
 export function huntModal(game) {
   const { modal, accent, setModal, c, huntBeast } = game;
   return (modal === "hunt" && (
-    <Modal title="THE NINE" accent={accent} onClose={() => setModal(null)}>
-      <p style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-3">Track one down and beat it in open combat. Win, and it goes into a seal.</p>
-      {BEASTS.map((b) => {
-        const w = beastWhere(c, b);
-        const held = w.k === "yours", gone = w.k === "statue";
-        return <Row key={b.id} label={tailsWord(b.tails) + " \u00b7 " + b.name} sub={held ? "Already yours" : gone ? "Sealed into the Akatsuki's statue. Nobody is getting this one back." : w.t + ": " + b.t} right={held ? "Held" : gone ? "Taken" : "Hunt"} onClick={() => huntBeast(b.id)} disabled={held || gone} />;
-      })}
+    <Modal wide title="TAILED BEASTS" accent={accent} onClose={() => setModal(null)}>
+      <p style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-3">Find one and beat it in a fight, and you can hold it for a while. Where it is sealed after that is up to you.</p>
+      <div className="bn-grid">{BEASTS.map((b) => {
+        const w = beastWhere(c, b), held = w.k === "yours", gone = w.k === "statue", off = held || gone;
+        return <button key={b.id} className="bn" data-beast={b.id} disabled={off} onClick={() => huntBeast(b.id)} style={{ background: T.panel, border: "1px solid " + (held ? T.gold : T.line), color: T.text, opacity: gone ? 0.5 : 1 }}><BeastPicture id={b.id} h={132} /><b style={{ fontFamily: SERIF }}>{tailsWord(b.tails)} {"\u00b7"} {b.name}</b><span style={{ color: T.soft }}>{b.t.replace(/^./, (x) => x.toUpperCase())}.</span><em style={{ color: held ? T.gold : gone ? T.dim : T.blood }}>{held ? "Already yours" : gone ? "In the Akatsuki's statue. Nobody is getting it back" : w.t}</em></button>;
+      })}</div>
     </Modal>
   ));
 }

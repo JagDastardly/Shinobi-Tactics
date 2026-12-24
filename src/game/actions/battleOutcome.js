@@ -1,4 +1,5 @@
 /* What a finished fight changes */
+import { ask } from "../systems/registry.js";
 import { hidden } from "../data/looks.js";
 import { QUESTS } from "../tactics/field.js";
 import { spoils } from "../systems/spoils.js";
@@ -88,8 +89,7 @@ export function finishBattle(game) {
           const bd = BEASTS.find((x) => x.id === ctx.beastId);
           c.beastsSealed.push(bd.name); c.infamy = cl(c.infamy + 10);
           claimBeast(c, bd.id); revealBeast(c, bd.id);
-          if (!c.beast && door(c, L, "beast")) { c.beast = { id: bd.id, name: bd.name, tails: bd.tails, nat: bd.nat, stage: 1, rel: 5 }; learn(c, L, "Version One Cloak"); P(L, "You beat " + bd.name + " down and sealed it into yourself. It is furious.", "e"); }
-          else { c.stats.cha = cl(c.stats.cha + rr(5, 10)); P(L, "You sealed " + bd.name + " into a vessel of your own making.", "e"); }
+          ask("holdBeast", c, L, bd.id, 0.15, "fight");
           if (c.beastsSealed.length >= 5 && !c.sixPaths && door(c, L, "six", c.refused && c.refused.six)) { c.sixPaths = true; addTitle(c, "Six Paths"); learn(c, L, "Six Paths Sage Mode"); P(L, "Holding that many beasts changed what you are. Markings spread across your body.", "e"); }
         }
         if (lucky(c, 28)) { const o = availableJutsu(c); if (o.length) learn(c, L, pick(o), "You copied something off " + b.e.name + " mid-fight: " + o[0] + "."); }
@@ -268,7 +268,7 @@ export function finishBattle(game) {
     if (holds(c, "life") && c.kills > kills0 && !deadly(ctx)) c.kills = kills0;
     if (b.yielded) { const lost = Math.min(120000, Math.round((c.ryo || 0) * 0.25)); c.ryo -= lost; if (c.rogue) c.infamy = cl(c.infamy - 4); else c.standing = cl(c.standing - 6); c.yields = (c.yields || 0) + 1; P(L, "You surrendered to " + b.e.name + ". " + (lost ? money(lost) + " went with them, and " : "") + "your name went round the district by the evening.", "b"); }
     /* the Sharingan is fed in fights: the near-deaths, the first kill, the ones you lose and live */
-    eyeBattle(c, L, b, kills0);
+    eyeBattle(c, L, b, kills0); ask("eyeSpoils", c, b, kills0);
     wayTick(c, L);
     madaraTick(c, L);
     /* the Copy Ninja takes techniques off whoever shows him one */

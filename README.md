@@ -4,7 +4,7 @@
 
 > **This is an unofficial fan project.** I do not own Naruto or anything that belongs to it, and this project is not affiliated with or endorsed by the people who do. It is free, it earns nothing, and it is made for fun. Please read the [disclaimer](DISCLAIMER.md), and support the official releases.
 
-![A battle on the paper battlefield, with a squad](docs/screens/battle.jpg)
+![A battle on the paper battlefield, with a squad and Susanoo](docs/screens/battle.jpg)
 
 ## Play
 
@@ -18,12 +18,16 @@ Your lives are saved in your browser and nowhere else. Before you move to a new 
 - **Fight two ways.** A turn-based battlefield with height, facing and a squad, or a classic one-on-one duel.
 - **Lead people with minds of their own.** Teammates trust you or they do not, and they remember how you treat them.
 - **Choose who goes with you:** your squad, your family, old friends and former students, and the techniques they bring.
-- **Build something that lasts.** Found a clan, design its bloodline, raise a compound, end a feud or start one.
+- **Build something that lasts.** Found a clan, design its bloodline, raise a compound, and work on projects that take several lives.
+- **Chase a rare power.** Tailed beasts, Sage Mode, the Eight Gates, the Mangekyo Sharingan. Each is a path of years, with a trial and a cost.
+- **Create your own jutsu.** Choose what it does and how it looks.
 - **Look like yourself.** Everybody is a cut-paper figure, and you design your own.
 
 | Your squad | Who goes with you |
 |---|---|
 | ![Teammates, with trust and respect](docs/screens/squad.jpg) | ![Choosing companions](docs/screens/party.jpg) |
+| **Six ages to be born in** | **Your village** |
+| ![Choosing an age](docs/screens/ages.jpg) | ![Konohagakure under the Hokage Mountain](docs/screens/village.jpg) |
 
 ## Copy it, change it, share it
 

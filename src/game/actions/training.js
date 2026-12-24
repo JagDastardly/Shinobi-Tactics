@@ -3,7 +3,7 @@ import { dies } from "../systems/cellScenes.js";
 import { cellOf } from "../systems/cell.js";
 import { BAG_MAX, bag } from "../systems/craft.js";
 import { BEASTS, VILLAGES } from "../data/villages.js";
-import { JUTSU, MOVES, SPECIALTIES } from "../data/jutsu.js";
+import { MOVES } from "../data/jutsu.js";
 import { trainGain } from "../data/training.js";
 import { NAMED, newsItem } from "../data/shinobi.js";
 import { settleFoe } from "../world/pulse.js";
@@ -22,6 +22,7 @@ import { temperOf } from "../systems/nature.js";
 import { namedVillage } from "../world/named.js";
 import { namedRank, vaultAdmit } from "../law/vault.js";
 import { rememberVillage } from "../world/memory.js";
+import { open } from "../core/know.js";
 
 /* ---------- training ---------- */
 export function doTrain(game, reg) {
@@ -161,18 +162,7 @@ export function buyScroll(game, name) {
   });
 }
 
-export function availableJutsu(game, c) {
-  const { availableJutsu } = game;
-  const tierMax = c.rank >= 4 ? 4 : c.rank >= 3 ? 3 : c.rank >= 2 ? 2 : 1;
-  const pools = ["general", ...c.natures];
-  if (c.rogue || c.akatsuki) pools.push("rogue");   /* nobody teaches these inside a village */
-  if (c.specialty) pools.push(SPECIALTIES.find((s) => s.id === c.specialty).pool);
-  if (c.eye) pools.push(c.eye.t);
-  if (c.kg && JUTSU[c.kg]) pools.push(c.kg);
-  const out = [];
-  pools.forEach((p) => (JUTSU[p] || []).forEach(([n, t]) => { const mv = MOVES[n]; if (t <= tierMax && (!mv || mv.tier < 6) && !c.jutsu.includes(n) && ready(c, n)) out.push(n); }));
-  return out;
-}
+export function availableJutsu(game, c) { return open(c, { ready: true }).map((x) => x[0]); }
 
 /* you choose what you are working on, and it takes as long as it takes */
 export function studyPick(game, name) {

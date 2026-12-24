@@ -1,6 +1,7 @@
 /* Random rolls, stats, ranks, making a character */
 import "../data/lore.js"; /* load order: keep this line first */
 import { ask, gearBonus } from "../systems/registry.js";
+import { NATURE_OF, releaseOf } from "../data/natures.js";
 import { BEASTS, CLANS, VILLAGES } from "../data/villages.js";
 import { ADVANCED, NATURES } from "../data/jutsu.js";
 import { ERAS, TT, newsItem } from "../data/shinobi.js";
@@ -158,7 +159,13 @@ export function newChar(name, gender, vid, clanName, eraId, otsuEye) {
 
 export function P(L, txt, k = "n") { L.push({ txt, k }); }
 
-export function learn(c, L, name, why) { if (c.jutsu.includes(name)) return false; c.jutsu.push(name); P(L, why || "Learned " + name + ".", "e"); return true; }
+/* set by core/know.js, which knows whose blood a technique needs */
+export const GATE = { fit: null };
+export function learn(c, L, name, why) {
+  if (c.jutsu.includes(name)) return false;
+  /* somebody else's blood. What you get instead is knowing what it looks like when it starts */
+  if (GATE.fit && !GATE.fit(c, name)) { if ((c.counters || []).includes(name)) return false; c.counters = (c.counters || []).concat([name]); P(L, "You understand " + name + " now, and you will never do it: it needs blood you do not have. You know how it begins, and it will hurt you less from here on.", "g"); return false; }
+  c.jutsu.push(name); P(L, why || "Learned " + name + ".", "e"); return true; }
 
 
 /* how many natures this person can hold. most shinobi manage two, a strong jonin three.
@@ -210,7 +217,9 @@ export function trainNature(c, L) {
 
 export function assignNature(c, L) {
   const v = VILLAGES.find((x) => x.id === c.village);
-  const bag = [...NATURES, v.bias, v.bias];
+  /* releases run in families. Your own clan passes on what is in its blood; an old clan leans hard towards its own */
+  const kg = (c.myClan || {}).kg, mine = kg && c.kg === kg.name ? kg.nats || [] : []; if (mine.length) { mine.forEach((x, i) => { if (!c.natures.includes(x) && (i === (c.birthYear || 0) % mine.length || roll(55))) c.natures.push(x); }); const rel = kg.kind === "release" && (kg.stage || 0) >= 1 ? releaseOf(mine) : null; if (rel && !c.natures.includes(rel)) c.natures.push(rel); P(L, "The chakra paper reacts, and nobody at home is surprised. You have " + c.natures.join(" and ") + ".", "e"); return; }
+  const line = (NATURE_OF[c.clan] || []).concat(NATURE_OF[(c.kin || {}).half] || []); const bag = [...NATURES, v.bias, v.bias, ...line, ...line, ...line];
   const n = pick(bag.filter((x) => !c.natures.includes(x)));
   if (n) { c.natures.push(n); P(L, "The chakra paper reacts. Your nature is " + n + " Release.", "e"); }
   if (c.kg && ADVANCED.includes(c.kg) && !c.natures.includes(c.kg)) { c.natures.push(c.kg); P(L, "Your bloodline burns through: " + c.kg + " awakens alongside it.", "e"); }
@@ -231,7 +240,7 @@ export function loss(c, L, who, info) {
   if (!e || e.t !== "Sharingan" || e.rinnegan || c.age < 6 || c.alive === false) return;
   /* a death this close always answers. the eye decides how. */
   const cz = { k: "loss", who, g: info && info.g, how: (info && info.how) || "killed" };
-  if ((e.lv || 0) >= 3 && !e.mangekyo) { if (madaraHold(c, "mangekyo")) { eyeEdge(c, L, 20); return; } mangekyoOpen(c, L, cz); return; }
+  if ((e.lv || 0) >= 3 && !e.mangekyo) { if (madaraHold(c, "mangekyo")) { eyeEdge(c, L, 20); return; } if (!c.canonId) { P(L, "Your eyes will not stop hurting. You keep seeing " + who + " as they were at the end.", "b"); ask("mangekyoLoss", c); return; } mangekyoOpen(c, L, cz); return; }
   if (!e.mangekyo && (e.lv || 0) < 3) {
     if (madaraHold(c, "brother1")) { eyeEdge(c, L, 20); return; }
     if (!(roll(!e.lv ? 100 : cz.how === "natural" ? 45 : 75) && eyeAwaken(c, L, cz))) eyeEdge(c, L, 40);

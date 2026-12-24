@@ -1,4 +1,5 @@
 /* Being born, ageing a year, dying, and the next generation */
+import { releaseOf } from "../data/natures.js";
 import { fallen } from "../systems/cellScenes.js";
 import { cellOf } from "../systems/cell.js";
 import { runHeirs, runYearly } from "../systems/registry.js";
@@ -335,18 +336,6 @@ export function ageUp(game) {
     milestoneTick(c, L);
     runYearly(c, L); /* systems/index.js */
     if (c.age >= gradAge(c) && c.rank === 1) P(L, TT(c, "grad").charAt(0).toUpperCase() + TT(c, "grad").slice(1) + " is being held this year. Enter it under Career.", "e");
-    if (!c.kg && !c.myClan && door(c, L, "blood", true) && c.age >= 6 && c.age <= 20 && Math.random() < 0.0035) {
-      const k = rollExtraKG(c);
-      if (k) {
-        c.kg = k.n;
-        if (k.nat && !c.natures.includes(k.nat)) c.natures.push(k.nat);
-        const first = k.j[0][0];
-        learn(c, L, first, "Something came out of you that nobody taught you. " + k.d);
-        addTitle(c, k.n);
-        P(L, "You have a bloodline. " + k.n + ": " + k.d + " Your family did not know either.", "e");
-        newsItem(c, "A bloodline nobody had on record has appeared in " + (villageExists(c, c.village) ? vName2(c.village) : "the " + c.land) + ". They are calling it " + k.n + ".", "THE VILLAGES", true);
-      }
-    }
     if (!c.dilemma && roll(26)) {
       const d = rollDilemma(c);
       if (d) { c.dilemma = d.id; c.seenDilemmas = (c.seenDilemmas || []).concat([d.id]); }
@@ -676,7 +665,8 @@ export function nextGeneration(game, forcedName, kidIdx) {
     const raised = kid && kid.trained ? kid.trained * 2 : 0;
     STAT_KEYS.forEach(([k]) => { nc.stats[k] = cl(Math.round(nc.stats[k] + old.stats[k] * 0.22) + rr(4, 12) + raised); });
     if (kid && old.kg && roll(60)) { nc.kg = old.kg; if (old.eye) nc.eye = { ...clone(old.eye), mangekyo: false, eternal: false, rinnegan: false, blind: 0, lv: 0, power: null, powerName: null, blindDone: false, heart: 0, edge: 0, hist: [], lastAt: null, mkAt: null }; }
-    nc.natures = old.natures.slice(0, 1);
+    /* the first release they had, and whatever runs in the blood of a clan of your own */
+    { const kg = (old.myClan || {}).kg; nc.natures = [...new Set((kg && (kg.nats || []).length ? kg.nats.filter((x, i) => i === 0 || roll(60)) : old.natures.slice(0, 1)))]; const rel = kg && kg.kind === "release" && (kg.stage || 0) >= 1 ? releaseOf(kg.nats) : null; if (rel && !nc.natures.includes(rel)) nc.natures.push(rel); }
     /* THE SEAT IS NOT INHERITED. a village names the strongest hand available, not the dead Kage's teenager. */
     nc.founded = old.founded ? clone(old.founded) : null;
     nc.vil = null;

@@ -47,17 +47,17 @@ export const TOUR = [
   { id: "name", n: "Making a Name", when: (g) => g.c.rank >= 3 && !g.c.rogue && !g.c.pending, can: (g) => g.c.rank >= 3, needs: "Once you are a Chunin.", steps: [
     { at: ".self-top", t: "Breakthroughs", d: "You have earned some by now. Any skill standing at its limit has a button to break through it.", go: (g) => tab(g, "skills") },
     { at: '[data-char-tab="combat"]', t: "Battle techniques", d: "You will soon know more than you can bring to a fight. Choose which here.", go: (g) => tab(g, "skills"), done: (g) => g.dest === "character" && g.charTab === "combat" },
+    { at: '[data-char-tab="arts"]', t: "Hidden Arts", d: "Rare powers have paths. Search for one here, and for a teacher. Follow one path at a time.", go: (g) => tab(g, "combat"), done: (g) => g.dest === "character" && g.charTab === "arts" },
+    { at: '[data-do="study"]', t: "Create a jutsu", d: "You can make techniques of your own now. It is at the top of Study Techniques.", go: (g) => tab(g, "skills") },
     { at: '[data-char-tab="career"]', t: "Your career", d: "Promotions, the ANBU, duties and a profession are all here, with what each one needs.", go: (g) => tab(g, "combat"), done: (g) => g.dest === "character" && g.charTab === "career" },
   ] },
   { id: "world", n: "The Wider World", when: (g) => (!!g.c.war && g.c.rank >= 2) || g.c.rank >= 4, can: (g) => g.c.rank >= 2, needs: "Once you are a Genin.", steps: [
-    { at: '[data-dest="world"]', t: "The world goes on without you", d: "Wars, Kage, clans and countries all move by themselves. Open World to see how it stands.", go: home, done: (g) => g.dest === "world" },
-    { at: ".v13-sect", t: "Current events", d: "The Times is the news. Ongoing matters lists what is unfolding, with the worst first.", go: (g) => { g.setModal(null); g.setDest("world"); } },
+    { at: '[data-dest="world"]', t: "The world goes on without you", d: "Wars, Kage, clans and countries all move by themselves. Open World to see how it stands. The Times is the news, and ongoing matters lists the worst first.", go: home, done: (g) => g.dest === "world" },
     { at: '[data-do="allegiance"]', t: "Who you serve", d: "Allegiance is where you move village, leave, come back or found your own. None of it is hidden, and none of it is easy to undo.", go: (g) => tab(g, "career") },
   ] },
   { id: "line", n: "Your Line", when: (g) => (g.c.kids || []).some((k) => !k.dead), can: (g) => (g.c.kids || []).length > 0, needs: "Once you have a child.", steps: [
     { at: '[data-do="family"]', t: "Your family", d: "Open it to see your child, and to spend time bringing them up.", go: (g) => tab(g, "bonds"), done: (g) => g.modal === "family" },
     { at: ".sl-modal-sheet", t: "Raising a child", d: "What you teach them, and how, becomes part of who they are. When this life ends you can go on as one of them.", go: (g) => g.setModal("family") },
-    { at: '[data-do="line"]', t: "Lineage", d: "Everybody you have played is kept here, with what they were known for.", go: (g) => tab(g, "bonds") },
-    { at: null, t: "What is left behind", d: "Deeds stay with the family for good, and some of them open new things to wear. Legacy points are counted at the end of a life and spent on the next." },
+    { at: '[data-do="line"]', t: "Lineage", d: "Everybody you have played is kept here. Deeds and family strengths stay for good, and legacy points are spent on the next life.", go: (g) => tab(g, "bonds") },
   ] },
 ];

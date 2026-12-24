@@ -68,6 +68,8 @@ starts. List its id under `BY_CTX` or `BY_FOE` to have it used. `node tests/run.
 
 **Add a trait, a temperament, a Ninja Way, a Deed, an unlock, a tutorial step or a word for the Guide.** See "Where to change things" in `docs/V17.5.md`.
 
+**Add a path, a Mangekyo power, a clan technique, an effect or a family project.** See "Where to change things" in `docs/V19.md`.
+
 **Add something a squad lives through, a way to end a feud, or a coat pattern.** See "Where to change things" in `docs/V18.md`.
 
 **Keep old saves working.** Every version has to open lives from the ones before it. New fields are filled in when they are first needed

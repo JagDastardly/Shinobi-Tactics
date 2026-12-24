@@ -1,7 +1,7 @@
 /* The clans as a world of their own: how well each is doing, what it thinks of yours, the wars between them, and how
    much of that a village allows. The table of history is in data/realm.js. */
 import { DOOM, FORTUNE, MIXES, PEACE, stateOf } from "../data/realm.js";
-import { ROOMS, houseSum, levelOf, levels } from "../data/house.js";
+import { ROOMS, houseSum, levelOf, levels, thrift } from "../data/house.js";
 import { CLANS } from "../data/villages.js";
 import { P, cl, learn, money, roll, rr } from "../core/helpers.js";
 import { breakClan, clanGone, eraOf, killClanFolk, newsItem } from "../data/shinobi.js";
@@ -39,7 +39,7 @@ export function damage(c, L, n, by) {
   if (L) { if (out.length) P(L, by + " reached the compound. " + cap(out.map((id) => ROOMS[id].n.replace(/^The/, "the")).join(" and ")) + (out.length === 1 ? " is" : " are") + " a ruin. It gives nobody anything until somebody rebuilds it.", "b"); else P(L, by + " got as far as the outer wall, and no further.", "g"); }
   if (out.length) chron(c, { cat: "war", line: c.name, txt: by + " burned part of the compound of " + (mineOf(c) ? "the " + c.clan : c.name) + "." }); return out;
 }
-export const repairCost = (c, id) => Math.round((40000 + (c.house.rooms[id] || 1) * 45000) * ROOMS[id].x / 1000) * 1000;
+export const repairCost = (c, id) => Math.round((40000 + (c.house.rooms[id] || 1) * 45000) * ROOMS[id].x * thrift(c) / 1000) * 1000;
 export function repair(c, L, id) { const n = repairCost(c, id); if (!c.house || !(c.house.hurt || {})[id] || c.ryo < n) return false; c.ryo -= n; delete c.house.hurt[id]; P(L, ROOMS[id].n + " is standing again. " + money(n) + ". Somebody has cut the year into a beam where you would have to know to look.", "g"); return true; }
 
 /* ---------- the law ---------- */

@@ -80,7 +80,7 @@ export const MOVE_OVERRIDE = {
   "Earth Style: Earth Dome": { kind: "buff", eff: "def", cost: 12 },
   "Lava Style: Rubber Wall": { kind: "buff", eff: "def", cost: 16 },
   Susanoo: { kind: "buff", eff: "def", cost: 24, pow: 0 },
-  Tsukuyomi: { kind: "gen", pow: 44, cost: 30, eff: "stun" },
+  Tsukuyomi: { kind: "gen", pow: 104, cost: 30, eff: "stun" },
   Amaterasu: { kind: "nin", pow: 60, cost: 34, nature: "Fire", eff: "burn" },
   "Infinite Embrace": { kind: "gen", pow: 46, cost: 28, eff: "stun" },
   "Hell Viewing Illusion": { kind: "gen", pow: 22, cost: 12, eff: "stun" },

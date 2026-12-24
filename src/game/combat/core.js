@@ -49,7 +49,7 @@ export function playerFighter(c) {
     gp, pas: H.on, fx: NOFX(), form: null, formLeft: 0, weak: 0, weaving: null, guard: false,
     manual: c.perks.includes("manual"), range: "mid", momentum: 0,
     /* from traits: stronger reactions, effects that last longer, or that do not last on you, and one more breath */
-    react: gearVal(c, "react"), long: gearVal(c, "long"), tough: gearVal(c, "tough"), second: gearVal(c, "second"),
+    counters: (c.counters || []).slice(), react: gearVal(c, "react"), long: gearVal(c, "long"), tough: gearVal(c, "tough"), second: gearVal(c, "second"),
   };
 }
 

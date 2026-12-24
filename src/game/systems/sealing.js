@@ -1,0 +1,128 @@
+/* Sealing. A tailed beast that has been held has to be put somewhere: in yourself, in somebody close to you, in an object, or
+   nowhere. Every chance here is shown before anybody decides, and is rolled as it is shown.
+   c.sealing: { id, prep 0 to 1, left: seasons before it gets loose, did: {} }   c.beast.hold / p.host.hold: how good the seal is, 0 to 100
+   c.jars: [{ id, hold }]   p.host: { id, y, hold, forced } on a child, student, squadmate, husband or wife, or sibling */
+import { P, cl, learn, loss, pick, roll, rr } from "../core/helpers.js";
+import { door, refuses } from "../core/growth.js";
+import { spendTime } from "../core/time.js";
+import { TRAITS, perk } from "../data/gifts.js";
+import { strLevel } from "../data/house.js";
+import { BEASTS } from "../data/villages.js";
+import { JUTSU, MOVES } from "../data/jutsu.js";
+import { newsItem } from "../data/shinobi.js";
+import { chron } from "../world/chronicle.js";
+import { claimBeast, revealBeast } from "../world/incidents.js";
+import { addTitle } from "../world/kagelines.js";
+import { rollGifts } from "./nature.js";
+import { onHeir, onYear, provide } from "./registry.js";
+import { queueScene, scenes } from "./scenes.js";
+
+export const beastOf = (id) => BEASTS.find((b) => b.id === id) || BEASTS[0];
+/* what makes somebody able to live through it */
+const BODY = { reserves: 14, iron: 14, vessel: 16, healer: 8, body: 6, ox: 4, prodigy: 10, frail: -22, wasting: -28, thin: -18, leaky: -10, clumsy: -2 }, HOUSE = { Uzumaki: 14, Senju: 8 };
+const byAge = (a) => (a < 1 ? -12 : a < 6 ? -4 : a < 12 ? 0 : a < 18 ? 8 : a < 36 ? 10 : a < 50 ? 0 : -14);
+const giftOf = (p) => { const g = p.gift || p.carry || (p.carry = rollGifts(50, true)); if (p.sturdy === undefined) p.sturdy = rr(-8, 8); return { traits: (g.traits || []).map((t) => t.id || t), apt: g.apt || {} }; };
+/* the strength of a vessel, about 50 for most people, and every part of it with a name */
+export function vessel(c, p, me) {
+  const g = me ? { traits: (c.traits || []).map((t) => t.id), apt: c.apt || {} } : giftOf(p), age = me ? c.age : p.age === undefined ? (p.role === "student" ? 14 : 25) : p.age, clan = me ? c.clan : p.clan || (["child", "sibling"].includes(p.role) ? c.clan : ""); const rows = [];
+  if (g.apt.cha) rows.push([(g.apt.cha > 0 ? "Good" : "Poor") + " aptitude for chakra", 10 * g.apt.cha]); if (g.apt.con) rows.push([(g.apt.con > 0 ? "Good" : "Poor") + " aptitude for control", 10 * g.apt.con]); g.traits.forEach((id) => { if (BODY[id] && TRAITS[id]) rows.push([TRAITS[id].n, BODY[id]]); });
+  if (HOUSE[clan]) rows.push([clan + " blood", HOUSE[clan]]); const line = me || p.role === "child" ? strLevel(c, "blood") : 0; if (line) rows.push(["The family's blood", line]); const a = byAge(age); if (a) rows.push([age < 1 ? "Only a baby" : age < 6 ? "Very young" : a > 0 ? "Grown and healthy" : "Past fifty", a]); const hurt = me ? (c.health < 50 ? -16 : 0) : p.hurt ? -16 : 0; if (hurt) rows.push(["Hurt", hurt]); const s = me ? 0 : p.sturdy || 0; if (Math.abs(s) >= 4) rows.push([s > 0 ? "Hardly ever ill" : "Often ill", s]);
+  return { score: 50 + rows.reduce((q, r) => q + r[1], 0) + (Math.abs(s) < 4 ? s : 0), rows };
+}
+/* chance of living, in a hundred. prep: 0 in a hurry, 1 as good as it can be */
+export const lives = (score, prep) => Math.round(cl(50 + ((score - 50) * 4) / 3 - (1 - Math.min(1, prep)) * 35, 3, 90));
+export const strengthWord = (n) => (n >= 75 ? "Strong" : n >= 58 ? "Better than most" : n >= 42 ? "Average" : n >= 28 ? "Weak" : "Very weak");
+
+/* everybody close enough to be asked */
+export function people(c) {
+  const out = [], add = (p, role) => { if (p && p.name && p.alive !== false && !p.dead && !p.host && !p.gone) { p.role = role; out.push(p); } };
+  (c.kids || []).forEach((p) => add(p, "child")); (c.students || []).concat(c.formerStudents || []).forEach((p) => add(p, "student")); add(c.sibling, "sibling"); add(c.spouse, "spouse"); (c.team || []).filter((p) => (p.rel || 0) >= 45).forEach((p) => add(p, "squadmate")); return out;
+}
+export const ROLE = { child: "your child", student: "your student", sibling: "your sibling", spouse: "your partner", squadmate: "in your squad" };
+export const oldEnough = (p) => (p.role === "child" ? (p.age || 0) >= 8 : true);
+const relOf = (p) => (p.rel === undefined ? (p.bond === undefined ? 55 : p.bond) : p.rel);
+/* whether they say yes. Shown before asking */
+export const willSay = (p) => Math.round(cl(relOf(p) * 0.95 - 8 + ((p.age || 25) < 16 ? 10 : 0) - (p.asked ? 25 : 0), 5, 92));
+
+/* ---- your own hand ----
+   Fuinjutsu, 0 to 100: control and Intellect most of all, some chakra, every sealing technique you know, and what you were
+   taught or born with. Ordinary skill changes nothing. A master makes any seal safer, and never makes one certain */
+export const sealArts = (c) => (c.jutsu || []).filter((n) => MOVES[n] && ((JUTSU.fuin || []).some((x) => x[0] === n) || /\bseal|barrier|sealing|adamantine/i.test(n)) && !/^cursed? /i.test(n));
+export function craftParts(c) {
+  const v = (k) => (c.stats || {})[k] || 0, arts = sealArts(c); const o = [["Control", v("con") * 0.34], ["Intellect", v("int") * 0.26], ["Chakra", v("cha") * 0.08]]; if (arts.length) o.push([arts.length + (arts.length === 1 ? " sealing technique" : " sealing techniques"), Math.min(22, arts.reduce((a, n) => a + 1.5 + (MOVES[n].tier || 2) * 0.6, 0))]);
+  if (c.specialty === "fuin") o.push(["Your speciality", 8]); if (c.clan === "Uzumaki") o.push(["Uzumaki teaching", 6]); if (perk(c, "seal")) o.push(["Sealing Tradition", 2 * perk(c, "seal")]); return o;
+}
+export const craftOf = (c) => Math.round(cl(craftParts(c).reduce((a, x) => a + x[1], 0)));
+/* what that is worth, in points of a hundred: nothing up to 35, and 16 for the best there has ever been */
+export const handBonus = (c) => Math.round(Math.max(0, craftOf(c) - 35) * 0.25);
+export const TOP_ODDS = 95;
+const start = (c) => 0.05 * perk(c, "seal");
+export function holdBeast(c, L, id, prep, way) {
+  if (c.sealing) return false; const free = BEASTS.filter((b) => !(c.beast && c.beast.id === b.id) && !(c.jars || []).some((j) => j.id === b.id) && !people2(c).some((p) => p.host.id === b.id) && !((c.world || {}).akTaken || []).includes(b.id)); const loose = free.filter((b) => (((c.world || {}).loose) || []).includes(b.id)); const b = id ? beastOf(id) : pick(loose.length ? loose : free); if (!b) return false;
+  claimBeast(c, b.id); revealBeast(c, b.id); c.beastsSealed = c.beastsSealed || []; if (!c.beastsSealed.includes(b.name)) c.beastsSealed.push(b.name); c.sealing = { id: b.id, prep: Math.min(0.75, prep + start(c)), left: 3, did: {}, way: way || "fight" };
+  P(L, b.name + " is held, for now. The seal will last about three years like this. What you do with it is under Hidden Arts.", "e"); return true;
+}
+const people2 = (c) => [].concat(c.kids || [], c.students || [], c.formerStudents || [], c.sibling || [], c.spouse || [], c.team || []).filter((p) => p && p.host && p.alive !== false && !p.dead);
+export const hosts = people2;
+/* what makes the seal better. Each can be done once */
+export const PREP = {
+  ink: { n: "Buy materials", d: "Good ink and sealing paper.", v: 0.15, cost: 60000 }, help: { n: "Get helpers", d: "Four people to hold the seal steady. Takes time for people.", v: 0.15, time: "people" },
+  place: { n: "Prepare a safe place", d: "Somewhere away from other people. Takes a duty session.", v: 0.15, time: "duty" }, study: { n: "Practice the seal", d: "Draw it until you make no mistakes. Takes training.", v: 0.15, time: "own" },
+};
+export function prepare(c, L, k) { const s = c.sealing, W = PREP[k]; if (!s || !W || s.did[k]) return false; if (W.cost) { if (c.ryo < W.cost) return false; c.ryo -= W.cost; } else if (!spendTime(c, W.time)) return false; s.did[k] = 1; s.prep = Math.min(1, s.prep + W.v); P(L, { ink: "The ink is still a little warm. You did not ask.", help: "They all said yes before you had finished asking, and then wanted to know what it was.", place: "It is an old quarry. You moved a family of foxes first, and it took all day.", study: "You did it with your eyes shut, and then with somebody talking to you." }[k], "g"); return true; }
+
+/* ---- where it goes ---- */
+const done = (c) => { delete c.sealing; };
+export function intoSelf(c, L) {
+  const s = c.sealing; if (!s || c.beast) return false; const b = beastOf(s.id); const v = vessel(c, null, true), o = selfOdds(c); if (!door(c, L, "beast")) return true;
+  if (roll(o)) { const notes = 10 * perk(c, "keeper"); c.beast = { id: b.id, name: b.name, tails: b.tails, nat: b.nat, stage: 1, rel: 5 + notes + (s.way === "talk" ? 12 : 0), hold: Math.min(100, Math.round(50 + s.prep * 38 + craftOf(c) * 0.12)) }; learn(c, L, "Version One Cloak"); done(c); P(L, "You sealed " + b.name + " into yourself. You can feel it turn round and round in there, like a dog on a blanket.", "e"); chron(c, { txt: c.name + " became the host of the " + b.tails + "-Tails.", cat: "legend", big: true, line: c.name }); }
+  else { c.health = Math.max(4, c.health - rr(35, 55)); s.left -= 1; s.prep = Math.max(0, s.prep - 0.1); P(L, "It would not close. They found you at the bottom of the quarry two days later. " + b.name + " is still held, and the seal is weaker for it.", "b"); if (s.left <= 0) free(c, L); } void v; return true;
+}
+/* you are braver with yourself than you ought to be with anybody else: a failure hurts you badly and does not kill you */
+export const selfOdds = (c) => Math.min(TOP_ODDS, lives(vessel(c, null, true).score, c.sealing ? c.sealing.prep : 1) + 12 + handBonus(c));
+export const roomFor = (c) => !c.beast && refuses(c, "beast") !== "full";
+export function askThem(c, L, p) { if (p.asked === c.year || p.agreed) return; const o = willSay(p); p.asked = c.year; if (roll(o)) { p.agreed = 1; P(L, p.name + " asked how long it would hurt for. You said that you did not know. They said all right.", "g"); } else P(L, p.name + " said no. They said it quite kindly, and then went and stood outside.", "n"); }
+export const livesFor = (c, p) => Math.min(TOP_ODDS, lives(vessel(c, p).score, c.sealing.prep) + handBonus(c));
+export function intoPerson(c, L, p, force) {
+  const s = c.sealing; if (!s || p.host) return false; const b = beastOf(s.id), young = !oldEnough(p), forced = !p.agreed && !young; if (forced && !force) return false; const o = livesFor(c, p), kin = p.role === "child" || p.role === "sibling" || p.role === "spouse"; done(c);
+  if (forced) { p.rel = cl(relOf(p) - 45); if (p.bond !== undefined) p.bond = cl(p.bond - 45); c.standing = cl((c.standing || 0) - 14); c.darkDeeds = (c.darkDeeds || 0) + 1; }
+  if (roll(o)) { p.host = { id: b.id, y: c.year, hold: Math.min(100, Math.round(50 + s.prep * 38 + craftOf(c) * 0.12)), forced: forced ? 1 : 0, young: young ? 1 : 0 }; delete p.agreed; if (c.world && c.world.hosts) c.world.hosts[b.id] = { name: p.name, village: c.village, alive: true, loose: false, everTaken: true, byYou: true };
+    P(L, p.name + " lived. " + (young ? "They slept for two days, and woke up hungry. They do not know yet." : forced ? "They have not looked at you since." : "They asked for a glass of water, and then whether it could hear them.") + " " + b.name + " is in there now.", forced ? "b" : "e"); chron(c, { txt: c.name + " sealed the " + b.tails + "-Tails into " + p.name + ", " + ROLE[p.role] + ".", cat: "legend", big: true, line: c.name }); return true; }
+  p.alive = false; p.dead = true; p.diedY = c.year; free(c, null, b.id); c.sealDead = (c.sealDead || []).concat([p.name]); (c.team || []).concat(c.spouse || [], c.kids || [], c.sibling || []).forEach((q) => { if (q && q !== p && q.alive !== false) q.rel = cl((q.rel || 50) - (kin ? 18 : 12)); }); c.standing = cl((c.standing || 0) - 10); P(L, p.name + " did not wake up. You had told them that it might happen. You sat there until somebody else came in and turned out the lamp. The beast is gone.", "b"); loss(c, L, p.name, { how: "natural" }); chron(c, { txt: p.name + " died in the sealing of the " + b.tails + "-Tails.", cat: "people", big: true, line: c.name }); queueScene(c, "seal:after", { n: p.name, role: p.role }); return true;
+}
+export function intoJar(c, L) { const s = c.sealing; if (!s) return false; const b = beastOf(s.id); c.jars = (c.jars || []).concat([{ id: b.id, hold: Math.round(35 + s.prep * 35), y: c.year }]); done(c); P(L, b.name + " is in a kettle. It is a good kettle, and it is very heavy. It will not hold for ever, and people will come looking for it.", "e"); return true; }
+export function takeOut(c, L, id) { const j = (c.jars || []).find((x) => x.id === id); if (!j || c.sealing) return false; c.jars = c.jars.filter((x) => x !== j); c.sealing = { id, prep: Math.min(0.75, 0.3 + start(c)), left: 2, did: {}, way: "jar" }; P(L, "You took the lid off, in the quarry, with everybody standing well back. " + beastOf(id).name + " is held again. You have about two years to decide.", "n"); return true; }
+export function free(c, L, id0) { const id = id0 || (c.sealing || {}).id; if (!id) return; const b = beastOf(id); delete c.sealing; c.beastsSealed = (c.beastsSealed || []).filter((n) => n !== b.name); if (c.world) { c.world.loose = [...new Set((c.world.loose || []).concat([id]))]; if (c.world.hosts) c.world.hosts[id] = { name: null, alive: false, loose: true, village: b.v }; } if (L) P(L, b.name + " broke the line and walked away. It did not hurry.", "b"); }
+export function letGo(c, L) { const s = c.sealing; if (!s) return false; const b = beastOf(s.id); free(c, null); c.freed = { ...(c.freed || {}), [b.id]: c.year }; c.standing = cl((c.standing || 0) - 4); P(L, "You rubbed out the line with your foot. " + b.name + " looked at the gap, and at you. It went through it slowly, so that you would not be frightened.", "e"); return true; }
+
+/* ---- seals wear out ---- */
+export const wearOf = (c, tails) => Math.max(1, Math.round((2 + tails / 4) * (1 - 0.2 * perk(c, "seal"))));
+export const holdWord = (h) => (h >= 75 ? "Sound" : h >= 50 ? "Holding" : h >= 30 ? "Worn" : h >= 12 ? "Leaking" : "About to go");
+export const mendOdds = (c) => Math.round(cl(38 + craftOf(c) * 0.62, 20, 95));
+/* it: anything with a hold on it. c.beast, p.host or a jar */
+export function mend(c, L, it) { if (!spendTime(c, "own")) return false; if (roll(mendOdds(c))) { it.hold = cl((it.hold === undefined ? 60 : it.hold) + rr(28, 42)); P(L, "You went over every line of it again. It is " + holdWord(it.hold).toLowerCase() + " now.", "g"); } else { it.hold = cl((it.hold || 40) + 6); P(L, "You mended one corner and another one came up. It is a little better than it was.", "n"); } return true; }
+export function loosen(c, L) { const b = c.beast; if (!b || (b.hold || 60) < 25 || !spendTime(c, "own")) return false; b.hold = cl((b.hold === undefined ? 60 : b.hold) - 18); b.rel = cl((b.rel || 0) + rr(9, 15)); c.stats.cha = cl(c.stats.cha + 2); P(L, "You undid one knot, and told it that you had. It was quiet for a long time. Then it said something almost polite.", "e"); return true; }
+const wear = (c, it, tails) => { it.hold = Math.max(0, (it.hold === undefined ? 70 : it.hold) - wearOf(c, tails)); return it.hold; };
+
+scenes({
+  "seal:after": { who: false, head: "AFTERWARDS", t: (c, s) => s.n, d: (c, s) => s.n + "'s things are in a box by the door. Somebody has folded everything. There is one glove.",
+    a: [{ t: "Take the box to their family yourself", e: (c, L) => { c.standing = cl((c.standing || 0) + 4); P(L, "They let you in. Nobody shouted. You had thought that somebody would.", "n"); } }, { t: "Keep the glove", e: (c, L) => { c.keptGlove = 1; P(L, "It is in the drawer with your own.", "n"); } }, { t: "Never do this again", s: "You will not seal a beast into anybody else in this life.", e: (c, L) => { c.noVessels = 1; P(L, "You burned the brush.", "n"); } }] },
+  "seal:worn": { who: false, head: "THE SEAL", t: "It aches when it rains", d: (c, s) => "The seal on " + (s.who === "you" ? "you" : s.who) + " is " + holdWord(s.h).toLowerCase() + ". " + (s.who === "you" ? "You woke up with the pillow scorched." : "They have stopped sleeping in the house.") + " If nothing is done, it will break out for a while, and somebody will be hurt.",
+    a: (c, s) => [{ t: "Mend it yourself", s: "Takes training. " + mendOdds(c) + "% to do it well.", e: (c2, L) => { const it = holdBy(c2, s); if (it && !mend(c2, L, it)) P(L, "There was no time left for it this year.", "n"); } }, { t: "Pay a sealing master", s: "¥80,000. It always works.", can: (c2) => c2.ryo >= 80000, e: (c2, L) => { c2.ryo -= 80000; const it = holdBy(c2, s); if (it) it.hold = 85; P(L, "She was ninety, and had to be carried up the stairs. She did it in four strokes, and complained about the ink.", "g"); } }, { t: "Leave it for now", e: (c2, L) => P(L, "It stopped raining, and it stopped aching.", "n") }] },
+  "seal:told": { who: false, head: "AT HOME", t: (c, s) => s.n + " wants to know", d: (c, s) => s.n + " has worked it out. A boy at the Academy said that his mother will not let him sit next to them, and would not say why. “It's in here, isn't it,” they say, with a hand on their stomach. “Did you do it?”",
+    a: (c, s) => [{ t: "“Yes. I should have asked you.”", e: (c2, L) => { const p = whoIs(c2, s.n); if (p) { const ok = roll(62); p.rel = cl(relOf(p) + (ok ? 16 : -14)); p.host.knows = 1; P(L, ok ? "They thought about it. “It hums,” they said, in the end. “It's all right when it hums.”" : "They went to stay with a friend for a week. When they came back they did not bring it up.", ok ? "e" : "b"); } } }, { t: "“Yes. There was nobody else strong enough.”", e: (c2, L) => { const p = whoIs(c2, s.n); if (p) { p.rel = cl(relOf(p) - 4); p.host.knows = 1; p.host.proud = 1; P(L, "“How strong?” they said, after a while.", "n"); } } }, { t: "Say that you do not know what they mean", e: (c2, L) => { const p = whoIs(c2, s.n); if (p) { p.rel = cl(relOf(p) - 22); P(L, "They nodded, the way that you nod at a stranger.", "b"); } } }] },
+  "seal:host": { who: false, head: "FROM SOMEBODY WHO CARRIES IT", t: (c, s) => s.n, d: (c, s) => s.n + " put a fist through the wall of the training hall today, and it was not entirely their fist. Nobody was hurt. They are sitting on your step, and have been there since it got dark.",
+    a: (c, s) => [{ t: "Sit down next to them", e: (c2, L) => { const p = whoIs(c2, s.n); if (p) p.rel = cl(relOf(p) + 12); P(L, "You did not say much, and neither did they. It got cold. At some point the cold stopped, and you realised that it was coming off them, like a stove.", "e"); } }, { t: "Teach them how you would hold it", s: "Mends the seal a little.", e: (c2, L) => { const p = whoIs(c2, s.n); if (p) { p.rel = cl(relOf(p) + 5); p.host.hold = cl((p.host.hold || 50) + 15); } P(L, "You drew it on the step, in chalk. They have it nearly right.", "g"); } }, { t: "Send them home", e: (c2, L) => { const p = whoIs(c2, s.n); if (p) p.rel = cl(relOf(p) - 10); P(L, "They went. They left two dark marks on the step where their hands had been.", "n"); } }] },
+});
+const whoIs = (c, n) => people2(c).find((p) => p.name === n);
+const holdBy = (c, s) => (s.who === "you" ? c.beast : s.jar ? (c.jars || []).find((j) => j.id === s.jar) : (whoIs(c, s.who) || {}).host);
+
+onYear("seals on beasts", (c, L) => {
+  if (c.watching || c.alive === false) return; const s = c.sealing; if (s && s.y !== undefined) { s.left -= 1; if (s.left <= 0) free(c, L); else P(L, beastOf(s.id).name + " is still held. The line is good for another " + (s.left === 1 ? "year" : s.left + " years") + ".", "b"); } if (c.sealing) c.sealing.y = c.year;
+  if (c.beast && c.age >= 6) { const B = c.beast, h = wear(c, B, B.tails); if (h <= 0) { B.hold = 28; c.health = Math.max(6, c.health - rr(20, 34)); c.standing = cl((c.standing || 0) - 12); P(L, "The seal went. It was four minutes before it closed again by itself. There is a street that is not there any more. Nobody was in it, and that was luck.", "b"); } else if (h < 32 && (B.told || 0) < c.year - 4) { B.told = c.year; queueScene(c, "seal:worn", { who: "you", h }); } }
+  people2(c).forEach((p) => { const b = beastOf(p.host.id), h = wear(c, p.host, b.tails); if (h <= 0) { p.host.hold = 30; p.rel = cl(relOf(p) - 8); c.standing = cl((c.standing || 0) - 8); P(L, "It got out of " + p.name + " for most of a night. They remember all of it. The village has written to you about the bridge.", "b"); } else if (h < 32 && (p.host.told || 0) < c.year - 4) { p.host.told = c.year; queueScene(c, "seal:worn", { who: p.name, h }); }
+    if (p.host.young && !p.host.knows && (p.age || 0) >= 8) { p.host.asked2 = 1; queueScene(c, "seal:told", { n: p.name }); if ((p.host.tries2 = (p.host.tries2 || 0) + 1) > 2) p.host.knows = 1; } else if (roll(9)) queueScene(c, "seal:host", { n: p.name }); });
+  (c.jars || []).slice().forEach((j) => { const b = beastOf(j.id), h = wear(c, j, b.tails + 6); if (h <= 0) { c.jars = c.jars.filter((x) => x !== j); free(c, null, j.id); P(L, "You came down one morning and the kettle was in two halves. " + b.name + " had wiped its feet.", "b"); newsItem(c, "The " + b.tails + "-Tails is loose. Nobody will say where it had been.", "THE BEASTS", true); } else if (h < 32 && (j.told || 0) < c.year - 3) { j.told = c.year; P(L, "The kettle that " + b.name + " is in has started to sing at night. The seal needs mending.", "b"); } });
+});
+onHeir("what was sealed in them", (old, nc) => { delete nc.sealing; const kid = (old.kids || []).find((k) => k.name === nc.name); nc.jars = (old.jars || []).map((j) => ({ ...j, told: 0 })); if (kid && kid.host && !nc.beast) { const b = beastOf(kid.host.id); nc.beast = { id: b.id, name: b.name, tails: b.tails, nat: b.nat, stage: (nc.age || 0) >= 14 ? 2 : 1, rel: 15 + 10 * ((old.bequest || {}).keeper || 0), hold: kid.host.hold }; ["Version One Cloak"].concat(nc.beast.stage > 1 ? ["Version Two Transformation"] : []).forEach((j) => { if (!nc.jutsu.includes(j)) nc.jutsu.push(j); }); } });
+provide("holdBeast", holdBeast); provide("sealHand", (c) => Math.round((craftOf(c) - 40) * 0.2)); void addTitle;

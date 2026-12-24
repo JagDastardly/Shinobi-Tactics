@@ -3,6 +3,7 @@
    does the cutting, figureHair.js and figureFace.js do the head, and this file dresses the rest.
    One unit is somebody's whole height. Feet at 0, the top of the skull at -1. */
 import { clanEyes, eyesOf } from "./eyeArt.js";
+import { EYE_POWERS, OLD_POWERS } from "../data/mangekyo.js";
 import { barber } from "./figureHair.js";
 import { faceOf } from "./figureFace.js";
 import { dk, limb, lock, lt, oval, rnd, scissors, smooth } from "./paper.js";
@@ -34,7 +35,9 @@ function lookUp(u) {
   if (l.eyeKind === undefined) l = { ...l, eyeKind: clanEyes(u.name, u.lvl || 0) };
   return (memo[k] = { ...l, body, big: u.boss && u.lvl >= 85 });
 }
-export const lookOfLife = (c, fight, form) => { const bare = c.rank < 2 && !c.rogue; const l0 = shave(lookFor(c), c); return { ...agedLook(l0, c.age, l0.dye), ...(bare ? { hat: BANDS.includes(l0.hat) ? "none" : l0.hat, neck: l0.neck === "band" ? "none" : l0.neck } : {}), kid: c.age < 13 ? (c.age < 8 ? 2 : 1) : 0, eyeKind: eyesOf(c, fight, form), stance: STANCE[((c.traits || []).find((x) => STANCE[x.id]) || {}).id] || null }; };
+/* what the giant or the beast would look like on them: ui/worn.js */
+const wearing = (c) => { const e = c.eye || {}, p = e.mangekyo ? EYE_POWERS.concat(OLD_POWERS).find((q) => q.id === e.power) : null; return { ...(e.glow ? { glow: e.glow } : {}), ...(p && p.arm ? { arm: p.arm } : {}), ...(e.eternal || (e.mangekyo && (c.jutsu || []).includes("Perfect Susanoo")) ? { whole: 1 } : {}), ...(c.beast && c.beast.id ? { host: c.beast.id } : {}) }; };
+export const lookOfLife = (c, fight, form) => { const bare = c.rank < 2 && !c.rogue; const l0 = shave(lookFor(c), c); return { ...agedLook(l0, c.age, l0.dye), ...(bare ? { hat: BANDS.includes(l0.hat) ? "none" : l0.hat, neck: l0.neck === "band" ? "none" : l0.neck } : {}), kid: c.age < 13 ? (c.age < 8 ? 2 : 1) : 0, eyeKind: eyesOf(c, fight, form), ...wearing(c), stance: STANCE[((c.traits || []).find((x) => STANCE[x.id]) || {}).id] || null }; };
 /* anybody a moment can be about, with the face you have seen before */
 export const faceFor = (c, p) => { if (p === c.spouse) return agedLook(spouseLook(c), c.age); if ((c.kids || []).includes(p)) return { ...kidLook(c, p), kid: p.age < 8 ? 2 : p.age < 13 ? 1 : 0 }; if (p.mind || (c.team || []).includes(p)) return mateLook(c, p); const l = p.look ? mend(p.look) : personLook(p.name, { gender: p.gender || p.g }); return c.age < 13 && p !== c.sensei ? { ...l, kid: c.age < 8 ? 2 : 1 } : l; };
 /* a teammate: the face they have always had, your age, and their own way of standing */
@@ -192,5 +195,5 @@ function beast(g, u0, L, f, P) {
   F(smooth([[0.18, -0.62], [0.24, -0.88], [0.44, -0.93], [0.6, -0.78], [0.56, -0.56], [0.36, -0.46]]), c); F([[0.22, -0.82], [0.2, -1.1], [0.37, -0.91]], d); F([[0.42, -0.92], [0.53, -1.13], [0.57, -0.83]], d); if (up) return; F([[0.25, -0.86], [0.24, -1.0], [0.32, -0.91]], "#d98f7a", { hold: 0.3 }); F(smooth([[0.42, -0.72], [0.6, -0.74], [0.76, -0.62], [0.72, -0.53], [0.5, -0.5]]), l); F(oval(0.745, -0.625, 0.035, 0.028), "#1d1220", { hold: 0.4 }); F([[0.58, -0.545], [0.62, -0.545], [0.6, -0.48]], "#fdf6e6", { hold: 0.3 }); F(smooth([[0.38, -0.76, 1], [0.45, -0.81], [0.51, -0.76, 1], [0.45, -0.735]]), raw ? "#ff5a3c" : "#ffd76a", { hold: 0.3 }); F(lock(0.45, -0.81, 0.452, -0.735, 0.018, 0), "#1d1220", { flat: 1 }); S.strip([[0.36, -0.82], [0.53, -0.78]], 0.022, d);
 }
 /* fire made of paper, behind somebody who is more than themselves for the moment */
-export const AURA = { sage: ["#e08a3a", "#f2c45a"], v1: ["#c9402c", "#f0803c"], v2: ["#7d1c22", "#c9402c"], tbm: ["#e8892c", "#ffd764"], susanoo: ["#5a3fae", "#9a7ff0"], gates: ["#3fae6a", "#a8f0b0"], baryon: ["#d23c2c", "#ff9a6a"], tenseigan: ["#3a9fd0", "#b0f0ff"] };
+export const AURA = { sage: ["#e08a3a", "#f2c45a"], gates: ["#3fae6a", "#a8f0b0"], tenseigan: ["#3a9fd0", "#b0f0ff"] };
 export const auraOf = (form, t) => { const [a, b] = AURA[form] || ["#e08a3a", "#f6cc72"]; return (S) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 9 - j * 2; i++) { const n = 8 - j * 2, x = (i / n - 0.5) * (0.62 - j * 0.16), h = (0.55 + rnd(i, j) * 0.42 + (1 - Math.abs(i / n - 0.5) * 2) * 0.35) * (j ? 0.78 : 1), w = Math.sin((t || 0) * 5 + i * 1.7 + j) * 0.03; S.cut(lock(x * 0.8, -0.02, x * 1.35 + w, -h, 0.15 - j * 0.03, i % 2 ? 0.08 : -0.08), j ? b : a, { a: 0.92 }); } }; };

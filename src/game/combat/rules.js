@@ -6,7 +6,7 @@ import { NC } from "../data/jutsu.js";
 import { calcDmg, missChance, natMult } from "./core.js";
 import { noteMove } from "./insight.js";
 import { habitMiss, habitMult } from "./passives.js";
-import { edge } from "../data/natures.js";
+import { actsAs, edge, isOwn } from "../data/natures.js";
 import { effectMult, effectTick, lay, meet, reactionOf, slipOf } from "./effects.js";
 import { fallen, onHitBy, onStruck } from "./traits.js";
 
@@ -36,7 +36,7 @@ export function setGround(b, k, who, turns) {
   else if (was !== k) say(b, { fire: "The ground is burning.", water: "The field is ankle-deep in water.", wind: "The wind picks up and does not stop.", earth: "The ground is broken open. There is nowhere good to stand.", charge: "The air tastes of metal. Every hair on your arms is up.", mist: "Mist comes in from nowhere, and it is thick." }[k], "n");
   b.field = { k, left: turns || 3 };
 }
-export const groundMult = (b, nature) => { const g = b && b.field && GROUND[b.field.k]; return !g || !nature ? 1 : (g.up[nature] || 1) * (g.down[nature] || 1); };
+export const groundMult = (b, nature) => { const g = b && b.field && GROUND[b.field.k]; return !g || !nature ? 1 : isOwn(nature) ? actsAs(nature).reduce((a, x, i, l) => a + ((g.up[x] || 1) * (g.down[x] || 1)) / l.length, 0) : (g.up[nature] || 1) * (g.down[nature] || 1); };
 export function fadeGround(b) {
   if (!b.field) return;
   if (b.field.k === "fire") [b.p, b.e].forEach((f) => { const d = Math.max(3, Math.round(f.max * 0.018)); f.hp -= d; });
@@ -64,7 +64,7 @@ export function settle(f, n) { if (f.fx.numb > 0) return; f.poise = Math.max(0, 
 
 /* ---------- weaving ---------- */
 export function unweave(b, f, how) {
-  const w = f.weaving; if (!w) return;
+  const w = f.weaving; if (!w || (w.move.sealed && how !== "break")) return; /* somebody who needs no seals cannot be stopped forming them */
   f.weaving = null; b.stopped = f.side;
   if (f.side === "p") { const back = Math.round((w.paid || 0) * (f.spec === "nin" ? 1 : 0.5)); f.ck = Math.min(f.ckMax, f.ck + back); }
   say(b, how === "break" ? w.move.name + " falls apart half formed." : is(f, "You lose the last seal. ", f.name + " loses the last seal. ") + w.move.name + " comes to nothing.", bad(f));
@@ -142,7 +142,11 @@ export function poiseOf(a, m, roles, crit) {
   return n;
 }
 
-export function hit(b, a, m, o) {
+/* for the screen: what was just done, and by whom. ui/fxStage.jsx draws the last few */
+export function show(b, side, m, miss) { b.showN = (b.showN || 0) + 1; b.shows = (b.shows || []).concat([{ n: b.showN, side, miss: !!miss, m: { name: m.name, kind: m.kind, nature: m.nature || null, tier: m.tier || 2, eff: m.eff || null, roles: m.roles || rolesOf(m), tint: m.tint, made: m.made, look: m.look, house: m.house, aim: m.aim ? { a: m.aim.a, dash: m.aim.dash } : null } }]).slice(-4); }
+
+export function hit(b, a, m, o) { const r = strikeAt(b, a, m, o); if (a.side) show(b, a.side, m, r && r.miss); return r; }
+function strikeAt(b, a, m, o) {
   const opt = o || {}; const d = other(b, a); const roles = m.roles || rolesOf(m); const has = (k) => roles.includes(k);
   noteMove(a, m); const mine = a.side === "p"; const phys = m.kind === "tai" || m.kind === "ken" || m.kind === "wep";
   a._lastKind = m.kind; b.met = null;
@@ -170,6 +174,7 @@ export function hit(b, a, m, o) {
     if (roll(sharp * (opt.acc === undefined ? 1 : cl(0.4 + opt.acc, 0.4, 1.3)))) { crits += 1; x *= mine ? 1.6 : 1.5; }
     total += x;
   }
+  if (!mine && (d.counters || []).includes(m.name)) total *= 0.78; /* you have had this one explained to you */
   if (opt.acc !== undefined) total *= cl(0.55 + opt.acc * 0.53, 0.55, 1.16);
   let guarded = false;
   if (d.guard && m.kind !== "gen") {

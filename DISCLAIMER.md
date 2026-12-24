@@ -21,7 +21,6 @@ The [MIT License](LICENSE) covers the code, writing and cut-paper art made for S
 
 - names, characters, symbols or anything else that belongs to the Naruto rights holders
 - the parts that come from [shinobi-life](https://github.com/zoned2042/shinobi-life), which belong to zoned2042 and were published without a license
-- the background pictures in `img/`, which came with the original project
 
 If you copy this project, you are responsible for how you use those parts.
 

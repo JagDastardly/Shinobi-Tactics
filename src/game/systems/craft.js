@@ -5,6 +5,7 @@ import { P, QUALITY, STAT_KEYS, clone } from "../core/helpers.js";
 import { ITEMS } from "../data/items.js";
 import { MATERIALS } from "../data/materials.js";
 import { onHeir } from "./registry.js";
+import { perk } from "../data/gifts.js";
 
 export const RECIPES = {};
 export const recipes = (o) => Object.entries(o).forEach(([id, r]) => { RECIPES[id] = { id, ...r }; });
@@ -12,9 +13,11 @@ export const mats = (c) => (c.mats = c.mats || {});
 export const bag = (c) => (c.bag = c.bag || []);
 export function give(c, k, n) { if (MATERIALS[k] && n > 0) mats(c)[k] = (mats(c)[k] || 0) + n; }
 export const lacks = (c, need) => Object.entries(need || {}).filter(([k, n]) => ((c.mats || {})[k] || 0) < n).map(([k]) => k);
-export const canPay = (c, r) => !lacks(c, r.need).length && c.ryo >= (r.ryo || 0);
+/* the Craftsman's Tools perk takes a fifth off for each level */
+export const benchCost = (c, r) => Math.round((r.ryo || 0) * (1 - perk(c, "craft") * 0.2));
+export const canPay = (c, r) => !lacks(c, r.need).length && c.ryo >= benchCost(c, r);
 export const canMake = (c, r) => canPay(c, r) && (!r.test || !!r.test(c));
-export function pay(c, r) { Object.entries(r.need || {}).forEach(([k, n]) => { mats(c)[k] -= n; if (mats(c)[k] <= 0) delete mats(c)[k]; }); c.ryo -= r.ryo || 0; }
+export function pay(c, r) { Object.entries(r.need || {}).forEach(([k, n]) => { mats(c)[k] -= n; if (mats(c)[k] <= 0) delete mats(c)[k]; }); c.ryo -= benchCost(c, r); }
 export function make(c, L, id) { const r = RECIPES[id]; if (!r || !canMake(c, r)) return false; pay(c, r); r.out(c, L); c.made = (c.made || 0) + 1; return true; }
 
 /* ---------- worn and spare ---------- */

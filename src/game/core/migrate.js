@@ -2,10 +2,13 @@
    Add a step to STEPS when a new version needs something older saves do not have. Each step
    runs once per save, in order; a step that throws is skipped and tried again next time. */
 import { settleClan } from "../systems/clan.js";
+import { registerClanKG } from "../clans/founding.js";
+import { ask } from "../systems/registry.js";
 import { UNLOCKS, lookFor, noteEarned, scarOn, wardrobe } from "../data/looks.js";
 import { CANON_TEMPER, CANON_WAY } from "../data/nindo.js";
 import { tidy } from "./text.js";
 import { bornWith, graft, setTemper, temperOf, temperPick } from "../systems/nature.js";
+import { fit } from "./know.js";
 
 const arr = (c, ...ks) => ks.forEach((k) => { if (!Array.isArray(c[k])) c[k] = []; });
 const obj = (c, k, d) => { if (!c[k] || typeof c[k] !== "object") c[k] = d; };
@@ -48,6 +51,15 @@ const STEPS = [
     c.cameFrom = 1; /* played before 17.5: told once that things have moved */
     c.lostMates = (c.team || []).filter((t) => t && t.alive === false).length;
   },
+  /* 7: 19. Techniques belong to somebody now. Whoever already knew one keeps it, and does it as well as they ever did.
+     The chains were filed under the Japanese name for Storm Release */
+  (c) => {
+    if (c.kg === "Ranton Chains") c.kg = "Sealing Chains"; if (Array.isArray(c.natures)) c.natures = c.natures.map((n) => (n === "Ranton Chains" ? "Sealing Chains" : n));
+    if (!c.arts) { c.arts = {}; Object.entries(c.sealMastery || {}).forEach(([n, k]) => { c.arts[n] = Math.min(40, 3 + k * 2); }); (c.jutsu || []).forEach((n) => { if (!c.arts[n] && c.age >= 14) c.arts[n] = Math.min(16, (c.age - 12) * 0.8); }); }
+    /* whoever was born a prodigy before 19 keeps the doors that opened for them. Tries at a power count as work on its path */
+    if ((c.traits || []).some((t) => t.id === "prodigy")) c.oldFate = true; if (c.senjuCells) c.oldCells = true; c.destiny0 = c.destiny0 || c.destiny; if (c.stats) ask("oldTries", c);
+    const kept = (c.jutsu || []).filter((n) => fit(c, n) < 1); if (kept.length) c.oldArts = [...new Set((c.oldArts || []).concat(kept))];
+  },
 ];
 export const SAVE_STEP = STEPS.length;
 
@@ -65,5 +77,7 @@ export function migrate(save) {
   for (let v = c.sv || 0; v < STEPS.length; v++) {
     try { STEPS[v](c, save.log); c.sv = v + 1; } catch (e) { console.warn("save step " + (v + 1) + " failed", e); break; }
   }
+  /* techniques that only this family has are written into the lists before anything reads them */
+  try { if (c.myClan) registerClanKG(c); ask("inventions", c); } catch (e) { console.warn("a family technique could not be read", e); }
   return save;
 }

@@ -19,10 +19,9 @@ const { open } = require('./lib/harness.cjs');
   T('N2 the old header (hub doors, quick chips) is gone from the main screen', !(await page.$('.sl-hubs')) && !(await page.$('.sl-worldstate')));
   let p = await prefs();
   T('N3 the choice is remembered: prefs say life, v13', p && p.ui === 'life' && p.v13 === true, p);
-  const heroImg = await page.evaluate(() => { const d = document.querySelector('.v13-hero-img'); return d ? getComputedStyle(d).backgroundImage : ''; });
-  T('N4 Home uses the new office art', /img\/home\.webp/.test(heroImg), heroImg);
-  const imgOk = await page.evaluate(async () => { const r = await fetch('img/home.webp'); return r.ok && (await r.blob()).size > 50000; });
-  T('N5 the art file ships with the game', imgOk);
+  const hero = await page.evaluate(() => { const d = document.querySelector('.v13-hero-img canvas'); if (!d) return null; const x = d.getContext('2d').getImageData(0, 0, d.width, d.height).data; const s = new Set(); for (let i = 0; i < x.length; i += 4096) s.add([x[i] >> 4, x[i + 1] >> 4, x[i + 2] >> 4].join()); return { w: d.width, colours: s.size, you: !!document.querySelector('.v13-hero-you') }; });
+  T('N4 Home shows a paper room, drawn, with something in it', hero && hero.w > 200 && hero.colours > 20, hero);
+  T('N5 and you are standing in it', hero && hero.you, hero);
 
   /* ---------- each destination has its own screen ---------- */
   await dest('Explore'); m = await home();

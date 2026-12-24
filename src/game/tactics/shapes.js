@@ -25,6 +25,7 @@ export function aimOf(m, u) {
   if (!a) {
     const t = m.tier || (m.big ? 5 : 3); const n = m.name;
     if (m.thrown) a = O(4, "one");
+    else if (m.aim) a = m.aim; /* written down in data/techniques.js, or chosen by whoever invented it */
     else if (FIXED[n] && !["buff"].includes(m.kind)) a = FIXED[n];
     else if (m.kind === "buff") a = m.eff === "def" && /earth|mud|wall|wood|ice|rubber/i.test(n) ? { r: 3, a: "wall", s: 1, sight: false, on: "tile" } : { r: 0, a: "one", s: 0, sight: false, on: "self" };
     else if (m.kind === "heal") a = O(t >= 5 ? 0 : 2, "one", 0, { on: t >= 5 ? "self" : "friend" });

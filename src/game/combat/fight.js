@@ -8,7 +8,7 @@ import { SPEC_COMBAT } from "./core.js";
 import { act as foeActs, plan } from "./foe.js";
 import { call, findAlly, together, turn as allyActs } from "./ally.js";
 import { cleanse } from "./effects.js";
-import { breakFree, down, effectTick, fadeGround, hit, hurt, rattle, say, setGround, settle } from "./rules.js";
+import { breakFree, down, effectTick, fadeGround, hit, hurt, rattle, say, setGround, settle, show } from "./rules.js";
 import { eachTurn, opening, phase } from "./traits.js";
 
 export function begin(p, e, o) {
@@ -28,7 +28,7 @@ export function begin(p, e, o) {
 }
 
 /* a technique big enough that it cannot be thrown in one breath */
-export const isBig = (m) => !!m && (m.kind === "nin" || m.kind === "gen") && !((m.roles || []).includes("snap")) && (!!((ULT_RULES[m.name] || {}).charge) || ((m.tier || 0) >= 6 && (m.pow || 0) >= 150));
+export const isBig = (m) => !!m && !!m.big && !!m.made || !!m && (m.kind === "nin" || m.kind === "gen") && !((m.roles || []).includes("snap")) && (!!((ULT_RULES[m.name] || {}).charge) || ((m.tier || 0) >= 6 && (m.pow || 0) >= 150));
 export const FOCUS = (p) => Math.max(30, Math.round(p.ckMax * 0.24)) + (p.gp && p.gp.breath ? 10 * p.gp.breath : 0);
 
 export function applyBuff(b, f, eff) {
@@ -146,9 +146,9 @@ export function step(b, a, env) {
   if (rule) { b.used[m.name] = (b.used[m.name] || 0) + 1; if (rule.cd) b.cool[m.name] = rule.cd + 1; /* this turn does not count */ }
   if (isBig(m) && !E.oneShot) { p.weaving = { move: m, acc: a.acc, paid: cost }; say(b, "You begin " + m.name + ". It needs another turn, and they can see you doing it.", "e"); answer(b, E); return true; }
   pay(b, m);
-  if (m.kind === "buff") { applyBuff(b, p, m.eff || "atk"); setGround(b, m.eff === "def" && /earth|mud|rock/i.test(m.name) ? "earth" : /mist/i.test(m.name) ? "mist" : null); answer(b, E); return true; }
+  if (m.kind === "buff") { show(b, "p", m); applyBuff(b, p, m.eff || "atk"); setGround(b, m.eff === "def" && /earth|mud|rock/i.test(m.name) ? "earth" : /mist/i.test(m.name) ? "mist" : null); answer(b, E); return true; }
   if (m.kind === "heal") {
-    const h = Math.min(Math.round((m.pow || 20) * (0.6 + Math.min(1, a.acc === undefined ? 1 : a.acc) * 0.4) * (p.spec === "med" ? 1.5 : 1)), p.max - p.hp); p.hp += h;
+    show(b, "p", m); const h = Math.min(Math.round((m.pow || 20) * (0.6 + Math.min(1, a.acc === undefined ? 1 : a.acc) * 0.4) * (p.spec === "med" ? 1.5 : 1)), p.max - p.hp); p.hp += h;
     const cured = p.fx.bleed || p.fx.poison; p.fx.bleed = p.fx.bleedN = 0; p.fx.poison = 0; p.fx.mend = 2; say(b, m.name + ". Green light. +" + h + " HP." + (cured ? " The bleeding stops." : ""), "g"); answer(b, E); return true;
   }
   if (E.oneShot) b.finalKill = true;

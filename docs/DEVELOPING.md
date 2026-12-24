@@ -61,8 +61,7 @@ serves the game itself, so nothing else needs to be running.
 index.html          static entry point — open this to play
 bundle.js            built game bundle (React + the game, IIFE, not a module)
 style.css            built Tailwind stylesheet
-img/home.webp        the Home screen art
-img/road/            The Road's place art
+src/game/ui/places.jsx   the room on Home, the villages and the places on the Road, cut from paper
                      (roles: wanted, squad, sensei, family, apprentice, street);
                      add more files and the game uses them, no code changes
 src/ShinobiLife.jsx  state, and how the screens fit together

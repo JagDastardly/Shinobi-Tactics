@@ -1,7 +1,7 @@
 /* How far a person can go, and how fast. Aptitude says what comes naturally; walls stand between the grades;
    breakthroughs break them. grow() is the one gate every gain passes through. */
 import { CLANS } from "../data/villages.js";
-import { APT, POWERS, TRAITS } from "../data/gifts.js";
+import { APT, POWERS, TRAITS, discFx, perkFx } from "../data/gifts.js";
 import { houseFx, levels } from "../data/house.js";
 import { NINDO } from "../data/nindo.js";
 import { GRADES, gradeIdx, gradeTop } from "./grades.js";
@@ -18,7 +18,7 @@ export function bloodOf(c, k) { const own = c.myClan && c.clan === c.myClan.name
 /* everything your traits, your house and your clan add up to */
 export function fxOf(c) {
   const o = { pot: {}, learn: {}, study: 0, bear: 0, luck: 0, heal: 0, shun: 0, bond: 0, pay: 0, under: 0, late: false, fate: false }; const way = c.nindo && !c.nindo.broken && NINDO[c.nindo.id];
-  (c.traits || []).map((t) => TRAITS[t.id] && TRAITS[t.id].fx[t.lv]).concat(houseFx(c), way ? way.fx : null, CALLING_FX[(c.myClan || {}).doctrine]).forEach((f) => { if (!f) return; Object.entries(f).forEach(([k, v]) => { if (v && typeof v === "object") Object.entries(v).forEach(([q, n]) => { o[k][q] = (o[k][q] || 0) + n; }); else if (typeof v === "number") o[k] = (o[k] || 0) + v; else o[k] = v; }); });
+  (c.traits || []).map((t) => TRAITS[t.id] && TRAITS[t.id].fx[t.lv]).concat(houseFx(c), perkFx(c), discFx(c), way ? way.fx : null, CALLING_FX[(c.myClan || {}).doctrine]).forEach((f) => { if (!f) return; Object.entries(f).forEach(([k, v]) => { if (v && typeof v === "object") Object.entries(v).forEach(([q, n]) => { o[k][q] = (o[k][q] || 0) + n; }); else if (typeof v === "number") o[k] = (o[k] || 0) + v; else o[k] = v; }); });
   const near = bonds(c); if (near) { o.learn.all = (o.learn.all || 0) + Math.min(6, near) * 0.025; o.poise = (o.poise || 0) + Math.min(6, near); }
   return o;
 }
@@ -84,14 +84,14 @@ export const powersOf = (c) => Object.keys(POWERS).map((id) => [id, POWERS[id].h
 export const destinyOf = (c) => Math.max(1, Math.min(100, (c.destiny || 50) + fxOf(c).luck));
 export function capacity(c) { const d = destinyOf(c), f = fxOf(c); return Math.max(1, Math.min(5, Math.max(c.bear0 || 0, 2 + (d >= 84 ? 1 : 0) + (d >= 97 ? 1 : 0) + Math.min(1, f.bear) + ((c.kin || {}).vessel || 0)))); }
 /* can this body take one more? "full", "fate" or null when it can */
-export function refuses(c, id) { if (c.canonId || POWERS[id].has(c)) return null; if (powersOf(c).length >= capacity(c)) return "full"; const need = POWERS[id].need || 0; if (need && destinyOf(c) < need && !fxOf(c).fate && !(c.clan === "Otsutsuki" && id !== "six")) return "fate"; return null; }
-/* every failure makes the next attempt worse */
-export const worn = (c, id, odds) => odds * Math.pow(0.68, (c.tries || {})[id] || 0);
+export function refuses(c, id) { if (c.canonId || POWERS[id].has(c)) return null; if (powersOf(c).length >= capacity(c)) return "full"; const need = POWERS[id].need || 0; if (need && destinyOf(c) < need && !c.oldFate && !(c.clan === "Otsutsuki" && id !== "six")) return "fate"; return null; }
+/* every failure teaches something: the next attempt goes better */
+export const worn = (c, id, odds) => Math.min(92, odds * (1 + 0.15 * Math.min(4, (c.tries || {})[id] || 0)));
 export const tried = (c, id) => { c.tries = c.tries || {}; c.tries[id] = (c.tries[id] || 0) + 1; };
 const NO = {
   full: { any: "It would not go in. There is no wall, and no pain, only the plain feeling of a full cup. Whatever you are already carrying is all you can carry.",
     beast: "The seal closed and slid straight off you. There is no room left in there.", sage: "The stillness came, stood at the edge of you, and found somebody already living there.", curse: "The mark flared, found no purchase, and faded like a burn.", gates: "The Fourth Gate is there. You can feel the shape of it. Your body has nothing left to pay with." },
-  fate: { any: "Nothing answered. You understood, without being told, that nothing was ever going to.", eye: "The eyes stayed exactly as they were. Four people in history have looked out through rings. You are not the fifth.", six: "They are in you, and they are quiet, and that is all. Whatever the Sage had, it has not come looking for you.", tree: "It did not grow. It does not grow for everybody." },
+  fate: { any: "Nothing answered. You understood, without being told, that nothing was ever going to.", eye: "The eyes stayed exactly as they were. Four people in history have had the others. You will not be the fifth.", six: "They are in you, and they are quiet, and that is all. Whatever the Sage had, it has not come looking for you.", tree: "It did not grow. It does not grow for everybody." },
 };
 /* ask before giving anybody a power. Says why not, once, and remembers */
 export function door(c, L, id, quiet) {

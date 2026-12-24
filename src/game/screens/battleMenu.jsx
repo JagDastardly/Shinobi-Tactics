@@ -53,8 +53,11 @@ export function battleMoves(game) {
   return playerMoves().map((m) => (m.kind === "buff" && m.eff === "evade" ? { ...m, base: m.cost, cost: evadeCost(bt.p, m.cost || 0) } : m));
 }
 
+/* who forms the hand seals. The same setting as under Options */
+export const SealSwitch = ({ mode, set }) => <button className="bt-seals" data-seals={mode} onClick={() => set(mode === "hand" ? "auto" : "hand")} data-hint={"Hand seals|" + (mode === "hand" ? "You form them. Clean seals are worth something extra twice a fight. Press to leave them to your character." : "Your character forms them, as well as their skill allows. Press to form them yourself.")} style={{ color: T.soft, border: "1px solid " + T.line, background: T.panel }}>Hand seals: <b style={{ color: T.text }}>{mode === "hand" ? "by hand" : "automatic"}</b></button>;
+
 export function BattleMenu({ game }) {
-  const { bt, c, act, openSealQTE, enterForm, flee, orderAlly, surrender, setModal, ITEM_DEF, owner, setBt, setC, accent, btCat, setBtCat, btNat, setBtNat } = game;
+  const { bt, c, act, castMove, sealMode, setSealMode, enterForm, flee, orderAlly, surrender, setModal, ITEM_DEF, owner, setBt, setC, accent, btCat, setBtCat, btNat, setBtNat } = game;
   const all = battleMoves(game);
   const skills = all.filter((m) => m.kind !== "range");
   const moves = all.filter((m) => m.kind === "range");
@@ -62,7 +65,7 @@ export function BattleMenu({ game }) {
   const items = Object.entries(c.items || {}).filter(([, n]) => n > 0);
   const fav = c.fav || [];
   const strip = (m) => { const { base, ...r } = m; return base === undefined ? r : { ...r, cost: base }; };
-  const use = (m) => (m.seals > 0 ? openSealQTE(strip(m)) : act(strip(m)));
+  const use = (m) => castMove(strip(m));
   const setFav = (n) => setC((prev) => ({ ...prev, fav: (prev.fav || []).includes(n) ? prev.fav.filter((x) => x !== n) : (prev.fav || []).concat([n]).slice(-6) }));
 
   const skill = (m, star) => {
@@ -74,7 +77,7 @@ export function BattleMenu({ game }) {
           style={{ color: no ? T.dim : T.text, background: T.panel, border: "1px solid " + (no ? T.line : m.tier >= 6 ? T.gold + "99" : col ? col + "66" : T.line), borderLeft: "3px solid " + (no ? T.line : col || (m.tier >= 6 ? T.gold : accent)) }}>
           <span className="bt-skill-n">{m.name}</span>
           <span className="bt-skill-s" style={{ color: T.soft }}>
-            {m.seals > 0 ? m.seals + " seal" + (m.seals === 1 ? "" : "s") : "instant"}{m.cost ? " · " + m.cost + " ck" : " · free"}{m.pow && m.kind !== "heal" && m.kind !== "buff" ? " · pow " + m.pow : ""}
+            {m.seals > 0 ? m.seals + " seal" + (m.seals === 1 ? "" : "s") : "instant"}{m.cost ? " · " + m.cost + " chakra" : " · free"}{m.pow && m.kind !== "heal" && m.kind !== "buff" ? " · pow " + m.pow : ""}
             {no ? <b style={{ color: T.bad }}> · {no}</b> : seenOf(bt, m) ? <b style={{ color: T.bad }}> · seen</b> : null}{no ? null : <Versus m={m} e={knowsNature(bt.p, bt.e, c, bt) ? bt.e : null} />}
           </span>
           {tagsOf(m).length > 0 && <span className="bt-skill-t" style={{ color: THEME.light ? T.gold : col || T.gold }}>{tagsOf(m).join(" · ")}</span>}
@@ -91,9 +94,9 @@ export function BattleMenu({ game }) {
   const bar = (
     <div className="bt-bar">
       {big("is-guard", () => act({ kind: "guard" }), ban("guard"), "Guard|Take less than half from whatever they do this turn, steady yourself and get back 12 chakra. It does nothing against illusions, and some techniques break it.", T.good, "Guard", "less than half")}
-      {big("is-focus", () => act({ kind: "focus" }), false, "Focus|Get back " + FOCUS(p) + " chakra and some composure. You are wide open while you do it, so pick a turn when they are not attacking.", T.ck, "Focus", "+" + FOCUS(p) + " ck")}
+      {big("is-focus", () => act({ kind: "focus" }), false, "Focus|Get back " + FOCUS(p) + " chakra and some composure. You are wide open while you do it, so pick a turn when they are not attacking.", T.ck, "Focus", "+" + FOCUS(p) + " chakra")}
       {p.fx.held > 0 && big("is-kai", () => act({ kind: "kai" }), false, "Break the illusion|Stop your chakra and start it again. About " + kaiChance(p) + "% to work. It uses your turn.", T.epic, "Break free", kaiChance(p) + "%")}
-      {c.summon && big("is-call", () => act({ kind: "call" }), !!bt.called || p.ck < callCost, "Call your summons|" + (al && al.up ? "It hits once, hard, and is gone, because somebody is already beside you." : "It stays and fights beside you.") + " Once a fight.", T.gold, "Summon", bt.called ? "already came" : callCost + " ck")}
+      {c.summon && big("is-call", () => act({ kind: "call" }), !!bt.called || p.ck < callCost, "Call your summons|" + (al && al.up ? "It hits once, hard, and is gone, because somebody is already beside you." : "It stays and fights beside you.") + " Once a fight.", T.gold, "Summon", bt.called ? "already came" : callCost + " chakra")}
       {al && al.up && big("is-pair", () => act({ kind: "together" }), (bt.link || 0) < TOGETHER, pairName(bt) + "|A joint technique with " + al.n + ". It cannot miss, and shakes them badly. It needs four turns side by side first.", T.gold, pairName(bt), (bt.link || 0) < TOGETHER ? bt.link + " of " + TOGETHER : "ready")}
       <button className="bt-act" onClick={flee} data-hint={"Withdraw|Try to break off. Speed helps, and so do long range and mist. If it fails they hit you on the way."} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft }}>Withdraw</button>
       {canYield(bt) && <button className="bt-act" data-do="surrender" onClick={surrender} data-hint={"Surrender|Put your hands up. The fight ends, you are not killed, and it costs you money and standing. Some opponents will not accept it."} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft }}>Surrender</button>}
@@ -136,6 +139,7 @@ export function BattleMenu({ game }) {
     );
     return (
       <div className="bt-menu">
+        <SealSwitch mode={sealMode} set={setSealMode} />
         <div className="bt-lab" style={{ color: T.dim }}>{picked.length ? "QUICK SKILLS" : "BEST RIGHT NOW"}</div>
         <div className="bt-grid">{quick.map((m) => skill(m))}</div>
         {bar}
@@ -174,7 +178,7 @@ export function BattleMenu({ game }) {
       {btCat === "move" && <div className="bt-grid">{moves.map((m) => {
         const here = bt.p.range === m.to; const cost = rangeCost(bt, m); const off = here || cost > bt.p.ck || bt.p.fx.pin > 0;
         return <div className="bt-skill" key={m.to} data-skill={m.base || m.name} data-move={JSON.stringify(m)}><button className={"bt-skill-b" + (off ? " is-off" : "")} aria-disabled={off} onClick={() => { if (!off) act(m); }} style={{ background: T.panel, border: "1px solid " + (here ? T.gold : T.line), color: off ? T.dim : T.text }}>
-          <span className="bt-skill-n">{m.name}</span><span className="bt-skill-s" style={{ color: T.soft }}>{here ? "you are here" : bt.p.fx.pin > 0 ? "you are held" : cost + " ck"}</span><span className="bt-skill-t" style={{ color: T.gold }}>{m.to === "close" ? "taijutsu range" : m.to === "far" ? "ninjutsu range" : "between"}</span></button></div>;
+          <span className="bt-skill-n">{m.name}</span><span className="bt-skill-s" style={{ color: T.soft }}>{here ? "you are here" : bt.p.fx.pin > 0 ? "you are held" : cost + " chakra"}</span><span className="bt-skill-t" style={{ color: T.gold }}>{m.to === "close" ? "taijutsu range" : m.to === "far" ? "ninjutsu range" : "between"}</span></button></div>;
       })}</div>}
       {btCat === "form" && <div className="bt-grid">{forms.map((k) => {
         const fm = FORMS[k]; const on = bt.p.form === k; const off = !on && (bt.p.weak > 0 || (fm.enter || 0) > bt.p.ck);

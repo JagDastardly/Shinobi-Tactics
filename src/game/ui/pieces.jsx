@@ -6,34 +6,34 @@ import { MOVES } from "../data/jutsu.js";
 import { FS, SKIN, T, THEME } from "../core/theme.js";
 import { HAND_SEALS, SealHands } from "../battle/engine.jsx";
 import { SEAL_KEYS } from "./art.jsx";
+import { GIFTS, STEPS } from "../core/seals.js";
 
-export function SealQTEPanel({ qte, answer, cancel, peek, accent }) {
-  const { move, sequence, index, hits, results, picks, memory, mastery } = qte;
-  const total = sequence.length;
+export function SealQTEPanel({ qte, answer, cancel, game, accent }) {
+  const { move, sequence, index, results, picks, shown, step, left, start } = qte; const { c, setC, act, setSealQTE } = game;
+  const total = sequence.length, gift = c.sealGift || "power";
   const sz = total > 6 ? 46 : 56;
   return (
     <div className="sl-rise sl-seals" style={{ padding: "4px 0" }}>
       <div className="flex items-center justify-between mb-1">
-        <div style={{ color: accent, fontSize: 12, letterSpacing: ".14em" }} className="font-bold">FORM THE SEALS {"—"} {move.name.toUpperCase()}</div>
+        <div style={{ color: accent, fontSize: 12, letterSpacing: ".14em" }} className="font-bold">FORM THE SEALS: {move.name.toUpperCase()}</div>
         <button onClick={cancel} style={{ color: T.dim, fontSize: 12 }} className="font-semibold px-2">Cancel</button>
       </div>
       <div className="flex items-center justify-between gap-2 mb-2" style={{ fontSize: 12 }}>
-        <span style={{ color: memory ? T.gold : T.dim }} className="sl-seal-mode">
-          {memory ? "From memory. Form it clean and it lands harder." : mastery >= 1 ? "Reading it off the scroll. One more clean cast and you will know it by heart." : "Reading it off the scroll. Cast it clean twice and you will know it by heart."}
-        </span>
-        {memory && !qte.done && <button onClick={peek} style={{ color: T.soft, fontSize: 12, border: "1px solid " + T.line, borderRadius: 6, padding: "1px 8px", flexShrink: 0 }} className="font-semibold">Look at the scroll</button>}
+        <span style={{ color: step >= 2 ? T.gold : T.dim }} className="sl-seal-mode" data-step={step}>{STEPS[step][0]}. {shown < total ? c.name.split(" ")[0] + " remembers " + shown + " of " + total + "." : STEPS[step][1]}</span>
+        <button data-do="auto-seals" disabled={qte.done} onClick={() => { setSealQTE(null); act(move); }} style={{ color: T.soft, fontSize: 12, border: "1px solid " + T.line, borderRadius: 6, padding: "1px 8px", flexShrink: 0 }} className="font-semibold">Let {c.name.split(" ")[0]} do it</button>
       </div>
+      <div className="sl-seal-gifts" role="radiogroup" aria-label="What clean seals are worth">{Object.entries(GIFTS).map(([k, g]) => <button key={k} role="radio" data-gift={k} aria-checked={gift === k} disabled={!left || qte.done} data-hint={g.n + "|" + g.d} onClick={() => setC((p) => ({ ...p, sealGift: k }))} style={{ border: "1px solid " + (gift === k && left ? T.gold : T.line), color: gift === k && left ? T.text : T.dim, background: gift === k && left ? T.gold + "22" : T.panel }}>{g.n}</button>)}<span style={{ color: T.dim }}>{left ? "if every seal is right. " + left + " left this fight" : "No extras left this fight. It still counts as practice"}</span></div>
       <div className="flex items-center gap-1.5 mb-3 flex-wrap sl-seal-seq">
         {sequence.map((s, i) => {
           const done = i < results.length;
           const good = done && results[i];
           const cur = i === index && !qte.done;
-          const show = done ? picks[i] : memory ? null : s.id;
+          const show = done ? picks[i] : i >= shown ? null : s.id; /* they remember them in order */
           return (
             <div key={i} className="sl-seal-step" data-seal={show || ""} data-state={done ? (good ? "good" : "bad") : cur ? "current" : "todo"}
               style={{ width: sz, height: sz, borderRadius: 9, position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center",
                 background: done ? (good ? T.good + "1c" : T.bad + "1c") : cur ? accent + "1c" : T.panel,
-                border: (cur ? 2 : 1) + "px solid " + (done ? (good ? T.good : T.bad) : cur ? accent : T.line), opacity: !done && !cur && !memory ? 0.75 : 1 }}>
+                border: (cur ? 2 : 1) + "px solid " + (done ? (good ? T.good : T.bad) : cur ? accent : T.line), opacity: i < start ? 0.55 : !done && !cur ? 0.75 : 1 }}>
               {show ? <SealHands id={show} size={sz - 4} title={(HAND_SEALS.find((x) => x.id === show) || {}).n} /> : <span style={{ color: cur ? accent : T.dim, fontSize: 18, fontWeight: 800 }}>?</span>}
               {done && <span style={{ position: "absolute", top: 1, right: 4, fontSize: 12, fontWeight: 900, color: good ? T.good : T.bad }}>{good ? "✓" : "✕"}</span>}
             </div>
@@ -52,8 +52,7 @@ export function SealQTEPanel({ qte, answer, cancel, peek, accent }) {
         ))}
       </div>
       <div style={{ color: T.dim, fontSize: 12, marginTop: 8 }}>
-        {qte.done ? (hits === total ? (memory ? "From memory, and clean." : "Clean.") : hits + " of " + total + " right. It still fires, weaker.") : "Seal " + Math.min(index + 1, total) + " of " + total + ". Tap the hands, or press 1–9, 0, −, =. " + hits + "/" + Math.max(0, index) + " right so far."}
-        {mastery > 0 ? " Cast clean " + mastery + " time" + (mastery === 1 ? "" : "s") + "." : ""}
+        {qte.done ? (results.every(Boolean) ? (qte.gift ? "Every seal right. " + GIFTS[qte.gift].n + "." : "Every seal right.") : "Not quite, so " + c.name.split(" ")[0] + " finished it as they usually would.") : "Seal " + Math.min(index + 1, total) + " of " + total + ". Tap the hands, or press 1–9, 0, −, =." + (start ? " The faded ones are already done." : "")}
       </div>
     </div>
   );

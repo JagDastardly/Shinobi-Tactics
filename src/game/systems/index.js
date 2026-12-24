@@ -1,5 +1,6 @@
 /* Every system that plugs into the year. Order matters only for which scene gets in first. */
 import "../core/save.js"; /* load order: keep this line first */
+import "../data/techniques.js"; /* after every other list of techniques */
 import "./gradlaw.js";
 import "./childhood.js";
 import "./family.js";
@@ -25,3 +26,15 @@ import "./cell.js";
 import "./party.js";
 import "./cellScenes.js";
 import "./feud.js";
+import "./seals.js";
+import "./invent.js";
+import "./mangekyo.js";
+import "./graft.js";
+import "./byakugan.js";
+import "./paths.js";
+import "./destiny.js";
+import "./teachers.js";
+import "./sealing.js";
+import "./losing.js";
+import "./strength.js";
+import "./perks.js"; /* last: it adds to what the others leave an heir */

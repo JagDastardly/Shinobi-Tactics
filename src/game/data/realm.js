@@ -14,7 +14,7 @@ export const FORTUNE = {
   Shimura: S([850, "steady"], [945, "strong"], [1000, "waning"]), Kurama: S([850, "steady"], [940, "waning"]), Fuma: S([850, "strong"], [890, "waning"], [974, "scattered"]), Hagoromo: S([850, "strong"], [888, "scattered"]), Chinoike: S([850, "waning"], [875, "scattered"]), Tsuchigumo: S([850, "steady"], [927, "waning"]),
   Sabaku: S([850, "steady"], [892, "strong"], [1001, "thriving"]), Kazekari: S([850, "steady"], [974, "strong"]),
   Yuki: S([850, "steady"], [960, "waning", "The Mist has begun keeping lists."], [978, "scattered"]), Kaguya: S([850, "strong"], [927, "waning"], [986, "gone"]), Hozuki: S([850, "strong"], [974, "waning"]), Terumi: S([850, "steady"], [986, "strong"]),
-  Yotsuki: S([850, "steady"], [927, "strong"], [974, "thriving"]), Kurogane: S([850, "steady"], [974, "strong"]), Kamizuru: S([850, "strong"], [915, "waning"]), Gansaku: S([850, "steady"], [974, "strong"]),
+  Yotsuki: S([850, "steady"], [927, "strong"], [974, "thriving"]), Kurogane: S([850, "steady"], [974, "strong"]), Kamizuru: S([850, "strong"], [915, "waning"]), Gansaku: S([850, "steady"], [974, "strong"]), Akabane: S([850, "waning"], [927, "steady"]), Kanagi: S([850, "steady"]), Kazama: S([850, "steady"], [974, "strong"]), Suisho: S([850, "waning"], [960, "steady"]), Doroki: S([850, "steady"]),
 };
 /* what is coming, unless somebody stops it. save: how much better off than history they have to be */
 export const DOOM = {
@@ -31,4 +31,4 @@ export const PEACE = [
   { n: "The Clan Peace", d: "No clan may raise a hand to another. Whoever does is an outlaw, and the tower fights for the other side." },
 ];
 /* what somebody else's blood adds to a technique, if two bloodlines grow together */
-export const MIXES = { Uchiha: "burn", Hyuga: "seal", Senju: "mend", Uzumaki: "seal", Yuki: "chill", Hozuki: "soak", Terumi: "burn", Kaguya: "thorn", Sabaku: "mark", Kurogane: "numb", Gansaku: "tag", Nara: "pin", Akimichi: "sunder", Yamanaka: "fear", Inuzuka: "bleed", Aburame: "leech", Sarutobi: "burn", Hatake: "numb", Kazekari: "poison", Yotsuki: "wind", Kamizuru: "poison", Tsuchigumo: "sunder" };
+export const MIXES = { Uchiha: "burn", Hyuga: "seal", Senju: "mend", Uzumaki: "seal", Yuki: "chill", Hozuki: "soak", Terumi: "burn", Kaguya: "thorn", Sabaku: "mark", Kurogane: "numb", Gansaku: "tag", Akabane: "burn", Kanagi: "thorn", Kazama: "quick", Suisho: "thorn", Doroki: "soak", Nara: "pin", Akimichi: "sunder", Yamanaka: "fear", Inuzuka: "bleed", Aburame: "leech", Sarutobi: "burn", Hatake: "numb", Kazekari: "poison", Yotsuki: "wind", Kamizuru: "poison", Tsuchigumo: "sunder" };

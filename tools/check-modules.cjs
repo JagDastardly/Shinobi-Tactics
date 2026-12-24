@@ -8,7 +8,7 @@ let ts; try { ts = require('typescript'); } catch (e) { console.log('check needs
 const SRC = path.resolve(__dirname, '..', 'src');
 const files = [];
 (function walk(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.jsx?$/.test(e.name)) files.push(p); }); })(SRC);
-const GLOBALS = new Set('CustomEvent TextEncoder TextDecoder Uint8Array sessionStorage WeakMap Path2D DOMMatrix window document localStorage Math JSON Object Array String Number Boolean Date Set Map Symbol Promise RegExp Error Infinity NaN undefined isNaN isFinite parseInt parseFloat setTimeout clearTimeout setInterval clearInterval requestAnimationFrame cancelAnimationFrame console navigator Image Blob URL FileReader performance Audio Float32Array Uint8Array encodeURIComponent decodeURIComponent arguments globalThis'.split(' '));
+const GLOBALS = new Set('ResizeObserver CustomEvent TextEncoder TextDecoder Uint8Array sessionStorage WeakMap Path2D DOMMatrix window document localStorage Math JSON Object Array String Number Boolean Date Set Map Symbol Promise RegExp Error Infinity NaN undefined isNaN isFinite parseInt parseFloat setTimeout clearTimeout setInterval clearInterval requestAnimationFrame cancelAnimationFrame console navigator Image Blob URL FileReader performance Audio Float32Array Uint8Array encodeURIComponent decodeURIComponent arguments globalThis'.split(' '));
 const prog = ts.createProgram(files, { allowJs: true, jsx: ts.JsxEmit.Preserve, target: ts.ScriptTarget.Latest, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, noLib: true });
 const ck = prog.getTypeChecker();
 let bad = 0;

@@ -18,6 +18,7 @@ import { P, STAT_KEYS, cl, familyName, givenName, learn, pick, power, randName, 
 import { fameTier, folkVillageName } from "../life/folk.js";
 import { grade } from "../core/grades.js";
 import { lucky, unlucky } from "../core/luck.js";
+import { WHO } from "../data/who.js";
 
 /* a cell of your own, and what you do with them */
 export function studentAct(game, kind) {
@@ -77,7 +78,7 @@ export function studentAct(game, kind) {
         if (c.kg && m.nature === c.kg) return false;
         if (c.myClan && c.myClan.kg && m.nature === c.myClan.kg.name) return false;
         if (c.eye && /susanoo|amaterasu|tsukuyomi|kamui|kotoamatsukami|sharingan|rinnegan|byakugan/.test(n2)) return false;
-        if ((m.tier || 2) >= 5) return false;
+        if ((m.tier || 2) >= 5 || (WHO[j2] && WHO[j2].only)) return false;
         return true;
       });
       const j = teachable.length ? pick(teachable) : null;

@@ -8,10 +8,12 @@ import { chron } from "../world/chronicle.js";
 import { addTitle, villageExists } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { yoursBeast } from "../world/incidents.js";
-import { P, STAT_KEYS, cl, natureCap, pick, power, roll, rr } from "../core/helpers.js";
+import { learn, P, STAT_KEYS, cl, natureCap, pick, power, roll, rr } from "../core/helpers.js";
 import { isPlayerNamed } from "../world/court.js";
 import { door, tried, worn } from "../core/growth.js";
 import { grade } from "../core/grades.js";
+import { EYE_POWERS, OLD_POWERS } from "../data/mangekyo.js";
+import { ask } from "../systems/registry.js";
 import { lucky } from "../core/luck.js";
 
 
@@ -25,15 +27,7 @@ export const TOMOE = [
 ];
 
 /* every Mangekyo is different. yours is rolled once and it is yours. */
-export const MANGEKYO_POWERS = [
-  { id: "black", n: "Amaterasu", d: "Black fire where you look. It does not go out and it does not stop for water.", j: "Amaterasu", cost: "blind", eff: "burn" },
-  { id: "dream", n: "Tsukuyomi", d: "Three days inside a second. They come out and they are not the same person.", j: "Tsukuyomi", cost: "blind", eff: "stun" },
-  { id: "avatar", n: "Susanoo", d: "A skeleton of chakra around you, then muscle, then armour, then a sword.", j: "Susanoo", cost: "strain", eff: "def" },
-  { id: "warp", n: "Kamui", d: "A place that is not here, and you can put things in it. Including yourself.", j: "Kamui", cost: "strain", eff: "evade" },
-  { id: "bind", n: "Kotoamatsukami", d: "One order, given so gently they will believe it was their own idea for a decade.", j: "Kotoamatsukami", cost: "long", eff: "stun" },
-  { id: "chain", n: "Izanagi", d: "You can decide that the last few seconds did not happen. Once, and it costs the eye.", j: "Izanagi", cost: "eye", eff: "izanagi" },
-  { id: "loop", n: "Izanami", d: "You put them in the same few seconds until they accept what they are. They stop fighting. It costs the eye.", j: "Izanami", cost: "eye", eff: "izanami" },
-];
+export const MANGEKYO_POWERS = EYE_POWERS.concat(OLD_POWERS);
 
 export const RINNEGAN_PATHS = [
   { id: "deva", n: "Deva Path", d: "Push and pull at everything in front of you, on a count you can feel.", j: "Almighty Push" },
@@ -61,7 +55,7 @@ export const EYE_GEN_AT = [30, 45, 60];
 export const EYE_COPY_TIER = [0, 2, 3, 5];
 
 /* what an eye cannot take: things that come from a body, a beast, a bloodline or a lineage, not from hand seals */
-export const UNCOPYABLE = /Gate|Lotus|Peacock|Tiger|Elephant|Night Guy|Tailed Beast|Beast Bomb|Chakra Cloak|Chakra Mode|Kurama|Sage Mode|Sage Art|Baryon|Six Paths|Truth-Seeking|Rinnegan|Rinne|Byakugan|Eight Trigrams|Gentle Fist|Sharingan|Mangekyo|Amaterasu|Tsukuyomi|Susanoo|Kamui|Izanagi|Izanami|Kotoamatsukami|Almighty Push|Universal Pull|Chibaku|Preta|Wood Style|Ice Style|Lava Style|Magnet Style|Explosion Style|Storm Style|Boil Style|Scorch Style|Dust Style|Crystal Style|Swift Style|Steel Style|Shikotsumyaku|Dance of the|Curse Mark|Edo Tensei|Reaper Death|Flying Thunder|Summoning|Infinite|Limbo|Heavenly Meteorite|Otsutsuki|Jogan|Tenseigan|Karma|Expansive|Ash Bones|Kaguya|Shadow Possession|Mind Body|Insect|Puppet|Ink|Sand|Lariat|Version|Cloak/;
+export const UNCOPYABLE = /Gate|Lotus|Peacock|Tiger|Elephant|Night Guy|Tailed Beast|Beast Bomb|Chakra Cloak|Chakra Mode|Kurama|Sage Mode|Sage Art|Baryon|Six Paths|Truth-Seeking|Rinnegan|Rinne|Byakugan|Eight Trigrams|Gentle Fist|Sharingan|Mangekyo|Amaterasu|Tsukuyomi|Susanoo|Kamui|Izanagi|Izanami|Kotoamatsukami|Kagutsuchi|Ohirume|Kanayago|Sarutahiko|Takemikazuchi|Kuraokami|Ishikoridome|Uzume|Kukurihime|Yatagarasu|Almighty Push|Universal Pull|Chibaku|Preta|Wood Style|Ice Style|Lava Style|Magnet Style|Explosion Style|Storm Style|Boil Style|Scorch Style|Dust Style|Crystal Style|Swift Style|Steel Style|Shikotsumyaku|Dance of the|Curse Mark|Edo Tensei|Reaper Death|Flying Thunder|Summoning|Infinite|Limbo|Heavenly Meteorite|Otsutsuki|Jogan|Tenseigan|Karma|Expansive|Ash Bones|Kaguya|Shadow Possession|Mind Body|Insect|Puppet|Ink|Sand|Lariat|Version|Cloak/;
 
 export const copyable = (n) => !!MOVES[n] && !MOVES[n].forbidden && !UNCOPYABLE.test(n) && MOVES[n].kind !== "tai";
 
@@ -95,8 +89,8 @@ export function eyeNext(c) {
   const e = c.eye;
   if (!e) return "";
   if (e.rinnegan) return (e.paths || []).length + " of the seven paths are open. Each one after this is harder to reach.";
-  if (e.eternal) return "The dark is not coming back. Past this there is only Senju cells, if you can get them and survive them.";
-  if (e.mangekyo) return "Every use costs sight: " + (e.blind || 0) + "% gone so far. Only a sibling's eyes stop it.";
+  if (e.eternal) return "Your sight is safe now. The next stage is the Rinnegan, which is a path of its own.";
+  if (e.mangekyo) return "Every use costs sight: " + (e.blind || 0) + "% gone so far. Only another pair of Mangekyo eyes stops it, best from your own family.";
   if ((e.lv || 0) >= 3) return "Training has nothing more to give it. The next change comes from losing someone.";
   const at = EYE_GEN_AT[e.lv || 0];
   if (c.stats.gen >= at) return "Your Genjutsu (" + grade(c.stats.gen) + ") is past the mark of " + grade(at) + ". The " + (e.lv ? "next tomoe" : "eye") + " can open on its own any year now, or sooner through danger and loss.";
@@ -143,7 +137,7 @@ export function eyeShow(c, a) {
   a.y = c.year; a.age = c.age; a.next = eyeNext(c);
   c.eyeAwake = a;
   if (!e.hist) e.hist = [];
-  e.hist.push({ stage: a.stage, lv: a.lv, mk: a.mk || null, title: a.title, head: a.head, story: a.story, gains: a.gains, unlock: a.unlock, y: a.y, age: a.age, k: a.k, choice: null });
+  e.hist.push({ stage: a.stage, lv: a.lv, mk: a.mk || null, seed: a.seed || null, title: a.title, head: a.head, story: a.story, gains: a.gains, unlock: a.unlock, y: a.y, age: a.age, k: a.k, choice: null });
   if (e.hist.length > 10) e.hist.splice(0, e.hist.length - 10);
 }
 
@@ -169,24 +163,21 @@ export function mangekyoOpen(c, L, cz) {
   const e = c.eye;
   if (!e || e.t !== "Sharingan" || e.mangekyo || (e.lv || 0) < 3 || c.alive === false) return false;
   e.mangekyo = true; e.mkAt = c.age; e.lastAt = c.age;
-  const h = e.heart || 0;
-  const hot = ["black", "dream", "loop"], cold = ["avatar", "warp", "bind", "chain"];
-  const pool = MANGEKYO_POWERS.filter((m) => (h >= 25 ? hot.includes(m.id) : h <= -25 ? cold.includes(m.id) : true));
-  const mk = (cz.power && MANGEKYO_POWERS.find((m) => m.id === cz.power)) || pick(pool.length ? pool : MANGEKYO_POWERS);
-  e.power = mk.id; e.powerName = mk.n;
+  const mk = (cz.power && MANGEKYO_POWERS.find((m) => m.id === cz.power)) || ask("rollEye", c, cz.way) || pick(EYE_POWERS);
+  e.power = mk.id; e.powerName = mk.n; ask("newEye", c);
   if (c.canonId === "madara") e.pattern = "chain";
   if (!c.jutsu.includes(mk.j)) c.jutsu.push(mk.j);
   c.stats.gen = cl(c.stats.gen + 12);
   addTitle(c, "Mangekyo: " + mk.n);
   const who = cz.who || "someone you love", Who = eyeUp(who);
-  const open = cz.k === "loss" ? (cz.how === "natural" ? Who + " is gone and the grief has nowhere left to go but the eyes." : Who + " dies in front of you, and something behind your eyes breaks along a line that was always there.")
+  const open = cz.open ? cz.open : cz.k === "loss" ? (cz.how === "natural" ? Who + " is gone and the grief has nowhere left to go but the eyes." : Who + " dies in front of you, and something behind your eyes breaks along a line that was always there.")
     : "Everyone you have lost catches up with you at once.";
-  const story = open + " The three tomoe spin, stretch and fuse into a pattern nobody in the clan records has seen. " + mk.n + ": " + mk.d;
+  const story = open + " The three tomoe spin, stretch and fuse into a pattern nobody in the clan records has seen. It opens in your " + (e.side === "right" ? "right" : "left") + " eye first. " + mk.n + ": " + mk.d;
   P(L, story, "e");
   newsItem(c, c.name + " has been seen with a pattern in the eyes that nobody in the clan records recognises.", "BINGO BOOK", true);
   chron(c, { txt: c.name + " awakened the Mangekyo Sharingan" + (cz.k === "loss" ? " when " + who + " died" : "") + ". Its power: " + mk.n + ".", cat: "legend", big: true, line: c.name });
   const [btn, btn2, dh] = eyeButtons(cz, true);
-  eyeShow(c, { stage: "mk", lv: 3, mk: e.pattern || mk.id, k: cz.k, head: "SOMETHING BREAKS", title: "Mangekyo Sharingan", story, gains: [["Genjutsu", 12]], unlock: [mk.j], btn, btn2, dh });
+  eyeShow(c, { stage: "mk", lv: 3, mk: e.pattern || mk.id, k: cz.k, head: "SOMETHING BREAKS", title: "Mangekyo Sharingan", story, gains: [["Genjutsu", 12]], unlock: [mk.j], seed: e.seed, btn, btn2, dh });
   return true;
 }
 
@@ -227,12 +218,12 @@ export function eyeBattle(c, L, b, kills0) {
     const hp = b.p && b.p.max ? b.p.hp / b.p.max : 1;
     if (!e.mangekyo && !e.rinnegan && (e.lv || 0) < 3 && hp < 0.25 && !madaraHold(c, "brother1") && lucky(c, e.lv ? 55 : 85) && eyeAwaken(c, L, { k: "near", foe })) return;
     if (!kills0 && (c.kills || 0) > 0 && !e.lv && !madaraHold(c, "brother1") && eyeAwaken(c, L, { k: "kill", foe })) return;
-    if (e.mangekyo && !e.rinnegan && hp < 0.2 && power(c) >= 85 && !madaraHold(c, "rings") && lucky(c, 15) && rinneganOpen(c, L, "sage")) return;
+    if (c.canonId && e.mangekyo && !e.rinnegan && hp < 0.2 && power(c) >= 85 && !madaraHold(c, "rings") && lucky(c, 15) && rinneganOpen(c, L, "sage")) return;
     eyeEdge(c, L, hp < 0.4 ? 14 : 5);
     if ((e.lv || 0) >= 1 && !c.copyNin && b.e && b.e.moves) {
       const tmax = e.mangekyo || e.rinnegan ? 6 : EYE_COPY_TIER[Math.min(3, e.lv)];
       const seen = b.e.moves.map((m) => m[0]).filter((n) => copyable(n) && !c.jutsu.includes(n) && (MOVES[n].tier || 2) <= tmax);
-      if (seen.length && lucky(c, e.mangekyo ? 40 : 10 + e.lv * 8)) {
+      if (seen.length && lucky(c, (e.mangekyo ? 40 : 10 + e.lv * 8) + (e.bent === "copy" ? 20 : 0))) {
         const got = pick(seen);
         c.jutsu.push(got); c.copied = (c.copied || 0) + 1;
         P(L, "Your Sharingan took " + got + " off " + foe + " while they were still using it.", "e");
@@ -274,19 +265,19 @@ export function eyeTick(c, L) {
   if (c.war && c.age >= 12) eyeEdge(c, L, 14);
   /* mastery: genjutsu work catches up with the blood */
   if (!e.mangekyo && !e.rinnegan && e.lv < 3 && c.age >= (e.lv ? 6 : 8) && c.stats.gen >= EYE_GEN_AT[e.lv] && e.lastAt !== c.age && !madaraHold(c, "brother1") && lucky(c, e.lv ? 60 : 45)) eyeAwaken(c, L, { k: "mastery" });
-  /* the Mangekyo does not come from winning — and hatred brings it sooner */
-  if (e.lv >= 3 && !e.mangekyo && !e.rinnegan && (c.lostSomeone || 0) > 0 && e.lastAt !== c.age && !madaraHold(c, "mangekyo") && lucky(c, cl(22 + e.heart / 4, 10, 48))) mangekyoOpen(c, L, { k: "grief" });
+  /* the Mangekyo is a path now (systems/paths.js), except for people whose story is already written */
+  if (c.canonId && e.lv >= 3 && !e.mangekyo && !e.rinnegan && (c.lostSomeone || 0) > 0 && e.lastAt !== c.age && !madaraHold(c, "mangekyo") && lucky(c, cl(22 + e.heart / 4, 10, 48))) mangekyoOpen(c, L, { k: "grief" });
   /* cells that took and did nothing, until they did */
-  if (e.mangekyo && !e.rinnegan && c.senjuCells && c.age > c.senjuCells && !c.eyeAwake && !madaraHold(c, "rings") && roll(c.age >= 50 ? 30 : 8)) rinneganOpen(c, L, "late");
+  if (e.mangekyo && !e.rinnegan && c.senjuCells && (c.oldCells || c.canonId) && c.age > c.senjuCells && !c.eyeAwake && !madaraHold(c, "rings") && roll(c.age >= 50 ? 30 : 8)) rinneganOpen(c, L, "late");
   /* the Sage's chakra finds an Uchiha strong enough to carry it */
-  if (e.mangekyo && !e.rinnegan && power(c) >= 85 && e.lastAt !== c.age && !c.eyeAwake && !madaraHold(c, "rings") && lucky(c, 3)) rinneganOpen(c, L, "sage");
+  if (c.canonId && e.mangekyo && !e.rinnegan && power(c) >= 85 && e.lastAt !== c.age && !c.eyeAwake && !madaraHold(c, "rings") && lucky(c, 3)) rinneganOpen(c, L, "sage");
   /* with both eyes open long enough, the giant stands up */
-  if (e.mangekyo && !c.jutsu.includes("Susanoo") && e.mkAt !== c.age && !c.eyeAwake && c.stats.gen >= 55 && lucky(c, 14)) {
-    c.jutsu.push("Susanoo");
+  if (e.mangekyo && (e.power2 || c.canonId) && !c.jutsu.includes("Susanoo") && e.mkAt !== c.age && !c.eyeAwake && c.stats.gen >= 55 && lucky(c, 30)) {
+    c.jutsu.push("Susanoo"); const arm = ask("giantArm", c, L);
     c.stats.con = cl(c.stats.con + 4);
-    const story = "Both eyes open at once and something enormous stands up around you: ribs of chakra, then muscle, then armour. It moves when you move, and it is the colour of what you feel.";
+    const story = "Both eyes open at once and something enormous stands up around you: ribs of chakra, then muscle, then armour. It moves when you move." + (arm ? " It is " + arm.glow + ", and it carries a " + arm.n.toLowerCase() + "." : "");
     P(L, story, "e");
-    eyeShow(c, { stage: "sus", lv: 3, mk: e.power || null, k: "sus", head: "THE GIANT WAKES", title: "Susanoo", story, gains: [["Control", 4]], unlock: ["Susanoo"], btn: "STAND INSIDE IT", btn2: null, dh: 0 });
+    eyeShow(c, { stage: "sus", lv: 3, mk: e.power || null, k: "sus", head: "THE GIANT WAKES", title: "Susanoo", story, gains: [["Control", 4]], unlock: ["Susanoo"].concat(arm ? [arm.j] : []), btn: "STAND INSIDE IT", btn2: null, dh: 0 });
   }
   /* and it takes your sight for using it — faster when it is fed on hatred */
   if (e.mangekyo && !e.eternal && !e.rinnegan) {
@@ -294,7 +285,7 @@ export function eyeTick(c, L) {
       e.blind = cl((e.blind || 0) + (e.heart >= 25 ? rr(3, 7) : e.heart <= -25 ? rr(1, 5) : rr(2, 6)));
       if (e.blind >= 40 && e.blind < 70 && roll(40)) P(L, "The edges of things have gone soft. You have started turning your head to see what you used to see straight on.", "b");
       if (e.blind >= 70) { c.stats.gen = cl(c.stats.gen - 2); if (roll(30)) P(L, "You are going blind. Everyone who has ever had these eyes went blind and you knew that when you started.", "b"); }
-      if (e.blind >= 100 && !e.blindDone) { e.blindDone = true; c.stats.gen = cl(c.stats.gen - 20); addTitle(c, "Went blind"); P(L, "It is dark now. You can still fight, you have been fighting by sound for two years, but the eyes are finished.", "b"); }
+      if (e.blind >= 100 && !e.blindDone) { e.blindDone = true; c.stats.gen = cl(c.stats.gen - (e.trained ? 6 : 20)); addTitle(c, "Went blind"); P(L, "It is dark now. You can still fight, you have been fighting by sound for two years, but the eyes are finished.", "b"); }
     }
   }
 }
@@ -361,8 +352,7 @@ export function totaForge(c, L, name) {
   if ((c.natures || []).includes(k.n)) { P(L, k.n + " is already yours.", "n"); return; }
   const miss = k.of.filter((x) => !(c.natures || []).includes(x));
   if (miss.length) { P(L, "Three at once means holding all three. You would need " + joinList(miss) + " first.", "b"); return; }
-  if (!door(c, L, "tota")) return;
-  const t = totaTeacher(c, k);
+  if (!door(c, L, "tota")) return; const t = totaTeacher(c, k);
   if (!roll(worn(c, "tota", totaOdds(c, k)))) {
     tried(c, "tota");
     const d = rr(6, 16);
@@ -375,6 +365,10 @@ export function totaForge(c, L, name) {
     ]) + (t ? " " + NAMED[t].name + " watched, and said it was closer than they had been at your age." : "") + " −" + d + " health.", "b");
     return;
   }
+  totaGrant(c, L, name);
+}
+export function totaGrant(c, L, name) {
+  const k = KEKKEI_TOTA.find((x) => x.n === name); if (!k) return false; const t = totaTeacher(c, k);
   c.natures.push(k.n);
   c.tota = k.n;
   k.j.forEach((j) => { if (MOVES[j] && !c.jutsu.includes(j)) c.jutsu.push(j); });
@@ -419,6 +413,9 @@ export function rinneganOpen(c, L, how) {
   return true;
 }
 
+/* the Byakugan, gone as far as it goes */
+export function tenseiganOpen(c, L) { if (!c.eye || c.eye.t !== "Byakugan" || c.eye.tenseigan) return false; c.eye.tenseigan = true; addTitle(c, "Tenseigan"); ["Tenseigan Chakra Mode", "Truth-Seeking Orbs"].forEach((j) => learn(c, L, j)); c.stats.nin = cl(c.stats.nin + 10); c.stats.cha = cl(c.stats.cha + 10); P(L, "Your eyes turned. They are pale blue, and ringed, and older than your clan.", "e"); newsItem(c, c.name + " has been seen with eyes that the Hyuga elders will not discuss. They did all stand up.", "BINGO BOOK", true); chron(c, { txt: c.name + " awakened the Tenseigan.", cat: "legend", big: true, line: c.name }); return true; }
+
 export const beastsHeld = (c) => {
   const s = new Set();
   (c.beastsSealed || []).forEach((n) => { const b = BEASTS.find((x) => x.name === n); if (b) s.add(b.id); });
@@ -461,7 +458,7 @@ export function beastWhere(c, b) {
   if (c.world && (c.world.akTaken || []).includes(b.id)) return { k: "statue", t: "In the Akatsuki's statue" };
   const h = c.world && c.world.hosts ? c.world.hosts[b.id] : null;
   if (h && h.alive !== false && h.name && !h.loose) return { k: "host", t: vNameOf(h.village || b.v) + " · host: " + h.name, host: h.name, vid: h.village || b.v };
-  return { k: "loose", t: "Loose: no host, somewhere in the " + ((VILLAGES.find((v) => v.id === b.v) || {}).land || "wild"), vid: b.v };
+  return { k: "loose", t: "Free, somewhere in the " + ((VILLAGES.find((v) => v.id === b.v) || {}).land || "wild"), vid: b.v };
 }
 
 

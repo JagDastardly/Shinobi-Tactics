@@ -5,7 +5,7 @@ import { P, assignNature, cl, learn, pick, power, roll, rr } from "../core/helpe
 import { BEASTS, CLANS } from "../data/villages.js";
 import { gradeIdx } from "../core/grades.js";
 import { KEYS, RULES, aptOf, bonds, capacity, destinyOf, fxOf, grow, openTo, powersOf } from "../core/growth.js";
-import { APT, BOONS, BUDGET, MAX_BACK, MAX_TRAITS, POWERS, TEMPERS, TRAITS, clanCost } from "../data/gifts.js";
+import { APT, BOONS, BUDGET, GREAT, MAX_BACK, MAX_TRAITS, PERKS, POWERS, TEMPERS, TRAITS, boonsCost, clanCost, greatNeeds, greatOf } from "../data/gifts.js";
 import { CANON_TEMPER, CANON_WAY } from "../data/nindo.js";
 import { houseSum } from "../data/house.js";
 import { GEAR_BONUS, onHeir, onYear } from "./registry.js";
@@ -13,6 +13,7 @@ import { JUTSU, MOVES, SPECIALTIES } from "../data/jutsu.js";
 import { ready } from "../data/training.js";
 import { lucky, unlucky } from "../core/luck.js";
 import { noteEarned } from "../data/looks.js";
+import { fit } from "../core/know.js";
 
 export const STAT_N = { nin: "Ninjutsu", tai: "Taijutsu", gen: "Genjutsu", cha: "Chakra", con: "Control", spd: "Speed", str: "Strength", int: "Intellect" };
 GEAR_BONUS.push((c, stat) => Math.round(fxOf(c)[stat] || 0));
@@ -118,7 +119,7 @@ onYear("nature", (c, L) => {
   c.yr = { at: snap(c), t: {} };
 });
 /* what somebody of this rank could be taught, and is ready for */
-export function teachable(c, tier) { const out = []; ["general", ...(c.natures || [])].concat(c.specialty ? [(SPECIALTIES.find((s) => s.id === c.specialty) || {}).pool] : [], c.kg ? [c.kg] : [], c.eye ? [c.eye.t] : []).forEach((p) => (JUTSU[p] || []).forEach(([n, t]) => { if (t <= tier && MOVES[n] && (MOVES[n].tier || 2) < 6 && !c.jutsu.includes(n) && ready(c, n) && !out.includes(n)) out.push(n); })); return out; }
+export function teachable(c, tier) { const out = []; ["general", ...(c.natures || [])].concat(c.specialty ? [(SPECIALTIES.find((s) => s.id === c.specialty) || {}).pool] : [], c.kg ? [c.kg] : [], c.eye ? [c.eye.t] : []).forEach((p) => (JUTSU[p] || []).forEach(([n, t]) => { if (t <= tier && MOVES[n] && (MOVES[n].tier || 2) < 6 && fit(c, n) && !c.jutsu.includes(n) && ready(c, n) && !out.includes(n)) out.push(n); })); return out; }
 /* what every Academy sends you out with */
 export function schooled(c, L) { ["Substitution Jutsu", "Clone Jutsu", "Leaf Whirlwind"].forEach((n) => { if (MOVES[n] && !c.jutsu.includes(n)) c.jutsu.push(n); }); if (!(c.natures || []).length) assignNature(c, L); const own = teachable(c, 1).concat(teachable(c, 2)).filter((n) => (c.natures || []).some((k) => (JUTSU[k] || []).some((q) => q[0] === n))); if (own.length) c.jutsu.push(own[0]); P(L, "You came out of it with " + c.jutsu.length + " techniques you can do half asleep.", "g"); }
 
@@ -127,17 +128,17 @@ export function schooled(c, L) { ["Substitution Jutsu", "Clone Jutsu", "Leaf Whi
    most at creation is rarest at birth. w: on a trait says otherwise */
 export const weightOf = (id) => { const t = TRAITS[id]; return t.w !== undefined ? t.w : [0, 10, 10, 7, 4, 3][Math.min(5, Math.abs(t.cost || 1))]; };
 const wpick = (list) => { const tot = list.reduce((a, id) => a + weightOf(id), 0); let x = Math.random() * tot; for (const id of list) { x -= weightOf(id); if (x <= 0) return id; } return list[list.length - 1]; };
-/* one birth in a hundred, and most of those have a Destiny to match */
-const isProdigy = (destiny) => roll(destiny >= 99 ? 40 : 0.2);
+/* one birth in a hundred, whatever their Destiny: the trait must not give the number away */
+const isProdigy = () => roll(1);
 export const rarityOf = (id) => { const t = TRAITS[id]; if (!t || !t.born) return null; if (t.rare) return "About one birth in a hundred"; const w = weightOf(id); return w >= 10 ? "Common" : w >= 7 ? "Fairly common" : w >= 3 ? "Uncommon" : "Rare"; };
 const pool = (kind) => Object.keys(TRAITS).filter((k) => TRAITS[k].born && !TRAITS[k].rare && TRAITS[k].kind === kind && k !== "host");
-export function rollGifts(destiny, few) {
+export function rollGifts(destiny, few) { void destiny;
   const list = [], apt = {}; const add = (id) => { if (id && !clash(list, id)) list.push(id); };
-  if (isProdigy(destiny)) add("prodigy"); else if (roll(few ? 32 : 62)) add(wpick(roll(16) ? pool("mixed") : pool("gift")));
+  if (isProdigy()) add("prodigy"); else if (roll(few ? 32 : 62)) add(wpick(roll(16) ? pool("mixed") : pool("gift")));
   if (roll(few ? 8 : 20)) add(wpick(pool("gift"))); if (roll(few ? 24 : 50)) add(wpick(pool("flaw"))); if (roll(few ? 5 : 14)) add(wpick(pool("flaw")));
   const born = few ? list : bornWith(list); if (!few && born.length === 2 && roll(18)) add2(born, roll(50) ? "gift" : "flaw");
   const ks = KEYS.slice().sort(() => Math.random() - 0.5); if (roll(few ? 25 : 65)) apt[ks[0]] = roll(12) ? 2 : 1; if (roll(few ? 8 : 30)) apt[ks[1]] = 1; if (roll(few ? 15 : 50)) apt[ks[2]] = -1; if (roll(20)) apt[ks[3]] = -1;
-  return { traits: born.slice(0, MAX_TRAITS), apt };
+  return { traits: born, apt };
 }
 /* one more of a kind, if there is one that fits with the rest */
 function add2(list, kind) { const l = pool(kind).filter((k) => k !== "vessel" && !clash(list, k)); if (l.length) list.push(wpick(l)); }
@@ -147,25 +148,38 @@ export const temperOf = (c) => { const t = (c.traits || []).find((x) => TRAITS[x
 /* three to choose from. A child may see one of their parent's among them */
 export function temperPick(from) { const l = TEMPERS.slice().sort(() => Math.random() - 0.5); return from && TEMPERS.includes(from) && roll(65) ? [from].concat(l.filter((x) => x !== from).slice(0, 2)).sort(() => Math.random() - 0.5) : l.slice(0, 3); }
 export function setTemper(c, id) { c.traits = (c.traits || []).filter((t) => !(TRAITS[t.id] && TRAITS[t.id].temper)).concat([{ id, lv: 0, xp: 0, y: c.age, from: "temper" }]); }
-export function giftCost(g, clan) { const t = (g.traits || []).map((id) => TRAITS[id].cost); const a = Object.values(g.apt || {}).map((n) => APT[n][1]); const all = t.concat(a); const back = all.filter((n) => n < 0).reduce((x, n) => x - n, 0); return { spent: all.filter((n) => n > 0).reduce((x, n) => x + n, 0) + clanCost(clan), back: Math.min(MAX_BACK, back), over: Math.max(0, back - MAX_BACK) }; }
+export function giftCost(g, clan) { const great = greatOf(g.traits); const t = (g.traits || []).map((id) => (great && TRAITS[id].kind === "flaw" ? 0 : GREAT[id] || TRAITS[id].cost)); const a = Object.values(g.apt || {}).map((n) => APT[n][1]); const all = t.concat(a); const back = all.filter((n) => n < 0).reduce((x, n) => x - n, 0); return { spent: all.filter((n) => n > 0).reduce((x, n) => x + n, 0) + clanCost(clan), back: Math.min(MAX_BACK, back), over: Math.max(0, back - MAX_BACK) }; }
 export const giftLeft = (g, clan, extra) => { const k = giftCost(g, clan); return BUDGET + (extra || 0) + k.back - k.spent; };
 /* why this one cannot be picked, or null */
-export function giftBlock(g, id, left, free) { const list = g.traits || []; if (list.includes(id)) return null; const by = list.find((q) => clash([q], id)); if (by) return "Not together with " + TRAITS[by].n; if (free) return null; if (TRAITS[id].rare) return "Only in Unleashed, or by luck"; if (list.length >= MAX_TRAITS) return "Four is as many as anybody is"; if (TRAITS[id].cost > left) return "Not enough points"; return null; }
+export function giftBlock(g, id, left, free, clan) { const list = g.traits || []; if (list.includes(id)) return null; const by = list.find((q) => clash([q], id)); if (by) return "Not together with " + TRAITS[by].n; if (free) return null; if (GREAT[id]) { const other = greatOf(list); if (other) return "One Great Gift to a person"; const no = greatNeeds(list); if (no) return no; }
+  if (TRAITS[id].kind !== "flaw" && countGifts(list) >= MAX_TRAITS) return "Six gifts is the most anybody has"; const after = giftCost({ ...g, traits: list.concat([id]) }, clan === undefined ? null : clan); const now = giftCost(g, clan === undefined ? null : clan); if (left - (after.spent - after.back) + (now.spent - now.back) < 0) return "Not enough points"; return null; }
+/* flaws are not counted. A set that has a Great Gift has to keep its drawbacks */
+export const countGifts = (list) => (list || []).filter((id) => TRAITS[id] && TRAITS[id].kind !== "flaw").length;
+export const setHolds = (list) => countGifts(list) <= MAX_TRAITS && (list || []).filter((id) => GREAT[id]).length <= 1 && (!greatOf(list) || !greatNeeds(list));
 
 const CANON = { naruto: ["vessel", "outcast", "hot"], sasuke: ["genius", "spark"], sakura: ["control", "mind"], hinata: ["timid", "control"], shikamaru: ["mind"], neji: ["genius", "body"], gaara: ["reserves", "outcast"], kakashiY: ["genius", "quick"], madara: ["prodigy", "vessel"], hashirama: ["prodigy", "iron"], narutoK: ["vessel", "beloved", "reserves"], minatoK: ["genius", "feet"] };
-export const newDestiny = (twice) => (twice ? Math.max(rr(1, 100), rr(1, 100)) : rr(1, 100));
+/* again: how many more times it is rolled. The best is kept */
+export const newDestiny = (again) => { let d = rr(1, 100); for (let i = 0; i < (+again || 0); i++) d = Math.max(d, rr(1, 100)); return d; };
 /* a new life, from what was picked on the creation screen or from nothing at all */
 export function begun(ch, draft, cs) {
-  const boons = (draft && draft.boons) || {}; ch.mode = draft && draft.mode === "unleashed" ? "unleashed" : "normal"; ch.traits = []; ch.apt = {}; ch.destiny = newDestiny(boons.star);
+  const boons = (draft && draft.boons) || {}; ch.mode = draft && draft.mode === "unleashed" ? "unleashed" : "normal"; ch.traits = []; ch.apt = {}; ch.destiny = newDestiny(boons.star || 0); ch.fateMode = draft && draft.fateMode === "naruto" ? "naruto" : "neji";
   if (cs && cs.era) { const s = cs.stats || {}; KEYS.forEach((k) => { const v = s[k] || 0; ch.apt[k] = v >= 85 ? 3 : v >= 60 ? 2 : v >= 42 ? 1 : 0; }); ch.traits = (CANON[cs.id] || (cs.role === "kage" ? ["genius", "reserves"] : ["quick"])).map((id) => ({ id, lv: 1, xp: 0, y: 0, from: "birth" })); ch.destiny = rr(88, 100); if (CANON_TEMPER[cs.id]) setTemper(ch, CANON_TEMPER[cs.id]); if (CANON_WAY[cs.id]) ch.canonWay = CANON_WAY[cs.id]; }
   else {
     const g = (draft && draft.gifts) || rollGifts(ch.destiny); ch.apt = { ...(g.apt || {}) }; ch.traits = bornWith(g.traits || [], ch.mode === "unleashed" && (g.traits || []).length > 0).map((id) => ({ id, lv: 1, xp: 0, y: 0, from: "birth" }));
     if (has(ch, "host") && !ch.beast) { const local = BEASTS.filter((b) => b.v === ch.village); if (local.length && (ch.year || 0) >= 905) { const b = pick(local); ch.beast = { id: b.id, name: b.name, tails: b.tails, nat: b.nat, stage: 0, rel: 0 }; } else ch.traits = ch.traits.map((t) => (t.id === "host" ? { ...t, id: "vessel" } : t)); }
     KEYS.forEach((k) => { ch.stats[k] = cl(ch.stats[k] + aptOf(ch, k) * 3, 3); });
-    const cost = Object.entries(boons).reduce((a, [id, n]) => a + (BOONS[id] ? BOONS[id].cost * n : 0), 0); if (cost) { if (spendPoints(cost, "new" + Date.now())) { if (boons.vessel) ch.kin = { vessel: 1 }; BT(ch).n += boons.walls || 0; } }
+    const cost = boonsCost(boons); if (cost && spendPoints(cost, "new" + Date.now())) { if (boons.vessel) ch.kin = { vessel: 1 }; BT(ch).n += boons.walls || 0; givePerks(ch, boons); }
+    /* points nobody spent become a head start in what they are best at */
+    if (draft && draft.gifts && ch.mode === "normal") { const over = Math.min(6, giftLeft(g, CLANS.find((x) => x.n === ch.clan), boons.gift || 0)); if (over > 0) { const k = KEYS.slice().sort((a, b) => aptOf(ch, b) - aptOf(ch, a) || ch.stats[b] - ch.stats[a])[0]; ch.stats[k] = cl(ch.stats[k] + over); } }
+    if (!(draft && draft.gifts)) hideProdigy(ch);
   }
-  BT(ch); deeds(ch, [], true); ch.yr = { at: snap(ch), t: {} };
+  ch.destiny0 = ch.destiny; BT(ch); deeds(ch, [], true); ch.yr = { at: snap(ch), t: {} };
 }
+/* perks that last one life: what they are is in data/gifts.js, what they do is read where it matters */
+export function givePerks(ch, b) { const got = {}; PERKS.forEach((id) => { if (b[id]) got[id] = b[id]; }); if (!Object.keys(got).length) return; ch.kin = { ...(ch.kin || {}), perks: got }; if (got.wealth) ch.ryo = (ch.ryo || 0) + 60000 * got.wealth; if (got.name) ch.standing = cl((ch.standing || 0) + 7 * got.name); }
+/* nobody knows it of a baby. It shows at about eight, so there is nothing to restart for */
+export function hideProdigy(ch) { if ((ch.age || 0) >= 7 || !has(ch, "prodigy")) return; ch.traits = ch.traits.filter((t) => t.id !== "prodigy"); ch.later = { id: "prodigy", at: rr(7, 9) }; if (!ch.traits.some((t) => TRAITS[t.id].kind === "gift")) bornWith(ch.traits.map((t) => t.id)).forEach((id) => { if (!ch.traits.some((t) => t.id === id)) ch.traits.push({ id, lv: 1, xp: 0, y: 0, from: "birth" }); }); }
+onYear("what nobody had noticed", (c, L) => { const w = c.later; if (!w || c.age < w.at) return; delete c.later; if (has(c, w.id)) return; c.traits = (c.traits || []).filter((t) => !clash([t.id], w.id)).concat([{ id: w.id, lv: 1, xp: 0, y: c.age, from: "birth" }]); P(L, "A visiting jonin watched you practise for a morning, sent for somebody else, and they both watched. You are a " + TRAITS[w.id].n + ". Nobody in the village has seen one since before you were born.", "e"); });
 /* a life that began before any of this. It keeps all it has */
 export function graft(c) {
   if (c.destiny) return; c.destiny = newDestiny(); c.apt = c.apt || {}; KEYS.forEach((k) => { const v = c.stats[k] || 0; c.apt[k] = v >= 88 ? 2 : v >= 62 ? 1 : 0; });
@@ -178,12 +192,12 @@ export function graft(c) {
 export function childOf(p, s) {
   const o = s === undefined ? p.spouse : s, og = (o && o.gift) || { traits: [], apt: {} }; const apt = {}; KEYS.forEach((k) => { const mineA = aptOf(p, k), theirs = Math.max(-1, Math.min(2, og.apt[k] || 0)), a = theirs > mineA && roll(38) ? theirs : theirs < mineA && roll(14) ? theirs : mineA, top = Math.max(gradeIdx(p.stats[k] || 0), ((p.bt || {}).open || {})[k] || 0); let n = a > 0 && roll(55) ? a : a < 0 && roll(25) ? -1 : 0; if (n < 2 && roll(top >= 6 ? 60 : top >= 5 ? 45 : top >= 4 ? 25 : 0)) n += 1; if (n > 2 && !roll(25)) n = 2; if (n) apt[k] = n; });
   const list = [], from = {}; (p.traits || []).forEach((t) => { const D = TRAITS[t.id]; if (!D || !D.born || t.id === "host") return; if ((D.kind === "flaw" ? unlucky : lucky)(p, D.rare ? 10 : D.kind === "flaw" ? 26 : 30 + t.lv * 10 + houseSum(p, "kin") * 7) && !clash(list, t.id)) list.push(t.id); });
-  og.traits.forEach((id) => { const D = TRAITS[id]; if (D && D.born && list.length < MAX_TRAITS && roll(D.kind === "flaw" ? 24 : 32) && !clash(list, id)) { list.push(id); from[id] = 1; } });
-  rollGifts(50, true).traits.forEach((id) => { if (list.length < MAX_TRAITS && !clash(list, id) && (id !== "prodigy" || roll(30))) list.push(id); });
+  og.traits.forEach((id) => { const D = TRAITS[id]; if (D && D.born && countGifts(list) < MAX_TRAITS && roll(D.kind === "flaw" ? 24 : 32) && !clash(list, id)) { list.push(id); from[id] = 1; } });
+  rollGifts(50, true).traits.forEach((id) => { if (countGifts(list) < MAX_TRAITS && !clash(list, id) && (id !== "prodigy" || roll(30))) list.push(id); });
   return { apt, traits: list.map((id) => ({ id, lv: roll(60) ? 0 : 1, xp: 0, y: 0, from: (p.traits || []).some((t) => t.id === id) ? "family" : from[id] ? "other" : "birth" })), half: o && o.clan && o.clan !== "Civilian-born" && o.clan !== p.clan ? o.clan : null };
 }
-export const bestGift = (c) => (c.traits || []).filter((t) => TRAITS[t.id] && TRAITS[t.id].born && TRAITS[t.id].kind !== "flaw" && t.id !== "host").sort((a, b) => TRAITS[b.id].cost * (b.lv + 1) - TRAITS[a.id].cost * (a.lv + 1))[0] || null;
-export const bequestCost = (b) => Object.entries(b || {}).reduce((a, [id, n]) => a + (BOONS[id] ? BOONS[id].cost * n : 0), 0);
+export const bequestCost = boonsCost;
+export const bestGifts = (c) => (c.traits || []).filter((t) => TRAITS[t.id] && TRAITS[t.id].born && TRAITS[t.id].kind !== "flaw" && t.id !== "host").sort((a, b) => TRAITS[b.id].cost * (b.lv + 1) - TRAITS[a.id].cost * (a.lv + 1));
 /* the best grade of power a life reached, so that growing old does not cost the children anything */
 const best = (c) => Math.max(gradeIdx(power(c)), c.bestPower || 0);
 onHeir("nature", (old, nc) => {
@@ -193,9 +207,9 @@ onHeir("nature", (old, nc) => {
   nc.temperAsk = temperPick(parent);
   if (B.clean) nc.traits = nc.traits.filter((t) => TRAITS[t.id].kind !== "flaw");
   bornWith(nc.traits.map((t) => t.id), !!B.clean).forEach((id) => { if (!nc.traits.some((t) => t.id === id)) nc.traits.push({ id, lv: 0, xp: 0, y: 0, from: "birth" }); });
-  if (B.whole) { const t = bestGift(old); if (t) { nc.traits = nc.traits.filter((x) => x.id !== t.id && !clash([x.id], t.id)).concat([{ id: t.id, lv: t.lv, xp: 0, y: 0, from: "family" }]); } }
+  bestGifts(old).slice(0, B.whole || 0).reverse().forEach((t) => { nc.traits = nc.traits.filter((x) => x.id !== t.id && !clash([x.id], t.id)).concat([{ id: t.id, lv: t.lv, xp: 0, y: 0, from: "family" }]); });
   const top = KEYS.slice().sort((a, b) => (old.stats[b] || 0) - (old.stats[a] || 0)); for (let i = 0; i < (B.apt || 0); i++) { const k = top.find((q) => (nc.apt[q] || 0) < 2); if (k) nc.apt[k] = (nc.apt[k] || 0) + 1; }
-  nc.destiny = newDestiny(B.star); const kin = old.kin || {}; nc.kin = { pot: Math.min(16, (kin.pot || 0) + [0, 0, 0, 1, 3, 4, 5, 6][best(old)]), vessel: B.vessel || kin.vessel ? 1 : 0 };
+  nc.destiny = newDestiny(B.star || 0); const kin = old.kin || {}; nc.kin = { pot: Math.min(16, (kin.pot || 0) + [0, 0, 0, 1, 3, 4, 5, 6][best(old)]), vessel: B.vessel || kin.vessel ? 1 : 0 };
   KEYS.forEach((k) => { nc.stats[k] = Math.max(6, Math.min(44, nc.stats[k])); }); nc.bt = null; const bt = BT(nc); deeds(nc, [], true); bt.n = 2 + (B.walls || 0); nc.yr = { at: snap(nc), t: {} };
   const held = powersOf(nc).length; if (held > capacity(nc)) nc.bear0 = held;
 });
@@ -218,3 +232,4 @@ export function tally(c) {
 }
 export function bank(c) { const v = ledger(), id = "life:" + idOf(c); if (v.seen.includes(id)) return false; const t = tally(c); put({ n: v.n + t.sum, all: v.all + t.sum, seen: v.seen.concat([id]) }); return true; }
 export { CLANS, POWERS, openTo };
+

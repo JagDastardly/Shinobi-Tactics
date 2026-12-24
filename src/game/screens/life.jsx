@@ -3,6 +3,7 @@ import React from "react";
 import { describe } from "../data/looks.js";
 import { lookOfLife } from "../ui/figures.js";
 import { Face, Figure } from "../ui/look.jsx";
+import { PlacePicture, homeSky } from "../ui/places.jsx";
 
 import { gradAge, gradLine } from "../systems/gradlaw.js";
 
@@ -38,6 +39,7 @@ import { FOLK_ROLES, folkReq, folkVillageName } from "../life/folk.js";
 import { CANON_MISSIONS, RANK_MIN, missionOpen } from "../data/missions.js";
 import { bornClan } from "../clans/ladder.js";
 import { EraArt, Icon, ON, VillageArt, glass } from "../ui/art.jsx";
+import { carvedOf } from "../ui/mountain.js";
 import { grade } from "../core/grades.js";
 
 import { readyWalls } from "../modals/self.jsx";
@@ -115,7 +117,7 @@ export function lifeScreen(game) {
         child: { kick: "GROWING UP", title: "Growing up in " + placeName, text: c.age < 4 ? "You are too small to do much yet. Each year brings one moment, and what you do in it says something about you. At four, you start to have time of your own." : "You have a little time of your own now: some for play, some for people. The Academy starts at six.", go: c.age < 4 ? { l: "Advance to " + AH(c.year + 1), on: () => ageUp(), k: "advance" } : { l: hasTime(c, "own") ? "Play" : "Your family", on: () => (hasTime(c, "own") ? setModal("train") : setModal("char:bonds")), dis: c.actions < 1, k: "train" } },
         academy: { kick: pre ? "THE TRAINING YARD" : "THE ACADEMY", title: pre ? "The training yard" : "Life at the Academy", text: "Seals, kunai, clones." + (c.age < gradAge(c) ? " Graduation is in " + (gradAge(c) - c.age) + " year" + (gradAge(c) - c.age === 1 ? "" : "s") + ", unless the law changes." : ""), go: { l: "Train", on: () => setModal("train"), dis: c.actions < 1, k: "train" } },
         genin: { kick: "A MISSION IS WAITING", title: pre ? "The war band rides out" : "The mission desk", text: pre ? "Raids, escorts, and the fights the clan is paid for." : "D-ranks, C-ranks, and the odd one that turns into something else. Your squad is waiting.", go: actOf("mission", "Take a mission") },
-        chunin: { kick: "TRUSTED NOW", title: pre ? "The clan trusts you with others" : "Missions, and the border", text: pre ? "You lead raids now, and walk the edge of the clan lands." : "Chunin lead missions and walk the line. The tower is writing your name down for both.", go: actOf("mission", "Take a mission"), alt: [{ l: "Walk the border", on: () => patrolUi("start"), dis: c.actions < 1, k: "border" }] },
+        chunin: { kick: "TRUSTED NOW", title: pre ? "The clan trusts you with others" : "Missions, and the border", text: pre ? "You lead raids now, and walk the edge of the clan lands." : "Chunin lead missions and walk the line. The tower is writing your name down for both.", go: actOf("mission", "Take a mission"), alt: [{ l: "Border patrol", on: () => patrolUi("start"), dis: c.actions < 1, k: "border" }] },
         jonin: { kick: "THE VILLAGE LEANS ON YOU", title: pre ? "A captain's year" : "A jonin's year", text: "A-ranks and S-ranks, a cell of your own to raise, and the duties nobody else will take.", go: actOf("mission", "Take a mission") },
         anbu: { kick: "NO NAME ON THE FILE", title: TT(c, "anbuName"), text: "There is a file on the desk in the room under the tower, and it has no mission number.", go: { l: "Open the file", on: () => setModal("anbu"), dis: c.actions < 1, k: "anbu" } },
         kage: { kick: "THE SEAT", title: pre ? "The clan is yours" : "The village is yours", text: "Decrees, the council, the treasury, and whoever is testing your borders this year.", go: actOf("rule", null, "rule") },
@@ -141,7 +143,7 @@ export function lifeScreen(game) {
       jutsu: () => fromAct("jutsu"),
       streets: () => c.age >= 6 ? { k: "streets", l: c.rogue ? "The people you left" : "Walk through " + folkVillageName(c), s: folkAsks.length ? folkAsks.length + " of them could use your help" : "The people who live there", icon: "people", on: () => folkUi("open") } : null,
       mission: () => fromAct("mission"),
-      border: () => !c.rogue && c.rank >= 2 ? { k: "border", l: "Walk the border", s: "Three stops along the line", icon: "war", on: () => patrolUi("start"), dis: c.actions < 1 } : null,
+      border: () => !c.rogue && c.rank >= 2 ? { k: "border", l: "Border patrol", s: "Three stops along the line", icon: "war", on: () => patrolUi("start"), dis: c.actions < 1 } : null,
       students: () => fromAct("students"),
       anbu: () => c.anbu ? { k: "anbu", l: "Black ops", s: "The file with no number", icon: "bingo", on: () => setModal("anbu"), dis: c.actions < 1 } : null,
       rule: () => fromAct("rule"),
@@ -339,8 +341,8 @@ export function lifeScreen(game) {
           {dest === "home" && (
             <div className="v13-home sl-in">
               <section className="v13-hero" aria-label="Your shinobi">
-                <div className="v13-hero-img" style={{ backgroundImage: "url(img/home.webp)" }} />
-                <div className="v13-hero-veil" />
+                <div className="v13-hero-img"><PlacePicture place="room" sky={homeSky(c)} faces={c.village === "konoha" && homeSky(c) === "day" ? carvedOf(c) : undefined} /></div>
+                <div className="v13-hero-veil" /><Figure className="v13-hero-you" look={lookOfLife(c)} w={200} h={300} left />
                 <div className="v13-hero-in">
                   <div className="v13-kick" style={{ color: "#f0c27a" }}>YEAR {c.year} AH {"·"} AGE {c.age} {"·"} {chap.n.toUpperCase()}</div>
                   <h1 className="v13-hero-name" style={{ color: HERO_TXT }}>{c.name}{c.epithet ? <span className="v13-hero-ep">{c.epithet}</span> : null}</h1>
@@ -412,7 +414,7 @@ export function lifeScreen(game) {
 
                 <aside className="v13-col v13-col-b v13-panel" style={{ ...glass() }}>
                   <Sect t="NEEDS ATTENTION" extra={situ.length > pend.length + (chapter.from && situ.some((a) => a.k === chapter.from) ? 1 : 0) ? <button onClick={() => setModal("board")} className="v13-link" style={{ color: accent }}>All {situ.length}</button> : null}>
-                    {!pend.length && <p className="v13-p" style={{ color: T.dim }}>{situ.length ? "Nothing else is waiting on you." : "Nothing is waiting on you. That will not last."}</p>}
+                    {!pend.length && <p className="v13-p" style={{ color: T.dim }}>{situ.length ? "Nothing else needs you right now." : "Nothing needs you right now."}</p>}
                     {pend.map((a) => (
                       <button key={a.k} onClick={() => goTo(a.go)} className="v13-pend" style={{ borderColor: SC[a.sev] + "55", background: SC[a.sev] + "0f" }}>
                         <span className="v13-dot" style={{ background: SC[a.sev] }} />
@@ -456,7 +458,7 @@ export function lifeScreen(game) {
           {dest === "explore" && !c.rogue && (
             <div className="sl-in">
               <section className="v13-banner">
-                <div className="v13-banner-art">{hasVillage && !c.rogue ? <VillageArt vid={c.village} height="100%" /> : <EraArt era={c.era} height="100%" />}</div>
+                <div className="v13-banner-art">{hasVillage && !c.rogue ? <VillageArt vid={c.village} c={c} height="100%" /> : <EraArt era={c.era} height="100%" />}</div>
                 <div className="v13-banner-veil" />
                 <div className="v13-banner-in">
                   <div className="v13-kick" style={{ color: "#f0c27a" }}>EXPLORE</div>
@@ -533,9 +535,9 @@ export function lifeScreen(game) {
               { k: "village", n: "Old Village (Night)", art: "village", icon: "people",
                 fact: c.folk ? c.folk.list.filter((f) => f.alive !== false && f.bond >= 35).length + " of them still ask about you" : "Nobody you know is awake",
                 rows: P_("streets").rows || null, note: "After dark, in " + HV + ", for a few minutes at a time.", acts: [{ l: c.folk ? "The whole street" : "Go after dark", on: () => folkUi("open") }] },
-              { k: "clan", n: A("myclan") && c.clan !== "Civilian-born" ? "The " + c.clan : "Land of Your Own", art: null, icon: "clans", fact: c.clanWar ? "At war with the " + c.clanWar.foe : c.house && Object.keys(c.house.hurt || {}).length ? "Part of it is still a ruin" : c.house ? "Somewhere with your name on it" : "Nowhere is yours yet", note: "Land does not care who is looking for you.",
+              { k: "clan", n: A("myclan") && c.clan !== "Civilian-born" ? "The " + c.clan : "Land of Your Own", art: "land", icon: "clans", fact: c.clanWar ? "At war with the " + c.clanWar.foe : c.house && Object.keys(c.house.hurt || {}).length ? "Part of it is still a ruin" : c.house ? "Somewhere with your name on it" : "Nowhere is yours yet", note: "Land does not care who is looking for you.",
                 acts: [{ l: c.house && bornClan(c) ? "The compound" : "Go there", on: () => setModal(c.house && bornClan(c) ? "compound" : "myclan") }, { l: "Clan Relations", on: () => setModal("realm") }] },
-              A("summitraid") ? { k: "summit", n: "The Kage Summit", art: null, icon: "war", fact: A("summitraid").sub, acts: [actOf("summitraid", "Go")] } : null,
+              A("summitraid") ? { k: "summit", n: "The Kage Summit", art: "border", icon: "war", fact: A("summitraid").sub, acts: [actOf("summitraid", "Go")] } : null,
               closed.length ? { k: "closed", n: closed[closed.length - 1].replace(/^the /, "The "), art: "closed", icon: "rule", fact: "They know your face there now.", locked: true } : null,
             ].filter(Boolean);
             const open = cards.find((x) => x.k === openPlace && !x.locked);
@@ -614,7 +616,7 @@ export function lifeScreen(game) {
                         <button key={x.k} data-place={x.k} className={"rd-card" + (on ? " is-on" : "") + (x.locked ? " is-locked" : "")} disabled={!!x.locked}
                           onClick={() => { if (!x.locked) { setOpenPlace(on ? null : x.k); setInl(null); } }} aria-expanded={x.locked ? undefined : !!on}
                           style={{ borderColor: on ? accent : x.locked ? T.line : "rgba(255,255,255,.09)", boxShadow: on ? "0 0 0 1px " + accent + ", 0 10px 26px " + accent + "33" : "none" }}>
-                          <span className="rd-art" style={x.art ? { backgroundImage: "url(img/road/" + x.art + ".webp)" } : { background: "linear-gradient(140deg," + T.panel2 + "," + accent + "33)" }} />
+                          <span className="rd-art" style={x.art ? undefined : { background: "linear-gradient(140deg," + T.panel2 + "," + accent + "33)" }}>{x.art && <PlacePicture place={x.art} />}</span>
                           <span className="rd-card-b">
                             <span className="rd-card-n" style={{ color: x.locked ? T.dim : T.text }}><Icon name={x.icon} size={14} color={x.locked ? T.dim : accent} />{x.n}</span>
                             <span className="rd-card-f" style={{ color: x.locked ? T.blood : T.soft }}>{x.locked ? "Closed · " : ""}{x.fact}</span>

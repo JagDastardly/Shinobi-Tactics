@@ -17,4 +17,6 @@ const BAD = [
 ];
 const FINE = /that that|had had|changelog|very very|now, now|yes, yes|no, no|again again/i; let n = 0, read = 0;
 walk(SRC).filter((f) => !/changelog|changes\.js/.test(f)).forEach((f) => { const s = fs.readFileSync(f, 'utf8'); for (const m of s.matchAll(/"((?:[^"\\\n]|\\.){24,})"/g)) { const x = m[1]; if ((x.match(/ /g) || []).length < 4 || /rgba|gradient|px |^import|=>|className/.test(x)) continue; read += 1; BAD.forEach(([re, why]) => { if (re.test(x) && !FINE.test((x.match(re) || [''])[0])) { n += 1; console.log(path.relative(SRC, f) + ':' + (s.slice(0, m.index).split('\n').length) + '  ' + why + '\n    ' + x.slice(0, 170)); } }); } });
+/* a heading is the name of the thing: docs/WRITING.md, rule 10 */
+walk(SRC).filter((f) => /modals|screens/.test(f)).forEach((f) => { for (const m of fs.readFileSync(f, 'utf8').matchAll(/<(?:Lab|Head) t="(?:\d+\. )?((?:What|How|Where|Why|Who|The way|Its|It)\b[^"]*)"/gi)) { n += 1; console.log(path.relative(SRC, f) + '  a heading that is not a name: ' + m[1]); } });
 console.log(read + ' lines read, ' + (n ? n + ' to look at' : 'nothing to look at')); process.exit(n ? 1 : 0);

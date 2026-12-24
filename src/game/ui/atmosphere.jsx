@@ -594,9 +594,10 @@ export function atmosphere(game) {
       .v13-main { max-width: 1180px; margin: 0 auto; padding: 16px 16px 48px; }
       .v13-kick { font-size: 12px; letter-spacing: .26em; font-weight: 800; }
       .v13-hero { position: relative; border-radius: 22px; overflow: hidden; min-height: clamp(240px, 32vw, 390px); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 24px 60px rgba(0,0,0,.45); margin-bottom: 16px; isolation: isolate; }
-      .v13-hero-img { position: absolute; inset: -3%; background-size: cover; background-position: center 42%; animation: v13-drift 28s ease-in-out infinite alternate; will-change: transform; }
+      .v13-hero-img { position: absolute; inset: -3%; animation: v13-drift 28s ease-in-out infinite alternate; will-change: transform; }
       @keyframes v13-drift { from { transform: scale(1.06) translate3d(-1%, 0, 0); } to { transform: scale(1) translate3d(1%, -1%, 0); } }
-      .v13-hero-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,7,11,.08) 0%, rgba(6,7,11,.26) 42%, rgba(6,7,11,.90) 100%), linear-gradient(90deg, rgba(6,7,11,.62) 0%, rgba(6,7,11,0) 64%); }
+      .v13-hero-you { position: absolute; right: 5%; bottom: -13%; width: auto !important; height: 88% !important; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+      .v13-hero-veil { pointer-events: none; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,7,11,.08) 0%, rgba(6,7,11,.26) 42%, rgba(6,7,11,.90) 100%), linear-gradient(90deg, rgba(6,7,11,.62) 0%, rgba(6,7,11,0) 64%); }
       .v13-hero-in { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 24px 20px; }
       .v13-hero-name { font-family: Georgia,'Times New Roman',serif; font-weight: 700; font-size: clamp(32px, 5.4vw, 56px); line-height: 1.02; letter-spacing: -.02em; margin: 8px 0 0; text-shadow: 0 2px 24px rgba(0,0,0,.6); }
       .v13-hero-ep { display: block; font-size: .36em; letter-spacing: 0; font-weight: 400; font-style: italic; margin-top: 4px; opacity: .85; }
@@ -786,7 +787,7 @@ export function atmosphere(game) {
         .v13-sug { min-height: 0; flex-direction: row; align-items: center; flex-wrap: wrap; }
         .v13-sug-s { flex-basis: 100%; padding-left: 26px; margin-top: -4px; }
         .v13-grid2 { grid-template-columns: minmax(0, 1fr); }
-        .v13-hero { border-radius: 18px; min-height: 300px; }
+        .v13-hero { border-radius: 18px; min-height: 300px; } .v13-hero-you { right: -9%; bottom: -3%; height: 62% !important; } .v13-hero-in .v13-kick { max-width: 72%; }
         .v13-hero-in { padding: 18px 16px 16px; }
         .v13-places { grid-template-columns: minmax(0, 1fr); }
         .v13-irows { grid-template-columns: minmax(0, 1fr); }

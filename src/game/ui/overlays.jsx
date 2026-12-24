@@ -13,7 +13,7 @@ export function bgModeOverlay(game) {
     <div style={{ position: "fixed", inset: 0, zIndex: 0, pointerEvents: "none" }}>
       <div style={{ position: "absolute", inset: 0, opacity: theme.light ? .5 : .92 }}>
         {bgMode === "village" && villageExists(c, c.village)
-          ? <VillageArt vid={c.village} height="100%" />
+          ? <VillageArt vid={c.village} c={c} height="100%" />
           : <EraArt era={c.era} height="100%" />}
       </div>
       {/* just enough scrim to keep text legible over it, and no more */}
@@ -155,7 +155,7 @@ export function arrivalOverlay(game) {
       <div className={"arr-wrap" + (arrivalLeaving ? " arr-leave" : "")} onClick={dismissArrival}
         style={{ position: "fixed", inset: 0, zIndex: 68, overflow: "hidden", cursor: "pointer" }}>
         <div className="arr-art" style={{ position: "absolute", inset: 0 }}>
-          <VillageArt vid={arrival} height="100%" />
+          <VillageArt vid={arrival} c={game.c} height="100%" />
         </div>
         <div className="arr-veil" style={{ position: "absolute", inset: 0,
           background: "linear-gradient(180deg, rgba(4,5,10,.10) 0%, rgba(4,5,10,.42) 46%, rgba(4,5,10,.88) 100%)" }} />

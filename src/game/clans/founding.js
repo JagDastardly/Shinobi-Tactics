@@ -2,13 +2,14 @@
 import "./ladder.js"; /* load order: keep this line first */
 import { POWER_ROLES, PRICES } from "../data/blood.js";
 import { JUTSU, MOVES, NC } from "../data/jutsu.js";
+import { makeNature } from "../data/natures.js";
 
 
 /* ============================ FOUNDING A CLAN ============================ */
 /* a bloodline of your own: pick what it does, what it costs, and what it is called.
    the ability is generated into real moves, inherits down your line, and is written into the world. */
 export const KG_KINDS = [
-  { id: "dojutsu", n: "A dojutsu", d: "It lives in the eyes. Sees what nobody else sees, and takes something from you every time you open it.",
+  { id: "dojutsu", n: "Dojutsu", d: "A power of the eyes. Using it costs you something each time.",
     stat: "gen", moveKind: "gen", colour: "#c0392b",
     stages: ["Awakened", "Matured", "Perfected", "Transcendent"],
     verbs: ["Eye", "Sight", "Gaze", "Vision", "Pupil"],
@@ -31,7 +32,7 @@ export const KG_KINDS = [
       { at: 2, suffix: ["Eternal", "True", "Absolute", "Unbroken"], d: "It stopped costing what it used to cost and started costing something else." },
       { at: 3, suffix: ["Divine", "Origin", "Celestial", "First"], d: "There is an eye like this in the oldest records, and nobody believed those records." },
     ] },
-  { id: "release", n: "A chakra release", d: "Two natures forced into one. It is yours by blood and cannot be copied.",
+  { id: "release", n: "Chakra release", d: "Two chakra natures combined into one. It cannot be copied.",
     stat: "nin", moveKind: "nin", colour: "#4a8fd6",
     stages: ["Unstable", "Controlled", "Mastered"],
     verbs: ["Release", "Style", "Current", "Flow"],
@@ -41,7 +42,7 @@ export const KG_KINDS = [
       { id: "freeze", n: "stops a body where it stands", eff: "stun", cost: "chakra" },
       { id: "shield", n: "raises cover out of nothing", eff: "def", cost: "chakra" },
     ] },
-  { id: "body", n: "A body modification", d: "It is in the bone and the muscle. You do not run out of it, but it wears the body down.",
+  { id: "body", n: "Body modification", d: "A change to the body itself. Costs health instead of chakra.",
     stat: "tai", moveKind: "tai", colour: "#e0dcd0",
     stages: ["Latent", "Expressed", "Complete"],
     verbs: ["Body", "Frame", "Bone", "Form"],
@@ -51,7 +52,7 @@ export const KG_KINDS = [
       { id: "surge", n: "moves faster than a body should", eff: "atk", cost: "health" },
       { id: "regrow", n: "closes wounds as fast as they open", eff: "heal", cost: "health" },
     ] },
-  { id: "sensory", n: "A sensory bloodline", d: "It works at range, quietly, and most people never know it was used on them.",
+  { id: "sensory", n: "Sensory", d: "A power of the mind and senses. Works at range.",
     stat: "int", moveKind: "gen", colour: "#b47fe0",
     stages: ["Waking", "Open", "Absolute"],
     verbs: ["Sense", "Field", "Web", "Signal"],
@@ -64,6 +65,8 @@ export const KG_KINDS = [
 ];
 
 
+/* what a power looks like until somebody says otherwise: ui/jutsuForms.js */
+export const FORM_OF_POWER = { read: "wings", pierce: "spear", bind: "cage", burn: "mask", copy: "orb", warp: "wheel", gravity: "hand", sever: "blade", foresee: "crow", command: "mask", crush: "hand", corrode: "serpent", freeze: "cage", shield: "crown", blade: "blade", harden: "boar", surge: "tiger", regrow: "lotus", track: "hawk", invade: "crow", drain: "serpent" };
 /* build the three techniques a founded bloodline grants, scaled to its stage */
 export function kgMoves(kg) {
   const kind = KG_KINDS.find((k) => k.id === kg.kind) || KG_KINDS[0];
@@ -77,7 +80,7 @@ export function kgMoves(kg) {
   if (kind.dojutsu) out.push({ name: kgFormName(kg, 3) + ": " + (kind.stages[3] || "Transcendent"), tier: 6, kind: kind.moveKind, nature: kg.name, pow: 148, cost: 58, eff: pw.eff && pw.eff !== "heal" ? pw.eff : "stun" });
   /* the price, the way it has grown, and what it does besides damage */
   const pr = PRICES[kg.cost] || PRICES.chakra, ways = kg.ways || [], deep = ways.filter((w) => w === "deep").length, wide = ways.filter((w) => w === "wide").length;
-  return out.map((m) => ({ ...m, pow: Math.round(m.pow * (m.kind === "heal" ? 1 : pr.pow) * (1 + deep * 0.1)), cost: Math.round(m.cost * pr.cost * (1 - wide * 0.1)), roles: (POWER_ROLES[pw.id] || []).concat(kg.mix && !(POWER_ROLES[pw.id] || []).includes(kg.mix) ? [kg.mix] : []), blood: true, ...(pr.self && m.kind !== "heal" ? { self: pr.self } : {}) }));
+  return out.map((m) => ({ ...m, pow: Math.round(m.pow * (m.kind === "heal" ? 1 : pr.pow) * (1 + deep * 0.1)), cost: Math.round(m.cost * pr.cost * (1 - wide * 0.1)), roles: (POWER_ROLES[pw.id] || []).concat(kg.mix && !(POWER_ROLES[pw.id] || []).includes(kg.mix) ? [kg.mix] : []), blood: true, tint: kg.colour, look: { ...(kg.look && kg.look.el ? { el: kg.look.el } : {}), form: (kg.look && kg.look.form) || FORM_OF_POWER[pw.id] || "orb", tint2: (kg.look && kg.look.tint2) || null }, ...(pr.self && m.kind !== "heal" ? { self: pr.self } : {}) }));
 }
 
 /* the name the eye itself carries once it has changed */
@@ -101,7 +104,7 @@ export function registerClanKG(c) {
     MOVES[m.name] = { ...m };
     if (i <= (kg.stage || 0)) JUTSU[kg.name].push([m.name, m.tier]);
   });
-  NC[kg.name] = kg.colour;
+  NC[kg.name] = kg.colour; if (kg.nats && kg.nats.length) makeNature(kg.name, kg.nats);
 }
 
 export const kgStageName = (kg) => {

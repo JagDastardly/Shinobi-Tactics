@@ -2,6 +2,11 @@
 
 V17 is described, with its results, in `docs/V17.md`. This is what is still owed.
 
+## Next
+
+0. **Hunting people for their eyes,** and being hunted for yours. The groundwork is in `systems/graft.js`: see docs/V19.md.
+00. **Consequences for families that grow very strong** over many generations.
+
 ## Left out so far
 
 1. **The book of feats.** Things to unlock across lives: clothes, masks, markings, chakra colours, more crests and eye patterns, and traits to pick at creation. Designed in V16.md section 5.

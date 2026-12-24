@@ -1,7 +1,7 @@
 /* Organisations, the Akatsuki inside, the Bingo Book */
 import "./lands.js"; /* load order: keep this line first */
 import { VILLAGES } from "../data/villages.js";
-import { JUTSU, MOVES, SPECIALTIES } from "../data/jutsu.js";
+import { MOVES } from "../data/jutsu.js";
 import { NAMED, freshName, newsItem } from "../data/shinobi.js";
 import { isDead } from "./named.js";
 import { chron, chronById } from "./chronicle.js";
@@ -11,6 +11,7 @@ import { vName2 } from "./incidents.js";
 import { P, cl, learn, money, pick, power, roll, rr } from "../core/helpers.js";
 import { AKATSUKI_RINGS, bookName } from "../powers/arts.js";
 import { ask } from "../systems/registry.js";
+import { open } from "../core/know.js";
 
 
 /* ============================ ORGANISATIONS ============================
@@ -336,14 +337,4 @@ export function world2Tick(c, L) {
 
 
 /* what could be learned from here, for code that lives outside the component */
-export function studyableJutsu(c) {
-  const tierMax = c.rank >= 4 ? 4 : c.rank >= 3 ? 3 : c.rank >= 2 ? 2 : 1;
-  const pools = ["general"].concat(c.natures || []);
-  if (c.rogue || c.akatsuki) pools.push("rogue");
-  const sp = c.specialty && SPECIALTIES.find((x) => x.id === c.specialty); if (sp) pools.push(sp.pool);
-  if (c.eye) pools.push(c.eye.t);
-  if (c.kg && JUTSU[c.kg]) pools.push(c.kg);
-  const out = [];
-  pools.forEach((p) => (JUTSU[p] || []).forEach(([nm, t]) => { const mv = MOVES[nm]; if (t <= tierMax && (!mv || mv.tier < 6) && !c.jutsu.includes(nm)) out.push(nm); }));
-  return out;
-}
+export const studyableJutsu = (c) => open(c).map((x) => x[0]);

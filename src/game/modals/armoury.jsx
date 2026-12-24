@@ -4,7 +4,7 @@ import { SERIF, T } from "../core/theme.js";
 import { gearOne, money } from "../core/helpers.js";
 import { GEAR_PERKS, SLOTS, STAT_SHORT } from "../data/gear.js";
 import { MATERIALS } from "../data/materials.js";
-import { BAG_MAX, Q_NAME, RECIPES, breakDown, canMake, canPay, make, sellPrice, takeOff, temper, temperCost, wear } from "../systems/craft.js";
+import { BAG_MAX, Q_NAME, RECIPES, breakDown, canMake, canPay, make, sellPrice, takeOff, temper, temperCost, wear, benchCost } from "../systems/craft.js";
 import { P } from "../core/helpers.js";
 import { Chip } from "../ui/art.jsx";
 import { Modal } from "../ui/pieces.jsx";
@@ -28,7 +28,7 @@ export function Piece({ it, now, children }) {
   );
 }
 const B = ({ on, off, children, tone }) => <button onClick={on} disabled={off} className="ar-b" style={{ background: T.panel2, border: "1px solid " + (off ? T.line : (tone || T.gold) + "88"), color: off ? T.dim : T.text }}>{children}</button>;
-export const Need = ({ c, r }) => <span className="ar-need">{Object.entries(r.need || {}).map(([k, n]) => { const have = (c.mats || {})[k] || 0; return <Chip key={k} col={have >= n ? T.good : T.bad}>{MATERIALS[k].n} {have}/{n}</Chip>; })}{r.ryo ? <Chip col={c.ryo >= r.ryo ? T.good : T.bad}>{money(r.ryo)}</Chip> : null}</span>;
+export const Need = ({ c, r }) => <span className="ar-need">{Object.entries(r.need || {}).map(([k, n]) => { const have = (c.mats || {})[k] || 0; return <Chip key={k} col={have >= n ? T.good : T.bad}>{MATERIALS[k].n} {have}/{n}</Chip>; })}{r.ryo ? <Chip col={c.ryo >= benchCost(c, r) ? T.good : T.bad}>{money(benchCost(c, r))}</Chip> : null}</span>;
 
 export function armouryModal(game) {
   const { modal, setModal, c, accent, commit, armTab, setArmTab } = game;

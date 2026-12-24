@@ -2,6 +2,7 @@
    every move an enemy has, is read the same way. The engine (combat/engine.js) acts on these,
    the labels (battle/skills.js) explain them, and a new technique gets its roles from its name
    and nature unless it is listed in FIXED. */
+import { actsAs } from "./natures.js";
 
 export const ROLES = {
   crack:  { t: "breaks guards", d: "Goes through a guard and costs a guarding enemy extra composure." },
@@ -39,7 +40,7 @@ export const ROLES = {
 };
 
 /* what a nature leaves on the ground */
-export const GROUND_OF = { Fire: "fire", Water: "water", Wind: "wind", Earth: "earth", Lightning: "charge", "Lava Release": "fire", "Scorch Release": "fire", "Boil Release": "mist", "Storm Release": "charge", "Ice Release": "water", "Magnet Release": "earth", "Wood Release": "earth" };
+export const GROUND_OF = { Fire: "fire", Water: "water", Wind: "wind", Earth: "earth", Lightning: "charge", "Lava Release": "fire", "Scorch Release": "fire", "Boil Release": "mist", "Storm Release": "charge", "Ice Release": "water", "Magnet Release": "earth", "Wood Release": "earth", "Mud Release": "water", "Blaze Release": "fire" };
 
 const FIXED = {
   "Crescent Moon Dance": ["bleed", "rattle"], "Chakra Flow Blade": ["crack", "sunder", "bleed"], "Samurai Sabre Storm": ["flurry", "bleed"], "Rising Twin Dragons": ["pull", "rattle"], "Steel Rain": ["flurry", "crack", "thorn"],
@@ -83,7 +84,7 @@ const TOUCH = [
   [/swift|flicker|flash|body flicker|gate|peacock|leaf shadow|vanish/i, "quick"], [/wood style|regenerat|blossom|petal|slug/i, "mend"],
   [/frost|frozen|glaci|snow|\bice\b/i, "chill"],
 ];
-const LEAVES = { Water: "soak", Lightning: "numb", Fire: "burn", Earth: "sunder", Wind: "wind", "Ice Release": "chill", "Boil Release": "soak", "Storm Release": "numb", "Scorch Release": "burn", "Lava Release": "burn", "Steel Release": "thorn", "Swift Release": "quick", "Wood Release": "mend", "Crystal Release": "thorn", "Explosion Release": "tag", "Magnet Release": "mark", "Dust Release": "sunder" };
+const LEAVES = { Water: "soak", Lightning: "numb", Fire: "burn", Earth: "sunder", Wind: "wind", "Ice Release": "chill", "Boil Release": "soak", "Storm Release": "numb", "Scorch Release": "burn", "Lava Release": "burn", "Steel Release": "thorn", "Swift Release": "quick", "Wood Release": "mend", "Crystal Release": "thorn", "Explosion Release": "tag", "Magnet Release": "mark", "Dust Release": "sunder", "Mud Release": "soak", "Blaze Release": "burn" };
 const BLOWS = [[/kick|heel|knee|elbow|fist|palm|punch|lariat|whirlwind|lotus|elephant|strength/i, "wind"], [/draw|iaido|hammer|maul|cleav|crush/i, "sunder"]];
 function touchOf(m, r) {
   if (m.name === "Strike" || m.kind === "gen") return null; const hit = TOUCH.find(([re]) => re.test(m.name)); if (hit) return hit[1];
@@ -109,4 +110,4 @@ export function rolesOf(m) {
   const t = touchOf(m, r); if (t && !r.includes(t)) r = r.concat(t);
   return (memo[key] = r);
 }
-export const groundOf = (m) => (m && !["buff", "heal", "gen"].includes(m.kind) && m.nature ? GROUND_OF[m.nature] || null : null);
+export const groundOf = (m) => (m && !["buff", "heal", "gen"].includes(m.kind) && m.nature ? GROUND_OF[m.nature] || GROUND_OF[actsAs(m.nature)[0]] || null : null);
