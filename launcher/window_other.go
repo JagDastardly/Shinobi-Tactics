@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"syscall"
 )
 
 func systemFolders() (places, error) {
@@ -38,4 +39,18 @@ func opener() string {
 func openAnyBrowser(url string) error { return exec.Command(opener(), url).Start() }
 func openFolder(dir string) error     { return exec.Command(opener(), dir).Start() }
 func complain(s string)               { fmt.Fprintln(os.Stderr, s) }
-func isFull(error) bool               { return false }
+func harden()                         {}
+
+// one launcher at a time. The system opens the lock again when the program ends, however it ends
+func lock(path string) bool {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		return true
+	}
+	held = f
+	return syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != syscall.EWOULDBLOCK
+}
+
+var held *os.File
+
+func isFull(error) bool { return false }

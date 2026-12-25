@@ -17,12 +17,13 @@ import (
 	"embed"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
+	"regexp"
 	"time"
 )
 
@@ -49,6 +50,9 @@ func token() string {
 	return hex.EncodeToString(b)
 }
 
+// exactly what this program writes, so that nobody can lead it to another place by changing the file
+var ownAddress = regexp.MustCompile(`^http://127\.0\.0\.1:\d{1,5}/[0-9a-f]{48}/$`)
+
 // a launcher that is already open: its address, if it answers
 func alreadyOpen(p places) string {
 	b, err := os.ReadFile(p.running())
@@ -56,7 +60,7 @@ func alreadyOpen(p places) string {
 		return ""
 	}
 	var r struct{ URL string }
-	if json.Unmarshal(b, &r) != nil || !strings.HasPrefix(r.URL, "http://127.0.0.1:") {
+	if json.Unmarshal(b, &r) != nil || !ownAddress.MatchString(r.URL) {
 		return ""
 	}
 	c := http.Client{Timeout: 2 * time.Second}
@@ -97,9 +101,15 @@ func run() error {
 			return fmt.Errorf("the folder %s could not be made: %w", d, err)
 		}
 	}
-	if url := alreadyOpen(p); url != "" {
-		_, err := openWindow(url, p)
-		return err
+	if !lock(filepath.Join(p.app, "lock")) { // another one is open, or still starting because somebody clicked twice
+		for i := 0; i < 40; i++ {
+			if url := alreadyOpen(p); url != "" {
+				_, err := openWindow(url, p)
+				return err
+			}
+			time.Sleep(250 * time.Millisecond)
+		}
+		return errors.New("Shinobi Tactics is already open, but does not answer. Close it, or restart the computer, and try again.")
 	}
 	a, err := newApp(p)
 	if err != nil {
@@ -132,6 +142,7 @@ func run() error {
 var onReady func(string)
 
 func main() {
+	harden()
 	if err := run(); err != nil {
 		complain(err.Error())
 		os.Exit(1)

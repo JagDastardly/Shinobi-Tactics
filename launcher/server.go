@@ -49,6 +49,7 @@ type app struct {
 	play, try   *store
 	status      string // looking, new, none, offline
 	found       *release
+	newLauncher string
 	job         *job
 	pic         []byte
 	picOf       string
@@ -65,6 +66,9 @@ func newApp(p places) (*app, error) {
 	}
 	if b, err := os.ReadFile(p.config()); err == nil {
 		_ = json.Unmarshal(b, &a.c)
+		if !verName.MatchString(a.c.Previous) {
+			a.c.Previous = ""
+		}
 	}
 	mendFolder(p.lives())
 	s, err := openStore(p.lives())
@@ -94,7 +98,7 @@ func newApp(p places) (*app, error) {
 	if !verName.MatchString(a.c.Current) || !complete(p.version(a.c.Current)) {
 		a.c.Current = a.versions()[0]
 	}
-	if a.c.Trial != "" && !complete(p.version(a.c.Trial)) {
+	if !verName.MatchString(a.c.Trial) || !complete(p.version(a.c.Trial)) {
 		a.c.Trial = ""
 	}
 	return a, a.save()
@@ -155,13 +159,16 @@ func (a *app) check() {
 	a.mu.Unlock()
 	ctx, stop := context.WithTimeout(context.Background(), 20*time.Second)
 	defer stop()
-	r, err := findRelease(ctx, tests)
+	r, l, err := findRelease(ctx, tests)
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if tests != a.c.Tests {
 		return // somebody changed their mind, and another search is on its way
 	}
 	a.found = nil
+	if err == nil {
+		a.newLauncher = l
+	}
 	switch {
 	case err != nil:
 		a.status = "offline"
@@ -485,6 +492,9 @@ func (a *app) state() map[string]any {
 	if a.found != nil {
 		o["found"], o["later"] = *a.found, a.c.Later == a.found.V
 	}
+	if a.newLauncher != "" {
+		o["newLauncher"] = a.newLauncher
+	}
 	if a.job != nil {
 		o["job"] = *a.job
 	}
@@ -593,6 +603,12 @@ func (a *app) api(w http.ResponseWriter, r *http.Request, what string) {
 	case "folder":
 		if err := openFolder(a.p.docs); err != nil {
 			fail("The folder could not be opened. It is " + a.p.docs)
+			return
+		}
+		answer(a.state())
+	case "getlauncher": // always this address, whatever updates.json says
+		if err := openAnyBrowser(project); err != nil {
+			fail("Your browser could not be opened. The address is " + project)
 			return
 		}
 		answer(a.state())

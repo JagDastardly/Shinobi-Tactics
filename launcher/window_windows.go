@@ -12,9 +12,10 @@ import (
 )
 
 var (
-	shell32 = syscall.NewLazyDLL("shell32.dll")
-	ole32   = syscall.NewLazyDLL("ole32.dll")
-	user32  = syscall.NewLazyDLL("user32.dll")
+	shell32  = syscall.NewLazyDLL("shell32.dll")
+	ole32    = syscall.NewLazyDLL("ole32.dll")
+	user32   = syscall.NewLazyDLL("user32.dll")
+	kernel32 = syscall.NewLazyDLL("kernel32.dll")
 )
 
 // the Documents folder can be anywhere: OneDrive moves it, and so do people
@@ -67,9 +68,44 @@ func browsers() []string {
 }
 
 func openAnyBrowser(url string) error {
-	return exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url).Start()
+	return exec.Command(windows("System32", "rundll32.exe"), "url.dll,FileProtocolHandler", url).Start()
 }
-func openFolder(dir string) error { return exec.Command("explorer.exe", dir).Start() }
+func openFolder(dir string) error { return exec.Command(windows("explorer.exe"), dir).Start() }
+
+// always the ones that belong to Windows, never a file of the same name that lies somewhere else
+func windows(rest ...string) string {
+	buf := make([]uint16, 300)
+	n, _, _ := kernel32.NewProc("GetSystemWindowsDirectoryW").Call(uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
+	d := `C:\Windows`
+	if n > 0 && int(n) < len(buf) {
+		d = syscall.UTF16ToString(buf[:n])
+	}
+	return filepath.Join(append([]string{d}, rest...)...)
+}
+
+// The program usually lies in Downloads, where anything else may lie as well. From here on Windows looks for its own parts (DLLs) in
+// its own folder only, and never beside the program
+func harden() {
+	kernel32.NewProc("SetDefaultDllDirectories").Call(0x800) // LOAD_LIBRARY_SEARCH_SYSTEM32
+	empty := uint16(0)
+	kernel32.NewProc("SetDllDirectoryW").Call(uintptr(unsafe.Pointer(&empty)))
+}
+
+// one launcher at a time. Windows opens the lock again when the program ends, however it ends
+func lock(path string) bool {
+	p, err := syscall.UTF16PtrFromString(path)
+	if err != nil {
+		return true
+	}
+	h, err := syscall.CreateFile(p, syscall.GENERIC_WRITE, 0, nil, syscall.OPEN_ALWAYS, syscall.FILE_ATTRIBUTE_NORMAL, 0)
+	if err == syscall.Errno(32) { // ERROR_SHARING_VIOLATION
+		return false
+	}
+	held = h
+	return true
+}
+
+var held syscall.Handle
 
 func complain(s string) {
 	t, _ := syscall.UTF16PtrFromString(s)

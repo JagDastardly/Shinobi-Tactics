@@ -32,6 +32,8 @@ var (
 	inProject = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*(/[A-Za-z0-9][A-Za-z0-9_.-]*)*$`)
 )
 
+const project = "https://github.com/JagDastardly/Shinobi-Tactics#play"
+
 const maxZip, maxUnpacked, maxPicture = 80 << 20, 300 << 20, 6 << 20
 
 type release struct {
@@ -97,14 +99,15 @@ func get(ctx context.Context, u string) (*http.Response, error) {
 	return res, nil
 }
 
-// the newest version that can be installed. tests: previews count as well
-func findRelease(ctx context.Context, tests bool) (*release, error) {
+// the newest version that can be installed. tests: previews count as well. The text says that this launcher itself is too old, if it is
+func findRelease(ctx context.Context, tests bool) (*release, string, error) {
 	res, err := get(ctx, source+"updates.json")
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	defer res.Body.Close()
 	var l struct {
+		Launcher struct{ V, Why string }
 		Versions []struct {
 			V, Name, Notes, File, Sha256, Picture string
 			Test                                  bool
@@ -112,7 +115,7 @@ func findRelease(ctx context.Context, tests bool) (*release, error) {
 		}
 	}
 	if err := json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&l); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	var best *release
 	for _, r := range l.Versions {
@@ -125,7 +128,13 @@ func findRelease(ctx context.Context, tests bool) (*release, error) {
 			best.pic, best.Pic = source+r.Picture, true
 		}
 	}
-	return best, nil
+	old := ""
+	if verName.MatchString(l.Launcher.V) && newer(l.Launcher.V, launcherVersion) {
+		if old = l.Launcher.Why; len(old) > 200 || old == "" {
+			old = "There is a newer launcher."
+		}
+	}
+	return best, old, nil
 }
 
 // the file, checked. say is told how much of it is here, from 0 to 1
@@ -167,6 +176,10 @@ func download(ctx context.Context, r *release, say func(float64)) ([]byte, error
 
 var errWrongFile = errors.New("the file that arrived is not the one that was published")
 
+// A version of the game is pages, pictures and sounds. Nothing in it is ever started as a program, and a file of any other kind, such as
+// an .exe or a shortcut, does not even reach the disk
+var okKinds = regexp.MustCompile(`^([\w][\w .()-]*/)*([\w][\w ()-]*(\.[\w ()-]+)*\.(html|js|css|json|txt|md|jpg|jpeg|png|webp|gif|svg|ico|woff2|mp3|ogg|wav)|LICENSE)$`)
+
 // what a player needs. The source code and the documents in the zip are left out
 var leaveOut = map[string]bool{"docs": true, "src": true, "tests": true, "tools": true, "launcher": true, "node_modules": true}
 
@@ -186,6 +199,7 @@ func unpack(b []byte, to string) error {
 	os.RemoveAll(tmp)
 	defer os.RemoveAll(tmp)
 	var total int64
+	count := 0
 	for _, f := range z.File {
 		name := strings.TrimPrefix(f.Name, root)
 		if !strings.HasPrefix(f.Name, root) || name == "" || strings.HasSuffix(name, "/") {
@@ -197,6 +211,12 @@ func unpack(b []byte, to string) error {
 		top := strings.SplitN(name, "/", 2)[0]
 		if leaveOut[top] || strings.HasPrefix(top, ".") {
 			continue
+		}
+		if !okKinds.MatchString(name) {
+			continue
+		}
+		if count++; count > 3000 {
+			return errors.New("the zip has far too many files")
 		}
 		in, err := f.Open()
 		if err != nil {

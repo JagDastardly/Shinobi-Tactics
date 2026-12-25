@@ -1,3 +1,4 @@
 module shinobi-tactics/launcher
 
-go 1.21
+// this number also decides which safety settings Go builds in: with an old one, old kinds of encryption would still be accepted
+go 1.27

@@ -21,7 +21,15 @@ The program is a small server that only the player's own computer can reach. It 
 
 **Copies** are in `Documents/Shinobi Tactics/Copies`: the last ten of every life, and one of everything before each update, before going back, and before a file is brought in.
 
-**Safety.** It only loads from this repository. A download is thrown away unless its size and its SHA-256 are the ones in `updates.json`. The window's address has a code in it that is new every time, and requests from other web pages are refused. The game's page can load nothing from outside. Nothing about the player is sent anywhere.
+**Safety.** For players this is in [SECURITY.md](../SECURITY.md). For whoever changes the launcher:
+
+- It only loads from this repository. A download is thrown away unless its size and its SHA-256 are the ones in `updates.json`.
+- Only pages, pictures and sounds are unpacked (`okKinds` in `update.go`), never outside the folder of their version, and nothing from an update is ever started.
+- The address of the window has a code in it that is new every time. Requests with another host name, from another page, or without the code are refused.
+- The page of the game can load nothing from outside, and no script that is not in its own files runs (`policy` in `server.go`).
+- On Windows, system files are only taken from the folder of Windows, never from the folder in which the program lies (`harden`).
+- `go.mod` names the newest Go. An old number there switches old kinds of encryption back on. Build with the newest patch of Go, and build again when Go has fixed something in `net/http`, `archive/zip` or `crypto`.
+- If the launcher itself has to be replaced, raise `launcher.v` in `updates.json` and say why. Older ones then ask the player to get the new one from this page. That works since 1.1.
 
 ## Publishing a new version
 
@@ -38,4 +46,4 @@ You need [Go](https://go.dev) and Node. `npm install`, then `npm run launcher`. 
 
 ## Tests
 
-`npm test launcher` builds the program for this computer and uses it like a player, against a pretend GitHub: damaged and cut-off downloads, a power cut during an update, trying, going back, wrong files. `go test ./...` in `launcher/` tests the files themselves, with a full disk too when it is run as root on Linux. The Windows version is made from the same code, but these tests do not run on Windows.
+`npm test launcher` builds the program for this computer and uses it like a player, against a pretend GitHub: damaged and cut-off downloads, a power cut during an update, trying, going back, wrong files. `go test ./...` in `launcher/` tests the files themselves, with a full disk too when it is run as root on Linux. `go test -fuzz FuzzZip` (or `FuzzName`, `FuzzFile`) throws rubbish at everything that comes from outside. The Windows version is made from the same code, but these tests do not run on Windows.

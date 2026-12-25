@@ -220,7 +220,7 @@ func TestWhatIsOffered(t *testing.T) {
 	list := ""
 	pretend(t, func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, `{"versions":[`+list+`]}`) })
 	ask := func(tests bool) string {
-		r, err := findRelease(context.Background(), tests)
+		r, _, err := findRelease(context.Background(), tests)
 		must(t, err)
 		if r == nil {
 			return ""
@@ -295,4 +295,99 @@ func TestProtectedDocuments(t *testing.T) {
 	if whereItMayWrite(p) != second {
 		t.Error("the lives were left behind")
 	}
+}
+
+func TestOnlyPagesPicturesAndSounds(t *testing.T) {
+	bad := map[string]string{}
+	for k, v := range game {
+		bad[k] = v
+	}
+	for _, n := range []string{"run.exe", "a.lnk", "a.bat", "a.js.exe", "desktop.ini", "autorun.inf", "sub/x.dll", "a.scr", "a.html.lnk", "noending", "a.url", "a.hta"} {
+		bad["Shinobi-Tactics-21.0/"+n] = "x"
+	}
+	bad["Shinobi-Tactics-21.0/img/a pic (1).png"] = "x"
+	d := filepath.Join(t.TempDir(), "21.0")
+	must(t, unpack(zipOf(bad), d))
+	got := []string{}
+	_ = filepath.Walk(d, func(p string, i os.FileInfo, _ error) error {
+		if !i.IsDir() {
+			got = append(got, filepath.ToSlash(strings.TrimPrefix(p, d)))
+		}
+		return nil
+	})
+	if strings.Join(got, " ") != "/bundle.js /img/a pic (1).png /index.html /style.css" {
+		t.Error(got)
+	}
+}
+
+func TestOwnAddress(t *testing.T) {
+	c := strings.Repeat("a1", 24)
+	if !ownAddress.MatchString("http://127.0.0.1:4000/" + c + "/") {
+		t.Error("its own address")
+	}
+	for _, u := range []string{"http://127.0.0.1:80@evil.example/" + c + "/", "http://127.0.0.1.evil.example/" + c + "/", "https://evil.example/", "file:///c:/x", "http://127.0.0.1:4000/" + c + "/../x"} {
+		if ownAddress.MatchString(u) {
+			t.Error(u)
+		}
+	}
+}
+
+func TestOldLauncherIsTold(t *testing.T) {
+	list := ""
+	pretend(t, func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, list) })
+	for l, want := range map[string]string{`{"launcher":{"v":"99.0","why":"Safer."}}`: "Safer.", `{"launcher":{"v":"99.0","why":"` + strings.Repeat("x", 500) + `"}}`: "There is a newer launcher.", `{"launcher":{"v":"0.1","why":"x"}}`: "", `{}`: ""} {
+		list = l
+		if _, got, err := findRelease(context.Background(), false); err != nil || got != want {
+			t.Error(l[:20], got, err)
+		}
+	}
+}
+
+// go test -fuzz FuzzFile, and so on: throws rubbish at everything that comes from outside
+func FuzzFile(f *testing.F) {
+	f.Add([]byte(`{"game":"shinobi-tactics","kind":"all","keys":{"shinobiLife.save.v1":"x","shinobiLife.a":"y"}}`))
+	f.Fuzz(func(t *testing.T, b []byte) {
+		k, err := readEverything(b)
+		if (err == nil) != (len(k) > 0) {
+			t.Error("neither read nor refused")
+		}
+		for n := range k {
+			if g := fileOf(n); !strings.HasPrefix(n, prefix) || (g != "" && (!filepath.IsLocal(g) || strings.ContainsAny(g, `/\\:`))) {
+				t.Error(n)
+			}
+		}
+	})
+}
+func FuzzZip(f *testing.F) {
+	f.Add(zipOf(game))
+	f.Add(zipOf(map[string]string{"../index.html": "x", "a/../../b.js": "y"}))
+	f.Fuzz(func(t *testing.T, b []byte) {
+		d := t.TempDir()
+		_ = unpack(b, filepath.Join(d, "in", "21.0"))
+		if l, _ := os.ReadDir(d); len(l) > 1 || (len(l) == 1 && l[0].Name() != "in") {
+			t.Error("something outside", l)
+		}
+	})
+}
+func FuzzName(f *testing.F) {
+	f.Add("../../evil.js")
+	f.Add(`a\..\b.js`)
+	f.Fuzz(func(t *testing.T, n string) {
+		d := t.TempDir()
+		z := map[string]string{n: "x"}
+		for k, v := range game {
+			z[k] = v
+		}
+		_ = unpack(zipOf(z), filepath.Join(d, "in", "21.0"))
+		l, _ := os.ReadDir(d)
+		for _, e := range l {
+			if e.Name() != "in" {
+				t.Error(n, "left the folder")
+			}
+		}
+		m, _ := os.ReadDir(filepath.Join(d, "in"))
+		if len(m) > 1 {
+			t.Error(n, "went beside the version")
+		}
+	})
 }
