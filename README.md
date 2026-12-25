@@ -23,7 +23,8 @@ What you do with your clan and your family now goes on after you.
 - **Clans can be destroyed,** yours included, and the ones who are left can rebuild.
 - **A life with no clan** has a story of its own, and ten rare arts can only be reached by a family.
 - **Large battlefields for squads,** up to 14 by 14, and small ones for fights alone.
-- **New screens** for making a character and for the end of a life, which now tells you what happened in it and why it mattered.
+- **A new screen for making a character,** in seven steps.
+- **The end of a life on one page:** its story, what it was about, what you set in motion, what people say, who outlived you, and everything on record about you.
 
 Lives from older versions still open. The full list is in the game, under **Changelog** on the main menu.
 
@@ -32,6 +33,8 @@ Lives from older versions still open. The full list is in the game, under **Chan
 | ![The Clan tab of a Nara, with the decision of the year](docs/screens/clan.jpg) | ![A family tree with parents, a husband and three children](docs/screens/family-tree.jpg) |
 | **Choosing a clan** | **A large battlefield for a squad** |
 | ![The clan step of the new character screen](docs/screens/choose-clan.jpg) | ![A squad mission in the Valley](docs/screens/valley.jpg) |
+
+![The end of a life: who somebody was, their story, and what people say about them](docs/screens/end-of-life.jpg)
 
 ## What you do
 

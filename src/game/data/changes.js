@@ -2,8 +2,8 @@
    GROUPS sorts the notes in changelog.js by their place in the list. DETAILS is written out in full where a version
    needs more than its notes: { version: [[heading, [[name, what, where or why], ...]], ...] } */
 export const GROUPS = {
-  "20.0": { why: "When a life was over, little of it mattered to the next one. Now what you do with your clan and your family goes on after you.", New: [0, 1, 2, 5, 8, 9, 13, 14, 15], Changed: [3, 4, 6, 7, 10, 11, 12, 16, 17], Fixed: [18, 19, 20, 21, 22, 23, 24] },
-  "19.1": { why: "People were getting strong too fast, and strength came from the wrong places. Now it comes from work, teachers and the family you belong to.", New: [3, 5, 6, 7, 8, 9, 11, 20, 22, 23], Changed: [0, 1, 2, 4, 10, 12, 13, 14, 15, 17, 18, 19, 21, 24, 25], Fixed: [16, 26] },
+  "20.0": { why: "When a life was over, little of it mattered to the next one. Now what you do with your clan and your family goes on after you.", New: [0, 1, 2, 5, 8, 9, 11, 14, 15, 16], Changed: [3, 4, 6, 7, 10, 12, 13, 17, 18], Fixed: [19, 20, 21, 22, 23, 24, 25, 26] },
+  "19.1": { why: "People were getting strong too fast, and strength came from the wrong places. Now it comes from work, teachers and the family you belong to.", New: [3, 5, 6, 7, 8, 9, 11, 20, 22, 23], Changed: [0, 1, 2, 4, 10, 12, 13, 14, 15, 18, 19, 21, 24, 25, 27], Fixed: [16, 17, 26, 28, 29, 30] },
   "19.0": { why: "The rarest powers came from luck, and most characters never had a chance at them. Now they come from years of work, and from the family you belong to.", New: [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 16, 18, 24, 25], Changed: [8, 15, 17, 19, 20, 21, 26], Fixed: [22, 23] },
   "18.0": { why: "Teammates were a name and a number. Now they are the people you spend your best years with, and they have opinions about it.", New: [0, 1, 2, 3, 4, 6, 7, 11, 12, 13, 14], Changed: [5, 8, 9, 10, 17, 20, 21], Fixed: [15, 16, 18, 19] },
   "17.0": { why: "Strong characters were running out of new things to do with their strength, so this one was about choosing how you fight.", New: [1, 2, 3, 4, 10, 11, 12, 13, 14, 19], Changed: [0, 5, 6, 7, 8, 9, 15, 16, 18, 20], Fixed: [17, 21, 22] },
@@ -23,12 +23,13 @@ export const DETAILS = {
       ["Family tree", "Press a child to see whom it takes after.", "Character, Clan, or the Family window"],
       ["The end of a clan", "Three won wars, a year in which nothing comes through to them, and a last fight. Then you decide about the people who are left. Your own clan is only in danger after losing just as badly, and never by chance.", "Character, Clan, Clan Relations"],
       ["Hostages", "Children or adults. You can visit them, and there is a mission to bring them home.", "Character, Clan"],
+      ["Battlefields", "All of them used to be the same size, which was tight for two full squads. The size goes by how many come with you now. Getting through to the far edge of a large one brings one enemy less.", "Any fight on a battlefield"],
     ]],
     ["Changed", [
       ["Chakra releases", "They used to be handed out with promotions. Now they are part of who you are, some are more common in some clans, and a character with a single one is better at it. You can choose them when you make a character.", "The new character screen, then Character, Skills"],
       ["Who children take after", "Each of us has two of everything and hands on one of them. Brothers and sisters differ, families keep to the tones that are in them, and red hair can skip a generation. Children in older saves keep their faces.", "The family tree"],
       ["Making a character", "The clans, the villages and the rules for a life each have a place now, and starting skills are shown at the end, when everything else is decided.", "New life"],
-      ["The end of a life", "It used to list numbers and titles. Now it is written from what you did and decided, and from what people remember about you.", "The end of a life"],
+      ["The end of a life", "The story is written from what you did and decided, and from what people remember about you. The numbers, titles and techniques that used to be behind a button are open beside it, together with your family and the events that you caused.", "The end of a life"],
       ["Fights on missions", "One of four goals was picked at random. Now escorting somebody means keeping them alive.", "Mission Desk"],
     ]],
   ],

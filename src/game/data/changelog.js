@@ -28,7 +28,7 @@ export const CHANGELOG = [
     "CHILDREN TAKE AFTER BOTH PARENTS. Skin, hair, eyes and features are handed on, and something that nobody at home has can come back from a grandparent. Your parents, brothers and sisters look like relatives. A bloodline can also come from the parent who is not from your clan.",
     "A FAMILY TREE with whoever you married, and the wider family on request.",
     "A NEW SCREEN FOR MAKING A CHARACTER, in seven steps. Every era, village and clan says what it means for your life, every clan has a mark, and what you have chosen stays in sight.",
-    "THE END OF A LIFE TELLS ITS STORY: what happened, what became of the people in it, what your life was about and why, and what people say about you. The numbers are still there, one press away.",
+    "THE END OF A LIFE TELLS ITS STORY: what happened, what became of the people in it, what your life was about and why, and what people say about you. Next to it is everything on record: who outlived you and whom you buried, what you set in motion, your wars, your skills and techniques, what is written about you and what is still there.",
     "CLANS CAN BE DESTROYED, and so can yours. It takes several wars and a last fight, and giving in always prevents it. If somebody is left, the clan can come back.",
     "STRONG CLANS ARE WATCHED. A village that is afraid of you may ask for somebody from your family to live elsewhere. Agree, refuse, or go and get them back.",
     "MISSIONS ARE ABOUT SOMETHING. What you have to do in a fight belongs to the mission, and some missions are settled without one.",

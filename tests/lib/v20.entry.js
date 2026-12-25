@@ -38,3 +38,5 @@ export * as Gen from "../../src/game/core/genes.js";
 export * as Bl from "../../src/game/data/bloodlines.js";
 export { migrate as migrateSave } from "../../src/game/core/migrate.js";
 export * as LooksB from "../../src/game/data/looks.js";
+export * as Clog from "../../src/game/data/changelog.js";
+export * as Chg from "../../src/game/data/changes.js";

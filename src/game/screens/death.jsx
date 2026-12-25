@@ -11,7 +11,6 @@ import { money } from "../core/helpers.js";
 import { EraArt, ON, card } from "../ui/art.jsx";
 import { Row } from "../ui/pieces.jsx";
 import { Farewell, Lab } from "./farewell.jsx";
-import { LifeRecord } from "./record.jsx";
 import { Reckoning } from "./reckoning.jsx";
 import { grade } from "../core/grades.js";
 import { TRAITS } from "../data/gifts.js";
@@ -31,11 +30,14 @@ export function deadScreen(game) {
       {!engineOn && <div style={{ position: "fixed", inset: 0, zIndex: 0, background: THEME.light ? "linear-gradient(180deg, " + T.bg + "cc, " + T.bg + " 60%)" : "linear-gradient(180deg, rgba(4,5,10,.75), #04050a 70%)" }} />}
       <style>{"@keyframes slCredit { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } } .sl-credit { opacity: 0; animation: slCredit .7s ease-out forwards; } @media (prefers-reduced-motion: reduce) { .sl-credit { opacity: 1; animation: none; } }"}</style>
       <div className="sl-grain" style={{ position: "fixed", inset: 0, zIndex: 0, opacity: .5 }} />
-      <div className="max-w-2xl mx-auto sl-rise" style={{ position: "relative", zIndex: 1 }}>
+      <div className="mx-auto sl-rise fw-page" style={{ position: "relative", zIndex: 1 }}>
         <Farewell game={game} />
+        <div className="fw-after"><div>
+        <Lab>Last words and legacy</Lab>
         <LastWords game={game} />
         <Reckoning game={game} heirs={!!(c.vil || c.kids.length)} />
-        <Lab>Who comes next</Lab>
+        </div><div>
+        <Lab id="fw-next">Who comes next</Lab>
         {c.vil && (() => {
           const nh = namedHeir(c), succ = c.line && c.line[c.village] && c.line[c.village].current, title = kageTitleFor(c.vil, c.vil.gen + 1);
           return <div style={{ ...card, borderLeft: "3px solid " + (nh ? T.gold : T.line) }} className="p-4 mb-3" data-next="seat">
@@ -67,7 +69,7 @@ export function deadScreen(game) {
               <div style={{ color: T.dim, fontSize: 13, marginTop: 8 }} className="font-bold">Who leads the villages in {AH(watchOut.year)}</div>
               <div style={{ color: T.soft, fontFamily: SERIF, fontSize: 13 }}>{watchOut.seats.map((sx) => vName2(sx.vid) + ": " + (sx.name || "nobody")).join(", ")}</div></div>}</>}
         </div></details>
-        <LifeRecord game={game} />
+        </div></div>
         <button data-do="title" onClick={() => game.toTitle()} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line, borderRadius: 8 }} className="w-full py-3 font-bold">Main menu<span style={{ display: "block", fontWeight: 400, fontSize: 12.5, opacity: .8 }}>Start somebody new, or go back to another life. This one is kept until you delete it.</span></button>
       </div>
     </div>
