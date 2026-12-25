@@ -128,7 +128,7 @@ export function Result({ game }) {
                 className={(big ? "vs-clash " : "") + "font-bold mb-2 " + (big ? "text-4xl" : "text-2xl")}>{bt.win ? "VICTORY" : bt.fled ? "WITHDREW" : "DEFEAT"}</div>
               {big && (
                 <div style={{ color: T.dim, fontFamily: SERIF, fontSize: FS(12, 13.5), position: "relative", marginBottom: 8 }}>
-                  {bt.win ? "You against " + bt.e.name + ", and it is decided." : "You against " + bt.e.name + ". Not this time."}
+                  {(bt.win ? "You beat " : bt.fled ? "You got away from " : "You lost to ") + bt.e.name + (bt.turn > 1 ? " in " + bt.turn + " turns" : "") + ". " + (bt.win ? "You have " + Math.max(1, Math.round(bt.p.hp)) + " of " + bt.p.max + " health left." : bt.fled ? "" : bt.e.name.split(" ")[0] + " had " + Math.max(1, Math.round((bt.e.hp / bt.e.max) * 100)) + "% health left.")}
                 </div>
               )}
               <button onClick={finishBattle} style={{ background: accent, color: ON(), borderRadius: 10, position: "relative" }} className="w-full py-3 font-bold">Continue</button>

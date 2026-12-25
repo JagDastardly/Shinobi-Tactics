@@ -1,10 +1,12 @@
 /* The Kage summit */
 import "../world/calendar.js"; /* load order: keep this line first */
+import { lvlOf } from "../world/calendar.js";
 import { GREAT_VILLAGES, VILLAGES } from "../data/villages.js";
 import { NAMED, eraOf, freshName, newsItem } from "../data/shinobi.js";
 import { accordOn } from "./scales.js";
 import { villageExists } from "../world/kagelines.js";
 import { P, pick, roll, rr } from "../core/helpers.js";
+import { there } from "../world/incidents.js";
 
 /* ============================ THE KAGE SUMMIT ============================
    The five meet every so often, and for a missing-nin that is every person who
@@ -28,13 +30,13 @@ export function guardName(c, vid) {
 
 /* the room, built the moment somebody decides to walk into it */
 export function buildSummit(c) {
-  const seats = VILLAGES.filter((v) => GREAT_VILLAGES.includes(v.id) && villageExists(c, v.id) && c.kages[v.id]);
+  const seats = VILLAGES.filter((v) => GREAT_VILLAGES.includes(v.id) && there(c, v.id) && c.kages[v.id]);
   const kages = seats.map((v) => {
     const k = c.kages[v.id];
     const nm = k.named && NAMED[k.named] ? NAMED[k.named] : null;
     return {
       kind: "kage", vid: v.id, name: k.name, title: k.title, id: k.named || null,
-      lvl: nm ? nm.lvl : rr(84, 94), dead: false,
+      lvl: nm ? lvlOf(c, k.named) : rr(84, 94), dead: false,
     };
   });
   const guards = [];
@@ -70,7 +72,7 @@ export function summitTick(c, L) {
     c.summit = null;
   }
   if (c.summitOpen || c.summit) return;
-  const seats = VILLAGES.filter((v) => GREAT_VILLAGES.includes(v.id) && villageExists(c, v.id) && c.kages[v.id]);
+  const seats = VILLAGES.filter((v) => GREAT_VILLAGES.includes(v.id) && there(c, v.id) && c.kages[v.id]);
   if (seats.length < 3) return;
   if (!roll(accordOn(c, "summits") ? 20 : 9)) return;
   const site = pick(SUMMIT_SITES), agenda = pick(SUMMIT_AGENDAS);

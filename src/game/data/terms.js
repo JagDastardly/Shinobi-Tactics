@@ -3,7 +3,7 @@
    go: where to find it: [tab on the Character page] or ["modal", window]. tests/clarity.cjs checks that every id used exists */
 export const TERM_GROUPS = [["you", "Your shinobi"], ["fight", "Fighting"], ["year", "Time and money"], ["people", "People"], ["world", "The world"], ["family", "Family and legacy"]];
 export const TERMS = {
-  power: { n: "Power", g: "you", d: "How strong you are overall, from F to SSS. It is worked out from your eight skills, your techniques and your equipment.", up: "Training, breakthroughs, techniques, better equipment.", down: "Age, long illness, and years of doing nothing.", go: ["skills"] },
+  power: { n: "Power", g: "you", d: "How strong you are overall, from F to SSS. It is worked out from your eight skills, your techniques and your powers. S needs two skills at S, SS needs four, and SSS needs six.", up: "Training, breakthroughs, techniques, better equipment.", down: "Age, long illness, and years of doing nothing.", go: ["skills"] },
   health: { n: "Health", g: "you", d: "How well you are, out of 100. You go into a fight as hurt as you already are, and very low health can kill you.", up: "The turn of the year, the hospital, and time with people you love.", down: "Lost fights, injuries, hard training and old age.", go: ["overview"] },
   standing: { n: "Standing", g: "you", d: "How your village thinks of you, out of 100. Promotions, votes and favours depend on it.", up: "Missions, duties, keeping people safe.", down: "Failed missions, giving up, scandals.", go: ["career"] },
   infamy: { n: "Infamy", g: "you", d: "How badly wanted a missing-nin is, out of 100. It raises the price on your head and who comes for you.", up: "Crimes and strikes.", down: "Time, favours, and a pardon.", go: ["modal", "allegiance"] },
@@ -17,7 +17,7 @@ export const TERMS = {
   outlook: { n: "Outlook", g: "you", d: "What your deeds say you believe: about mercy, order, tradition, openness and force. It moves with what you do.", go: ["overview"] },
   ambition: { n: "Ambition", g: "you", d: "A long goal with steps and rewards. You can change it, or have none.", go: ["overview"] },
   capacity: { n: "Power Capacity", g: "you", d: "How many rare powers one body can hold: a bloodline, a tailed beast, Sage Mode and so on. It is different for everybody, and nobody can tell you yours.", up: "A rare trait, and family legacy.", go: ["arts"] },
-  destiny: { n: "Destiny", g: "you", d: "A hidden number, rolled at birth. It is luck, and it decides whether the very rarest powers can open. In Neji Mode it never changes. In Naruto Mode it can rise a little if it began very low. You are shown it once, when the life ends." },
+  destiny: { n: "Destiny", g: "you", d: "A hidden number, rolled at birth. It is luck, and it changes how things come to you. With a high number, chances and teachers find you, and the strongest powers can open. With a low one those stay closed, and you learn more from every failure. It never touches your rank, your skills or your family. In Neji Mode it never changes. In Naruto Mode it can rise a little if it began very low. You are shown it once, when the life ends." },
   path: { n: "Path", g: "you", d: "How you gain a rare power. You learn that it exists, train for years, and then face a trial. A failed trial makes the next one easier.", up: "Searching for one, and time spent training.", go: ["arts"] },
   mangekyo: { n: "Mangekyo Sharingan", g: "you", d: "The next stage of a mature Sharingan. Each eye has its own power, and the second opens later. Using it costs sight.", up: "Its path, under Hidden Arts.", go: ["arts"] },
   fuin: { n: "Fuinjutsu", g: "fight", d: "Sealing techniques. The better you are, the better your chance of sealing a tailed beast safely.", up: "Control, Intellect, and learning sealing techniques.", go: ["arts"] },
@@ -35,7 +35,7 @@ export const TERMS = {
   duty: { n: "Duty", g: "year", d: "Time for missions, war, office and the law. When it runs out, duty eats into the rest." },
   training: { n: "Training", g: "year", d: "Time for training and study. Only this and spare time can go on them.", go: ["skills"] },
   people: { n: "People", g: "year", d: "Time for family, friends, your squad and your students.", go: ["bonds"] },
-  spare: { n: "Spare time", g: "year", d: "Time that can go on anything: missions, training or people." },
+  spare: { n: "Spare actions", g: "year", d: "Time that can go on anything: missions, training or people." },
   mastery: { n: "Masteries", g: "year", d: "Techniques taken so far that they give you back part of every year. Shadow Clones are one.", go: ["skills"] },
   ryo: { n: "Ryo", g: "year", d: "Money, the same in every country.", up: "Missions, duties, a profession.", down: "Shops, treatment, land and tutors." },
   trustmate: { n: "Trust", g: "people", d: "Whether they believe you will be there. It decides whether a teammate comes with you, and at 82, with respect, they will take a blow that was meant to end you.", up: "Time together, keeping your word, carrying them home.", down: "Leaving them behind, and choosing somebody else's side." },

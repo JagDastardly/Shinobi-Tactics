@@ -1,4 +1,5 @@
 /* actions/law */
+import { ask } from "../systems/registry.js";
 import { VILLAGES } from "../data/villages.js";
 import { NAMED, freshName, killNamed, newsItem } from "../data/shinobi.js";
 import { isDead } from "../world/named.js";
@@ -136,7 +137,7 @@ export function vaultAct(game, kind, arg) {
         : "They talked, through the hatch, about the thing they did. It was the same account as the file, and a little worse.";
       P(L, "Interrogation, " + x.name + ", " + (P2 ? "under protocol, in writing, with the Warden present. " : "through the hatch, with two guards. ") + said, "n");
       c.stats.int = cl(c.stats.int + 2);
-      if (x.named && NAMED[x.named] && NAMED[x.named].sig && roll(25)) learn(c, L, NAMED[x.named].sig, "You understood how " + NAMED[x.named].sig + " actually works from the way they described it. You wish you had not.");
+      if (x.named && NAMED[x.named] && NAMED[x.named].sig && roll(25)) ask("show", c, L, NAMED[x.named].sig, NAMED[x.named].name, "You understood how " + NAMED[x.named].sig + " actually works from the way they described it. You wish you had not.");
       V.log.push({ y: c.year, code: "INTERROGATION", txt: x.name + " questioned" + (P2 ? " under protocol " + P2.n : "") + ". Nothing irregular." });
     } else if (kind === "execute") {
       const auth = (c.iron && c.iron.seated) || (c.bench && c.bench.seat === "high");
@@ -793,7 +794,7 @@ export function benchAct(game, kind, arg) {
           if (r === "rfine") { c.ryo += rr(20000, 90000); P(L, "The village took the house, the land and the account. A share of it reaches the court's own funds.", "n"); }
           if (r === "rbar") { P(L, "Barred from ANBU and from field command for life. They may serve. They will not be given anybody to lose.", "n"); }
           if (r === "rclan") {
-            P(L, "Struck from the clan register. Their house has been told to remove the name, and their house will remember which bench told them to.", "b");
+            P(L, "Struck from the clan register. The court has ordered their house to take the name off the register, and the house will hold it against you.", "b");
             b.clanEnemies = (b.clanEnemies || []).concat([cs.name]);
             c.standing = cl(c.standing - rr(2, 6));
           }

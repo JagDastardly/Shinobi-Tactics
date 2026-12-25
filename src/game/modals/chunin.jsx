@@ -20,7 +20,7 @@ export function chuninModal(game) {
   if (E.stage === "brief") body = (<>
     <H>{vName2(E.host)} is hosting this year</H>
     <Txt>You go in as three: you, {E.mates[0].name} and {E.mates[1].name}{E.mates.some((m) => m.lent) ? " (borrowed, because the rules say three)" : ""}. There is a paper, then five days in a forest, then a ring with a great many people watching it. The judges mark all of it. Nobody will tell you what they are looking for.</Txt>
-    <Row label="Go in" sub="It uses one action, when it is over." tone={accent} onClick={act((c2) => { c2.chunin.stage = "paper"; })} />
+    <Row label="Begin the written test" sub="The whole exam takes one Duty action." tone={accent} onClick={act((c2) => { c2.chunin.stage = "paper"; })} />
     <Row label="Not this year" sub="You can still enter later in the year." onClick={act((c2) => { c2.chunin = null; })} />
   </>);
   if (E.stage === "paper") { const q = PAPER[E.qs[E.q]]; body = (<>

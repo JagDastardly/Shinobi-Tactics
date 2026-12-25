@@ -37,7 +37,7 @@ server.listen(0, '127.0.0.1', async () => {
       const passes = (out.match(/: PASS/g) || []).length;
       const errs = (out.match(/^ERRORS (\d+)/m) || [])[1];
       results.push({ s, code, passes, fails, errs: +(errs || 0), secs: Math.round((Date.now() - t0) / 1000) });
-      console.log((code === 0 ? 'ok   ' : 'FAIL ') + s + '  ' + passes + ' passed' + (fails.length ? ', ' + fails.length + ' failed' : '') + (+errs ? ', ' + errs + ' page errors' : '') + '  (' + Math.round((Date.now() - t0) / 1000) + 's)');
+      console.log((code === 0 && !fails.length ? 'ok   ' : 'FAIL ') + s + '  ' + passes + ' passed' + (fails.length ? ', ' + fails.length + ' failed' : '') + (+errs ? ', ' + errs + ' page errors' : '') + '  (' + Math.round((Date.now() - t0) / 1000) + 's)');
       fails.forEach((l) => console.log('       ' + l.slice(0, 300)));
       if (code !== 0 && !fails.length) console.log(out.split('\n').slice(-12).map((l) => '       ' + l).join('\n'));
       resolve();
@@ -46,7 +46,7 @@ server.listen(0, '127.0.0.1', async () => {
   const queue = suites.slice();
   await Promise.all(Array.from({ length: lanes }, async () => { while (queue.length) await run(queue.shift()); }));
   server.close();
-  const bad = results.filter((r) => r.code !== 0);
+  const bad = results.filter((r) => r.code !== 0 || r.fails.length);
   console.log('\n' + (results.length - bad.length) + ' of ' + results.length + ' suites passed.');
   process.exit(bad.length ? 1 : 0);
 });

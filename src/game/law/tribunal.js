@@ -3,6 +3,7 @@ import "./summit.js"; /* load order: keep this line first */
 import { VILLAGES } from "../data/villages.js";
 import { freshName, newsItem } from "../data/shinobi.js";
 import { namedAge } from "../world/calendar.js";
+import { mostAt } from "../core/grown.js";
 import { handOverSeat } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { homeName } from "../world/incidents.js";
@@ -646,6 +647,8 @@ export function benchRankPool(c, seat) {
   return (seat.tries || []).filter((r) => r !== "Civilian");
 }
 
+/* somebody nobody has met before: the youngest they are, and how strong that rank is */
+const STRANGER = { "Academy Student": [8, 8, 20], "Genin": [14, 18, 40], "Chunin": [17, 32, 56], "Special Jonin": [22, 46, 66], "Jonin": [24, 54, 78], "Jonin Commander": [32, 66, 84] };
 export function buildCase(c, seat) {
   const b = c.bench;
   const allowed = benchRankPool(c, seat);
@@ -685,7 +688,7 @@ export function buildCase(c, seat) {
     const r = pick(onRoll);
     who = { name: r.name, rank: r.rank, age: r.age, pw: r.pw, rollId: r.id };
   }
-  if (!who) who = { name: freshName(c, null), rank, age: rr(14, 44), pw: rr(24, 84) };
+  if (!who) { const [from, lo, hi] = STRANGER[rank] || STRANGER.Chunin, age = rr(from, from + (from < 12 ? 5 : 26)); who = { name: freshName(c, null), rank, age, pw: Math.min(rr(lo, hi), mostAt(age)) }; }
   const truth = roll(62);
   b.caseNo = (b.caseNo || 0) + 1;
   const out = {

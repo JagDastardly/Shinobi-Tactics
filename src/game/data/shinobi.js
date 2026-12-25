@@ -1,5 +1,6 @@
 /* Enemies, eras and every named shinobi */
 import "./training.js"; /* load order: keep this line first */
+import { lvlOf } from "../world/calendar.js";
 import { tidy } from "../core/text.js";
 import { VILLAGES } from "./villages.js";
 import { MOVES } from "./jutsu.js";
@@ -319,8 +320,8 @@ export function killNamed(c, id, L, how, claimVid) {
   c.dead.push(id);
   c.roster = c.roster.filter((x) => x !== id);
   c.reanimated = (c.reanimated || []).filter((x) => x !== id);
-  newsItem(c, NAMED[id].name + ", " + namedTitle(c, id) + ", " + how + ".", "OBITUARIES", NAMED[id].lvl >= 88);
-  if (!c.watching) try { attachDeathViews(c, NAMED[id].name, how, namedVillage(id), NAMED[id].lvl); } catch (e) { /* the record can live without four versions */ }
+  newsItem(c, NAMED[id].name + ", " + namedTitle(c, id) + ", " + how + ".", "OBITUARIES", lvlOf(c, id) >= 88);
+  if (!c.watching) try { attachDeathViews(c, NAMED[id].name, how, namedVillage(id), lvlOf(c, id)); } catch (e) { /* the record can live without four versions */ }
   VILLAGES.forEach((v) => {
     const ln = c.line && c.line[v.id];
     if (ln && ln.current && ln.current.id === id) {
@@ -353,11 +354,11 @@ export function killNamed(c, id, L, how, claimVid) {
    in NAMED (killNamed does not delete the entry, only marks it dead, so this is always safe after it). */
 export function killFeat(c, L, id) {
   if (!id || !NAMED[id]) return;
-  const n = NAMED[id];
-  const tier = n.lvl >= 95 ? 4 : n.lvl >= 85 ? 3 : n.lvl >= 70 ? 2 : 1;
-  const bonusRyo = Math.round(n.lvl * n.lvl * 35);
+  const n = NAMED[id], lv = lvlOf(c, id); /* what they were worth is what they were that year. How many people mind goes by the name */
+  const tier = lv >= 95 ? 4 : lv >= 85 ? 3 : lv >= 70 ? 2 : 1;
+  const bonusRyo = Math.round(lv * lv * 35);
   c.ryo += bonusRyo;
-  const rep = Math.round(6 + n.lvl * 0.4);
+  const rep = Math.round(6 + lv * 0.4);
   if (c.rogue) c.infamy = cl(c.infamy + rep); else c.standing = cl(c.standing + Math.round(rep * 0.7));
   addTitle(c, "Killed " + n.name);
   c.legendaryKills = (c.legendaryKills || []).concat([id]);

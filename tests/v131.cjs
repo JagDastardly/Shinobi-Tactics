@@ -6,12 +6,12 @@ const { open } = require('./lib/harness.cjs');
   const H = await open();
   const { page, T, wait, clear, save, inject, modalTxt, bodyTxt, clickOv, press, dest, ageOnce, settle, fightTo, newLife } = H;
   const card = (k) => page.evaluate((k) => (document.querySelector('.v13-place[data-place="' + k + '"]') || {}).innerText || '', k);
-  const cardBtn = (k, re) => page.evaluate(([k, re]) => {
+  const cardBtn = async (k, re) => { await page.evaluate((k) => { const b = document.querySelector('[data-place-line="' + k + '"]'); if (b) b.click(); }, k); await wait(150); return page.evaluate(([k, re]) => {
     const el = document.querySelector('.v13-place[data-place="' + k + '"]');
     const b = el && [...el.querySelectorAll('button')].find((x) => new RegExp(re).test(x.innerText.trim()) && !x.disabled);
     if (b) { b.click(); return b.innerText.split('\n')[0]; }
     return null;
-  }, [k, re]);
+  }, [k, re]); };
   const main = () => page.evaluate(() => (document.querySelector('.v13-main') || {}).innerText || '');
   const ovOpen = () => page.evaluate(() => !!document.querySelector('.fixed.inset-0.z-50'));
 

@@ -1,4 +1,5 @@
 /* modals/missions */
+import { lvlOf } from "../world/calendar.js";
 import { Coming } from "./squad.jsx";
 import { BeastPicture } from "../ui/fxStage.jsx";
 import React from "react";
@@ -6,10 +7,12 @@ import { SERIF, T } from "../core/theme.js";
 import { BEASTS, VILLAGES } from "../data/villages.js";
 import { NAMED, TT, eraOf, rankLabel } from "../data/shinobi.js";
 import { ORGS, TERROR, hasDestructive, namedVillage } from "../world/named.js";
+import { boardLine } from "../data/lore.js";
+import { dangerLine } from "../actions/battle.js";
 import { SEV_COL, situationOf } from "../world/memory.js";
 import { namedTitle, villageExists } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
-import { vName2 } from "../world/incidents.js";
+import { vName2, ledBy, there } from "../world/incidents.js";
 import { ANBU_OPS } from "../data/changelog.js";
 import { P, STAT_KEYS, cl, money } from "../core/helpers.js";
 import { beastWhere, tailsWord } from "../powers/eyes.js";
@@ -19,6 +22,7 @@ import { CANON_MISSIONS, RANK_MIN, missionOpen } from "../data/missions.js";
 import { Bar, ON, glass } from "../ui/art.jsx";
 import { Modal, Row } from "../ui/pieces.jsx";
 import { grade } from "../core/grades.js";
+import { Annexed } from "../ui/annexed.jsx";
 
 export function missionModal(game) {
   const { modal, c, accent, setModal, startCanonMission, startMission, startCrime, ATROCITIES, atrocity } = game;
@@ -52,7 +56,7 @@ export function missionModal(game) {
       {!c.rogue && ["D", "C", "B", "A", "S"].map((k) => {
         const req = k === "S" || k === "A" ? 4 : k === "B" ? 3 : 2;
         const locked = c.rank < req;
-        return <Row key={k} label={eraOf(c).hideVillages ? k + "-rank contract" : k + "-rank mission"} sub={locked ? "Requires " + rankLabel(c, req) : k === "D" ? "Chores. Safe, dull, badly paid." : "A real fight at the end of it."} right={locked ? "locked" : "Go"} onClick={() => startMission(k)} disabled={locked} />;
+        return <Row key={k} label={eraOf(c).hideVillages ? k + "-rank contract" : k + "-rank mission"} sub={locked ? "Requires " + rankLabel(c, req) : boardLine(k) + dangerLine(c, k)} right={locked ? "Locked" : "Take it"} onClick={() => startMission(k)} disabled={locked} />;
       })}
       {c.rogue && ["Low", "Mid", "High"].map((k) => <Row key={k} label={k + "-risk contract"} sub="No backup, no extraction, no questions." right="Go" onClick={() => startCrime(k)} />)}
       {c.rogue && (
@@ -211,8 +215,8 @@ export function bountyModal(game) {
             </div>
             {org.ids.filter((id) => !c.dead.includes(id)).map((id) => {
               const nm = NAMED[id]; const done = false;
-              const odds = cl(50 + (pw - nm.lvl) * 2.2, 3, 97);
-              return <Row key={id} label={nm.name + " · " + namedTitle(c, id)} sub={nm.desc} right={done ? "Killed" : "Lvl " + grade(nm.lvl) + " · ~" + Math.round(odds) + "%"}
+              const odds = cl(50 + (pw - lvlOf(c, id)) * 2.2, 3, 97);
+              return <Row key={id} label={nm.name + " · " + namedTitle(c, id)} sub={nm.desc} right={done ? "Killed" : "Lvl " + grade(lvlOf(c, id)) + " · ~" + Math.round(odds) + "%"}
                 onClick={() => huntOrg(id)} disabled={done} tone={odds < 25 ? T.blood + "55" : null} />;
             })}
           </>
@@ -246,7 +250,7 @@ export function canonmissionModal(game) {
               <div style={{ color: T.blood, fontSize: 12, letterSpacing: ".2em" }} className="font-bold">ACROSS THE FIELD</div>
               <div className="text-sm font-bold mt-0.5">{NAMED[who].name}: {NAMED[who].title}</div>
               <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs">{NAMED[who].desc}</div>
-              <div style={{ color: T.dim, fontSize: 12, marginTop: 4 }}>Level {grade(NAMED[who].lvl)} against your {grade(pw)}.</div>
+              <div style={{ color: T.dim, fontSize: 12, marginTop: 4 }}>Level {grade(lvlOf(c, who))} against your {grade(pw)}.</div>
             </div>
           )}
         </div>
@@ -362,15 +366,15 @@ export function strikeModal(game) {
         {c.hit && !c.hit.done && c.hit.stages[c.hit.i] && <Row label={"Continue: " + c.hit.label} sub={"Fight " + (c.hit.i + 1) + " of " + c.hit.stages.length + ": " + c.hit.stages[c.hit.i].n} right="Go" onClick={() => setModal("hit")} tone={T.blood} />}
         {tab === "person" && (ids.length ? ids.map((id) => (
           <Row key={id} label={NAMED[id].name}
-            sub={namedTitle(c, id) + (namedVillage(id) && villageExists(c, namedVillage(id)) ? " · " + vName2(namedVillage(id)) : "") + " · " + odds(NAMED[id].lvl)}
-            right={"Lvl " + grade(NAMED[id].lvl)} onClick={() => setStrikeSel({ kind: "person", key: id })} tone={lvTone(NAMED[id].lvl)} />
+            sub={namedTitle(c, id) + (namedVillage(id) && villageExists(c, namedVillage(id)) ? " · " + vName2(namedVillage(id)) : "") + " · " + odds(lvlOf(c, id))}
+            right={"Lvl " + grade(lvlOf(c, id))} onClick={() => setStrikeSel({ kind: "person", key: id })} tone={lvTone(lvlOf(c, id))} />
         )) : <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">Nobody worth the trouble is alive right now.</div>)}
         {tab === "crew" && (ids.length ? ids.map((id) => {
           const esc = strikeEscorts(c, id);
           return (
             <Row key={id} label={NAMED[id].name + " and their people"}
               sub={"With " + joinList(esc.map(stName)) + " · three fights, " + NAMED[id].name + " last"}
-              right={"Lvl " + grade(NAMED[id].lvl)} onClick={() => setStrikeSel({ kind: "crew", key: id })} tone={lvTone(Math.max(NAMED[id].lvl, ...esc.map(stageLvl)))} />
+              right={"Lvl " + grade(lvlOf(c, id))} onClick={() => setStrikeSel({ kind: "crew", key: id })} tone={lvTone(Math.max(lvlOf(c, id), ...esc.map(stageLvl)))} />
           );
         }) : <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">Nobody worth the trouble is alive right now.</div>)}
         {tab === "group" && (groups.length ? groups.map((g) => {
@@ -386,11 +390,12 @@ export function strikeModal(game) {
               Two ways in. March on it and fight through the gate, their best and then their Kage to take it (power A). Or hit it once with a terror strike and leave.
             </div>
             {c.raid && <Row label={"Continue the assault on " + vName2(c.raid.vid)} sub={"Stage " + (c.raid.stage + 1) + " of 3"} right="Fight" onClick={() => setModal("raid")} tone={T.blood} />}
-            {VILLAGES.filter((v) => villageExists(c, v.id) && c.kages[v.id] && !c.destroyed.includes(v.name)).map((v) => (
+            {VILLAGES.filter((v) => there(c, v.id) && c.kages[v.id] && !c.destroyed.includes(v.name)).map((v) => (
               <Row key={v.id} label={"March on " + v.name}
-                sub={v.land + ": " + c.kages[v.id].title + " " + c.kages[v.id].name + (v.id === c.village ? " (your old village)" : "")}
+                sub={ledBy(c, v) + (v.id === c.village ? " (your old village)" : "")}
                 right="Invade" onClick={() => startRaid(v.id)} disabled={!!c.raid || pw < 70} tone={T.blood} />
             ))}
+            <Annexed c={c} />
             {!VILLAGES.some((v) => villageExists(c, v.id)) && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-2">There are no hidden villages yet. There are only clans.</div>}
             <Row label="Hit a village once" sub="One fight, lasting damage that thins their defenders for when you do come for the tower." right="Open" onClick={() => setModal("terror")} tone={T.blood + "88"} />
           </>

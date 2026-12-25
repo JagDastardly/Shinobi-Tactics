@@ -1,9 +1,10 @@
 /* Transmigrants, the feudal court, the roll */
+import { lift } from "../core/grown.js";
 import "../life/dilemmas.js"; /* load order: keep this line first */
 import { BEASTS } from "../data/villages.js";
 import { NAMED, NAMED_ERA, eraOf, freshName, newsItem } from "../data/shinobi.js";
 import { namedClan, namedVillage } from "./named.js";
-import { AH, DEATH_HOW, DEATH_YEAR, TIMELINE, isGone } from "./calendar.js";
+import { AH, DEATH_HOW, DEATH_YEAR, TIMELINE, isGone, lvlOf } from "./calendar.js";
 import { dossierV11 } from "./consequences.js";
 import { GREAT_WARS, JUTSU_ORIGIN, KAGE_LINE, VILLAGE_FOUNDED, addTitle, cap, kageWordFor, namedName, namedTitle,
   villageExists } from "./kagelines.js";
@@ -138,7 +139,7 @@ export const ROLL_RANKS = ["Academy Student", "Genin", "Chunin", "Special Jonin"
    your neck" is Kakashi's actual pitch at character creation. The power threshold (82)
    is still the real gate; dropping the age floor just stops blocking the outlier who
    clears it early, the way the fiction always said was possible. */
-export const ROLL_GATE = { "Academy Student": { age: 12, pw: 18 }, "Genin": { age: 15, pw: 34 }, "Chunin": { age: 20, pw: 52 }, "Special Jonin": { age: 24, pw: 66 }, "Jonin": { age: 13, pw: 82 } };
+export const ROLL_GATE = { "Academy Student": { age: 12, pw: 17 }, "Genin": { age: 15, pw: 28 }, "Chunin": { age: 20, pw: 42 }, "Special Jonin": { age: 24, pw: 53 }, "Jonin": { age: 30, pw: 66 } };
 
 export function makeVillager(c, rank) {
   const idx = Math.max(0, ROLL_RANKS.indexOf(rank));
@@ -147,7 +148,7 @@ export function makeVillager(c, rank) {
     id: "v" + Math.random().toString(36).slice(2, 8),
     name: freshName(c, null),
     rank, age: base + rr(0, 9),
-    pw: [14, 30, 48, 62, 78, 88][idx] + rr(-6, 8),
+    pw: [10, 26, 42, 52, 60, 70][idx] + rr(-5, 6),
     born: c.year - (base + rr(0, 9)),
   };
 }
@@ -172,7 +173,7 @@ export function rollTick(c, L) {
   const promoted = [];
   list.forEach((p2) => {
     p2.age += 1;
-    p2.pw = Math.min(99, p2.pw + (p2.age < 30 ? rr(1, 4) : p2.age < 45 ? rr(0, 2) : 0));
+    lift(p2, p2.age < 30 ? rr(1, 4) : p2.age < 45 ? rr(0, 2) : 0, p2.age);
     const gate = ROLL_GATE[p2.rank];
     const next = ROLL_RANKS[ROLL_RANKS.indexOf(p2.rank) + 1];
     if (gate && next && p2.age >= gate.age && p2.pw >= gate.pw) {
@@ -256,7 +257,7 @@ export function dossierLife(c, id, out) {
 export function dossier(c, id) {
   const n = NAMED[id];
   if (!n) return null;
-  const out = { id, name: namedName(c, id), title: namedTitle(c, id), lvl: n.lvl, desc: n.desc,
+  const out = { id, name: namedName(c, id), title: namedTitle(c, id), lvl: lvlOf(c, id), desc: n.desc,
     village: namedVillage(id), clan: namedClan(id), sig: n.sig, lines: [] };
   const add = (k, v) => { if (v) out.lines.push({ k, v }); };
 
@@ -321,8 +322,8 @@ export function dossier(c, id) {
 
   /* what the book says about them right now */
   if (isGone(c, id)) add("The book", "Entry closed.");
-  else if (n.lvl >= 88) add("The book", "S-rank. Flee on sight.");
-  else if (n.lvl >= 75) add("The book", "A-rank. Approach with a jonin cell, or do not approach.");
+  else if (lvlOf(c, id) >= 88) add("The book", "S-rank. Flee on sight.");
+  else if (lvlOf(c, id) >= 75) add("The book", "A-rank. Approach with a jonin cell, or do not approach.");
   else add("The book", "Listed.");
 
   /* anything you did to them */

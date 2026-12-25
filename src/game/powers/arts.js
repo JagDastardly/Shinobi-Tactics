@@ -1,5 +1,6 @@
 /* Taijutsu, genjutsu, the scroll broker, Kage arts, beasts, epithets, your bounty */
 import "../story/madara.js"; /* load order: keep this line first */
+import { lvlOf } from "../world/calendar.js";
 import { BEASTS } from "../data/villages.js";
 import { JUTSU, MOVES } from "../data/jutsu.js";
 import { NAMED, newsItem } from "../data/shinobi.js";
@@ -297,13 +298,13 @@ export const bountyWanted = (c) => !!(c.rogue || c.wrongful) && !(c.madara && c.
 /* anyone who ever held a village's hat, by the lines the histories keep, or whose title says so */
 export const isKageId = (id) => Object.values(KAGE_LINE).some((arr) => (arr || []).some((e) => e.id === id)) || /Hokage|Kazekage|Raikage|Tsuchikage|Mizukage|Kage\b/.test((NAMED[id] && NAMED[id].title) || "");
 
-export const bountyNamed = (id) => { const n = NAMED[id]; return n ? Math.round(n.lvl * n.lvl * 70 * (isKageId(id) ? 2 : 1)) : 0; };
+export const bountyNamed = (c, id) => { const n = NAMED[id]; return n ? Math.round(lvlOf(c, id) * lvlOf(c, id) * 70 * (isKageId(id) ? 2 : 1)) : 0; };
 
 /* what the record alone is worth, used once to bring an existing page up to date */
 export function bountyRecord(c) {
   const tier = c.bingo || "C";
   return Math.round((30000 + (c.infamy || 0) * 9000 + power(c) * 4000 + (c.kills || 0) * BOUNTY_PER_KILL[tier]
-    + (c.legendaryKills || []).reduce((a, id) => a + bountyNamed(id), 0) + (((c.akatsuki && c.akatsuki.taken) || []).length) * 1500000) / 1000) * 1000;
+    + (c.legendaryKills || []).reduce((a, id) => a + bountyNamed(c, id), 0) + (((c.akatsuki && c.akatsuki.taken) || []).length) * 1500000) / 1000) * 1000;
 }
 
 export function bountyTick(c, L, yearly) {
@@ -322,7 +323,7 @@ export function bountyTick(c, L, yearly) {
   const why = [];
   const kills = Math.max(0, (c.kills || 0) - B.kills);
   if (kills) { add += kills * BOUNTY_PER_KILL[tier]; why.push(kills + " kill" + (kills === 1 ? "" : "s")); }
-  (c.legendaryKills || []).slice(B.named).forEach((id) => { const v = bountyNamed(id); if (v) { add += v; why.push(NAMED[id].name); } });
+  (c.legendaryKills || []).slice(B.named).forEach((id) => { const v = bountyNamed(c, id); if (v) { add += v; why.push(NAMED[id].name); } });
   const inf = Math.max(0, (c.infamy || 0) - B.infamy);
   if (inf) add += inf * 12000;
   const beasts = Math.max(0, beastsNow - B.beasts);

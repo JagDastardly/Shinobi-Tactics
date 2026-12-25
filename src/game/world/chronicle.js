@@ -1,4 +1,5 @@
 /* The Chronicle, echoes, legends, family lines */
+import { lift, studentAge } from "../core/grown.js";
 import "../law/scales.js"; /* load order: keep this line first */
 import { ask } from "../systems/registry.js";
 import { wovenFor } from "../data/looks.js";
@@ -426,7 +427,7 @@ export function studentLifeTick(c, L) {
     const mine = teacher === c.name;
     if (st.rel == null) st.rel = mine ? rr(55, 85) : rr(40, 70);
     if (!st.path) st.path = [];
-    st.pw = Math.min(99, (st.pw || 40) + (roll(60) ? 1 : 0));
+    lift(st, roll(60) ? 1 : 0, studentAge(c, st), { by: power(c) });
     /* what you did that they noticed */
     if (mine && c.rogue && !st.hurtRogue) { st.hurtRogue = true; st.rel = cl(st.rel - 40); st.why = "You left the village. They were the one sent to write your name in the book."; }
     if (mine && !st.surpassed && st.pw > power(c) && c.age >= 30) {
@@ -437,13 +438,13 @@ export function studentLifeTick(c, L) {
     if (spoke || !roll(9)) return;
     const ri = ["Genin", "Chunin", "Jonin", "Jonin Commander", "Elder of the council"].indexOf(st.rank || "Chunin");
     const opts = [];
-    if (ri < 4 && st.pw >= [0, 45, 70, 82][Math.max(0, ri)]) opts.push("promote");
+    if (ri < 4 && st.pw >= [0, 30, 50, 64][Math.max(0, ri)]) opts.push("promote");
     if (st.teach && !st.passedPlanned) opts.push("tech");
     if (!st.married) opts.push("marry");
     if (roll(15)) opts.push("rogue");
     if (roll(10)) opts.push("die");
     if (mine && c.rogue && ri >= 2) opts.push("accuse");
-    if (ri >= 2 && st.pw >= 80 && c.iron && !c.iron.seated && !(c.iron.npcArbiter) && roll(20)) opts.push("arbiter");
+    if (ri >= 2 && st.pw >= 72 && c.iron && !c.iron.seated && !(c.iron.npcArbiter) && roll(20)) opts.push("arbiter");
     if (!opts.length) return;
     const ev = pick(opts);
     const who = mine ? "your former student " + st.name : st.name + ", once " + teacher + "'s student";
@@ -468,7 +469,7 @@ export function studentLifeTick(c, L) {
       if (L) P(L, cap(who) + " has married into the " + clan + "." + (hated ? " Your clan and the " + clan + " are " + REL_WORDS[r.kind] + ". You were invited anyway." : ""), hated ? "b" : "n");
     } else if (ev === "rogue") {
       st.rogue = c.year; st.path.push({ y: c.year, t: "defected" });
-      bookName(c, { name: st.name, rank: "Missing-nin", tier: st.pw >= 80 ? "A" : "B", why: "desertion", by: vName2(c.village), from: c.village, pw: st.pw });
+      bookName(c, { name: st.name, rank: "Missing-nin", tier: st.pw >= 70 ? "A" : "B", why: "desertion", by: vName2(c.village), from: c.village, pw: st.pw });
       chron(c, { cat: "outlaws", line: teacher, big: st.pw >= 75, txt: st.name + ", taught by " + teacher + ", deserts " + vName2(c.village) + "." });
       if (L) P(L, cap(who) + " has deserted. Their name is in the Bingo Book this morning, and yours is in the report as the one who trained them.", "b");
       if (mine) c.standing = cl(c.standing - 4);

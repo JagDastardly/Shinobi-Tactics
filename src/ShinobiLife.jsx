@@ -138,6 +138,7 @@ export default function ShinobiLife() {
   const [dest, setDest] = useState("home");
   /* the place on Explore that is open, and where the log stood when you last did something from a card */
   const [openPlace, setOpenPlace] = useState(null);
+  const [seenPlace, setSeenPlace] = useState(null); /* the line on Explore that has been opened out */
   const [inl, setInl] = useState(null);
   const [review, setReview] = useState(null);
   /* every life, and every relative who plays on, starts at Home */
@@ -453,13 +454,13 @@ export default function ShinobiLife() {
     const nc = clone(base);
     const L = [];
     /* everything happens to a copy, so an action that breaks halfway leaves the life untouched */
-    try { fn(nc, L); if (nc.alive !== false) { after(base, nc, L); bountyTick(nc, L, false); } }
+    try { fn(nc, L); if (nc.alive !== false) { after(base, nc, L); bountyTick(nc, L, false); } else ask("note", base, nc); }
     catch (err) { console.error("action failed", err); setSaveTrouble({ k: "act", t: "That did not work, and nothing was changed. The game is fine to carry on with." }); return; }
     cRef.current = nc;
     setC(nc);
     push(L, nc.age);
   }
-  const spend = (nc, kind) => { if (!nc.cheats) nc.cheats = { god: false, infActions: false, oneShot: false }; if (nc.cheats.infActions) return true; const had = hasTime(nc, "own"), ok = spendTime(nc, kind); if (!ok && kind) nudge("No training left this year. You get more when the year turns."); else tellTime(nc, had); return ok; };
+  const spend = (nc, kind) => { if (!nc.cheats) nc.cheats = { god: false, infActions: false, oneShot: false }; if (nc.cheats.infActions) return true; const had = hasTime(nc, "own"), ok = spendTime(nc, kind); if (!ok && kind) nudge("No Training actions left this year. You get more when the year turns."); else tellTime(nc, had); return ok; };
   function cheat(fn) {
     const base = cRef.current;
     if (!base) return;
@@ -474,7 +475,7 @@ export default function ShinobiLife() {
   }
 
   /* ---------- creation ---------- */
-  const clanOptions = [{ n: "__random", d: "Let fate decide." }, ...CLANS.filter((x) => x.v === draft.village || x.v === "any"), CLANS.find((x) => x.n === "Civilian-born")];
+  const clanOptions = [{ n: "__random", d: "Chosen for you." }, ...CLANS.filter((x) => x.v === draft.village || x.v === "any"), CLANS.find((x) => x.n === "Civilian-born")];
   function rollPreview() { const p2 = newChar(draft.name.trim(), draft.gender, draft.village, draft.clan, draft.era, draft.otsuEye); p2.clanChoice = draft.clan; p2.otsuEyeChoice = draft.otsuEye; setPreview(p2); }
   function begin(...a) { return LifecycleA.begin(game, ...a); }
   function ageUp(...a) { return LifecycleA.ageUp(game, ...a); }
@@ -907,7 +908,7 @@ export default function ShinobiLife() {
         : "Past the gate, up the stairs, past two guards who did not get a word out. " + NAMED[id].name + " is behind the desk."), 120);
   }
   function wayUi(kind, arg) { commit((c2, L) => { if (kind === "choose") wayChoose(c2, L, arg); if (kind === "leave") { c2.way = null; P(L, "You stopped walking any particular road.", "n"); } if (kind === "claim" && c2.way && wayReady(c2) && !strongestAlive(c2)) { c2.way.top = { id: null, name: null, y: c2.year }; wayFinish(c2, L, "strongest", null); } }); }
-  function totaUi(name) { commit((c2, L) => { if (!spend(c2, "own")) { P(L, "There was no time left to train or study this year.", "n"); return; } totaForge(c2, L, name); }); setModal(null); }
+  function totaUi(name) { commit((c2, L) => { if (!spend(c2, "own")) { P(L, "You had no Training actions left this year.", "n"); return; } totaForge(c2, L, name); }); setModal(null); }
   function huntBeast(id) {
     const b = BEASTS.find((x) => x.id === id);
     startBattle("beastRaw", { type: "mission", key: "S", beastId: id, story: { t: "Sealing " + b.name, pay: [200000, 500000] } }, 0,
@@ -979,7 +980,7 @@ export default function ShinobiLife() {
     setDraft, setPreview, clanOptions, rollPreview, Headband, skin, watchOut, namedHeir, setWatchSkip, 
     motion, watchTheWorld, watchSkip, setWatchAll, watchAll, playRelative, studyJutsu, bgMode, theme, 
     arrival, arrivalLeaving, dismissArrival, yearFlash, owner, taps, setTaps, setOwner, ironTaps, ripple, 
-    feedRef, setStrikeSel, openExam, log, review, huntBounty, inl, setInl, dest, openPlace, setOpenPlace, 
+    feedRef, setStrikeSel, openExam, log, review, huntBounty, inl, setInl, dest, openPlace, setOpenPlace, seenPlace, setSeenPlace,
     startCrime, roadDo, setChronTab, btRef, closeSealQTE, castMove, sealMode, setSealMode, sealFull, setSealFull, choose, modal, totaUi, 
     setScrollTab, setEyeReplay, huntBeast, wayUi, wayFight, raidStage, raidFight, cheat, 
     warSwitch, duelClanHead, clearUi, indictScopeOf, openIndict, openVault, amnestyFor, huntNamed, 

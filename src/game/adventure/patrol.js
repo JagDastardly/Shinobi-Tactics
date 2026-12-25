@@ -9,6 +9,7 @@ import { addTitle, cap, villageExists } from "../world/kagelines.js";
 import { P, cl, money, pick, power, randName, roll, rr } from "../core/helpers.js";
 import { folkBond } from "../life/folk.js";
 import { isPlayerNamed } from "../world/court.js";
+import { there } from "../world/incidents.js";
 
 /* ============================ BORDER PATROL ============================ */
 /* The border watch used to be one line of text. Now it is three stops along the line,
@@ -19,7 +20,7 @@ export const PATROL_ROGUES = ["zabuza", "kisame", "orochimaru", "kabuto", "hidan
 
 export function patrolWhere(c) {
   if (preVillage(c)) return "the edge of the " + myClanWord(c) + " lands";
-  const nb = VILLAGES.filter((v) => v.id !== c.village && villageExists(c, v.id) && !(c.razed || []).includes(v.name));
+  const nb = VILLAGES.filter((v) => v.id !== c.village && there(c, v.id) && !(c.razed || []).includes(v.name));
   return "the " + (nb.length ? pick(nb).land : "northern") + " border";
 }
 

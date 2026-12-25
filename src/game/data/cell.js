@@ -42,6 +42,6 @@ export const POSTS = [
 ];
 /* why it ends */
 export const ENDINGS = {
-  promo: "Three promotions in two years, and nobody left to do the D-ranks.", sensei: "Your sensei has asked to be relieved. Four years is a long time to stand at the back and count heads.",
+  promo: "Too many of you have been promoted, and nobody is left to do the D-ranks.", sensei: "Your sensei has asked to be relieved. Four years is a long time to stand at the back and count heads.",
   posts: "The tower has work for each of you, and none of it is in the same place.", war: "There is a war. The tower is breaking up squads to fill gaps in the line.", loss: "There is an empty place in it, and none of you wants it filled.", years: "It has been years, and the four of you have stopped needing each other to tell you what to do.",
 };

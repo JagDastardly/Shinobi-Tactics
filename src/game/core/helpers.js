@@ -1,9 +1,10 @@
 /* Random rolls, stats, ranks, making a character */
 import "../data/lore.js"; /* load order: keep this line first */
 import { ask, gearBonus } from "../systems/registry.js";
+import { aheadOf, mostAt } from "./grown.js";
 import { NATURE_OF, releaseOf } from "../data/natures.js";
 import { BEASTS, CLANS, VILLAGES } from "../data/villages.js";
-import { ADVANCED, NATURES } from "../data/jutsu.js";
+import { ADVANCED, MOVES, NATURES } from "../data/jutsu.js";
 import { ERAS, TT, newsItem } from "../data/shinobi.js";
 import { TIMELINE } from "../world/calendar.js";
 import { addTitle } from "../world/kagelines.js";
@@ -43,7 +44,11 @@ export const takenGiven = (c) => [c.name.split(" ")[0]].concat((c.kids || []).ma
 /* born into a clan means you carry its name */
 export const bornName = (g, clan) => givenName(g) + " " + (clan && clan !== "Civilian-born" ? clan : pick(SURNAMES));
 
-export const familyName = (c) => c.name.split(" ").slice(-1)[0];
+/* what the children are called: the name you decided on (c.family), your own last name, or the name of your clan if you only have a first
+   name. A player had called herself Kanade and picked the Yuki, and her son was Goro Kanade */
+const inClan = (n) => (n && n !== "Civilian-born" ? n : null);
+export const familyName = (c) => { if (c.family) return c.family; const w = String(c.name || "").trim().split(/\s+/); return w.length > 1 ? w[w.length - 1] : inClan(c.clan) || w[0]; };
+export const fullName = (name, clan, single) => { const t = String(name || "").trim().replace(/\s+/g, " "); return t && !t.includes(" ") && inClan(clan) && clan !== "__random" && !single ? t + " " + clan : t; };
 
 
 export const STAT_KEYS = [["nin", "Ninjutsu"], ["tai", "Taijutsu"], ["gen", "Genjutsu"], ["cha", "Chakra"], ["con", "Control"], ["spd", "Speed"], ["str", "Strength"], ["int", "Intellect"]];
@@ -51,7 +56,19 @@ export const STAT_KEYS = [["nin", "Ninjutsu"], ["tai", "Taijutsu"], ["gen", "Gen
 export const RANKS = ["Civilian", "Academy Student", "Genin", "Chunin", "Jonin", "Jonin Commander", "Kage"];
 
 
+/* What the letter for overall power asks for, whatever the sum says: [the grade's first point, skills that have to be at
+   least this high, how many]. One great power (a tailed beast, Sage Mode, the great eyes, the Gates) stands in for one skill.
+   So S is somebody with two skills at S, and SSS is somebody with six, two of them past that. */
+export const ASKS = [[60, [[60, 2]]], [75, [[75, 2]]], [88, [[75, 4], [88, 1]]], [96, [[75, 6], [88, 2]]]];
+const greatPower = (c) => (c.sage || c.sixPaths || (c.beast && (c.beast.stage || 0) >= 2) || (c.gates || 0) >= 6 || (c.eye && (c.eye.rinnegan || c.eye.tenseigan || c.eye.mangekyo)) || c.clan === "Otsutsuki" ? 1 : 0);
+/* the first grade that is still closed to them: { at, lack: [[mark, have, need]] }, or null */
+export function rankAsks(c) { const v = Object.values(c.stats || {}).filter((n) => typeof n === "number"), g = greatPower(c); for (const [at, l] of ASKS) { const lack = l.map(([m, n], i) => [m, v.filter((x) => x >= m).length + (i ? 0 : g), n]).filter(([, h, n]) => h < n); if (lack.length) return { at, lack, great: g }; } return null; }
+
 /* one number for how dangerous somebody is: half all of it, half what they are best at */
+/* what somebody's techniques add to their power, 0 to 8: their best eight, and the harder one is to learn the more it is worth.
+   Twenty Academy techniques are worth less than two that hardly anybody can do */
+const WORTH = [0.3, 0.1, 0.25, 0.5, 0.8, 1, 1.15];
+export const artsWorth = (l) => Math.min(8, (l || []).map((n) => (MOVES[n] ? WORTH[Math.min(6, MOVES[n].tier || 2)] : 0.4)).sort((a, b) => b - a).slice(0, 8).reduce((a, n) => a + n, 0));
 export function power(c) {
   const s = c.stats;
   const all = s.nin * 0.17 + s.tai * 0.16 + s.gen * 0.09 + s.cha * 0.14 + s.con * 0.12 + s.spd * 0.14 + s.str * 0.08 + s.int * 0.1;
@@ -59,14 +76,16 @@ export function power(c) {
   /* powers add up, but each one after the first adds less */
   const plus = [c.kg ? 0.06 : 0, c.clan === "Otsutsuki" ? 0.2 : 0, c.beast ? (c.beast.stage || 0) * 0.04 : 0, c.sage ? 0.12 : 0, c.sixPaths ? 0.18 : 0, c.eye ? (c.eye.rinnegan ? 0.2 : c.eye.eternal ? 0.15 : c.eye.mangekyo ? 0.12 : c.eye.lv >= 3 ? 0.06 : 0) : 0, (c.gates || 0) * 0.022, (c.curse || 0) * 0.06].sort((a, b) => b - a);
   p *= 1 + plus.reduce((a, n, i) => a + n * Math.pow(0.72, i), 0);
-  p += Math.min(8, (c.jutsu || []).length * 0.35);
+  p += artsWorth(c.jutsu);
   /* You cannot be Kage-grade at nineteen. Raw numbers get you most of the way; the last
      stretch is years in the field, and nothing else substitutes for it. */
   const yrs = Math.max(0, (c.age || 0) - 12);
   const seasoning = Math.min(1, yrs / 26) * 0.55 + Math.min(1, (c.missions || 0) / 60) * 0.25 + Math.min(1, (c.wins || 0) / 40) * 0.20;
-  const ceiling = (c.clan === "Otsutsuki" ? 66 : 42) + seasoning * 58;
+  /* somebody born years ahead of their age does not need as many of them, until everybody else has caught up at thirty */
+  const ahead = aheadOf(c), rare = ahead >= 3 ? (ahead - 2) * 9 * Math.max(0, Math.min(1, (30 - (c.age || 0)) / 10)) : 0;
+  const ceiling = Math.max(c.clan === "Otsutsuki" ? 66 : 42, 42 + rare) + seasoning * 58;
   if (p > ceiling) p = ceiling + (p - ceiling) * 0.28;
-  return Math.round(p);
+  const R = rankAsks(c); if (R) p = Math.min(p, R.at - 1); return Math.round(Math.min(p, mostAt(c.age, ahead)));
 }
 
 /* how well a thing is made. Gear bought before 14.0 has no quality and counts as plain */

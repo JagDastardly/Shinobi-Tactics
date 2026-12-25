@@ -1,8 +1,12 @@
 /* Between the game and a fight: who you are, who they are, what is in your pockets.
    The rules of the fight itself are in combat/, and combat/fight.js is the way in. */
 
+import { lvlOf } from "../world/calendar.js";
+import { personFor } from "../combat/foes.js";
 import { ENEMIES, NAMED, eraOf } from "../data/shinobi.js";
-import { cl, clone, givenName, roll, rr } from "../core/helpers.js";
+import { STORIES } from "../data/lore.js";
+import { grade } from "../core/grades.js";
+import { pick, cl, clone, givenName, power, roll, rr } from "../core/helpers.js";
 import { HAND_SEALS, enemyFighter, playerFighter, sealSeqFor } from "../battle/engine.jsx";
 import { FORMS } from "../battle/forms.js";
 import { begin, step } from "../combat/fight.js";
@@ -21,11 +25,19 @@ export const EASE = { easy: ["Gentle", 0.86, "Opponents are weaker. For when you
 const DEADLY = ["anbu", "hit", "raid", "remnant", "terror", "atrocity", "coup", "waytop", "waykage", "warpath", "akaorder", "akhunt", "descent", "clearname"];
 export const deadly = (cx) => DEADLY.includes(cx.type) || (cx.type === "named" && !!cx.mean) || (cx.type === "feud" && cx.act === "strike") || (cx.type === "war" && !!(cx.decap || cx.kagevkage || cx.headDuel));
 
+const LOWEST = { C: 0.84, B: 0.84, A: 0.91, S: 0.95 };
+export const sentTo = (lvl, pw, key) => Math.max(LOWEST[key] || 1, 1 - (Math.max(0, lvl - 4 - pw) / lvl) * 0.75);
+/* how strong the people on the other end of a job usually are, next to you: [the weakest, the strongest, in a word] */
+export function dangerOf(c, key) {
+  const pw = power(c), l = (STORIES[key] || []).filter((s) => s.e && ENEMIES[s.e]).map((s) => ENEMIES[s.e].lvl * sentTo(ENEMIES[s.e].lvl, pw, key)); if (!l.length) return null;
+  const lo = Math.min(...l), hi = Math.max(...l), mid = l.reduce((a, n) => a + n, 0) / l.length - pw; return [grade(lo), grade(hi), mid > 20 ? "far too much for you alone" : mid > 9 ? "dangerous" : mid > -4 ? "a fair fight" : "easy work"];
+}
+export const dangerLine = (c, key) => { const d = dangerOf(c, key); return d ? " Opponents are likely " + (d[0] === d[1] ? "about " + d[0] : d[0] + " to " + d[1]) + ", and you are " + grade(power(c)) + ": " + d[2] + "." : ""; };
 /* carry: a fighter from the fight before, for fights that follow straight on */
 export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   const { c, setQuest, cinema, setBt } = game;
   /* an unknown template used to leave the button looking dead — fall back rather than throw */
-  let tpl = ENEMIES[enemyKey] || NAMED[enemyKey];
+  let tpl = ENEMIES[enemyKey] || (NAMED[enemyKey] ? { ...NAMED[enemyKey], lvl: lvlOf(c, enemyKey) } : null);
   if (!tpl) { enemyKey = "hunter"; tpl = ENEMIES.hunter; }
   const cx = ctx || {};
   /* somebody who has sworn never to take a life is asked before going into a fight that is meant to end in one */
@@ -37,8 +49,12 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   if (cx.lvl) tpl = { ...tpl, lvl: cx.lvl };
   /* the desk does not send somebody on their first B-rank against the worst of what is out there */
   const green = ctx && ctx.type === "mission" && !ctx.beastId ? { C: Math.min(1, 0.92 + (c.missions || 0) * 0.01), B: Math.min(1, 0.84 + Math.max(0, (c.missions || 0) - 4) * 0.009), A: Math.min(1, 0.86 + Math.max(0, (c.missions || 0) - 12) * 0.006) }[ctx.key] || 1 : 1;
-  const scale = (adv > 0 ? 0.88 : adv < 0 ? 1.12 : 1) * (EASE[c.fightEase] || EASE.std)[1] * green;
-  const e = enemyFighter(tpl, scale, false, forced, eraOf(c).hideVillages, enemyKey);
+  /* and it matches the job to the person, as far as it can: somebody weaker than the work is sent to the easier end of it */
+  const scale = (ctx && ctx.type === "mission" && !ctx.beastId ? sentTo(tpl.lvl, power(c), ctx.key) : 1) * (adv > 0 ? 0.88 : adv < 0 ? 1.12 : 1) * (EASE[c.fightEase] || EASE.std)[1] * green;
+  /* anybody without a name of their own gets one here, with a family, a nature and techniques that go with how strong they are */
+  const near = cx.vid || (cx.type === "patrol" || cx.type === "mission" ? pick(["konoha", "suna", "kiri", "kumo", "iwa"]) : null), who = personFor(enemyKey, { ...tpl, lvl: tpl.lvl * scale }, { name: forced && forced.name, village: near, plain: (forced && forced.auto) || cx.type === "chunin" });
+  const e = enemyFighter(who.tpl, 1, false, who.name ? { ...(forced || {}), name: who.name } : forced, eraOf(c).hideVillages, enemyKey);
+  if (who.traits && who.traits.length) e.traits = who.traits; if (who.tpl.rated) e.rated = who.tpl.rated; if (who.special) e.special = who.special;
   const p = playerFighter(c);
   p.lookData = lookOfLife(c, true);
   if (cx.type === "proving") p.hp = p.max;
@@ -48,12 +64,12 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   if (opener) lines.push({ t: opener, k: adv > 0 ? "g" : adv < 0 ? "b" : "n" });
   lines.push({ t: e.name + ": " + e.title + ". " + e.desc, k: "e" });
   if (close) lines.push({ t: "You are already on top of each other. No room for long-range work.", k: "n" });
-  if (p.hp < p.max * 0.9 && cx.type !== "proving") lines.push({ t: "You came into this hurt. You can feel it already.", k: "b" });
+  if (p.hp < p.max * 0.9 && cx.type !== "proving") lines.push({ t: "You came into this hurt, at " + Math.round(p.hp) + " of " + p.max + " health.", k: "b" });
   setQuest(null);
   /* a fight worth a movie moment — same tiers as a kill that matters, just before the first hit lands.
      Cinema Mode forces the same face-off and frame onto every fight, not just the legendary ones —
      it just doesn't lie about the tier when there isn't one. */
-  const legendTier = e.lvl >= 95 ? 3 : e.lvl >= 85 ? 2 : e.lvl >= 70 ? 1 : 0;
+  const lv = e.rated || e.lvl, legendTier = lv >= 95 ? 3 : lv >= 85 ? 2 : lv >= 70 ? 1 : 0;
   const cinemaOn = cinema === "max";
   const showIntro = (legendTier > 0 || cinemaOn) && !carry;
   if (c.combat === "grid") {
@@ -103,7 +119,7 @@ function souls(game, b) {
   const up = reanimUpkeep(c);
   if (b.p.ck < up) { b.p.ck = 0; b.log.push({ t: "You cannot feed the bindings. Your reanimations stand still this turn.", k: "b" }); return; }
   b.p.ck -= up;
-  ids.forEach((id) => { if (!roll(48)) return; const n = NAMED[id]; const d = Math.round(n.lvl * 0.5 * (0.8 + Math.random() * 0.5)); b.log.push({ t: n.name + " moves without being told to and strikes. " + d + " damage.", k: "g" }); hurt(b, b.e, d, { soft: true }); });
+  ids.forEach((id) => { if (!roll(48)) return; const n = NAMED[id]; const d = Math.round(lvlOf(c, id) * 0.5 * (0.8 + Math.random() * 0.5)); b.log.push({ t: n.name + " moves without being told to and strikes. " + d + " damage.", k: "g" }); hurt(b, b.e, d, { soft: true }); });
 }
 
 /* a technique in the menu was chosen. Most of the time the character forms the seals; by hand is a setting */

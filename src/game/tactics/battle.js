@@ -6,6 +6,8 @@
      mode "grid", w, h, tiles, units[], casts[] (techniques still forming), time, turn, active, log, fx
      p and e are the player's fighter and the leader on the other side, for everything outside the fight.
    advance(b) runs the clock to the next thing that happens. perform(b, ...) is something somebody does. */
+import { lvlOf } from "../world/calendar.js";
+import { personFor } from "../combat/foes.js";
 import { faceFor } from "../ui/figures.js";
 import { ageOfMate } from "../systems/cell.js";
 import { allyOf, comingOf } from "../systems/party.js";
@@ -65,14 +67,17 @@ export const COMPANIONS = [
   /* the ones you chose, or your squad. A sensei fights by themselves, and stays near the back */
   (c, ctx) => (SQUAD.includes(ctx.type) ? comingOf(c).map((p) => { const a = allyOf(c, p); return { ...a, ai: a.sensei, young: ageOfMate(c, p) < 16, lookData: faceFor(c, p) }; }) : []),
   (c) => (c.guardBattles > 0 ? [{ n: "Your hired sword", k: "blade", lvl: 52 }] : []),
-  (c) => (c.reanimated || []).filter((id) => NAMED[id]).slice(0, 2).map((id) => ({ n: NAMED[id].name, k: "blade", lvl: NAMED[id].lvl * 0.72, ai: true })),
+  (c) => (c.reanimated || []).filter((id) => NAMED[id]).slice(0, 2).map((id) => ({ n: NAMED[id].name, k: "blade", lvl: lvlOf(c, id) * 0.72, ai: true })),
   (c) => (c.specialty === "pup" ? [{ n: "Your puppet", k: "puppet", lvl: power(c) * 0.6 + 8 + (habitsOf(c).includes("pup_string") ? 8 : 0) }] : []),
 ];
-export const companions = (c, ctx) => COMPANIONS.flatMap((f) => f(c, ctx || {}) || []).slice(0, 3);
+/* somebody you are paying takes a place before the last of the squad does */
+export const companions = (c, ctx) => { const l = COMPANIONS.map((f) => f(c, ctx || {}) || []), hired = l[1]; const rest = l[0].slice(0, 3 - hired.length).concat(hired, l.slice(2).flat()); return rest.slice(0, 3); };
 /* who stands with the leader, by who the leader is */
 const FOLLOW = { bandit: ["thug", "bandit"], thug: ["bandit"], genin: ["genin"], chunin: ["genin", "chunin"], hunter: ["chunin"], puppet: ["puppet"], swordsman: ["chunin", "genin"], missing: ["bandit", "chunin"], akatsuki: ["missing"], jonin: ["chunin"], guard: ["chunin"], samurai: ["samurai"], beast: ["beast"], kage: ["guard", "jonin"] };
 const ALONE = ["proving", "chunin", "exam", "coup", "waytop", "waykage", "clanchallenge", "bench", "trial", "warden", "madara"];
 
+/* what somebody is called goes with how strong they are: an S beside a Kage is no Genin */
+const titleFor = (k, lv) => ENEMIES[["genin", "chunin", "jonin"].includes(k) ? (lv >= 62 ? "jonin" : lv >= 44 ? "chunin" : "genin") : k].name;
 /* o: { map, flip, ctx, allies, crowd, adv, rules, lines, opener } */
 export function begin(p, e, o) {
   const ctx = o.ctx || {}; const b = { mode: "grid", ...buildBoard(o.map, o.flip), units: [], casts: [], log: [], fx: [], time: 0, turn: 0, active: null, over: false, win: false, ctx, rules: o.rules || null, seq: 0, ...(o.more || {}) };
@@ -84,7 +89,7 @@ export function begin(p, e, o) {
   const H = help(o.allies || []), W = ANSWER[H], PUP = (o.allies || []).some((a) => a.k === "puppet"); b.squad = H; boss.hp = boss.max = Math.round(boss.max * (H ? W.boss : n ? 0.74 : 0.94) * (PUP ? 1.3 : 1));
   for (let i = 0; i < n; i++) {
     const list = FOLLOW[e.key] || (e.nature ? ["chunin", "genin"] : ["bandit"]); const k = list[i % list.length]; const lv = Math.max(12, Math.round(e.lvl * (W.lvl - i * 0.04))); const t = { ...ENEMIES[k], lvl: lv };
-    const f = enemyFighter(t, 1, false, { name: randName(roll(50) ? "m" : "f"), auto: true, title: ENEMIES[k].name }, false, k); f.hp = f.max = Math.round(f.max * W.hp); f.traits = []; f.named = false; f.minor = true; f.kit = f.kit.filter((m) => !m.big).slice(0, 4);
+    const who = personFor(k, t, { minor: true, village: o.vid, plain: true }), f = enemyFighter(who.tpl, 1, false, { name: who.name || randName(roll(50) ? "m" : "f"), auto: true, title: titleFor(k, lv) }, false, k); f.hp = f.max = Math.round(f.max * W.hp); f.traits = []; f.named = false; f.minor = true; f.kit = f.kit.filter((m) => !m.big).slice(0, 4);
     place(b, { ...f, id: "foe" + i, look: k }, "e");
   }
   b.units.forEach((u) => { if (u.team === "e") { u.kit = u.kit.concat(u.kit.some((m) => aimOf(m, u).r >= 3) ? [] : [{ ...THROW, pow: Math.round(u.atk * 0.55) }]); u.ck = u.ckMax = 999; } u.ct = Math.round(Math.random() * 30 + (u.spd || 20) * 0.3); });
@@ -209,7 +214,7 @@ function settleFallen(b, by, u) {
 }
 export function judge(b) {
   if (b.over) return true; const h = hero(b), boss = unit(b, "boss"); const q = questState(b, b.asked); b.asked = null;
-  if (q === "lost") { b.over = true; b.win = false; b.active = null; b.how = "lost"; say(b, b.quest.name + " is on the ground, and nobody is ever going to be able to say you did not try.", "b"); return true; }
+  if (q === "lost") { b.over = true; b.win = false; b.active = null; b.how = "lost"; say(b, b.quest.name + " went down. The mission has failed.", "b"); return true; }
   if (q === "won") { b.over = true; b.win = true; b.active = null; b.how = b.quest.k; team(b, "e").forEach((u) => { u.gone = true; u.left = true; }); say(b, QUESTS[b.quest.k].end, "e"); return true; }
   if (!team(b, "e").length || (b.goal === "leader" && (boss.gone || boss.bound))) { b.over = true; b.win = true; b.active = null; if (team(b, "e").length) { say(b, "With " + boss.name + " down, the rest of them look at each other, and go.", "g"); team(b, "e").forEach((u) => { u.gone = true; }); } if (boss.bound) say(b, boss.name + " is coming with you.", "g"); say(b, "It is over. You are the one still standing here.", "e"); return true; }
   if (h.down && !team(b, "p").some((u) => !u.ghost && u.kind !== "civil")) { b.over = true; b.win = false; b.active = null; say(b, "There is nobody left to pick you up.", "b"); return true; }
@@ -340,7 +345,7 @@ function startTurn(b, u) {
   stash(b, v); const t = at(b, u.x, u.y); if (t.g && t.g.k === "fire") u.hp -= Math.max(3, Math.round(u.max * 0.04)); u.hp -= wade(b, u);
   if (u.hp < hp0) float(b, u, "−" + (hp0 - u.hp), "dmg"); settleFallen(b, null, u); if (b.over || !alive(u)) return null;
   if (u.team === "p" && !u.hero) u.ck = Math.min(u.ckMax, u.ck + 8);
-  b.active = u.id; b.moved = false; b.acted = false; b.freeItem = false; b.home = { x: u.x, y: u.y, face: u.face };
+  b.active = u.id; b.plan = null; b.moved = false; b.acted = false; b.freeItem = false; b.home = { x: u.x, y: u.y, face: u.face };
   if (reel) { say(b, u.hero ? "You lose the turn getting your breath back." : u.name + " is still reeling.", u.team === "e" ? "g" : "b"); float(b, u, "REELING", "word"); u.ct = 0; b.active = null; return null; }
   return u;
 }

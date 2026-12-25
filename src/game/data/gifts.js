@@ -106,18 +106,20 @@ export const greatOf = (list) => (list || []).find((id) => GREAT[id]) || null;
 export function greatNeeds(list) { const fl = (list || []).filter((id) => TRAITS[id] && TRAITS[id].kind === "flaw"); if (fl.length < GREAT_FLAWS) return "Pick " + (GREAT_FLAWS - fl.length) + " more flaw" + (GREAT_FLAWS - fl.length === 1 ? "" : "s") + " first"; return fl.some((id) => SERIOUS.includes(id)) ? null : "One flaw has to be serious: " + SERIOUS.map((id) => TRAITS[id].n).join(", "); }
 export const clanCost = (cl) => (!cl || cl.n === "Civilian-born" ? -3 : cl.celestial ? 12 : cl.kg ? 2 : 0);
 
-/* the special powers. A body can only carry so many. need: how high Destiny must be for it to open at all */
+/* the special powers. A body can only carry so many. need: how high Destiny must be for it to open at all, higher for what
+   is stronger. The number opens a door and promises nothing: the years and the trial are still to come. The Gates have none,
+   because they belong to whoever works hardest, and the ones who opened them were never the lucky ones */
 export const POWERS = {
   blood: { n: "Bloodline", has: (c) => (c.eye && c.eye.t ? c.eye.t : c.kg) || null },
-  eye: { n: "The Sage's eye", need: 50, has: (c) => (c.eye && (c.eye.rinnegan ? "Rinnegan" : c.eye.tenseigan ? "Tenseigan" : null)) || null },
+  eye: { n: "The Sage's eye", need: 72, has: (c) => (c.eye && (c.eye.rinnegan ? "Rinnegan" : c.eye.tenseigan ? "Tenseigan" : null)) || null },
   beast: { n: "Tailed beast", has: (c) => (c.beast ? c.beast.name : null) },
-  sage: { n: "Sage Mode", has: (c) => (c.sage ? c.sageType || "Sage Mode" : null) },
-  six: { n: "The Six Paths", need: 50, has: (c) => (c.sixPaths ? "Six Paths" : null) },
+  sage: { n: "Sage Mode", need: 25, has: (c) => (c.sage ? c.sageType || "Sage Mode" : null) },
+  six: { n: "The Six Paths", need: 85, has: (c) => (c.sixPaths ? "Six Paths" : null) },
   curse: { n: "Curse Mark", has: (c) => (c.curse ? (c.curse > 1 ? "Second state" : "First state") : null) },
   gates: { n: "The Eight Gates", has: (c) => ((c.gates || 0) >= 4 ? c.gates + " open" : null) },
-  tota: { n: "Kekkei Tota", has: (c) => c.tota || null },
-  palm: { n: "A mark on the palm", has: (c) => (c.palm ? "Dark Release" : null) },
-  tree: { n: "The God Tree", need: 50, has: (c) => (c.fruit ? "Ate the fruit" : null) },
+  tota: { n: "Kekkei Tota", need: 45, has: (c) => c.tota || null },
+  palm: { n: "A mark on the palm", need: 30, has: (c) => (c.palm ? "Dark Release" : null) },
+  tree: { n: "The God Tree", need: 85, has: (c) => (c.fruit ? "Ate the fruit" : null) },
 };
 
 /* legacy points, and what they buy. for: heir, new, or both */

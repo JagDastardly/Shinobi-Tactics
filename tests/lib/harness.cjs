@@ -97,6 +97,8 @@ function helpers(page, browser, errs) {
     await wait(250);
     return ok;
   };
+  /* a place on Explore that is only a line until it is pressed */
+  const place = async (k) => { const ok = await page.evaluate((k) => { const b = document.querySelector('[data-place-line="' + k + '"]'); if (b) b.click(); return !!b; }, k); await wait(150); return ok; };
   const ageOnce = async () => {
     await clear();
     await page.evaluate(() => {
@@ -193,7 +195,7 @@ function helpers(page, browser, errs) {
   /* a fresh life: civilian-born, nobody from the histories, then the cheats a suite asks for */
   const newLife = async (o = {}) => {
     if (await page.locator('.tm').count()) await page.click('[data-do=new-life]');
-    await page.locator('text=Nobody yet').first().click();
+    await page.locator('text=Somebody new').first().click();
     await page.click('text=Continue →'); await page.click('text=Continue →');
     await page.fill('input[placeholder*="Name"]', o.name || 'Summit');
     await page.click('text=Continue →');
@@ -223,7 +225,7 @@ function helpers(page, browser, errs) {
     await browser.close();
     process.exitCode = fail || errs.length ? 1 : 0;
   };
-  return { page, browser, errs, wait, T, clear, save, prefs, inject, modalTxt, ovTxt, bodyTxt, clickOv, press, tile, dest, ageOnce, age, step, inBattle, chuninThrough, fightTo, settle, ownerPanel, cheat, charTab, find, partTab, pickPart, newLife, shot, done };
+  return { page, browser, errs, wait, T, clear, save, prefs, inject, modalTxt, ovTxt, bodyTxt, clickOv, press, tile, dest, place, ageOnce, age, step, inBattle, chuninThrough, fightTo, settle, ownerPanel, cheat, charTab, find, partTab, pickPart, newLife, shot, done };
 }
 
 module.exports = { open, URL };

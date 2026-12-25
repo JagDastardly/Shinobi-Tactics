@@ -77,7 +77,7 @@ const { open } = require('./lib/harness.cjs');
 
   /* ---------- the end, and what is left ---------- */
   await inject("const c=s.c;" + calm + "c.chunin=null;c.age=71;c.birthYear=c.year-71;c.alive=false;c.cause='died of old age';c.kids=[{name:'Mika Menu',gender:'f',age:20,pw:30,bond:70,trained:2,path:'shinobi',grad:1,seen:[]}];");
-  await press('winter coat'); await wait(150); await page.fill('.lw-own input', 'Water the plants.'); await page.click('.lw-own button'); await wait(150); await press('^Fill the house'); await wait(150);
+  await page.evaluate(() => document.querySelectorAll('.lw-fold').forEach((d) => { d.open = true; })); await press('winter coat'); await wait(150); await page.fill('.lw-own input', 'Water the plants.'); await page.click('.lw-own button'); await wait(150); await press('^Fill the house'); await wait(150);
   await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /Mika Menu/.test(x.innerText) && /Play on/.test(x.innerText)); if (b) b.click(); }); await wait(700);
   const h = (await save()).c; T('N17 the heir has the coat, the words and the promise', h.name.startsWith('Mika') && h.heirlooms[0].k === 'coat' && h.letter.t === 'Water the plants.' && h.oath.k === 'house', { h: h.heirlooms, l: h.letter, o: h.oath });
 

@@ -74,5 +74,5 @@ onYear("temperament", (c) => {
 /* a choice that belongs to somebody else is left out; one that is yours says why it is there */
 /* what a choice says about itself on screen: why it is there, or what it would cost you */
 export const optionNote = (c, o) => (o.breaks && holds(c, o.breaks) ? { k: "break", t: "This breaks your Ninja Way" } : o.temper ? { k: "you", t: TRAITS[o.temper].n + " opened this choice" } : o.way ? { k: "you", t: "Your Ninja Way opened this choice" } : null);
-export const suits = (c, o) => (!o.temper || temperOf(c) === o.temper) && (!o.way || holds(c, o.way));
+export const suits = (c, o) => (!o.temper || temperOf(c) === o.temper) && (!o.way || holds(c, o.way)) && (!o.when || !!o.when(c));
 

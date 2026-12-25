@@ -2,7 +2,7 @@
    People is family, friends, squads and students. Spare goes to whoever asks first.
    Duty eats into everything when it runs out, the way it does. People can have your own time. Training can only
    ever have its own and the spare: that is what stops a year of nothing else. */
-export const TIME = { duty: ["Duty", "Missions, war, office and the law. It eats into the rest when it runs out."], own: ["Training", "Training and study. Only this and spare time can go on them."], people: ["People", "Family, friends, your squad and your students. They can have your training time too."], any: ["Spare", "For anything at all."] };
+export const TIME = { duty: ["Duty", "Missions, war, office and the law. When these run out, it uses the others."], own: ["Training", "Training and study. Only Training and Spare actions can go on them."], people: ["People", "Family, friends, your squad and your students. They can use your Training actions too."], any: ["Spare", "For anything at all."] };
 const ORDER = { duty: ["duty", "any", "own", "people"], own: ["own", "any"], people: ["people", "any", "own", "duty"] };
 /* how a year divides, from who you are. Nothing before four: there is nothing yet that a year could go on.
    Whatever is given here must have something to spend it on at that age. tests/years.cjs checks */

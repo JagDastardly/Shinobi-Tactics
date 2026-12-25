@@ -1,11 +1,15 @@
 # What next
 
-V17 is described, with its results, in `docs/V17.md`. This is what is still owed.
+Rules for what belongs in the game are in [PHILOSOPHY.md](PHILOSOPHY.md).
 
-## Next
-
-0. **Hunting people for their eyes,** and being hunted for yours. The groundwork is in `systems/graft.js`: see docs/V19.md.
-00. **Consequences for families that grow very strong** over many generations.
+| Update | Theme |
+|---|---|
+| 20. Will of Fire | What one life leaves for the next: a system for each of the eight main clans, goals over several lives, playing on as your heir, better writing, strong clans that are hunted, a life with no clan |
+| 21. The Scroll of Seals | How you, your family and your village get better: skill trees, what finished lives unlock, discoveries that villages race for |
+| 22. The Five Great Nations | Villages that want different things and act by themselves |
+| 23. The Mission Desk | What a shinobi does for a living: missions with other goals, careers, an easier first hour |
+| 24. The Hidden Village | The people around you, and what they do without you |
+| 25. Battle Formation | How fights are won: other goals on a field, enemy squads that work together, phones |
 
 ## Left out so far
 

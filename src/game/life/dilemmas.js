@@ -1,4 +1,6 @@
 /* Things that happen to you */
+import { lift, studentAge } from "../core/grown.js";
+import { ask } from "../systems/registry.js";
 import "../data/missions.js"; /* load order: keep this line first */
 import { MOVES } from "../data/jutsu.js";
 import { NAMED, freshName, newsItem } from "../data/shinobi.js";
@@ -9,7 +11,7 @@ import { grudgeOf, remember, rememberVillage } from "../world/memory.js";
 import { HARD_QS, hardQDecide } from "../world/minds.js";
 import { civilSide, scarAdd, scarOf } from "../world/legacy.js";
 import { beatenKill, beatenTake } from "../clans/clanwar.js";
-import { beatenEnd, holdOdds, talkOdds } from "../systems/beaten.js";
+import { beatenEnd, forceOdds, holdOdds, talkOdds, teaches } from "../systems/beaten.js";
 import { feudWon } from "../systems/feud.js";
 import { addTitle } from "../world/kagelines.js";
 import { vName2 } from "../world/incidents.js";
@@ -121,6 +123,7 @@ export const DILEMMAS = [
     a: [
       { t: "Finish it", breaks: "life", s: "Dead for good. Somebody who loved them may swear a feud.", e: (c, L) => beatenEnd(c, L, c.dilemmaCtx || {}, "kill") },
       { t: "Take them alive", s: (c) => "To the Iron Vault. " + Math.round(holdOdds(c, c.dilemmaCtx || {})) + "% that they do not get loose on the way.", e: (c, L) => beatenEnd(c, L, c.dilemmaCtx || {}, "take") },
+      { t: "Make them teach you", when: (c) => !!teaches(c, c.dilemmaCtx || {}), s: (c) => teaches(c, c.dilemmaCtx || {}) + ". " + forceOdds(c, c.dilemmaCtx || {}) + "% that they show you the real thing. You still have to study it.", e: (c, L) => beatenEnd(c, L, c.dilemmaCtx || {}, "teach") },
       { t: "Make them talk, then let them go", s: (c) => Math.round(talkOdds(c, c.dilemmaCtx || {})) + "% that what they tell you is true.", e: (c, L) => beatenEnd(c, L, c.dilemmaCtx || {}, "press") },
       { t: "Let them go", s: "No feud. They will owe you, and they will still be out there.", e: (c, L) => beatenEnd(c, L, c.dilemmaCtx || {}, "letgo") },
     ] },
@@ -189,9 +192,9 @@ export const DILEMMAS = [
   { id: "prodigy", w: (c) => c.rank >= 4 && c.students, t: "The prodigy in your cell",
     d: "One of your three is better than the other two put together, and better than you were. The other two have noticed.",
     a: [
-      { t: "Push the prodigy", e: (c, L) => { const st = (c.students || []).filter((x) => x.alive).sort((a2, b2) => b2.pw - a2.pw)[0]; if (st) st.pw = Math.min(99, st.pw + rr(12, 20)); P(L, "You gave the best of them everything you had. They are going to outgrow you and the other two are going to remember which of them you chose.", "n"); } },
-      { t: "Bring the other two up", e: (c, L) => { (c.students || []).filter((x) => x.alive).sort((a2, b2) => a2.pw - b2.pw).slice(0, 2).forEach((st) => { st.pw = Math.min(99, st.pw + rr(8, 14)); }); c.standing = cl(c.standing + 5); P(L, "You spent the year on the two who needed it. The prodigy trained alone and did fine, which is not the same as being fine.", "g"); } },
-      { t: "Teach all three the same", e: (c, L) => { (c.students || []).filter((x) => x.alive).forEach((st) => { st.pw = Math.min(99, st.pw + rr(5, 10)); }); P(L, "You taught them identically and let them work out what that meant. It is the fairest thing you could have done and possibly the laziest.", "n"); } },
+      { t: "Push the prodigy", e: (c, L) => { const st = (c.students || []).filter((x) => x.alive).sort((a2, b2) => b2.pw - a2.pw)[0]; if (st) lift(st, rr(12, 20), studentAge(c, st), { by: power(c) + 20 }); P(L, "You gave the best of them everything you had. They are going to outgrow you and the other two are going to remember which of them you chose.", "n"); } },
+      { t: "Bring the other two up", e: (c, L) => { (c.students || []).filter((x) => x.alive).sort((a2, b2) => a2.pw - b2.pw).slice(0, 2).forEach((st) => { lift(st, rr(8, 14), studentAge(c, st), { by: power(c) }); }); c.standing = cl(c.standing + 5); P(L, "You spent the year on the two who needed it. The prodigy trained alone and did fine, which is not the same as being fine.", "g"); } },
+      { t: "Teach all three the same", e: (c, L) => { (c.students || []).filter((x) => x.alive).forEach((st) => { lift(st, rr(5, 10), studentAge(c, st), { by: power(c) }); }); P(L, "You taught them identically and let them work out what that meant. It is the fairest thing you could have done and possibly the laziest.", "n"); } },
     ] },
   { id: "wounded", w: (c) => c.rank >= 3, t: "The one you cannot carry",
     d: "Two of yours are down and the line is moving. You can carry one.",
@@ -265,7 +268,7 @@ DILEMMAS.push(
     a: [
       { t: "Tell them the number", e: (c, L) => { const k0 = c.kids.find((x) => !x.dead); if (k0) k0.bond = cl(k0.bond - 10); c.stats.cha = cl(c.stats.cha + 5); P(L, "You told them the number. They did not ask anything else that evening.", "n"); } },
       { t: "Tell them it is complicated", e: (c, L) => { const k0 = c.kids.find((x) => !x.dead); if (k0) k0.bond = cl(k0.bond + 5); P(L, "You gave them the answer adults give. They accepted it and you could see them filing it away for later.", "n"); } },
-      { t: "Tell them why", e: (c, L) => { const k0 = c.kids.find((x) => !x.dead); if (k0) { k0.bond = cl(k0.bond + 18); k0.pw += 3; } P(L, "You sat down and told them what the job actually is, at the level they could hold. It took two hours and they have brought it up every year since.", "e"); } },
+      { t: "Tell them why", e: (c, L) => { const k0 = c.kids.find((x) => !x.dead); if (k0) { k0.bond = cl(k0.bond + 18); ask("teachKid", c, k0, 3); } P(L, "You sat down and told them what the job actually is, at the level they could hold. It took two hours and they have brought it up every year since.", "e"); } },
     ] },
   { id: "peacetalk", w: (c) => c.war && c.rank >= 5, t: "The letter from the other side",
     d: "Somebody senior on their side has written to you personally, not to your tower. They want to talk before the next season opens.",
@@ -298,9 +301,9 @@ DILEMMAS.push(
   { id: "kidtalent", w: (c) => c.kids && c.kids.some((k) => !k.dead && k.age >= 5 && k.age <= 12), t: "What your child can already do",
     d: "They did something in the yard this morning that they should not be able to do for another six years.",
     a: [
-      { t: "Start training them properly", e: (c, L) => { const k = c.kids.find((x) => x.age >= 5 && !x.dead); if (k) { k.pw += rr(10, 18); k.trained = (k.trained || 0) + 2; k.bond = cl(k.bond - 5); } P(L, "You started them early. They are going to be extraordinary and they are going to be twelve when it matters.", "n"); } },
+      { t: "Start training them properly", e: (c, L) => { const k = c.kids.find((x) => x.age >= 5 && !x.dead); if (k) { ask("teachKid", c, k, rr(10, 18)); k.trained = (k.trained || 0) + 2; k.bond = cl(k.bond - 5); } P(L, "You started them early. They are going to be extraordinary and they are going to be twelve when it matters.", "n"); } },
       { t: "Let them be a child a while longer", e: (c, L) => { const k = c.kids.find((x) => x.age >= 5 && !x.dead); if (k) k.bond = cl(k.bond + 20); P(L, "You put it off. They spent another two years being a child, which is two years more than you got.", "g"); } },
-      { t: "Take it to the clan", e: (c, L) => { c.standing = cl(c.standing + 6); const k = c.kids.find((x) => x.age >= 5 && !x.dead); if (k) { k.pw += rr(6, 12); k.bond = cl(k.bond - 12); } P(L, "The clan took over their training within a month. It is the correct decision and your child has been slightly formal with you ever since.", "n"); } },
+      { t: "Take it to the clan", e: (c, L) => { c.standing = cl(c.standing + 6); const k = c.kids.find((x) => x.age >= 5 && !x.dead); if (k) { ask("teachKid", c, k, rr(6, 12)); k.bond = cl(k.bond - 12); } P(L, "The clan took over their training within a month. It is the correct decision and your child has been slightly formal with you ever since.", "n"); } },
     ] },
   { id: "lastyears", w: (c) => c.age >= 55, t: "What is left",
     d: "You are past the age where anyone expects anything of you. There is time, for the first time, and not very much of it.",
@@ -355,9 +358,9 @@ DILEMMAS.push(
     ["Tell them the truth", (c, L) => { if (c.spouse) c.spouse.rel = cl(c.spouse.rel - 8); ST("cha", 5)(c); P(L, "You said you were not going to stop. They already knew and they wanted to hear you say it.", "n"); }],
     ["Take a village posting", (c, L) => { ST("int", 8)(c); c.standing = cl(c.standing + 8); if (c.spouse) c.spouse.rel = cl(c.spouse.rel + 25); P(L, "You took the desk. Your field record stopped growing that year and your marriage did not.", "g"); }]]),
   D("kid2", (c) => c.kids && c.kids.some((k) => !k.dead && k.age >= 10), "They want to enrol", "Your child has asked to go to the Academy. They are the right age and you know exactly what it is.", [
-    ["Sign the form", (c, L) => { const k = c.kids.find((x) => x.age >= 10 && !x.dead); if (k) { k.pw += 8; k.bond = cl(k.bond + 6); } P(L, "You signed it the same evening. They ran the whole way there in the morning.", "n"); }],
+    ["Sign the form", (c, L) => { const k = c.kids.find((x) => x.age >= 10 && !x.dead); if (k) { ask("teachKid", c, k, 8); k.bond = cl(k.bond + 6); } P(L, "You signed it the same evening. They ran the whole way there in the morning.", "n"); }],
     ["Refuse", (c, L) => { const k = c.kids.find((x) => x.age >= 10 && !x.dead); if (k) k.bond = cl(k.bond - 22); P(L, "You said no. They have not forgiven it and they will go anyway in three years.", "b"); }],
-    ["Make them wait a year", (c, L) => { const k = c.kids.find((x) => x.age >= 10 && !x.dead); if (k) { k.bond = cl(k.bond - 6); k.pw += 4; } P(L, "You made them wait. They spent the year training alone in the yard, which was not the lesson you intended.", "n"); }]]),
+    ["Make them wait a year", (c, L) => { const k = c.kids.find((x) => x.age >= 10 && !x.dead); if (k) { k.bond = cl(k.bond - 6); ask("teachKid", c, k, 4); } P(L, "You made them wait. They spent the year training alone in the yard, which was not the lesson you intended.", "n"); }]]),
   D("war2", (c) => c.war && c.rank >= 3, "The village on the route", "There is a village between you and the objective. It is not a target and it is in the way.", [
     ["Go around", (c, L) => { if (c.war) c.war.momentum = cl(c.war.momentum - 5); c.standing = cl(c.standing + 6); P(L, "Two days added to the march and everybody in that village lived. Command noted the delay.", "g"); }],
     ["Go through quietly", (c, L) => { ST("gen", 5)(c); P(L, "You went through at night and nobody woke up. ", "n"); }],

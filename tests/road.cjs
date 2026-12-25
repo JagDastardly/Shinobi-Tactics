@@ -43,10 +43,10 @@ const { open } = require('./lib/harness.cjs');
   let p = await txt('.rd-panel');
   T('R6 a place opens where it is: the underworld and its contracts', /The Underworld/.test(p) && /Low-risk contract/.test(p) && /High-risk contract/.test(p) && !(await ovOpen()), p.slice(0, 160));
   await page.click('.rd-card[data-place="hideout"]'); await wait(250);
-  sv = await save(); const cha0 = sv.c.stats.cha; const a0 = sv.c.actions;
+  sv = await save(); const soFar = (c) => c.stats.cha + (((c.bt || {}).frac || {}).cha || 0) + (((c.bt || {}).strain || {}).cha || 0); const cha0 = soFar(sv.c); const a0 = sv.c.actions;
   await btnIn('.rd-panel', '^Meditation'); await wait(350);
   sv = await save(); p = await txt('.rd-panel');
-  T('R7 the hideout is where you train while you lie low, and it says what happened', sv.c.stats.cha > cha0 && sv.c.actions === a0 - 1 && /JUST NOW/.test(p), { cha0, cha: sv.c.stats.cha, a0, a: sv.c.actions });
+  T('R7 the hideout is where you train while you lie low, and it says what happened', soFar(sv.c) > cha0 && sv.c.actions === a0 - 1 && /JUST NOW/.test(p), { cha0, cha: soFar(sv.c), a0, a: sv.c.actions });
 
   /* ---------- what you left behind ---------- */
   sv = await save(); const rel0 = sv.c.team.map((t) => t.rel); const a1 = sv.c.actions;

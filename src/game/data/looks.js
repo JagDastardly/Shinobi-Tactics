@@ -1,7 +1,7 @@
 /* What a person looks like: one small object, the same for you, your children and everybody in the world.
      { v, skin, build, height, head, eyes, eyeL, eyeR, brow, mouth, nose, mark, markC, scar, beard,
        hairF, hairB, hairC, hairC2, hairM, glasses, mask, hat, bandC,
-       top, topC, trimC, legs, legsC, coat, coatC, coatP, patC, feet, feetC, neck, neckC, hands, carry }
+       under, underC, top, topC, trimC, over, overC, overT, legs, legsC, coat, coatC, coatP, patC, feet, feetC, neck, neckC, hands, carry }
    Every part is an id from PARTS; every colour is a hex. ui/figures.js draws it. Leave something out and
    mend() fills it in, so an old save or a new part never breaks anybody.
 
@@ -34,7 +34,10 @@ export const PARTS = {
   glasses: [P("none", "None"), P("round", "Round"), P("square", "Square"), P("shades", "Dark"), P("goggles", "Goggles, pushed up"), P("patchR", "Eyepatch"), P("patchL", "Eyepatch, other eye"), P("mono", "One lens")],
   mask: [P("none", "None"), P("cloth", "Cloth mask"), P("wraps", "Bandaged jaw"), P("filter", "Filter mask"), P("scarf", "Pulled-up scarf"), P("cat", "Cat mask", { need: "anbu" }), P("bird", "Bird mask", { need: "anbu" }), P("blank", "White mask", { need: "anbu" }), P("oni", "Demon mask", { need: "trials" })],
   hat: [P("none", "Nothing"), P("band", "Headband", { need: "genin", common: true }), P("tilt", "Headband, over one eye", { need: "genin", common: true }), P("cap", "Headband, tied over", { need: "genin", common: true }), P("cut", "Headband, cut through", { need: "rogue" }), P("straw", "Straw hat"), P("beanie", "Wool hat"), P("hood", "Hood"), P("flower", "Flower"), P("ribbon", "Ribbon"), P("feather", "Feather"), P("clip", "Hair clips"), P("ears", "Festival ears"), P("horns", "Small horns", { need: "beast" }), P("kage", "The hat", { need: "kage" }), P("crown", "Paper crown", { need: "stair" })],
-  top: [P("tee", "T-shirt"), P("mesh", "Mesh shirt"), P("collar", "High collar"), P("gi", "Wrapped jacket"), P("open", "Open jacket"), P("vest", "Flak vest"), P("track", "Tracksuit"), P("wrap", "Sleeveless wrap"), P("tunic", "Tunic"), P("bind", "Chest wraps"), P("hoodie", "Hoodie"), P("blazer", "School blazer"), P("suit", "Suit and tie"), P("monk", "One bare shoulder"), P("stripes", "Striped"), P("dress", "Battle dress"), P("armour", "Lacquered armour"), P("robe", "Robe"), P("bare", "Nothing at all")],
+  top: [P("tee", "T-shirt"), P("mesh", "Mesh shirt"), P("collar", "High collar"), P("gi", "Wrapped jacket"), P("open", "Open jacket"), P("vest", "Flak vest"), P("track", "Tracksuit"), P("wrap", "Sleeveless wrap"), P("tunic", "Tunic"), P("bind", "Chest wraps"), P("hoodie", "Hoodie"), P("blazer", "School blazer"), P("suit", "Suit and tie"), P("monk", "One bare shoulder"), P("stripes", "Striped"), P("dress", "Battle dress"), P("armour", "Lacquered armour"), P("robe", "Robe"), P("long", "Long sleeves"), P("shirt", "Buttoned shirt"), P("bare", "Nothing at all")],
+  /* what goes under the top and over it. Together with a coat, that is four layers */
+  under: [P("none", "Nothing"), P("tee", "T-shirt"), P("long", "Long sleeves"), P("mesh", "Mesh shirt"), P("collar", "High collar"), P("stripes", "Striped"), P("shirt", "Buttoned shirt"), P("bind", "Chest wraps")],
+  over: [P("none", "Nothing"), P("open", "Open jacket"), P("stand", "High-collared jacket"), P("fur", "Fur-lined jacket"), P("loose", "Loose robe jacket"), P("vest", "Open flak vest"), P("tied", "Jacket tied at the waist"), P("armour", "Chest armour"), P("monk", "One-shoulder wrap"), P("scrolls", "Scroll harness"), P("straps", "Crossed straps"), P("hoodie", "Open hoodie"), P("waist", "Waistcoat"), P("blazer", "Open blazer")],
   legs: [P("trousers", "Trousers"), P("shorts", "Shorts"), P("wide", "Wide trousers"), P("skirt", "Skirt"), P("leggings", "Skirt and leggings"), P("cargo", "Pouches"), P("wrapped", "Wrapped shins"), P("torn", "Torn"), P("long", "Long skirt"), P("crop", "Cropped")],
   coat: [P("none", "None"), P("cape", "Short cape"), P("cloak", "Long cloak"), P("high", "High-collared cloak"), P("haori", "Haori"), P("trench", "Long coat"), P("poncho", "Poncho"), P("medic", "Medic's coat"), P("fur", "Fur collar"), P("toggle", "Toggled greatcoat"), P("ragged", "Ragged cloak", { need: "left" }), P("kage", "Kage's robe", { need: "kage" })],
   coatP: [P("none", "Plain"), P("hem", "Banded hem"), P("checks", "Checks"), P("mist", "Morning mist", { need: "dquiet" }), P("waves", "Harbour waves", { need: "dwayhome" }), P("peaks", "Mountain border", { need: "dslowclimb" }), P("leaves", "Falling leaves", { need: "dbroughthome" }), P("embers", "Embers", { need: "dnextflame" }), P("stars", "Constellation", { need: "doddsagainst" }), P("lamps", "Lit windows", { need: "dlights" }), P("seams", "Mended seams", { need: "dmended" }), P("plumes", "White feathers", { need: "dkeeper" }), P("rings", "Five rings", { need: "deverynature" }), P("rain", "Falling rain", { need: "akatsuki" })],
@@ -42,6 +45,7 @@ export const PARTS = {
   neck: [P("none", "None"), P("scarf", "Scarf"), P("long", "Long scarf"), P("band", "Headband", { need: "genin", common: true }), P("beads", "Beads"), P("collar", "Choker"), P("stone", "Crystal necklace")],
   hands: [P("none", "Bare"), P("gloves", "Gloves"), P("fingerless", "Fingerless"), P("plated", "Plated"), P("wraps", "Wraps"), P("band", "Arm bands")],
   carry: [P("none", "Nothing"), P("sword", "Sword on the back"), P("hip", "Sword at the hip"), P("scroll", "Great scroll"), P("fan", "War fan"), P("umbrella", "Umbrella"), P("gourd", "Gourd"), P("twin", "Two swords"), P("staff", "Staff"), P("pouch", "Pouches"), P("cleaver", "Great cleaver", { need: "legend" })],
+  pet: [P("none", "Nobody"), P("falkor", "Falkor", { need: "falkor", secret: true })],
 };
 /* What has to have happened before you may wear something. What you were given for who you are is yours, and the next
    life earns it again. What you made, won or can hand down belongs to the family once anybody in it has earned it.
@@ -58,6 +62,7 @@ export const UNLOCKS = {
   legend: { n: "Own a legendary weapon", ok: (c) => some1(c).some((g) => g && g.legend), live: true },
   trials: { n: "Pass twelve trials", fam: true, ok: (c) => trials(c) >= 12, at: (c) => trials(c) + " of 12" },
   stair: { n: "Reach step 15 of the Stair", fam: true, ok: (c) => ((c.prove || {}).best || 0) >= 15, at: (c) => ((c.prove || {}).best || 0) + " of 15" },
+  falkor: { n: "Bring somebody home", fam: true, secret: true, ok: (c) => !!c.falkor },
   left: { n: "Somebody in the family leaves a village behind", fam: true, ok: (c) => !!c.rogue },
 };
 /* coat patterns: one for each of these Deeds, and the family keeps them. [the Deed, how it is done] */
@@ -76,7 +81,7 @@ export const earned = (c) => (c ? Object.keys(UNLOCKS).filter((k) => did(c, k) |
 export function noteEarned(c) { const fresh = []; Object.keys(UNLOCKS).forEach((k) => { const u = UNLOCKS[k]; if (u.live || !did(c, k)) return; const f = u.fam ? "fam" : "unl"; c[f] = c[f] || {}; if (c[f][k]) return; c[f][k] = u.fam ? (u.by ? u.by(c) : { by: c.name, y: c.year }) : c.year || 1; fresh.push(k); }); return fresh; }
 /* looks saved to wear again, in any life in this browser. got: what the browser had opened before unlocks belonged to anybody */
 const KEY = "shinobiLife.wardrobe.v1";
-export function wardrobe() { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { got: Array.isArray(v.got) ? v.got : [], fits: Array.isArray(v.fits) ? v.fits : [] }; } catch (e) { return { got: [], fits: [] }; } }
+export function wardrobe() { try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); return { ...v, got: Array.isArray(v.got) ? v.got : [], fits: Array.isArray(v.fits) ? v.fits : [] }; } catch (e) { return { got: [], fits: [] }; } }
 export function saveWardrobe(w) { try { localStorage.setItem(KEY, JSON.stringify(w)); } catch (e) { /* it only means asking again */ } }
 export const partOf = (slot, id) => (PARTS[slot] || []).find((p) => p.id === id);
 export const mayWear = (slot, id, got) => { const p = partOf(slot, id); return !!p && (!p.need || got.includes(p.need)); };
@@ -101,25 +106,52 @@ const CLAN = {
 /* the women of the histories, by first name: the rest are read off the lists names are drawn from */
 const WOMEN = new Set("Mito Toka Tsunade Kushina Rin Kurenai Anko Shizune Sakura Hinata Hanabi Ino Tenten Temari Karin Konan Tayuya Guren Mei Samui Karui Mabui Yugito Fu Chiyo Pakura Kurotsuchi Kaguya Sarada Himawari Sumire Chocho Eida Delta Mirai Yugao Tsume Hana Moegi Mikoto Biwako Natsu Tsubaki Matsuri".split(" "));
 export const isWoman = (name) => { const w = String(name).replace(/^(Lady|Lord|Old|Elder|Captain|The) (?=\S)/, "").split(" "); return F_NAMES.includes(w[0]) || WOMEN.has(w[0]) || WOMEN.has(w[1]) && w[0].length < 3; };
+/* What is worn with what, by chance. Each top has the things that show under it and the things that look right over it,
+   and the colours are taken from the same outfit, far enough from what is next to them to be told apart */
+const UNDER = { tee: ["mesh", "mesh", "long"], gi: ["mesh", "mesh", "collar", "long"], wrap: ["mesh", "mesh", "long", "bind"], open: ["mesh", "mesh", "tee", "tee", "long", "collar", "bind", "stripes"], vest: ["long", "long", "mesh", "collar"], tunic: ["mesh", "long"], dress: ["mesh", "mesh", "long"], monk: ["mesh", "mesh", "bind", "long"], robe: ["mesh", "collar", "long"], armour: ["long", "mesh"], blazer: ["tee", "collar", "stripes"], mesh: ["bind"], bare: ["bind", "mesh"] };
+const OVERS = { tee: ["open", "stand", "stand", "fur", "vest", "loose", "tied", "scrolls"], mesh: ["open", "stand", "stand", "vest", "vest", "loose", "fur", "monk", "tied"], collar: ["vest", "vest", "armour", "scrolls", "straps", "monk", "tied"], stripes: ["stand", "vest", "fur", "tied"], long: ["vest", "vest", "armour", "loose", "scrolls", "stand", "tied"], shirt: ["waist", "open", "vest"], wrap: ["loose", "stand", "armour", "scrolls"], tunic: ["armour", "scrolls", "straps", "monk"], gi: ["armour", "vest", "scrolls", "straps"], bind: ["open", "loose", "stand", "fur"] };
+/* what people wear who do not fight for a living. The school blazer and the waistcoat are theirs */
+const TOWN = { tee: ["open", "hoodie", "waist", "loose", "blazer", "tied"], collar: ["waist", "open"], stripes: ["open", "hoodie"], long: ["waist", "open", "loose"], shirt: ["waist", "waist", "blazer", "open"], tunic: ["waist", "loose"], gi: ["loose"], mesh: ["open"], wrap: ["loose"] };
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); export const apart = (a, b) => { const x = rgb(a), y = rgb(b); return Math.sqrt(2 * (x[0] - y[0]) ** 2 + 4 * (x[1] - y[1]) ** 2 + 3 * (x[2] - y[2]) ** 2) / 3; };
+const FAR = 38, STAPLES = ["#ece9df", "#1f2430", "#a9a8a2", "#3d3a36"];
+const pickFar = (r, list, from, n) => { const ok = list.filter((h) => from.every((q) => apart(h, q) >= (n || FAR))); return ok.length ? r.of(ok) : list.slice().sort((a, b) => Math.min(...from.map((q) => apart(b, q))) - Math.min(...from.map((q) => apart(a, q))))[0]; };
+/* colours for every layer that go with the four an outfit is built on. set: top, trim, legs, accent */
+export function layerColours(l, r, set) {
+  const [a, b, c, d] = set || [l.topC, l.trimC, l.legsC, l.neckC], overC = pickFar(r, [c, d, d, "#1f2430", "#51402c", b], [a, l.skin || "#e6b48a"]), overT = pickFar(r, [b, a, "#ece9df", "#d2b87e"], [overC], 46), underC = pickFar(r, STAPLES.concat([b]), [a, overC]); return { underC, overC, overT };
+}
+export function layered(l, r, o) {
+  const x = o || {}, U = UNDER[l.top] || [], V = l.coat === "none" ? (x.civil ? TOWN : OVERS)[l.top] || [] : [], open = ["open", "monk", "bare"].includes(l.top); const under = U.length && r.p(open && x.f ? 100 : open ? 72 : l.top === "vest" ? 55 : 40) ? r.of(U) : "none", over = V.length && !x.plain && r.p(l.top === "bind" ? 80 : 36) ? r.of(V) : "none"; return { ...l, under, over, ...layerColours(l, r) };
+}
+/* new colours for the whole outfit, that go together */
+export function newColours(l0, seed) { const r = dice(seed), s = r.of(SETS), l = { ...l0 }; EXTRA_DYES.forEach((k) => { delete l[k]; }); const n = { ...l, topC: s[0], trimC: s[1], legsC: s[2], neckC: s[3], patC: s[1], coatC: pickFar(r, [s[2], s[3], "#1f2430", "#51402c"], [s[0]]) }; return { ...n, ...layerColours(n, r, s) }; }
+/* what is on, and cannot be seen */
+export function buried(l) { const cover = ["collar", "track", "hoodie", "armour"]; if (!l.under || l.under === "none") return null; const long = !["tee", "bind"].includes(l.under), short = ["wrap", "dress", "vest", "armour", "tee", "tunic", "bind", "bare", "monk"].includes(l.top); if (l.top === "bare" || long && short) return null; if (["vest", "wrap", "dress", "monk", "open", "suit", "blazer", "mesh", "gi", "robe", "bind"].includes(l.top)) return l.under === "bind" && ["vest"].includes(l.top) ? "top" : null; return cover.includes(l.top) || !long || ["long", "shirt", "stripes"].includes(l.top) ? "top" : null; }
 /* o: { clan, gender, rank, team, look } */
 export function randomLook(seed, o) {
-  const x = o || {}, r = dice(seed), words = String(seed).split(" "), C = CLAN[x.clan] || CLAN[words[words.length - 1]] || {}, set = r.of(SETS); const f = x.gender ? x.gender === "f" : isWoman(seed), m = !f; const vest = r.p(55), any = some(r, "top", { bare: 0.1, vest: 0.3, armour: 0.3, dress: m ? 0.1 : 1, bind: 0.5, suit: 0.3, blazer: 0.4 }), plain = r.p(80);
+  const x = o || {}, r = dice(seed), words = String(seed).split(" "), C = CLAN[x.clan] || CLAN[words[words.length - 1]] || {}, set = r.of(SETS); const f = x.gender ? x.gender === "f" : isWoman(seed), m = !f; const vest = r.p(55), any = some(r, "top", { bare: 0.1, vest: 0.3, armour: 0.3, dress: m ? 0.1 : 1, bind: 0.5, suit: 0.3, blazer: 0.4, long: 0, shirt: 0 }), plain = r.p(80);
   const skin = typeof C.skin === "string" ? C.skin : Array.isArray(C.skin) ? SKINS[C.skin[0] + r.n(C.skin[1] - C.skin[0] + 1)] : r.of(SKINS); const dark = SKINS.indexOf(skin) >= 7;
   const hair = C.hair ? r.of(C.hair) : r.p(dark ? 82 : 62) ? r.of(HAIRS.slice(0, dark ? 4 : 7)) : r.of(HAIRS); const eye = C.eyes ? r.of(C.eyes) : r.p(55) ? r.of(EYES.slice(0, 5)) : r.of(EYES);
   const hairF = some(r, "hairF", { bald: 0.5, thin: 0, mohawk: 0.5, veil: 0.5, afro: dark ? 3 : 0.5, locs: dark ? 3 : 0.5, rows: dark ? 3 : 0.3, hightop: dark ? 2 : 0.3, hime: m ? 0.3 : 2, twists: dark ? 3 : 0.3, crown: m ? 0.15 : 1.2, under: f ? 0.4 : 1.2, buzz: f ? 0.4 : 1.2 });
   const alone = ["bald", "buzz", "afro", "hightop", "mohawk", "thin"].includes(hairF);
-  return mend({
+  const l = mend({
     skin, build: C.build || some(r, "build", { mid: 4, big: 0.6 }), height: some(r, "height", { mid: 3 }), head: some(r, "head"), eyes: some(r, "eyes", { shut: 0.3, dot: 0.6, lashes: m ? 0.3 : 2 }), eyeL: eye, eyeR: r.p(3) ? r.of(EYES) : eye,
     brow: some(r, "brow", { none: 0.3, plain: 3 }), mouth: C.mouth || some(r, "mouth", { flat: 3, open: 0.3, straw: 0.4, fang: 0.5 }), nose: some(r, "nose", { none: 2, dot: 3 }), mark: C.mark || (r.p(28) ? some(r, "mark", { none: 0 }) : "none"), markC: C.markC || r.of(["#8f2f2a", "#3d4f94", "#2b2024", "#7a4d8f"]), scar: r.p(12) ? some(r, "scar", { none: 0 }) : "none", beard: m && r.p(20) ? some(r, "beard", { none: 0, long: 0.4 }) : "none",
     hairF, hairB: C.back && r.p(60) ? C.back : alone ? "none" : hairF === "locs" ? r.of(["locs", "none", "high", "nape"]) : hairF === "rows" ? r.of(["braids", "nape", "puffs", "none", "braid"]) : some(r, "hairB", { none: m ? 6 : 1, nape: 2, floor: 0.4, puffs: dark ? 2 : 0.2, locs: 0, half: m ? 0.5 : 1.4, rings: m ? 0.1 : 1, trio: m ? 0.3 : 0.7, twin: m ? 0.1 : 1, twinlow: m ? 0.1 : 1, buns: m ? 0.1 : 1, braids: m ? 0.3 : 1 }), hairC: hair, hairC2: r.of(HAIRS), hairM: r.p(9) ? some(r, "hairM", { none: 0 }) : "none",
     glasses: C.glasses || (r.p(10) ? some(r, "glasses", { none: 0, mono: 0.3, patchL: 0.4, patchR: 0.4 }) : "none"), mask: r.p(9) ? r.of(["cloth", "wraps", "scarf", "filter"]) : "none", hat: x.civil ? (plain ? "none" : ["straw", "beanie", "flower", "ribbon"][hash(seed) % 4]) : r.of(["band", "band", "band", "tilt", "cap", "none", "clip"]), bandC: r.of(["#23304a", "#23304a", "#5a2420", "#1f2430", "#2f5a45"]),
     top: x.rank >= 3 && vest ? "vest" : x.civil && ["vest", "armour", "bare", "bind"].includes(any) ? "tunic" : any, topC: set[0], trimC: set[1], legs: some(r, "legs", { trousers: 3, skirt: m ? 0.05 : 1, leggings: m ? 0.05 : 1.4, long: m ? 0.1 : 0.7 }), legsC: set[2], coat: r.p(14) ? some(r, "coat", { none: 0 }) : "none", coatC: r.of([set[2], set[3], "#1f2430"]), coatP: ["none", "none", "none", "hem", "checks"][hash("cloth:" + seed) % 5], patC: set[1],
     feet: some(r, "feet", { sandals: 4, geta: 0.4, bare: 0.3 }), feetC: "#23232b", neck: r.p(24) ? some(r, "neck", { none: 0 }) : "none", neckC: set[3], hands: r.p(40) ? some(r, "hands", { none: 0 }) : "none", carry: r.p(48) ? some(r, "carry", { none: 0, umbrella: 0.4, gourd: 0.3, fan: 0.4 }) : "none",
-  });
+  }); /* the layers have dice of their own, so that nobody's face changed when they came in */
+  return layered(l, dice("layers:" + seed), { f, civil: x.civil, plain: x.civil && hash("plain:" + seed) % 2 });
 }
-const COLOURS = { skin: SKINS[3], eyeL: EYES[1], eyeR: EYES[1], markC: "#8f2f2a", hairC: HAIRS[1], hairC2: HAIRS[10], bandC: "#23304a", topC: CLOTHS[1], trimC: CLOTHS[11], legsC: CLOTHS[20], coatC: CLOTHS[0], patC: CLOTHS[23], feetC: "#23232b", neckC: CLOTHS[13] };
+/* four more, for whoever wants them. Left alone, each follows the rest of the outfit */
+export const EXTRA_DYES = ["underT", "beltC", "handC", "coatT"];
+const COLOURS = { underC: CLOTHS[23], overC: CLOTHS[0], overT: CLOTHS[11], skin: SKINS[3], eyeL: EYES[1], eyeR: EYES[1], markC: "#8f2f2a", hairC: HAIRS[1], hairC2: HAIRS[10], bandC: "#23304a", topC: CLOTHS[1], trimC: CLOTHS[11], legsC: CLOTHS[20], coatC: CLOTHS[0], patC: CLOTHS[23], feetC: "#23232b", neckC: CLOTHS[13] };
 const PLAIN = { build: "mid", height: "mid", hat: "band" };
-export function mend(l) { const o = { ...(l || {}), v: 1 }; Object.keys(PARTS).forEach((k) => { if (!partOf(k, o[k])) o[k] = PLAIN[k] || (partOf(k, "none") ? "none" : PARTS[k][0].id); }); Object.keys(COLOURS).forEach((k) => { if (!/^#[0-9a-f]{6}$/i.test(o[k] || "")) o[k] = COLOURS[k]; }); return o; }
+export function mend(l) { const o = { ...(l || {}), v: 1 }; Object.keys(PARTS).forEach((k) => { if (!partOf(k, o[k])) o[k] = PLAIN[k] || (partOf(k, "none") ? "none" : PARTS[k][0].id); }); Object.keys(COLOURS).forEach((k) => { if (!/^#[0-9a-f]{6}$/i.test(o[k] || "")) o[k] = COLOURS[k]; }); EXTRA_DYES.forEach((k) => { if (k in o && !/^#[0-9a-f]{6}$/i.test(o[k] || "")) delete o[k]; }); return o; }
+/* the tops somebody has on, from the skin outwards: [{ k, c: colour, t: trim, over }] */
+export function layersOf(l) {
+  const out = []; if (l.under && l.under !== "none") out.push({ k: l.under, c: l.underC || CLOTHS[23], t: l.underT || l.trimC }); if (!(out.length && l.top === "bare")) out.push({ k: l.top, c: l.topC, t: l.trimC }); if (l.over && l.over !== "none") out.push({ k: l.over, c: l.overC || CLOTHS[0], t: l.overT || l.trimC, over: 1 }); return out;
+}
 /* Who can have a beard: men, from sixteen. Everything that draws or changes somebody goes through this, so there is
    no way round it: not the mirror, a saved look, an old save or a stranger's name. who: { gender, age } */
 export const BEARD_AGE = 16;
@@ -154,7 +186,7 @@ export function scarOn(c, id) {
 export const FIXED = ["skin", "height", "build", "head", "eyes", "eyeL", "eyeR", "nose", "scar"];
 /* and what somebody born to people you played keeps as well: the hair they grew up with, though they can cut it how they like */
 export const INHERITED = ["hairC", "brow"];
-export const CLOTHES = ["glasses", "mask", "hat", "bandC", "top", "topC", "trimC", "legs", "legsC", "coat", "coatC", "coatP", "patC", "feet", "feetC", "neck", "neckC", "hands", "carry"];
+export const CLOTHES = ["glasses", "mask", "hat", "bandC", "under", "underC", "top", "topC", "trimC", "over", "overC", "overT", "underT", "beltC", "handC", "coatT", "legs", "legsC", "coat", "coatC", "coatP", "patC", "feet", "feetC", "neck", "neckC", "hands", "carry"];
 export const FULL_MASKS = ["cat", "bird", "blank", "oni"];
 export const hidden = (l) => !!l && FULL_MASKS.includes(l.mask);
 

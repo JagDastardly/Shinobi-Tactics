@@ -2,7 +2,7 @@
 import React from "react";
 import { T, THEME } from "../core/theme.js";
 import { GRADE_COL, GRADES, grade, gradeAt, gradeIdx, gradeSpan } from "../core/grades.js";
-import { atWall, openTo, potential } from "../core/growth.js";
+import { atWall, openTo, potential, tooYoung } from "../core/growth.js";
 
 const col = (n) => (THEME.light ? "color-mix(in srgb, " + GRADE_COL[gradeIdx(n)] + " 62%, #1c120a)" : GRADE_COL[gradeIdx(n)]);
 export const Gr = ({ n, size }) => <b className="gr" style={{ color: col(n || 0), fontSize: size || "inherit" }}>{grade(n)}</b>;
@@ -15,8 +15,8 @@ export function GradeBar({ c, k, tall }) {
   </div>;
 }
 export const GradeStat = ({ c, k, l }) => (
-  <div className="v13-stat" data-stat={k} tabIndex={0} aria-label={l + ", grade " + grade(c.stats[k]) + (atWall(c, k) ? ", at a wall" : ", " + Math.round(gradeAt(c.stats[k]) * 100) + "% of the way through it")}>
-    <div className="flex justify-between items-baseline" style={{ fontSize: 12 }}><span style={{ color: T.dim }}>{l}{atWall(c, k) ? <span style={{ color: T.gold }}> · wall</span> : null}</span><Gr n={c.stats[k]} size={16} /></div>
+  <div className="v13-stat" data-stat={k} tabIndex={0} aria-label={l + ", grade " + grade(c.stats[k]) + (tooYoung(c, k) ? ", as good as it can be at " + c.age : atWall(c, k) ? ", at a wall" : ", " + Math.round(gradeAt(c.stats[k]) * 100) + "% of the way through it")}>
+    <div className="flex justify-between items-baseline" style={{ fontSize: 12 }}><span style={{ color: T.dim }}>{l}{tooYoung(c, k) ? <span style={{ color: T.gold }}> · too young for more</span> : atWall(c, k) ? <span style={{ color: T.gold }}> · wall</span> : null}</span><Gr n={c.stats[k]} size={16} /></div>
     <GradeBar c={c} k={k} />
   </div>
 );

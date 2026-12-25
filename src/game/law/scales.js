@@ -1,12 +1,13 @@
 /* The Iron Scales */
 import "./vault.js"; /* load order: keep this line first */
+import { lvlOf } from "../world/calendar.js";
 import { BEASTS, GREAT_VILLAGES, VILLAGES } from "../data/villages.js";
 import { NAMED, eraIndex, eraOf, freshName, newsItem } from "../data/shinobi.js";
 import { isDead } from "../world/named.js";
 import { chron, deed, echo } from "../world/chronicle.js";
 import { kageDecide, remember, rememberVillage } from "../world/memory.js";
 import { addTitle, villageExists } from "../world/kagelines.js";
-import { beastLabel, revealBeast, vName2 } from "../world/incidents.js";
+import { beastLabel, revealBeast, vName2, there } from "../world/incidents.js";
 import { P, cl, pick, randName, roll, rr } from "../core/helpers.js";
 import { AKATSUKI_RINGS, bookName } from "../powers/arts.js";
 
@@ -26,7 +27,7 @@ import { AKATSUKI_RINGS, bookName } from "../powers/arts.js";
 
 export const IRON = "#9fb4c7";
            /* the colour of the hall: cold steel, not gold */
-export const ironNations = (c) => GREAT_VILLAGES.filter((v) => villageExists(c, v));
+export const ironNations = (c) => GREAT_VILLAGES.filter((v) => there(c, v));
 
 
 /* Mifune does not give advice. He says things, and you work out afterwards
@@ -1123,7 +1124,7 @@ export function ironRule(c, L, cs, arg, o = {}) {
   }
   if (cs.kind === "akatsuki" && (arg === "outlaw" || arg === "fa" || arg === "ta")) {
     let n2 = 0; big = true;
-    AKATSUKI_RINGS.forEach((r) => { if (NAMED[r.who] && !isDead(c, r.who) && bookName(c, { name: NAMED[r.who].name, tier: "S", why: "outlawed by all five nations under the Iron Scales", by: "the Iron Scales", named: r.who, pw: NAMED[r.who].lvl, warrant: "fugitive" })) n2++; });
+    AKATSUKI_RINGS.forEach((r) => { if (NAMED[r.who] && !isDead(c, r.who) && bookName(c, { name: NAMED[r.who].name, tier: "S", why: "outlawed by all five nations under the Iron Scales", by: "the Iron Scales", named: r.who, pw: lvlOf(c, r.who), warrant: "fugitive" })) n2++; });
     ns.forEach((v) => (I.trust[v] = cl(I.trust[v] + 3)));
     P(L, "The Akatsuki are outlaws of all five nations. " + n2 + " name" + (n2 === 1 ? "" : "s") + " went into every Bingo Book on the continent with the Land of Iron's seal on the page, every one of them an international fugitive.", "e");
     newsItem(c, "THE AKATSUKI ARE OUTLAWED. By ruling of the Iron Scales, every member of the organisation is listed S-rank in all five nations at once.", "BINGO BOOK", true);

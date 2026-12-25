@@ -1,5 +1,6 @@
 /* The Iron Vault */
 import "./tribunal.js"; /* load order: keep this line first */
+import { lvlOf } from "../world/calendar.js";
 import { NAMED, killNamed, newsItem } from "../data/shinobi.js";
 import { hasDefected, isDead, namedVillage } from "../world/named.js";
 import { ironFix } from "./scales.js";
@@ -381,7 +382,7 @@ export function namedRank(c, id) {
   if (!NAMED[id]) return "";
   const vid = namedVillage(id);
   if (vid && c.kages && c.kages[vid] && c.kages[vid].named === id) return c.kages[vid].title;
-  const l = NAMED[id].lvl || 0;
+  const l = lvlOf(c, id);
   if (AGELESS.includes(id) || l >= 100) return "Beyond any rank";
   if (hasDefected(c, id)) return "S-rank missing-nin" + (isAkatsukiId(id) && id !== "orochimaru" ? ", Akatsuki" : "");
   if (isAkatsukiId(id) && id !== "orochimaru") return "S-rank, Akatsuki";

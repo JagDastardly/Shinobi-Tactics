@@ -1,5 +1,6 @@
 /* Reputation, historians, tales, cities, civil wars, veterans, soft power */
 import "./institutions.js"; /* load order: keep this line first */
+import { lvlOf } from "./calendar.js";
 import { GREAT_VILLAGES, VILLAGES } from "../data/villages.js";
 import { NAMED, freshName, killNamed } from "../data/shinobi.js";
 import { isDead, namedVillage } from "./named.js";
@@ -478,7 +479,7 @@ export function softPower(c, vid, ro) {
   const I = GREAT_VILLAGES.includes(vid) || vid === c.village ? instOf(c, vid, ro) : null;
   const K = knowOf(c, vid, ro);
   const Ir = c.iron || {};
-  const strong = (c.roster || []).filter((id) => NAMED[id] && namedVillage(id) === vid && !isDead(c, id) && NAMED[id].lvl >= 85).length;
+  const strong = (c.roster || []).filter((id) => NAMED[id] && namedVillage(id) === vid && !isDead(c, id) && lvlOf(c, id) >= 85).length;
   const tales = A.tales.filter((t) => t.vid === vid && t.stage >= 3).length;
   const ds = distOf(c, vid, ro);
   const trust = Ir.trust && Ir.trust[vid] != null ? Ir.trust[vid] : 50;
@@ -539,7 +540,7 @@ export function philOf(c) {
   const p = { mercy: 0, order: 0, tradition: 0, open: 0, force: 0 };
   Object.entries(c.phil || {}).forEach(([k, v]) => { if (p[k] != null) p[k] += v; });
   const mine = (c.chron || []).filter((x) => x.line === c.name);
-  p.force += Math.min(35, (c.kills || 0) * 0.8) + (c.command ? (c.command.wars || 0) * 6 : 0);
+  const w = c.wins || 0, k = c.kills || 0; p.force += (w + k >= 6 ? Math.max(-14, Math.min(24, (k / Math.max(1, w) - 0.6) * 45)) : 0) + (c.command ? (c.command.wars || 0) * 6 : 0);
   p.mercy -= (c.darkDeeds || 0) * 7;
   p.mercy += mine.filter((x) => /relief|refugee|makes peace|pardon/.test(x.txt)).length * 5;
   p.open += (((c.iron || {}).treaties) || []).filter((t) => t.by === c.name).length * 7 + mine.filter((x) => /speaks for/.test(x.txt)).length * 2;
@@ -573,7 +574,7 @@ export function philName(c) {
   }
   const a = ax[0]; const A0 = PHIL_AX.find((x) => x[0] === a[0]);
   const word = a[1] > 0 ? A0[1] : A0[2];
-  return { n: "The Way of " + word, d: word + " above everything else.", p };
+  return { n: word + " before anything else", d: "Asked to choose, they usually chose " + word.toLowerCase() + ".", p };
 }
 
 
@@ -623,7 +624,7 @@ export function sandboxSpares(c, id) {
   const A = AG(c);
   if (A.spare[id] == null) A.spare[id] = roll(50) ? 1 : 0;
   if (A.spare[id] && !A.spareSaid) A.spareSaid = {};
-  if (A.spare[id] && !A.spareSaid[id] && NAMED[id]) { A.spareSaid[id] = c.year; chron(c, { cat: "villages", big: NAMED[id].lvl >= 85, txt: NAMED[id].name + " should have died this year, by every history ever written. They did not." }); }
+  if (A.spare[id] && !A.spareSaid[id] && NAMED[id]) { A.spareSaid[id] = c.year; chron(c, { cat: "villages", big: lvlOf(c, id) >= 85, txt: NAMED[id].name + " should have died this year, by every history ever written. They did not." }); }
   return !!A.spare[id];
 }
 

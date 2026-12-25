@@ -4,7 +4,7 @@ import { SERIF, T, UI } from "../core/theme.js";
 import { VILLAGES } from "../data/villages.js";
 import { NAMED, eraOf } from "../data/shinobi.js";
 import { champsLeft, isDead } from "../world/named.js";
-import { AH } from "../world/calendar.js";
+import { AH, lvlOf } from "../world/calendar.js";
 import { ALLOC, ASSETS, COUNCIL_OPTS, DOCTRINES_WAR, GEN_TRAITS, INCIDENT_TEXT, OCC_MODES, OP_PHASES, ORDERS,
   PEACE_TERMS, PRIORITIES, ROE_RULES, TERRAIN, VSHORT, WEAK_BARRED, XP_LVL, approvalOf, commandDoctrine, docOf,
   eplanSeen, myClanWord, peaceOdds, preVillage, roomFix, roomPos, roomShort, warRole } from "../war/warroom.js";
@@ -128,7 +128,7 @@ export function warModal(game) {
             {bosses.map((bid) => {
               const dead = isDead(c, bid); const isNext = bid === nextBoss;
               return <Row key={bid} label={NAMED[bid].name} sub={dead ? "Already dead by your hand or somebody else's" : isNext ? NAMED[bid].title + ": " + NAMED[bid].desc : "Behind " + NAMED[nextBoss].name}
-                right={dead ? "Down" : "Lvl " + grade(NAMED[bid].lvl)} onClick={() => warAct("boss")} disabled={dead || !isNext || m < 70} tone={isNext && m >= 70 ? T.blood : null} />;
+                right={dead ? "Down" : "Lvl " + grade(lvlOf(c, bid))} onClick={() => warAct("boss")} disabled={dead || !isNext || m < 70} tone={isNext && m >= 70 ? T.blood : null} />;
             })}
           </>
         )}
@@ -533,7 +533,7 @@ export function fieldModal(game) {
             ))}
             <Row label="Lead from the front" sub={"Go into their line yourself. The stronger you are the more it does (power " + grade(pw) + "), and it costs you health either way."} right="You" onClick={() => fieldUi("order", "front")} tone={T.blood} />
             <Row label={"Go after " + F.cmdr.name} sub={F.dueled ? "You already went after them in this battle." : "A real fight in the middle of the battle. Win and their line wavers. Lose and yours does."}
-              right={F.cmdr.id && NAMED[F.cmdr.id] ? "Lvl " + grade(NAMED[F.cmdr.id].lvl) : "Duel"} onClick={() => fieldUi("duel")} disabled={!!F.dueled} tone={T.epic} />
+              right={F.cmdr.id && NAMED[F.cmdr.id] ? "Lvl " + grade(lvlOf(c, F.cmdr.id)) : "Duel"} onClick={() => fieldUi("duel")} disabled={!!F.dueled} tone={T.epic} />
             <Row label="Fall back" sub="Save what you have left. The front gives up a little ground." right="Withdraw" onClick={() => fieldUi("order", "fallback")} />
           </>
         )}

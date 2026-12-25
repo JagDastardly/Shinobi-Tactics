@@ -13,7 +13,7 @@ import { AMNESTY_REASONS, DOCTRINES, IRON, IRON_ACCORDS, IRON_POSTS, IRON_SCANDA
   ironRulings, ironTrustAvg, ironWorthy, partyLabel, staffFrom, staffOf, staffSecret } from "../law/scales.js";
 import { cap, villageExists } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
-import { homeName, vName2 } from "../world/incidents.js";
+import { homeName, vName2, ledBy, there } from "../world/incidents.js";
 import { headOf, liveClans } from "../world/village.js";
 import { cl, money, power } from "../core/helpers.js";
 import { COURT_POSTS, DAIMYO_ACTS } from "../world/court.js";
@@ -1399,7 +1399,7 @@ export function summitModal(game) {
     ];
     const seats = clanMode
       ? liveClans(c).filter((x) => x !== c.clan).map((x) => ({ key: x, name: "the " + x + " clan", note: "Led by " + headOf(c, x) }))
-      : VILLAGES.filter((v) => v.id !== c.village && villageExists(c, v.id) && c.kages[v.id] && !c.destroyed.includes(v.name)).map((v) => ({ key: v.id, name: v.name, note: c.kages[v.id].title + " " + c.kages[v.id].name }));
+      : VILLAGES.filter((v) => v.id !== c.village && there(c, v.id) && c.kages[v.id] && !c.destroyed.includes(v.name)).map((v) => ({ key: v.id, name: v.name, note: ledBy(c, v) }));
     const ag = AGENDAS.find((a) => a.id === summitAgenda) || AGENDAS[0];
     const host = c.founded ? c.founded.name : clanMode ? "the " + c.clan + " clan" : V.name;
     return (

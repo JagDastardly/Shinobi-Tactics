@@ -7,7 +7,7 @@ import { isDead } from "./named.js";
 import { chron, chronById } from "./chronicle.js";
 import { landOf, landPayMult, landsTick } from "./lands.js";
 import { addTitle, villageExists } from "./kagelines.js";
-import { vName2 } from "./incidents.js";
+import { vName2, there } from "./incidents.js";
 import { P, cl, learn, money, pick, power, roll, rr } from "../core/helpers.js";
 import { AKATSUKI_RINGS, bookName } from "../powers/arts.js";
 import { ask } from "../systems/registry.js";
@@ -103,7 +103,7 @@ export function orgTick(c, L) {
       note(o.n + " signs on with " + vName2(side) + " in its war with " + vName2(side === w.a ? w.b : w.a) + ".");
     }
     if (o.id === "guild" && o.stance === "gouge" && wars.length && W.lands) Object.values(W.lands).forEach((Ld) => { Ld.price = Math.min(260, Ld.price + 2); });
-    if (o.id === "syndicate" && o.stance === "expand" && roll(25)) { const v = pick(VILLAGES.filter((x) => villageExists(c, x.id))); if (v && W.stability) { W.stability[v.id] = cl((W.stability[v.id] || 50) - rr(3, 7)); note(o.n + " has moved into the " + v.land + ". The gambling houses opened the same week as the new tax office."); } }
+    if (o.id === "syndicate" && o.stance === "expand" && roll(25)) { const v = pick(VILLAGES.filter((x) => there(c, x.id))); if (v && W.stability) { W.stability[v.id] = cl((W.stability[v.id] || 50) - rr(3, 7)); note(o.n + " has moved into the " + v.land + ". The gambling houses opened the same week as the new tax office."); } }
     if (o.id === "network" && roll(10)) note(o.n + " is said to have sold " + pick(["a Kage's travel schedule", "the minutes of a council meeting", "the name of an ANBU captain", "a map of a border fort"]) + ". Nobody will say to whom.");
   });
 }
@@ -212,7 +212,7 @@ export function akaTick(c, L) {
   const ak = c.akatsuki; if (!ak) return;
   if (ak.leads) {
     if (ak.aim === "sell") { const g = rr(200000, 500000); c.ryo += g; c.infamy = cl(c.infamy - 2); if (L && roll(40)) P(L, "The villages paid the Akatsuki " + money(g) + " this year for work they will never admit to ordering.", "n"); }
-    else if (ak.aim === "war") { const v = pick(VILLAGES.filter((x) => villageExists(c, x.id))); if (v && c.world && c.world.stability) { c.world.stability[v.id] = cl((c.world.stability[v.id] || 50) - rr(4, 9)); chron(c, { cat: "outlaws", line: c.name, txt: "The Akatsuki strikes at " + v.name + " under its new leader." }); } }
+    else if (ak.aim === "war") { const v = pick(VILLAGES.filter((x) => there(c, x.id))); if (v && c.world && c.world.stability) { c.world.stability[v.id] = cl((c.world.stability[v.id] || 50) - rr(4, 9)); chron(c, { cat: "outlaws", line: c.name, txt: "The Akatsuki strikes at " + v.name + " under its new leader." }); } }
     return;
   }
   const mem = akaMembers(c);

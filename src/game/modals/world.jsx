@@ -4,7 +4,7 @@ import { SERIF, T } from "../core/theme.js";
 import { VILLAGES } from "../data/villages.js";
 import { ERAS, NAMED, NAMED_ERA, eraIndex, eraOf } from "../data/shinobi.js";
 import { isDead, namedVillage } from "../world/named.js";
-import { AH, TIMELINE, namedAge } from "../world/calendar.js";
+import { AH, TIMELINE, namedAge, lvlOf } from "../world/calendar.js";
 import { broadcastOdds, canTalkToThem } from "../actions/training.js";
 import { isAkatsukiId, namedRank, steadyAge, vaultKnown, warrantAlive, warrantOf } from "../law/vault.js";
 import { AMNESTY_REASONS, IRON } from "../law/scales.js";
@@ -24,7 +24,7 @@ import { HIST_BIAS, PHIL_AX, SOFT_KINDS, civilTension, distOf, histReadings, phi
 import { AGELESS, GREAT_WARS, VILLAGE_FOUNDED, cap, eraAtYear, kageWordFor, namedName, namedTitle, villageExists } from "../world/kagelines.js";
 import { CAT_COL, MAP_MODES, MAP_POS, ORG_HOME, SECTION_OF, TIMES_SECTIONS, V11_HUBS } from "../world/news.js";
 import { joinList, liveFoes } from "../war/greatwars.js";
-import { homeName, incidentNames, vName2 } from "../world/incidents.js";
+import { homeName, incidentNames, vName2, annexedLine, isAnnexed } from "../world/incidents.js";
 import { LandSign, PaperGrain, PaperWorld, landShape } from "../ui/paperMap.jsx";
 import { ORDINALS } from "../world/village.js";
 import { cl, maxCK, money } from "../core/helpers.js";
@@ -48,7 +48,7 @@ export function bingoModal(game) {
       && (NAMED_ERA[id] === undefined || NAMED_ERA[id] <= eraIndex(c));
     const list = (c.roster || []).concat(ERA.bosses || [])
       .filter((id, i, a) => ok(id) && a.indexOf(id) === i)
-      .sort((a2, b2) => (NAMED[b2].lvl || 0) - (NAMED[a2].lvl || 0));
+      .sort((a2, b2) => lvlOf(c, b2) - lvlOf(c, a2));
     return (
       <Modal wide title="BINGO BOOK" accent={c.rogue ? T.blood : accent} onClose={() => setModal(null)}>
         <p style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-1">The names that define {ERA.n}. Beat one and you take their signature technique off them.</p>
@@ -147,13 +147,13 @@ export function bingoModal(game) {
         {list.map((id) => {
           const nm = NAMED[id];
           if (!nm) return null;
-          const odds = cl(50 + (pw - nm.lvl) * 2.2, 3, 97);
+          const odds = cl(50 + (pw - lvlOf(c, id)) * 2.2, 3, 97);
           const mine = c.akatsuki && AKATSUKI_RINGS.some((r) => r.who === id && !isDead(c, id));
           return (
             <div key={id} className="mb-2">
               <Row label={namedName(c, id) + " · " + namedTitle(c, id) + (mine ? " · your organisation" : "")}
-                sub={(namedVillage(id) ? vName2(namedVillage(id)) : isAkatsukiId(id) ? "the Akatsuki" : "no village") + " · " + namedRank(c, id) + " · age " + (AGELESS.includes(id) ? "unknowable" : namedAge(c, id) || steadyAge(c, nm.name, 24, 30, null)) + " · power " + grade(nm.lvl) + ": " + nm.desc}
-                right={mine ? "One of yours" : "Lvl " + grade(nm.lvl) + " · ~" + Math.round(odds) + "%"}
+                sub={(namedVillage(id) ? vName2(namedVillage(id)) : isAkatsukiId(id) ? "the Akatsuki" : "no village") + " · " + namedRank(c, id) + " · age " + (AGELESS.includes(id) ? "unknowable" : namedAge(c, id) || steadyAge(c, nm.name, 24, 30, null)) + " · power " + grade(lvlOf(c, id)) + ": " + nm.desc}
+                right={mine ? "One of yours" : "Lvl " + grade(lvlOf(c, id)) + " · ~" + Math.round(odds) + "%"}
                 onClick={() => huntNamed(id)} disabled={mine || c.actions < 1}
                 tone={mine ? null : odds < 25 ? T.blood + "55" : null} />
               <div className="flex gap-3 items-center" style={{ marginTop: -4, marginLeft: 14 }}>
@@ -802,6 +802,7 @@ export function hubModal(game) {
             {VILLAGES.filter((v) => villageExists(c, v.id)).map((v) => {
               const ln = c.line && c.line[v.id];
               const k = (c.crises || []).find((x) => x.vid === v.id && !x.done);
+              const gone = isAnnexed(c, v.id); if (gone) return <div key={v.id} className="mb-1.5" style={{ borderBottom: "1px dotted " + T.line, paddingBottom: 4, color: T.dim, fontFamily: SERIF, fontSize: 12.5 }}><b>{v.name}</b>: {annexedLine(c, v.id)}</div>;
               const kn = ln && ln.current ? ln.current.name : null;
               const dr = kn ? decisionsOf(c, kn) : null;
               const att = attitudeOf(c, v.id);
@@ -1669,7 +1670,7 @@ export function reanimModal(game) {
           <>
             <div style={{ color: T.epic, letterSpacing: ".2em", fontSize: 12 }} className="mb-2 font-bold">UNDER YOUR CONTROL ({c.reanimated.length})</div>
             {c.reanimated.map((id) => (
-              <Row key={id} label={NAMED[id].name + " · " + NAMED[id].title} sub={"Strikes for about " + Math.round(NAMED[id].lvl * 0.5) + " damage on roughly half of all turns \u00b7 " + Math.max(3, Math.round(NAMED[id].lvl / 14)) + " chakra upkeep"} right="Release" onClick={() => releaseSoul(id)} tone={T.epic} />
+              <Row key={id} label={NAMED[id].name + " · " + NAMED[id].title} sub={"Strikes for about " + Math.round(lvlOf(c, id) * 0.5) + " damage on roughly half of all turns \u00b7 " + Math.max(3, Math.round(lvlOf(c, id) / 14)) + " chakra upkeep"} right="Release" onClick={() => releaseSoul(id)} tone={T.epic} />
             ))}
           </>
         )}
@@ -1678,7 +1679,7 @@ export function reanimModal(game) {
         {pool.slice(0, 40).map((id) => {
           const n = NAMED[id];
           return <Row key={id} label={n.name + " · " + n.title} sub={(c.dead.includes(id) ? "You watched this one die. " : "Died before your time. ") + n.desc}
-            right={"Lvl " + grade(n.lvl) + " · " + Math.max(3, Math.round(n.lvl / 14)) + " chakra a turn"} onClick={() => reanimate(id)} disabled={c.actions < 1} />;
+            right={"Lvl " + grade(lvlOf(c, id)) + " · " + Math.max(3, Math.round(lvlOf(c, id) / 14)) + " chakra a turn"} onClick={() => reanimate(id)} disabled={c.actions < 1} />;
         })}
       </Modal>
     );
@@ -1691,7 +1692,7 @@ export function broadcastModal(game) {
     const b = c.broadcast;
     const who = incidentNames(c, b).split(" and ");
     const canSend = isLeader(c) || c.rank >= 4;
-    const strongest = b.ids.map((id) => NAMED[id].lvl).sort((x, y) => y - x)[0];
+    const strongest = b.ids.map((id) => lvlOf(c, id)).sort((x, y) => y - x)[0];
     const odds = cl(50 + (pw - strongest) * 2.2, 3, 97), bo = broadcastOdds(c, b);
     return (
       <Modal wide title="BREAKING NEWS" accent={T.blood} onClose={() => setModal(null)}>

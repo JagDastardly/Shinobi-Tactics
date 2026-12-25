@@ -53,6 +53,10 @@ export function comingOf(c) { if (!Array.isArray(c.party)) return usual(c); retu
 export function toggle(c, name) { const now = chosen(c).map((m) => m.p.name); if (now.includes(name)) { c.party = now.filter((n) => n !== name); return true; } const m = circle(c).find((x) => x.p.name === name); if (!m || now.length >= places(c) || answerOf(c, m).k === "no") return false; c.party = now.concat(name); return true; }
 export const first = (c, name) => { const now = chosen(c).map((m) => m.p.name); if (now.includes(name)) c.party = [name].concat(now.filter((n) => n !== name)); };
 export const automatic = (c) => { c.party = null; };
+/* who else could come this year, if you asked. This does not depend on having a squad */
+export function others(c) { const now = chosen(c).map((m) => m.p.name); return circle(c).filter((m) => !now.includes(m.p.name) && answerOf(c, m).k !== "no"); }
+/* old teammates who are alive and will not fight beside you again, and why */
+export const retired = (c) => (c.gone || []).filter((p) => p && p.name && p.alive !== false && !p.dead).map((p) => ({ p, why: p.shop ? "retired" : /cell/.test(p.left || "") ? "in prison" : p.rogue && !c.rogue ? "a missing-nin now" : null })).filter((x) => x.why);
 
 /* ---------- what they know, and what they bring ---------- */
 const BASE = { blade: ["Leaf Whirlwind", "Silent Killing"], medic: ["Mystical Palm Jutsu", "Chakra Scalpel"], scout: ["Dancing Leaf Shadow", "Pressure Point Strike"],

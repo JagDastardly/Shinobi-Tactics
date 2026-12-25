@@ -41,12 +41,12 @@ const { open } = require('./lib/harness.cjs');
   /* a body at zero dies at the turn of the year unless the year heals it first */
   let t = '';
   /* at ninety, with nothing left, each turn of the year is close to even odds of the last; ten tries */
-  for (let k = 0; k < 10 && !/THE MISSION ENDS/.test(t); k++) {
+  for (let k = 0; k < 10 && !/THE MISSION ENDS|THE END OF A LIFE/.test(t); k++) {
     await inject("const c=s.c; c.dilemma=null; c.cheats.god=false; c.health=0; c.age=Math.max(c.age,90); c.year=(c.birthYear||0)+c.age; c.actions=0;");
     await ageOnce(); await wait(900);
     t = await bodyTxt();
   }
-  T('L6 a death ends on the record screen', /THE MISSION ENDS/.test(t), t.slice(0, 200));
+  T('L6 a death ends on the record screen', /THE MISSION ENDS|THE END OF A LIFE/.test(t), t.slice(0, 200));
   const relative = await press('^Play on as a relative');
   if (relative) {
     await wait(900);
@@ -54,7 +54,7 @@ const { open } = require('./lib/harness.cjs');
     await clear();
     const sv3 = await save();
     T('L7 a relative plays on, in the new interface, starting at Home', !!(await page.$('.v13-hero')) && sv3.c.alive !== false && sv3.c.name !== sv.c.name, { name: sv3.c.name });
-  } else T('L7 a relative plays on (no relative offered this time; the record screen is enough)', /THE MISSION ENDS/.test(t));
+  } else T('L7 a relative plays on (no relative offered this time; the record screen is enough)', /THE MISSION ENDS|THE END OF A LIFE/.test(t));
 
   /* ---------- a life from the histories ---------- */
   await page.evaluate(() => localStorage.removeItem('shinobiLife.save.v1'));

@@ -5,24 +5,22 @@ import { HintLayer } from "../ui/hints.jsx";
 import { NewStyles } from "../ui/styles.jsx";
 import { SERIF, T, UI } from "../core/theme.js";
 import { AH } from "../world/calendar.js";
-import { FAMILY_TAGS, lifeRecord } from "../world/chronicle.js";
-import { impactOf } from "../world/consequences.js";
-import { legacyStats } from "../world/memory.js";
-import { commandDoctrine } from "../war/warroom.js";
-import { philName, repOf } from "../world/legacy.js";
 import { vName2 } from "../world/incidents.js";
 import { kageTitleFor } from "../world/village.js";
-import { money, power } from "../core/helpers.js";
-import { Chip, EraArt, ON, card, glass } from "../ui/art.jsx";
+import { money } from "../core/helpers.js";
+import { EraArt, ON, card } from "../ui/art.jsx";
 import { Row } from "../ui/pieces.jsx";
+import { Farewell } from "./farewell.jsx";
+import { LifeRecord } from "./record.jsx";
 import { Reckoning } from "./reckoning.jsx";
 import { grade } from "../core/grades.js";
 import { TRAITS } from "../data/gifts.js";
 
 export function deadScreen(game) {
-  const { chakraCanvas, dropSheet, engineOn, c, Headband, accent, skin, V, watchOut, nextGeneration, namedHeir,
+  const { chakraCanvas, dropSheet, engineOn, c, accent, watchOut, nextGeneration, namedHeir,
     setWatchSkip, motion, watchTheWorld, watchSkip, setWatchAll, watchAll, setWatchOut, playRelative, setScreen,
     setPreview, setC, setLog, setBt, setQuest } = game;
+  const kids = (c.kids || []).map((k, i) => [k, i]).filter(([k]) => !k.dead && k.alive !== false);
   return (
     <div style={{ background: "#04050a", color: T.text, minHeight: "100dvh", fontFamily: UI, position: "relative", overflow: "hidden" }} className="p-4 sm:p-8">
       {chakraCanvas}
@@ -34,146 +32,9 @@ export function deadScreen(game) {
       <style>{"@keyframes slCredit { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } } .sl-credit { opacity: 0; animation: slCredit .7s ease-out forwards; } @media (prefers-reduced-motion: reduce) { .sl-credit { opacity: 1; animation: none; } }"}</style>
       <div className="sl-grain" style={{ position: "fixed", inset: 0, zIndex: 0, opacity: .5 }} />
       <div className="max-w-2xl mx-auto sl-rise" style={{ position: "relative", zIndex: 1 }}>
-        <div className="flex items-center gap-4 mb-6">
-          <Headband slashed={c.rogue} />
-          <div>
-            <div style={{ color: accent, letterSpacing: ".34em", fontSize: 12, fontWeight: 700 }}>THE MISSION ENDS</div>
-            <h1 style={{ fontFamily: SERIF, fontSize: 40, lineHeight: 1, letterSpacing: "-.02em", textShadow: "0 0 50px " + skin.glow }} className="font-bold">{c.name}</h1>
-            <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".14em", marginTop: 4 }}>{AH(c.birthYear)} to {AH(c.year)} · {c.age} YEARS</div>
-          </div>
-        </div>
-        <div style={{ ...card, borderLeft: "3px solid " + accent }} className="p-5 mb-4">
-          <p style={{ fontFamily: SERIF }} className="text-base mb-4">{c.name} {c.cause} at the age of {c.age}, having reached the rank of {c.rankName}{c.founded ? ", founder of " + c.founded.name : c.rogue ? ", hunted to the end" : " of " + V.name}.</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-            {[["Final rank", c.rankName], ["Power", grade(power(c))], ["Missions", c.missions], ["Battles won", c.wins], ["Kills", c.kills], ["Jutsu", c.jutsu.length], ["Clan", c.clan], ["Nature", c.natures.join(", ") || "None"], ["Wealth", money(c.ryo)]].map(([l, v2]) => (
-              <div key={l}><div style={{ color: T.dim }} className="text-xs">{l}</div><div className="font-semibold">{v2}</div></div>
-            ))}
-          </div>
-          {c.titles.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{c.titles.map((t, i) => <Chip key={i} col={T.gold}>{t}</Chip>)}</div>}
-          {c.jutsu.length > 0 && (
-            <div style={{ ...glass(T.gold), marginTop: 16 }} className="p-3.5">
-              <div style={{ color: T.gold, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-1.5">ESTATE AND LEGACY</div>
-              <div style={{ color: T.soft, fontFamily: SERIF, fontSize: 13, lineHeight: 1.5 }}>
-                {c.jutsu.length} technique{c.jutsu.length === 1 ? "" : "s"}, written down in your own hand.
-                Whoever takes up the line after you is taught the best of them outright and can work through the rest off your notes in about half the time it took you.
-                {c.legacy && c.legacy.from ? " " + c.legacy.from + "'s notes are in there too. The archive grows." : ""}
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {c.jutsu.slice(0, 14).map((j, i) => <span key={i} data-skill={j}><Chip col={T.soft}>{j}</Chip></span>)}
-                {c.jutsu.length > 14 ? <Chip col={T.dim}>and {c.jutsu.length - 14} more</Chip> : null}
-              </div>
-            </div>
-          )}
-          {(() => {
-            const alive = c.kids.filter((k) => !k.dead);
-            const gone = c.kids.filter((k) => k.dead);
-            if (!c.kids.length) return null;
-            return (
-              <div style={{ color: T.dim, fontFamily: SERIF }} className="mt-4 text-sm">
-                {alive.length ? "Survived by " + alive.map((k) => k.name + " (" + k.age + ")").join(", ") + "." : "No children outlived you."}
-                {gone.length ? " You buried " + gone.map((k) => k.name + " (" + k.diedAt + ")").join(", ") + "." : ""}
-              </div>
-            );
-          })()}
-          {(() => {
-            const a = lifeRecord(c);
-            return (
-              <div style={{ ...glass(T.gold), marginTop: 16 }} className="p-3.5">
-                <div className="flex justify-between items-baseline gap-2">
-                  <div style={{ color: T.gold, letterSpacing: ".22em", fontSize: 12 }} className="font-bold">{c.name.toUpperCase()}, HISTORICAL RECORD</div>
-                  <div style={{ color: T.gold, letterSpacing: ".14em", fontSize: 12 }} className="font-bold">IMPACT: {a.impact.toUpperCase()}</div>
-                </div>
-                <div className="grid gap-x-4 gap-y-0.5 mt-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", fontSize: 12 }}>
-                  {[["Born", AH(a.born)], ["Village", a.village], ["Clan", a.clan], ["Rank achieved", a.rank], ["Wars fought in", a.wars], ["Students", a.students], ["Children", a.children], ["Major rulings", a.rulings]].map(([k2, v2]) => (
-                    <div key={k2} className="flex justify-between gap-2" style={{ borderBottom: "1px dotted " + T.line, padding: "2px 0" }}><span style={{ color: T.dim }}>{k2}</span><span style={{ textAlign: "right" }}>{v2}</span></div>
-                  ))}
-                </div>
-                <div style={{ color: T.soft, fontFamily: SERIF, fontSize: 13, marginTop: 8 }}><b>Known for:</b> {a.knownFor}. <b>Cause of death:</b> {a.cause}.</div>
-                {a.tags.length > 0 && <div style={{ color: T.dim, fontFamily: SERIF, fontSize: 12, marginTop: 4 }}>Whoever carries the name next inherits it as {a.tags.map((t) => (FAMILY_TAGS[t] || { n: t }).n.toLowerCase()).join(", ")}.</div>}
-              </div>
-            );
-          })()}
-          {(() => {
-            const pn = philName(c); const rp = repOf(c, c.name, lifeRecord(c), c);
-            return (
-              <div style={{ ...glass(T.gold), marginTop: 16 }} className="p-3.5 sl-history-sees">
-                <div style={{ color: T.gold, letterSpacing: ".22em", fontSize: 12 }} className="font-bold">REPUTATION</div>
-                <div style={{ fontFamily: SERIF, fontSize: 18, marginTop: 3 }} className="font-bold">{pn.n === "No philosophy" ? "No philosophy anybody could name" : "Historians will call it " + pn.n}</div>
-                <div style={{ color: T.soft, fontFamily: SERIF, fontSize: 12.5 }}>{pn.d}</div>
-                <div className="grid gap-2 mt-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))" }}>
-                  {[["WHAT YOU WERE", rp.actual], ["WHAT PEOPLE SAY", rp.pub], ["THE OFFICIAL LINE", rp.off], ["THE FAMILY WILL SAY", rp.fam]].map(([h2, t2]) => <div key={h2}><div style={{ color: T.dim, fontSize: 12, letterSpacing: ".16em" }} className="font-bold">{h2}</div><div style={{ color: T.soft, fontFamily: SERIF, fontSize: 12 }}>{t2}</div></div>)}
-                </div>
-                <div style={{ color: T.dim, fontFamily: SERIF, fontSize: 12, marginTop: 6 }}>Somewhere, forty to eighty years from now, somebody will open a box of your papers.</div>
-              </div>
-            );
-          })()}
-          {c.command && c.command.wars > 0 && (() => {
-            const C = c.command; const dct = commandDoctrine(C);
-            return (
-              <div style={{ ...glass(T.blood), marginTop: 16 }} className="p-3.5 sl-command-rec">
-                <div style={{ color: T.blood, letterSpacing: ".22em", fontSize: 12 }} className="font-bold">YOUR COMMAND</div>
-                <div className="grid gap-x-4 gap-y-0.5 mt-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", fontSize: 12.5 }}>
-                  {[["Wars commanded", C.wars], ["Battles", C.battles || 0], ["Victories", C.wins || 0], ["Defeats", C.defeats || 0], ["Peace settlements", C.peaces || 0], ["Generals lost", C.lost || 0], ["Major operations", C.ops || 0]].map(([k2, v2]) => <div key={k2} className="flex justify-between gap-2" style={{ borderBottom: "1px dotted " + T.line, padding: "2px 0" }}><span style={{ color: T.dim }}>{k2}</span><span>{v2}</span></div>)}
-                </div>
-                {dct && <div style={{ color: T.soft, fontFamily: SERIF, fontSize: 13, marginTop: 8 }}>Historians will call it <b style={{ color: T.gold }}>{dct.n}</b>: a doctrine that {dct.d}.</div>}
-              </div>
-            );
-          })()}
-          {(() => {
-            const ls = legacyStats(c, c.name, watchOut && watchOut.clone ? watchOut.clone : null);
-            const lsW = watchOut ? watchOut.legacy : null;
-            const L2 = lsW || ls;
-            return (
-              <div style={{ ...glass(T.gold), marginTop: 16 }} className="p-3.5 sl-because">
-                <div style={{ color: T.gold, letterSpacing: ".22em", fontSize: 12 }} className="font-bold">CONSEQUENCES{lsW ? " \u00b7 " + watchOut.years + " YEARS ON" : ""}</div>
-                <div className="grid gap-x-4 gap-y-0.5 mt-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", fontSize: 12.5 }}>
-                  {[["You directly changed", L2.direct + " events"], ["Your actions indirectly caused", L2.indirect + " events"], ["Your family influenced", L2.family + " events"], ["Your students influenced", L2.students + " events"], ["Your longest-running consequence", L2.longest ? L2.longest + " years" : "none yet"]].map(([k2, v2]) => (
-                    <div key={k2} className="flex justify-between gap-2" style={{ borderBottom: "1px dotted " + T.line, padding: "2px 0" }}><span style={{ color: T.dim }}>{k2}</span><span style={{ textAlign: "right", color: T.text }}>{v2}</span></div>
-                  ))}
-                </div>
-                {L2.line && <div style={{ color: T.soft, fontFamily: SERIF, fontSize: 13, marginTop: 8, fontStyle: "italic" }}>{L2.line}</div>}
-              </div>
-            );
-          })()}
-          {(() => {
-            const im = impactOf(c, c.name);
-            const vd = (c.vendettas || []).filter((v) => !v.ended);
-            const pub = (c.secrets || []).filter((x) => x.fate === "published").length;
-            return (
-              <div style={{ ...glass(accent), marginTop: 16 }} className="p-3.5 sl-legacy">
-                <div style={{ color: accent, letterSpacing: ".22em", fontSize: 12 }} className="font-bold">YOUR MARK ON THE WORLD</div>
-                <div style={{ fontFamily: SERIF, fontSize: 22, lineHeight: 1.15, marginTop: 4 }} className="font-bold">Your decisions affected {im.total} recorded event{im.total === 1 ? "" : "s"}.</div>
-                <div style={{ color: T.dim, fontSize: 12, marginTop: 2 }}>{im.direct} you did yourself · {im.led} that followed from them{vd.length ? " · " + vd.length + " feud" + (vd.length === 1 ? "" : "s") + " left to your heirs" : ""}{pub ? " · " + pub + " secret" + (pub === 1 ? "" : "s") + " you made public" : ""}</div>
-                {im.conseq.length > 0 && (
-                  <div className="mt-2">
-                    <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".18em" }} className="font-bold mb-1">YOUR EFFECT ON THE WORLD</div>
-                    {im.conseq.map((x) => <div key={x.id} style={{ color: T.soft, fontFamily: SERIF, fontSize: 12.5 }} className="mb-0.5"><span style={{ color: T.dim, fontSize: 12 }}>{x.y} AH</span> {x.txt}</div>)}
-                  </div>
-                )}
-              </div>
-            );
-          })()}
-          {c.lineage && c.lineage.length > 0 && (
-            <div className="mt-4">
-              <div style={{ color: T.dim }} className="text-xs mb-1">LINEAGE</div>
-              {c.lineage.map((h, i) => <div key={i} style={{ color: T.soft, fontFamily: SERIF }} className="text-xs">{h.name}: {h.title}, died at {h.died}</div>)}
-            </div>
-          )}
-        </div>
-        <Reckoning game={game} heirs={!!(c.vil || c.kids.length)} />
+        <Farewell game={game} />
         <LastWords game={game} />
-        {!c.vil && c.kids.length > 0 && (
-          <div style={{ ...card, borderLeft: "3px solid " + T.gold }} className="p-4 mb-3">
-            <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mb-1">THE NEXT GENERATION</div>
-            <p style={{ fontFamily: SERIF, color: T.soft }} className="text-sm mb-3">
-              You left {c.kids.length === 1 ? "a child": c.kids.length + " children"} behind. Pick one and carry the name on. they inherit your clan, a share of your strength, {money(Math.round(c.ryo * 0.35) + 50000)}, and every year you spent training them.
-            </p>
-            {c.kids.map((k, i) => (
-              <Row key={i} label={k.name} sub={"Age " + k.age + " · power " + grade(k.pw || 0) + (k.gift && k.gift.traits.length ? " · " + k.gift.traits.map((q) => TRAITS[q.id].n).join(", ") : "") + (k.trained ? " · you trained them " + k.trained + " year" + (k.trained === 1 ? "" : "s") : " · you never trained them")}
-                right="Play on" onClick={() => nextGeneration(k.name, i)} tone={T.gold} />
-            ))}
-          </div>
-        )}
+        <Reckoning game={game} heirs={!!(c.vil || c.kids.length)} />
         {c.vil && (() => {
           const nh = namedHeir(c);
           const succ = c.line && c.line[c.village] && c.line[c.village].current;
@@ -204,20 +65,19 @@ export function deadScreen(game) {
             </div>
           );
         })()}
-        {c.kids && c.kids.length > 0 && (
-          <div style={{ ...card, borderLeft: "3px solid " + accent }} className="p-4 mb-3">
-            <div style={{ color: accent, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mb-1">YOUR BLOOD</div>
-            <p style={{ fontFamily: SERIF, color: T.soft }} className="text-sm mb-3">
-              {c.kids[0].name} is {c.kids[0].age}. They inherit your name, your house and whatever runs in your blood, but not your rank or your seat. Those have to be earned again.
-            </p>
-            <button onClick={() => nextGeneration(c.kids[0].name, 0)} style={{ background: accent, color: ON(), borderRadius: 8 }} className="w-full py-3 font-bold sl-ab">
-              Play on as {c.kids[0].name}
-            </button>
+        {kids.length > 0 && (
+          <div style={{ ...card, borderLeft: "3px solid " + T.gold }} className="p-4 mb-3">
+            <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mb-1">PLAY ON AS YOUR CHILD</div>
+            <p style={{ fontFamily: SERIF, color: T.soft }} className="text-sm mb-3">They start with {[c.clan !== "Civilian-born" ? "your clan" : null, c.house ? "your house" : null].filter(Boolean).map((x) => x + ", ").join("")}{money(Math.round(c.ryo * 0.35) + 50000)} and whatever you taught them. {c.vil ? "They do not get your rank or your seat." : "They do not get your rank."}</p>
+            {kids.map(([k, i]) => (
+              <Row key={i} label={k.name} sub={"Age " + k.age + ", power " + grade(k.pw || 0) + (k.gift && k.gift.traits.length ? ". " + k.gift.traits.map((q) => TRAITS[q.id].n).join(", ") : "") + (k.trained ? ". Taught by you for " + k.trained + (k.trained === 1 ? " year" : " years") : "")}
+                right="Play on" onClick={() => nextGeneration(k.name, i)} tone={T.gold} />
+            ))}
           </div>
         )}
         <div style={{ ...card, borderLeft: "3px solid " + T.gold }} className="p-4 mb-3 sl-continues">
           <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mb-1">THE WORLD CONTINUES</div>
-          <p style={{ fontFamily: SERIF, color: T.soft }} className="text-sm mb-3">It does not stop because you did. Wars you started are still running, feuds you began are still burning, and somebody is already sitting in a chair you wanted.</p>
+          <p style={{ fontFamily: SERIF, color: T.soft }} className="text-sm mb-3">See what happens to the people and places you knew. This changes nothing for whoever plays on.</p>
           {!watchOut && (
             <div className="flex gap-2 flex-wrap">
               <button onClick={() => { setWatchSkip(motion === "reduced"); watchTheWorld(10); }} style={{ background: T.panel2, border: "1px solid " + T.gold + "88", color: T.gold, borderRadius: 8 }} className="px-3 py-2 text-sm font-bold">Watch 10 years</button>
@@ -258,14 +118,15 @@ export function deadScreen(game) {
             </>
           )}
         </div>
-        {!c.kids.length && !c.vil && (
+        {!kids.length && !c.vil && (
           <div style={{ ...card, borderLeft: "3px solid " + accent }} className="p-4 mb-3">
             <div style={{ color: accent, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mb-1">ENTER THE FAMILY</div>
             <p style={{ fontFamily: SERIF, color: T.soft }} className="text-sm mb-3">You left no children. The family is bigger than you were: there is a niece or nephew who carries the name, and everything the name carries.</p>
             <button onClick={() => playRelative()} style={{ background: accent, color: ON(), borderRadius: 8 }} className="w-full py-3 font-bold sl-ab">Play on as a relative</button>
           </div>
         )}
-        <button data-do="title" onClick={() => game.toTitle()} style={{ background: c.vil ? T.panel2 : accent, color: c.vil ? T.text : "#0b0d11", border: "1px solid " + T.line, borderRadius: 8 }} className="w-full py-3 font-bold">Main menu<span style={{ display: "block", fontWeight: 400, fontSize: 12.5, opacity: .8 }}>Start somebody new, or go back to another life. This one is kept until you delete it.</span></button>
+        <LifeRecord game={game} />
+        <button data-do="title" onClick={() => game.toTitle()} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line, borderRadius: 8 }} className="w-full py-3 font-bold">Main menu<span style={{ display: "block", fontWeight: 400, fontSize: 12.5, opacity: .8 }}>Start somebody new, or go back to another life. This one is kept until you delete it.</span></button>
       </div>
     </div>
   );

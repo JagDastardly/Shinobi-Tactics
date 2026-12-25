@@ -1,7 +1,8 @@
 /* actions/village */
+import { lift } from "../core/grown.js";
 import { VILLAGES } from "../data/villages.js";
 import { NAMED, TT, eraOf, killFeat, killNamed, newsItem, rankLabel } from "../data/shinobi.js";
-import { isGone } from "../world/calendar.js";
+import { isGone, lvlOf } from "../world/calendar.js";
 import { addTitle, buildLine, cap, kageOrdinal, kageWordFor } from "../world/kagelines.js";
 import { beginClanWar, beginWar, joinList } from "../war/greatwars.js";
 import { vName2, worldEnsure } from "../world/incidents.js";
@@ -99,7 +100,7 @@ export function reanimPool(game, cc) {
     !(cc.roster || []).includes(id) &&
     !isPlayerNamed(cc, id) &&
     isGone(cc, id)
-  ).sort((a, b) => NAMED[b].lvl - NAMED[a].lvl);
+  ).sort((a, b) => lvlOf(cc, b) - lvlOf(cc, a));
 }
 
 export function reanimate(game, id) {
@@ -109,7 +110,7 @@ export function reanimate(game, id) {
     c.health = cl(c.health - rr(3, 9));
     c.reanimated.push(id);
     c.infamy = cl(c.infamy + 6);
-    P(L, "A coffin came up out of the ground and " + NAMED[id].name + " walked out of it. They are not pleased about it. Holding them will cost you " + Math.max(3, Math.round(NAMED[id].lvl / 14)) + " chakra every turn you fight.", "e");
+    P(L, "A coffin came up out of the ground and " + NAMED[id].name + " walked out of it. They are not pleased about it. Holding them will cost you " + Math.max(3, Math.round(lvlOf(c, id) / 14)) + " chakra every turn you fight.", "e");
     newsItem(c, NAMED[id].name + " has been seen alive. Every village that buried them is asking how.");
   });
   setModal(null);
@@ -264,8 +265,8 @@ export function rule(game, kind, arg) {
       return;
     }
     if (kind === "apprentice") {
-      if (c.rule.apprentice) { c.rule.apprentice.pw += rr(6, 14); P(L, c.rule.apprentice.name + " is coming along. Power " + grade(c.rule.apprentice.pw) + ".", "g"); }
-      else { c.rule.apprentice = { name: randName(roll(50) ? "m" : "f"), pw: rr(20, 35) }; P(L, "You took " + c.rule.apprentice.name + " as your personal student.", "e"); }
+      if (c.rule.apprentice) { const A = c.rule.apprentice, n = A.last === c.year ? 0 : 1; A.last = c.year; lift(A, n ? rr(4, 9) : 0, A.age || 14, { by: power(c) }); P(L, c.rule.apprentice.name + " is coming along. Power " + grade(c.rule.apprentice.pw) + ".", "g"); }
+      else { c.rule.apprentice = { name: randName(roll(50) ? "m" : "f"), age: 13, pw: rr(18, 26) }; P(L, "You took " + c.rule.apprentice.name + " as your personal student.", "e"); }
     }
     if (kind === "successor") {
       const n2 = c.rule.apprentice ? c.rule.apprentice.name : c.kids.length ? c.kids[0].name : randName(roll(50) ? "m" : "f");

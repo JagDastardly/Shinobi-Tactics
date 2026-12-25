@@ -5,7 +5,7 @@ import { NAMED, clanGone, eraOf, freshName, newsItem } from "../data/shinobi.js"
 import { remember, rememberVillage } from "../world/memory.js";
 import { GREAT_WARS, cap, greatWarAt, villageExists } from "../world/kagelines.js";
 import { WAR_DEFS } from "../world/news.js";
-import { isAnnexed, worldEnsure } from "../world/incidents.js";
+import { isAnnexed, worldEnsure, there } from "../world/incidents.js";
 import { ORDINALS, headIdOf, headOf, liveClans } from "../world/village.js";
 import { P, cl, pick, roll, rr } from "../core/helpers.js";
 
@@ -259,7 +259,7 @@ export function enemyReinforce(c, L) {
     const opt = liveClans(c).filter(free);
     if (opt.length) f = clanFoe(c, pick(opt));
   } else {
-    const opt = VILLAGES.filter((v) => villageExists(c, v.id) && free(v.id) && !c.razed.includes(v.name));
+    const opt = VILLAGES.filter((v) => there(c, v.id) && free(v.id) && !c.razed.includes(v.name));
     if (opt.length) f = villageFoe(c, pick(opt));
   }
   if (!f) return false;
@@ -386,7 +386,7 @@ export function neutralJoins(c, L, w, news) {
   if (!roll(26)) return 0;
   const taken = liveFoes(w).map((f) => f.key)
     .concat((w.allies || []).map((a) => a.key), [c.village]);
-  const free = VILLAGES.filter((v) => villageExists(c, v.id) && !taken.includes(v.id) && !c.razed.includes(v.name));
+  const free = VILLAGES.filter((v) => there(c, v.id) && !taken.includes(v.id) && !c.razed.includes(v.name));
   if (!free.length) return 0;
   const v = pick(free);
   w.joined = (w.joined || 0) + 1;

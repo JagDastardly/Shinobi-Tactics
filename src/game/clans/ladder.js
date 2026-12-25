@@ -1,4 +1,5 @@
 /* Climbing your clan, sensei, students */
+import { lift } from "../core/grown.js";
 import "../world/histories.js"; /* load order: keep this line first */
 import { MOVES } from "../data/jutsu.js";
 import { NAMED_ID_BY_NAME, freshName, killFolk, newsItem } from "../data/shinobi.js";
@@ -133,13 +134,13 @@ export function studentProgressTick(c, L) {
   const live = c.students.filter((x) => x.alive);
   live.forEach((st) => {
     if (!st.rank) st.rank = "Genin";
-    st.pw = Math.min(99, (st.pw || 30) + rr(1, 4));
+    if (typeof st.age !== "number") st.age = 11 + c.studentYears; st.age += 1; lift(st, rr(1, 4), st.age, { by: power(c) });
     const ri = STUDENT_RANKS.indexOf(st.rank);
     /* they sit their own exams while they are yours */
-    if (ri === 0 && st.pw >= 46 && roll(34)) {
+    if (ri === 0 && st.pw >= 30 && roll(34)) {
       st.rank = "Chunin";
       P(L, st.name + " passed the exams. They came and found you before they told their own family.", "g");
-    } else if (ri === 1 && st.pw >= 70 && roll(16)) {
+    } else if (ri === 1 && st.pw >= 50 && roll(16)) {
       st.rank = "Jonin";
       c.standing = cl(c.standing + 4);
       P(L, st.name + " has been made jonin. You were on the panel and you did not vote, which everybody understood.", "e");

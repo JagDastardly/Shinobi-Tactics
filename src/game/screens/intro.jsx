@@ -10,7 +10,7 @@ import { ERA_SKIN, SERIF, T, UI } from "../core/theme.js";
 import { BEASTS, CLANS, VILLAGES } from "../data/villages.js";
 import { ERAS, NAMED } from "../data/shinobi.js";
 import { joinList } from "../war/greatwars.js";
-import { STAT_KEYS } from "../core/helpers.js";
+import { STAT_KEYS, fullName } from "../core/helpers.js";
 import { CANON_STARTS, SQUADS } from "../life/starts.js";
 import { COMBAT, CombatMark } from "../modals/loadout.jsx";
 import { Crest, EraArt, glass } from "../ui/art.jsx";
@@ -30,10 +30,11 @@ export function introScreen(game) {
   const dSkin = ERA_SKIN[draft.era] || ERA_SKIN.naruto;
   const dV = VILLAGES.find((v) => v.id === draft.village) || VILLAGES[0];
   const step = setupStep;
-  const STEPS = ["Start as", "Age", "Name", "Bloodline", "Talents", "Appearance", "Ready"], LAST = STEPS.length - 1, okay = giftsOk(draft);
+  const STEPS = ["Start as", "Era", "Name", "Bloodline", "Talents", "Appearance", "Ready"], LAST = STEPS.length - 1, okay = giftsOk(draft);
   const chosenCS = CANON_STARTS.find((x) => x.id === draft.canon) || CANON_STARTS[0], canon = !!chosenCS.era, ORDER = canon ? [0, LAST] : STEPS.map((x, i) => i); /* somebody the histories know has made most of these choices already */
   /* the gold button goes one step on, whatever step this is. A life only begins from the last one */
   const goTo = (i) => { window.scrollTo(0, 0); return (i === 5 ? goFace() : i > 4 && !okay ? setSetupStep(4) : setSetupStep(i)); };
+  const oneWord = !!draft.name.trim() && !draft.name.trim().includes(" ");
   const goFace = () => { if (!draft.look) setDraft({ ...draft, look: randomLook(draft.name.trim() || "face" + Math.random(), { clan: draft.clan, gender: draft.gender }) }); setSetupStep(5); };
   return (
     <div style={{ background: "#04050a", color: ON_DARK, minHeight: "100dvh", fontFamily: UI, position: "relative", overflow: "hidden" }}>
@@ -269,7 +270,7 @@ export function introScreen(game) {
                         padding: "8px 15px", fontSize: 12, fontWeight: 700, cursor: "pointer",
                         boxShadow: on ? "0 0 22px " + dSkin.key + "55" : "none",
                       }}>
-                      {cn.n === "__random" ? "Let fate decide" : cn.n}{cn.kg ? " ✦" : ""}
+                      {cn.n === "__random" ? "Random" : cn.n}{cn.kg ? " ✦" : ""}
                     </button>
                   );
                 })}
@@ -279,10 +280,13 @@ export function introScreen(game) {
                   {selClan ? selClan.d + (selClan.n === "Otsutsuki"
                       ? " Bloodline: " + ({ byakugan: "Byakugan", sharingan: "Sharingan", rinnegan: "Rinnegan" }[draft.otsuEye || "byakugan"]) + ", you choose which eye opens first."
                       : selClan.kg ? " Bloodline: " + selClan.kg + (selClan.kg === "Wood Release" ? ", even choosing the Senju, it only awakens in about six of ten." : ", choose the clan and it is yours.") : "")
-                    + (selClan.n !== "Civilian-born" ? " You will carry the " + selClan.n + " name." : "")
-                    : "Let fate decide. Most people are born to nothing."}
+                    + (selClan.n !== "Civilian-born" && !oneWord ? " You will carry the " + selClan.n + " name." : "")
+                    : "Chosen for you. Most people are born into no clan."}
                 </p>
               </div>
+              {oneWord && selClan && selClan.n !== "Civilian-born" && selClan.n !== "__random" && <div className="in-name" data-fullname style={{ color: T.text, ...glass(dSkin.key) }}><b>What are you called?</b>
+                {[[false, fullName(draft.name, selClan.n)], [true, "Only " + draft.name.trim()]].map(([v, n]) => <button key={n} data-single={v ? 1 : 0} aria-pressed={!!draft.single === v} onClick={() => setDraft({ ...draft, single: v })} style={{ background: !!draft.single === v ? dSkin.key : "rgba(255,255,255,.05)", color: !!draft.single === v ? "#06070c" : T.text, border: "1px solid " + (!!draft.single === v ? dSkin.key : T.line) }}>{n}</button>)}
+                <span style={{ color: T.soft }}>Your children take the {selClan.n} name either way.</span></div>}
               {draft.clan === "Otsutsuki" && (
                 <div className="mb-3">
                   <div style={{ color: DIM_DARK, letterSpacing: ".24em", fontSize: 12 }} className="font-bold mb-2 px-1">WHICH EYE OPENS FIRST</div>
@@ -333,15 +337,15 @@ export function introScreen(game) {
           {step === LAST && (() => {
             const tr = ((draft.gifts || {}).traits || []).map((id) => TRAITS[id]).filter(Boolean), ap = Object.entries((draft.gifts || {}).apt || {}).filter(([, n]) => n > 0).map(([k2]) => (STAT_KEYS.find((x) => x[0] === k2) || [])[1]), has = (k2) => tr.some((t) => t.kind === k2);
             const rows = [
-              [0, "Start as", canon ? chosenCS.n : "Somebody new"], !canon && [1, "Age", dEra.n], !canon && [1, dEra.hideVillages ? "Land" : "Village", dEra.hideVillages ? dV.land : dV.name],
-              !canon && [2, "Name", draft.name.trim() || null], !canon && [2, "Gender", draft.gender === "f" ? "Female" : "Male"], !canon && [3, "Bloodline", draft.clan === "__random" ? null : draft.clan],
+              [0, "Start as", canon ? chosenCS.n : "Somebody new"], !canon && [1, "Era", dEra.n], !canon && [1, dEra.hideVillages ? "Land" : "Village", dEra.hideVillages ? dV.land : dV.name],
+              !canon && [2, "Name", fullName(draft.name, draft.clan, draft.single) || null], !canon && [2, "Gender", draft.gender === "f" ? "Female" : "Male"], !canon && [3, "Bloodline", draft.clan === "__random" ? null : draft.clan],
               !canon && [4, "Talents", tr.length || ap.length ? tr.map((t) => t.n).concat(ap.length ? ["good at " + joinList(ap)] : []).join(", ") + (has("gift") && has("flaw") ? "" : ". A " + [!has("gift") && "gift", !has("flaw") && "flaw"].filter(Boolean).join(" and a ") + " will be left to chance") : null],
               !canon && [5, "Appearance", draft.look ? describe(draft.look) : null],
             ].filter(Boolean);
             return <><div className="in-rise in-sum mb-4" data-summary style={{ color: T.text, ...glass(dSkin.key) }}>
               {draft.look && !canon && <span className="in-sum-f"><Figure look={draft.look} w={150} h={226} scene="dusk" /></span>}
-              <div><h2 style={{ fontFamily: SERIF }}>{canon ? chosenCS.n : draft.name.trim() || "Somebody new"}</h2>
-                {rows.map(([st, k2, v]) => <div key={k2} className="in-sum-r" style={{ borderTop: "1px solid " + T.line }}><span style={{ color: T.soft }}>{k2}</span><b style={{ color: v ? T.text : T.gold }}>{v || "Left to chance"}</b><button onClick={() => goTo(st)} aria-label={"Change " + k2.toLowerCase()} style={{ color: T.soft, border: "1px solid " + T.line }}>Change</button></div>)}</div>
+              <div><h2 style={{ fontFamily: SERIF }}>{canon ? chosenCS.n : fullName(draft.name, draft.clan, draft.single) || "Somebody new"}</h2>
+                {rows.map(([st, k2, v]) => <div key={k2} className="in-sum-r" style={{ borderTop: "1px solid " + T.line }}><span style={{ color: T.soft }}>{k2}</span><b style={{ color: v ? T.text : T.gold }}>{v || "Random"}</b><button onClick={() => goTo(st)} aria-label={"Change " + k2.toLowerCase()} style={{ color: T.soft, border: "1px solid " + T.line }}>Change</button></div>)}</div>
             </div>
               <div style={{ color: DIM_DARK, letterSpacing: ".24em", fontSize: 12 }} className="font-bold mb-2 px-1">COMBAT STYLE</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3" role="radiogroup" aria-label="How you fight">

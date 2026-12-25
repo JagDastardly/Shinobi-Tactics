@@ -6,6 +6,7 @@ import { chron } from "./chronicle.js";
 import { orgStr } from "./organisations.js";
 import { villageExists } from "./kagelines.js";
 import { P, cl, pick, roll, rr } from "../core/helpers.js";
+import { there } from "./incidents.js";
 
 
 
@@ -51,7 +52,7 @@ export function landsTick(c, L) {
   if (!W.lands) W.lands = landsInit(c);
   if (!W.refugees) W.refugees = [];
   if (!W.settlements) W.settlements = [];
-  const live = VILLAGES.filter((v) => villageExists(c, v.id) && !(c.razed || []).includes(v.name));
+  const live = VILLAGES.filter((v) => there(c, v.id) && !(c.razed || []).includes(v.name));
   const medics = orgStr(c, "medics"), monks = orgStr(c, "monks");
   VILLAGES.forEach((v) => {
     const Ld = W.lands[v.id] || (W.lands[v.id] = { pop: LAND_POP[v.id] || 80, prosper: 50, price: 100, shortage: null, rebuild: 0, displaced: 0, peak: LAND_POP[v.id] || 80 });

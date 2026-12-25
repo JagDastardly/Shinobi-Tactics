@@ -1,4 +1,5 @@
 /* modals/rule */
+import { lvlOf } from "../world/calendar.js";
 import React from "react";
 import { GRAD_MAX, GRAD_MIN, ageWord, gradAge, gradLine, gradVote, signGradLaw } from "../systems/gradlaw.js";
 import { oddsWord } from "../systems/scenes.js";
@@ -17,6 +18,8 @@ import { KAGE_JUTSU, VILLAGE_JUTSU } from "../powers/arts.js";
 import { Bar, Chip, ON, glass } from "../ui/art.jsx";
 import { Fold, Modal, Row } from "../ui/pieces.jsx";
 import { grade } from "../core/grades.js";
+import { isAnnexed, ledBy, there } from "../world/incidents.js";
+import { Annexed } from "../ui/annexed.jsx";
 
 /* the age children may graduate at, and the council's answer to moving it */
 function GradLaw({ game }) {
@@ -81,10 +84,10 @@ export function Ambition({ game }) {
                 );
               })}
               {!fin && ready && c.way.id === "strongest" && (top
-                ? <Row label={"Challenge " + NAMED[top].name} sub={"The strongest name alive in the Bingo Book: " + namedTitle(c, top) + ", power " + grade(NAMED[top].lvl) + ". You are at " + grade(pw) + ". Win in front of witnesses."} right="Challenge" onClick={() => wayFight("top", top)} disabled={c.actions < 1 || !!bt} tone={W.col} />
+                ? <Row label={"Challenge " + NAMED[top].name} sub={"The strongest name alive in the Bingo Book: " + namedTitle(c, top) + ", power " + grade(lvlOf(c, top)) + ". You are at " + grade(pw) + ". Win in front of witnesses."} right="Challenge" onClick={() => wayFight("top", top)} disabled={c.actions < 1 || !!bt} tone={W.col} />
                 : <Row label="Claim it" sub="There is nobody alive left in the Bingo Book to challenge. Nobody is going to argue." right="Claim" onClick={() => wayUi("claim")} tone={W.col} />)}
               {!fin && ready && c.way.id === "rogue" && (kg.length
-                ? kg.map((k) => <Row key={k.vid} label={"Take " + k.name + "'s head"} sub={k.title + " of " + k.village + ", power " + grade(NAMED[k.id].lvl) + ". You are at " + grade(pw) + "."} right="Go" onClick={() => wayFight("kage", k.id, k.vid)} disabled={c.actions < 1 || !!bt} tone={W.col} />)
+                ? kg.map((k) => <Row key={k.vid} label={"Take " + k.name + "'s head"} sub={k.title + " of " + k.village + ", power " + grade(lvlOf(c, k.id)) + ". You are at " + grade(pw) + "."} right="Go" onClick={() => wayFight("kage", k.id, k.vid)} disabled={c.actions < 1 || !!bt} tone={W.col} />)
                 : top || strongestAlive(c) ? <Row label={"Take " + NAMED[strongestAlive(c)].name + "'s head"} sub="There are no Kage yet. The strongest name alive will do." right="Go" onClick={() => wayFight("kage", strongestAlive(c), null)} disabled={c.actions < 1 || !!bt} tone={W.col} /> : null)}
               {!fin && !ready && <div style={{ color: T.dim, fontSize: 12 }} className="mt-2">The last step opens when every step above it is done.</div>}
               {c.way.id === "rogue" && !c.rogue && <div style={{ color: T.dim, fontSize: 12 }} className="mt-1">The first step is to leave your village, under Allegiance.</div>}
@@ -119,7 +122,7 @@ function Career({ game }) {
           onClick={() => promote(4)} disabled={!canJonin} tone={canJonin && c.joninVacancy ? accent : null} />
         {(!eraOf(c).hideVillages || c.anbu) && <Row label={c.anbu ? TT(c, "anbuName") + ", you are " + c.anbu.code + (c.anbu.alias ? ", " + c.anbu.alias : "") : "Answer " + TT(c, "anbu")}
           sub={c.anbu ? "Open the black ops file" : canAnbu ? (c.age < 14 ? "They do not usually take anyone this young. They are watching you anyway." : "Masks, black ops, no names") : "Requires age 11 and power C"}
-          right={c.anbu ? "Open" : "Apply"} onClick={() => (c.anbu ? setModal("anbu") : joinAnbu())} disabled={!c.anbu && !canAnbu} tone={c.anbu ? T.epic : null} />}
+          right={c.anbu ? "Open" : "Join them"} onClick={() => (c.anbu ? setModal("anbu") : joinAnbu())} disabled={!c.anbu && !canAnbu} tone={c.anbu ? T.epic : null} />}
         <Row label={"Accept promotion to " + rankLabel(c, 5)} sub={canElite ? "The rank above jonin, and the paperwork that comes with it" : "Requires 2 years at " + rankLabel(c, 4)} onClick={() => promote(5)} disabled={!canElite} />
         <Row label={"Stand for " + (eraOf(c).kage || V.kage)} sub={canKage ? "They will vote" : "Requires " + rankLabel(c, 4) + ", age 22, standing 65"} onClick={() => promote(6)} disabled={!canKage} />
       </>}
@@ -151,8 +154,8 @@ function Career({ game }) {
             {mine.map((d) => {
               const done = (c.dutyLog || {})[d.id] || 0;
               return <Row key={d.id} label={d.n} sub={d.d + (done ? " \u00b7 served " + done + "\u00d7" : "")}
-                right={money(d.pay[0]) + "+"} onClick={() => doDuty(d)} disabled={c.actions < 1}
-                tone={d.dark ? T.blood + "66" : c.actions >= 1 ? accent : null} />;
+                right={"1 action, " + money(d.pay[0]) + "+"} onClick={() => doDuty(d)} disabled={c.actions < 1}
+                tone={d.dark ? T.blood : T.dim} />;
             })}
           </>
         );
@@ -171,7 +174,7 @@ export function allegianceModal(game) {
         <>
           <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-1 font-bold">MOVE TO ANOTHER VILLAGE</div>
           <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">Emigrate legally. Costs {money(60000)}, drops your standing to 25 and your rank to {rankLabel(c, 3)}, and you lose your squad. You keep your life.</div>
-          {VILLAGES.filter((v) => v.id !== c.village && !c.razed.includes(v.name)).map((v) => (
+          {VILLAGES.filter((v) => v.id !== c.village && !c.razed.includes(v.name) && !isAnnexed(c, v.id)).map((v) => (
             <Row key={v.id} label={"Move to " + (villageExists(c, v.id) ? v.name : "the " + v.land)} sub={villageExists(c, v.id) ? v.hidden + " · " + v.land : "No hidden village there yet: just the country"} right={money(60000)} onClick={() => emigrate(v.id)} disabled={c.ryo < 60000 || c.actions < 1} />
           ))}
         </>
@@ -251,11 +254,12 @@ export function hostileModal(game) {
             Three fights: the gate, their best, then the Kage. Win all three and the village falls and everything in it is yours. Needs power A. Marching on your own village makes you a missing-nin the moment you set out.
           </div>
           {c.raid ? <Row label={"Continue the assault on " + VILLAGES.find((v) => v.id === c.raid.vid).name} sub={"Stage " + (c.raid.stage + 1) + " of 3: " + raidStage(c, c.raid.vid, c.raid.stage).n} right="Fight" onClick={() => { setModal(null); raidFight(); }} tone={T.blood} />
-            : VILLAGES.filter((v) => villageExists(c, v.id) && c.kages[v.id]).map((v) => {
+            : VILLAGES.filter((v) => there(c, v.id) && c.kages[v.id]).map((v) => {
               const gone = c.destroyed.includes(v.name);
-              return <Row key={v.id} label={v.name} sub={gone ? "Already taken" : v.land + ": " + c.kages[v.id].title + " " + c.kages[v.id].name + (v.id === c.village ? " (your own village)" : "")}
+              return <Row key={v.id} label={v.name} sub={gone ? "Already taken" : ledBy(c, v) + (v.id === c.village ? " (your own village)" : "")}
                 right={gone ? "Fallen" : "Invade"} onClick={() => startRaid(v.id)} disabled={gone || pw < 70} tone={v.id === c.village ? T.blood + "66" : null} />;
             })}
+          {!c.raid && <Annexed c={c} />}
         </>
       )}
       {c.canRaze.length > 0 && (
@@ -423,7 +427,7 @@ export function ruleModal(game) {
           const clanMode = eraOf(c).hideVillages;
           const targets = clanMode
             ? liveClans(c).filter((x) => x !== c.clan).map((x) => ({ key: x, label: "the " + x + " clan", sub: c.rule.allies.includes(x) ? "Currently sworn to you. Breaking that will cost you." : "Led by " + headOf(c, x) }))
-            : VILLAGES.filter((v) => v.id !== c.village && villageExists(c, v.id) && c.kages[v.id] && !c.destroyed.includes(v.name)).map((v) => ({ key: v.id, label: v.name, sub: c.rule.allies.includes(v.id) ? "Currently your ally. Breaking it will cost you standing." : v.land + ", led by " + c.kages[v.id].name }));
+            : VILLAGES.filter((v) => v.id !== c.village && there(c, v.id) && c.kages[v.id] && !c.destroyed.includes(v.name)).map((v) => ({ key: v.id, label: v.name, sub: c.rule.allies.includes(v.id) ? "Currently your ally. Breaking it will cost you standing." : ledBy(c, v) }));
           const n = warPick.length;
           return (
             <>
@@ -444,6 +448,7 @@ export function ruleModal(game) {
                   </button>
                 );
               })}
+              {!clanMode && <Annexed c={c} />}
               {n > 0 && (
                 <div style={{ background: T.panel2, border: "1px solid " + T.blood + "66", borderRadius: 8 }} className="p-3 mt-2">
                   <div style={{ fontFamily: SERIF }} className="text-sm mb-1">

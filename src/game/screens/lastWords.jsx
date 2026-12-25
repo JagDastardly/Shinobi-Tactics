@@ -4,6 +4,7 @@ import { SERIF, T } from "../core/theme.js";
 import { KEEPSAKES, OATHS, keepsakesFor, oathsFor, willOf, wordsFor } from "../systems/heirlooms.js";
 import { glass } from "../ui/art.jsx";
 
+const up = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 export function LastWords({ game }) {
   const { c, commit } = game;
   const w = willOf(c); const [own, setOwn] = useState("");
@@ -14,13 +15,14 @@ export function LastWords({ game }) {
       <span style={{ fontFamily: SERIF, fontSize: 15 }}>{title}</span>{sub && <span style={{ color: T.soft, fontSize: 12 }}>{sub}</span>}
     </button>
   );
+  /* what is chosen already, and the others behind a press */
+  const fold = (t, now, k, kids) => <details className="lw-fold" data-will={k} style={{ borderColor: T.line, background: T.panel }}><summary><span style={{ color: T.dim }}>{t}</span><b style={{ fontFamily: SERIF }}>{now}</b><i style={{ color: T.gold }}>Change</i></summary>{kids}</details>;
   const words = wordsFor(c);
   return (
     <div style={{ ...glass(T.gold) }} className="p-4 mb-3 sl-lastwords">
       <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold">BEFORE YOU GO</div>
       <p style={{ fontFamily: SERIF, color: T.soft, fontSize: 14, marginTop: 4 }}>Whoever plays on after you will find these.</p>
-      {lab("ONE THING YOU OWNED")}
-      <div className="lw-grid">{keepsakesFor(c).map((k) => opt(w.keep === k, k, KEEPSAKES[k].n(c), KEEPSAKES[k].d, () => set({ keep: k })))}</div>
+      {fold("One thing you owned", w.keep ? up(KEEPSAKES[w.keep].n(c)) : "Nothing", "keep", <div className="lw-grid">{keepsakesFor(c).map((k) => opt(w.keep === k, k, up(KEEPSAKES[k].n(c)), KEEPSAKES[k].d, () => set({ keep: k })))}</div>)}
       {lab("THE LAST THING YOU SAID")}
       <div className="lw-list">{words.map((t) => opt(w.words === t, t, "“" + t + "”", null, () => set({ words: t })))}
         {!words.includes(w.words) && opt(true, "own", "“" + w.words + "”", null, () => {})}</div>
@@ -28,9 +30,8 @@ export function LastWords({ game }) {
         <input value={own} onChange={(e) => setOwn(e.target.value)} maxLength={160} aria-label="Your own last words" placeholder="Or say it in your own words" style={{ background: T.ink, border: "1px solid " + T.line, color: T.text }} />
         <button type="submit" disabled={!own.trim()} style={{ background: T.panel2, border: "1px solid " + T.gold + "88", color: T.gold }}>Say it</button>
       </form>
-      {lab("SOMETHING UNFINISHED")}
-      <div className="lw-list">{oathsFor(c).map((k) => opt(w.oath === k, k, OATHS[k].t(c), null, () => set({ oath: k })))}
-        {opt(w.oath === null, "none", "Ask them for nothing", null, () => set({ oath: null }))}</div>
+      {fold("Something unfinished", w.oath ? OATHS[w.oath].t(c) : "You ask them for nothing", "oath", <div className="lw-list">{oathsFor(c).map((k) => opt(w.oath === k, k, OATHS[k].t(c), null, () => set({ oath: k })))}
+        {opt(w.oath === null, "none", "Ask them for nothing", null, () => set({ oath: null }))}</div>)}
     </div>
   );
 }

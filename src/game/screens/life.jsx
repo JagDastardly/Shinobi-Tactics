@@ -44,6 +44,8 @@ import { grade } from "../core/grades.js";
 
 import { readyWalls } from "../modals/self.jsx";
 import { GradeStat } from "../ui/grade.jsx";
+import { boardLine } from "../data/lore.js";
+import { dangerLine } from "../actions/battle.js";
 import { hasTime } from "../core/time.js";
 import { TimeBar } from "../ui/timebar.jsx";
 
@@ -51,7 +53,7 @@ export function lifeScreen(game) {
   const { ui, c, acts, isLeader, V, setDest, setStrikeSel, setModal, owner, taps, setTaps, setOwner, accent, ripple,
     canAcademy, openExam, canExam, openWarRoom, fieldUi, goTo, folkUi, patrolUi, openIron, ageUp, log, review,
     doTrain, startCanonMission, startMission, doDuty, canAnbu, joinAnbu, pw, huntBounty, setLandsTab, setHub,
-    setEventId, inl, setInl, Headband, dest, bt, setReview, skin, openPlace, setOpenPlace, startCrime, roadDo,
+    setEventId, inl, setInl, Headband, dest, bt, setReview, skin, openPlace, setOpenPlace, seenPlace, setSeenPlace, startCrime, roadDo,
     seekPardon, hasPowers, socialize, setChronTab, itemCount, recent, feed } = game;
   return (ui === "life" && (() => {
     const stage = lifeStage(c);
@@ -65,7 +67,9 @@ export function lifeScreen(game) {
     const goDest = (d) => { setDest(d); try { window.scrollTo({ top: 0 }); } catch (e) { /* nothing to scroll */ } };
     const openStrike = () => { setStrikeSel(null); setModal("strike"); };
     const ownerTap = () => { if (owner) { setModal("owner"); return; } const n = taps + 1; setTaps(n); if (n >= 5) { setOwner(true); setModal("owner"); } };
-    const situ = situationOf(c);
+    /* what is waiting on you before what is happening to the world */
+    const asks = [c.nindoAsk && !c.nindo && c.rank >= 2 ? { k: "way", chip: "You have not chosen a Nindo", status: "Your Ninja Way, once in a lifetime", go: { modal: "nindo" } } : null, canAnbu ? { k: "anbuask", chip: TT(c, "anbuName") + " wants an answer", status: "They are waiting for an answer", go: { place: "anbu" } } : null].filter(Boolean).map((x) => ({ sev: "yellow", title: x.chip, lines: [], ...x }));
+    const situ = situationOf(c).concat(asks);
     const SC = SEV_COL(T);
     const folkAsks = c.folk && !c.rogue ? c.folk.list.filter((f) => folkReq(f)) : [];
     const HERO_TXT = "#f4f2ea";
@@ -86,7 +90,7 @@ export function lifeScreen(game) {
 
     /* ---------- the one thing that matters most right now ---------- */
     const chapter = (() => {
-      const mk = (o) => ({ tone: accent, alt: [], ...o, go: o.go || { l: hasTime(c, "own") ? "Train" : "No training left this year", on: () => setModal("train"), dis: !hasTime(c, "own") || c.age < 4, k: "train" } });
+      const mk = (o) => ({ tone: accent, alt: [], ...o, go: o.go || { l: hasTime(c, "own") ? "Train" : "No Training actions left this year", on: () => setModal("train"), dis: !hasTime(c, "own") || c.age < 4, k: "train" } });
       if (c.broadcast && !c.broadcast.answered) return mk({ kick: "HAPPENING NOW", tone: T.blood, title: c.broadcast.org + " at " + c.broadcast.targetName, text: "It is being broadcast live, and everybody is watching to see who answers.", go: { l: "See it", on: () => setModal("broadcast") } });
       if (c.field && !c.field.done) return mk({ kick: "IN THE FIELD", tone: T.gold, title: "The battle at " + c.field.site, text: "Round " + (c.field.round + 1) + " of " + c.field.max + ". The " + c.field.unit + " is waiting for your orders against " + c.field.cmdr.name + ".", go: { l: "Back to the battle", on: () => setModal("field") } });
       if (c.patrol && !c.patrol.done) return mk({ kick: "ON PATROL", title: "Stop " + (c.patrol.step + 1) + " of " + c.patrol.list.length + " along " + c.patrol.where, text: "Your patrol is still out on the line.", go: { l: "Back to the patrol", on: () => setModal("patrol") } });
@@ -132,7 +136,7 @@ export function lifeScreen(game) {
     if (c.actions < 1 && chapter.go && (chapter.go.dis || chapter.go.need) && c.age >= 4) {
       chapter.alt = [];
       chapter.kick = "THE YEAR IS SPENT";
-      chapter.text = (chapter.text ? chapter.text + " " : "") + "You have no time left this year.";
+      chapter.text = (chapter.text ? chapter.text + " " : "") + "You have no actions left this year.";
       chapter.go = { l: "Advance to " + AH(c.year + 1), on: () => ageUp(), k: "advance" };
     }
     /* ---------- up to three suggestions, for where you are in life ---------- */
@@ -184,7 +188,7 @@ export function lifeScreen(game) {
           const avail = regimensFor(c).filter((r) => (!r.team || (c.team && c.team.some((t) => t.alive))));
           return avail.filter((r) => r.spec && r.spec === c.specialty).concat(avail.filter((r) => !r.spec)).map((r) => ({
             k: r.id, l: r.n, s: r.nature ? natureLine(c) : r.d, tone: r.spec ? accent : null, dis: !hasTime(c, "own"),
-            r: hasTime(c, "own") ? Object.keys(r.s).map((k) => gainWord(c, k, trainGain(c, r, k))).join(" ") : "No training left", on: () => doTrain(r) }));
+            r: hasTime(c, "own") ? Object.keys(r.s).map((k) => gainWord(c, k, trainGain(c, r, k))).join(" ") : "No Training actions left", cost: "own", on: () => doTrain(r) }));
         },
         acts: [actOf("jutsu", "Study a technique"), { l: "All training", on: () => setModal("train") }] }),
       P2({ k: "academy", n: pre ? "The Clan Yard" : "The Academy", icon: "path", show: !c.rogue && c.rank <= 1, d: canAcademy ? (pre ? "The war band is waiting for you." : "Graduation is open to you this year.") : "Classes, and the exam that ends them. " + gradLine(c), acts: [canAcademy ? { l: pre ? "Your first battle" : "Take the graduation exam", on: () => openExam("academy") } : { l: "Career", on: () => setModal("path") }] }),
@@ -193,19 +197,19 @@ export function lifeScreen(game) {
           const hv = eraOf(c).hideVillages;
           const named = CANON_MISSIONS.filter((m) => missionOpen(c, m)).map((m) => {
             const need = RANK_MIN[m.rank] || 2; const locked = c.rank < need;
-            return { k: "cm-" + m.id, l: m.rank + "-rank · " + m.t, s: locked ? "Needs " + rankLabel(c, need) : "Assigned to you by name. " + m.beats.length + " stages.", r: locked ? "Locked" : "Begin", on: () => startCanonMission(m.id), dis: locked || c.actions < 1, tone: T.gold };
+            return { k: "cm-" + m.id, l: m.rank + "-rank · " + m.t, s: locked ? "Needs " + rankLabel(c, need) : "Assigned to you by name. " + m.beats.length + " stages.", cost: "duty", r: locked ? "Locked" : "Begin", on: () => startCanonMission(m.id), dis: locked || c.actions < 1, tone: T.gold };
           });
           const board = ["D", "C", "B", "A", "S"].map((k) => {
             const req = k === "S" || k === "A" ? 4 : k === "B" ? 3 : 2; const locked = c.rank < req;
-            return { k: "m" + k, l: hv ? k + "-rank contract" : k + "-rank mission", s: locked ? "Requires " + rankLabel(c, req) : k === "D" ? "Chores. Safe, dull, badly paid." : "A real fight at the end of it.", r: locked ? "Locked" : "Go", on: () => startMission(k), dis: locked || c.actions < 1 };
+            return { k: "m" + k, l: hv ? k + "-rank contract" : k + "-rank mission", s: locked ? "Requires " + rankLabel(c, req) : boardLine(k) + dangerLine(c, k), cost: "duty", r: locked ? "Locked" : "Take it", on: () => startMission(k), dis: locked || c.actions < 1 };
           });
           const duties = DUTIES.filter((d) => d.id !== "border" && c.rank >= d.min && c.rank <= d.max && (!d.vill || !hv)).map((d) => {
             const done = (c.dutyLog || {})[d.id] || 0;
-            return { k: "d-" + d.id, l: d.n, s: "Duty of the rank. " + d.d + (done ? " Served " + done + "×." : ""), r: money(d.pay[0]) + "+", on: () => doDuty(d), dis: c.actions < 1, tone: d.dark ? T.blood : null };
+            return { k: "d-" + d.id, l: d.n, s: "Duty of the rank. " + d.d + (done ? " Served " + done + "×." : ""), cost: "duty", r: money(d.pay[0]) + "+", on: () => doDuty(d), dis: c.actions < 1, tone: d.dark ? T.blood : null };
           });
           return named.concat(board, duties);
         },
-        acts: [canExam ? { l: "Enter the Chunin Exams", on: () => openExam("chunin") } : { l: "Rank and promotion", on: () => setModal("path") }] }),
+        acts: [canExam ? { l: "Enter the Chunin Exams", on: () => openExam("chunin") } : null] }),
       P2({ k: "border", n: "The Border", icon: "war", show: !c.rogue && c.rank >= 2, d: c.patrol && !c.patrol.done ? "Your patrol is still out." : "Smugglers, scouts, missing-nin, beasts" + (c.war ? " and enemy patrols" : "") + ".", acts: [{ l: c.patrol && !c.patrol.done ? "Back to the patrol" : "Walk the patrol", on: () => patrolUi("start"), dis: c.actions < 1 && !(c.patrol && !c.patrol.done) }] }),
       P2({ k: "streets", n: c.rogue ? "Your Old Streets" : "The Streets", icon: "people", show: c.age >= 6, d: c.rogue ? "After dark, if nobody recognises you." : folkAsks.length ? folkAsks.length + " of the people you know could use your help." : "The cook, the teacher, the smith, the old soldier and the rest.", openL: c.folk ? "See who is about" : null,
         rows: c.folk ? () => {
@@ -213,26 +217,26 @@ export function lifeScreen(game) {
           c.folk.list.filter((f) => f.alive !== false).slice().sort((a, b) => (folkReq(b) && !c.rogue ? 1 : 0) - (folkReq(a) && !c.rogue ? 1 : 0)).forEach((f) => {
             const R2 = FOLK_ROLES[f.role]; const r = c.rogue ? null : folkReq(f); const seen = f.seen === c.year;
             out.push({ k: "v-" + f.id, l: f.name, s: R2.s + (f.role === "apprentice" && f.rank ? " (" + ["", "genin", "chunin", "jonin"][f.rank] + ")" : "") + " · " + bondWord(f.bond), r: seen ? "Seen this year" : c.rogue ? "After dark" : "Stop by", on: () => folkUi("visit", f.id), dis: seen });
-            if (r) out.push({ k: "h-" + f.id, l: "Help " + f.name.split(" ")[0] + ": " + r.n.charAt(0).toLowerCase() + r.n.slice(1), s: r.d + (r.stat ? " About " + Math.round(patrolOdds(c, r.stat, r.dc)) + "%." : r.fight ? " A fight." : ""), r: "Help", on: () => folkUi("help", f.id), dis: c.actions < 1, tone: r.min >= 3 ? T.gold : accent });
+            if (r) out.push({ k: "h-" + f.id, l: "Help " + f.name.split(" ")[0] + ": " + r.n.charAt(0).toLowerCase() + r.n.slice(1), s: r.d + (r.stat ? " About " + Math.round(patrolOdds(c, r.stat, r.dc)) + "%." : r.fight ? " A fight." : ""), cost: "duty", r: "Help", on: () => folkUi("help", f.id), dis: c.actions < 1, tone: r.min >= 3 ? T.gold : accent });
           });
           return out;
         } : null,
         acts: [{ l: c.folk ? "The whole street" : c.rogue ? "Visit after dark" : "Walk through", on: () => folkUi("open") }] }),
       P2({ k: "market", n: c.rogue ? "The Black Market" : "The Market", icon: "shop", show: true, d: "Equipment, medicine, tutors and technique scrolls.", acts: [{ l: "Shop", on: () => setModal("shop") }, { l: "Armoury", on: () => setModal("armoury") }, { l: "Scroll Shop", on: () => setModal("scrolls") }] }),
-      P2({ k: "proving", n: "Practice Battles", icon: "train", show: c.age >= 6, d: "Practice for free, take a trial, or start up the stair. " + (c.prove && c.prove.best ? "Your best is step " + c.prove.best + "." : ""), acts: [{ l: "Step in", on: () => setModal("proving") }, { l: "Battle Techniques", on: () => setModal("loadout") }] }),
+      P2({ k: "proving", n: "Practice Battles", icon: "train", show: c.age >= 6, d: "Practice for free, take a trial, or start up the stair. " + (c.prove && c.prove.best ? "Your best is step " + c.prove.best + "." : ""), acts: [{ l: "Practice or take a trial", on: () => setModal("proving") }, { l: "Battle Techniques", on: () => setModal("loadout") }] }),
       P2({ k: "tower", n: leader ? (pre ? "The Clan Hall" : "The Tower") : pre ? "The Clan Elders" : "The Tower", icon: "rule", show: !c.rogue && (leader || c.rank >= 2), d: leader ? "The seat, the council and the treasury." : "Promotion, the ANBU, and the rank above yours.", acts: leader ? [actOf("rule")] : [{ l: "Rank and promotion", on: () => setModal("path") }] }),
       P2({ k: "anbu", n: TT(c, "anbuName"), icon: "bingo", show: !!c.anbu || canAnbu, d: c.anbu ? "You are " + c.anbu.code + ". The file is on the desk." : "They do not advertise. They are watching you anyway.", acts: [c.anbu ? { l: "Open the file", on: () => setModal("anbu") } : { l: "Answer them", on: () => joinAnbu(), dis: c.actions < 1 }] }),
-      P2({ k: "clan", n: A("myclan") ? A("myclan").label : "Your Clan", icon: "clans", show: !!A("myclan") && (c.myClan || bornClan(c) || c.rank >= 2 || c.house), d: A("myclan") ? A("myclan").sub : "", acts: [actOf("myclan", "Go")] }),
-      P2({ k: "realm", n: "Clan Relations", icon: "clans", show: c.age >= 6, d: A("realm") ? A("realm").sub + "." : "", acts: [actOf("realm", "Look")] }),
+      P2({ k: "clan", n: A("myclan") ? A("myclan").label : "Your Clan", icon: "clans", show: !!A("myclan") && (c.myClan || bornClan(c) || c.rank >= 2 || c.house), d: A("myclan") ? A("myclan").sub : "", acts: [actOf("myclan", c.myClan || bornClan(c) ? "Clan and compound" : c.house ? "Your land" : "Buy land")] }),
+      P2({ k: "realm", n: "Clan Relations", icon: "clans", show: c.age >= 6, d: A("realm") ? A("realm").sub + "." : "", acts: [actOf("realm", "How the clans stand")] }),
       P2({ k: "students", n: c.studentSquad || "Your Cell", icon: "people", show: !!A("students"), d: A("students") ? A("students").sub : "", acts: [actOf("students", c.students ? "Train them" : "Take students")] }),
-      P2({ k: "tribunal", n: "The Tribunal", icon: "rule", show: !!A("bench"), d: A("bench") ? A("bench").sub : "", acts: [actOf("bench", "Go in")] }),
-      P2({ k: "court", n: c.daimyoSeat ? "The " + c.daimyoSeat.land : "The Daimyo's Court", icon: "rule", show: !!A("court"), d: A("court") ? A("court").sub : "", acts: [actOf("court", "Go")] }),
+      P2({ k: "tribunal", n: "The Tribunal", icon: "rule", show: !!A("bench"), d: A("bench") ? A("bench").sub : "", acts: [actOf("bench", "Cases to hear")] }),
+      P2({ k: "court", n: c.daimyoSeat ? "The " + c.daimyoSeat.land : "The Daimyo's Court", icon: "rule", show: !!A("court"), d: A("court") ? A("court").sub : "", acts: [actOf("court", "Visit the court")] }),
       P2({ k: "bounty", n: c.rogue ? "The Bounty Stations" : "The Bounty Station", icon: "bounty", show: !!A("bounty") && (c.rank >= 2 || c.rogue), d: "Bounties posted for missing-nin" + (ORGS[c.era] ? ", and for " + lowerName(ORGS[c.era].n) : "") + ".", openL: (c.bounties || []).length ? "Open bounties (" + c.bounties.length + ")" : null,
         rows: (c.bounties || []).length ? () => c.bounties.map((b, i) => ({ k: "b-" + i, l: b.name + " · " + b.rank + "-rank", s: "Formerly of " + b.from + " · level " + grade(b.lvl) + (b.lvl > pw + 15 ? " · well above you" : ""), r: money(b.pay), on: () => huntBounty(i), tone: b.lvl > pw + 15 ? T.blood : null })) : null,
         acts: [actOf("bounty", (c.bounties || []).length ? "The whole board" : "The board")] }),
       P2({ k: "underworld", n: "The Underworld", icon: "mission", show: c.rogue, d: "Contracts no village would sign off on.", acts: [actOf("mission", "Contracts")] }),
       P2({ k: "hideout", n: c.akatsuki ? "The Akatsuki Hideout" : "Your Hideout", icon: "war", show: c.rogue || !!c.akatsuki, d: c.akatsuki ? "Your partner " + c.akatsuki.partner + " is waiting." : "Somewhere to plan, and nobody to tell you no.", acts: [{ l: "Strike at someone", on: openStrike, dis: c.actions < 1 }, A("akatsuki") ? actOf("akatsuki", c.akatsuki ? "The Ring" : "The Organisation") : null] }),
-      P2({ k: "summit", n: "The Kage Summit", icon: "war", show: !!A("summitraid"), d: A("summitraid") ? A("summitraid").sub : "", acts: [actOf("summitraid", "Go")] }),
+      P2({ k: "summit", n: "The Kage Summit", icon: "war", show: !!A("summitraid"), d: A("summitraid") ? A("summitraid").sub : "", acts: [actOf("summitraid", "Attack the summit")] }),
       P2({ k: "hostile", n: "Hostile Operations", icon: "war", show: c.rank >= 2 || c.rogue, d: "Attacks on people and villages, including your own. All of them have consequences.", acts: [{ l: "See what you could do", on: () => setModal("hostile") }] }),
       P2({ k: "beyond", n: "Beyond the Walls", icon: "globe", show: true, d: "Other lands, other villages, and the map of all of it.", acts: [c.rank >= 2 || c.rogue ? { l: "Allegiance", on: () => setModal("allegiance") } : null, { l: "The lands", on: () => { setLandsTab("lands"); setModal("lands"); } }, { l: "World map", on: () => setModal("map") }] }),
     ];
@@ -285,6 +289,7 @@ export function lifeScreen(game) {
           <span className="v13-irow-l" style={{ color: T.text }}>{r.l}</span>
           {r.s ? <span className="v13-irow-s" style={{ color: T.dim }}>{r.s}</span> : null}
         </span>
+        {r.cost && !r.dis ? <span className="v13-cost" style={{ color: T.dim, borderColor: T.line }}>1 action</span> : null}
         {r.r ? <span className="v13-irow-r" style={{ color: r.dis ? T.dim : r.tone || accent }}>{r.r}</span> : null}
       </button>
     );
@@ -379,9 +384,10 @@ export function lifeScreen(game) {
                       {rv.more > 0 && <button onClick={() => goDest("chronicle")} className="v13-link" style={{ color: accent }}>Everything else that happened ({rv.more}) {"→"}</button>}
                     </section>
                   )}
+                  {pend.length > 0 && <section className="v13-need-phone"><Sect t="NEEDS ATTENTION">{pend.slice(0, 2).map((a) => <button key={a.k} onClick={() => (a.go.place ? goDest("explore") : goTo(a.go))} className="v13-pend" style={{ borderColor: SC[a.sev] + "55", background: SC[a.sev] + "0f" }}><span className="v13-dot" style={{ background: SC[a.sev] }} /><span className="v13-pend-tx"><span style={{ color: T.text }}>{a.chip || cap(a.title.toLowerCase())}</span><span style={{ color: T.dim }}>{a.status}</span></span></button>)}</Sect></section>}
                   <section className="v13-chapter" style={{ ...glass(chapter.tone), border: "1px solid " + chapter.tone + "55" }}>
                     {kick("NEXT GOAL · " + chapter.kick, chapter.tone)}
-                    <h2 className="v13-ch-t" style={{ color: T.text }}>{chapter.title}</h2>
+                    <h2 className="v13-ch-t" style={{ color: T.text }}>{cap(chapter.title)}</h2>
                     {chapter.text ? <p className="v13-ch-p" style={{ color: T.soft }}>{chapter.text}</p> : null}
                     <div className="v13-ch-acts">
                       <Btn13 b={chapter.go} primary tone={chapter.tone} />
@@ -404,9 +410,9 @@ export function lifeScreen(game) {
                   )}
                   <section className="v13-advance" style={{ ...glass(accent) }}>
                     <button onClick={(e) => { ripple(e); ageUp(); }} disabled={!!bt} className="v13-adv-big"
-                      style={{ background: "linear-gradient(140deg," + accent + " 0%," + skin.key2 + " 100%)", color: ON(), border: "1px solid " + accent, boxShadow: "0 10px 30px " + skin.glow }}>
+                      data-spent={c.actions < 1 ? 1 : 0} style={c.actions < 1 ? { background: "linear-gradient(140deg," + accent + " 0%," + skin.key2 + " 100%)", color: ON(), border: "1px solid " + accent, boxShadow: "0 10px 30px " + skin.glow } : { background: "transparent", color: T.text, border: "1px solid " + accent + "88" }}>
                       <span className="v13-adv-big-l">Advance to {AH(c.year + 1)}</span>
-                      <span className="v13-adv-big-s">You will be {c.age + 1}{c.actions > 0 ? " · " + c.actions + " point" + (c.actions === 1 ? "" : "s") + " of time left" : " · the year is spent"}</span>
+                      <span className="v13-adv-big-s">You will be {c.age + 1}{c.actions > 0 ? ". Actions left this year: " + c.actions : ". No actions left this year"}</span>
                     </button>
                     <div className="v13-notes" style={{ color: T.dim }}>When the year turns: {notes.join(", ")}.</div>
                   </section>
@@ -416,7 +422,7 @@ export function lifeScreen(game) {
                   <Sect t="NEEDS ATTENTION" extra={situ.length > pend.length + (chapter.from && situ.some((a) => a.k === chapter.from) ? 1 : 0) ? <button onClick={() => setModal("board")} className="v13-link" style={{ color: accent }}>All {situ.length}</button> : null}>
                     {!pend.length && <p className="v13-p" style={{ color: T.dim }}>{situ.length ? "Nothing else needs you right now." : "Nothing needs you right now."}</p>}
                     {pend.map((a) => (
-                      <button key={a.k} onClick={() => goTo(a.go)} className="v13-pend" style={{ borderColor: SC[a.sev] + "55", background: SC[a.sev] + "0f" }}>
+                      <button key={a.k} data-pend={a.k} onClick={() => (a.go.place ? goDest("explore") : goTo(a.go))} className="v13-pend" style={{ borderColor: SC[a.sev] + "55", background: SC[a.sev] + "0f" }}>
                         <span className="v13-dot" style={{ background: SC[a.sev] }} />
                         <span className="v13-pend-tx">
                           <span style={{ color: T.text }}>{a.chip || cap(a.title.toLowerCase())}</span>
@@ -466,8 +472,10 @@ export function lifeScreen(game) {
                   {exploreSub ? <div className="v13-hero-sub" style={{ color: "#d9d4c4" }}>{exploreSub}</div> : null}
                 </div>
               </section>
-              <div className="v13-places">
-                {shown.map((p) => {
+              {(() => {
+                /* the three that fit this year are open. Everything else is one line each, by what it is for, and opens where it stands */
+                const lead = shown.slice(0, 3), rest = shown.slice(3); const GROUPS = [["In the village", ["academy", "streets", "market", "tower", "court", "tribunal", "students", "anbu"]], ["Your clan", ["clan", "realm"]], ["Fighting", ["train", "desk", "border", "proving", "bounty", "summit", "hostile"]], ["Further away", ["beyond"]]];
+                const card = (p) => {
                   const btns = (p.acts || []).filter(Boolean);
                   const can = !!(p.rows && p.openL);
                   const open = can && openPlace === p.k;
@@ -493,9 +501,13 @@ export function lifeScreen(game) {
                       </div>
                     </article>
                   );
-                })}
-              </div>
-              <p className="v13-foot" style={{ color: T.dim }}>Every place shows only what you can do there, and most of it can be done right here. Anything else is under More.</p>
+                };
+                return <>
+                  <h2 className="v13-grp" style={{ color: T.gold }}>This year</h2><div className="v13-places">{lead.map(card)}</div>
+                  {GROUPS.map(([t, ks]) => { const l = rest.filter((p) => ks.includes(p.k)); return l.length ? <section key={t}><h2 className="v13-grp" style={{ color: T.soft }}>{t}</h2><div className="v13-lines">{l.map((p) => (seenPlace === p.k ? card(p) : <button key={p.k} data-place-line={p.k} className="v13-line" onClick={(e) => { ripple(e); setSeenPlace(p.k); setOpenPlace(null); }} style={{ background: T.panel, border: "1px solid " + T.line }}><Icon name={p.icon} size={17} color={accent} /><span><b style={{ color: T.text }}>{p.n}</b><i style={{ color: T.dim }}>{p.d}</i></span><Icon name="chev" size={14} color={T.dim} /></button>))}</div></section> : null; })}
+                </>;
+              })()}
+              <p className="v13-foot" style={{ color: T.dim }}>Anything you cannot find here is under More, where you can search for it by name.</p>
             </div>
           )}
 
@@ -522,7 +534,7 @@ export function lifeScreen(game) {
             const trainRows = P_("train").rows ? P_("train").rows() : [];
             const cards = [
               { k: "hideout", n: c.akatsuki ? "The Akatsuki Hideout" : "Your Hideout", art: "hideout", icon: "home",
-                fact: c.akatsuki ? c.akatsuki.partner + " is waiting" : c.hit && !c.hit.done ? "A mark half-finished: " + c.hit.label : c.actions + " action" + (c.actions === 1 ? "" : "s") + " left this year",
+                fact: c.akatsuki ? c.akatsuki.partner + " is waiting" : c.hit && !c.hit.done ? "A mark half-finished: " + c.hit.label : "Actions left this year: " + c.actions,
                 rows: () => trainRows, note: "Train while you lie low.", acts: (P_("hideout").acts || []).filter(Boolean) },
               { k: "market", n: "The Black Market", art: "market", icon: "shop", fact: "Your purse: " + money(c.ryo),
                 acts: (P_("market").acts || []).filter(Boolean), note: "Gear, pills, tutors and scrolls, and nobody asks your name." },
@@ -537,7 +549,7 @@ export function lifeScreen(game) {
                 rows: P_("streets").rows || null, note: "After dark, in " + HV + ", for a few minutes at a time.", acts: [{ l: c.folk ? "The whole street" : "Go after dark", on: () => folkUi("open") }] },
               { k: "clan", n: A("myclan") && c.clan !== "Civilian-born" ? "The " + c.clan : "Land of Your Own", art: "land", icon: "clans", fact: c.clanWar ? "At war with the " + c.clanWar.foe : c.house && Object.keys(c.house.hurt || {}).length ? "Part of it is still a ruin" : c.house ? "Somewhere with your name on it" : "Nowhere is yours yet", note: "Land does not care who is looking for you.",
                 acts: [{ l: c.house && bornClan(c) ? "The compound" : "Go there", on: () => setModal(c.house && bornClan(c) ? "compound" : "myclan") }, { l: "Clan Relations", on: () => setModal("realm") }] },
-              A("summitraid") ? { k: "summit", n: "The Kage Summit", art: "border", icon: "war", fact: A("summitraid").sub, acts: [actOf("summitraid", "Go")] } : null,
+              A("summitraid") ? { k: "summit", n: "The Kage Summit", art: "border", icon: "war", fact: A("summitraid").sub, acts: [actOf("summitraid", "Attack the summit")] } : null,
               closed.length ? { k: "closed", n: closed[closed.length - 1].replace(/^the /, "The "), art: "closed", icon: "rule", fact: "They know your face there now.", locked: true } : null,
             ].filter(Boolean);
             const open = cards.find((x) => x.k === openPlace && !x.locked);
@@ -716,7 +728,7 @@ export function lifeScreen(game) {
               )}
               <Sect t="CURRENT EVENTS">
                 <Door13 n="The Shinobi Times" d={c.news.length ? c.news[0].txt : "Nothing has been printed yet."} on={() => setModal("news")} icon="times" badge={c.news.length || null} />
-                <Door13 n="Ongoing matters" d={situ.length ? situ.length + " matters, worst first." : "Nothing is unfolding right now."} on={() => setModal("board")} icon="live" badge={situ.length || null} />
+                <Door13 n="Ongoing matters" d={situ.length ? situ.length + (situ.length === 1 ? " matter." : " matters, worst first.") : "Nothing is unfolding right now."} on={() => setModal("board")} icon="live" badge={situ.length || null} />
                 <Door13 n="The world map" d="Villages, wars, refugees, organisations, Kage and fugitives on one map." on={() => setModal("map")} icon="globe" />
               </Sect>
               <Sect t="POLITICS AND SOCIETY">
@@ -725,7 +737,7 @@ export function lifeScreen(game) {
                 <Door13 n="Lands and organisations" d="Every country, its people and prices, and every organisation with a doctrine." on={() => { setLandsTab("lands"); setModal("lands"); }} icon="path" />
                 <Door13 n="The world at a glance" d="Disasters, refugees, crises in motion." on={() => hubOpen("world")} icon="globe" />
               </Sect>
-              <Sect t={c.rogue || c.akatsuki ? "THE HUNTED AND THE HUNTERS" : "THE DANGEROUS"} col={T.blood}>
+              <Sect t={c.rogue || c.akatsuki ? "THE HUNTED AND THE HUNTERS" : "WHO IS STRONG"}>
                 <Door13 n="The Bingo Book" d="The named, the wanted, and their files." on={() => setModal("bingo")} icon="bingo" tone={T.blood} dis={c.rank < 2 && !c.rogue} />
                 <Door13 n="The Village Roll" d="Who serves, at what rank, and who is strongest." on={() => setModal("villageroll")} icon="path" />
                 {c.akatsuki && <Door13 n={"The Ring " + c.akatsuki.ring} d={"Inside the organisation, with " + c.akatsuki.partner + "."} on={() => setModal("akatsuki")} icon="bingo" tone={T.blood} />}

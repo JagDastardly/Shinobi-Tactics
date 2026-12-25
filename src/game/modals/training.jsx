@@ -5,7 +5,7 @@ import { BEASTS, BEAST_STAGES, GREAT_VILLAGES, VILLAGES } from "../data/villages
 import { MOVES, SPECIALTIES } from "../data/jutsu.js";
 import { regimensFor, small, trainGain, trainMult } from "../data/training.js";
 import { NAMED, TT } from "../data/shinobi.js";
-import { AH } from "../world/calendar.js";
+import { AH, lvlOf } from "../world/calendar.js";
 import { villageExists } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { GATES, LEGENDS, canPursue } from "../data/lore.js";
@@ -29,6 +29,7 @@ import { TimeLeft } from "../ui/timebar.jsx";
 import { BeastPicture } from "../ui/fxStage.jsx";
 import { houseTier, whoLine } from "../core/know.js";
 import { CLAN_ARTS, WHO } from "../data/who.js";
+import { there } from "../world/incidents.js";
 
 export function trainModal(game) {
   const { modal, c, accent, setModal, doTrain, totaUi } = game;
@@ -395,7 +396,7 @@ export function otsuModal(game) {
       <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">
         No war, no declaration, no side. You land in the middle of it and work through the gate, then the jonin, then whoever is wearing the hat. Three fights, one afternoon.
       </div>
-      {VILLAGES.filter((v) => villageExists(c, v.id) && !c.razed.includes(v.name)).map((v) => (
+      {VILLAGES.filter((v) => there(c, v.id) && !c.razed.includes(v.name)).map((v) => (
         <Row key={v.id} label={v.name} sub={v.hidden + " · " + v.land + (v.id === c.village ? " · your own village" : "")}
           right="Descend" onClick={() => otsuAct("descend", v.id)} time="own" disabled={power(c) < 70}
           tone={T.blood} />
@@ -403,7 +404,7 @@ export function otsuModal(game) {
       {power(c) < 70 && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mt-1">You need power A to come down on anybody. You are {grade(pw)}.</div>}
 
       {(() => {
-        const remaining = GREAT_VILLAGES.filter((vid2) => villageExists(c, vid2) && !c.razed.includes((VILLAGES.find((v) => v.id === vid2) || {}).name));
+        const remaining = GREAT_VILLAGES.filter((vid2) => there(c, vid2) && !c.razed.includes((VILLAGES.find((v) => v.id === vid2) || {}).name));
         const ready = c.fruit && power(c) >= 85 && !c.warpath;
         return (
           <>
@@ -445,7 +446,7 @@ export function ritualsModal(game) {
           {(c.reanimated || []).map((id) => NAMED[id] ? (
             <div key={id} className="flex justify-between items-center py-1.5" style={{ borderBottom: "1px solid rgba(255,255,255,.05)", fontSize: 12 }}>
               <span style={{ fontFamily: SERIF }}>{NAMED[id].name}</span>
-              <span style={{ color: T.dim }}>{NAMED[id].title} · level {grade(NAMED[id].lvl)}</span>
+              <span style={{ color: T.dim }}>{NAMED[id].title} · level {grade(lvlOf(c, id))}</span>
             </div>
           ) : null)}
           <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mt-2">They fight beside you and none of them chose to.</div>

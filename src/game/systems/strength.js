@@ -4,6 +4,7 @@
    All of it lives on the compound, which passes to whoever is next: c.house.str { people.. }, c.house.order, c.house.proj { on, put, done } */
 import { P, cl, money, roll, rr } from "../core/helpers.js";
 import { spendTime } from "../core/time.js";
+import { kidLook, spouseLook } from "../data/looks.js";
 import { aptOf } from "../core/growth.js";
 import { bornClan } from "../clans/ladder.js";
 import { chron } from "../world/chronicle.js";
@@ -44,7 +45,7 @@ onHeir("the family's strength", (old, nc) => { if (!nc.house) return; const h = 
 const o2 = (t, s, f, can) => ({ t, s, can, e: f });
 scenes({
   "fam:people": { who: false, head: "AT THE GATE", t: "Somebody else's children", d: () => "Two of them, with one coat. The older one says that they can both work, and that the small one does not eat much. The small one says that this is not true.",
-    a: [o2("Let them in", "People goes up. It costs ¥20,000.", (c, L) => { c.ryo -= 20000; gain(c, L, "people", 8); P(L, "The small one ate four bowls, and looked at the older one the whole time.", "e"); }, (c) => c.ryo >= 20000), o2("Find them somewhere in the village", "Name goes up a little.", (c, L) => { gain(c, L, "name", 4); P(L, "The baker took them. You go past most mornings now, and there is usually something in a bag for you.", "g"); }), o2("Send them on", null, (c, L) => P(L, "They went. The older one thanked you.", "n"))] },
+    a: [o2("Let them in", "¥20,000. The clan's People rating goes up.", (c, L) => { c.ryo -= 20000; gain(c, L, "people", 8); P(L, "The small one ate four bowls, and looked at the older one the whole time.", "e"); }, (c) => c.ryo >= 20000), o2("Find them somewhere in the village", "Name goes up a little.", (c, L) => { gain(c, L, "name", 4); P(L, "The baker took them. You go past most mornings now, and there is usually something in a bag for you.", "g"); }), o2("Send them on", null, (c, L) => P(L, "They went. The older one thanked you.", "n"))] },
   "fam:wealth": { who: false, head: "IN THE OFFICE", t: "A man who wants to buy in", d: () => "He has excellent shoes. He would like a third of the business, and he would like to change the name of it. He says the name is holding you back.",
     a: [o2("Sell him a third", "¥150,000 now. Wealth goes down.", (c, L) => { c.ryo += 150000; gain(c, L, "wealth", -10); P(L, "It has his name on it now, in quite small letters. They get bigger every year.", "n"); }), o2("Say no", "Wealth goes up.", (c, L) => { gain(c, L, "wealth", 6); P(L, "He opened a shop across the road. It lasted until the rains.", "g"); }), o2("Ask what is wrong with the name", "Name goes up.", (c, L) => { gain(c, L, "name", 5); P(L, "He could not say. He has been telling people about it since, as a funny story, and it is good for business.", "g"); })] },
   "fam:arts": { who: false, head: "IN THE LIBRARY", t: "A page in the wrong handwriting", d: () => "Somebody has corrected your grandmother. It is in the margin of the third scroll, in pencil, and it is right. Nobody will admit to it. One of the younger ones has pencil on their hand.",
@@ -56,4 +57,10 @@ scenes({
 });
 provide("familyGain", gain);
 /* whoever wears the hat has their likeness taken, for the mountain: ui/mountain.js. It is still there when they are not */
-onYear("a likeness for the mountain", (c) => { const s = c.line && c.line[c.village] && c.line[c.village].current; if (s && s.player && s.name === c.name && c.look && !c.canonId) s.look = c.look; });
+onYear("a likeness for the mountain", (c, L) => {
+  const s = c.line && c.line[c.village] && c.line[c.village].current; if (!s || !s.name || c.canonId) return; const stone = c.village === "konoha" && !c.rogue && !s.caretaker, year = c.year - (s.from === undefined ? c.year : s.from);
+  if (s.player && s.name === c.name) { if (c.look) s.look = c.look; if (stone && !s.carved && year >= 1) { s.carved = c.year; s.kin = 1; P(L, "The scaffolding came down this week. Your face is on the mountain, next to the others.", "e"); } return; }
+  /* somebody of yours */
+  if (s.carved) return; const kid = (c.kids || []).find((k) => k.name === s.name), near = kid || [c.spouse, c.sibling].concat(c.team || []).find((q) => q && q.name === s.name); if (!near) return; s.look = near.look || (kid ? kidLook(c, kid) : near === c.spouse ? spouseLook(c) : undefined); if (!s.look) delete s.look; if (kid || near === c.spouse || near === c.sibling) s.kin = 1; s.carved = c.year;
+  if (stone) P(L, "They have carved " + s.name.split(" ")[0] + " into the mountain. You can see it from your kitchen.", "e");
+});

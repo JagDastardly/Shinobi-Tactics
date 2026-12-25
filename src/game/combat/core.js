@@ -136,6 +136,8 @@ export function calcDmg(a, d, kind, pow, nature, pierce, luck) {
   let base = (pow * 0.52 + stat * 0.72 * reach) * (0.86 + (luck === undefined ? Math.random() : luck) * 0.28);
   base *= natMult(nature, d.nature, d.natures);
   base *= rangeMult(kind, a.range || "mid");
+  /* Ninjutsu used to fall behind the blade and the fist from thirty on */
+  if (kind === "nin" && a.side === "p") base *= 1 + 0.12 * cl(((a.nin || 0) - 88) / 10, 0, 1);
   /* momentum: the one pressing the fight hits harder */
   base *= 1 + Math.max(-0.18, Math.min(0.28, (a.momentum || 0) * 0.04));
   const fm = a.form && FORMS[a.form] ? FORMS[a.form] : null;

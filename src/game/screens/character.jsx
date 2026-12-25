@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { SERIF, T } from "../core/theme.js";
 import { STAT_KEYS, maxCK, maxHP, money, power } from "../core/helpers.js";
-import { grade } from "../core/grades.js";
+import { GRADE_COL, grade, gradeIdx } from "../core/grades.js";
 import { hasTime } from "../core/time.js";
 import { bonds, potential } from "../core/growth.js";
 import { AGE_STAGES, INJURIES, ageStage } from "../life/wholelife.js";
@@ -52,7 +52,7 @@ function Parts({ list, name, at }) {
 /* ---------- who you are, whichever tab is open ---------- */
 function Top({ game, placeName }) {
   const { c, accent, setModal } = game; const pw = power(c); const W = c.nindo && NINDO[c.nindo.id];
-  const nums = [["Power", grade(pw), accent, "power"], ["Health", c.health, c.health > 60 ? T.good : c.health > 30 ? T.gold : T.bad, "health"], [c.rogue ? "Infamy" : "Standing", c.rogue ? c.infamy : c.standing, c.rogue ? T.blood : T.gold, c.rogue ? "infamy" : "standing"], ["Battle HP", maxHP(c), T.text, "hp"], ["Chakra", maxCK(c), T.ck, "chakra"], ["Ryo", money(c.ryo), T.gold, "ryo"]];
+  const nums = [["Power", grade(pw), GRADE_COL[gradeIdx(pw)], "power"], ["Health", c.health, c.health > 60 ? T.good : c.health > 30 ? T.gold : T.bad, "health"], [c.rogue ? "Infamy" : "Standing", c.rogue ? c.infamy : c.standing, c.rogue ? T.blood : T.gold, c.rogue ? "infamy" : "standing"], ["Battle HP", maxHP(c), T.text, "hp"], ["Chakra", maxCK(c), T.ck, "chakra"], ["Ryo", money(c.ryo), T.gold, "ryo"]];
   return (
     <section className="v13-card ch-top" style={{ ...glass(accent) }}>
       <button className="lk-you-fig" onClick={() => setModal("mirror")} aria-label="Appearance"><Figure look={lookOfLife(c)} w={112} h={168} scene="dusk" /><span className="ch-mir" style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line }}>Appearance</span></button>
@@ -82,7 +82,7 @@ function Overview({ game }) {
 /* ---------- Skills ---------- */
 function SkillsTab({ game }) {
   const { c, setModal, studyJutsu } = game; const own = hasTime(c, "own");
-  return <Card wide><div className="ch-acts"><B main l={own ? "Train" : "No training left"} on={() => setModal("train")} dis={c.age < 4} why="From four years old." k="train" /><B l={c.study ? "Study: " + c.study.name : "Study a technique"} on={studyJutsu} dis={c.rank < 1} why="The Academy starts at six." k="study" /></div>
+  return <Card wide><div className="ch-acts"><B main l={own ? "Train" : "No Training actions left"} on={() => setModal("train")} dis={c.age < 4} why="From four years old." k="train" /><B l={c.study ? "Study: " + c.study.name : "Study a technique"} on={studyJutsu} dis={c.rank < 1} why="The Academy starts at six." k="study" /></div>
     <Parts name="Skills" list={[["skills", "Skills and Limits", () => <Skills game={game} />], ["senses", "Senses", () => <><p className="ch-note" style={{ color: T.soft }}>How well you read people. The better these are, the more you can tell about an opponent.</p><Senses s={sensesOf(c)} /></>], ["natures", "Chakra Natures", () => <><p className="ch-note" style={{ color: T.soft }} data-term="natures" tabIndex={0}>{(c.natures || []).length ? "What your chakra turns into by itself. Techniques of these natures are yours to learn." : "Chakra paper is given out at the Academy, at eight."}</p><div className="flex flex-wrap gap-2">{(c.natures || []).map((n) => <NatureTag key={n} n={n} />)}</div></>], c.age >= 12 && ["mast", "Masteries", () => <Masteries game={game} />]]} />
   </Card>;
 }
@@ -113,7 +113,7 @@ export function peopleRows(game) {
     if (c.spouse && c.spouse.want) Object.keys(HOME_ACTS).forEach((k) => { const h = HOME_ACTS[k]; if (k !== "evening" && !h.can(c) && !(k === "want" && (c.spouse.done || 0) < 2)) return; rows.push({ k: "home" + k, l: h.l(c), s: h.s(c), r: k === "evening" ? "Bond " + c.spouse.rel : "Together", on: () => socialize("home", k), dis: no || !h.can(c), tone: k === "talk" ? T.bad : null }); });
         (c.kids || []).forEach((k, i) => { if (!k.dead && k.estranged) rows.push({ k: "mend" + i, l: "Go and see " + k.name.split(" ")[0], s: "They have stopped coming by.", r: "Knock", on: () => socialize("mend", i), dis: no, tone: T.bad }); });
         if (c.spouse) rows.push({ k: "kid", l: "Have a child with " + c.spouse.name.split(" ")[0], s: kidBlock(c) || (c.kids.length ? c.kids.length + " already" : "Your first"), r: "Family", on: () => socialize("kid"), dis: no || !!kidBlock(c) });
-    (c.kids || []).forEach((k, i) => { if (!k.dead && k.age >= 5) rows.push({ k: "kid" + i, l: "Train " + k.name.split(" ")[0], s: "Your child · age " + k.age + " · power " + grade(k.pw || 0), r: "Raise", on: () => socialize("raise", i), dis: no }); });
+    (c.kids || []).forEach((k, i) => { if (!k.dead && k.age >= 5) rows.push({ k: "kid" + i, l: "Train " + k.name.split(" ")[0], s: "Your child · age " + k.age + " · power " + grade(k.pw || 0), r: (k.up || {}).last === c.year ? "Taught this year" : "Raise", on: () => socialize("raise", i), dis: no || (k.up || {}).last === c.year }); });
   return rows;
 }
 function Bonds({ game }) {
@@ -130,7 +130,7 @@ function Bonds({ game }) {
   const list = (l) => l.map((r) => <button key={r.k} className="ch-row" data-row={r.k} disabled={!!r.dis} onClick={r.on} style={{ background: T.panel, border: "1px solid " + (r.tone || T.line), color: T.text }}><span><b>{r.l}</b><i style={{ color: T.soft }}>{r.s}</i></span><em style={{ color: r.dis ? T.dim : T.gold }}>{r.dis && c.actions < 1 ? "No time left" : r.r}</em></button>); const isFam = (r) => fam.some((f) => r.k.startsWith(f)); const f = rows.filter(isFam), o = rows.filter((r) => !isFam(r) && !r.mate); const n = bonds(c);
   return <div className="v13-grid2">
     <Card t="Family" right={c.age >= 15 ? <B l="Open" on={() => setModal("family")} k="family" /> : null}>{f.length ? list(f) : <p className="ch-note" style={{ color: T.soft }}>Your parents are {c.parents.f.name} and {c.parents.m.name}.</p>}</Card>
-    <Card t="Squad and friends"><SquadCard game={game} />{o.length ? list(o) : <p className="ch-note" style={{ color: T.soft }}>{c.rank < 2 ? "You are given a squad when you become a Genin." : "Nobody at the moment."}</p>}</Card>
+    <Card t="Squad and friends"><SquadCard game={game} />{o.length ? list(o) : c.rank < 2 && !c.rogue ? <p className="ch-note" style={{ color: T.soft }}>You are given a squad when you become a Genin.</p> : null}</Card>
     <Card t="Close Bonds" term="bond">{known.map(([l, v]) => <KV key={l} k={l} v={v} />)}<p className="ch-note" style={{ color: T.soft }}>{n === 0 ? "Nobody is close enough yet to make a difference." : (n === 1 ? "One person is" : n + " people are") + " close enough that training comes easier, and you are steadier in a fight."}</p></Card>
     <Card t="More"><div className="ch-acts"><B l="People You Know" on={() => setModal("people")} k="people" /><B l="Lineage" on={() => { setChronTab("line"); setModal("chronicle"); }} k="line" /><B l="Trust and Grudges" on={() => { setHub("people"); setModal("hub"); }} k="trust" /><B l="Family Feuds" on={() => { setModal("feuds"); }} k="feuds" /></div></Card>
   </div>;

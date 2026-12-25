@@ -52,7 +52,7 @@ scenes({
   /* ---------- whose work it was ---------- */
   "sq:credit:0": { head: "THE REPORT", t: (c, s, p) => "Your name is at the top of it", d: (c, s, p) => "The report says that you found the tunnel. " + G(p) + " found the tunnel. The clerk has already stamped it, and there is a bonus of ¥24,000 clipped to the front, with your name on that too.",
     a: (c, s, p) => [
-      { t: "Have it changed", s: "Standing −2. The clerk will sigh.", e: (c2, L) => { c2.standing = cl(c2.standing - 2); warm(c2, p, 8); addRespect(p, 8); over(c2); P(L, "It took four forms. " + G(p) + " bought everybody dinner with the ¥24,000 and has told the story of the forms more often than the story of the tunnel.", "g"); } },
+      { t: "Have it changed", s: "Standing −2. The bonus goes to " + G(p) + ".", e: (c2, L) => { c2.standing = cl(c2.standing - 2); warm(c2, p, 8); addRespect(p, 8); over(c2); P(L, "It took four forms. " + G(p) + " bought everybody dinner with the ¥24,000 and has told the story of the forms more often than the story of the tunnel.", "g"); } },
       { t: "Give " + them(p) + " the money, and leave the report", s: "¥24,000 of it.", e: (c2, L) => { warm(c2, p, 3); if (["greedy", "charming"].includes(T(c2, p))) P(L, G(p) + " counted it, and said that you could find all the tunnels you liked.", "g"); else { wrong(c2, p, "credit", 0.5); P(L, G(p) + " took it. “It was a good tunnel,” " + they(p) + " said, not quite to you.", "n"); } over(c2); } },
       { t: "Let it stand", s: "¥24,000 and Standing +5.", e: (c2, L) => { c2.ryo += 24000; c2.standing = cl(c2.standing + 5); wrong(c2, p, "credit"); addRespect(p, -8); over(c2); P(L, "You were congratulated in the corridor by two people whose names you did not know. " + G(p) + " was standing next to you both times.", "b"); } },
     ] },
@@ -141,10 +141,10 @@ scenes({
 
 /* ============================ THE DAY IT ENDS ============================ */
 scenes({
-  "sq:end": { who: false, head: "THE LAST BRIEFING", t: () => "Your squad is being broken up", d: (c, s) => ENDINGS[s.why] + " " + cellOf(c).map((p) => G(p) + " is going to " + (POSTS.find((x) => x[0] === p.post) || POSTS[7])[1]).join(", and ") + ". Your sensei has brought four cups.",
+  "sq:end": { who: false, head: "THE LAST BRIEFING", t: () => "Your squad is being broken up", d: (c, s) => ENDINGS[s.why] + " " + cellOf(c).map((p) => G(p) + " is going to " + (POSTS.find((x) => x[0] === p.post) || POSTS[7])[1]).join(", and ") + "." + (c.sensei && c.sensei.alive !== false ? " Your sensei has brought cups for everybody." : " Somebody has brought cups."),
     a: [
-      { t: "Make them promise to come when you ask", s: "You may still take them on missions, when they can get away.", e: (c, L, s) => { cellOf(c).forEach((p) => { warm(c, p, 9); remember(c, p.name, "You said to come when you asked", 5); }); closeCell(c, s.why); P(L, "All of you said yes, at once and over each other. Somebody dropped a cup. There are three now, and each of you thinks that you have the good one.", "e"); } },
-      { t: "Thank each of them for one thing", s: "By name, and in order.", e: (c, L, s) => { cellOf(c).forEach((p) => { addRespect(p, 10); warm(c, p, 5); if (soreOf(p) > 10) mend(p, 0.6); }); closeCell(c, s.why); P(L, "It went very quiet. You had not known that you had been keeping a list.", "g"); } },
+      { t: "Make them promise to come when you ask", s: "You may still take them on missions, when they can get away.", e: (c, L, s) => { cellOf(c).forEach((p) => { warm(c, p, 9); remember(c, p.name, "You said to come when you asked", 5); }); closeCell(c, s.why); P(L, "All of you said yes, at once and over each other. Somebody dropped a cup, and each of you has kept a piece.", "e"); } },
+      { t: "Thank each of them for one thing", s: "By name, and in order.", e: (c, L, s) => { cellOf(c).forEach((p) => { addRespect(p, 10); warm(c, p, 5); if (soreOf(p) > 10) mend(p, 0.6); }); closeCell(c, s.why); P(L, "It went very quiet. Then " + ((cellOf(c)[0] || {}).name ? G(cellOf(c)[0]) + " asked you to say the last one again." : "somebody laughed."), "g"); } },
       { t: "Say that you will see them on Tuesday", s: "You will, probably.", e: (c, L, s) => { cellOf(c).forEach((p) => warm(c, p, -4)); closeCell(c, s.why); P(L, "You did not see any of them on Tuesday.", "n"); } },
     ] },
 });

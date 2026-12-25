@@ -1,4 +1,5 @@
 /* actions/rogue */
+import { ask } from "../systems/registry.js";
 import { VILLAGES } from "../data/villages.js";
 import { NAMED, freshName, newsItem, rankLabel } from "../data/shinobi.js";
 import { DESTRUCTIVE, TERROR, isDead } from "../world/named.js";
@@ -6,7 +7,7 @@ import { chron } from "../world/chronicle.js";
 import { AKA_FACTIONS, akaLeader } from "../world/organisations.js";
 import { pardonOdds, roadBest } from "../life/road.js";
 import { JUTSU_ORIGIN, addTitle, cap, villageExists } from "../world/kagelines.js";
-import { vName2, worldEnsure } from "../world/incidents.js";
+import { vName2, worldEnsure, there } from "../world/incidents.js";
 import { ORDINALS } from "../world/village.js";
 import { P, cl, learn, money, pick, power, roll, rr } from "../core/helpers.js";
 import { AKATSUKI_JOBS, AKATSUKI_RINGS } from "../powers/arts.js";
@@ -114,7 +115,7 @@ export function akatsukiAct(game, kind) {
       if (held >= 7 && roll(40)) P(L, "Somebody counted how many are left.", "b");
       if (roll(26)) {
         const mv = pick(["Sealing: Nine Phantom Dragons", "Chakra Drain Seal", "Shared Vision Link"]);
-        if (!c.jutsu.includes(mv)) learn(c, L, mv, "You watched the same sequence for three days and your hands learned it before you decided to.");
+        if (!c.jutsu.includes(mv)) ask("show", c, L, mv, "watching", "You watched the same sequence for three days.");
       }
       return;
     }
@@ -136,7 +137,7 @@ export function akatsukiAct(game, kind) {
     if (kind === "cell") {
       const ak = c.akatsuki; if (!ak) return;
       ak.jobs = (ak.jobs || 0) + 1;
-      const vs = VILLAGES.filter((v) => villageExists(c, v.id) && v.id !== c.village && !(ak.cells || []).includes(v.id));
+      const vs = VILLAGES.filter((v) => there(c, v.id) && v.id !== c.village && !(ak.cells || []).includes(v.id));
       if (!vs.length) { P(L, "There is no underworld left in this world that does not already answer to the organisation.", "n"); return; }
       const v = pick(vs);
       const odds = cl(40 + c.stats.int * 0.35 + c.infamy * 0.3, 15, 90);

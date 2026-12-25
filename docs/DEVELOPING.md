@@ -50,6 +50,8 @@ npm run words            # looks for habits in the writing (docs/WRITING.md)
 npm run check            # names used but not imported
 ```
 
+What belongs in the game and what does not: `docs/PHILOSOPHY.md`.
+
 The suites drive the built game in Chromium with Playwright (installed
 globally here; `npm i -g playwright` elsewhere, and point `SL_CHROMIUM` at a
 Chromium binary if it is not at `/opt/pw-browsers/chromium`). The runner

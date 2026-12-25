@@ -1,6 +1,6 @@
 /* Regimens, duties of the rank, the shop */
 import { MOVES } from "./jutsu.js"; /* load order: keep this line first */
-import { atWall, paceOf } from "../core/growth.js";
+import { atWall, paceOf, tooYoung } from "../core/growth.js";
 import { ITEM_STOCK } from "./items.js";
 
 
@@ -64,7 +64,7 @@ export function trainMult(c, reg) {
 /* the same thing four times in one year is not four times as good */
 export const tired = (c, reg) => [1, 0.7, 0.4, 0.25][Math.min(3, ((c.yr && c.yr.reg) || {})[reg.id] || 0)];
 /* what a gain comes to for this person, in arrows. A wall says so */
-export function gainWord(c, k, g) { const n = { nin: "Ninjutsu", tai: "Taijutsu", gen: "Genjutsu", cha: "Chakra", con: "Control", spd: "Speed", str: "Strength", int: "Intellect" }[k]; if (atWall(c, k)) return n + " at a wall"; const r = g * paceOf(c, k); return n + " " + (r >= 4.5 ? "↑↑↑" : r >= 2 ? "↑↑" : "↑"); }
+export function gainWord(c, k, g) { const n = { nin: "Ninjutsu", tai: "Taijutsu", gen: "Genjutsu", cha: "Chakra", con: "Control", spd: "Speed", str: "Strength", int: "Intellect" }[k]; if (tooYoung(c, k)) return n + " as good as it can be at " + c.age; if (atWall(c, k)) return n + " at a wall"; const r = g * paceOf(c, k); return n + " " + (r >= 4.5 ? "↑↑↑" : r >= 2 ? "↑↑" : "↑"); }
 /* a technique asks for a certain grade in what it uses: C for tier 3, B for 4, A for 5, S for 6 */
 const LEANS = { nin: "nin", tai: "tai", gen: "gen", ken: "tai", wep: "spd", heal: "con", buff: "con" };
 export const wants = (n) => { const m = MOVES[n]; if (!m) return null; const need = [0, 0, 0, 30, 45, 60, 75][m.tier || 2] || 0; return need ? [LEANS[m.kind] || "nin", need] : null; };

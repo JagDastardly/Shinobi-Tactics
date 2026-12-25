@@ -109,6 +109,8 @@ const { open } = require('./lib/harness.cjs');
     if (isFight) await fightTo('BORDER PATROL');
     await page.waitForTimeout(200);
   }
+  /* somebody famous may have been on the border. What becomes of them is asked first */
+  await clickOv('^Let them go'); await page.waitForTimeout(300);
   sv = await save(); m = await modalTxt();
   T('P3 three stops, then paid, with the patrol counted', sv.c.patrol && sv.c.patrol.done && sv.c.patrol.log.length === 3 && sv.c.patrols === 1 && sv.c.dutyLog && sv.c.dutyLog.border === 1 && /PATROL DONE/.test(m), { done: sv.c.patrol && sv.c.patrol.done, log: sv.c.patrol && sv.c.patrol.log.map(x=>x.t.slice(0,90)), patrols: sv.c.patrols });
   await clickOv('^Close$'); await page.waitForTimeout(300);

@@ -34,7 +34,7 @@ const { open } = require('./lib/harness.cjs');
   T('S1 a missing-nin sees STRIKES under Hostile Operations', await page.evaluate(()=>!!document.querySelector('.sl-strikes')) && /Choose a target/.test(m), (m.match(/STRIKES\n[\s\S]{0,220}/)||[''])[0]);
   await clickOv('^Choose a target'); await page.waitForTimeout(300);
   m = await modalTxt();
-  T('S2 the Strike window lists named shinobi strongest first, each rated against you', /A person and their people/.test(m) && /Itachi Uchiha/.test(m) && m.indexOf('Naruto Uzumaki') < m.indexOf('Kakashi Hatake') && /an even fight|below you|well above you/.test(m) && !/Kaguya Otsutsuki/.test(m), m.slice(0, 500));
+  T('S2 the Strike window lists named shinobi strongest first, each rated against you', /A person and their people/.test(m) && /Itachi Uchiha/.test(m) && m.indexOf('Itachi Uchiha') < m.indexOf('Kakashi Hatake') && m.indexOf('Kakashi Hatake') < m.indexOf('Naruto Uzumaki') /* who is fifteen */ && /an even fight|below you|well above you/.test(m) && !/Kaguya Otsutsuki/.test(m), m.slice(0, 500));
   const once = (nm) => ('\n' + m + '\n').split('\n' + nm + '\n').length - 1;
   T('S2b young and grown files of the same person show once (Kakashi, Obito, Might Guy)', once('Kakashi Hatake') === 1 && once('Obito Uchiha') === 1 && once('Might Guy') === 1, { kakashi: once('Kakashi Hatake'), obito: once('Obito Uchiha'), guy: once('Might Guy') });
   await clickOv('^A person and their people$'); await page.waitForTimeout(250);

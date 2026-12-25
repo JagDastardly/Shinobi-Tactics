@@ -2,6 +2,7 @@
    GROUPS sorts the notes in changelog.js by their place in the list. DETAILS is written out in full where a version
    needs more than its notes: { version: [[heading, [[name, what, where or why], ...]], ...] } */
 export const GROUPS = {
+  "19.1": { why: "People were getting strong too fast, and strength came from the wrong places. Now it comes from work, teachers and the family you belong to.", New: [3, 5, 6, 7, 8, 9, 11, 20, 22, 23], Changed: [0, 1, 2, 4, 10, 12, 13, 14, 15, 17, 18, 19, 21, 24, 25], Fixed: [16, 26] },
   "19.0": { why: "The rarest powers came from luck, and most characters never had a chance at them. Now they come from years of work, and from the family you belong to.", New: [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 16, 18, 24, 25], Changed: [8, 15, 17, 19, 20, 21, 26], Fixed: [22, 23] },
   "18.0": { why: "Teammates were a name and a number. Now they are the people you spend your best years with, and they have opinions about it.", New: [0, 1, 2, 3, 4, 6, 7, 11, 12, 13, 14], Changed: [5, 8, 9, 10, 17, 20, 21], Fixed: [15, 16, 18, 19] },
   "17.0": { why: "Strong characters were running out of new things to do with their strength, so this one was about choosing how you fight.", New: [1, 2, 3, 4, 10, 11, 12, 13, 14, 19], Changed: [0, 5, 6, 7, 8, 9, 15, 16, 18, 20], Fixed: [17, 21, 22] },
@@ -13,6 +14,25 @@ export const GROUPS = {
   "14.0": { why: "One good technique used to win every fight.", New: [0, 1, 2, 3, 5, 8, 9, 10, 12, 13, 14, 15, 16, 17], Changed: [4, 6, 7, 11] },
 };
 export const DETAILS = {
+  "19.1": [
+    ["Changed", [
+      ["Growth", "Everybody used to grow at much the same speed. A person without a clan or a teacher now usually ends up capable and no more. An old clan's member usually ends up strong. A clan you found yourself is worth more with every generation.", "Character, Skills"],
+      ["Overall power", "One very high skill used to pull the whole grade up. The higher grades now ask for several skills at that level. One great power, such as Sage Mode, counts as one of them.", "Character, Skills"],
+      ["Techniques from other people", "Winning fights used to teach you the strongest techniques in the game. Now you are shown how one begins and have to study it, which goes a little faster than working from nothing.", "After beating somebody famous, and in fights"],
+      ["Tailed beasts", "Once a beast is down you choose: bind it with your own seal, pay a sealing master, or leave it. A better hand at Fuinjutsu makes every step safer.", "The fight itself, then Hidden Arts"],
+      ["Children", "Teaching a child had no limit. It has one now, and it rises as they get older. Students, clan members and the village follow the same rule.", "Relationships, Family"],
+      ["Destiny", "It used to change very little, except that a middling number closed the strongest eyes for good. Now it leans on every trial, asks more of the stronger powers, and brings things to your door. If a path is going to stay closed to you, you find out early, and the work is not wasted.", "Hidden Arts, and it finds you"],
+      ["Enemies", "Every enemy Jonin used to be the same Jonin. They are built from their grade and their family now, and a special power is part of the grade.", "Any fight"],
+      ["Heirs", "A child used to start their own life with the same skills at thirteen as at thirty. Now they start as the person you raised.", "Playing on as a child"],
+    ]],
+    ["New", [
+      ["When your clan falls", "Move your family out, keep watch, or speak for the clan. Each choice shows the chance that your family is found.", "It finds you, if your clan is one of those"],
+      ["The end of a life", "The game keeps note of what mattered while you play, and picks from that. Older lives use what can still be worked out.", "The end of a life"],
+      ["A best friend", "Gifted from the Gods."],
+      ["Coming home", "How likely somebody is to come back depends on how things were between you. Everybody who comes home is taken out of the Bingo Book.", "It finds you, if somebody of yours has left"],
+      ["Layers", "Eight things to wear under a top and twelve to wear over it. Random outfits use pieces that belong together.", "Appearance"],
+    ]],
+  ],
   "19.0": [
     ["New", [
       ["Paths", "Fifteen of them: the Gates, Sage Mode, the Curse Mark, rare releases, dojutsu and more. Each has steps, a trial with several ways through, and a cost. At least one way never needs a fight.", "Character, Hidden Arts"],

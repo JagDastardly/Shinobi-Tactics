@@ -3,7 +3,7 @@
    runs once per save, in order; a step that throws is skipped and tried again next time. */
 import { settleClan } from "../systems/clan.js";
 import { registerClanKG } from "../clans/founding.js";
-import { ask } from "../systems/registry.js";
+import { ask, knows } from "../systems/registry.js";
 import { UNLOCKS, lookFor, noteEarned, scarOn, wardrobe } from "../data/looks.js";
 import { CANON_TEMPER, CANON_WAY } from "../data/nindo.js";
 import { tidy } from "./text.js";
@@ -16,10 +16,18 @@ const obj = (c, k, d) => { if (!c[k] || typeof c[k] !== "object") c[k] = d; };
 /* fields every screen assumes are there. Checked on every load, whatever the version */
 function shape(c) {
   arr(c, "natures", "jutsu", "titles", "kids", "news", "dead", "roster", "perks", "bounties", "defeated", "destroyed", "lineage", "razed", "coalition", "warTitles", "broken", "extinct");
+  /* children who were called after their parent's first name: "Goro Kanade" of the Yuki. Those nobody has played yet get the right name */
+  if (c.name && !/\s/.test(c.name.trim()) && c.clan && c.clan !== "Civilian-born" && !c.family) { c.family = c.clan; const was = " " + c.name.trim(); c.kids.forEach((k) => { if (!k || !k.name || !k.name.endsWith(was)) return; const old = k.name, now = old.slice(0, -was.length) + " " + c.clan; k.name = now; (c.marks || []).forEach((m) => { if (m.n === old) m.n = now; }); (c.facts || []).forEach((f) => { if (f.who === old) f.who = now; }); if (c.mem && c.mem[old]) { c.mem[now] = c.mem[old]; delete c.mem[old]; } if (c.rule && c.rule.successor === old) c.rule.successor = now; }); }
+  else if (c.name && !c.family && c.clan && c.clan !== "Civilian-born" && (c.lineage || []).length && (() => { const p = c.lineage[c.lineage.length - 1].name; return !/\s/.test(p) && c.name.endsWith(" " + p); })()) c.family = c.clan;
   obj(c, "items", {}); obj(c, "gear", { weapon: null, armor: null }); obj(c, "mastery", {}); obj(c, "kages", {}); obj(c, "line", {}); obj(c, "daimyo", {}); obj(c, "clanHeads", {});
   obj(c, "rule", { built: [], allies: [], apprentice: null, successor: null });
   obj(c, "cheats", { god: false, infActions: false, oneShot: false });
 }
+
+/* The save that is open when the page loads is read before any system exists. What only a system can do waits in c.late until
+   they are all there, and then systems/index.js does it */
+function late(name, c, log) { if (!knows(name)) { c.late = (c.late || []).concat(name); return; } const L = []; ask(name, c, name === "ages" ? log : L); if (Array.isArray(log)) L.forEach((e) => log.push({ ...e, age: c.age })); }
+export function settle(save) { const c = save && save.c; if (!c || !c.late) return; const l = c.late; delete c.late; l.forEach((n) => { try { late(n, c, save.log); } catch (e) { console.warn("late step " + n + " failed", e); } }); }
 
 const STEPS = [
   /* 1: a marker for saves from before saves were numbered; shape() does the work */
@@ -60,6 +68,8 @@ const STEPS = [
     if ((c.traits || []).some((t) => t.id === "prodigy")) c.oldFate = true; if (c.senjuCells) c.oldCells = true; c.destiny0 = c.destiny0 || c.destiny; if (c.stats) ask("oldTries", c);
     const kept = (c.jutsu || []).filter((n) => fit(c, n) < 1); if (kept.length) c.oldArts = [...new Set((c.oldArts || []).concat(kept))];
   },
+  /* 8: 19.1. Children who were stronger than any child can be: the family, students, the village roll, and you */
+  (c, log) => { late("ages", c, log); },
 ];
 export const SAVE_STEP = STEPS.length;
 

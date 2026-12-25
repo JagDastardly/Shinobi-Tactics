@@ -359,6 +359,12 @@ export const isAnnexed = (c, vid) => !!((c.annexed || []).includes(vid)
   || (c.line && c.line[vid] && c.line[vid].annexedYear)
   || (c.kages && c.kages[vid] && c.kages[vid].annexed));
 
+/* a village that is still a village of its own: founded, not destroyed, not annexed */
+export const there = (c, vid) => villageExists(c, vid) && !isAnnexed(c, vid) && !(c.razed || []).includes((VILLAGES.find((v) => v.id === vid) || {}).name);
+/* the land, and who leads it. A seat can be empty for a while */
+export const ledBy = (c, v) => { const k = (c.kages || {})[v.id] || {}; return v.land + (k.name ? ", led by " + k.name : ". Nobody holds the seat right now"); };
+/* what became of one that was annexed */
+export const annexedLine = (c, vid) => { const ln = (c.line && c.line[vid]) || {}, y = ln.annexedYear || ((c.kages || {})[vid] || {}).annexedYear, by = ln.annexedBy; return "Annexed" + (by ? " by " + by : "") + (y ? " in " + y : "") + ". It has no leader of its own any more."; };
 export const existing = (c) => VILLAGES.filter((v) => villageExists(c, v.id) && !c.razed.includes(v.name) && !isAnnexed(c, v.id));
 
 /* what to call the place you are from, in an age that may not have villages in it */

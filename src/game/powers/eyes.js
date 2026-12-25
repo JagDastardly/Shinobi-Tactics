@@ -3,11 +3,11 @@ import "../battle/forms.js"; /* load order: keep this line first */
 import { BEASTS, VILLAGES } from "../data/villages.js";
 import { MOVES, NATURES } from "../data/jutsu.js";
 import { NAMED, NAMED_ERA, eraIndex, newsItem } from "../data/shinobi.js";
-import { isGone, namedAge } from "../world/calendar.js";
+import { isGone, namedAge, lvlOf } from "../world/calendar.js";
 import { chron } from "../world/chronicle.js";
 import { addTitle, villageExists } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
-import { yoursBeast } from "../world/incidents.js";
+import { yoursBeast, there } from "../world/incidents.js";
 import { learn, P, STAT_KEYS, cl, natureCap, pick, power, roll, rr } from "../core/helpers.js";
 import { isPlayerNamed } from "../world/court.js";
 import { door, tried, worn } from "../core/growth.js";
@@ -220,15 +220,6 @@ export function eyeBattle(c, L, b, kills0) {
     if (!kills0 && (c.kills || 0) > 0 && !e.lv && !madaraHold(c, "brother1") && eyeAwaken(c, L, { k: "kill", foe })) return;
     if (c.canonId && e.mangekyo && !e.rinnegan && hp < 0.2 && power(c) >= 85 && !madaraHold(c, "rings") && lucky(c, 15) && rinneganOpen(c, L, "sage")) return;
     eyeEdge(c, L, hp < 0.4 ? 14 : 5);
-    if ((e.lv || 0) >= 1 && !c.copyNin && b.e && b.e.moves) {
-      const tmax = e.mangekyo || e.rinnegan ? 6 : EYE_COPY_TIER[Math.min(3, e.lv)];
-      const seen = b.e.moves.map((m) => m[0]).filter((n) => copyable(n) && !c.jutsu.includes(n) && (MOVES[n].tier || 2) <= tmax);
-      if (seen.length && lucky(c, (e.mangekyo ? 40 : 10 + e.lv * 8) + (e.bent === "copy" ? 20 : 0))) {
-        const got = pick(seen);
-        c.jutsu.push(got); c.copied = (c.copied || 0) + 1;
-        P(L, "Your Sharingan took " + got + " off " + foe + " while they were still using it.", "e");
-      }
-    }
   } else if (!b.fled) eyeEdge(c, L, 16);
 }
 
@@ -471,11 +462,11 @@ export function strongestAlive(c) {
   /* the same names the Bingo Book would show: nobody from an age that has not come, nobody already beaten, nobody pulled back from the dead */
   return (c.roster || []).filter((id) => NAMED[id] && !isGone(c, id) && !isPlayerNamed(c, id) && (namedAge(c, id) == null || namedAge(c, id) >= 14)
     && !(c.defeated || []).includes(NAMED[id].name) && (NAMED_ERA[id] === undefined || NAMED_ERA[id] <= eraIndex(c)) && !/Reanimated/.test(NAMED[id].title || ""))
-    .sort((a, b) => NAMED[b].lvl - NAMED[a].lvl)[0] || null;
+    .sort((a, b) => lvlOf(c, b) - lvlOf(c, a))[0] || null;
 }
 
 export function kageTargets(c) {
-  return VILLAGES.filter((v) => villageExists(c, v.id)).map((v) => {
+  return VILLAGES.filter((v) => there(c, v.id)).map((v) => {
     const ln = c.line && c.line[v.id];
     const id = ln && ln.current && ln.current.id;
     if (!id || !NAMED[id] || isGone(c, id) || isPlayerNamed(c, id)) return null;

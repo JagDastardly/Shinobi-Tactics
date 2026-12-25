@@ -1,10 +1,12 @@
 {
   "name": "shinobi-tactics",
-  "version": "19.0.0",
+  "version": "19.1.0",
   "private": true,
   "license": "MIT",
   "author": "JagDastardly",
-  "contributors": ["zoned2042 (shinobi-life, the original project)"],
+  "contributors": [
+    "zoned2042 (shinobi-life, the original project)"
+  ],
   "description": "Shinobi Tactics: a Naruto-inspired life simulator with a tactics battlefield.",
   "type": "module",
   "scripts": {
@@ -16,10 +18,14 @@
     "balance": "node tools/balance.mjs",
     "releases": "node tools/releases.mjs",
     "paths": "node tools/paths.mjs",
+    "growth": "node tools/growth.mjs",
+    "children": "node tools/children.mjs",
     "families": "node tools/families.mjs",
     "inventions": "node tools/inventions.mjs",
     "build": "npm run build:css && npm run build:js",
-    "test": "node tests/run.cjs"
+    "test": "node tests/run.cjs",
+    "destiny": "node tools/destiny.mjs",
+    "people": "node tools/people.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

@@ -5,7 +5,7 @@ import { BEASTS, VILLAGES } from "../data/villages.js";
 import { MOVES } from "../data/jutsu.js";
 import { ERAS, NAMED, NAMED_ERA, eraIndex, eraOf, rankLabel } from "../data/shinobi.js";
 import { hasDefected, livingRoster, namedClan, namedVillage } from "./named.js";
-import { DEATH_HOW, DEATH_YEAR, TIMELINE, isGone, namedAge } from "./calendar.js";
+import { DEATH_HOW, DEATH_YEAR, TIMELINE, isGone, namedAge, lvlOf } from "./calendar.js";
 import { GREAT_WARS, JUTSU_ORIGIN, namedName, namedTitle, villageExists } from "./kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { CANON_HOSTS, beastLabel, vName2 } from "./incidents.js";
@@ -58,8 +58,8 @@ export function historyPeople(c, filter) {
     if (filter === "dead") return isGone(c, id);
     if (filter === "alive") return !isGone(c, id);
     return true;
-  }).sort((a2, b2) => (NAMED[b2].lvl || 0) - (NAMED[a2].lvl || 0)).map((id) => ({
-    id, name: namedName(c, id), title: namedTitle(c, id), lvl: NAMED[id].lvl,
+  }).sort((a2, b2) => lvlOf(c, b2) - lvlOf(c, a2)).map((id) => ({
+    id, name: namedName(c, id), title: namedTitle(c, id), lvl: lvlOf(c, id),
     desc: NAMED[id].desc, village: namedVillage(id), clan: namedClan(id),
     died: DEATH_YEAR[id], how: DEATH_HOW[id], gone: isGone(c, id), sig: NAMED[id].sig,
   }));
@@ -126,7 +126,7 @@ export function lightRosterFor(vid, year) {
     const idx = Math.max(0, ROLL_RANKS.indexOf(r));
     const base = [8, 14, 20, 26, 30, 40][idx] || 14;
     for (let i = 0; i < n; i++) {
-      out.push({ name: randName(roll(50) ? "m" : "f"), rank: r, age: base + rr(0, 9), pw: [14, 30, 48, 62, 78, 88][idx] + rr(-6, 8) });
+      out.push({ name: randName(roll(50) ? "m" : "f"), rank: r, age: base + rr(0, 9), pw: [10, 26, 42, 52, 60, 70][idx] + rr(-5, 6) });
     }
   });
   _lightRollCache[key] = out;
@@ -146,12 +146,12 @@ export function villageRoll(c, vid) {
   const rows = VILLAGE_SHAPE.map((slot) => {
     let people = [];
     if (slot.r === "Kage") {
-      people = kage ? [{ name: kage.name, note: kage.title, pw: kage.named && NAMED[kage.named] ? NAMED[kage.named].lvl : (kage.name === c.name ? power(c) : 88), you: mine && kage.name === c.name, age: kage.name === c.name ? c.age : namedAge(c, kage.named) }] : [];
+      people = kage ? [{ name: kage.name, note: kage.title, pw: kage.named && NAMED[kage.named] ? lvlOf(c, kage.named) : (kage.name === c.name ? power(c) : 88), you: mine && kage.name === c.name, age: kage.name === c.name ? c.age : namedAge(c, kage.named) }] : [];
     } else if (slot.r === "Jonin") {
-      people = named.filter((id) => (NAMED[id].lvl || 0) >= 74).map((id) => ({ name: NAMED[id].name, note: namedTitle(c, id), pw: NAMED[id].lvl, named: id, age: namedAge(c, id) }));
+      people = named.filter((id) => lvlOf(c, id) >= 74).map((id) => ({ name: NAMED[id].name, note: namedTitle(c, id), pw: lvlOf(c, id), named: id, age: namedAge(c, id) }));
       if (mine && rankLabel(c, c.rank) === "Jonin") people.push({ name: c.name, note: c.canonId && NAMED[me] ? NAMED[me].title : "you", pw: power(c), you: true });
     } else if (slot.r === "Special Jonin") {
-      people = named.filter((id) => (NAMED[id].lvl || 0) >= 60 && (NAMED[id].lvl || 0) < 74).map((id) => ({ name: NAMED[id].name, note: namedTitle(c, id), pw: NAMED[id].lvl, named: id, age: namedAge(c, id) }));
+      people = named.filter((id) => lvlOf(c, id) >= 60 && lvlOf(c, id) < 74).map((id) => ({ name: NAMED[id].name, note: namedTitle(c, id), pw: lvlOf(c, id), named: id, age: namedAge(c, id) }));
     }
     /* the actual roll: named people with ages who came up through the ranks */
     if (mine && c.roll && c.roll[vid]) {

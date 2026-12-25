@@ -1,7 +1,8 @@
 /* The calendar: births, deaths, eras by year */
 import "./named.js"; /* load order: keep this line first */
-import { newsItem } from "../data/shinobi.js";
-import { cap } from "./kagelines.js";
+import { NAMED, newsItem } from "../data/shinobi.js";
+import { mostAt, riseAt } from "../core/grown.js";
+import { AGELESS, cap } from "./kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { vName2 } from "./incidents.js";
 import { P } from "../core/helpers.js";
@@ -64,6 +65,14 @@ export function namedAge(c, id) {
   const end = DEATH_YEAR[id] != null && c.year > DEATH_YEAR[id] ? DEATH_YEAR[id] : c.year;
   const a = end - b;
   return a >= 0 && a < 130 ? a : null;
+}
+
+/* How strong somebody famous is this year. NAMED has them at their best, and nobody is at their best at nine: the ones people
+   write books about get there sooner than others do, at about twenty. Everything that shows, ranks or fights a name goes through
+   here, never through NAMED[id].lvl. Somebody the calendar knows nothing about is as strong as it says */
+export function lvlOf(c, id) {
+  const N = NAMED[id]; if (!N) return 0; const l = N.lvl || 0, b = BORN_YEAR[id]; if (b == null || AGELESS.includes(id) || !c || !c.year) return l;
+  const a = Math.max(0, (DEATH_YEAR[id] != null ? Math.min(c.year, DEATH_YEAR[id]) : c.year) - b); return a >= 21 ? l : Math.round(Math.min(l * riseAt(a), mostAt(a, l >= 94 ? 2 : 0)));
 }
 
 export const DEATH_YEAR = {

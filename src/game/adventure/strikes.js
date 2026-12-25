@@ -1,5 +1,6 @@
 /* Strikes */
 import "../life/folk.js"; /* load order: keep this line first */
+import { lvlOf } from "../world/calendar.js";
 import { ENEMIES, NAMED, NAMED_ERA, eraIndex, eraOf, freshName, newsItem } from "../data/shinobi.js";
 import { isDead, isHeld, namedVillage } from "../world/named.js";
 import { addTitle, cap, livingAge, namedTitle, villageExists } from "../world/kagelines.js";
@@ -53,20 +54,20 @@ export function strikeAlive(c, id) {
   return (c.roster || []).includes(id);
 }
 
-export const stageLvl = (s) => (NAMED[s.key] ? NAMED[s.key].lvl : ENEMIES[s.key] ? ENEMIES[s.key].lvl : 50);
+export const stageLvl = (s) => (NAMED[s.key] ? s.lvl || NAMED[s.key].lvl : ENEMIES[s.key] ? ENEMIES[s.key].lvl : 50);
 
-export const stNamed = (c, id) => ({ key: id, id, n: NAMED[id].name, t: namedTitle(c, id) });
+export const stNamed = (c, id) => ({ key: id, id, lvl: lvlOf(c, id), n: NAMED[id].name, t: namedTitle(c, id) });
 
 /* a stage with no name yet: it gets one when you actually set out, so the list does not reshuffle every time it is drawn */
 export const stGen = (key, t) => ({ key, gen: true, n: null, t });
 
 export function strongestLast(c, ids, max) {
-  return ids.filter((x) => strikeAlive(c, x)).sort((a, b) => NAMED[a].lvl - NAMED[b].lvl).slice(-max).map((x) => stNamed(c, x));
+  return ids.filter((x) => strikeAlive(c, x)).sort((a, b) => lvlOf(c, a) - lvlOf(c, b)).slice(-max).map((x) => stNamed(c, x));
 }
 
 /* every named shinobi you could go after, strongest first */
 export function strikeTargets(c) {
-  return Object.keys(NAMED).filter((id) => strikeAlive(c, id)).sort((a, b) => NAMED[b].lvl - NAMED[a].lvl);
+  return Object.keys(NAMED).filter((id) => strikeAlive(c, id)).sort((a, b) => lvlOf(c, b) - lvlOf(c, a));
 }
 
 /* the people who would be with them: their partner, their team, or the guard their seat comes with */
@@ -77,11 +78,11 @@ export function strikeEscorts(c, id) {
   (STRIKE_TEAMS[id] || []).forEach((x) => { if (ok(x) && !ids.includes(x)) ids.push(x); });
   const v = namedVillage(id);
   if (ids.length < 2 && v) {
-    const more = (c.roster || []).filter((x) => ok(x) && !ids.includes(x) && namedVillage(x) === v && NAMED[x].lvl < NAMED[id].lvl && !isKageId(x));
-    more.sort((a, b) => NAMED[b].lvl - NAMED[a].lvl);
+    const more = (c.roster || []).filter((x) => ok(x) && !ids.includes(x) && namedVillage(x) === v && lvlOf(c, x) < lvlOf(c, id) && !isKageId(x));
+    more.sort((a, b) => lvlOf(c, b) - lvlOf(c, a));
     ids = ids.concat(more);
   }
-  const out = ids.slice(0, 2).sort((a, b) => NAMED[a].lvl - NAMED[b].lvl).map((x) => stNamed(c, x));
+  const out = ids.slice(0, 2).sort((a, b) => lvlOf(c, a) - lvlOf(c, b)).map((x) => stNamed(c, x));
   const seat = isKageId(id) || (v && c.kages && c.kages[v] && c.kages[v].named === id);
   while (out.length < 2) out.unshift(stGen(seat ? "guard" : "jonin", seat ? "Kage's guard" : "Bodyguard of " + NAMED[id].name));
   return out;

@@ -180,7 +180,7 @@ Root of the World|-|5|nin|96|38|-|pin,leech,crack|burst5|It comes up from very f
 # Uchiha
 Fan of Cinders|Fire|2|nin|44|16|-|push,burn|cone3|One sweep of the war fan, and everything that was glowing is moving.
 Red Moon Glance|-|4|gen|72|28|-|snap,pin|one6|They looked up at the wrong moment, which was the one you chose.
-Phoenix Descending|Fire|4|nin|80|31|-|flurry,burn|burst5|It comes down out of the smoke with its wings open.
+Phoenix Descending|Fire|4|nin|77|31|-|flurry,burn|burst5|It comes down out of the smoke with its wings open.
 # Senju
 Hundred-Year Seed|Wood Release|3|nin|-|24|-|pin,leech|one5|You threw it at them an hour ago. It has been growing.
 Quiet Hand of the Forest|-|5|heal|78|36|-|-|one3|Everybody who has ever been buried under those trees gives a little.
@@ -282,6 +282,8 @@ LIST.trim().split("\n").forEach((l) => {
 });
 /* a few that were already in the game and belong to a house */
 [["Nara", "Shadow Possession Jutsu", 3], ["Nara", "Shadow Possession", 3], ["Yamanaka", "Mind Body Switch Jutsu", 3], ["Akimichi", "Butterfly Bullet Bombing", 3], ["Inuzuka", "Fang Passing Fang", 3], ["Yotsuki", "Lariat", 4], ["Uchiha", "Uchiha Flame Formation", 5]].forEach(([h, n, t]) => { if (!MOVES[n]) return; MOVES[n].house = h; if (n !== "Shadow Possession") { JUTSU[h].push([n, t]); CLAN_ARTS[h].push(n); } });
+/* two that nearly won an even fight on their own */
+["Fire Style: Great Fire Destruction", "Uchiha Flame Formation"].forEach((n) => { const m = MOVES[n]; if (m) m.pow = Math.round(m.pow * 0.95); });
 
 /* ---- the new releases ---- */
 ["Swift Release", "Steel Release", "Crystal Release", "Mud Release", "Blaze Release", "Dark Release"].forEach((n) => { if (!ADVANCED.includes(n)) ADVANCED.push(n); });

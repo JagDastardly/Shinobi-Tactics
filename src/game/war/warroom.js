@@ -1,5 +1,6 @@
 /* The War Room: armies, orders, plans, peace, occupation */
 import "../world/pulse.js"; /* load order: keep this line first */
+import { lvlOf } from "../world/calendar.js";
 import { BEASTS, CLANS, VILLAGES } from "../data/villages.js";
 import { MOVES } from "../data/jutsu.js";
 import { NAMED, NAMED_ERA, eraIndex, eraOf, freshName, newsItem } from "../data/shinobi.js";
@@ -17,7 +18,7 @@ import { v12CouncilVoice } from "../world/legacy.js";
 import { addTitle, cap, livingAge, villageExists } from "../world/kagelines.js";
 import { MAP_POS } from "../world/news.js";
 import { allyEntry, committedAllies, foeWill, joinList, knockFoeOut, liveFoes, lowerName } from "./greatwars.js";
-import { vName2 } from "../world/incidents.js";
+import { vName2, there } from "../world/incidents.js";
 import { P, cl, pick, roll, rr } from "../core/helpers.js";
 import { isPlayerNamed } from "../world/court.js";
 
@@ -111,7 +112,7 @@ export function warRole(c) {
 
 export function commanderPool(c, vid, n, clan) {
   const ids = Object.keys(NAMED).filter((id) => (clan ? namedClan(id) === clan : namedVillage(id) === vid) && !isDead(c, id) && !isPlayerNamed(c, id) && (NAMED_ERA[id] === undefined || NAMED_ERA[id] <= eraIndex(c)) && (() => { const a = livingAge(c, id); return a != null ? a >= 20 && a <= 80 : (c.roster || []).includes(id); })());
-  ids.sort((a, b) => (CANON_GENERALS[b] ? 20 : 0) + NAMED[b].lvl - ((CANON_GENERALS[a] ? 20 : 0) + NAMED[a].lvl));
+  ids.sort((a, b) => (CANON_GENERALS[b] ? 20 : 0) + lvlOf(c, b) - ((CANON_GENERALS[a] ? 20 : 0) + lvlOf(c, a)));
   const out = ids.slice(0, n).map((id) => ({ name: NAMED[id].name, id, traits: (CANON_GENERALS[id] || [pick(Object.keys(GEN_TRAITS))]).slice(0, 3) }));
   while (out.length < n) { const t = Object.keys(GEN_TRAITS); out.push({ name: freshName(c, clan && clan !== "Civilian-born" ? clan : null), id: null, traits: [pick(t), pick(t)].filter((x, i, a) => a.indexOf(x) === i) }); }
   return out;
@@ -682,7 +683,7 @@ export function warMonth(c, L, quiet) {
       chron(c, { cat: "war", big: true, txt: cap(w.side) + " occupies the border country of " + (f.kind === "village" ? "the " + landOf(f.key) : f.name) + " past " + F.site + "." });
       if (!R.occ[f.key]) { R.occ[f.key] = { mode: null, control: 30, resist: 20, since: c.year, site: F.site, land: f.kind === "village" ? landOf(f.key) : f.name, name: f.name }; ev.push(["You hold ground in " + (f.kind === "village" ? "the " + landOf(f.key) : f.name) + " now. Somebody has to decide how it is governed.", "e"]); }
     }
-    if (F.occupied && f.kind === "village") { const L2 = landAt(c, f.key); if (L2) { L2.prosper = cl(L2.prosper - 1); if (roll(R.roe.civilians ? 7 : 14)) { const W = c.world || {}; (W.refugees || (W.refugees = [])).push({ from: f.key, to: pick(VILLAGES.filter((v) => villageExists(c, v.id) && v.id !== f.key && v.id !== c.village).map((v) => v.id)) || null, n: rr(1, 4), year: c.year }); } } }
+    if (F.occupied && f.kind === "village") { const L2 = landAt(c, f.key); if (L2) { L2.prosper = cl(L2.prosper - 1); if (roll(R.roe.civilians ? 7 : 14)) { const W = c.world || {}; (W.refugees || (W.refugees = [])).push({ from: f.key, to: pick(VILLAGES.filter((v) => there(c, v.id) && v.id !== f.key && v.id !== c.village).map((v) => v.id)) || null, n: rr(1, 4), year: c.year }); } } }
     if (F.line >= 92) { f.will = cl(foeWill(f) - 8); if (!F.siege) { F.siege = c.year; chron(c, { cat: "war", big: true, txt: "The siege of " + (f.kind === "village" ? vName2(f.key) : f.name) + " begins. " + cap(w.side) + " is at their gates." }); mine.forEach((a) => a.honors.push({ n: "Siege of " + (f.kind === "village" ? vName2(f.key) : f.name), y: c.year, r: "Victory" })); } }
     if (F.line <= 8 && Ld) { Ld.prosper = cl(Ld.prosper - 2); if (!F.atWalls) { F.atWalls = c.year; c.burnt = { n: 2, by: cap(f.army) }; chron(c, { cat: "war", big: true, txt: cap(f.army) + " reaches the walls of " + (villageExists(c, c.village) ? vName2(c.village) : preVillage(c) ? "the " + myClanWord(c) + " compound" : "your home") + "." }); momentOf(c, "THEY ARE AT THE WALLS", cap(f.army) + " has broken through at " + F.site + ".", "blood"); } }
     if (O.scorched) {
@@ -759,7 +760,7 @@ export function warMonth(c, L, quiet) {
   if (Ld) {
     Ld.prosper = cl(Ld.prosper - ((pr.prosper || 0) / 1.5) * (dc.prosper || 1) + (A.relief >= 18 ? 0.5 : 0));
     if (A.medicine < 10 && casM > 1500) { Ld.shortage = "medicine"; Ld.price = Math.min(260, Ld.price + 2); }
-    if (pr.refugees && roll(20)) { const W = c.world || {}; (W.refugees || (W.refugees = [])).push({ from: c.village, to: pick(VILLAGES.filter((v) => villageExists(c, v.id) && v.id !== c.village && !atWarWith(c, v.id).length).map((v) => v.id)) || null, n: rr(1, 3), year: c.year }); }
+    if (pr.refugees && roll(20)) { const W = c.world || {}; (W.refugees || (W.refugees = [])).push({ from: c.village, to: pick(VILLAGES.filter((v) => there(c, v.id) && v.id !== c.village && !atWarWith(c, v.id).length).map((v) => v.id)) || null, n: rr(1, 3), year: c.year }); }
   }
   /* the politics of it */
   polAdd(R, "civilian", -casM / 1500 - (R.priority === "total" ? 1.5 : 0) + (A.relief - 10) / 10 + (dc.exhaust ? 0.5 : 0));
@@ -875,7 +876,7 @@ export function councilDecide(c, L, choice) {
   if (choice === "hold") { Object.values(R.fronts).forEach((F) => { if (!["defend"].includes(F.order)) F.order = "hold"; }); polAdd(R, "military", 2); P(L, "The council agreed: hold. Every front was told to dig in.", "n"); }
   else if (choice === "attack") { const k = K.soft || K.weak; if (k && R.fronts[k]) R.fronts[k].order = "attack"; polAdd(R, "military", 5); polAdd(R, "civilian", -3); P(L, "The council agreed: attack at " + ((R.fronts[k] || {}).site || "the front") + ".", "n"); }
   else if (choice === "aid") {
-    const cand = VILLAGES.filter((v) => villageExists(c, v.id) && v.id !== c.village && !foes.some((f) => f.key === v.id) && !(w.allies || []).some((a) => a.key === v.id && a.committed) && !atWarWith(c, v.id).length);
+    const cand = VILLAGES.filter((v) => there(c, v.id) && v.id !== c.village && !foes.some((f) => f.key === v.id) && !(w.allies || []).some((a) => a.key === v.id && a.committed) && !atWarWith(c, v.id).length);
     const pickV = pick(cand);
     if (pickV && roll(cl(30 + c.standing / 3 + attitudeOf(c, pickV.id).score * 3, 10, 85))) {
       const ae = allyEntry(c, pickV.id, true); w.allies = (w.allies || []).filter((a) => a.key !== pickV.id).concat([ae]);

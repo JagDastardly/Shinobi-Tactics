@@ -2,12 +2,13 @@
    The whole thing lives in c.chunin, so it survives closing the tab. The judges mark all
    three parts, which means you can lose in the ring and still be promoted, or win it and not. */
 import { P, cl, pick, randName, roll, rr, power } from "../core/helpers.js";
+import { mostAt } from "../core/grown.js";
 import { newsItem } from "../data/shinobi.js";
 import { VILLAGES } from "../data/villages.js";
 import { chron } from "../world/chronicle.js";
 import { addTitle, villageExists } from "../world/kagelines.js";
 import { remember } from "../world/memory.js";
-import { vName2 } from "../world/incidents.js";
+import { vName2, there } from "../world/incidents.js";
 import { F, bond } from "./arcs.js";
 import { odds, oddsWord, tryOdds } from "./scenes.js";
 import { lucky } from "../core/luck.js";
@@ -19,7 +20,7 @@ const chance = (c, stat, dc, x) => oddsWord(o2(c, stat, dc, x));
 const hit = (c, stat, dc, x) => tryOdds(o2(c, stat, dc, x));
 
 export function beginChunin(c) {
-  const open = VILLAGES.filter((v) => villageExists(c, v.id));
+  const open = VILLAGES.filter((v) => there(c, v.id));
   const host = roll(45) ? c.village : pick(open).id;
   const mates = (c.team || []).filter((t) => t.alive).slice(0, 2).map((t) => ({ name: t.name, ours: true }));
   while (mates.length < 2) mates.push({ name: randName(roll(50) ? "m" : "f"), ours: true, lent: true });
@@ -89,16 +90,16 @@ function ring(c, E) {
   const list = [{ name: c.name, me: true, v: c.village, pw: power(c) }];
   if (c.rival && c.rival.alive !== false && !c.rival.chunin) list.push({ name: c.rival.name, v: c.village, pw: power(c) + rr(-6, 8), rival: true });
   E.mates.forEach((m) => { if (list.length < 4) list.push({ name: m.name, v: c.village, pw: power(c) + rr(-9, 4), mate: true }); });
-  const vs = VILLAGES.filter((v) => villageExists(c, v.id) && v.id !== c.village);
+  const vs = VILLAGES.filter((v) => there(c, v.id) && v.id !== c.village);
   while (list.length < 8) list.push({ name: randName(roll(50) ? "m" : "f"), v: vs.length ? pick(vs).id : c.village, pw: power(c) + rr(-10, 9) });
-  list.forEach((x) => { x.st = pick(STYLES); });
+  list.forEach((x) => { x.st = pick(STYLES); if (!x.me) x.pw = Math.min(x.pw, Math.max(x.rival ? power(c) + 3 : 0, mostAt(Math.max(14, c.age || 0)))); });
   E.alive = shuffle(list); E.line = [];
 }
 export const opponent = (E) => { const i = E.alive.findIndex((x) => x.me); return i < 0 ? null : E.alive[i % 2 ? i - 1 : i + 1]; };
 export const ROUND = ["Quarter-final", "Semi-final", "Final"];
 export const chuninFight = (c) => {
   const E = c.chunin;
-  if (E.stage === "forest") { const a = FOREST[E.card].a.find((x) => x.fight); return { key: "genin", adv: E.cond < 40 ? -1 : a.fight.adv || 0, line: a.fight.line, who: null, title: "Genin, " + vName2(pick(VILLAGES.filter((v) => villageExists(c, v.id))).id) }; }
+  if (E.stage === "forest") { const a = FOREST[E.card].a.find((x) => x.fight); return { key: "genin", adv: E.cond < 40 ? -1 : a.fight.adv || 0, line: a.fight.line, who: null, title: "Genin, " + vName2(pick(VILLAGES.filter((v) => there(c, v.id))).id) }; }
   const o = opponent(E); return { key: E.round === 2 ? "chunin" : "genin", adv: E.round === 0 ? 1 : E.round === 1 ? 0 : 1, line: "The proctor drops a hand. " + o.name + " " + o.st + ".", who: o.name, title: "Genin, " + vName2(o.v) };
 };
 /* called when a fight that belongs to the exam is over */

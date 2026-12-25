@@ -11,12 +11,12 @@ const { open } = require('./lib/harness.cjs');
   const { page, T, wait, clear, save, inject, bodyTxt, press, dest, ageOnce, settle, fightTo, newLife, clickOv, modalTxt } = H;
   const chapter = () => page.evaluate(() => (document.querySelector('.v13-chapter') || {}).innerText || '');
   const main = () => page.evaluate(() => (document.querySelector('.v13-main') || {}).innerText || '');
-  const cardBtn = (k, re) => page.evaluate(([k, re]) => {
+  const cardBtn = async (k, re) => { await page.evaluate((k) => { const b = document.querySelector('[data-place-line="' + k + '"]'); if (b) b.click(); }, k); await wait(150); return page.evaluate(([k, re]) => {
     const el = document.querySelector('.v13-place[data-place="' + k + '"]');
     const b = el && [...el.querySelectorAll('button')].find((x) => new RegExp(re).test(x.innerText.trim()) && !x.disabled);
     if (b) { b.click(); return b.innerText.split('\n')[0]; }
     return null;
-  }, [k, re]);
+  }, [k, re]); };
   const calm = "c.dilemma=null; c.eyeAwake=null; c.broadcast=null; c.patrol=null; c.hit=null; c.raid=null; c.canonRun=null;";
   /* an exam is a run of attempts and fights; play it through */
   const EXAM_BACK = 'Attempt ·|Step into the ring|CHOOSE YOUR PATH|YOUR NEXT CHAPTER';
@@ -94,7 +94,7 @@ const { open } = require('./lib/harness.cjs');
   for (let k = 0; k < 12 && !jon; k++) {
     await inject("const c=s.c; " + calm + " c.actions=4; c.chuninYears=3; c.joninVacancy=true; c.standing=100; ['nin','tai','gen','cha','con','spd','str','int'].forEach(x=>c.stats[x]=99); c.age=Math.max(c.age,19); c.year=(c.birthYear||0)+c.age;");
     await dest('Explore');
-    const opened = await cardBtn('desk', '^Rank and promotion$'); await wait(300);
+    const opened = await cardBtn('tower', '^Rank and promotion$'); await wait(300);
     const asked = await press('^Accept '); await wait(400); await settle();
     const sv2 = await save();
     jon = sv2.c.rank >= 4;
@@ -164,16 +164,16 @@ const { open } = require('./lib/harness.cjs');
 
   /* ---------- death ---------- */
   let t = '';
-  for (let k = 0; k < 10 && !/THE MISSION ENDS/.test(t); k++) {
+  for (let k = 0; k < 10 && !/THE MISSION ENDS|THE END OF A LIFE/.test(t); k++) {
     await inject("const c=s.c; " + calm + " c.cheats.god=false; c.health=0; c.age=Math.max(c.age,90); c.year=(c.birthYear||0)+c.age; c.actions=0;");
     await ageOnce(); await wait(900);
     t = await bodyTxt();
   }
-  T('F16 death ends on the record of the whole life', /THE MISSION ENDS/.test(t), t.slice(0, 160));
+  T('F16 death ends on the record of the whole life', /THE MISSION ENDS|THE END OF A LIFE/.test(t), t.slice(0, 160));
 
   /* ---------- the child plays on ---------- */
   /* with a grown child the record screen offers them by name; otherwise, a relative */
-  const played = (await press('^Play on as ' + heir)) || (await press('^Play on as a relative'));
+  const played = (await press('^' + heir + '[\\s\\S]*Play on')) || (await press('^Play on as a relative'));
   await wait(900);
   for (let i = 0; i < 6 && await page.locator('.arr-wrap').count(); i++) { await page.mouse.click(600, 700); await wait(300); }
   await clear();

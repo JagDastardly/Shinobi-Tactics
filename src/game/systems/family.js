@@ -9,7 +9,7 @@ import "../world/incidents.js";
 import { F, bond } from "./arcs.js";
 import { ageWord, gradAge } from "./gradlaw.js";
 import { odds, oddsWord, queueScene, scenes, tryOdds } from "./scenes.js";
-import { onYear } from "./registry.js";
+import { ask, onYear } from "./registry.js";
 
 /* ---------- what a husband or wife wants ---------- */
 export const WANTS = {
@@ -126,7 +126,7 @@ scenes({
     head: "YOUR CHILD", t: (c, s, p) => (gradAge(c) <= 9 ? "They have sent a headband. It is too big." : F(p) + " is old enough"),
     d: (c, s, p) => "The age here is " + ageWord(gradAge(c)) + ", and " + F(p) + " is " + p.age + ". The letter came this morning. " + (p.lean === "own" ? F(p) + " has read it and has not said anything, and is looking at you to see what your face does." : F(p) + " has read it out loud to you, twice, and once to the cat."),
     a: [
-      { t: "Tie it on for them", e: (c, L, s, p) => { p.path = "shinobi"; p.grad = c.year; p.pw += rr(4, 9); bond(p, p.lean === "own" ? -2 : 12); P(L, "You had to double the knot. " + F(p) + " went down the street with " + kR(p) + " chin up so that it would not slip over " + kR(p) + " eyes.", "e"); chron(c, { cat: "people", line: c.name, txt: p.name + ", child of " + c.name + ", graduates at " + p.age + "." }); } },
+      { t: "Tie it on for them", e: (c, L, s, p) => { p.path = "shinobi"; p.grad = c.year; ask("teachKid", c, p, rr(4, 9)); bond(p, p.lean === "own" ? -2 : 12); P(L, "You had to double the knot. " + F(p) + " went down the street with " + kR(p) + " chin up so that it would not slip over " + kR(p) + " eyes.", "e"); chron(c, { cat: "people", line: c.name, txt: p.name + ", child of " + c.name + ", graduates at " + p.age + "." }); } },
       { t: "“You do not have to.”", e: (c, L, s, p) => { const out = p.lean === "own" || roll(30); p.grad = c.year; p.path = out ? "civilian" : "shinobi"; bond(p, 14); P(L, out ? "It was as if you had taken something heavy off " + kM(p) + ". " + F(p) + " is apprenticed to a bookbinder, and comes home with glue in " + kR(p) + " hair." : "“I know,” " + F(p) + " said. “That is why I want to.” " + F(p) + " tied it on without help.", "g"); } },
       { t: "Hold them back a year", s: "The tower will ask why.", e: (c, L, s, p) => { p.hold = c.year + 1; bond(p, p.lean === "duty" ? -10 : 6); c.standing = cl(c.standing - 3); P(L, p.lean === "duty" ? F(p) + " did not speak to you for a week, and then only to ask whether it was a year exactly." : "You wrote that " + F(p) + " had a cough. " + F(p) + " coughed at the clerk, very badly.", "n"); } },
     ],
@@ -135,18 +135,18 @@ scenes({
     head: "YOUR CHILD", t: (c, s, p) => F(p) + " came home quiet",
     d: (c, s, p) => F(p) + " is " + p.age + ". There was a job, and there was somebody in the way, and " + F(p) + " has washed " + kR(p) + " hands so many times that the knuckles have opened. " + F(p) + " wants to know if it is supposed to feel like this.",
     a: [
-      { t: "“Yes. Be glad it does.”", e: (c, L, s, p) => { bond(p, 14); p.pw += 3; P(L, F(p) + " slept in your doorway that night, like a much smaller child. Neither of you has mentioned it.", "e"); } },
+      { t: "“Yes. Be glad it does.”", e: (c, L, s, p) => { bond(p, 14); ask("teachKid", c, p, 3); P(L, F(p) + " slept in your doorway that night, like a much smaller child. Neither of you has mentioned it.", "e"); } },
       { t: "Tell them about yours", e: (c, L, s, p) => { bond(p, 18); c.health = cl(c.health - 3); P(L, "You had never told anybody in the family. " + F(p) + " listened to all of it, and then made the tea.", "e"); } },
-      { t: "“You will get used to it.”", e: (c, L, s, p) => { bond(p, -8); p.pw += 8; p.hard = true; P(L, "And " + kT(p) + " did. You were right. You have wondered since whether that was a thing to be right about.", "b"); } },
+      { t: "“You will get used to it.”", e: (c, L, s, p) => { bond(p, -8); ask("teachKid", c, p, 8); p.hard = true; P(L, "And " + kT(p) + " did. You were right. You have wondered since whether that was a thing to be right about.", "b"); } },
     ],
   },
   "kid:leave": {
     head: "YOUR CHILD", t: (c, s, p) => F(p) + " has something to tell you",
     d: (c, s, p) => (p.path === "civilian" ? F(p) + " has been offered a shop, two countries away, by somebody " + kT(p) + " would like you to meet. " : F(p) + " has been offered a mask. It does not have a name on the back, and " + kT(p) + " is not supposed to have told you. ") + F(p) + " is " + p.age + ", and has already decided. " + F(p) + " is telling you, and would like very much for you to be all right about it.",
     a: [
-      { t: "Be all right about it", e: (c, L, s, p) => { bond(p, 16); if (p.path === "civilian") p.away = true; else { p.anbu = true; p.pw += 8; } P(L, "You were very nearly convincing. " + F(p) + " hugged you anyway, hard, and for slightly too long.", "e"); } },
-      { t: "Say what you are afraid of", e: (c, L, s, p) => { bond(p, 8); const stay = roll(35); if (!stay) { if (p.path === "civilian") p.away = true; else { p.anbu = true; p.pw += 8; } } P(L, stay ? F(p) + " thought about it for a week, and stayed. You are not sure that you did the right thing." : "“I know,” " + F(p) + " said. “I learned it from you.” And went.", "n"); } },
-      { t: "Forbid it", e: (c, L, s, p) => { bond(p, -28); if (p.path === "civilian") p.away = true; else { p.anbu = true; p.pw += 8; } P(L, F(p) + " went anyway. You have forbidden people to do things for a living, and none of them ever looked at you like that.", "b"); } },
+      { t: "Be all right about it", e: (c, L, s, p) => { bond(p, 16); if (p.path === "civilian") p.away = true; else { p.anbu = true; ask("teachKid", c, p, 8); } P(L, "You were very nearly convincing. " + F(p) + " hugged you anyway, hard, and for slightly too long.", "e"); } },
+      { t: "Say what you are afraid of", e: (c, L, s, p) => { bond(p, 8); const stay = roll(35); if (!stay) { if (p.path === "civilian") p.away = true; else { p.anbu = true; ask("teachKid", c, p, 8); } } P(L, stay ? F(p) + " thought about it for a week, and stayed. You are not sure that you did the right thing." : "“I know,” " + F(p) + " said. “I learned it from you.” And went.", "n"); } },
+      { t: "Forbid it", e: (c, L, s, p) => { bond(p, -28); if (p.path === "civilian") p.away = true; else { p.anbu = true; ask("teachKid", c, p, 8); } P(L, F(p) + " went anyway. You have forbidden people to do things for a living, and none of them ever looked at you like that.", "b"); } },
     ],
   },
 });

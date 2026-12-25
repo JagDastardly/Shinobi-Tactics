@@ -1,4 +1,5 @@
 /* actions/clans */
+import { lift } from "../core/grown.js";
 import { TT, freshName, newsItem } from "../data/shinobi.js";
 import { addTitle } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
@@ -91,7 +92,7 @@ export function foundClan(game, d) {
     };
     c.ryo -= FOUND_COST;
     registerClanKG(c);
-    c.clan = clanName; c.kg = abil;
+    c.clan = clanName; c.kg = abil; c.family = clanName;
     if (!c.clanMembers) c.clanMembers = {};
     c.clanMembers[clanName] = c.myClan.members;
     if (!c.clanHeads) c.clanHeads = {};
@@ -177,7 +178,7 @@ export function clanAct(game, kind, arg) {
       const raised = live.filter((m) => m.role === "Untested" || m.role === "Blooded").slice(0, 4);
       if (!raised.length) { P(L, "There is nobody left to bring on.", "n"); return; }
       raised.forEach((m) => {
-        m.pw = (m.pw || 20) + rr(6, 14);
+        lift(m, rr(6, 14), m.age || 26, { clan: 1, by: power(c) });
         if (m.role === "Untested" && m.pw > 34) m.role = "Blooded";
         else if (m.role === "Blooded" && m.pw > 52) m.role = "Warrior";
       });

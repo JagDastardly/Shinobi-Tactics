@@ -1,4 +1,6 @@
 /* actions/training */
+import { lvlOf } from "../world/calendar.js";
+import { lift, studentAge } from "../core/grown.js";
 import { dies } from "../systems/cellScenes.js";
 import { cellOf } from "../systems/cell.js";
 import { BAG_MAX, bag } from "../systems/craft.js";
@@ -28,7 +30,7 @@ import { open } from "../core/know.js";
 export function doTrain(game, reg) {
   const { doTrain, commit, spend, setModal } = game;
   commit((c, L) => {
-    if (!spend(c, "own")) { P(L, "There was no time left to train or study this year.", "n"); return; } c.yr = c.yr || {}; c.yr.work = (c.yr.work || 0) + 1;
+    if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; } c.yr = c.yr || {}; c.yr.work = (c.yr.work || 0) + 1;
     if (reg.nature) { trainNature(c, L); return; }
     const breakthrough = lucky(c, 12);
     const parts = [];
@@ -90,7 +92,7 @@ export function doDuty(game, d) {
       /* you saw something in one of them. If you already hold a cell it goes
          into them now; if you do not, it waits for the cell you are given. */
       const live = (c.students || []).filter((x) => x.alive);
-      if (live.length) { const st2 = pick(live); st2.pw = Math.min(99, st2.pw + rr(6, 12)); tail += " You started working on " + st2.name + " privately."; }
+      if (live.length) { const st2 = pick(live); lift(st2, rr(6, 12), studentAge(c, st2), { by: power(c) }); tail += " You started working on " + st2.name + " privately."; }
       else { c.scouted = (c.scouted || 0) + 1; tail += " You wrote the name down for when you are given a cell."; }
     }
 
@@ -122,13 +124,13 @@ export function buy(game, it) {
       if (it.id === "guard") { c.guardBattles += 3; P(L, "You hired a sword. He fights beside you for three battles.", "g"); }
       if (it.id === "contract") { c.summon = pick(SUMMONS); learn(c, L, "Summoning: Combat Beast", "You bought a contract with the " + c.summon + "."); }
       if (it.id === "retreat") {
-        if (!spend(c, "own")) { c.ryo += it.cost; P(L, "There was no time left to train or study this year.", "n"); return; }
+        if (!spend(c, "own")) { c.ryo += it.cost; P(L, "You had no Training actions left this year.", "n"); return; }
         const best = STAT_KEYS.map(([k]) => k).sort((a, b) => c.stats[b] - c.stats[a]).slice(0, 2);
         best.forEach((k) => { const g = Math.max(3, Math.round(11 * (1 - c.stats[k] / 150))); c.stats[k] = cl(c.stats[k] + g); P(L, "The retreat sharpened your " + STAT_KEYS.find((x) => x[0] === k)[1] + ".", "e"); });
         c.health = cl(c.health + 8);
       }
       if (it.id === "tutor") {
-        if (!spend(c, "own")) { c.ryo += it.cost; P(L, "There was no time left to train or study this year.", "n"); return; }
+        if (!spend(c, "own")) { c.ryo += it.cost; P(L, "You had no Training actions left this year.", "n"); return; }
         ["nin", "tai", "con", "int"].forEach((k) => { const g = Math.max(2, Math.round(7 * (1 - c.stats[k] / 145))); c.stats[k] = cl(c.stats[k] + g); });
         P(L, "A retired jonin drilled you for a full year. Everything sharpened.", "e");
       }
@@ -168,7 +170,7 @@ export function availableJutsu(game, c) { return open(c, { ready: true }).map((x
 export function studyPick(game, name) {
   const { studyPick, commit, spend, setModal } = game;
   commit((c, L) => {
-    if (!spend(c, "own")) { P(L, "There was no time left to train or study this year.", "n"); return; }
+    if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; }
     const mv = MOVES[name];
     if (!mv) return;
     const tier = mv.tier || 2;
@@ -177,12 +179,12 @@ export function studyPick(game, name) {
     const inArchive = !!(c.legacy && (c.legacy.jutsu || []).includes(name));
     const effort = Math.round((6 + c.stats.int * 0.16 + c.stats.con * 0.20
       + (c.specialty && mv.kind === c.specialty ? 5 : 0)
-      + (c.natures.includes(mv.nature) ? 5 : 0)) * (inArchive ? 1.9 : 1) * studyPace(c)); c.yr = c.yr || {}; c.yr.study = (c.yr.study || 0) + 1;
+      + (c.natures.includes(mv.nature) ? 5 : 0)) * (inArchive ? 1.9 : (c.shown || {})[name] ? 1.25 : 1) * studyPace(c)); c.yr = c.yr || {}; c.yr.study = (c.yr.study || 0) + 1;
     c.study.put += effort;
     const need = 18 + tier * 16;
     if (c.study.put >= need) {
       const nm = c.study.name;
-      c.study = null;
+      c.study = null; if (c.shown) delete c.shown[nm];
       learn(c, L, nm, inArchive
         ? "You had " + c.legacy.from + "'s own notes on it, in their own hand, and it came in half the time. " + nm + " is yours."
         : "It took " + Math.max(1, c.year - (c.study ? c.study.since : c.year)) + " and it is yours: " + nm + ".");
@@ -271,7 +273,7 @@ export function settle(game, kind) {
 
 /* what each answer to a broadcast is worth trying, out of 100. The window shows these and the roll uses them */
 export function broadcastOdds(c, b) {
-  const top = Math.max(...b.ids.map((id) => NAMED[id].lvl)), S = c.stats, owed = b.ids.some((id) => owes(c, id));
+  const top = Math.max(...b.ids.map((id) => lvlOf(c, id))), S = c.stats, owed = b.ids.some((id) => owes(c, id));
   return { send: cl(38 + S.int * 0.5 + c.standing * 0.2, 10, 88), sendtake: cl(12 + S.int * 0.4 + c.standing * 0.15, 5, 60), track: cl(30 + S.spd * 0.22 + S.int * 0.3 + S.con * 0.15 - top * 0.25, 8, 85), talk: cl((owed ? 60 : c.rogue ? 34 : 14) + (c.akaContact ? 12 : 0) + S.gen * 0.12 + S.int * 0.15, 5, 90) };
 }
 export const canTalkToThem = (c, b) => !!(c.rogue || c.akaContact || c.exAkatsuki || b.ids.some((id) => owes(c, id)) || ["charming", "gentle"].includes(temperOf(c)));
@@ -280,7 +282,7 @@ export function answerBroadcast(game, kind) {
   const b = c.broadcast;
   if (!b) return;
   if (kind === "go") {
-    const id = b.ids.map((x) => x).sort((x, y) => NAMED[y].lvl - NAMED[x].lvl)[0];
+    const id = b.ids.map((x) => x).sort((x, y) => lvlOf(c, y) - lvlOf(c, x))[0];
     startBattle(id, { type: "incident", id, all: b.ids }, 0,
       "You caught them on " + b.site + " with the smoke still up behind them. " + NAMED[id].name + " turned around first.");
     setModal(null); return;
@@ -296,7 +298,7 @@ export function answerBroadcast(game, kind) {
       const take = kind === "sendtake", id = b2.ids[b2.ids.length - 1];
       if (roll(take ? odds.sendtake : odds.send)) {
         c.standing = cl(c.standing + (take ? 13 : 9)); calm(5);
-        if (take) { c.broadcast = null; vaultAdmit(c, L, { name: NAMED[id].name, named: id, from: namedVillage(id), rank: namedRank(c, id), pw: NAMED[id].lvl, crime: "membership of " + b2.org }); c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(2, 4)); P(L, "They came back on the third day carrying a box made for one person, and " + NAMED[id].name + " was in it. The box is on its way to Tetsu.", "e"); newsItem(c, "A squad sent by " + c.name + " has taken " + NAMED[id].name + " alive.", "WAR", true); }
+        if (take) { c.broadcast = null; vaultAdmit(c, L, { name: NAMED[id].name, named: id, from: namedVillage(id), rank: namedRank(c, id), pw: lvlOf(c, id), crime: "membership of " + b2.org }); c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(2, 4)); P(L, "They came back on the third day carrying a box made for one person, and " + NAMED[id].name + " was in it. The box is on its way to Tetsu.", "e"); newsItem(c, "A squad sent by " + c.name + " has taken " + NAMED[id].name + " alive.", "WAR", true); }
         else { P(L, "Your squad reached " + b2.site + " in time to stop the second half of it. " + joinList(who) + " looked at the numbers and left.", "g"); newsItem(c, cap(c.founded ? c.founded.name : vName2(c.village)) + " put a team on the ground at " + b2.targetName + " within the day. " + joinList(who) + " broke off and withdrew.", "WAR", true); }
       } else {
         c.standing = cl(c.standing - 6);
@@ -329,7 +331,7 @@ export function answerBroadcast(game, kind) {
 export function kageJutsu(game, name) {
   const { kageJutsu, commit, spend, isLeader, setModal } = game;
   commit((c2, L2) => {
-    if (!spend(c2, "own")) { P(L2, "There was no time left to train or study this year.", "n"); return; }
+    if (!spend(c2, "own")) { P(L2, "You had no Training actions left this year.", "n"); return; }
     if (!isLeader(c2)) return;
     const m = MOVES[name]; if (!m) return;
     if (c2.jutsu.includes(name)) return;
@@ -352,7 +354,7 @@ export function kageJutsu(game, name) {
 export function learnForbidden(game, name) {
   const { learnForbidden, commit, spend, setModal } = game;
   commit((c2, L2) => {
-    if (!spend(c2, "own")) { P(L2, "There was no time left to train or study this year.", "n"); return; }
+    if (!spend(c2, "own")) { P(L2, "You had no Training actions left this year.", "n"); return; }
     const f = FORBIDDEN.find((x) => x.n === name); if (!f) return;
     if (c2.jutsu.includes(name)) return;
     if (f.req && !f.req(c2)) { P(L2, "You are not ready for this one. Not yet.", "b"); return; }
@@ -385,7 +387,7 @@ export function learnForbidden(game, name) {
 export function beastAct(game, id) {
   const { beastAct, commit, spend, setModal } = game;
   commit((c2, L2) => {
-    if (!spend(c2, "own")) { P(L2, "There was no time left to train or study this year.", "n"); return; }
+    if (!spend(c2, "own")) { P(L2, "You had no Training actions left this year.", "n"); return; }
     const b = c2.beast; if (!b) return;
     const act = BEAST_ACTS.find((a) => a.id === id); if (!act) return;
     const bd = BEASTS.find((x) => x.id === b.id);

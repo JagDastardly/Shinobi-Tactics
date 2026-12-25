@@ -16,7 +16,7 @@ export const TOUR = [
     { at: ".ch-nums", t: "Your numbers", d: "Health carries into fights, so going in hurt means starting hurt. Standing is what your village thinks of you. Any word here explains itself if you point at it.", go: (g) => tab(g, "overview") },
   ] },
   { id: "year", n: "A Year", basic: true, when: (g) => g.c.age >= 4 && g.c.actions > 0, can: (g) => g.c.age >= 4 && g.c.actions > 0, needs: "From four years old, with time left in the year.", steps: [
-    { at: ".tb", t: "What a year is made of", d: "Each dot is time you can spend. Training goes on yourself, People on the people around you. You get new time every year.", go: home },
+    { at: ".tb", t: "What a year is made of", d: "Each dot is one action. Use Training to improve a skill or study a technique, and People to spend time with somebody. You get new ones every year.", go: home },
     { at: '[data-do="train"]', t: "Train", d: "Open this to choose what to practise.", go: (g) => tab(g, "skills"), done: (g) => g.modal === "train" || !g.hasOwn },
     { at: ".sl-modal-sheet", t: "Choose one", d: "Each says which skills it raises. Pick whichever you like.", go: (g) => g.setModal("train"), done: (g, w) => ((g.c.yr || {}).work || 0) > w.work || !g.hasOwn },
     { at: '[data-row]', t: "Spend time with somebody", d: "Close bonds make training easier and steady you in a fight. Choose anybody here.", go: (g) => tab(g, "bonds"), done: (g, w) => g.c.actions < w.actions || g.c.actions < 1 || !g.canPeople },
@@ -24,7 +24,7 @@ export const TOUR = [
   ] },
   { id: "school", n: "The Academy", when: (g) => g.c.rank === 1 && !!g.hasOwn, can: (g) => g.c.rank >= 1 && !!g.hasOwn, needs: "Once you are at the Academy, with training left in the year.", steps: [
     { at: '[data-do="study"]', t: "Learn a technique", d: "Training raises skills. Studying teaches you techniques to use in a fight. Open it.", go: (g) => tab(g, "skills"), done: (g) => g.modal === "study" || !!g.c.study },
-    { at: ".sl-modal-sheet", t: "Pick something to work on", d: "It can take more than one session. Your progress is kept.", go: (g) => g.setModal("study"), done: (g) => !!g.c.study || (g.c.jutsu || []).length > 0 || !g.hasOwn },
+    { at: ".sl-modal-sheet", t: "Pick something to work on", d: "It can take more than one Training action. Your progress is kept.", go: (g) => g.setModal("study"), done: (g) => !!g.c.study || (g.c.jutsu || []).length > 0 || !g.hasOwn },
     { at: "[data-wall]", t: "Limits", d: "The upright line on the bar is where training stops. Going past it takes a breakthrough, and those come from what you do: missions, exams and hard fights.", go: (g) => tab(g, "skills") },
     { at: '[data-term="bond"]', t: "Close bonds", d: "People at 70 or more count as close. The more of them you have, the easier everything comes.", go: (g) => tab(g, "bonds") },
   ] },

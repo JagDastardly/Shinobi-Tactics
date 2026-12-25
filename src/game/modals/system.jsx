@@ -1,4 +1,5 @@
 /* modals/system */
+import { whistle } from "../systems/falkor.js";
 import React from "react";
 import { smithStock } from "../systems/spoils.js";
 import { Piece } from "./armoury.jsx";
@@ -313,15 +314,16 @@ function Options({ game }) {
 /* the same history at two lengths. Simplified is data/patches.js and, before that, the first lines of each version */
 export function changelogModal(game) { return game.modal === "changelog" ? <Changes game={game} /> : null; }
 export function LongShort({ game }) { const { longNotes, setLongNotes } = game; return <div className="ar-tabs ch-parts" role="radiogroup" aria-label="How much detail">{[[false, "Simplified"], [true, "Detailed"]].map(([v, n]) => <button key={n} role="radio" data-notes={n.toLowerCase()} aria-checked={longNotes === v} onClick={() => setLongNotes(v)} style={{ color: longNotes === v ? T.text : T.soft, background: longNotes === v ? T.gold + "2e" : "transparent", border: "1px solid " + (longNotes === v ? T.gold : T.line) }}>{n}</button>)}</div>; }
-export function Version({ v, long, first, accent }) {
+export function Version({ v, long, first, accent, onSeven }) {
+  const taps = React.useRef(0);
   const D = DETAILS[v.v], P2 = PATCHES.find((p) => p.v === v.v); const line = (x, j) => <li key={j} style={{ color: T.soft }}>{Array.isArray(x) ? <><b style={{ color: T.text }}>{x[0]}.</b> {x[1]}{x[2] ? <i style={{ color: T.gold }}> {x[2]}</i> : null}</> : x}</li>;
-  return <section className="cl-v" data-version={v.v}><h2><span style={{ background: first ? accent : T.panel2, color: first ? "#0b0d11" : T.soft }}>{v.v}</span><b style={{ color: T.text }}>{v.n}</b></h2>
+  return <section className="cl-v" data-version={v.v}><h2><span onClick={onSeven ? () => { taps.current += 1; if (taps.current >= 7) { taps.current = 0; onSeven(); } } : undefined} style={{ background: first ? accent : T.panel2, color: first ? "#0b0d11" : T.soft }}>{v.v}</span><b style={{ color: T.text }}>{v.n}</b></h2>
     {!long ? (P2 ? <><p style={{ color: T.soft }}>{P2.d}</p>{P2.look && <><h3 style={{ color: T.gold }}>Look out for</h3><ul>{P2.look.map(line)}</ul></>}</> : <ul>{v.items.slice(0, 4).map(line)}{v.items.length > 4 && <li style={{ color: T.dim }}>And {v.items.length - 4} more, under Detailed.</li>}</ul>)
       : D ? D.map(([t, l]) => <div key={t}><h3 style={{ color: T.gold }}>{t}</h3><ul>{l.map(line)}</ul></div>) : GROUPS[v.v] ? <><p style={{ color: T.soft }}>{GROUPS[v.v].why}</p>{["New", "Changed", "Fixed"].filter((k) => GROUPS[v.v][k]).map((k) => <div key={k}><h3 style={{ color: T.gold }}>{k}</h3><ul>{GROUPS[v.v][k].map((i) => line(v.items[i], i))}</ul></div>)}</> : <ul>{v.items.map(line)}</ul>}</section>;
 }
 function Changes({ game }) {
   const { accent, setModal, longNotes } = game; const [n, setN] = React.useState(8);
-  return <Modal wide title="CHANGELOG" accent={accent} onClose={() => setModal(null)}><LongShort game={game} />{CHANGELOG.slice(0, n).map((v, i) => <Version key={v.v} v={v} long={longNotes} first={i === 0} accent={accent} />)}{n < CHANGELOG.length && <button className="ch-b" onClick={() => setN(CHANGELOG.length)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Every older version ({CHANGELOG.length - n})</button>}</Modal>;
+  return <Modal wide title="CHANGELOG" accent={accent} onClose={() => setModal(null)}><LongShort game={game} />{CHANGELOG.slice(0, n).map((v, i) => <Version key={v.v} v={v} long={longNotes} first={i === 0} accent={accent} onSeven={i === 0 && game.c && !game.c.falkor ? () => { game.commit((x) => { whistle(x); }); setModal(null); } : undefined} />)}{n < CHANGELOG.length && <button className="ch-b" onClick={() => setN(CHANGELOG.length)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Every older version ({CHANGELOG.length - n})</button>}</Modal>;
 }
 
 export function moreModal(game) {
@@ -386,13 +388,16 @@ export function moreModal(game) {
         owner ? E("owner", "Owner panel", "", () => setModal("owner"), { tone: T.epic }) : null,
       ]],
     ];
+    /* what sits inside a page, found by the word for it. Shown only when somebody searches */
+    const inside = [["Create a jutsu", "Under Training. Needs Chunin", "invent own technique make new", "train"], ["Break through a limit", "Under Character, Skills", "breakthrough wall skill grade cap", "char:skills"], ["Battle Techniques", "Which techniques you take into a fight", "loadout slots moves", "loadout"], ["Equipment", "What you wear and carry", "gear weapon armour armoury", "armoury"], ["Practice and trials", "Practice battles, trials and the Stair", "proving spar test", "proving"], ["Family", "Marriage, children and the house", "marry wife husband kid match", "family"], ["Your Ninja Way", "The promise you live by", "nindo creed vow", "nindo"], ["Traits", "What you are like", "gifts flaws temperament", "char:overview"], ["Clothes and hair", "How you look", "appearance outfit mirror colours", "mirror"], ["Sealing", "Tailed beasts and the ritual", "fuinjutsu jinchuriki beast seal", "char:arts"], ["Rank and promotion", "The next rank, and what it asks for", "exam jonin chunin kage career", "path"], ["Graduation and exams", "Under Career", "academy test chunin exams", "path"]].filter(([l]) => l !== "Create a jutsu" || c.rank >= 3 || c.rogue);
+    groups.push(["INSIDE OTHER PAGES", inside.filter(([l]) => !groups.some(([, g]) => g.some((e) => e && e.l === l))).map(([l, s, x, m]) => E("in:" + l, l, s, () => setModal(m), { x, found: 1 }))]);
     return <MoreList game={game} groups={groups} go={go} />;
   })());
 }
 const HUB_SAY = { world: "Disasters, refugees and crises", politics: "Who holds which seat, and what each village wants", society: "Institutions, generations and unrest", power: "Who is strong, and why" };
 const clean = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function MoreList({ game, groups, go }) {
-  const { accent, setModal, toTitle, c } = game; const [q, setQ] = React.useState(""); const w = clean(q).trim(); const hit = (e) => !w || w.split(/\s+/).every((x) => clean(e.l + " " + e.s + " " + (e.x || "")).includes(x));
+  const { accent, setModal, toTitle, c } = game; const [q, setQ] = React.useState(""); const w = clean(q).trim(); const hit = (e) => (!w && !e.found) || !!w && w.split(/\s+/).every((x) => clean(e.l + " " + e.s + " " + (e.x || "")).includes(x));
   /* what is called that comes before what only mentions it */
   const score = (e) => { const l = clean(e.l); return !w ? 0 : l.startsWith(w) ? 3 : l.includes(w) ? 2 : clean(e.x).includes(w) ? 1 : 0; }; const top = (l) => Math.max(...l.map(score));
   let list = groups.map(([t, l]) => [t, l.filter(Boolean).filter(hit)]).filter(([, l]) => l.length); if (w) list = list.map(([t, l]) => [t, l.slice().sort((a, b) => score(b) - score(a))]).sort((a, b) => top(b[1]) - top(a[1])); const terms = w.length > 2 ? Object.entries(TERMS).filter(([, t]) => clean(t.n).includes(w)).slice(0, 3) : [];

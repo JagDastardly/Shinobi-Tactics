@@ -1,14 +1,15 @@
 /* What a person is made of, over a life and down a family: deeds that open walls, traits that sharpen or fade,
    Destiny, what children get, and the points a life leaves behind. The rules of growth are in core/growth.js,
    the lists in data/gifts.js. */
+import { aheadOf, topAt, skillAt } from "../core/grown.js";
 import { P, assignNature, cl, learn, pick, power, roll, rr } from "../core/helpers.js";
 import { BEASTS, CLANS } from "../data/villages.js";
 import { gradeIdx } from "../core/grades.js";
-import { KEYS, RULES, aptOf, bonds, capacity, destinyOf, fxOf, grow, openTo, powersOf } from "../core/growth.js";
+import { KEYS, RULES, aptOf, bonds, capacity, destinyOf, fxOf, grow, openTo, powersOf, becoming } from "../core/growth.js";
 import { APT, BOONS, BUDGET, GREAT, MAX_BACK, MAX_TRAITS, PERKS, POWERS, TEMPERS, TRAITS, boonsCost, clanCost, greatNeeds, greatOf } from "../data/gifts.js";
 import { CANON_TEMPER, CANON_WAY } from "../data/nindo.js";
 import { houseSum } from "../data/house.js";
-import { GEAR_BONUS, onHeir, onYear } from "./registry.js";
+import { GEAR_BONUS, ask, onHeir, onYear } from "./registry.js";
 import { JUTSU, MOVES, SPECIALTIES } from "../data/jutsu.js";
 import { ready } from "../data/training.js";
 import { lucky, unlucky } from "../core/luck.js";
@@ -73,9 +74,9 @@ function leanOn(was, c) {
 export function after(was, c, L) {
   if (!was || was.name !== c.name) return; BT(c);
   leanOn(was, c); noteEarned(c);
-  grow(was, c, (k, cost) => P(L, STAT_N[k] + " has stopped at a wall. Training will not get you through it. It needs " + (cost === 1 ? "a breakthrough" : cost + " breakthroughs") + ".", "n"));
-  const had = powersOf(was).length, now = powersOf(c).length; if (now > had && c.age > 0) { if (!c.myClan || was.myClan) BT(c).n += (now - had) * 2; c.yr = c.yr || {}; c.yr.power = 1; }
-  deeds(c, L);
+  grow(was, c, (k, cost, at) => P(L, at ? STAT_N[k] + " is as good as it can be at your age. Half of what you train now is kept until you are " + at + "." : STAT_N[k] + " has stopped at a wall. Training will not get you through it. It needs " + (cost === 1 ? "a breakthrough" : cost + " breakthroughs") + ".", "n"));
+  becoming(c); const had = powersOf(was).length, now = powersOf(c).length; if (now > had && c.age > 0) { if (!c.myClan || was.myClan) BT(c).n += (now - had) * 2; c.yr = c.yr || {}; c.yr.power = 1; }
+  deeds(c, L); ask("note", was, c);
 }
 
 /* what a fight says about you */
@@ -160,9 +161,13 @@ export const setHolds = (list) => countGifts(list) <= MAX_TRAITS && (list || [])
 const CANON = { naruto: ["vessel", "outcast", "hot"], sasuke: ["genius", "spark"], sakura: ["control", "mind"], hinata: ["timid", "control"], shikamaru: ["mind"], neji: ["genius", "body"], gaara: ["reserves", "outcast"], kakashiY: ["genius", "quick"], madara: ["prodigy", "vessel"], hashirama: ["prodigy", "iron"], narutoK: ["vessel", "beloved", "reserves"], minatoK: ["genius", "feet"] };
 /* again: how many more times it is rolled. The best is kept */
 export const newDestiny = (again) => { let d = rr(1, 100); for (let i = 0; i < (+again || 0); i++) d = Math.max(d, rr(1, 100)); return d; };
+/* a child of a strong clan may be rolled a second time, and keeps the better one. power: 0 to 100. Nothing below 45, certain from 80.
+   It still leaves about one in twenty-five of them in the lowest fifth: every great family has somebody it does not talk about */
+export const clanLuck = (power) => Math.max(0, Math.min(1, ((power || 0) - 45) / 35));
+const bornInto = (c) => (Math.random() < clanLuck(ask("clanPower", c)) ? 1 : 0);
 /* a new life, from what was picked on the creation screen or from nothing at all */
 export function begun(ch, draft, cs) {
-  const boons = (draft && draft.boons) || {}; ch.mode = draft && draft.mode === "unleashed" ? "unleashed" : "normal"; ch.traits = []; ch.apt = {}; ch.destiny = newDestiny(boons.star || 0); ch.fateMode = draft && draft.fateMode === "naruto" ? "naruto" : "neji";
+  const boons = (draft && draft.boons) || {}; ch.mode = draft && draft.mode === "unleashed" ? "unleashed" : "normal"; ch.traits = []; ch.apt = {}; ch.destiny = newDestiny((boons.star || 0) + bornInto(ch)); ch.fateMode = draft && draft.fateMode === "naruto" ? "naruto" : "neji";
   if (cs && cs.era) { const s = cs.stats || {}; KEYS.forEach((k) => { const v = s[k] || 0; ch.apt[k] = v >= 85 ? 3 : v >= 60 ? 2 : v >= 42 ? 1 : 0; }); ch.traits = (CANON[cs.id] || (cs.role === "kage" ? ["genius", "reserves"] : ["quick"])).map((id) => ({ id, lv: 1, xp: 0, y: 0, from: "birth" })); ch.destiny = rr(88, 100); if (CANON_TEMPER[cs.id]) setTemper(ch, CANON_TEMPER[cs.id]); if (CANON_WAY[cs.id]) ch.canonWay = CANON_WAY[cs.id]; }
   else {
     const g = (draft && draft.gifts) || rollGifts(ch.destiny); ch.apt = { ...(g.apt || {}) }; ch.traits = bornWith(g.traits || [], ch.mode === "unleashed" && (g.traits || []).length > 0).map((id) => ({ id, lv: 1, xp: 0, y: 0, from: "birth" }));
@@ -171,9 +176,10 @@ export function begun(ch, draft, cs) {
     const cost = boonsCost(boons); if (cost && spendPoints(cost, "new" + Date.now())) { if (boons.vessel) ch.kin = { vessel: 1 }; BT(ch).n += boons.walls || 0; givePerks(ch, boons); }
     /* points nobody spent become a head start in what they are best at */
     if (draft && draft.gifts && ch.mode === "normal") { const over = Math.min(6, giftLeft(g, CLANS.find((x) => x.n === ch.clan), boons.gift || 0)); if (over > 0) { const k = KEYS.slice().sort((a, b) => aptOf(ch, b) - aptOf(ch, a) || ch.stats[b] - ch.stats[a])[0]; ch.stats[k] = cl(ch.stats[k] + over); } }
+    KEYS.forEach((k) => { ch.stats[k] = Math.min(44, ch.stats[k]); }); /* nobody is born better than C at anything */
     if (!(draft && draft.gifts)) hideProdigy(ch);
   }
-  ch.destiny0 = ch.destiny; BT(ch); deeds(ch, [], true); ch.yr = { at: snap(ch), t: {} };
+  ch.destiny0 = ch.destiny; if (Math.random() < 0.005) ch.rareBorn = 1; /* one in two hundred, for no reason at all */ BT(ch); deeds(ch, [], true); ch.yr = { at: snap(ch), t: {} };
 }
 /* perks that last one life: what they are is in data/gifts.js, what they do is read where it matters */
 export function givePerks(ch, b) { const got = {}; PERKS.forEach((id) => { if (b[id]) got[id] = b[id]; }); if (!Object.keys(got).length) return; ch.kin = { ...(ch.kin || {}), perks: got }; if (got.wealth) ch.ryo = (ch.ryo || 0) + 60000 * got.wealth; if (got.name) ch.standing = cl((ch.standing || 0) + 7 * got.name); }
@@ -200,6 +206,17 @@ export const bequestCost = boonsCost;
 export const bestGifts = (c) => (c.traits || []).filter((t) => TRAITS[t.id] && TRAITS[t.id].born && TRAITS[t.id].kind !== "flaw" && t.id !== "host").sort((a, b) => TRAITS[b.id].cost * (b.lv + 1) - TRAITS[a.id].cost * (a.lv + 1));
 /* the best grade of power a life reached, so that growing old does not cost the children anything */
 const best = (c) => Math.max(gradeIdx(power(c)), c.bestPower || 0);
+/* An heir is as strong as the family page said they were the day before, and no stronger than anybody can be at that age. Two lives
+   in, a boy of thirteen used to start with every skill at the top of C, and a woman of thirty started weaker than she had been */
+const best0 = (c) => Math.max(power(c), 40);
+export function heirAim(old, nc, kid) { const own = kid && !kid.relative && kid.path !== "civilian", floor = topAt(nc, nc.age, { clan: old.clan && old.clan !== "Civilian-born", by: best0(old) }) * (own ? 0.72 : 0.8); return Math.max(14, Math.min(76, Math.max(floor, kid ? kid.pw || 0 : 0))); }
+export const heirRank = (age, aim) => (age >= 22 && aim >= 56 ? 4 : age >= 15 && aim >= 30 ? 3 : 2);
+export function heirStrength(old, nc, kid) {
+  const aim = heirAim(old, nc, kid), most = Math.min(84, aim + 10, skillAt(nc.age, aheadOf(nc)));
+  /* a grown child has been working all this time */
+  if (nc.age > 18 && kid && kid.path !== "civilian") { nc.missions = Math.max(nc.missions || 0, (nc.age - 15) * 4); nc.wins = Math.max(nc.wins || 0, (nc.age - 15) * 2); }
+  for (let i = 0; i < 24; i++) { const p = power(nc); if (Math.abs(p - aim) < 1) break; const f = Math.max(0.8, Math.min(1.25, aim / Math.max(1, p))); KEYS.forEach((k) => { nc.stats[k] = Math.max(6, Math.min(most, Math.round(nc.stats[k] * f + (f > 1 ? 0.5 : -0.2)))); }); }
+}
 onHeir("nature", (old, nc) => {
   const kid = (old.kids || []).find((k) => k.name === nc.name); const g = (kid && kid.gift) || childOf(old); const parent = temperOf(old); let B = old.bequest || {}; if (!Object.keys(B).length || !spendPoints(bequestCost(B), "heir:" + idOf(old))) B = {};
   nc.mode = old.mode; nc.apt = { ...g.apt }; nc.traits = g.traits.map((t) => ({ ...t }));
@@ -209,8 +226,8 @@ onHeir("nature", (old, nc) => {
   bornWith(nc.traits.map((t) => t.id), !!B.clean).forEach((id) => { if (!nc.traits.some((t) => t.id === id)) nc.traits.push({ id, lv: 0, xp: 0, y: 0, from: "birth" }); });
   bestGifts(old).slice(0, B.whole || 0).reverse().forEach((t) => { nc.traits = nc.traits.filter((x) => x.id !== t.id && !clash([x.id], t.id)).concat([{ id: t.id, lv: t.lv, xp: 0, y: 0, from: "family" }]); });
   const top = KEYS.slice().sort((a, b) => (old.stats[b] || 0) - (old.stats[a] || 0)); for (let i = 0; i < (B.apt || 0); i++) { const k = top.find((q) => (nc.apt[q] || 0) < 2); if (k) nc.apt[k] = (nc.apt[k] || 0) + 1; }
-  nc.destiny = newDestiny(B.star || 0); const kin = old.kin || {}; nc.kin = { pot: Math.min(16, (kin.pot || 0) + [0, 0, 0, 1, 3, 4, 5, 6][best(old)]), vessel: B.vessel || kin.vessel ? 1 : 0 };
-  KEYS.forEach((k) => { nc.stats[k] = Math.max(6, Math.min(44, nc.stats[k])); }); nc.bt = null; const bt = BT(nc); deeds(nc, [], true); bt.n = 2 + (B.walls || 0); nc.yr = { at: snap(nc), t: {} };
+  nc.destiny = newDestiny((B.star || 0) + bornInto(old)); const kin = old.kin || {}; nc.kin = { pot: Math.min(12, (kin.pot || 0) + [0, 0, 0, 1, 2, 3, 4, 4][best(old)]), vessel: B.vessel || kin.vessel ? 1 : 0 };
+  heirStrength(old, nc, kid); nc.bt = null; const bt = BT(nc); deeds(nc, [], true); bt.n = 2 + (B.walls || 0); nc.yr = { at: snap(nc), t: {} };
   const held = powersOf(nc).length; if (held > capacity(nc)) nc.bear0 = held;
 });
 

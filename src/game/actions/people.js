@@ -1,6 +1,8 @@
 /* actions/people */
+import { lift, studentAge } from "../core/grown.js";
+import { teachKid, upOf } from "../systems/raising.js";
 import { automatic, first, lesson, setKit, toggle, usualKit } from "../systems/party.js";
-import { INFLUENCE, influence, makePair, wrong } from "../systems/cell.js";
+import { INFLUENCE, influence, makePair, willing, wrong } from "../systems/cell.js";
 import { hasTime } from "../core/time.js";
 import { kidTime } from "../systems/childhood.js";
 import { ageWord, gradAge } from "../systems/gradlaw.js";
@@ -20,6 +22,10 @@ import { grade } from "../core/grades.js";
 import { lucky, unlucky } from "../core/luck.js";
 import { WHO } from "../data/who.js";
 
+/* the squad that can really turn out: alive, on their feet, and not posted somewhere else */
+export const fitMates = (c) => (c.team || []).filter((t) => t.alive !== false && !t.dead && willing(c, t).k !== "no");
+/* why the others cannot: one short line for the button */
+export const whyNot = (c) => (c.team || []).filter((t) => t.alive !== false && !t.dead).map((t) => t.name.split(" ")[0] + ": " + willing(c, t).why.toLowerCase()).join(". ") + ".";
 /* a cell of your own, and what you do with them */
 export function studentAct(game, kind) {
   const { studentAct, commit, spend, setModal } = game;
@@ -31,7 +37,7 @@ export function studentAct(game, kind) {
       /* every name you wrote down proctoring or teaching is a child you
          asked for by name, so the cell you are handed is not a random three */
       const picked = Math.min(n, c.scouted || 0);
-      c.students = Array.from({ length: n }).map((_, i) => ({ name: freshName(c, null), alive: true, pw: rr(16, 30) + (i < picked ? rr(8, 16) : 0) }));
+      c.students = Array.from({ length: n }).map((_, i) => ({ name: freshName(c, null), alive: true, age: 12, pw: rr(12, 20) + (i < picked ? rr(3, 6) : 0) }));
       if (picked) c.scouted = 0;
       c.studentSquad = "Team " + c.name.split(" ")[0];
       P(L, "The Academy has given you three of theirs. " + joinList(c.students.map((x) => x.name)) + ". They are " + ageWord(gradAge(c)) + " and they think they are ready." + (picked ? " " + picked + " of them you asked for by name." : ""), "e");
@@ -42,13 +48,13 @@ export function studentAct(game, kind) {
     const live = c.students.filter((x) => x.alive);
     if (!live.length) { P(L, "There is nobody left to teach.", "b"); return; }
     if (kind === "drill") {
-      live.forEach((st) => { st.pw = Math.min(99, st.pw + rr(3, 7) + Math.round(c.stats.int / 30)); });
+      { const n = (c.yr = c.yr || {}).drilled || 0; c.yr.drilled = n + 1; live.forEach((st) => { lift(st, Math.max(1, Math.round((rr(3, 7) + Math.round(c.stats.int / 30)) * [1, 0.4, 0.15][Math.min(2, n)])), studentAge(c, st), { by: power(c) }); }); }
       c.stats.int = cl(c.stats.int + 1);
       P(L, "A year of drills and formations. " + joinList(live.map((x) => x.name)) + (live.length === 1 ? " is" : " are") + " sharper for it.", "g");
     } else if (kind === "field") {
       const odds = cl(46 + c.stats.int * 0.3 + live.reduce((a2, b2) => a2 + b2.pw, 0) / live.length * 0.4, 12, 94);
       if (roll(odds)) {
-        live.forEach((st) => { st.pw = Math.min(99, st.pw + rr(6, 12)); });
+        live.forEach((st) => { lift(st, rr(6, 12), studentAge(c, st), { by: power(c) }); });
         c.ryo += rr(30000, 90000); c.standing = cl(c.standing + 3);
         P(L, "You took " + joinList(live.map((x) => x.name)) + " out on a real job and brought " + (live.length === 1 ? "them back unhurt." : live.length === 2 ? "both of them back unhurt." : "all of them back unhurt."), "e");
       } else {
@@ -66,7 +72,7 @@ export function studentAct(game, kind) {
       }
     } else if (kind === "pass") {
       const best = live.sort((a2, b2) => b2.pw - a2.pw)[0];
-      best.pw = Math.min(99, best.pw + rr(10, 18));
+      lift(best, rr(10, 18), studentAge(c, best), { by: power(c) });
       /* you cannot hand somebody a technique that runs on what is sealed inside you,
          or on eyes they were not born with, or on blood that is not theirs */
       const teachable = c.jutsu.filter((j2) => {
@@ -113,11 +119,12 @@ export function partyDo(game, kind, name, arg, to) {
 export function socialize(game, kind, idx) {
   const { socialize, commit, spend, availableJutsu, setModal } = game;
   commit((c, L) => {
+    if (/^squad/.test(kind) && !fitMates(c).length) { P(L, "Nobody on your squad can come this year.", "n"); return; }
     spend(c, "people");
     if (kind === "kid:time") { kidTime(c, L, idx); return; }
     if (kind === "spar") { const t = c.team[idx]; t.rel = cl(t.rel + rr(4, 12)); const k = pick(["tai", "spd", "nin"]); c.stats[k] = cl(c.stats[k] + rr(1, 3)); P(L, "You sparred " + t.name + " to a standstill. Both of you got better.", "g"); }
     if (kind === "squadtrain") {
-      const alive = (c.team || []).filter((t) => t.alive);
+      const alive = fitMates(c);
       if (!alive.length) { P(L, "There is nobody left to train with.", "b"); return; }
       alive.forEach((t) => { t.rel = cl(t.rel + rr(3, 8)); });
       ["tai", "spd", "nin", "con"].forEach((k) => { c.stats[k] = cl(c.stats[k] + rr(1, 3)); });
@@ -128,7 +135,7 @@ export function socialize(game, kind, idx) {
       ]), "g");
     }
     if (kind === "squadmission") {
-      const alive = (c.team || []).filter((t) => t.alive);
+      const alive = fitMates(c);
       if (!alive.length) { P(L, "You have no squad to take out.", "b"); return; }
       const bond = Math.round(alive.reduce((a2, t) => a2 + (t.rel || 40), 0) / alive.length);
       if (roll(cl(40 + bond * 0.4 + c.stats.int * 0.2, 12, 94))) {
@@ -140,7 +147,7 @@ export function socialize(game, kind, idx) {
         c.health = cl(c.health - rr(6, 16));
         const hurt = pick(alive);
         hurt.rel = cl(hurt.rel - rr(3, 9));
-        P(L, "It went badly and " + hurt.name + " blames the call you made.", "b");
+        P(L, "The job went wrong, and " + hurt.name + " questioned your orders.", "b");
       }
     }
     if (kind === "confide") {
@@ -176,8 +183,9 @@ export function socialize(game, kind, idx) {
     }
     if (kind === "raise") {
       const kid = c.kids[idx];
-      const g = rr(4, 9) + Math.round(power(c) / 22);
-      kid.pw += g; kid.trained += 1; kid.bond = cl(kid.bond + rr(3, 9));
+      /* a year has one good year of teaching in it. After that it is only time together */
+      const u = upOf(kid), again = u.last === c.year; kid.bond = cl(kid.bond + rr(3, 9)); if (again) { P(L, "You had already taught " + kid.name + " everything that would go in this year. You did it again anyway, and stopped for plums.", "g"); return; }
+      u.last = c.year; kid.trained = (kid.trained || 0) + 1; teachKid(c, kid, rr(3, 6) + Math.round(power(c) / 30));
       P(L, "You spent the year training " + kid.name + ". Power " + grade(kid.pw) + ", and they are starting to move like you.", "g");
     }
     if (kind === "rival") { c.rival.rel = cl(c.rival.rel + rr(5, 15)); c.stats.tai = cl(c.stats.tai + rr(1, 3)); P(L, "You and " + c.rival.name + " fought to a draw again. Both of you improved.", "g"); }

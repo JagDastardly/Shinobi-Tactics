@@ -11,7 +11,7 @@ import { chron, clanRelOf, setClanRel } from "../world/chronicle.js";
 import { headOf } from "../world/village.js";
 import { JUTSU, MOVES } from "../data/jutsu.js";
 import { bornClan, clanRankIdx } from "./ladder.js";
-import { onHeir, onYear } from "../systems/registry.js";
+import { ask, onHeir, onYear, provide } from "../systems/registry.js";
 import { teachable } from "../systems/nature.js";
 
 const NONE = "Civilian-born";
@@ -19,13 +19,15 @@ export const mineOf = (c) => (c.clan && c.clan !== NONE && !(CLANS.find((x) => x
 export const homeOf = (n) => (CLANS.find((x) => x.n === n) || {}).v || { Shimura: "konoha", Kurama: "konoha", Fuma: "yu", Hagoromo: "any", Chinoike: "any" }[n] || "any";
 /* where history would have them */
 export function course(c, n) { const row = (FORTUNE[n] || [[850, 50]]).filter(([y]) => y <= c.year); let at = row.length ? row[row.length - 1] : [850, 50]; if (((c.realm || {}).saved || []).includes(n) && DOOM[n] && c.year >= DOOM[n].y) at = (FORTUNE[n] || []).filter(([y]) => y < DOOM[n].y).pop() || at; return at; }
+/* how strong the clan is that somebody is born into. 0 for nobody's child */
+provide("clanPower", (c) => { const n = c.clan; if (!n || n === "Civilian-born") return 0; if (c.myClan && c.myClan.name === n) return ourStrength(c); const k = c.realm && c.realm.k[n]; return k ? k.p : FORTUNE[n] ? course(c, n)[1] : 0; });
 export const ourStrength = (c) => cl(Math.round(14 + levels(c) * 2 + Math.min(20, ((c.myClan || {}).members || []).filter((m) => m.alive).length) * 0.9 + (c.standing || 0) * 0.12 + Math.min(4, (c.myClan || {}).heirs || 0) * 3), 4, 100);
 export function realm(c) {
   if (!c.realm) { c.realm = { k: {}, law: {}, saved: [], warned: [] }; Object.keys(FORTUNE).forEach((n) => { c.realm.k[n] = { p: cl(course(c, n)[1] + rr(-4, 4), 1), off: 0, op: 0, walls: 100 }; }); (c.extinct || []).concat(c.broken || []).forEach((n) => { if (c.realm.k[n]) c.realm.k[n].p = 4; }); Object.keys(DOOM).forEach((n) => { if (c.year >= DOOM[n].y) c.realm.warned.push(n); if (c.year >= DOOM[n].y && DOOM[n].fall && !clanGone(c, n)) { c.realm.k[n].p = 2; if (n !== c.clan) (c.broken = c.broken || []).push(n); } }); const me = mineOf(c); if (me) (c.clanRel || []).forEach((r) => { const o = r.a === me ? r.b : r.b === me ? r.a : null; if (o && c.realm.k[o]) c.realm.k[o].op = { rivalry: -25, feud: -50, friendship: 25, alliance: 40, marriage: 45 }[r.kind] || 0; }); }
   const m = c.myClan; if (m && !c.realm.k[m.name]) c.realm.k[m.name] = { p: ourStrength(c), off: 0, op: 0, walls: 100, own: true }; return c.realm;
 }
 export const clanAt = (c, n) => realm(c).k[n] || null;
-export const wordFor = (c, n) => (clanGone(c, n) && n !== c.clan ? "wiped out" : stateOf((clanAt(c, n) || { p: 50 }).p));
+export const wordFor = (c, n) => (clanGone(c, n) && n !== c.clan ? "wiped out" : n === c.clan && (clanAt(c, n) || { p: 50 }).p < 7 && clanGone(c, n) ? ask("clanLeft", c) || "nearly gone" : stateOf((clanAt(c, n) || { p: 50 }).p));
 export const push = (c, n, d) => { const k = clanAt(c, n); if (!k) return; k.off = cl((k.off || 0) + d, -60, 60); k.p = cl(k.p + d * 0.6, 1); };
 export const like = (c, n, d) => { const k = clanAt(c, n); if (k) k.op = Math.max(-100, Math.min(100, (k.op || 0) + d)); };
 export const others = (c) => Object.keys(realm(c).k).filter((n) => n !== c.clan && !clanGone(c, n) && clanAt(c, n).p >= 7);
@@ -117,11 +119,13 @@ onYear("the clans", (c, L) => {
   const mates = me ? others(c).filter((n) => homeOf(n) === c.village && R.k[n].op >= 45).length : 0; if (mates && c.standing < 85) c.standing = cl(c.standing + Math.min(2, mates));
   /* what history has in store */
   Object.keys(DOOM).forEach((n) => { const D = DOOM[n], k = R.k[n]; if (!k || clanGone(c, n) || (R.saved || []).includes(n)) return;
-    if (c.year >= D.y - 6 && c.year < D.y && !R.warned.includes(n)) { R.warned.push(n); newsItem(c, D.warn, "THE VILLAGES", true); if (n === c.clan) P(L, "Something is coming for the " + n + ". You can hear it in how carefully people say good morning. If the clan stood better than it does, or had better friends, it might not come.", "b"); }
+    if (c.year >= D.y - 6 && c.year < D.y && !R.warned.includes(n)) { R.warned.push(n); newsItem(c, D.warn, "THE VILLAGES", true); if (n === c.clan) P(L, "Something is coming for the " + n + ". You can hear it in how carefully people say good morning. If the clan stood better than it does, or had better friends, it might not come.", "b"); if (n === c.clan && D.fall) ask("clanWarned", c, n); }
+    /* the question waits until it is answered, for whoever grew up or came into the house after the warning */
+    if (n === c.clan && D.fall && R.warned.includes(n) && c.year < D.y && !(c.clanNight || {}).plan && !(c.scenes || []).some((s) => s.k === "clan:warned")) ask("clanWarned", c, n);
     if (c.year < D.y || (R.done || []).includes(n)) return; R.done = (R.done || []).concat([n]); const helped = (k.off || 0) >= D.save;
     if (helped) { R.saved = (R.saved || []).concat([n]); newsItem(c, D.ok, "THE VILLAGES", true); const mine = n === c.clan || c.year > 0 && (k.op || 0) >= 25; chron(c, { cat: "villages", big: true, line: mine ? c.name : null, txt: D.ok }); if (mine) { P(L, D.ok + " You were part of why.", "e"); c.savedClan = (c.savedClan || 0) + 1; } return; }
-    newsItem(c, D.t, "OBITUARIES", true); chron(c, { cat: "villages", big: true, line: n === c.clan ? c.name : null, txt: D.t }); k.p = D.fall ? 2 : Math.min(k.p, 26); k.off = 0;
-    if (D.fall) breakClan(c, n, null); if (n === c.clan) { damage(c, null, D.fall ? 9 : 3, "They"); killClanFolk(c, n, D.fall ? 12 : 5); c.health = cl(c.health - 25, 5); c.lostSomeone = (c.lostSomeone || 0) + 1; P(L, D.fall ? "You were on a road three days from home. " + D.t + " You are what is left. The land is still yours, and there is nobody now to tell you what may be built on it." : D.t + " You got out. Most of what you grew up in did not.", "b"); if (D.fall && bornClan(c)) { c.clanHeadIsYou = true; c.clanRole = "Clan Head"; (c.clanHeads = c.clanHeads || {})[n] = c.name; c.house = c.house || { rooms: {}, log: [], gen: 0 }; c.house.own = true; } } });
+    const own = n === c.clan && D.fall ? ask("clanNight", c, L, n, D) : null; if (n !== c.clan && D.fall && c.spouse && c.spouse.clan === n) P(L, D.t + " " + c.spouse.name.split(" ")[0] + " was here, with you. Everybody else they grew up with was in there.", "b"); newsItem(c, own && D.fall ? own : D.t, "OBITUARIES", true); if (!own || !D.fall) chron(c, { cat: "villages", big: true, line: n === c.clan ? c.name : null, txt: D.t }); k.p = D.fall ? 2 : Math.min(k.p, 26); k.off = 0;
+    if (D.fall) breakClan(c, n, null); if (n === c.clan) { damage(c, null, D.fall ? 9 : 3, "They"); killClanFolk(c, n, D.fall ? 12 : 5); c.health = cl(c.health - 25, 5); c.lostSomeone = (c.lostSomeone || 0) + 1; if (own && D.fall) P(L, "The land is still yours, and there is hardly anybody now to tell you what may be built on it.", "b"); else P(L, D.fall ? "You were on a road three days from home. " + D.t + " You are what is left. The land is still yours, and there is nobody now to tell you what may be built on it." : D.t + " You got out. Most of what you grew up in did not.", "b"); if (D.fall && bornClan(c)) { c.clanHeadIsYou = true; c.clanRole = "Clan Head"; (c.clanHeads = c.clanHeads || {})[n] = c.name; c.house = c.house || { rooms: {}, log: [], gen: 0 }; c.house.own = true; } } });
   /* the law drifts when nobody is holding it */
   if (!eraOf(c).hideVillages && roll(5) && villageExists(c, c.village) && !(R.law[c.village] || {}).by) { const lv = lawAt(c), to = cl(lv + (roll(50) ? 1 : -1), 0, 3); if (to !== lv) setLaw(c, L, c.village, to, "The council"); }
   /* a war of your own */

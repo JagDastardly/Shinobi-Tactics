@@ -2,7 +2,7 @@
 import { BEASTS, BEAST_STAGES, GREAT_VILLAGES, VILLAGES } from "../data/villages.js";
 import { NC } from "../data/jutsu.js";
 import { NAMED, freshName, newsItem } from "../data/shinobi.js";
-import { isGone } from "../world/calendar.js";
+import { isGone, lvlOf } from "../world/calendar.js";
 import { addTitle, cap, villageExists } from "../world/kagelines.js";
 import { GATES } from "../data/lore.js";
 import { P, cl, learn, pick, power, roll, rr } from "../core/helpers.js";
@@ -12,6 +12,7 @@ import { madaraNext, madaraResurrect, madaraSkipTo, madaraTick } from "../story/
 import { isPlayerNamed } from "../world/court.js";
 import { madaraScene } from "../ui/scenes.jsx";
 import { door, tried, worn } from "../core/growth.js";
+import { there } from "../world/incidents.js";
 
 /* entering a form is its own action: it costs up front, then costs every turn */
 /* ---------- the celestial clan ---------- */
@@ -32,7 +33,7 @@ export function otsuAct(game, kind, arg) {
     return;
   }
   if (kind === "warpath") {
-    const targets = GREAT_VILLAGES.filter((vid2) => villageExists(c, vid2) && !c.razed.includes((VILLAGES.find((v) => v.id === vid2) || {}).name));
+    const targets = GREAT_VILLAGES.filter((vid2) => there(c, vid2) && !c.razed.includes((VILLAGES.find((v) => v.id === vid2) || {}).name));
     if (!targets.length) { setModal(null); return; }
     const first = targets[0];
     const v = VILLAGES.find((x) => x.id === first);
@@ -125,8 +126,8 @@ export function ritual(game, id) {
       return;
     }
     if (id === "edo") {
-      const pool = Object.keys(NAMED).filter((k) => isGone(c2, k) && !(c2.reanimated || []).includes(k) && NAMED[k].lvl >= 70 && !isPlayerNamed(c2, k))
-        .sort((x, y) => NAMED[y].lvl - NAMED[x].lvl);
+      const pool = Object.keys(NAMED).filter((k) => isGone(c2, k) && !(c2.reanimated || []).includes(k) && lvlOf(c2, k) >= 70 && !isPlayerNamed(c2, k))
+        .sort((x, y) => lvlOf(c2, y) - lvlOf(c2, x));
       if (!pool.length) { P(L2, "There is nobody in the ground worth the sacrifice.", "n"); return; }
       const id2 = pool[0];
       c2.reanimated = (c2.reanimated || []).concat([id2]);
@@ -168,7 +169,7 @@ export function ritual(game, id) {
 export function enterSeal(game) {
   const { enterSeal, commit, spend, die, setModal } = game;
   commit((c, L) => {
-    if (!spend(c, "own")) { P(L, "There was no time left to train or study this year.", "n"); return; } const b = c.beast; const bd = BEASTS.find((x) => x.id === b.id);
+    if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; } const b = c.beast; const bd = BEASTS.find((x) => x.id === b.id);
     if (roll(cl(25 + c.stats.con * 0.5 + c.stats.int * 0.3 + b.rel * 0.4 - b.stage * 6, 5, 90))) {
       b.rel = cl(b.rel + rr(10, 25));
       if (b.stage < 5 && b.rel > b.stage * 18 + 15) {
@@ -239,14 +240,14 @@ export function madaraSleep(game) {
 /* the eighth. The first seven are paths: systems/paths.js */
 export function openGate(game) {
   const { commit, spend, setModal } = game;
-  commit((c, L) => { if (c.gates !== 7) return; if (!spend(c, "own")) { P(L, "There was no time left to train or study this year.", "n"); return; } c.gates = 8; addTitle(c, "Opened the Eighth Gate"); learn(c, L, "Evening Elephant"); learn(c, L, "Night Guy"); c.health = 12; P(L, "You opened the Gate of Death. For a few minutes you were the strongest shinobi alive. Your heart will not forgive it.", "e"); });
+  commit((c, L) => { if (c.gates !== 7) return; if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; } c.gates = 8; addTitle(c, "Opened the Eighth Gate"); learn(c, L, "Evening Elephant"); learn(c, L, "Night Guy"); c.health = 12; P(L, "You opened the Gate of Death. For a few minutes you were the strongest shinobi alive. Your heart will not forgive it.", "e"); });
   setModal(null);
 }
 
 export function eyeAction(game, kind) {
   const { eyeAction, commit, spend, setModal } = game;
   commit((c, L) => {
-    if (!spend(c, "own")) { P(L, "There was no time left to train or study this year.", "n"); return; }
+    if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; }
     if (kind === "eternal") { c.eye.eternal = true; c.eye.blind = 0; c.sibling.alive = false; learn(c, L, "Perfect Susanoo"); addTitle(c, "Eternal Mangekyo"); P(L, c.sibling.name + " gave you their eyes, and their name. The blindness stopped. The weight did not.", "e");
       eyeShow(c, { stage: "emk", lv: 3, mk: c.eye.power || null, k: "eternal", head: "TWO PAIRS, ONE SIGHT", title: "Eternal Mangekyo Sharingan", story: c.sibling.name + " gave you their eyes. The patterns lock together, yours and theirs, and the dark that was closing in from the edges pulls back for good.", gains: [], unlock: ["Perfect Susanoo"], btn: "SEE WITH BOTH", btn2: null, dh: 0 }); }
     if (kind === "path") {

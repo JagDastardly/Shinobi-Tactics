@@ -6,7 +6,7 @@ import { drawLook, heightOf } from "./figures.js";
 import { cloud, dk, limb, lock, lt, oval, rnd, smooth } from "./paper.js";
 import { boxy, house, pine, tower } from "./placeParts.js";
 
-const looks = {}; const dress = (name, o) => looks[name] || (looks[name] = { ...personLook(name), hat: "none", mask: "none", carry: "none", coat: "none", neck: "none", glasses: "none", beard: "none", scar: "none", mark: "none", ...o });
+const looks = {}; const dress = (name, o) => looks[name] || (looks[name] = { ...personLook(name), under: "none", over: "none", hat: "none", mask: "none", carry: "none", coat: "none", neck: "none", glasses: "none", beard: "none", scar: "none", mark: "none", ...o });
 /* somebody, this tall, with their feet here */
 const who = (g, x, y, tall, L, f, P) => { g.save(); g.translate(x, y); drawLook(g, L, tall / heightOf(L, 1), { up: false, right: true, ...f }, { ...(P || {}) }); g.restore(); };
 const sizeOf = (W, H) => Math.min(H, W * 0.62);

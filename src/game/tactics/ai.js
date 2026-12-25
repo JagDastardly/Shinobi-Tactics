@@ -15,7 +15,7 @@ const isHit = (m) => ["tai", "nin", "gen", "ken", "wep"].includes(m.kind);
 
 export function think(b, u, list, calm) {
   const W = (STYLES[u.style] || STYLES.tactician).w; const foes = team(b, u.team === "p" ? "e" : "p"), pals = b.units.filter((q) => q.team === u.team && !q.gone && q !== u); if (!foes.length) return null;
-  const r = reach(b, u); const spots = Object.values(r).filter((n) => canStop(b, u, n)); const kit = (list || optionsFor(u)).filter((m) => (m.cost || 0) <= u.ck);
+  const r = reach(b, u); const spots = Object.values(r).filter((n) => canStop(b, u, n) && !(b.moved && b.active === u.id && (n.x !== u.x || n.y !== u.y))); /* whoever has walked already stays where they are */ const kit = (list || optionsFor(u)).filter((m) => (m.cost || 0) <= u.ck);
   /* nobody has been touched for a while. Two careful people at opposite ends of a field would stand there for ever, so
      the longer it goes on, the less waiting is worth and the more it matters to be nearer */
   const dull = Math.min(12, Math.max(0, (b.still || 0) - 2 * b.units.filter((q) => alive(q)).length - 2)), wait = 1 - dull / 12;
@@ -54,6 +54,8 @@ export function think(b, u, list, calm) {
 /* two beats: walk, then do. The screen shows them one at a time */
 export function takeTurn(b, u, o) {
   const E = o || {};
+  /* taken over half way through a turn: what has been done is done */
+  if (b.acted && b.active === u.id) { b.plan = null; endTurn(b); return "acted"; }
   if (!b.plan) { const all = b.units.reduce((n, q) => n + Math.max(0, q.hp), 0); if (b.sum !== undefined && all < b.sum) b.still = 0; else b.still = (b.still || 0) + 1; b.sum = all; }
   if (!b.plan || b.plan.id !== u.id) { const t = think(b, u, E.list, false) || { to: { x: u.x, y: u.y }, act: null }; b.plan = { id: u.id, ...t }; if (t.to.x !== u.x || t.to.y !== u.y) { walk(b, u, t.to.x, t.to.y); return "moved"; } }
   const a = b.plan.act; b.plan = null;

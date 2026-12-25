@@ -9,6 +9,8 @@
      c.cell   { since, until, tension: { k, a, b, step, next }, over: { y, why } }
      c.pairs  [{ who, n, y }]                            techniques made by two people
    What happens because of all this is systems/cellScenes.js. The limits it keeps to are measured by tools/squads.mjs. */
+import { lvlOf } from "../world/calendar.js";
+import { aheadOf, mostAt } from "../core/grown.js";
 import { P, cl, pick, power, roll, rr } from "../core/helpers.js";
 import { CLANS, VILLAGES } from "../data/villages.js";
 import { NAMED } from "../data/shinobi.js";
@@ -45,8 +47,9 @@ export function ensureCell(c) {
 }
 export const ageOfMate = (c, p) => (p === c.sensei ? c.age + 15 : typeof p.age === "number" ? p.age : p.teacher && p.year ? c.year - p.year + 17 : c.age);
 /* how strong they really are, by themselves */
-export function strengthOf(c, p) {
-  const id = p.canon ? NAMED_ID_OF(p.name) : null; const a = ageOfMate(c, p), m = mindOf(c, p); if (id && NAMED[id]) return Math.round(cl(NAMED[id].lvl * Math.min(1, lerp(CURVE, a) / 60), 8, 99));
+export const strengthOf = (c, p) => { const id = p.canon ? NAMED_ID_OF(p.name) : null; return id && NAMED[id] ? rawStrength(c, p) : Math.min(mostAt(ageOfMate(c, p), aheadOf(p)), rawStrength(c, p)); };
+function rawStrength(c, p) {
+  const id = p.canon ? NAMED_ID_OF(p.name) : null; const a = ageOfMate(c, p), m = mindOf(c, p); if (id && NAMED[id]) return Math.round(cl(lvlOf(c, id), 6, 99));
   if (typeof p.pw === "number") return Math.round(cl(p.pw + (p.teacher ? Math.min(14, (c.year - (p.year || c.year)) * 0.8) : 0) + (p.tr || 0), 6, 97));
   return Math.round(cl(lerp(CURVE, a) + m.tal * Math.min(1, a / 18) + (p.tr || 0) + (p === c.sensei ? 9 : 0), 6, 97));
 }

@@ -1,5 +1,6 @@
 /* modals/people */
 import { NAMED_ID_BY_NAME } from "../data/shinobi.js";
+import { fitMates, whyNot } from "../actions/people.js";
 import React from "react";
 import { shave, describe, kidLook, personLook, spouseLook } from "../data/looks.js";
 import { lookOfLife } from "../ui/figures.js";
@@ -16,6 +17,7 @@ import { relOf } from "../world/chronicle.js";
 import { AGE_STAGES, CAREERS, CAREER_LEVELS, INJURIES, RETIREMENTS, ageStage, careerLevel } from "../life/wholelife.js";
 import { caseBoard } from "../world/consequences.js";
 import { preVillage } from "../war/warroom.js";
+import { ask } from "../systems/registry.js";
 import { VILLAGE_FOUNDED, cap } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { WARRING_CLANS, vName2 } from "../world/incidents.js";
@@ -48,8 +50,8 @@ export function peopleModal(game) {
       ))}
       {c.team && c.team.some((t) => t.alive) && (
         <>
-          <Row label="Train as a squad" sub={"Formation drills with " + joinList(c.team.filter((t) => t.alive).map((t) => t.name.split(" ")[0])) + ". Everyone improves and the bonds tighten."} right="+all stats" onClick={() => socialize("squadtrain")} disabled={c.actions < 1} tone={accent} />
-          <Row label="Take a job as a unit" sub={"A real mission with your squad and no jonin beside you. How it goes depends on how close you are."} right="Squad mission" onClick={() => socialize("squadmission")} disabled={c.actions < 1} />
+          <Row label="Train as a squad" sub={fitMates(c).length ? "Formation drills with " + joinList(fitMates(c).map((t) => t.name.split(" ")[0])) + ". Everyone improves and the bonds tighten." : "Nobody can come this year. " + whyNot(c)} right="+all stats" onClick={() => socialize("squadtrain")} disabled={c.actions < 1 || !fitMates(c).length} tone={accent} />
+          <Row label="Take a job as a unit" sub={fitMates(c).length ? "A real mission with " + joinList(fitMates(c).map((t) => t.name.split(" ")[0])) + ", and no Jonin beside you. How it goes depends on how close you are." : "Nobody can come this year. " + whyNot(c)} right="Squad mission" onClick={() => socialize("squadmission")} disabled={c.actions < 1 || !fitMates(c).length} />
         </>
       )}
       {c.sensei && c.sensei.alive && <Row label={c.sensei.name} sub={"Your " + TT(c, "sensei") + " · bond " + c.sensei.rel} right="Train with" onClick={() => socialize("sensei")} disabled={c.actions < 1} />}
@@ -63,7 +65,7 @@ export function peopleModal(game) {
       {c.spouse && <Row label={c.spouse.name} sub={"Your " + (c.gender === "f" ? "husband" : "wife") + " · " + c.kids.length + " " + (c.kids.length === 1 ? "child" : "children")} right="Have a child" onClick={() => socialize("kid")} disabled={!!kidBlock(c) || c.actions < 1} tone={c.kids.length ? null : accent} />}
       {c.kids.map((k, i) => (
         <Row key={i} label={k.name} sub={"Your child · age " + k.age + " · power " + grade((k.pw || 0)) + (k.trained ? " · trained " + k.trained + " year" + (k.trained === 1 ? "" : "s") : "")}
-          right={k.age >= 5 ? "Train them" : "Too young"} onClick={() => socialize("raise", i)} disabled={k.age < 5 || c.actions < 1} />
+          right={k.age < 5 ? "Too young" : ((k.up || {}).last === c.year) ? "Taught this year" : "Train them"} onClick={() => socialize("raise", i)} disabled={k.age < 5 || c.actions < 1 || (k.up || {}).last === c.year} />
       ))}
       <Row label={c.parents.f.name} sub={c.parents.f.alive ? "Your father" : "Deceased"} disabled />
       <Row label={c.parents.m.name} sub={c.parents.m.alive ? "Your mother" : "Deceased"} disabled />
@@ -409,7 +411,7 @@ export function myclanModal2(game) {
                     {lore.names.map(([n2, what], i) => (
                       <div key={i} className="mb-2" style={{ paddingLeft: 9, borderLeft: "2px solid " + accent + "55" }}>
                         <span style={{ fontFamily: SERIF, fontSize: 13, color: T.text }} className="font-bold">{n2}</span>
-                        <span style={{ color: T.dim, fontSize: 12, lineHeight: 1.45 }}> — {what}.</span>
+                        <span style={{ color: T.dim, fontSize: 12, lineHeight: 1.45 }}>, {what}.</span>
                       </div>
                     ))}
                   </>
@@ -418,13 +420,16 @@ export function myclanModal2(game) {
             </>
           );
         })()}
+        {(c.broken || []).includes(c.clan) && <p data-fell style={{ color: T.text, fontFamily: SERIF, borderLeft: "3px solid " + T.blood, padding: "4px 0 4px 12px" }} className="mt-4">{c.clanNight && c.clanNight.y ? "The " + c.clan + " were killed in " + c.clanNight.y + " AH. " : "The " + c.clan + " are gone. "}{cap(ask("clanLeft", c) || "only you left")}. Children, matches and the compound are how a clan comes back.</p>}
         <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mt-4 mb-2">CLAN ROLL</div>
         {(() => {
           /* you are on your own clan's roll, at the rank the elders have you at */
           const headNow = c.clanHeadIsYou ? c.name : headOf(c, c.clan);
-          const live = roster.filter((m) => m.alive && m.name !== c.name && !headIsGone(c, m.name))
+          const live = roster.filter((m) => m.alive && m.name !== c.name && !(c.clanHeadIsYou && m.role === "Clan Head") && !headIsGone(c, m.name))
             .map((m) => (m.role === "Clan Head" ? { ...m, name: headNow } : m))
             .filter((m, i2, a2) => a2.findIndex((x) => x.name === m.name) === i2);
+          /* after the night it fell there is nobody on the roll but the people in your house */
+          if ((c.broken || []).includes(c.clan)) { live.length = 0; (ask("clanHouse", c) || []).forEach((p) => live.push({ name: p.name, role: "Untested", pw: p.pw || 12 })); }
           const mine = { name: c.name, role: c.clanHeadIsYou ? "Clan Head" : (c.clanRole || "Untested"), you: true, pw: power(c) };
           const order = CLAN_LADDER.slice().reverse();
           const all = live.concat([mine]).sort((a2, b2) => order.indexOf(a2.role) - order.indexOf(b2.role) || (b2.pw || 0) - (a2.pw || 0));

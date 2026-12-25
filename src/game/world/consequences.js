@@ -13,10 +13,10 @@ import { REOPEN_SRC, decisionsOf, grudgeOf, kageDecide, legacyStats, memoryOf, r
 import { dossierV12 } from "./legacy.js";
 import { AGELESS, GREAT_WARS, HISTORIC, VILLAGE_FOUNDED, addTitle, advanceLines, cap, eraAtYear, kageWordFor,
   livingAge, villageExists } from "./kagelines.js";
-import { vName2 } from "./incidents.js";
+import { vName2, there } from "./incidents.js";
 import { worldTick } from "../clans/feuds.js";
 import { ORDINALS, greatWarTick } from "./village.js";
-import { P, R, cl, money, pick, roll, rr } from "../core/helpers.js";
+import { P, R, cl, money, pick, roll, rr, familyName } from "../core/helpers.js";
 import { isPlayerNamed } from "./court.js";
 
 
@@ -129,7 +129,7 @@ export const CHAIN_STAGES = {
       newsItem(c, cap(d.org) + " has attacked " + vName2(d.killerVid) + " territory in the " + landOf(d.killerVid) + ". The name of " + d.victim + " was painted on what was left.", "WAR");
     },
     (c, L, ch, d) => {
-      const other = d.victimVid && d.victimVid !== d.killerVid && villageExists(c, d.victimVid) ? d.victimVid : pick(VILLAGES.filter((v) => villageExists(c, v.id) && v.id !== d.killerVid).map((v) => v.id));
+      const other = d.victimVid && d.victimVid !== d.killerVid && villageExists(c, d.victimVid) ? d.victimVid : pick(VILLAGES.filter((v) => there(c, v.id) && v.id !== d.killerVid).map((v) => v.id));
       if (!other) return false;
       d.other = other;
       chainStep(c, ch, vName2(d.killerVid) + " blames " + vName2(other) + " for sheltering " + d.org + ". " + vName2(other) + " says " + vName2(d.killerVid) + " started all of it the day " + d.victim + " died.", { cat: "war" });
@@ -161,7 +161,7 @@ export const CHAIN_STAGES = {
   /* hunger moves people, and people moving is a border problem */
   hunger: [
     (c, L, ch, d) => {
-      const to = pick(VILLAGES.filter((v) => villageExists(c, v.id) && v.id !== d.vid).map((v) => v.id));
+      const to = pick(VILLAGES.filter((v) => there(c, v.id) && v.id !== d.vid).map((v) => v.id));
       if (!to) return false; d.to = to;
       const n = rr(4, 14);
       const W = c.world || {}; if (W.refugees) W.refugees.push({ from: d.vid, to, n, year: c.year });
@@ -194,7 +194,7 @@ export const CHAIN_STAGES = {
   schism: [
     (c, L, ch, d) => chainStep(c, ch, "Members of " + d.org + " and " + d.split + " fight in the street in " + pick(["Tanzaku", "the Wave harbour", "a border town", "Otafuku Gai"]) + ". Four are dead.", { cat: "outlaws" }),
     (c, L, ch, d) => {
-      const v = pick(VILLAGES.filter((x) => villageExists(c, x.id)));
+      const v = pick(VILLAGES.filter((x) => there(c, x.id)));
       if (!v) return false;
       const W = c.world; if (W && W.stability) W.stability[v.id] = cl((W.stability[v.id] || 50) - 4);
       chainStep(c, ch, v.name + " is dragged into it when both sides of the " + d.org + " split start recruiting its genin.", { cat: "villages" });
@@ -240,7 +240,7 @@ export function rumour(c, t, s, about) {
 }
 
 export const IDLE_RUMOURS = [
-  (c) => "A jonin of " + vName2(pick(VILLAGES.filter((v) => villageExists(c, v.id))).id) + " is said to have turned down the hat in secret.",
+  (c) => "A jonin of " + vName2(pick(VILLAGES.filter((v) => there(c, v.id))).id) + " is said to have turned down the hat in secret.",
   (c) => "Somebody paid a fortune in Tanzaku for a scroll that turned out to be blank. Or says it was blank.",
   (c) => "There is a tailed beast nobody has accounted for. There always is, according to the teahouses.",
   (c) => "The Daimyo of the " + pick(VILLAGES).land + " has not been seen in public for a season.",
@@ -277,7 +277,7 @@ export function anniversaryTick(c) {
 /* ---- family feuds: somebody you killed had a family ---- */
 export function surnameOf(name) { const p = String(name || "").trim().split(/\s+/); return p.length > 1 ? p[p.length - 1] : null; }
 
-export function famName(c) { return surnameOf(c.name) || c.name; }
+export function famName(c) { return familyName(c); }
 
 export function vendettaStart(c, L, victimName, why, heat) {
   const fam = surnameOf(victimName);
@@ -452,7 +452,7 @@ export const SECRET_TPL = [
 export function ordinalKage(c, v) { const ln = c.line && c.line[v]; const n = ln ? Math.max(1, (ln.past || []).length) : 1; return (ORDINALS[n - 1] || "First") + " " + kageWordFor(c, v); }
 
 export function secretMake(c, from) {
-  const vs = VILLAGES.filter((x) => villageExists(c, x.id)).map((x) => x.id);
+  const vs = VILLAGES.filter((x) => there(c, x.id)).map((x) => x.id);
   if (vs.length < 2) return null;
   const v = pick(vs), v2 = pick(vs.filter((x) => x !== v));
   const y = Math.max((VILLAGE_FOUNDED[v] || 40) + 1, c.year - rr(8, 60));
@@ -596,7 +596,7 @@ export function movementTick(c, L) {
   const W = c.world || {}; if (!W.lands) return;
   if (!W.movements) W.movements = [];
   /* conditions make movements */
-  VILLAGES.filter((v) => villageExists(c, v.id)).forEach((v) => {
+  VILLAGES.filter((v) => there(c, v.id)).forEach((v) => {
     if (atWarWith(c, v.id).length && roll(8)) movementStart(c, "antiwar", v.id);
     const hosting = (W.refugees || []).filter((r) => r.to === v.id && !r.settled).length;
     if (hosting && roll(6)) movementStart(c, roll(50) ? "open" : "closed", v.id);
@@ -923,6 +923,6 @@ export function watchWorld(c0, years) {
   const myTreaties = (c0.iron && (c0.iron.treaties || []).filter((t) => lineN.includes(t.by)).map((t) => t.name)) || [];
   const personal = entries.filter((x) => lineN.includes(x.line) || reach[x.id] || near.some((n) => n && x.txt.includes(n)) || myCases.concat(myTreaties).some((n) => n && x.txt.includes(n)) || (c0.vendettas || []).some((v) => x.txt.includes(v.fam.replace(/^the /, ""))));
   const legacy = legacyStats(c0, c0.name, c);
-  const seats = VILLAGES.filter((v) => villageExists(c, v.id)).map((v) => { const ln = c.line && c.line[v.id]; return { vid: v.id, name: ln && ln.current ? ln.current.name : null }; });
+  const seats = VILLAGES.filter((v) => there(c, v.id)).map((v) => { const ln = c.line && c.line[v.id]; return { vid: v.id, name: ln && ln.current ? ln.current.name : null }; });
   return { entries, seats, year: c.year, personal, legacy, years };
 }

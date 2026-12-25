@@ -9,6 +9,9 @@ const FLAT = { bolt: "part", peaks: "slick", pomp: "sweep", flame: "tufts", moha
 const face = (name, look) => { const l = look ? mend(look) : personLook(name); return shave(look ? l : { ...l, hairF: FLAT[l.hairF] || l.hairF }, { age: 45 }); };
 export function carvedOf(c) {
   const ln = c && c.line && c.line.konoha, seats = ln ? (ln.past || []).concat(ln.current ? [ln.current] : []) : []; const seen = [], out = [];
-  seats.forEach((s) => { if (!s || s.caretaker || !s.name || seen.includes(s.name)) return; seen.push(s.name); out.push(s.player && s.name === c.name ? lookOfLife(c) : face(s.name, s.look)); });
-  return out.length ? out.slice(-MOST) : NOBODY.map((n) => face(n));
+  seats.forEach((s) => { if (!s || s.caretaker || !s.name || seen.includes(s.name)) return; seen.push(s.name); out.push({ kin: !!(s.kin || s.look || s.player), l: s.player && s.name === c.name ? lookOfLife(c) : face(s.name, s.look) }); });
+  if (!out.length) return NOBODY.map((n) => face(n));
+  /* there is only so much rock. The First stays, and so does anybody of yours, and after that the latest */
+  if (out.length > MOST) { const keep = new Set([0]); const add = (f) => { for (let i = out.length - 1; i > 0 && keep.size < MOST; i--) if (!keep.has(i) && f(out[i])) keep.add(i); }; add((x) => x.kin); add(() => true); return out.filter((x, i) => keep.has(i)).map((x) => x.l); }
+  return out.map((x) => x.l);
 }

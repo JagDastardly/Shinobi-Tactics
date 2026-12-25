@@ -11,7 +11,7 @@ import { safeTick, studyableJutsu } from "../world/organisations.js";
 import { caseBoard } from "../world/consequences.js";
 import { CLUE_SRC } from "../world/memory.js";
 import { AGELESS, addTitle, cap, livingAge, villageExists } from "../world/kagelines.js";
-import { vName2 } from "../world/incidents.js";
+import { vName2, there } from "../world/incidents.js";
 import { P, R, cl, learn, money, pick, roll, rr } from "../core/helpers.js";
 import { scarOn } from "../data/looks.js";
 import { bookName } from "../powers/arts.js";
@@ -184,7 +184,7 @@ export function mysteryTick(c, L) {
   if (open.length >= 2 || c.age < 16 || !roll(inclined ? 14 : c.anbu ? 9 : 5)) return;
   const M = pick(MYSTERIES.filter((m) => !open.some((x) => x.kind === m.id)));
   if (!M) return;
-  const where = pick(VILLAGES.filter((v) => villageExists(c, v.id))) || VILLAGES[0];
+  const where = pick(VILLAGES.filter((v) => there(c, v.id))) || VILLAGES[0];
   const truth = pick(M.truths);
   const cs = { id: (c.caseNo = (c.caseNo || 0) + 1), kind: M.id, t: M.t, where: where.id, truth, options: M.truths.slice(), ruled: [], clues: [], year: c.year, done: null, by: c.name };
   caseBoard(cs);

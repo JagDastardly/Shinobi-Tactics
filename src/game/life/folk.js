@@ -1,4 +1,6 @@
 /* The people of your street */
+import { lift, studentAge } from "../core/grown.js";
+import { ask } from "../systems/registry.js";
 import "../adventure/patrol.js"; /* load order: keep this line first */
 import { gradAge } from "../systems/gradlaw.js";
 import { freshName, newsItem } from "../data/shinobi.js";
@@ -222,7 +224,7 @@ export function folkTick(c, L) {
       if (f.role === "merchant") c.ryo += Math.round(rr(6000, 20000) * (1 + tier * 0.5));
       if (f.role === "guard") c.standing = cl(c.standing + 2);
       if (f.role === "elder") c.stats.int = cl(c.stats.int + 1);
-      if (f.role === "teacher") { (c.kids || []).forEach((k) => { if (k.age >= 5) k.pw = Math.min(99, (k.pw || 0) + 2); }); (c.students || []).forEach((s) => { if (s.alive) s.pw = Math.min(99, (s.pw || 0) + 2); }); }
+      if (f.role === "teacher") { (c.kids || []).forEach((k) => { if (k.age >= 5) ask("teachKid", c, k, 2); }); (c.students || []).forEach((s) => { if (s.alive) lift(s, 2, studentAge(c, s), { by: power(c) }); }); }
     }
     if (!f.req && roll(40)) f.req = folkReqFor(c, f);
   });

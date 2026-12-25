@@ -1,4 +1,5 @@
 /* What a finished fight changes */
+import { sigOf, witness } from "../systems/shown.js";
 import { ask } from "../systems/registry.js";
 import { hidden } from "../data/looks.js";
 import { QUESTS } from "../tactics/field.js";
@@ -9,7 +10,7 @@ import { BEASTS, VILLAGES } from "../data/villages.js";
 import { MOVES } from "../data/jutsu.js";
 import { NAMED, TT, eraOf, freshName, killFeat, killNamed, newsItem, setClanHead } from "../data/shinobi.js";
 import { TERROR, canBurnVillage, champsLeft, hasDestructive, isDead, namedVillage, news } from "../world/named.js";
-import { namedAge, summitReport } from "../world/calendar.js";
+import { namedAge, summitReport, lvlOf } from "../world/calendar.js";
 import { summitLive } from "../law/summit.js";
 import { isAkatsukiId, namedRank, vaultAdmit, vaultResolve } from "../law/vault.js";
 import { ironNations } from "../law/scales.js";
@@ -61,7 +62,7 @@ export function finishBattle(game) {
   }
   commit((c, L) => {
     const kills0 = c.kills || 0; battleNote(c, b); fought(c, L, b, ctx); if (b.shielded) { const q = circle(c).map((m) => m.p).find((x) => x.name === b.shielded); if (q) fallen(c, L, q, ctx.story ? ctx.story.t : "a fight that was yours", "lost"); }
-    if (c.guardBattles > 0) c.guardBattles -= 1;
+    if (c.guardBattles > 0 && (b.mode === "grid" ? (b.units || []).some((u) => u.name === "Your hired sword" || u.n === "Your hired sword") : b.ally && b.ally.n === "Your hired sword")) c.guardBattles -= 1; /* he is paid for the fights he was in */
     /* on the board there is more than one way for it to end */
     const alive1 = b.win && b.mode === "grid" && b.e && b.e.bound, away = b.win && b.how && b.e && b.e.left;
     if (b.caught && b.win && ["mission", "crime", "bounty"].includes(ctx.type)) { const pay = b.caught * rr(9000, 22000); c.ryo += pay; P(L, (b.caught === 1 ? "One of them was" : b.caught + " of them were") + " handed over alive. The bounty office pays for that. +" + money(pay), "g"); }
@@ -84,15 +85,13 @@ export function finishBattle(game) {
             (c.epithet ? cap(c.epithet) : "A missing-nin") + " has been placed at the scene. The bounty has not been raised yet.",
           ]), "BINGO BOOK");
         }
-        P(L, ctx.story.t + (away ? ": done. " + QUESTS[b.how].done + ", and " + b.e.name + " can explain that to somebody. +" : alive1 ? ": done. " + b.e.name + " walked back in front of you with their hands tied. +" : b.quest && b.quest.k === "protect" ? ": done. " + b.quest.name + " is alive, and " + b.e.name + " is down. +" : ": done. " + b.e.name + " is down and the field is quiet. +") + money(pay) + (ctx.key === "S" ? " The tower will remember this one." : ""), "g");
+        P(L, ctx.story.t + (away ? ": done. " + QUESTS[b.how].done + ", and " + b.e.name + " can explain that to somebody. +" : alive1 ? ": done. " + b.e.name + " walked back in front of you with their hands tied. +" : b.quest && b.quest.k === "protect" ? ": done. " + b.quest.name + " is alive, and " + b.e.name + " is down. +" : ": done. " + b.e.name + " is down and the field is quiet. +") + money(pay), "g");
         if (ctx.beastId) {
           const bd = BEASTS.find((x) => x.id === ctx.beastId);
-          c.beastsSealed.push(bd.name); c.infamy = cl(c.infamy + 10);
-          claimBeast(c, bd.id); revealBeast(c, bd.id);
-          ask("holdBeast", c, L, bd.id, 0.15, "fight");
-          if (c.beastsSealed.length >= 5 && !c.sixPaths && door(c, L, "six", c.refused && c.refused.six)) { c.sixPaths = true; addTitle(c, "Six Paths"); learn(c, L, "Six Paths Sage Mode"); P(L, "Holding that many beasts changed what you are. Markings spread across your body.", "e"); }
+          c.infamy = cl(c.infamy + 10);
+          revealBeast(c, bd.id);
+          ask("beastDown", c, L, bd.id);
         }
-        if (lucky(c, 28)) { const o = availableJutsu(c); if (o.length) learn(c, L, pick(o), "You copied something off " + b.e.name + " mid-fight: " + o[0] + "."); }
       } else if (b.fled) { c.standing = cl(c.standing - 5); c.health = cl(c.health - rr(3, 8)); P(L, ctx.story.t + ": abandoned. You got out alive.", "b"); }
       else {
         const d = rr(18, 40); c.health = cl(c.health - d); c.standing = cl(c.standing - 8);
@@ -184,7 +183,7 @@ export function finishBattle(game) {
           killNamed(c, bossId, L, "was cut down by " + c.name + " in " + c.war.name);
           killFeat(c, L, bossId);
           const sig = NAMED[eraOf(c).bosses[c.war.stage]] ? NAMED[eraOf(c).bosses[c.war.stage]].sig : null;
-          if (sig) learn(c, L, sig, "You took " + sig + " off them mid-fight.");
+          if (sig && c.canonId) learn(c, L, sig);
           c.war.stage += 1;
           if (c.war.stage >= eraOf(c).bosses.length) { c.war.momentum = 100; c.war.contribution += 10; addTitle(c, "Ended " + c.war.name); P(L, "There is nothing left standing on their side. The war is over because you ended it.", "e"); endWar(c, L); }
           else P(L, "Their command falls back. One more stands between you and the end of this.", "e");
@@ -271,19 +270,8 @@ export function finishBattle(game) {
     eyeBattle(c, L, b, kills0); ask("eyeSpoils", c, b, kills0);
     wayTick(c, L);
     madaraTick(c, L);
-    /* the Copy Ninja takes techniques off whoever shows him one */
-    if (c.copyNin && b.win && b.e && b.e.moves) {
-      const seen = b.e.moves.map((m) => m[0]).filter((n2) => copyable(n2) && !c.jutsu.includes(n2) && (MOVES[n2].tier || 2) <= (c.eye && c.eye.mangekyo ? 6 : 5));
-      if (seen.length && lucky(c, c.eye && c.eye.mangekyo ? 70 : 52)) {
-        const got = pick(seen);
-        c.copied = (c.copied || 0) + 1;
-        learn(c, L, got, "You watched them do it once. " + got + " is yours. That is " + c.copied + " copied and counting.");
-        if (c.copied === 25 || c.copied === 100 || c.copied === 500 || c.copied === 1000) {
-          addTitle(c, "Copy Ninja of " + c.copied);
-          newsItem(c, c.name + " is credited with " + c.copied + " copied techniques. The Bingo Book entry now reads: do not let him see it twice.", "BINGO BOOK", true);
-        }
-      }
-    }
+    /* what they did, seen from the front: systems/shown.js */
+    witness(c, L, b); if (c.copyMark) { const n = c.copyMark; delete c.copyMark; if (c.copyNin && [25, 100, 500, 1000].includes(n)) { addTitle(c, "Copy Ninja of " + n); newsItem(c, c.name + " is credited with " + n + " copied techniques. The Bingo Book entry now reads: do not let him see it twice.", "BINGO BOOK", true); } }
     if (ctx.type === "canon") {
       spend(c);
       const m = CANON_MISSIONS.find((x) => x.id === ctx.id);
@@ -294,7 +282,7 @@ export function finishBattle(game) {
         if (ctx.named) {
           killNamed(c, ctx.named, L, "was killed by " + c.name + " during " + m.t);
           killFeat(c, L, ctx.named);
-          if (NAMED[ctx.named] && NAMED[ctx.named].sig) learn(c, L, NAMED[ctx.named].sig, "You took " + NAMED[ctx.named].sig + " off them.");
+          sigOf(c, L, ctx.named);
           c.defeated.push(NAMED[ctx.named].name);
         }
         const run = c.canonRun || { stage: 0 };
@@ -392,7 +380,7 @@ export function finishBattle(game) {
               : "The rooftops are full of them."), 140);
         } else {
           const kn = c.kages[ctx.vid] ? c.kages[ctx.vid].named : null;
-          if (kn && NAMED[kn]) { if (NAMED[kn].sig) learn(c, L, NAMED[kn].sig); killNamed(c, kn, L, "was killed by " + c.name + " when " + v.name + " fell in the war on the five nations"); killFeat(c, L, kn); }
+          if (kn && NAMED[kn]) { sigOf(c, L, kn); killNamed(c, kn, L, "was killed by " + c.name + " when " + v.name + " fell in the war on the five nations"); killFeat(c, L, kn); }
           if (!c.razed.includes(v.name)) c.razed.push(v.name);
           if (!c.destroyed.includes(v.name)) c.destroyed.push(v.name);
           c.ryo += rr(500000, 1500000);
@@ -735,7 +723,7 @@ export function finishBattle(game) {
           if (!c.canRaze.includes(c.village)) c.canRaze.push(c.village);
           if (canBurnVillage(c)) P(L, "The village is leaderless and the wind is up. With " + (hasDestructive(c) ? "your nature" : "Fury") + " you could finish it tonight. It is under Hostile Operations, in Explore.", "b");
         }
-        if (K.named && NAMED[K.named]) { if (NAMED[K.named].sig) learn(c, L, NAMED[K.named].sig); }
+        if (K.named && NAMED[K.named]) { sigOf(c, L, K.named); }
         else newsItem(c, K.name + ", " + K.title + ", " + (ctx.seize ? "died and was succeeded the same night" : "was assassinated in the tower") + ".");
       } else {
         const d = rr(30, 55); c.health = cl(c.health - d);
@@ -762,7 +750,7 @@ export function finishBattle(game) {
           if (t.id) {
             killNamed(c, t.id, L, "was killed inside the hall at " + s2.site + ", at a summit they had called themselves");
             killFeat(c, L, t.id);
-            if (NAMED[t.id] && NAMED[t.id].sig) learn(c, L, NAMED[t.id].sig);
+            sigOf(c, L, t.id);
           } else if (t.kind === "kage") {
             /* an unnamed seat still dies, and the village still has to fill it */
             const ln = c.line && c.line[t.vid];
@@ -814,7 +802,7 @@ export function finishBattle(game) {
           c.infamy = 100; c.standing = 0;
           P(L, v.name + " has fallen. The Kage is dead, the tower is burning, and the other four villages now have a shared enemy. +" + money(loot), "e");
           const kn = c.kages[ctx.vid] ? c.kages[ctx.vid].named : null;
-          if (kn && NAMED[kn]) { if (!c.defeated.includes(NAMED[kn].name)) c.defeated.push(NAMED[kn].name); if (NAMED[kn].sig) learn(c, L, NAMED[kn].sig); killNamed(c, kn, L, "was killed by " + c.name + " defending " + v.name); killFeat(c, L, kn); }
+          if (kn && NAMED[kn]) { if (!c.defeated.includes(NAMED[kn].name)) c.defeated.push(NAMED[kn].name); sigOf(c, L, kn); killNamed(c, kn, L, "was killed by " + c.name + " defending " + v.name); killFeat(c, L, kn); }
           else c.defeated.push(c.kages[ctx.vid].name);
           if (!c.canRaze.includes(ctx.vid)) c.canRaze.push(ctx.vid);
           if (canBurnVillage(c)) P(L, "Nothing is defending it now. With " + (hasDestructive(c) ? "your nature" : "Fury") + " you could burn what is left.", "b");
@@ -835,7 +823,7 @@ export function finishBattle(game) {
           c.defeated.push(nm.name);
           const vid = namedVillage(ctx.id);
           const seat = vid && c.kages && c.kages[vid] && c.kages[vid].named === ctx.id;
-          vaultAdmit(c, L, { name: nm.name, named: ctx.id, from: vid, rank: namedRank(c, ctx.id), pw: nm.lvl, age: namedAge(c, ctx.id), crime: isAkatsukiId(ctx.id) ? "membership of the Akatsuki" : "listed in the Bingo Book", kage: !!seat });
+          vaultAdmit(c, L, { name: nm.name, named: ctx.id, from: vid, rank: namedRank(c, ctx.id), pw: lvlOf(c, ctx.id), age: namedAge(c, ctx.id), crime: isAkatsukiId(ctx.id) ? "membership of the Akatsuki" : "listed in the Bingo Book", kage: !!seat });
           if (seat) handOverSeat(c, vid, { why: "taken alive and sent to the Iron Vault" });
           (c.booked || []).forEach((x) => { if (x.name === nm.name) x.captured = true; });
           const pay = rr(300000, 1100000); c.ryo += pay;
@@ -851,21 +839,19 @@ export function finishBattle(game) {
           if (c.rogue) c.infamy = cl(c.infamy + 8); else c.standing = cl(c.standing + 8);
           const k2 = pick(STAT_KEYS)[0]; c.stats[k2] = cl(c.stats[k2] + rr(2, 5));
           c.health = cl(c.health - rr(4, 14));
-          if (nm.sig && lucky(c, 45)) learn(c, L, nm.sig, "You watched them use " + nm.sig + " enough times. It is yours now.");
+          sigOf(c, L, ctx.id, nm.name, 45);
           P(L, "You had " + namedName(c, ctx.id) + " and you let them up. Neither of you said anything.", "e");
           newsItem(c, killedBy(c) + " fought " + namedName(c, ctx.id) + " to a standstill and walked away without finishing it. The bounty offices are asking why.", "BINGO BOOK", true);
           return;
         }
-        killNamed(c, ctx.id, L, ctx.ambush ? "was killed trying to collect a bounty" : "was killed in a duel with " + killedBy(c));
-        killFeat(c, L, ctx.id);
-        c.kills += 1; c.wins += 1;
+        const ask1 = !c.canonId && !ctx.ambush && !c.dilemma && !c.watching; if (!ask1) { killNamed(c, ctx.id, L, ctx.ambush ? "was killed trying to collect a bounty" : "was killed in a duel with " + killedBy(c)); killFeat(c, L, ctx.id); c.kills += 1; } c.wins += 1;
         const pay = rr(200000, 900000); c.ryo += pay;
         addTitle(c, "Beat " + nm.name);
         if (c.rogue) { c.infamy = cl(c.infamy + 20); c.bingo = "S"; } else c.standing = cl(c.standing + 15);
         const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(3, 6));
         c.health = cl(c.health - rr(5, 18));
         P(L, nm.name + " is down. The Bingo Book will need a new page. +" + money(pay), "e");
-        if (nm.sig) learn(c, L, nm.sig, "You watched " + nm.name + " use " + nm.sig + " one time too many. It is yours now.");
+        if (c.canonId) sigOf(c, L, ctx.id); if (ask1) beaten(c, L, { id: ctx.id, how: "was killed in a duel with " + killedBy(c) });
       } else {
         const d = rr(25, 50); c.health = cl(c.health - d);
         P(L, nm.name + " left you alive. That was the insult." + " -" + d + " health.", "b");

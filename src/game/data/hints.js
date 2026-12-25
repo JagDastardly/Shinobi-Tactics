@@ -31,7 +31,7 @@ export const HINTS = [
   { id: "feud", t: "A family wants you to pay", d: "You do not have to wait for them. Family Feuds, under More, has everything you can do to end it.", when: (g) => home(g) && (g.c.vendettas || []).some((v) => !v.ended) },
   /* the year */
   { id: "year", ch: "year", t: "How a year works", d: "The dots at the top are your time: duty, training, people and spare. When they are gone, or whenever you like, advance the year.", when: (g) => home(g) && g.c.age >= 5 && g.c.actions > 0 },
-  { id: "trained", t: "No training left", d: "Training has its own share of the year, and yours is used. You may still have time for duty or people, and you get more training when the year turns.", when: (g) => g.c.age >= 5 && g.c.actions > 0 && !hasTime(g.c, "own") && home(g) },
+  { id: "trained", t: "No Training actions left", d: "Training has its own share of the year, and yours is used. You may still have time for duty or people, and you get more training when the year turns.", when: (g) => g.c.age >= 5 && g.c.actions > 0 && !hasTime(g.c, "own") && home(g) },
   { id: "wall", ch: "school", t: "A limit", d: "Training alone will not take this any further. Breakthroughs do, and they come from what you do: missions, promotions, hard fights. Spend them under Character, in Skills.", when: (g) => g.c.age >= 6 && walls(g.c) > 0 && (home(g) || g.modal === "train") },
   /* what you carry */
   { id: "carry", ch: "name", t: "More techniques than places", d: "You know more techniques than you can bring to a fight. The best are chosen for you, or you can pick them yourself under Character, in Combat. The number grows with your rank.", when: (g) => home(g) && fightable(g.c).length > techSlots(g.c) },

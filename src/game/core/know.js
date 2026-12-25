@@ -40,5 +40,7 @@ export function open(c, o = {}) {
   if ((c.houseArts || []).length) take("the family", c.age < 8 ? 0 : Math.max(cap, 3) + (c.rank >= 4 ? 1 : 0)); /* what somebody before you invented */
   const also = c.kg && (CLANS.find((x) => x.n === c.clan) || {}).also; if (also) take(also, far);
   if (c.clan && c.clan !== "Civilian-born" && !c.rogue && JUTSU[c.clan] && !c.myClan) take(c.clan, Math.min(houseTier(c), Math.max(2, c.rank >= 4 ? 5 : c.rank >= 3 ? 4 : 2)));
+  /* what somebody has shown you, whatever your rank: systems/shown.js. Nobody teaches you these in passing, so not when o.ready */
+  if (!o.ready) Object.keys(c.shown || {}).forEach((n) => { const m = MOVES[n]; if (m && !seen.has(n) && fit(c, n)) { seen.add(n); out.push([n, m.tier || 2]); } });
   return out;
 }

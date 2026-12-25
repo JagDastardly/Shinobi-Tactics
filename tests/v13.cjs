@@ -8,7 +8,7 @@ const { open } = require('./lib/harness.cjs');
   const { page, T, wait, clear, save, prefs, inject, modalTxt, ovTxt, bodyTxt, clickOv, press, dest, ageOnce, fightTo, newLife, cheat, ownerPanel } = H;
   const home = () => page.evaluate(() => { const m = document.querySelector('.v13-main'); return m ? m.innerText : ''; });
   const chapterTxt = () => page.evaluate(() => { const m = document.querySelector('.v13-chapter'); return m ? m.innerText : ''; });
-  const places = () => page.evaluate(() => [...document.querySelectorAll('.v13-place')].map((p) => p.getAttribute('data-place')));
+  const places = () => page.evaluate(() => [...document.querySelectorAll('.v13-place,[data-place-line]')].map((p) => p.getAttribute('data-place') || p.getAttribute('data-place-line')));
   const road = () => page.evaluate(() => [...document.querySelectorAll('.rd-card')].map((p) => p.getAttribute('data-place')));
 
   /* ---------- a brand new player lands in the new interface ---------- */
@@ -111,7 +111,7 @@ const { open } = require('./lib/harness.cjs');
   await stage("c.rank=2; c.rankName='Genin'; c.age=14; c.actions=0; c.examCooldown=1; c.cheats.infActions=false;");
   m = await chapterTxt(); hm = await home();
   const sugL = await page.evaluate(() => [...document.querySelectorAll('.v13-sug')].map((b) => b.innerText.split('\n')[0]));
-  T('Y1 with no actions left, the next chapter is advancing the year, and nothing that costs an action is suggested', /THE YEAR IS SPENT/.test(m) && /Advance to/.test(m) && /no time left this year/.test(m) && !sugL.some((x) => /^(Train|Missions|Study jutsu|Walk the border)$/.test(x)), { m, sugL });
+  T('Y1 with no actions left, the next chapter is advancing the year, and nothing that costs an action is suggested', /THE YEAR IS SPENT/.test(m) && /Advance to/.test(m) && /no actions left this year/.test(m) && !sugL.some((x) => /^(Train|Missions|Study jutsu|Walk the border)$/.test(x)), { m, sugL });
 
   /* ---------- a fight, from Explore, through the real mission flow ---------- */
   await inject("const c=s.c; c.rank=3; c.rankName='Chunin'; c.actions=4; c.cheats.infActions=true; c.cheats.oneShot=true; c.cheats.god=true; c.dilemma=null; c.examCooldown=1;");

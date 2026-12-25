@@ -1,0 +1,116 @@
+/* What is kept of a life while it is lived, and the short look back at the end of it.
+   note(was, c) runs after every action and keeps the few things somebody would still talk about at the end (c.marks, never
+   more than 60). lookBack(c) turns them into a sentence, up to five moments, who you were, and who remembers you. Nothing is
+   listed because it can be counted: a moment has to have a person, an age or a cost in it. */
+import { powersOf } from "../core/growth.js";
+import { gradeIdx } from "../core/grades.js";
+import { MOVES } from "../data/jutsu.js";
+import { NINDO } from "../data/nindo.js";
+import { NAMED } from "../data/shinobi.js";
+import { TRAITS } from "../data/gifts.js";
+import { CHILD_KINDS } from "./childhood.js";
+import { temperOf } from "./nature.js";
+import { levels } from "../data/house.js";
+import { provide } from "./registry.js";
+
+const F = (n) => String(n || "").split(" ")[0], list = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]), an = (w) => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
+const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], num = (n) => NUM[n] || String(n), yrs = (n) => num(n) + (n === 1 ? " year" : " years"), times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : num(n) + " times");
+const up = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const dice = (s) => { let h = 7; for (const x of String(s)) h = (h * 31 + x.charCodeAt(0)) >>> 0; return h; };
+
+/* ---------------------------- keeping ---------------------------- */
+const RANKW = [0, 0, 5, 5, 7, 7, 10];
+const mark = (c, k, w, d) => { const M = (c.marks = c.marks || []); if (M.some((m) => m.k === k && m.y === c.year && m.n === (d || {}).n)) return; M.push({ k, w, a: c.age, y: c.year, r: c.rank, ...(d || {}) }); if (M.length > 60) M.splice(M.reduce((lo, m, i) => (m.w < M[lo].w ? i : lo), 0), 1); };
+const dead = (p) => !!p && (p.dead || p.alive === false);
+/* everybody close, by name, with what they are to you */
+export function near(c) { const o = {}; const add = (p, rel) => { if (p && p.name) o[p.name] = { p, rel }; }; (c.gone || []).forEach((p) => add(p, "friend")); if (c.parents) { add(c.parents.f, "father"); add(c.parents.m, "mother"); } (c.team || []).forEach((p) => add(p, "mate")); add(c.sensei, "teacher"); add(c.rival, "rival"); add(c.sibling, "sibling"); (c.kids || []).filter((k) => !k.relative).forEach((k) => add(k, "child")); add(c.spouse, "spouse"); return o; }
+const LOSS = { spouse: 9, child: 10, mate: 7, teacher: 6, sibling: 6, rival: 5, father: 3, mother: 3, friend: 4 };
+export function note(was, c) {
+  if (!was || was.name !== c.name || c.watching || was === c) return; const grew = (k) => ((c[k] || []).length > (was[k] || []).length ? c[k].slice((was[k] || []).length) : []);
+  if (c.rank > was.rank && c.rank >= 2 && !c.rogue) mark(c, "rank", RANKW[c.rank] || 7, { n: c.rankName, to: c.rank, who: c.rank === 2 ? (c.team || []).map((t) => t.name).slice(0, 2) : undefined, by: c.rank === 2 && c.sensei ? c.sensei.name : undefined, ms: c.missions });
+  if (c.rogue && !was.rogue) mark(c, "left", 9, { n: c.village }); if (c.founded && !was.founded) mark(c, "village", 11, { n: c.founded.name }); if (c.akatsuki && !was.akatsuki) mark(c, "akatsuki", 8);
+  if (c.spouse && (!was.spouse || was.spouse.name !== c.spouse.name)) mark(c, "wed", 9, { n: c.spouse.name, mate: (c.team || []).concat(was.team || []).some((t) => t.name === c.spouse.name) || undefined });
+  const kids = (c.kids || []).filter((k) => !k.relative && !(was.kids || []).some((q) => q.name === k.name)); kids.forEach((k) => mark(c, "born", (was.kids || []).length ? 4 : 8, { n: k.name, first: !(was.kids || []).length || undefined, old: k.age || undefined }));
+  const a = near(was), b = near(c); Object.keys(a).forEach((n) => { const p = (b[n] || {}).p || a[n].p; if (!dead(a[n].p) && (b[n] ? dead(p) : c.widowed && c.widowed.name === n && c.widowed.y === c.year)) mark(c, "lost", LOSS[a[n].rel] || 4, { n, rel: a[n].rel, at: p.age }); });
+  const h0 = powersOf(was).map((x) => x[0]), pw = powersOf(c).filter((x) => !h0.includes(x[0])); if (c.age > 0) pw.forEach(([id, v]) => mark(c, "power", 8, { n: id, v: typeof v === "string" ? v : undefined })); if ((c.gates || 0) >= 7 && (was.gates || 0) < 7) mark(c, "power", 10, { n: "gates7" }); if ((c.eye || {}).mangekyo && !(was.eye || {}).mangekyo && c.age > 0) mark(c, "power", 9, { n: "mangekyo" });
+  (c.own || []).filter((x) => x.done && x.m && !(was.own || []).some((q) => q.done && q.m && q.m.name === x.m.name)).forEach((x) => mark(c, "made", 8, { n: x.m.name }));
+  grew("jutsu").filter((n) => (MOVES[n] || {}).tier >= 5).slice(0, 1).forEach((n) => mark(c, "learned", 5, { n })); grew("legendaryKills").forEach((id) => NAMED[id] && mark(c, "killed", 8, { n: NAMED[id].name })); (c.spared || []).filter((s) => !(was.spared || []).some((q) => q.id === s.id && q.y === s.y)).forEach((s) => NAMED[s.id] && mark(c, "spared", 9, { n: NAMED[s.id].name }));
+  if ((c.brinks || 0) > (was.brinks || 0)) mark(c, "brink", (was.brinks || 0) ? 3 : 6); if ((c.sMissions || 0) && !(was.sMissions || 0)) mark(c, "srank", 5);
+  if (c.myClan && !was.myClan) mark(c, "clan", 10, { n: c.myClan.name }); if (c.house && c.house.own && !(was.house && was.house.own)) mark(c, "land", 5);
+  if (c.nindo && !was.nindo) mark(c, "vow", 4, { n: c.nindo.id }); if (c.nindo && c.nindo.broken && !(was.nindo || {}).broken) mark(c, "broke", 8, { n: c.nindo.id });
+  if ((c.formerStudents || []).length > (was.formerStudents || []).length) { const s = c.formerStudents[c.formerStudents.length - 1]; if (s && s.name) mark(c, "student", (was.formerStudents || []).length ? 4 : 7, { n: s.name }); }
+  if (((c.command || {}).peaces || 0) > ((was.command || {}).peaces || 0)) mark(c, "peace", 9); if ((c.mended || 0) > (was.mended || 0)) mark(c, "mended", 7); if ((c.warsIn || 0) > (was.warsIn || 0)) mark(c, "war", (was.warsIn || 0) ? 3 : 6, { n: (c.war || {}).name });
+  if (c.clanNight && c.clanNight.y && !(was.clanNight || {}).y) mark(c, "night", 11, { n: c.clanNight.n, lost: c.clanNight.lost, lived: c.clanNight.lived }); if (c.child && c.child.friend && !(was.child || {}).friend) mark(c, "friend", 5, { n: c.child.friend.name });
+  const S = (x) => Object.values(x.stats || {}).filter((n) => gradeIdx(n) >= 5).length; if (S(c) && !S(was)) mark(c, "best", 6, { n: Object.keys(c.stats).find((k) => gradeIdx(c.stats[k]) >= 5) });
+}
+provide("note", note);
+/* a life begun before this was kept: what can still be worked out from the save, and two lines from the Chronicle */
+export function older(c) {
+  const M = (c.marks || []).slice(), has = (k, n) => M.some((m) => m.k === k && (n === undefined || m.n === n)), at = (y) => Math.max(0, y - (c.birthYear === undefined ? c.year - c.age : c.birthYear)), put = (k, w, y, d) => M.push({ k, w, y, a: at(y), r: c.rank, ...d });
+  (c.kids || []).filter((k) => !k.relative && !has("born", k.name) && k.age >= 0).forEach((k) => put("born", M.some((m) => m.k === "born") ? 4 : 8, (k.dead ? k.diedY || c.year : c.year) - (k.dead ? k.diedAt || k.age : k.age), { n: k.name, first: !M.some((m) => m.k === "born") || undefined }));
+  if (c.nindo && c.nindo.y && !has("vow")) put("vow", 4, c.nindo.y, { n: c.nindo.id }); if (c.child && c.child.friend && c.child.friend.year && !has("friend")) put("friend", 5, c.child.friend.year, { n: c.child.friend.name });
+  if (M.length < 5) (c.chron || []).filter((e) => e.line === c.name && e.big && e.y >= (c.birthYear || 0) && !M.some((m) => m.y === e.y)).slice(-2).forEach((e) => put("page", 5, e.y, { n: e.txt })); return M;
+}
+
+/* ---------------------------- telling ---------------------------- */
+const SK = { nin: "Ninjutsu", tai: "Taijutsu", gen: "Genjutsu", cha: "Chakra", con: "Control", spd: "Speed", str: "Strength", int: "Intellect" };
+const POW = { gates: ["The Gate of Pain", "You opened the fourth of the Eight Gates, and closed it again."], gates7: ["The seventh Gate", "You opened seven of the Eight Gates. Very few people have done that and gone home afterwards."], sage: ["Sage Mode", (v) => "You learned " + (v || "Sage Mode") + ", after a great deal of sitting still."], curse: ["The curse mark", "You took the curse mark, and lived."], mangekyo: ["The Mangekyo", "Your Mangekyo Sharingan opened. You never told many people what you had been looking at."], eye: ["The eyes", (v) => "Your eyes became the " + (v || "Rinnegan") + "."], six: ["The Six Paths", "You were given the power of the Six Paths. There are not ten names on that list."], beast: ["The tailed beast", (v) => (v || "A tailed beast") + " was sealed in you."], blood: ["The bloodline", (v) => "The " + (v || "family bloodline") + " woke in you."], tota: ["Kekkei Tota", (v) => "You put three natures together and got " + (v || "Dust Release") + "."], palm: ["The black diamond", "You got a mark on your palm, and Dark Release with it."], tree: ["The fruit", "You ate the fruit of the God Tree."] };
+/* each: [heading, sentence] */
+const TELL = {
+  rank: (m, c) => { const prev = (c.marks || []).filter((q) => q.k === "rank" && q.y < m.y).pop(), gap = prev ? m.a - prev.a : 0;
+    if (m.to === 2) return ["The headband", "You were given your headband at " + m.a + "." + (m.by ? " " + F(m.by) + " was your teacher" + (m.who && m.who.length ? ", and " + list(m.who.map(F)) + (m.who.length > 1 ? " were" : " was") + " on your squad." : ".") : "")];
+    if (m.to >= 6) return ["The seat", "They made you " + m.n + " at " + m.a + "." + (prev ? " It had taken you " + yrs(m.a - (c.marks.find((q) => q.k === "rank") || m).a) + " from the headband." : "")]; return [m.n, "You became " + an(m.n) + " at " + m.a + (gap > 0 ? ", " + yrs(gap) + " after " + (prev.to === 2 ? "your headband" : "you became " + an(prev.n)) : "") + (m.ms ? " and " + m.ms + " missions in" : "") + "."]; },
+  left: (m) => ["Leaving", "You walked out of the gate at " + m.a + ", and you were a missing-nin before it was light."], village: (m) => [m.n, "You founded " + m.n + " at " + m.a + ". Before that it was a place where nobody stopped."], akatsuki: (m) => ["The Akatsuki", "You put the cloak on at " + m.a + "."],
+  wed: (m, c) => { const end = (c.marks || []).find((q) => q.k === "lost" && q.n === m.n), n = (end ? end.y : c.year) - m.y, still = c.spouse && c.spouse.name === m.n; return ["Marriage", "You married " + F(m.n) + " at " + m.a + (m.mate ? ", after years on the same squad" : "") + "." + (n >= 2 && (still || end) ? " You had " + yrs(n) + " together." : "")]; },
+  born: (m, c) => { const k = (c.kids || []).find((q) => q.name === m.n), n = (c.kids || []).filter((q) => !q.relative).length; return [m.first ? "First child" : F(m.n), F(m.n) + " was born when you were " + (m.a - (m.old || 0)) + "." + (k && !dead(k) && k.age ? " " + (k.gender === "f" ? "She" : k.gender === "m" ? "He" : F(m.n)) + " is " + k.age + " now." : "") + (m.first && n > 1 ? " There " + (n === 2 ? "was another" : "were " + num(n - 1) + " more") + " after." : "")]; },
+  lost: (m, c) => { const met = (c.marks || []).find((q) => q.k === "rank" && q.to === 2), n = met ? m.y - met.y : 0, R = { spouse: "You were " + m.a + " when " + F(m.n) + " died.", child: F(m.n) + " died" + (m.at ? " at " + m.at : "") + ". You were " + m.a + ".", mate: F(m.n) + " died when you were " + m.a + "." + (n > 1 && (met.who || []).includes(m.n) ? " You had been on the same squad for " + yrs(n) + "." : ""), teacher: F(m.n) + ", who taught you, died when you were " + m.a + ".", sibling: "You lost " + F(m.n) + " at " + m.a + ".", rival: F(m.n) + " died when you were " + m.a + ".", father: "Your father died when you were " + m.a + ".", mother: "Your mother died when you were " + m.a + ".", friend: F(m.n) + " died when you were " + m.a + "." }; return ["Losing " + (m.rel === "father" || m.rel === "mother" ? "your " + m.rel : F(m.n)), R[m.rel] || R.friend]; },
+  power: (m) => { const P = POW[m.n]; return P ? [P[0], (typeof P[1] === "function" ? P[1](m.v) : P[1]) + " You were " + m.a + "."] : null; },
+  made: (m) => [m.n, "You finished " + m.n + " at " + m.a + ". Nobody had done it before you."], learned: (m) => [m.n, "You learned " + m.n + " at " + m.a + "."], best: (m) => ["The top of the class", "By " + m.a + " your " + SK[m.n] + " was as good as anybody's in the country."],
+  killed: (m) => [m.n, "You fought " + m.n + " at " + m.a + ", and " + F(m.n) + " did not get up."], spared: (m) => [m.n, "You beat " + m.n + " at " + m.a + ". Then you let " + F(m.n) + " go."],
+  brink: (m) => ["The close one", "At " + m.a + " you won a fight that you should have lost. You could hardly stand."], srank: (m) => ["The first S-rank", "You came back from your first S-rank mission at " + m.a + "."],
+  clan: (m) => ["The " + m.n, "You founded the " + m.n + " clan at " + m.a + "." ], land: (m) => ["Your own land", "You bought a piece of land at " + m.a + ". There was nothing on it."], vow: (m) => ["Your Nindo", "At " + m.a + " you said it out loud for the first time: " + NINDO[m.n].n + "."],
+  broke: (m) => ["The broken promise", "You had sworn: " + NINDO[m.n].n + ". You broke it at " + m.a + "."], student: (m, c) => { const n = (c.formerStudents || []).length; return ["Your student", F(m.n) + " finished training with you when you were " + m.a + "." + (n > 1 ? " You taught " + num(n) + " people in the end." : "")]; },
+  peace: (m) => ["The peace", "You ended a war at " + m.a + ", at a table."], mended: (m) => ["The door", "At " + m.a + " you went and knocked, and your child let you in."], war: (m) => ["The war", m.n ? "You were " + m.a + " when " + m.n.replace(/^The /, "the ") + " came for you." : "You went to war at " + m.a + "."],
+  night: (m) => ["The night the " + m.n + " fell", (m.lost || []).length ? "You lost " + list(m.lost.map(F)) + " the night the " + m.n + " were killed. You were " + m.a + "." : "The " + m.n + " were killed in one night when you were " + m.a + "." + ((m.lived || []).length ? " " + list(m.lived.map(F)) + " lived." : "")],
+  page: (m) => ["In the Chronicle", m.n],
+  friend: (m, c) => { const f = (c.child || {}).friend || {}, mate = (c.marks || []).some((q) => q.k === "rank" && (q.who || []).includes(m.n)) || (c.team || []).some((t) => t.name === m.n), w = c.spouse && c.spouse.name === m.n, gone = (c.marks || []).find((q) => q.k === "lost" && q.n === m.n); void f; return [F(m.n), "You met " + F(m.n) + " when you were " + m.a + "." + ((c.child || {}).vow === "come" ? " You promised to come and get them, wherever it was." : "") + (w ? " You married them." : mate ? " You ended up on the same squad." : "") + (gone ? "" : c.year - m.y >= 10 ? " You knew each other for " + yrs(c.year - m.y) + "." : "")]; },
+};
+const LOVE = ["wed", "born", "friend", "mended", "student"], HARD = ["lost", "night", "broke", "left"];
+/* up to five: the biggest, never two of a kind unless they matter, and always somebody you loved and something you did */
+export function moments(c, most) {
+  const N = most || 5, all = (c.marks || []).filter((m) => TELL[m.k]).map((m) => ({ ...m, s: m.w + (m.a < 13 ? 1 : 0) + (dice(c.name + m.k + m.y) % 10) / 10 })).sort((a, b) => b.s - a.s), out = [], n = (k) => out.filter((m) => m.k === k).length;
+  const take = (m) => { if (m && !out.includes(m) && out.length < N) out.push(m); }; take(all.find((m) => LOVE.includes(m.k))); take(all.find((m) => !LOVE.includes(m.k) && !HARD.includes(m.k)));
+  all.forEach((m) => { if (n(m.k) && !(n(m.k) === 1 && m.w >= 8)) return; if (HARD.includes(m.k) && out.filter((q) => HARD.includes(q.k)).length >= 2) return; if (m.w < 4) return; take(m); });
+  return out.sort((a, b) => a.y - b.y || a.a - b.a).map((m) => { const t = TELL[m.k](m, c); return t && { k: m.k, a: m.a, y: m.y, r: m.r, n: m.n, w: m.w, h: up(t[0]), t: t[1] }; }).filter(Boolean);
+}
+/* what they did with their time, the two that stand out most */
+function spent(c) {
+  const kids = (c.kids || []).filter((k) => !k.relative), taught = kids.reduce((a, k) => a + (k.trained || 0), 0), st = (c.formerStudents || []).length;
+  return [[(c.missions || 0) / 45, "went on " + (c.missions || 0) + " missions"], [(c.jutsu || []).length / 26, "learned " + (c.jutsu || []).length + " techniques"], [st / 2.5, "trained " + num(st) + (st === 1 ? " student" : " students")], [taught / 7, "spent " + yrs(taught) + " teaching your children"], [levels(c) / 12, "built most of what is standing at home"], [(c.warsIn || 0) / 2, "fought in " + num(c.warsIn || 0) + (c.warsIn === 1 ? " war" : " wars")]].filter((x) => x[0] >= 0.55).sort((a, b) => b[0] - a[0]).slice(0, 2).map((x) => x[1]);
+}
+const TEMPER = { loyal: "you stood by people", stubborn: "you did not change your mind easily", curious: "you wanted to know how things worked", merciful: "you let people go when you could", jealous: "you always knew who was ahead of you", reckless: "you went first", patient: "you were good at waiting", charming: "people liked you before you had said much", blunt: "you said what you thought", greedy: "you always knew what things cost", gentle: "you were careful with people", suspicious: "you checked the door twice" };
+/* a short paragraph, from what was chosen more than once */
+export function character(c) {
+  const o = [], kind = c.child && c.child.kind && CHILD_KINDS[c.child.kind], tm = temperOf(c); if (kind) o.push("You were " + kind.n + (tm && TEMPER[tm] ? ", and all your life " + TEMPER[tm] : "") + "."); else if (tm && TEMPER[tm]) o.push("All your life " + TEMPER[tm] + ".");
+  const W = c.nindo && NINDO[c.nindo.id]; if (W) o.push(c.nindo.broken ? "You swore an oath, “" + W.n + "”, and you broke it." : "You lived by “" + W.n + "”" + (c.year - c.nindo.y >= 3 ? " for " + yrs(c.year - c.nindo.y) : "") + ".");
+  const w = c.wins || 0, k = c.kills || 0, sp = (c.spared || []).length; if (w >= 5 && !k) o.push("You won " + w + " fights and never killed anybody."); else if (sp >= 2 && sp * 3 >= k) o.push("You let your enemies go " + times(sp) + " when you had them beaten."); else if (k >= 10 && k >= w * 0.6) o.push("Most of the people who fought you did not live."); else if (w >= 5 && k <= w * 0.25) o.push("You won " + w + " fights, and most of those people went home.");
+  const s = spent(c); if (s.length) o.push("You " + s.join(", and you ") + "."); const fl = (c.traits || []).filter((t) => TRAITS[t.id] && TRAITS[t.id].kind === "flaw" && t.lv === 0); void fl; return o.slice(0, 4);
+}
+const WHO = { spouse: "Your spouse", child: "Your child", mate: "Your squad", teacher: "Your teacher", sibling: "Your sibling", rival: "Your rival", friend: "Your friend", father: "Your father", mother: "Your mother", student: "Your student" };
+/* who still talks about you, each with one thing that really happened between you. A line in quotes is from c.mem */
+export function remembered(c, most) {
+  const o = near(c); (c.formerStudents || []).concat(c.students || []).forEach((p) => { if (p && p.name && !o[p.name]) o[p.name] = { p, rel: "student" }; }); const ours = (c.kids || []).filter((k) => !k.relative && !k.adopted && k.name).slice(0, 3), band = (c.marks || []).find((m) => m.k === "rank" && m.to === 2);
+  const row = Object.entries(o).filter(([n, x]) => n !== c.name && !dead(x.p) && !(["father", "mother"].includes(x.rel) && c.age > 60)).map(([n, { p, rel }]) => {
+    const mem = ((c.mem || {})[n] || []).filter((m) => (!m.by || m.by === c.name) && m.t && /^You /.test(m.t)).sort((a, b) => Math.abs(b.w) - Math.abs(a.w))[0], love = p.rel !== undefined ? p.rel : p.bond === undefined ? 50 : p.bond; let t = null, q = false;
+    if (mem) { t = mem.t; q = true; } else if (rel === "spouse") t = ours.length ? "You had " + list(ours.map((k) => F(k.name))) + " together." : "Outlived you."; else if (rel === "child") t = p.estranged ? "Has not been home for a long time." : p.trained ? "You taught " + (p.gender === "f" ? "her" : p.gender === "m" ? "him" : "them") + " for " + yrs(p.trained) + "." : (p.age || 0) < 6 ? "Too young to remember much of you." : null; else if (rel === "mate" && band && c.year - band.y > 1) t = "On your squad since you were " + band.a + "."; else if (rel === "student") t = "You trained " + (p.gender === "f" ? "her" : p.gender === "m" ? "him" : "them") + "."; else if (rel === "teacher" && band) t = "Taught you from the day you got your headband."; else if (rel === "sibling") t = "Grew up in the same house.";
+    return t && { n, rel, who: rel === "spouse" ? (c.gender === "f" ? "Your husband" : "Your wife") : rel === "child" ? (p.gender === "f" ? "Your daughter" : p.gender === "m" ? "Your son" : WHO.child) : WHO[rel], t, q, bad: !!mem && mem.w < 0, p, s: (q ? 5 + Math.abs(mem.w) * 0.6 : 0) + ({ spouse: 8, child: 6, mate: 5, student: 4, teacher: 3 }[rel] || 2) + love / 40 }; }).filter(Boolean).sort((a, b) => b.s - a.s);
+  const out = [], M = most || 4; row.forEach((r) => { if (out.length >= M || out.some((x) => x.t === r.t) || (r.bad && out.some((x) => x.bad)) || out.filter((x) => x.rel === r.rel).length >= 2) return; out.push(r); }); return out;
+}
+/* one line, for under the name: what they were, and the one thing that says most about them */
+export function inOneLine(c) {
+  const best = (c.marks || []).filter((m) => ["village", "clan", "peace", "made", "spared", "killed", "power", "night", "student", "broke"].includes(m.k)).sort((a, b) => b.w - a.w)[0], kids = (c.kids || []).filter((k) => !k.relative).length;
+  const D = { village: (m) => "founded " + m.n, clan: (m) => "founded the " + m.n + " clan", peace: () => "ended a war", made: (m) => "invented " + m.n, spared: (m) => "beat " + m.n + " and let them go", killed: (m) => "killed " + m.n, power: (m) => ({ gates: "opened the Eight Gates", gates7: "opened seven of the Eight Gates", sage: "became a sage", mangekyo: "had the Mangekyo Sharingan", eye: "had the eyes of the Sage", beast: "carried a tailed beast", six: "held the power of the Six Paths", blood: "woke the family bloodline", curse: "bore a curse mark" }[m.n] || null), night: (m) => "outlived the " + m.n, student: () => "taught", broke: () => "broke a promise and carried on" };
+  const deed = best && D[best.k](best), rank = String(c.rankName || "shinobi"), W = c.nindo && !c.nindo.broken && c.year - c.nindo.y >= 5 ? NINDO[c.nindo.id] : null;
+  const who = up((c.rank >= 6 && !c.rogue ? "the " : an(rank).replace(rank, "")) + (c.age < 13 && c.rank < 2 ? "child" : rank)); const tail = [deed, W && !deed ? "kept to one promise all their life" : null, kids ? "raised " + num(kids) + (kids === 1 ? " child" : " children") : null].filter(Boolean).slice(0, 2); const t0 = (c.titles || []).filter((t) => /^(Pride|Hero|Shield|Savior|Saviour|Ghost|Scourge|Terror|Butcher|The )/.test(t)).pop(), known = c.epithet ? String(c.epithet).replace(/^The /, "the ") : t0 ? t0.replace(/^The /, "the ").replace(/^(?!the )/, "the ") : null; return who + (known ? ", known as " + known + "," : "") + (tail.length ? " who " + tail.join(tail[0].includes(" and ") ? ", and " : " and ") : c.missions ? " who went on " + num(c.missions) + (c.missions === 1 ? " mission" : " missions") : "") + ".";
+}
+export const lookBack = (c0) => { const c = { ...c0, marks: older(c0) }; return { line: inOneLine(c), moments: moments(c), character: character(c), people: remembered(c) }; };

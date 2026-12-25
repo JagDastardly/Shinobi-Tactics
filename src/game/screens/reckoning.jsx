@@ -5,12 +5,10 @@ import { capacity, destinyOf, powersOf } from "../core/growth.js";
 import { BOONS, TRAITS, boonNext } from "../data/gifts.js";
 import { bank, bequestCost, bestGifts, idOf, ledger, tally } from "../systems/nature.js";
 import { PROJECTS, ROOMS, STRENGTHS, strLevel } from "../data/house.js";
-import { glass } from "../ui/art.jsx";
 import { BoonRow } from "./gifts.jsx";
 import { TraitCard } from "../modals/self.jsx";
-import { FATES, fateMode } from "../systems/destiny.js";
+import { FATES, fateMode, fateName, fateSay } from "../systems/destiny.js";
 
-const FATE = (d) => (d >= 97 ? "There are not ten people in the histories with a number like that." : d >= 84 ? "Something was holding a door open for you, all your life." : d >= 45 ? "An ordinary amount of luck. The rest was you." : d >= 20 ? "The world was not on your side. Look how far you got." : "Everything you had, you took out of the hands of something that did not want you to have it.");
 const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : n + " times");
 /* how often luck decided something that would have gone the other way: core/luck.js keeps count */
 const steps = (f) => (!f || !(f.for + f.against) ? "" : f.for && f.against ? " Luck stepped in for you " + times(f.for) + ", and against you " + times(f.against) + "." : f.for ? " Luck stepped in for you " + times(f.for) + "." : " Luck went against you " + times(f.against) + ".");
@@ -26,9 +24,10 @@ export function Reckoning({ game, heirs }) {
   const t = tally(c), lp = ledger(), B = c.bequest || {}, used = bequestCost(B), d = destinyOf(c), room = capacity(c), held = powersOf(c).length, best = bestGifts(c);
   const go = (id, k) => { const n = (B[id] || 0) + k; if (n < 0 || n > BOONS[id].max || (k > 0 && used + boonNext(id, B[id] || 0) > lp.n)) return; commit((c2) => { c2.bequest = { ...(c2.bequest || {}), [id]: n }; if (!n) delete c2.bequest[id]; }); };
   return (
-    <div style={{ ...glass(T.gold) }} className="p-4 mb-3 sl-reckon">
-      <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold">DESTINY</div>
-      <div className="rk-top"><b data-destiny={d} style={{ fontFamily: SERIF, color: T.gold }}>{d}</b><p style={{ fontFamily: SERIF, color: T.soft }}>{fateMode(c) === "naruto" && c.destiny0 && c.destiny !== c.destiny0 ? "You were born with " + c.destiny0 + ", and it rose. " : ""}{FATE(d)} Your body could have carried {room === 1 ? "one power" : room + " powers"}. You carried {held || "none"}.{steps(c.fate)}</p></div>
+    <details className="fw-all sl-reckon" data-legacy={lp.n}><summary style={{ background: T.panel, border: "1px solid " + (heirs && lp.n >= 3 ? T.gold : T.line), color: T.text }}>Destiny: {fateName(d)}<span style={{ color: T.gold }}>{t.sum} legacy points from this life{heirs && lp.n >= 3 ? ", " + (lp.n - used) + " to spend on whoever is next" : ", " + lp.n + " in all"}</span></summary>
+    <div className="p-4">
+      <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold">DESTINY: <span data-fate-name>{fateName(d).toUpperCase()}</span></div>
+      <div className="rk-top"><b data-destiny={d} style={{ fontFamily: SERIF, color: T.gold }}>{d}</b><p style={{ fontFamily: SERIF, color: T.soft }}>{fateMode(c) === "naruto" && c.destiny0 && c.destiny !== c.destiny0 ? "You were born with " + c.destiny0 + ", and it rose. " : ""}{fateSay(c, d)} Your body could have carried {room === 1 ? "one power" : room + " powers"}. You carried {held || "none"}.{steps(c.fate)}</p></div>
       {(c.traits || []).length > 0 && <div className="self-traits mt-3">{c.traits.map((q) => TRAITS[q.id] && <TraitCard key={q.id} id={q.id} lv={q.lv} />)}</div>}
       {built(c).length > 0 && <><div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mt-5">WHAT YOU BUILT</div>{built(c).map(([l, n]) => <div key={l} className="self-kv" data-built><span style={{ color: T.soft }}>{l}</span><span>{n}</span></div>)}</>}
       <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mt-5">LEGACY POINTS</div>
@@ -37,6 +36,6 @@ export function Reckoning({ game, heirs }) {
       <p style={{ color: T.dim, fontSize: 13, marginTop: 6 }}>You have {lp.n} legacy {lp.n === 1 ? "point" : "points"} in all. They keep, across every life, until you spend them{heirs ? " here or" : ""} on the creation screen.</p>
       {heirs && <><div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mt-4 mb-2">DESTINY IN THE NEXT LIFE</div><div className="gf-modes" role="radiogroup" aria-label="Destiny in the next life">{Object.entries(FATES).map(([k, [n, q]]) => { const on = (c.nextFate || fateMode(c)) === k; return <button key={k} role="radio" aria-checked={on} data-fate={k} onClick={() => commit((x) => { x.nextFate = k; })} style={{ background: on ? T.gold : T.panel, color: on ? "#06070c" : T.text, border: "1px solid " + (on ? T.gold : T.line) }}><b>{n}</b><span>{q}</span></button>; })}</div></>}
       {heirs && lp.n >= 3 && <><div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mt-4 mb-2">FOR WHOEVER IS NEXT · {lp.n - used} LEFT</div><div className="self-traits">{Object.entries(BOONS).filter(([id, q]) => q.for !== "new" && (id !== "whole" || best.length) && !(id === "vessel" && c.kin && c.kin.vessel)).map(([id, q]) => <BoonRow key={id} id={id} q={id === "whole" ? { ...q, max: Math.min(q.max, best.length), d: best.slice(0, 3).map((t) => TRAITS[t.id].n).join(", then ") + ". One for each level, at the strength you left it." } : q} n={B[id] || 0} can={used + boonNext(id, B[id] || 0) <= lp.n} go={(k) => go(id, k)} />)}</div></>}
-    </div>
+    </div></details>
   );
 }

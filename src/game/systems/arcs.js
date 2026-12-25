@@ -9,7 +9,7 @@ import { NAMED_ID_OF } from "../world/pulse.js";
 import { eraOf, newsItem } from "../data/shinobi.js";
 import { chron, echo, ECHOES, yrsAgo } from "../world/chronicle.js";
 import { remember } from "../world/memory.js";
-import { vName2 } from "../world/incidents.js";
+import { vName2, there } from "../world/incidents.js";
 import { villageExists } from "../world/kagelines.js";
 import { odds, oddsWord, queueScene, scenes, tryOdds } from "./scenes.js";
 import { ask, onYear } from "./registry.js";
@@ -269,7 +269,7 @@ function startArc(c, p) {
   if (!ks.length) return;
   const k = freshPick(ks, p.name + c.birthYear);
   const f = {};
-  if (k === "letters") { const vs = VILLAGES.filter((v) => v.id !== c.village && villageExists(c, v.id)); if (!vs.length) return; f.vid = pick(vs).id; }
+  if (k === "letters") { const vs = VILLAGES.filter((v) => v.id !== c.village && there(c, v.id)); if (!vs.length) return; f.vid = pick(vs).id; }
   p.arc = { k, step: 0, next: c.year + rr(0, 2), f };
 }
 
