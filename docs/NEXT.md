@@ -5,9 +5,11 @@ Rules for what belongs in the game are in [PHILOSOPHY.md](PHILOSOPHY.md).
 | Update | Theme |
 |---|---|
 | 20. Will of Fire (released) | What one life leaves for the next: a system for each of the eight main clans, goals over several lives, playing on as your heir, better writing, strong clans that are hunted, a life with no clan |
-| 21. The Scroll of Seals | How you, your family and your village get better: skill trees, what finished lives unlock, discoveries that villages race for |
-| 22. The Five Great Nations | Villages that want different things and act by themselves |
-| 23. The Mission Desk | What a shinobi does for a living: missions with other goals (destroying things too, on maps built for it), careers, an easier first hour |
+| Launcher, and 20.1 (released) | A program for Windows that starts the game, keeps lives as files and finds updates. Everything as one file. One more action a year for people |
+| 20.5 | Outfits, hairstyles, armor for each village, and other enemies in each age |
+| 21. The Scroll of Seals | One web: clans decide the culture of a village, the culture decides what it learns, and that changes its shinobi, wars, money and daily life. Trees for you, your clan and your village. New clans, and villages that begin and end for a reason |
+| 22. The Mission Desk | The economy, missions that go partly right, careers, and what stays between lives |
+| 23. The Five Great Nations | Treaties, what each nation wants, exams held together |
 | 24. The Hidden Village | The people around you, and what they do without you |
 | 25. Battle Formation | How fights are won: other goals on a field, buildings to defend, enemy squads that work together |
 
@@ -24,7 +26,7 @@ Everybody has two of everything and hands on one of the two (core/genes.js, core
 ## Reported by players after 20
 
 - **Bigger fields for team fights.** Done in 20: six large fields for squads, two medium ones and three small ones, up to 14 by 14.
-- **Too few People actions.** Training time is fine. A year has as many actions as it had in 19.1 (`shareOf` in `core/time.js`), but 20 added more that costs a People action, and Duty takes People actions when it runs out. To be measured before anything is changed.
+- **Too few People actions.** Done in 20.1. A Genin had one for about five people, a Jonin with a family three for about nine, and a missing-nin none. Everybody from Genin on has one more now, and what others teach you counts twice a year at most, so that nobody gets stronger from it (`tests/v201.cjs`).
 - **More outfits and hairstyles.** See the wardrobe and the outfit sheet below.
 
 ## Later, without a number yet
@@ -41,7 +43,7 @@ Everybody has two of everything and hands on one of the two (core/genes.js, core
 - People from the histories are unlocked. You play the events of their life, and can keep to what happened or change it, with branches and several endings.
 - Playing one unlocks things for other lives: gear, stories, hidden techniques.
 
-It needs the unlocks from 21 and the mission goals from 23.
+It needs the unlocks from 21 and the mission goals from 22.
 
 ## To talk about first: desktop and phone
 
@@ -57,7 +59,7 @@ Until then: every page is designed at 1240 points and wider, and checked at 390 
 ## Decided about missions and maps
 
 - In 20, the goal of a fight belongs to its mission. Before, one of four was picked at random.
-- Destroying things waits for 23: only people can be attacked today, so objects need health and somebody who guards them.
+- Destroying things waits for 22: only people can be attacked today, so objects need health and somebody who guards them.
 - Fields of other sizes came in 20. Getting through to the far edge brings one enemy less on a large field, because the way is longer.
 - Defending a building waits for 25.
 

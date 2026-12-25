@@ -2,3 +2,10 @@ node_modules
 .DS_Store
 
 *.zip
+!download/*.zip
+
+# made by launcher/build.mjs
+launcher/web/window.js
+launcher/web/inside.json
+launcher/web/picture.jpg
+launcher/*.syso

@@ -1,8 +1,10 @@
 /* Lives and saves: the slots, a life as a file, and bringing one back */
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { SERIF, T } from "../core/theme.js";
 import { vName2 } from "../world/incidents.js";
-import { SLOTS, clearSave, downloadSave, loadSave, putInSlot, readSaveText, slotList } from "../core/save.js";
+import { SLOTS, clearSave, downloadSave, loadSave, slotList } from "../core/save.js";
+import { downloadAll, launcher } from "../core/backup.js";
+import { useBring } from "../ui/bring.jsx";
 import { Modal, Row } from "../ui/pieces.jsx";
 
 const line = (s) => (s.damaged ? "This one could not be read" : s.empty ? "Nobody has lived here yet"
@@ -12,30 +14,12 @@ const line = (s) => (s.damaged ? "This one could not be read" : s.empty ? "Nobod
 export function SlotList({ openSlot, newLifeIn, hideActive }) {
   const [ver, setVer] = useState(0);
   const [sure, setSure] = useState(null);
-  const [msg, setMsg] = useState(null);
-  const file = useRef(null);
-  const target = useRef(null);
+  const file = useBring(() => setVer((v) => v + 1), true);
   const all = slotList();
   const free = all.find((s) => s.empty);
-  const bring = (f) => {
-    if (!f) return;
-    const r = new FileReader();
-    r.onerror = () => setMsg({ bad: true, t: "That file could not be opened." });
-    r.onload = () => {
-      const save = readSaveText(String(r.result));
-      if (!save) { setMsg({ bad: true, t: "That file is not a Shinobi Tactics save. Nothing was changed." }); return; }
-      const n = target.current || (free && free.n);
-      if (!n) { setMsg({ bad: true, t: "Every slot is full. Delete one first." }); return; }
-      if (!putInSlot(n, save)) { setMsg({ bad: true, t: "There is no room in this browser's storage for that life. Nothing was changed." }); return; }
-      setMsg({ t: save.c.name + " is in slot " + n + "." }); setVer(ver + 1);
-    };
-    r.readAsText(f);
-  };
   return (
     <div className="sl-slots">
-      <input ref={file} type="file" accept=".json,application/json" style={{ display: "none" }} aria-label="A saved life"
-        onChange={(e) => { bring(e.target.files && e.target.files[0]); e.target.value = ""; }} />
-      {msg && <div role="status" style={{ color: msg.bad ? T.bad : T.good, fontFamily: SERIF }} className="text-sm mb-2">{msg.t}</div>}
+      {file.view}
       {all.filter((s) => !(hideActive && s.active && s.empty)).map((s) => (
         <div key={s.n} className="sl-slot">
           <Row label={"Slot " + s.n + " · " + (s.empty ? "Empty" : s.damaged ? "Damaged" : s.name)} sub={line(s)}
@@ -51,8 +35,7 @@ export function SlotList({ openSlot, newLifeIn, hideActive }) {
           )}
         </div>
       ))}
-      <Row label="Bring in a life from a file" sub={free ? "It goes in slot " + free.n + ". Nothing you have is replaced." : "All " + SLOTS.length + " slots are full. Delete one first."}
-        right="Choose file" disabled={!free} onClick={() => { target.current = free.n; file.current.click(); }} />
+      <Row label="Bring in a file" sub={"One life, or everything. " + (free ? "A life goes in slot " + free.n + "." : "All " + SLOTS.length + " slots are full.") + " You are asked before anything is replaced."} right="Choose file" onClick={file.pick} />
     </div>
   );
 }
@@ -62,9 +45,10 @@ export function savesModal(game) {
   return (modal === "saves" && (
     <Modal title="LIVES AND SAVES" accent={accent} onClose={() => setModal(null)}>
       <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-3">
-        The game saves after everything you do, in this browser only. Clearing your browser's data erases it, so keep a file of any life you would miss.
+        {launcher() ? "The game saves after everything you do, as files on this computer." : "The game saves after everything you do, in this browser only. Clearing your browser's data erases it, so keep a file of what you would miss."}
       </p>
       <Row label={"Save " + c.name + " as a file"} sub="Opens on any computer or phone that has the game." right="Download" tone={T.gold} onClick={() => downloadSave(c, log)} />
+      <Row label="Save everything as a file" sub="All of your lives, legacy points, clothes and options, in one file." right="Download" onClick={downloadAll} />
       <Row label="Main menu" sub="All of your lives, side by side." right="Go" onClick={toTitle} />
       <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mt-4 mb-2">YOUR LIVES</div>
       <SlotList openSlot={openSlot} newLifeIn={newLifeIn} />

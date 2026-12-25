@@ -9,9 +9,9 @@ const ORDER = { duty: ["duty", "any", "own", "people"], own: ["own", "any"], peo
 export function shareOf(c) {
   const home = (c.spouse && c.spouse.alive !== false ? 1 : 0) + ((c.kids || []).some((k) => !k.dead && k.age < 16) ? 1 : 0); const lead = c.rank >= 6 && !c.retired || c.founded || (c.iron && c.iron.seated);
   if (c.age < 4) return { duty: 0, own: 0, people: 0, any: 0 }; if (c.age < 6) return { duty: 0, own: 1, people: 1, any: 0 }; if (c.rank < 2 && c.age < 16) return { duty: 0, own: 3, people: 1, any: 0 };
-  if (lead) return { duty: 4, own: 1, people: 1 + Math.min(1, home), any: 1 }; if (c.rogue) return { duty: 2, own: 2, people: Math.min(1, home), any: 1 };
-  if (c.retired || c.age >= 65) return { duty: 1, own: 2, people: 2, any: 1 };
-  return { duty: c.rank >= 5 ? 3 : 2, own: 1, people: (c.rank >= 4 ? 2 : 1) + (home > 1 ? 1 : 0), any: 1 };
+  if (lead) return { duty: 4, own: 1, people: 2 + Math.min(1, home), any: 1 }; if (c.rogue) return { duty: 2, own: 2, people: 1 + Math.min(1, home), any: 1 };
+  if (c.retired || c.age >= 65) return { duty: 1, own: 2, people: 3, any: 1 };
+  return { duty: c.rank >= 5 ? 3 : 2, own: 1, people: (c.rank >= 4 ? 3 : 2) + (home > 1 ? 1 : 0), any: 1 };
 }
 const sum = (t) => t.duty + t.own + t.people + t.any;
 /* more time than the year gives everybody: (c) => { kind: n } or null. systems/masteries.js adds to it */

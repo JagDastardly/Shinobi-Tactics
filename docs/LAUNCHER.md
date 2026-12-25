@@ -1,0 +1,41 @@
+# The launcher
+
+One program, `download/Shinobi-Tactics.exe`, that starts the game, keeps lives as files and finds new versions. It is in `launcher/`, written in Go with nothing but Go's own library.
+
+## How it works
+
+The program is a small server that only the player's own computer can reach. It opens Microsoft Edge as a window without an address bar, with a profile of its own, and ends when that window is closed. If there is no Edge, Chrome or Brave, it uses the normal browser.
+
+| File | What it does |
+|---|---|
+| `main.go` | Starting, one at a time, stopping |
+| `store.go` | Lives as files, the last ten copies, putting everything back |
+| `update.go` | Finding, checking and unpacking a version |
+| `server.go` | What the window may ask for |
+| `window.go`, `window_windows.go`, `window_other.go` | The window, and where Windows keeps things |
+| `ui/` | The window itself. `art.js` draws it with the game's own paper |
+| `web/shim.js` | Takes the place of the browser's storage, so the game needs no change to run in it |
+| `build.mjs`, `resource.mjs` | Putting it together, with the icon |
+
+**Lives** are in `Documents/Shinobi Tactics/Lives`, one file for each, and one for points, clothes and options. The game waits until a file is written. A new file is written beside the old one first and then takes its place, so a power cut leaves one of the two. If Windows protects the Documents folder, the lives go into `%LOCALAPPDATA%/Shinobi Tactics/My lives`.
+
+**Copies** are in `Documents/Shinobi Tactics/Copies`: the last ten of every life, and one of everything before each update, before going back, and before a file is brought in.
+
+**Safety.** It only loads from this repository. A download is thrown away unless its size and its SHA-256 are the ones in `updates.json`. The window's address has a code in it that is new every time, and requests from other web pages are refused. The game's page can load nothing from outside. Nothing about the player is sent anywhere.
+
+## Publishing a new version
+
+1. Raise the number in `package.json`, and write `launcher/notes/<version>.md`. The parts called New, Changed and Fixed are shown in the scroll, one line from each.
+2. `npm run build`, then `npm test`.
+3. `npm run release`. It makes `download/Shinobi-Tactics-<version>.zip` and writes `updates.json`. With `-- --test`, only people who have switched on test versions are told.
+4. Push. Launchers find it the next time they start, within a few minutes.
+
+The launcher itself only has to be built again when something in `launcher/` changes, or so that new players get the newest game at once: `npm run launcher`. Windows warns again about every new launcher, so do it rarely.
+
+## Building it yourself
+
+You need [Go](https://go.dev) and Node. `npm install`, then `npm run launcher`. The same source and the same version of Go make the same file, so you can compare its SHA-256 with the one in the repository, which was built with Go 1.27.5.
+
+## Tests
+
+`npm test launcher` builds the program for this computer and uses it like a player, against a pretend GitHub: damaged and cut-off downloads, a power cut during an update, trying, going back, wrong files. `go test ./...` in `launcher/` tests the files themselves, with a full disk too when it is run as root on Linux. The Windows version is made from the same code, but these tests do not run on Windows.

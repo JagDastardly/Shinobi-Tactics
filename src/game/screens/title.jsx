@@ -1,8 +1,10 @@
 /* The front of the game: every life you have going, each standing on its own small stage, and the way to a new one.
    Whoever you leave is exactly where you left them. */
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { ERA_SKIN, SERIF, T, UI } from "../core/theme.js";
-import { SLOTS, clearSave, downloadSave, livesList, loadSave, putInSlot, readSaveText } from "../core/save.js";
+import { SLOTS, clearSave, downloadSave, livesList, loadSave } from "../core/save.js";
+import { downloadAll, launcher } from "../core/backup.js";
+import { useBring } from "../ui/bring.jsx";
 import { PATCHES } from "../data/patches.js";
 import { lookOfLife } from "../ui/figures.js";
 import { vName2 } from "../world/incidents.js";
@@ -39,12 +41,12 @@ function Life({ s, on, open, menu, setMenu, refresh }) {
 export function titleScreen(game) { return <Title game={game} />; }
 function Title({ game }) {
   const { c, slotNow, openSlot, newLifeIn, resume, dropLife, modal, setModal, chakraCanvas, dropSheet, engineOn } = game;
-  const [ver, setVer] = useState(0); const [menu, setMenu] = useState(null); const [notes, setNotes] = useState(false); const [msg, setMsg] = useState(null); const file = useRef(null);
+  const [ver, setVer] = useState(0); const [menu, setMenu] = useState(null); const [notes, setNotes] = useState(false); const [msg, setMsg] = useState(null);
   const lives = useMemo(() => livesList(), [ver, c]); const kept = lives.filter((s) => !s.empty), free = lives.find((s) => s.empty); const living = kept.filter((s) => s.alive && !s.damaged);
   const last = living.slice().sort((a, b) => (b.at || 0) - (a.at || 0) || (b.n === slotNow ? 1 : 0) - (a.n === slotNow ? 1 : 0))[0]; const era = (last && last.c.era) || "naruto"; const skin = ERA_SKIN[era] || ERA_SKIN.naruto;
   const open = (n) => { if (c && n === slotNow) { resume(); return; } const v = loadSave(n); if (v) openSlot(n, v); else setMsg("That life could not be opened. A damaged copy has been kept."); };
   const refresh = (gone, n) => { if (gone && n === slotNow) dropLife(); setVer((v) => v + 1); };
-  const bring = (f) => { if (!f || !free) return; const r = new FileReader(); r.onerror = () => setMsg("That file could not be opened."); r.onload = () => { const v = readSaveText(String(r.result)); if (!v) { setMsg("That file is not a Shinobi Tactics life. Nothing was changed."); return; } if (!putInSlot(free.n, v)) { setMsg("There is no room left in this browser for that life. Nothing was changed."); return; } setMsg(v.c.name + " is here."); setVer((x) => x + 1); }; r.readAsText(f); };
+  const file = useBring(() => setVer((x) => x + 1)), L = launcher();
   return (
     <div className="tm" style={{ "--key": skin.key, "--key2": skin.key2, fontFamily: UI }}>
       {chakraCanvas}{dropSheet}<NewStyles accent={T.gold} /><HintLayer /><NudgeLayer />
@@ -54,8 +56,8 @@ function Title({ game }) {
         <nav className="tm-nav" aria-label="Main menu">
           {last && <button className="tm-main" data-do="continue" onClick={() => open(last.n)}><b>Continue</b><span>{last.name}, {last.age}, {last.rank}</span></button>}
           <button className={last ? "tm-btn" : "tm-main"} data-do="new-life" disabled={!free} onClick={() => newLifeIn(free.n)}><b>New life</b><span>{free ? (last ? "The others stay as they are" : "One life, one year at a time") : "All " + SLOTS.length + " places are taken. Delete one first"}</span></button>
-          <div className="tm-row"><button data-do="options" onClick={() => setModal("look")}>Options</button><button data-do="bring" disabled={!free} onClick={() => file.current.click()}>Bring in a life</button><button data-do="notes" aria-expanded={notes} onClick={() => setNotes(!notes)}>Changelog</button></div>
-          <input ref={file} type="file" accept=".json,application/json" hidden aria-label="A saved life" onChange={(e) => { bring(e.target.files && e.target.files[0]); e.target.value = ""; }} />
+          <div className="tm-row">{L && <button data-do="launcher" onClick={() => { window.location.href = L.home; }}>{L.trial ? "Stop trying it" : "Back to the launcher"}</button>}<button data-do="options" onClick={() => setModal("look")}>Options</button><button data-do="bring" onClick={file.pick}>Bring in a file</button>{kept.length > 0 && <button data-do="all" onClick={downloadAll}>Save everything as a file</button>}<button data-do="notes" aria-expanded={notes} onClick={() => setNotes(!notes)}>Changelog</button></div>
+          {file.view}
           {msg && <p role="status" className="tm-msg">{msg}</p>}
           {notes && <div className="fn-w"><LongShort game={game} />{CHANGELOG.slice(0, PATCHES.length).map((v, i) => <Version key={v.v} v={v} long={game.longNotes} first={i === 0} accent={T.gold} />)}</div>}
         </nav>
@@ -64,7 +66,7 @@ function Title({ game }) {
           <div className="tm-grid">{lives.map((s) => (s.empty ? <button key={s.n} className="tm-card tm-empty" data-empty={s.n} onClick={() => newLifeIn(s.n)}><i aria-hidden>+</i><span>New life</span></button> : <Life key={s.n} s={s} on={last && s.n === last.n} open={open} menu={menu === s.n} setMenu={setMenu} refresh={refresh} />))}</div>
         </section>
       </main>
-      <footer className="tm-foot">Version {PATCHES[0].v}. Everything is kept in this browser and nowhere else.</footer>
+      <footer className="tm-foot">Version {PATCHES[0].v}. {L ? (L.trial ? "You are trying this version with a copy of your lives. Nothing you do here counts." : "Your lives are kept as files on this computer, in " + L.folder + ".") : "Everything is kept in this browser and nowhere else."}</footer>
       {modal === "look" && lookModal(game)}{tourModal(game)}{guideModal(game)}
     </div>);
 }

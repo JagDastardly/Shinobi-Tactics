@@ -1,6 +1,6 @@
 {
   "name": "shinobi-tactics",
-  "version": "20.0.0",
+  "version": "20.1.0",
   "private": true,
   "license": "MIT",
   "author": "JagDastardly",
@@ -35,7 +35,9 @@
     "build": "npm run build:css && npm run build:js",
     "test": "node tests/run.cjs",
     "destiny": "node tools/destiny.mjs",
-    "people": "node tools/people.mjs"
+    "people": "node tools/people.mjs",
+    "release": "node tools/release.mjs",
+    "launcher": "node launcher/build.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

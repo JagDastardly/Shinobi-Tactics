@@ -65,6 +65,8 @@ one is outside its limits. Run the ones that belong to what you changed:
 All of them are called with `npm run`. `clans` is the slowest: `node tools/clans.mjs 6` is a quick look, and a small number of
 families can put a result outside its limits by chance.
 
+`npm run launcher` builds the Windows program, and `npm run release` publishes a version: [LAUNCHER.md](LAUNCHER.md).
+
 `npm run banner` draws `docs/screens/will-of-fire.jpg` with the game's own paper. It needs Playwright, like the tests.
 
 What belongs in the game and what does not: `docs/PHILOSOPHY.md`.

@@ -1,0 +1,298 @@
+package main
+
+// go test, in this folder. What can go wrong with files: power cuts, damaged downloads, a full disk, a zip that wants to write elsewhere.
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func text(s string) *string { return &s }
+func must(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+func zipOf(files map[string]string) []byte {
+	var b bytes.Buffer
+	z := zip.NewWriter(&b)
+	for n, s := range files {
+		w, _ := z.Create(n)
+		_, _ = w.Write([]byte(s))
+	}
+	z.Close()
+	return b.Bytes()
+}
+
+var game = map[string]string{"Shinobi-Tactics-21.0/index.html": "<head>", "Shinobi-Tactics-21.0/bundle.js": "x", "Shinobi-Tactics-21.0/style.css": "y", "Shinobi-Tactics-21.0/src/a.js": "source"}
+
+func TestNames(t *testing.T) {
+	for k, f := range map[string]string{saveKey: "Life 1.json", saveKey + ".s4": "Life 4.json", saveKey + ".s2.spare": "Life 2 (before the last year).json", saveKey + ".broken": "Life 1 (damaged).json"} {
+		if fileOf(k) != f || keyOf(f) != k {
+			t.Error(k, fileOf(k), keyOf(f))
+		}
+	}
+	for _, k := range []string{"shinobiLife.prefs.v1", saveKey + ".s7", saveKey + ".s2/../../x", "Life 1.json"} {
+		if fileOf(k) != "" {
+			t.Error("a file of its own for", k)
+		}
+	}
+}
+
+func TestLivesStay(t *testing.T) {
+	d := filepath.Join(t.TempDir(), "Lives")
+	s, err := openStore(d)
+	must(t, err)
+	want := map[string]string{saveKey: `{"c":{"name":"Jūzō “the Deep” 忍 🍥 <b>&"}}`, saveKey + ".s3": "~st1~\u0100ÿ\n", "shinobiLife.prefs.v1": `{"a":"<x>&"}`, "shinobiLife.legacy.v1": "7"}
+	for k, v := range want {
+		must(t, s.set(k, text(v)))
+	}
+	must(t, s.set("shinobiLife.gone", text("x")))
+	must(t, s.set("shinobiLife.gone", nil))
+	r, err := openStore(d)
+	must(t, err)
+	a, _ := json.Marshal(r.all())
+	b, _ := json.Marshal(want)
+	if string(a) != string(b) {
+		t.Errorf("read %s, wrote %s", a, b)
+	}
+	if r.lives() != 2 {
+		t.Error("lives", r.lives())
+	}
+}
+
+func TestStoppedWhileWriting(t *testing.T) {
+	d := filepath.Join(t.TempDir(), "Lives")
+	s, _ := openStore(d)
+	must(t, s.set(saveKey, text("old")))
+	must(t, os.WriteFile(filepath.Join(d, "Life 1.json.new"), []byte("ha"), 0o644))
+	r, err := openStore(d)
+	must(t, err)
+	if r.keys[saveKey] != "old" {
+		t.Error("the old life is gone:", r.keys)
+	}
+	// between the two renames of replace()
+	must(t, os.Rename(d, d+".old"))
+	must(t, os.MkdirAll(d+".next", 0o755))
+	mendFolder(d)
+	r, err = openStore(d)
+	must(t, err)
+	if r.keys[saveKey] != "old" {
+		t.Error("the folder was not mended")
+	}
+}
+
+func TestDamagedOptionsAreSetAside(t *testing.T) {
+	d := t.TempDir()
+	must(t, os.WriteFile(filepath.Join(d, otherFile), []byte("{half"), 0o644))
+	must(t, os.WriteFile(filepath.Join(d, "Life 2.json"), []byte("two"), 0o644))
+	s, err := openStore(d)
+	must(t, err)
+	l, _ := filepath.Glob(filepath.Join(d, "*damaged*"))
+	if s.lives() != 1 || len(l) != 1 {
+		t.Error(s.keys, l)
+	}
+}
+
+func TestReplaceIsAllOrNothing(t *testing.T) {
+	d := filepath.Join(t.TempDir(), "Lives")
+	s, _ := openStore(d)
+	for i := 2; i < 6; i++ {
+		must(t, s.set(fmt.Sprintf("%s.s%d", saveKey, i), text("before")))
+	}
+	must(t, s.replace(map[string]string{saveKey: "after", "shinobiLife.x": "1"}))
+	r, _ := openStore(d)
+	if len(r.keys) != 2 || r.keys[saveKey] != "after" {
+		t.Error(r.keys)
+	}
+	l, _ := os.ReadDir(filepath.Dir(d))
+	if len(l) != 1 {
+		t.Error("something was left lying around", l)
+	}
+}
+
+func TestTenCopies(t *testing.T) {
+	d := t.TempDir()
+	s, _ := openStore(filepath.Join(d, "Lives"))
+	at := time.Date(2026, 12, 25, 6, 0, 0, 0, time.UTC)
+	for i := 0; i < 14; i++ {
+		must(t, s.set(saveKey, text(fmt.Sprint("year ", i))))
+		must(t, s.keepOld(filepath.Join(d, "Copies"), at.Add(time.Duration(i)*time.Hour)))
+		must(t, s.keepOld(filepath.Join(d, "Copies"), at.Add(time.Duration(i)*time.Hour+time.Minute))) // nothing new, no copy
+	}
+	l := jsonIn(filepath.Join(d, "Copies", "Life 1"))
+	b, _ := os.ReadFile(filepath.Join(d, "Copies", "Life 1", l[0]))
+	if len(l) != 10 || string(b) != "year 4" {
+		t.Error(len(l), string(b))
+	}
+}
+
+func TestNewer(t *testing.T) {
+	for _, x := range [][2]string{{"21.0", "20.1"}, {"20.10", "20.9"}, {"20.1.1", "20.1"}, {"100.0", "99.9"}} {
+		if !newer(x[0], x[1]) || newer(x[1], x[0]) || newer(x[0], x[0]) {
+			t.Error(x)
+		}
+	}
+}
+
+func TestUnpack(t *testing.T) {
+	d := t.TempDir()
+	must(t, unpack(zipOf(game), filepath.Join(d, "21.0")))
+	if !complete(filepath.Join(d, "21.0")) {
+		t.Error("not complete")
+	}
+	if _, err := os.Stat(filepath.Join(d, "21.0", "src")); err == nil {
+		t.Error("the source was unpacked too")
+	}
+	for _, n := range []string{"Shinobi-Tactics-21.0/../../evil.txt", "Shinobi-Tactics-21.0/a/../../../evil.txt", `Shinobi-Tactics-21.0/..\..\evil.txt`, "Shinobi-Tactics-21.0/C:evil.txt"} {
+		bad := map[string]string{n: "x"}
+		for k, v := range game {
+			bad[k] = v
+		}
+		if unpack(zipOf(bad), filepath.Join(d, "bad")) == nil {
+			t.Error("unpacked", n)
+		}
+	}
+	for what, b := range map[string][]byte{"no game": zipOf(map[string]string{"readme.txt": "x"}), "half a zip": zipOf(game)[:200], "nothing": {}} {
+		if unpack(b, filepath.Join(d, "bad")) == nil {
+			t.Error("unpacked", what)
+		}
+	}
+	if l, _ := filepath.Glob(filepath.Join(d, "*")); len(l) != 1 {
+		t.Error("left behind:", l)
+	}
+	if l, _ := filepath.Glob(filepath.Join(filepath.Dir(d), "evil*")); len(l) > 0 {
+		t.Error("a file outside:", l)
+	}
+}
+
+// a pretend GitHub
+func pretend(t *testing.T, f http.HandlerFunc) {
+	s := httptest.NewServer(f)
+	was, only := source, onlyHTTPS
+	source, onlyHTTPS = s.URL+"/", false
+	t.Cleanup(func() { s.Close(); source, onlyHTTPS = was, only })
+}
+
+func TestDownload(t *testing.T) {
+	z := zipOf(game)
+	h := sha256.Sum256(z)
+	good := release{V: "21.0", Size: int64(len(z)), sum: hex.EncodeToString(h[:])}
+	send := z
+	pretend(t, func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(send) })
+	good.url = source + "a.zip"
+	last := 0.0
+	b, err := download(context.Background(), &good, func(f float64) { last = f })
+	must(t, err)
+	if !bytes.Equal(b, z) || last != 1 {
+		t.Error("not the same", last)
+	}
+	one := append([]byte{}, z...)
+	one[len(one)/2] ^= 1
+	for what, x := range map[string][]byte{"one letter changed": one, "too short": z[:len(z)-5], "too long": append(append([]byte{}, z...), 0)} {
+		send = x
+		if _, err := download(context.Background(), &good, func(float64) {}); !errors.Is(err, errWrongFile) {
+			t.Error(what, err)
+		}
+	}
+}
+
+func TestWhatIsOffered(t *testing.T) {
+	sum := strings.Repeat("a", 64)
+	entry := func(v string, more string) string {
+		return `{"v":"` + v + `","size":10,"sha256":"` + sum + `","file":"download/x.zip"` + more + `}`
+	}
+	list := ""
+	pretend(t, func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, `{"versions":[`+list+`]}`) })
+	ask := func(tests bool) string {
+		r, err := findRelease(context.Background(), tests)
+		must(t, err)
+		if r == nil {
+			return ""
+		}
+		return r.V
+	}
+	list = entry("20.1", "") + "," + entry("21.0", "") + "," + entry("20.9", "") + "," + entry("22.0", `,"test":true`)
+	if ask(false) != "21.0" || ask(true) != "22.0" {
+		t.Error(ask(false), ask(true))
+	}
+	for _, x := range []string{`{"v":"30.0","size":10,"sha256":"` + sum + `","file":"../x.zip"}`, `{"v":"30.0","size":10,"sha256":"` + sum + `","file":"https://evil.example/x.zip"}`, `{"v":"30.0","size":10,"file":"x.zip"}`, `{"v":"../..","size":10,"sha256":"` + sum + `","file":"x.zip"}`, `{"v":"30.0","size":0,"sha256":"` + sum + `","file":"x.zip"}`} {
+		list = x
+		if v := ask(true); v != "" {
+			t.Error("offered", v, x)
+		}
+	}
+}
+
+func TestOnlyFromTheProject(t *testing.T) {
+	for _, u := range []string{"http://raw.githubusercontent.com/x", "https://evil.example/x", "https://raw.githubusercontent.com.evil.example/x", "file:///etc/passwd"} {
+		if _, err := get(context.Background(), u); err == nil {
+			t.Error("went to", u)
+		}
+	}
+}
+
+// needs to be allowed to make a small disk, which only works for root on Linux
+func TestFullDisk(t *testing.T) {
+	d := t.TempDir()
+	if err := smallDisk(d); err != nil {
+		t.Skip("no small disk:", err)
+	}
+	t.Cleanup(func() { giveBack(d) })
+	s, err := openStore(filepath.Join(d, "Lives"))
+	must(t, err)
+	must(t, s.set(saveKey, text("the life")))
+	big := strings.Repeat("x", 3<<20)
+	if err := s.set(saveKey, &big); !errors.Is(err, syscall.ENOSPC) {
+		t.Error("it should have said that there is no room:", err)
+	}
+	if err := s.replace(map[string]string{saveKey: big}); err == nil {
+		t.Error("replaced without room")
+	}
+	if err := unpack(zipOf(map[string]string{"index.html": "a", "style.css": "b", "bundle.js": big}), filepath.Join(d, "21.0")); err == nil {
+		t.Error("unpacked without room")
+	}
+	r, err := openStore(filepath.Join(d, "Lives"))
+	must(t, err)
+	if r.keys[saveKey] != "the life" || s.keys[saveKey] != "the life" {
+		t.Error("the life was damaged")
+	}
+	if !strings.Contains(say(syscall.ENOSPC), "no room") {
+		t.Error(say(syscall.ENOSPC))
+	}
+	must(t, s.set(saveKey, text("a year later")))
+}
+
+func TestProtectedDocuments(t *testing.T) {
+	d := t.TempDir()
+	p := places{docs: filepath.Join(d, "docs"), app: filepath.Join(d, "app")}
+	if whereItMayWrite(p) != p.docs {
+		t.Error("the documents are the first choice")
+	}
+	must(t, os.RemoveAll(p.docs))
+	must(t, os.WriteFile(p.docs, []byte("a file is in the way"), 0o644))
+	second := whereItMayWrite(p)
+	if second == p.docs {
+		t.Error("it cannot write there")
+	}
+	must(t, os.MkdirAll(filepath.Join(second, "Lives"), 0o755))
+	must(t, os.Remove(p.docs))
+	if whereItMayWrite(p) != second {
+		t.Error("the lives were left behind")
+	}
+}

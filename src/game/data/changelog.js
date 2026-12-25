@@ -20,6 +20,13 @@ export const ANBU_OPS = [
 
 /* ============================ CHANGELOG ============================ */
 export const CHANGELOG = [
+  { v: "20.1", n: "Will of Fire", items: [
+    "A LAUNCHER FOR WINDOWS. It starts the game, keeps your lives as files on your computer, and an owl tells you when there is a new version. You can try a new version with a copy of your lives before you update, and go back afterwards. Playing in a browser works as before.",
+    "SAVE EVERYTHING AS ONE FILE: all of your lives, legacy points, unlocked clothes and options. When you bring the file in, you choose whether it is added to what you have or replaces it. You find it in the main menu and under Lives and saves.",
+    "MORE TIME FOR PEOPLE. From the day you become a Genin, every year has one more People action. Missing-nin have one too now, with or without a family.",
+    "Sparring, squad training and days with a rival or a sibling make you better at something only the first times in a year. After that you go for the company, and the bond still grows.",
+    "YOUR SAVES: every life from an older version opens as before. The extra action is there from the next year on. A file with a single life can still be brought in.",
+  ] },
   { v: "20.0", n: "Will of Fire", items: [
     "YOUR CLAN HAS SOMETHING TO DO. Every clan keeps something of its own: the dogs of the Inuzuka, the two houses of the Hyuga, the police work of the Uchiha, the shadows and plans of the Nara. Once a year you decide something about it. It has its own tab on the Character page.",
     "CLAN GOALS that take several lives, such as ending the seal of the Hyuga. Your children go on where you stopped, and a finished goal changes how later lives in that clan can begin.",

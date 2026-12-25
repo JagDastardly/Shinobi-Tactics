@@ -8,9 +8,15 @@
 
 ## Play
 
-**On your computer:** press the green **Code** button, choose **Download ZIP**, unzip it, and open `index.html`. There is nothing to install.
+**On Windows 10 or 11: [download the launcher](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics.exe)** and open it. The game is inside, so it works without the internet too.
 
-Your lives are saved in your browser and nowhere else. Before you move to a new version, take a copy under **More, Lives and Saves**.
+![The launcher: a wooden sign that says Play, three lives on a hill, a scroll with the latest update, and an owl](docs/screens/launcher.jpg)
+
+- An owl tells you when there is a new version. You read what is in it, and decide whether to update, to try it first with a copy of your lives, or to leave it.
+- Your lives are files in **Documents, Shinobi Tactics**, with the last ten copies of each. If you do not like an update, you can go back.
+- Windows will say that it does not know this program, because the project does not pay for a signature. Choose **More info**, then **Run anyway**. The code of the launcher is in [launcher/](launcher), and [docs/LAUNCHER.md](docs/LAUNCHER.md) says how to build it yourself and compare.
+
+**Anywhere else:** press the green **Code** button, choose **Download ZIP**, unzip it, and open `index.html` in a browser. There is nothing to install. Your lives are then saved in that browser and nowhere else, so press **Save everything as a file** in the main menu now and then. The launcher can read that file as well.
 
 ## New in Update 20: Will of Fire
 
@@ -23,6 +29,7 @@ What you do with your clan and your family now goes on after you.
 - **Clans can be destroyed,** yours included, and the ones who are left can rebuild.
 - **A life with no clan** has a story of its own, and ten rare arts can only be reached by a family.
 - **Large battlefields for squads,** up to 14 by 14, and small ones for fights alone.
+- **New in 20.1:** the launcher, all of your lives in one file, and one more action every year for the people around you.
 - **A new screen for making a character,** in seven steps.
 - **The end of a life on one page:** its story, what it was about, what you set in motion, what people say, who outlived you, and everything on record about you.
 

@@ -1,0 +1,13 @@
+/* npm run launcher: puts the launcher together. It needs Go (https://go.dev), and nothing else that has to be installed.
+     node launcher/build.mjs            the program for Windows, in download/
+     node launcher/build.mjs --testing  the one that tests/launcher.cjs drives, for this computer, in the folder for temporary files
+   Inside it are the game as it is now (launcher/game.zip), its notes (launcher/notes/<version>.md) and its picture */
+import path from "path"; import fs from "fs"; import os from "os"; import { execFileSync } from "child_process"; import { createHash } from "crypto"; import { fileURLToPath } from "url";
+import { zipGame } from "../tools/release.mjs"; import { resource } from "./resource.mjs";
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, ".."), web = path.join(here, "web"), testing = process.argv.includes("--testing"), v = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version.replace(/\.0$/, ""), LAUNCHER = "1.0"; const { build } = await import("esbuild");
+await build({ entryPoints: [path.join(here, "ui/window.jsx")], bundle: true, minify: true, format: "iife", outfile: path.join(web, "window.js"), loader: { ".js": "jsx" }, define: { "process.env.NODE_ENV": '"production"' }, logLevel: "error" });
+const notes = fs.readFileSync(path.join(here, "notes", v + ".md"), "utf8"), head = notes.match(/^# (.*)$/m); fs.writeFileSync(path.join(web, "inside.json"), JSON.stringify({ v, name: head ? head[1].replace(/^[\d.]+:?\s*/, "") : "", notes: notes.replace(/^# .*\n+/, ""), pic: true }));
+fs.copyFileSync(path.join(root, "docs/screens/will-of-fire.jpg"), path.join(web, "picture.jpg")); fs.writeFileSync(path.join(here, "game.zip"), zipGame(v));
+const env = { ...process.env, CGO_ENABLED: "0", GOFLAGS: "-mod=mod -trimpath -buildvcs=false" }, go = (args, more) => execFileSync("go", args, { cwd: here, env: { ...env, ...more }, stdio: "inherit" }), ld = "-s -w -X main.launcherVersion=" + LAUNCHER;
+if (testing) { const out = process.env.ST_OUT || path.join(os.tmpdir(), "shinobi-launcher-test"); go(["build", "-tags", "testing", "-ldflags", ld, "-o", out, "."]); console.log(out); }
+else { fs.writeFileSync(path.join(here, "icon_windows_amd64.syso"), resource(path.join(web, "icon.ico"), LAUNCHER)); fs.mkdirSync(path.join(root, "download"), { recursive: true }); const out = path.join(root, "download/Shinobi-Tactics.exe"); go(["build", "-ldflags", ld + " -H windowsgui", "-o", out, "."], { GOOS: "windows", GOARCH: "amd64" }); const b = fs.readFileSync(out); console.log(out + ", " + (b.length / 1048576).toFixed(1) + " MB, sha256 " + createHash("sha256").update(b).digest("hex")); }

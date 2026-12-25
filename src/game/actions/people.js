@@ -118,17 +118,21 @@ export function partyDo(game, kind, name, arg, to) {
   });
 }
 
+/* Time with people makes you better at things too, twice a year at most and once with the same people. After that you go for them, and the
+   bond is what you get. Without this, one more People action would be one more year of training */
+const learns = (c, who) => { const y = (c.yr = c.yr || {}), l = y.learnt || (y.learnt = []); if (l.length > 1 || l.includes(who)) return false; l.push(who); return true; };
 export function socialize(game, kind, idx) {
   const { socialize, commit, spend, availableJutsu, setModal } = game;
   commit((c, L) => {
     if (/^squad/.test(kind) && !fitMates(c).length) { P(L, "Nobody on your squad can come this year.", "n"); return; }
     spend(c, "people");
     if (kind === "kid:time") { kidTime(c, L, idx); return; }
-    if (kind === "spar") { const t = c.team[idx]; t.rel = cl(t.rel + rr(4, 12)); const k = pick(["tai", "spd", "nin"]); c.stats[k] = cl(c.stats[k] + rr(1, 3)); P(L, "You sparred " + t.name + " to a standstill. Both of you got better.", "g"); }
+    if (kind === "spar") { const t = c.team[idx]; t.rel = cl(t.rel + rr(4, 12)); if (learns(c, "mate" + idx)) { const k = pick(["tai", "spd", "nin"]); c.stats[k] = cl(c.stats[k] + rr(1, 3)); P(L, "You sparred " + t.name + " to a standstill. Both of you got better.", "g"); } else P(L, "You sparred with " + t.name + " again, and sat on the training ground until it was dark. You know their moves by now, but it was a good day.", "g"); }
     if (kind === "squadtrain") {
       const alive = fitMates(c);
       if (!alive.length) { P(L, "There is nobody left to train with.", "b"); return; }
       alive.forEach((t) => { t.rel = cl(t.rel + rr(3, 8)); });
+      if (!learns(c, "squad")) { P(L, "You trained with " + joinList(alive.map((t) => t.name)) + " again and went to eat together afterwards. Nobody learned anything new this time, but you get on better.", "g"); return; }
       ["tai", "spd", "nin", "con"].forEach((k) => { c.stats[k] = cl(c.stats[k] + rr(1, 3)); });
       P(L, pick([
         "A month of formation drills with " + joinList(alive.map((t) => t.name)) + " until nobody had to call out the positions.",
@@ -143,7 +147,7 @@ export function socialize(game, kind, idx) {
       if (roll(cl(40 + bond * 0.4 + c.stats.int * 0.2, 12, 94))) {
         c.ryo += rr(25000, 80000); c.missions += 1; c.standing = cl(c.standing + 5);
         alive.forEach((t) => { t.rel = cl(t.rel + rr(5, 12)); });
-        const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(2, 5));
+        if (learns(c, "job")) { const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(2, 5)); }
         P(L, "You took a job with " + joinList(alive.map((t) => t.name)) + ". Everybody was where they said they would be, and you were home a day early.", "e");
       } else {
         c.health = cl(c.health - rr(6, 16));
@@ -190,9 +194,10 @@ export function socialize(game, kind, idx) {
       u.last = c.year; kid.trained = (kid.trained || 0) + 1; teachKid(c, kid, rr(3, 6) + Math.round(power(c) / 30));
       P(L, line(c, "teach", { n: kid.name.split(" ")[0], k: kid, g: grade(kid.pw) }), "g");
     }
-    if (kind === "rival") { c.rival.rel = cl(c.rival.rel + rr(5, 15)); c.stats.tai = cl(c.stats.tai + rr(1, 3)); P(L, "You and " + c.rival.name + " fought to a draw again. Both of you improved.", "g"); }
+    if (kind === "rival") { c.rival.rel = cl(c.rival.rel + rr(5, 15)); if (learns(c, "rival")) { c.stats.tai = cl(c.stats.tai + rr(1, 3)); P(L, "You and " + c.rival.name + " fought to a draw again. Both of you improved.", "g"); } else P(L, "You and " + c.rival.name + " fought once more this year. It was a draw, and neither of you was surprised.", "g"); }
     if (kind === "home") homeAct(c, L, idx);
     if (kind === "mend") kidMend(c, L, idx);
+    if (kind === "sibling" && !learns(c, "sib")) { P(L, "You spent another day with " + c.sibling.name.split(" ")[0] + ". Most of it went on talking and not on training.", "g"); return; }
     if (kind === "sibling") { const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(1, 3)); P(L, line(c, "sib", { b: c.sibling.name.split(" ")[0], w: c.sibling.g === "f" ? "sister" : "brother", k: STAT_KEYS.find((q) => q[0] === k)[1] }), "g"); }
   });
   if (game.modal !== "mate") setModal(null);
