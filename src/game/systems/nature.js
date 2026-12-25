@@ -2,6 +2,7 @@
    Destiny, what children get, and the points a life leaves behind. The rules of growth are in core/growth.js,
    the lists in data/gifts.js. */
 import { aheadOf, topAt, skillAt } from "../core/grown.js";
+import { compare, note } from "../core/facts.js";
 import { P, assignNature, cl, learn, pick, power, roll, rr } from "../core/helpers.js";
 import { BEASTS, CLANS } from "../data/villages.js";
 import { gradeIdx } from "../core/grades.js";
@@ -15,6 +16,8 @@ import { ready } from "../data/training.js";
 import { lucky, unlucky } from "../core/luck.js";
 import { noteEarned } from "../data/looks.js";
 import { fit } from "../core/know.js";
+import { kidBirth, relCost, settleBirth, spouseNats } from "../core/affinity.js";
+import { settleGenes } from "../core/kin.js";
 
 export const STAT_N = { nin: "Ninjutsu", tai: "Taijutsu", gen: "Genjutsu", cha: "Chakra", con: "Control", spd: "Speed", str: "Strength", int: "Intellect" };
 GEAR_BONUS.push((c, stat) => Math.round(fxOf(c)[stat] || 0));
@@ -76,7 +79,7 @@ export function after(was, c, L) {
   leanOn(was, c); noteEarned(c);
   grow(was, c, (k, cost, at) => P(L, at ? STAT_N[k] + " is as good as it can be at your age. Half of what you train now is kept until you are " + at + "." : STAT_N[k] + " has stopped at a wall. Training will not get you through it. It needs " + (cost === 1 ? "a breakthrough" : cost + " breakthroughs") + ".", "n"));
   becoming(c); const had = powersOf(was).length, now = powersOf(c).length; if (now > had && c.age > 0) { if (!c.myClan || was.myClan) BT(c).n += (now - had) * 2; c.yr = c.yr || {}; c.yr.power = 1; }
-  deeds(c, L); ask("note", was, c);
+  deeds(c, L); compare(was, c); ask("note", was, c); ask("talk", c);
 }
 
 /* what a fight says about you */
@@ -84,7 +87,7 @@ export function battleNote(c, b) {
   const y = (c.yr = c.yr || {}); if (!b || !b.p || !b.e) return;
   /* who you have fought, so that the next time you know more about them */
   if (b.e.named && b.e.key) { const m = (c.met = c.met || {})[b.e.key] || { w: 0, l: 0 }; c.met[b.e.key] = { w: m.w + (b.win ? 1 : 0), l: m.l + (b.win ? 0 : 1), y: c.year, saw: [...new Set((m.saw || []).concat(b.e.shown || []))].slice(-10) }; } Object.entries(b.p.did || {}).forEach(([k, n]) => { c.combos = { ...(c.combos || {}), [k]: ((c.combos || {})[k] || 0) + n }; }); if (b.win && c.age >= 40) c.lateWins = (c.lateWins || 0) + 1;
-  if (b.win) { if ((b.e.lvl || 0) >= power(c) - 2) c.upsets = (c.upsets || 0) + 1; if (b.p.hp > 0 && b.p.hp < b.p.max * 0.16) { c.brinks = (c.brinks || 0) + 1; y.brink = 1; } } else if (b.fled) y.fled = (y.fled || 0) + 1; else y.losses = (y.losses || 0) + 1;
+  if (b.win) { if ((b.e.lvl || 0) >= power(c) - 2) c.upsets = (c.upsets || 0) + 1; if (b.p.hp > 0 && b.p.hp < b.p.max * 0.16) { c.brinks = (c.brinks || 0) + 1; y.brink = 1; } } else if (b.fled) y.fled = (y.fled || 0) + 1; else { y.losses = (y.losses || 0) + 1; if (!c.everLost && !["proving", "exam", "chunin"].includes((b.ctx || {}).type)) { c.everLost = c.year; note(c, "loss"); } }
 }
 
 /* ============================ A YEAR ============================ */
@@ -149,7 +152,7 @@ export const temperOf = (c) => { const t = (c.traits || []).find((x) => TRAITS[x
 /* three to choose from. A child may see one of their parent's among them */
 export function temperPick(from) { const l = TEMPERS.slice().sort(() => Math.random() - 0.5); return from && TEMPERS.includes(from) && roll(65) ? [from].concat(l.filter((x) => x !== from).slice(0, 2)).sort(() => Math.random() - 0.5) : l.slice(0, 3); }
 export function setTemper(c, id) { c.traits = (c.traits || []).filter((t) => !(TRAITS[t.id] && TRAITS[t.id].temper)).concat([{ id, lv: 0, xp: 0, y: c.age, from: "temper" }]); }
-export function giftCost(g, clan) { const great = greatOf(g.traits); const t = (g.traits || []).map((id) => (great && TRAITS[id].kind === "flaw" ? 0 : GREAT[id] || TRAITS[id].cost)); const a = Object.values(g.apt || {}).map((n) => APT[n][1]); const all = t.concat(a); const back = all.filter((n) => n < 0).reduce((x, n) => x - n, 0); return { spent: all.filter((n) => n > 0).reduce((x, n) => x + n, 0) + clanCost(clan), back: Math.min(MAX_BACK, back), over: Math.max(0, back - MAX_BACK) }; }
+export function giftCost(g, clan) { const great = greatOf(g.traits); const t = (g.traits || []).map((id) => (great && TRAITS[id].kind === "flaw" ? 0 : GREAT[id] || TRAITS[id].cost)); const a = Object.values(g.apt || {}).map((n) => APT[n][1]); const all = t.concat(a, relCost(g.rel, clan)); const back = all.filter((n) => n < 0).reduce((x, n) => x - n, 0); return { spent: all.filter((n) => n > 0).reduce((x, n) => x + n, 0) + clanCost(clan), back: Math.min(MAX_BACK, back), over: Math.max(0, back - MAX_BACK) }; }
 export const giftLeft = (g, clan, extra) => { const k = giftCost(g, clan); return BUDGET + (extra || 0) + k.back - k.spent; };
 /* why this one cannot be picked, or null */
 export function giftBlock(g, id, left, free, clan) { const list = g.traits || []; if (list.includes(id)) return null; const by = list.find((q) => clash([q], id)); if (by) return "Not together with " + TRAITS[by].n; if (free) return null; if (GREAT[id]) { const other = greatOf(list); if (other) return "One Great Gift to a person"; const no = greatNeeds(list); if (no) return no; }
@@ -175,16 +178,18 @@ export function begun(ch, draft, cs) {
     KEYS.forEach((k) => { ch.stats[k] = cl(ch.stats[k] + aptOf(ch, k) * 3, 3); });
     const cost = boonsCost(boons); if (cost && spendPoints(cost, "new" + Date.now())) { if (boons.vessel) ch.kin = { vessel: 1 }; BT(ch).n += boons.walls || 0; givePerks(ch, boons); }
     /* points nobody spent become a head start in what they are best at */
-    if (draft && draft.gifts && ch.mode === "normal") { const over = Math.min(6, giftLeft(g, CLANS.find((x) => x.n === ch.clan), boons.gift || 0)); if (over > 0) { const k = KEYS.slice().sort((a, b) => aptOf(ch, b) - aptOf(ch, a) || ch.stats[b] - ch.stats[a])[0]; ch.stats[k] = cl(ch.stats[k] + over); } }
+    if (draft && draft.gifts && ch.mode === "normal") { const over = Math.min(6, giftLeft(g, ch.takenIn ? { n: ch.clan } : CLANS.find((x) => x.n === ch.clan), boons.gift || 0)); if (over > 0) { const k = KEYS.slice().sort((a, b) => aptOf(ch, b) - aptOf(ch, a) || ch.stats[b] - ch.stats[a])[0]; ch.stats[k] = cl(ch.stats[k] + over); } }
     KEYS.forEach((k) => { ch.stats[k] = Math.min(44, ch.stats[k]); }); /* nobody is born better than C at anything */
     if (!(draft && draft.gifts)) hideProdigy(ch);
   }
-  ch.destiny0 = ch.destiny; if (Math.random() < 0.005) ch.rareBorn = 1; /* one in two hundred, for no reason at all */ BT(ch); deeds(ch, [], true); ch.yr = { at: snap(ch), t: {} };
+  settleBirth(ch, cs && cs.era ? null : ((draft && draft.gifts) || {}).rel || null); ch.destiny0 = ch.destiny; if (Math.random() < 0.005) ch.rareBorn = 1; /* one in two hundred, for no reason at all */ BT(ch); deeds(ch, [], true); ch.yr = { at: snap(ch), t: {} };
 }
 /* perks that last one life: what they are is in data/gifts.js, what they do is read where it matters */
 export function givePerks(ch, b) { const got = {}; PERKS.forEach((id) => { if (b[id]) got[id] = b[id]; }); if (!Object.keys(got).length) return; ch.kin = { ...(ch.kin || {}), perks: got }; if (got.wealth) ch.ryo = (ch.ryo || 0) + 60000 * got.wealth; if (got.name) ch.standing = cl((ch.standing || 0) + 7 * got.name); }
 /* nobody knows it of a baby. It shows at about eight, so there is nothing to restart for */
 export function hideProdigy(ch) { if ((ch.age || 0) >= 7 || !has(ch, "prodigy")) return; ch.traits = ch.traits.filter((t) => t.id !== "prodigy"); ch.later = { id: "prodigy", at: rr(7, 9) }; if (!ch.traits.some((t) => TRAITS[t.id].kind === "gift")) bornWith(ch.traits.map((t) => t.id)).forEach((id) => { if (!ch.traits.some((t) => t.id === id)) ch.traits.push({ id, lv: 1, xp: 0, y: 0, from: "birth" }); }); }
+/* children and whoever you married: what they were born with is written down once, and stays */
+onYear("what the children were born with", (c) => { settleGenes(c); if (c.spouse && !c.spouse.nats) c.spouse.nats = spouseNats(c.spouse, c.village); (c.kids || []).forEach((k) => { if (!k.nats && !k.dead) { const b = kidBirth(c, k); k.nats = b.nats; k.yy = b.lean; } }); });
 onYear("what nobody had noticed", (c, L) => { const w = c.later; if (!w || c.age < w.at) return; delete c.later; if (has(c, w.id)) return; c.traits = (c.traits || []).filter((t) => !clash([t.id], w.id)).concat([{ id: w.id, lv: 1, xp: 0, y: c.age, from: "birth" }]); P(L, "A visiting jonin watched you practise for a morning, sent for somebody else, and they both watched. You are a " + TRAITS[w.id].n + ". Nobody in the village has seen one since before you were born.", "e"); });
 /* a life that began before any of this. It keeps all it has */
 export function graft(c) {
@@ -242,7 +247,7 @@ export function tally(c) {
   const best = Math.max(...KEYS.map((k) => gradeIdx(c.stats[k] || 0))); const B = c.bt || { done: {} }; const fresh = Object.keys(B.done || {}).length; const rows = [
     ["Rank", [0, 0, 1, 2, 4, 6, 9][c.rank] || 0], ["Deeds", Math.floor(fresh / 5)], ["The best of what you could do", [0, 0, 0, 1, 2, 3, 5, 9][best]],
     ["Famous names beaten", Math.min(5, names(c))], ["What you overcame in yourself", (c.overcame || 0) * 2], ["People you raised", Math.min(4, (c.formerStudents || []).length + (c.kids || []).filter((k) => (k.trained || 0) >= 3).length)],
-    ["A long life", c.age >= 75 ? 3 : c.age >= 60 ? 2 : c.age >= 45 ? 1 : 0], ["A village of your own", c.founded ? 4 : 0], ["A clan of your own", c.myClan ? (c.myClan.heirs ? 1 : 4) : 0], ["The end of the road", c.way && c.way.finished ? 4 : 0], ["The sixth chair", c.iron && c.iron.seated ? 2 : 0], ["A name mothers use", c.rogue && c.infamy >= 80 ? 3 : 0], ["The shrine", houseSum(c, "points")], ["A clan that is still there", (c.savedClan || 0) * 3], ["Wars your clan won", Math.min(3, c.clanWins || 0)], ["A promise kept", c.oath && c.oath.kept ? 4 : 0], ["The line before you", Math.min(4, (c.lineage || []).length)],
+    ["A long life", c.age >= 75 ? 3 : c.age >= 60 ? 2 : c.age >= 45 ? 1 : 0], ["A village of your own", c.founded ? 4 : 0], ["A clan of your own", c.myClan ? (c.myClan.heirs ? 1 : 4) : 0], ["The end of the road", c.way && c.way.finished ? 4 : 0], ["The sixth chair", c.iron && c.iron.seated ? 2 : 0], ["A name mothers use", c.rogue && c.infamy >= 80 ? 3 : 0], ["The shrine", houseSum(c, "points")], ["A clan that is still there", (c.savedClan || 0) * 3], ["Wars your clan won", Math.min(3, c.clanWins || 0)], ["Steps of the clan's goal", (c.goalSteps || 0) * 2], ["A promise kept", c.oath && c.oath.kept ? 4 : 0], ["The line before you", Math.min(4, (c.lineage || []).length)],
   ].filter(([, n]) => n > 0);
   let sum = rows.reduce((a, [, n]) => a + n, 0); const ch = c.cheats || {}; const why = ch.god || ch.oneShot || ch.infActions || c.cheated ? "This life was helped along, so it leaves none." : c.mode === "unleashed" ? "Unleashed lives leave half." : null;
   if (ch.god || ch.oneShot || ch.infActions || c.cheated) sum = 0; else if (c.mode === "unleashed") sum = Math.floor(sum / 2); return { rows, sum, why };

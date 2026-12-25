@@ -28,7 +28,7 @@ export const INST12 = {
   temple: { n: "The Temples", phils: ["Pray for the dead", "Preach against war", "Bless whoever wins"] },
   prison: { n: "The Prison", phils: ["Punish", "Hold", "Reform"] },
   archives: { n: "The Archives", phils: ["Keep everything", "Keep what the Kage approves", "Open the records"] },
-  press: { n: "The Press", phils: ["Print what the tower says", "Print what sells", "Print what is true"] },
+  press: { n: "The Press", phils: ["Print what the Kage's office says", "Print what sells", "Print what is true"] },
 };
 
 export const INST_SEED = { kiri: { academy: 0, anbu: 2, press: 0 }, konoha: { academy: 1, anbu: 0, police: 2, archives: 1, elders: 2 }, kumo: { academy: 0, guilds: 0, court: 1 }, iwa: { academy: 0, elders: 0, court: 0 }, suna: { court: 2, hospital: 0, guilds: 0 } };
@@ -82,7 +82,7 @@ export function instTick(c, L) {
     A.peace[vid] = war ? 0 : (A.peace[vid] || 0) + 1;
     const pz = A.peace[vid]; const Ld = (W.lands || {})[vid] || {};
     const nudge = (k, to, because, p) => { if (I[k].p !== to && c.year - (I[k].since || 0) >= 6 && roll(p)) instChange(c, vid, k, to, because); };
-    if (war) { nudge("academy", 0, ["The war", "the front needed people faster than the Academy made them"], 5); nudge("hospital", 0, ["The war", "every bed was needed for the next wound"], 5); nudge("press", 0, ["The war", "the tower started reading the paper before it printed"], 4); nudge("guilds", 0, ["The war", "the army was the only customer paying"], 4); }
+    if (war) { nudge("academy", 0, ["The war", "the front needed people faster than the Academy made them"], 5); nudge("hospital", 0, ["The war", "every bed was needed for the next wound"], 5); nudge("press", 0, ["The war", "the Kage's office started reading the paper before it printed"], 4); nudge("guilds", 0, ["The war", "the army was the only customer paying"], 4); }
     if (pz >= 15) { nudge("academy", pz >= 30 ? 2 : 1, [pz + " years without a war", "parents stopped accepting it"], 4); nudge("hospital", 3, [pz + " years of peace", "the wounds nobody could see started showing"], 3); nudge("prison", 2, [pz + " years of peace", "the cells emptied of prisoners of war"], 3); nudge("guilds", 1, [pz + " years of open roads", "the markets filled"], 3); }
     if ((W.disasters || []).some((d) => d.vid === vid && d.y === c.year)) nudge("temple", 0, ["The " + ((W.disasters || []).find((d) => d.vid === vid && d.y === c.year) || { n: "disaster" }).n.toLowerCase(), "the dead needed somebody to pray for them"], 30);
     if (Ld.prosper != null && Ld.prosper < 30) nudge("court", 2, ["The treasury ran dry", "the daimyo looked for something to cut"], 5);
@@ -93,7 +93,7 @@ export function instTick(c, L) {
     (W.movements || []).filter((m) => m.vid === vid && m.outcome === "won" && m.done === c.year).forEach((m) => {
       const map = { academy: ["academy", 2], reform: ["archives", 2], civil: ["council", 1], antiwar: ["temple", 1], open: ["guilds", 1], closed: ["police", 0], veterans: ["hospital", 1] };
       const to = map[m.kind];
-      if (to) instChange(c, vid, to[0], to[1], [m.n + " won", "the tower gave it what it wanted"], { cause: m.root });
+      if (to) instChange(c, vid, to[0], to[1], [m.n + " won", "the Kage's office gave it what it wanted"], { cause: m.root });
       if (m.kind === "gen") genUndo(c, L, m);
       if (m.kind === "veterans") distAdd(c, vid, "memorial", m.n + " won its stone", m.root);
     });
@@ -114,9 +114,9 @@ export function instReform(c, L, vid, k, to) {
     return;
   }
   const odds = cl(18 + (c.standing || 0) / 4 + (c.rank >= 5 ? 10 : 0), 8, 60);
-  if (roll(odds)) { instChange(c, vid, k, to, [c.name + " petitioned the tower", "the tower was, for once, listening"], { by: c.name }); P(L, "Your petition went through. " + INST12[k].n + " believes something new.", "e"); }
-  else { remember(c, "the tower", "You petitioned us about " + INST12[k].n.toLowerCase(), -1); P(L, "You petitioned. It was received, and filed.", "n"); }
-  chron(c, { cat: "villages", line: c.name, txt: c.name + " petitions the tower to change " + INST12[k].n.toLowerCase() + ": “" + INST12[k].phils[to] + ".”" });
+  if (roll(odds)) { instChange(c, vid, k, to, [c.name + " petitioned the Kage's office", "the Kage's office was, for once, listening"], { by: c.name }); P(L, "Your petition went through. " + INST12[k].n + " believes something new.", "e"); }
+  else { remember(c, "the Kage's office", "You petitioned us about " + INST12[k].n.toLowerCase(), -1); P(L, "You handed in your petition. It was accepted, put in a file, and nothing else came of it.", "n"); }
+  chron(c, { cat: "villages", line: c.name, txt: c.name + " petitions the Kage's office to change " + INST12[k].n.toLowerCase() + ": “" + INST12[k].phils[to] + ".”" });
 }
 
 
@@ -188,7 +188,7 @@ export function genTick(c, L) {
             m.undo = rf;
             const byLine = rf.by && lineNames12(c).includes(rf.by);
             const rel = byLine ? (rf.by === c.name ? "you" : "your " + (relOf(c, rf.by) || "ancestor")) : rf.by;
-            chron(c, { cat: "villages", cause: g.root, big: byLine, line: byLine ? c.name : null, txt: g.leader + (g.fam ? ", " + (relOf(c, g.leader) || "your child") + "," : "") + " leads " + m.n + " against " + INST12[rf.k].n.toLowerCase() + "'s creed: “" + INST12[rf.k].phils[rf.to] + "”, which " + (rel || "the tower") + " put there in " + rf.y + "." });
+            chron(c, { cat: "villages", cause: g.root, big: byLine, line: byLine ? c.name : null, txt: g.leader + (g.fam ? ", " + (relOf(c, g.leader) || "your child") + "," : "") + " leads " + m.n + " against " + INST12[rf.k].n.toLowerCase() + "'s creed: “" + INST12[rf.k].phils[rf.to] + "”, which " + (rel || "the Kage's office") + " put there in " + rf.y + "." });
           }
         }
       }

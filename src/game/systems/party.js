@@ -34,6 +34,7 @@ const no = (why, never) => ({ k: "no", why, never: !!never });
 /* will they come, and why not. never: not this year, and not next year either */
 export function answerOf(c, m) {
   const { p, k } = m, a = ageOfMate(c, p); if (c.rank < 2 && !c.rogue) return no("You are not a Genin yet", true);
+  if (p.hostage) return no("Is living in another house");
   if (k === "wed" && !fights(p) || k === "child" && p.path === "civilian") return no("Not a shinobi", true); if (k === "child" && (a < 13 || p.path !== "shinobi")) return no(a < 13 ? "Too young" : "Not a Genin yet", true); if (a >= 68) return no("Too old for missions now", true); if (p.estranged || k === "child" && p.away) return no("You are not in touch", true);
   if (k === "squad") return willing(c, p); if (p.hurtY && p.hurtY >= c.year) return no("Still recovering");
   if (c.rogue && !KIN.includes(k) && !p.rogue) return no("You are a missing-nin, and they are not", true); if (c.rogue && KIN.includes(k) && trustOf(p) < 75) return no("Will not leave the village for you");
@@ -79,7 +80,7 @@ export function lessons(c, p) { const t = reachOf(c, p), nat = mindOf(c, p).natu
 export const lessonOdds = (c, p, n) => Math.round(cl(INFLUENCE.teach.o(c, p) - ((MOVES[n].tier || 2) - 1) * 7, 10, 95));
 export function lesson(c, L, name, n) {
   const m = circle(c).find((x) => x.p.name === name); if (!m || m.p.teachY === c.year || !hasTime(c, "own") || !lessons(c, m.p).includes(n)) return false; const p = m.p, f = p.name.split(" ")[0]; p.teachY = c.year;
-  if (roll(lessonOdds(c, p, n))) { p.learned = (p.learned || []).concat(n); addRespect(p, 6); warm(c, p, 3); P(L, f + " can do " + n + " now. It is not quite how you do it.", "g"); } else P(L, f + " could not get " + n + " to hold together this year.", "n"); return true;
+  if (roll(lessonOdds(c, p, n))) { p.learned = (p.learned || []).concat(n); addRespect(p, 6); warm(c, p, 3); P(L, f + " can do " + n + " now, in a slightly different way from you.", "g"); } else P(L, f + " could not get " + n + " to work this year.", "n"); return true;
 }
 
 /* somebody beside you, as a fight sees them. Half of it is them, and half is keeping up with you */

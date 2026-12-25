@@ -99,7 +99,7 @@ export const EXTRA_KG = [
   { n: "Ice Release", d: "Water and wind at once, and the mirrors that come with it.", v: "kiri", nat: "Ice Release", j: [["Ice Style: Demonic Mirrors", 4], ["Ice Style: Thousand Needles", 3], ["Ice Style: Black Dragon", 5]] },
   { n: "Boil Release", d: "Corrosive mist that goes through armour and the people inside it.", v: "kiri", nat: "Boil Release", j: [["Boil Style: Steam Ram", 4], ["Boil Style: Skilled Mist", 5]] },
   { n: "Explosion Release", d: "You can make anything you touch detonate, including things you did not mean to.", v: "iwa", nat: "Explosion Release", j: [["Explosion Style: Landmine Fist", 4], ["Explosion Style: Blast Barrage", 5]] },
-  { n: "Dust Release", d: "Three natures at once. What it touches stops existing in any form.", v: "iwa", nat: "Dust Release", j: [["Dust Style: Detachment of the Primitive World", 6]] },
+  { n: "Dust Release", d: "Three releases at once. What it touches stops existing in any form.", v: "iwa", nat: "Dust Release", j: [["Dust Style: Detachment of the Primitive World", 6]] },
   { n: "Steel Release", d: "Skin that turns to iron on contact, and bones that do not break.", v: "iwa", nat: null, j: [["Steel Style: Iron Skin", 3], ["Steel Style: Hardening Fist", 4]] },
   { n: "Storm Release", d: "Lightning bent into beams that follow their target around corners.", v: "kumo", nat: "Storm Release", j: [["Storm Style: Laser Circus", 5], ["Storm Style: Guiding Light", 4]] },
   { n: "Scorch Release", d: "It boils the water out of a living body from across a field.", v: "suna", nat: "Scorch Release", j: [["Scorch Style: Incinerating Halo", 5]] },

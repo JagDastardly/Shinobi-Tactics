@@ -6,6 +6,7 @@ import { chron } from "./chronicle.js";
 import { orgStr } from "./organisations.js";
 import { villageExists } from "./kagelines.js";
 import { P, cl, pick, roll, rr } from "../core/helpers.js";
+import { ask } from "../systems/registry.js";
 import { there } from "./incidents.js";
 
 
@@ -35,7 +36,7 @@ export const landAt = (c, vid) => (c.world && c.world.lands && c.world.lands[vid
 /* what the tower pays for a mission tracks what bread costs in the market */
 export function landPayMult(c) {
   const Ld = landAt(c, c.village);
-  return Ld ? Math.max(0.85, Math.min(1.6, Ld.price / 100)) : 1;
+  return (Ld ? Math.max(0.85, Math.min(1.6, Ld.price / 100)) : 1) * (ask("clanPay", c) || 1);
 }
 
 export const atWarWith = (c, vid) => ((c.world && c.world.wars) || []).filter((w) => w.years > 0 && (w.a === vid || w.b === vid)).map((w) => (w.a === vid ? w.b : w.a));
@@ -71,12 +72,12 @@ export function landsTick(c, L) {
         const to = pickRefuge(c, v.id, live);
         const ex = W.refugees.find((r) => r.from === v.id && r.to === to && !r.settled && c.year - r.year < 3);
         if (ex) ex.n += flee; else W.refugees.push({ from: v.id, to, n: flee, year: c.year });
-        if (v.id === c.village && c.war && L) P(L, "Your war has caused " + (flee * 1000).toLocaleString() + " civilians to flee the " + v.land + " this year" + (to ? ", most of them into the " + landOf(to) : "") + ".", "b");
+        if (v.id === c.village && c.war && L) P(L, "The war that your village is fighting has driven " + (flee * 1000).toLocaleString() + " people out of the " + v.land + " this year" + (to ? ", most of them into the " + landOf(to) : "") + ".", "b");
       }
       if (!Ld.shortage && roll(30)) {
         Ld.shortage = pick(SHORTAGES);
         chron(c, { cat: "villages", txt: "A shortage of " + Ld.shortage + " in the " + v.land + ", brought on by the war." });
-        if (v.id === c.village) newsItem(c, "There is no " + Ld.shortage + " to be had in the " + v.land + ". The tower has asked families not to hoard.", "THE VILLAGES");
+        if (v.id === c.village) newsItem(c, "There is no " + Ld.shortage + " to be had in the " + v.land + ". The Kage's office has asked families not to hoard.", "THE VILLAGES");
       }
     } else {
       Ld.prosper = cl(Ld.prosper + (Ld.prosper < 70 ? rr(1, 3) : 0));

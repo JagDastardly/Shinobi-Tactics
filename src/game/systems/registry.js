@@ -20,9 +20,9 @@ export function runHeirs(old, nc) {
    A system says provide("name", fn); anybody may ask("name", ...) and gets undefined if nobody has */
 const ANSWERS = {};
 export const provide = (name, fn) => { ANSWERS[name] = fn; };
+export const knows = (name) => !!ANSWERS[name];
 export const ask = (name, ...a) => (ANSWERS[name] ? ANSWERS[name](...a) : undefined);
 
 /* extra attack, defence or battle HP from things that are not gear: (c, stat) => number */
 export const GEAR_BONUS = [];
 export const gearBonus = (c, stat) => GEAR_BONUS.reduce((a, fn) => a + (fn(c, stat) || 0), 0);
-export const knows = (name) => !!ANSWERS[name];

@@ -29,7 +29,7 @@ import { foeSummary, liveFoes, lowerName } from "../war/greatwars.js";
 import { vName2 } from "../world/incidents.js";
 import { CHANGELOG } from "../data/changelog.js";
 
-import { STAT_KEYS, money } from "../core/helpers.js";
+import { STAT_KEYS, money, ownLog } from "../core/helpers.js";
 
 import { WAYS, natureLine, wayReady } from "../powers/eyes.js";
 import { madaraNext } from "../story/madara.js";
@@ -49,6 +49,8 @@ import { dangerLine } from "../actions/battle.js";
 import { hasTime } from "../core/time.js";
 import { TimeBar } from "../ui/timebar.jsx";
 
+/* what a line in the log is about, for whoever reads it later */
+const Of = ({ e }) => (e.of ? <span style={{ color: T.dim }}>{e.of}. You chose “{String(e.did || "").replace(/^“|”$|[.]$/g, "").replace(/[.]$/, "")}”. </span> : null);
 export function lifeScreen(game) {
   const { ui, c, acts, isLeader, V, setDest, setStrikeSel, setModal, owner, taps, setTaps, setOwner, accent, ripple,
     canAcademy, openExam, canExam, openWarRoom, fieldUi, goTo, folkUi, patrolUi, openIron, ageUp, log, review,
@@ -96,7 +98,7 @@ export function lifeScreen(game) {
       if (c.patrol && !c.patrol.done) return mk({ kick: "ON PATROL", title: "Stop " + (c.patrol.step + 1) + " of " + c.patrol.list.length + " along " + c.patrol.where, text: "Your patrol is still out on the line.", go: { l: "Back to the patrol", on: () => setModal("patrol") } });
       if (c.hit && !c.hit.done && c.hit.stages[c.hit.i]) return mk({ kick: "A MARK", tone: T.blood, title: c.hit.label, text: "Fight " + (c.hit.i + 1) + " of " + c.hit.stages.length + ": " + c.hit.stages[c.hit.i].n + " is next.", go: { l: "Go", on: () => setModal("hit") } });
       if (c.raid) return mk({ kick: "THE ASSAULT", tone: T.blood, title: "The assault on " + vName2(c.raid.vid), text: "Stage " + (c.raid.stage + 1) + " of 3. They know you are inside the walls.", go: { l: "Push forward", on: () => setModal("raid") } });
-      if (c.canonRun) return mk({ kick: "A MISSION BY NAME", title: (CANON_MISSIONS.find((m) => m.id === c.canonRun.id) || {}).t || "Your mission", text: "The tower gave you this one by name, and it is not finished.", go: { l: "Continue", on: () => setModal("canonmission") } });
+      if (c.canonRun) return mk({ kick: "A MISSION BY NAME", title: (CANON_MISSIONS.find((m) => m.id === c.canonRun.id) || {}).t || "Your mission", text: "The Kage's office gave you this one by name, and it is not finished.", go: { l: "Continue", on: () => setModal("canonmission") } });
       if (canAcademy) return mk({ kick: pre ? "YOUR FIRST BATTLE" : "GRADUATION", title: pre ? "The war band is a fighter short" : "The graduation exam", text: pre ? "You are the right size to carry a blade now. The clan is waiting to see what you do with it." : "You are old enough. Pass and you get a forehead protector, a squad and a sensei.", go: { l: pre ? "Go to the line" : "Take the exam", on: () => openExam("academy") }, alt: [{ l: "Train first", on: () => setModal("train"), dis: c.actions < 1, k: "train" }] });
       if (canExam) return mk({ kick: pre ? "THE CLAN HEAD'S JUDGEMENT" : "THE CHUNIN EXAMS", title: pre ? "Prove yourself in front of the war band" : "The Chunin Exams are open", text: pre ? "Hold the flank and break their line, with the clan head watching." : "The written test, the forest, and the finals with the whole village watching.", go: { l: "Enter", on: () => openExam("chunin") }, alt: [{ l: "Train first", on: () => setModal("train"), dis: c.actions < 1, k: "train" }] });
       const mN = c.madara && c.canonId === "madara" && c.madara.phase !== "over" ? madaraNext(c) : null;
@@ -121,9 +123,9 @@ export function lifeScreen(game) {
         child: { kick: "GROWING UP", title: "Growing up in " + placeName, text: c.age < 4 ? "You are too small to do much yet. Each year brings one moment, and what you do in it says something about you. At four, you start to have time of your own." : "You have a little time of your own now: some for play, some for people. The Academy starts at six.", go: c.age < 4 ? { l: "Advance to " + AH(c.year + 1), on: () => ageUp(), k: "advance" } : { l: hasTime(c, "own") ? "Play" : "Your family", on: () => (hasTime(c, "own") ? setModal("train") : setModal("char:bonds")), dis: c.actions < 1, k: "train" } },
         academy: { kick: pre ? "THE TRAINING YARD" : "THE ACADEMY", title: pre ? "The training yard" : "Life at the Academy", text: "Seals, kunai, clones." + (c.age < gradAge(c) ? " Graduation is in " + (gradAge(c) - c.age) + " year" + (gradAge(c) - c.age === 1 ? "" : "s") + ", unless the law changes." : ""), go: { l: "Train", on: () => setModal("train"), dis: c.actions < 1, k: "train" } },
         genin: { kick: "A MISSION IS WAITING", title: pre ? "The war band rides out" : "The mission desk", text: pre ? "Raids, escorts, and the fights the clan is paid for." : "D-ranks, C-ranks, and the odd one that turns into something else. Your squad is waiting.", go: actOf("mission", "Take a mission") },
-        chunin: { kick: "TRUSTED NOW", title: pre ? "The clan trusts you with others" : "Missions, and the border", text: pre ? "You lead raids now, and walk the edge of the clan lands." : "Chunin lead missions and walk the line. The tower is writing your name down for both.", go: actOf("mission", "Take a mission"), alt: [{ l: "Border patrol", on: () => patrolUi("start"), dis: c.actions < 1, k: "border" }] },
+        chunin: { kick: "TRUSTED NOW", title: pre ? "The clan trusts you with others" : "Missions, and the border", text: pre ? "You lead raids now, and walk the edge of the clan lands." : "Chunin lead missions and walk the line. The Kage's office is writing your name down for both.", go: actOf("mission", "Take a mission"), alt: [{ l: "Border patrol", on: () => patrolUi("start"), dis: c.actions < 1, k: "border" }] },
         jonin: { kick: "THE VILLAGE LEANS ON YOU", title: pre ? "A captain's year" : "A jonin's year", text: "A-ranks and S-ranks, a cell of your own to raise, and the duties nobody else will take.", go: actOf("mission", "Take a mission") },
-        anbu: { kick: "NO NAME ON THE FILE", title: TT(c, "anbuName"), text: "There is a file on the desk in the room under the tower, and it has no mission number.", go: { l: "Open the file", on: () => setModal("anbu"), dis: c.actions < 1, k: "anbu" } },
+        anbu: { kick: "NO NAME ON THE FILE", title: TT(c, "anbuName"), text: "There is a file on the desk in the room under the Kage's office, and it has no mission number.", go: { l: "Open the file", on: () => setModal("anbu"), dis: c.actions < 1, k: "anbu" } },
         kage: { kick: "THE SEAT", title: pre ? "The clan is yours" : "The village is yours", text: "Decrees, the council, the treasury, and whoever is testing your borders this year.", go: actOf("rule", null, "rule") },
         arbiter: { kick: "THE SIXTH CHAIR", title: "The court at Tetsu", text: "The Iron Scales sit with or without you. The docket is waiting.", go: { l: "Go to Tetsu", on: () => openIron(), k: "iron" } },
         rogue: { kick: "HUNTED", title: "Out here, on your own", text: "No village, a price on your head" + (c.bounty ? " (" + money(c.bounty) + ")" : "") + ", and contracts nobody will sign in daylight.", go: actOf("mission", "Find a contract"), alt: [{ l: "Strike at someone", on: openStrike, dis: c.actions < 1, k: "strike" }] },
@@ -167,12 +169,12 @@ export function lifeScreen(game) {
     const sugs = SUG.concat(["train", "people", "streets", "jutsu"]).filter((k, i, a) => a.indexOf(k) === i)
       .map((k) => SUG_DEF[k] && SUG_DEF[k]()).filter((s) => s && !s.dis && !taken.includes(s.k)).slice(0, 3);
     const pend = situ.filter((a) => a.k !== chapter.from).slice(0, 4);
-    const recentImp = log.filter((e) => e.k === "e" || e.k === "b" || e.k === "g").slice(-4).reverse();
+    const recentImp = ownLog(log).filter((e) => e.k === "e" || e.k === "b" || e.k === "g").slice(-4).reverse();
     const rv = review && review.age === c.age ? review : null;
     const notes = advanceNotes(c);
     const chips = [
       [healthWord(c.health), c.health >= 55 ? T.good : c.health >= 30 ? T.gold : T.bad],
-      [repWord(c), c.rogue ? T.blood : T.gold],
+      [(c.rogue ? "" : "Standing: ") + repWord(c), c.rogue ? T.blood : T.gold],
       c.war ? ["At war", T.blood] : null,
       (c.rogue || c.akatsuki) && c.bounty ? ["Bounty " + money(c.bounty), T.gold] : null,
       c.akatsuki ? ["Akatsuki", T.blood] : null,
@@ -224,7 +226,7 @@ export function lifeScreen(game) {
         acts: [{ l: c.folk ? "The whole street" : c.rogue ? "Visit after dark" : "Walk through", on: () => folkUi("open") }] }),
       P2({ k: "market", n: c.rogue ? "The Black Market" : "The Market", icon: "shop", show: true, d: "Equipment, medicine, tutors and technique scrolls.", acts: [{ l: "Shop", on: () => setModal("shop") }, { l: "Armoury", on: () => setModal("armoury") }, { l: "Scroll Shop", on: () => setModal("scrolls") }] }),
       P2({ k: "proving", n: "Practice Battles", icon: "train", show: c.age >= 6, d: "Practice for free, take a trial, or start up the stair. " + (c.prove && c.prove.best ? "Your best is step " + c.prove.best + "." : ""), acts: [{ l: "Practice or take a trial", on: () => setModal("proving") }, { l: "Battle Techniques", on: () => setModal("loadout") }] }),
-      P2({ k: "tower", n: leader ? (pre ? "The Clan Hall" : "The Tower") : pre ? "The Clan Elders" : "The Tower", icon: "rule", show: !c.rogue && (leader || c.rank >= 2), d: leader ? "The seat, the council and the treasury." : "Promotion, the ANBU, and the rank above yours.", acts: leader ? [actOf("rule")] : [{ l: "Rank and promotion", on: () => setModal("path") }] }),
+      P2({ k: "tower", n: leader ? (pre ? "The Clan Hall" : "The Kage's Office") : pre ? "The Clan Elders" : "The Kage's Office", icon: "rule", show: !c.rogue && (leader || c.rank >= 2), d: leader ? "The seat, the council and the treasury." : "Promotion, the ANBU, and the rank above yours.", acts: leader ? [actOf("rule")] : [{ l: "Rank and promotion", on: () => setModal("path") }] }),
       P2({ k: "anbu", n: TT(c, "anbuName"), icon: "bingo", show: !!c.anbu || canAnbu, d: c.anbu ? "You are " + c.anbu.code + ". The file is on the desk." : "They do not advertise. They are watching you anyway.", acts: [c.anbu ? { l: "Open the file", on: () => setModal("anbu") } : { l: "Answer them", on: () => joinAnbu(), dis: c.actions < 1 }] }),
       P2({ k: "clan", n: A("myclan") ? A("myclan").label : "Your Clan", icon: "clans", show: !!A("myclan") && (c.myClan || bornClan(c) || c.rank >= 2 || c.house), d: A("myclan") ? A("myclan").sub : "", acts: [actOf("myclan", c.myClan || bornClan(c) ? "Clan and compound" : c.house ? "Your land" : "Buy land")] }),
       P2({ k: "realm", n: "Clan Relations", icon: "clans", show: c.age >= 6, d: A("realm") ? A("realm").sub + "." : "", acts: [actOf("realm", "How the clans stand")] }),
@@ -299,7 +301,7 @@ export function lifeScreen(game) {
       return (
         <div className="v13-did" role="status" style={{ borderColor: accent + "55", background: accent + "0d" }}>
           <div className="v13-kick" style={{ color: accent }}>JUST NOW</div>
-          {d.map((e, i) => <p key={i} className="v13-did-l" style={{ color: e.k === "b" ? T.bad : e.k === "e" ? T.text : T.soft }}>{e.txt}</p>)}
+          {d.map((e, i) => <p key={i} className="v13-did-l" style={{ color: e.k === "b" ? T.bad : e.k === "e" ? T.text : T.soft }}><Of e={e} />{e.txt}</p>)}
         </div>
       );
     };
@@ -353,7 +355,7 @@ export function lifeScreen(game) {
                   <h1 className="v13-hero-name" style={{ color: HERO_TXT }}>{c.name}{c.epithet ? <span className="v13-hero-ep">{c.epithet}</span> : null}</h1>
                   <div className="v13-hero-sub" style={{ color: "#d9d4c4" }}>{c.rankName} {"·"} {placeName}{c.clan && c.clan !== "Civilian-born" ? " · " + c.clan : ""}</div>
                   <div className="v13-chips">
-                    {chips.map(([t, col]) => <span key={t} className="v13-chip" style={{ color: col, borderColor: col + "88", background: "rgba(6,7,11,.55)" }}>{t}</span>)}
+                    {chips.map(([t, col]) => <span key={t} className="v13-chip" style={{ color: THEME.light ? "#ece3cb" : col, borderColor: col + "88", background: "rgba(6,7,11,.55)" }}>{t}</span>)}
                   </div>
                 </div>
               </section>
@@ -446,7 +448,7 @@ export function lifeScreen(game) {
                     {!recentImp.length && <p className="v13-p" style={{ color: T.dim }}>Your story has not started yet.</p>}
                     {recentImp.map((e, i) => (
                       <p key={i} className="v13-recent" style={{ color: e.k === "b" ? T.bad : e.k === "e" ? T.text : T.soft, borderColor: e.k === "b" ? T.bad + "88" : e.k === "e" ? accent : T.line }}>
-                        <span style={{ color: T.dim }}>Age {e.age}. </span>{e.txt}
+                        <span style={{ color: T.dim }}>Age {e.age}. </span><Of e={e} />{e.txt}
                       </p>
                     ))}
                   </Sect>

@@ -2,6 +2,7 @@
    GROUPS sorts the notes in changelog.js by their place in the list. DETAILS is written out in full where a version
    needs more than its notes: { version: [[heading, [[name, what, where or why], ...]], ...] } */
 export const GROUPS = {
+  "20.0": { why: "When a life was over, little of it mattered to the next one. Now what you do with your clan and your family goes on after you.", New: [0, 1, 2, 5, 8, 9, 13, 14, 15], Changed: [3, 4, 6, 7, 10, 11, 12, 16, 17], Fixed: [18, 19, 20, 21, 22, 23, 24] },
   "19.1": { why: "People were getting strong too fast, and strength came from the wrong places. Now it comes from work, teachers and the family you belong to.", New: [3, 5, 6, 7, 8, 9, 11, 20, 22, 23], Changed: [0, 1, 2, 4, 10, 12, 13, 14, 15, 17, 18, 19, 21, 24, 25], Fixed: [16, 26] },
   "19.0": { why: "The rarest powers came from luck, and most characters never had a chance at them. Now they come from years of work, and from the family you belong to.", New: [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 16, 18, 24, 25], Changed: [8, 15, 17, 19, 20, 21, 26], Fixed: [22, 23] },
   "18.0": { why: "Teammates were a name and a number. Now they are the people you spend your best years with, and they have opinions about it.", New: [0, 1, 2, 3, 4, 6, 7, 11, 12, 13, 14], Changed: [5, 8, 9, 10, 17, 20, 21], Fixed: [15, 16, 18, 19] },
@@ -14,6 +15,23 @@ export const GROUPS = {
   "14.0": { why: "One good technique used to win every fight.", New: [0, 1, 2, 3, 5, 8, 9, 10, 12, 13, 14, 15, 16, 17], Changed: [4, 6, 7, 11] },
 };
 export const DETAILS = {
+  "20.0": [
+    ["New", [
+      ["What each clan keeps", "The eight large clans each have a system of their own, and the others share four simpler ones. A clan that you found chooses one.", "Character, Clan"],
+      ["Clan goals", "Three to five steps, worked on once a year. Legacy points can count for a year of it.", "Character, Clan"],
+      ["Handing over", "You choose who goes on, what the older character does from then on, and what they say to the younger one.", "Character, Relationships, at the bottom"],
+      ["Family tree", "Press a child to see whom it takes after.", "Character, Clan, or the Family window"],
+      ["The end of a clan", "Three won wars, a year in which nothing comes through to them, and a last fight. Then you decide about the people who are left. Your own clan is only in danger after losing just as badly, and never by chance.", "Character, Clan, Clan Relations"],
+      ["Hostages", "Children or adults. You can visit them, and there is a mission to bring them home.", "Character, Clan"],
+    ]],
+    ["Changed", [
+      ["Chakra releases", "They used to be handed out with promotions. Now they are part of who you are, some are more common in some clans, and a character with a single one is better at it. You can choose them when you make a character.", "The new character screen, then Character, Skills"],
+      ["Who children take after", "Each of us has two of everything and hands on one of them. Brothers and sisters differ, families keep to the tones that are in them, and red hair can skip a generation. Children in older saves keep their faces.", "The family tree"],
+      ["Making a character", "The clans, the villages and the rules for a life each have a place now, and starting skills are shown at the end, when everything else is decided.", "New life"],
+      ["The end of a life", "It used to list numbers and titles. Now it is written from what you did and decided, and from what people remember about you.", "The end of a life"],
+      ["Fights on missions", "One of four goals was picked at random. Now escorting somebody means keeping them alive.", "Mission Desk"],
+    ]],
+  ],
   "19.1": [
     ["Changed", [
       ["Growth", "Everybody used to grow at much the same speed. A person without a clan or a teacher now usually ends up capable and no more. An old clan's member usually ends up strong. A clan you found yourself is worth more with every generation.", "Character, Skills"],
@@ -85,7 +103,7 @@ export const DETAILS = {
       ["Their techniques", "Somebody brings two to four, by how strong they are. On the field you use them on their turn. In a duel they use the one that suits the opponent best, and a healing technique makes Mend work better.", "Who Goes With You, Techniques"],
       ["Teaching a technique", "Show somebody one of yours, if it suits their nature and they can manage it. They keep it for good.", "Their techniques"],
       ["Six things to do about it", "Advise, teach, push, ask what is wrong, make amends, or give them room. Each shows its odds and what it costs.", "Press a teammate"],
-      ["Something to live with", "Two people who do not get on, an injury nobody mentioned, reports to the tower, money missing from the box, a clan that wants somebody home, and six more. Nearly half of squads have none of them.", "During a squad's years"],
+      ["Something to live with", "Two people who do not get on, an injury nobody mentioned, reports to the Kage's office, money missing from the box, a clan that wants somebody home, and six more. Nearly half of squads have none of them.", "During a squad's years"],
       ["Breaking points", "It takes a grievance, a year of warning and a chance. What happens depends on who they are: a transfer, a fight, a complaint, a sale, a night at the gate, a headband handed back, or a rescue nobody asked for.", "During a squad's years"],
       ["Pair techniques", "Needs a great deal of trust, real respect, and a few fights side by side. In a duel it is your joint technique. On the field they join in when you hit somebody they can reach.", "Press a teammate"],
       ["What the clans think", "A clan remembers whether you carried one of theirs home or finished the mission first. A grateful clan will stand between you and a feud.", "Family Feuds"],

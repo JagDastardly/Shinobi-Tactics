@@ -1,0 +1,31 @@
+/* npm run lines: thousands of ordinary years, to see what people read.
+   node tools/lines.mjs [lives]   exits with 1 when a sentence comes back within ten years, is broken, or too many are plain ones */
+import path from "path"; import os from "os"; import fs from "fs"; import { fileURLToPath } from "url";
+const { build } = await import("esbuild"); const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(os.tmpdir(), "st-lines-" + process.pid + ".mjs");
+await build({ stdin: { contents: `import "./game/systems/index.js"; export * from "./game/core/helpers.js"; export { EVENTS } from "./game/data/events.js"; export * as Ln from "./game/systems/lines.js"; export * as Fa from "./game/core/facts.js"; export * as Ca from "./game/systems/cases.js"; export { CASES } from "./game/data/cases.js"; export * as Tk from "./game/systems/talk.js"; export * as Na from "./game/systems/nature.js"; export { runYearly } from "./game/systems/registry.js"; export { answerScene, currentScene, SCENES, personOf, val } from "./game/systems/scenes.js"; export * as Tm from "./game/core/time.js"; export { childOf } from "./game/systems/nature.js";`, resolveDir: path.join(here, "..", "src"), loader: "js" }, bundle: true, format: "esm", platform: "node", outfile: out, loader: { ".js": "jsx" }, logLevel: "error", banner: { js: "import { createRequire } from 'module'; const require = createRequire(import.meta.url);" } });
+const st = {}; globalThis.localStorage = { getItem: (k) => st[k] ?? null, setItem(k, v) { st[k] = v; }, removeItem(k) { delete st[k]; } }; console.error = () => {};
+const g = await import("file://" + out); fs.unlinkSync(out); const R = Math.random, N = +process.argv[2] || 200, pick = (l) => l[(R() * l.length) | 0], roll = (n) => R() * 100 < n;
+const CL = ["Civilian-born", "Uchiha", "Inuzuka", "Nara", "Hyuga"]; let total = 0, again = 0, bad = [], talks = 0, cases = 0, ends = { good: 0, mixed: 0, bad: 0 }, fights = 0, plain = 0; const used = {}, repeats = {};
+const broken = /undefined|null|NaN|\[object|  |\bthe the\b| ,|\.\.(?!\.)|“[^”]*$/;
+for (let n = 0; n < N; n++) {
+  const c = g.newChar("Tenka Mori", R() < 0.5 ? "m" : "f", "konoha", pick(CL), "naruto"); c.year = c.birthYear = 970; g.Na.begun(c, {}, null); const seen = new Map();
+  const read = (L) => L.forEach((x) => { const t = String(x.txt || x); total += 1; if (broken.test(t) && bad.length < 12) bad.push(t); });
+  const act = (fn) => { const was = JSON.parse(JSON.stringify(c)), L = []; fn(L); g.Na.after(was, c, L); read(L); };
+  for (let y = 1; y <= 60; y++) {
+    const L = []; c.year += 1; c.health = 90;
+    act((l) => { c.age = y; if (y === 6) c.rank = 1; if (y === 12) { c.rank = 2; c.rankName = "Genin"; c.team = ["Rei Oda", "Yua Kato"].map((q) => ({ name: q, alive: true, rel: 50, per: pick(["loyal", "cold", "cheerful", "arrogant"]) })); c.sensei = { name: "Goro Abe", rel: 60, alive: true }; } if (y === 18) { c.rank = 3; c.rankName = "Chunin"; } if (y === 25) { c.rank = 4; c.rankName = "Jonin"; }
+      if (y === 24) c.spouse = { name: "Hana Seki", rel: 70 }; if ([26, 29].includes(y)) { const k = { name: pick(["Mika", "Jun", "Aki"]) + " Mori", gender: pick(["m", "f"]), age: 0, pw: 6, bond: 70, trained: 0 }; k.gift = g.childOf(c); c.kids.push(k); l.push({ txt: g.Ln.line(c, "born", { n: k.name.split(" ")[0], k }) }); } (c.kids || []).forEach((k) => { k.age += 1; if (k.age === 12) k.grad = 1; if (k.age > 4 && k.age < 16 && roll(50)) l.push({ txt: g.Ln.line(c, "teach", { n: k.name.split(" ")[0], k, g: "C" }) }); });
+      const p = g.EVENTS.filter((e) => e.c(c)); for (let i = 0; i < 2 && p.length; i++) pick(p).f(c, l); g.runYearly(c, l); });
+    if (c.rank >= 2) for (let i = 0; i < 2; i++) act((l) => { const key = pick(c.rank >= 4 ? ["C", "B", "A", "S"] : c.rank === 3 ? ["C", "B"] : ["D", "C"]); ["int", "gen", "con", "spd", "str", "nin", "tai", "cha"].forEach((k) => { c.stats[k] = Math.max(c.stats[k], Math.min(70, 12 + y * 1.7)); }); const j = g.Ca.pickJob(c, key); if (!j.x) { g.Ca.done(c, j.id); c.missions += 1; return; }
+      let q = g.Ca.openCase(c, j.id); g.Ca.briefOf(c, q); while (!q.over && !q.fight) { const k = (R() * 2) | 0; g.Ca.wayText(c, q, k); q = g.Ca.answerCase(c, q, k); read(q.lines.slice(-1).map((x) => ({ txt: x.t }))); } cases += 1; if (q.fight) { fights += 1; c.missions += 1; g.Ca.done(c, j.id); return; } ends[q.end] += 1; g.Ca.endCase(c, l, q); });
+    if (y === 40) act((l) => { if (c.team && c.team[0]) c.team[0].alive = false; l.push({ txt: "x" }); });
+    let guard = 0; while ((c.scenes || []).length && guard++ < 4) { const s = g.currentScene(c); if (!s) { c.scenes = []; break; } const D = g.SCENES[s.k], p = g.personOf(c, s.name); read([{ txt: String(g.val(D.d, c, s, p)) }, { txt: String(g.val(D.t, c, s, p)) }]); if (s.k === "talk") talks += 1; const l = g.val(D.a, c, s, p), i = l.findIndex((o) => !o.temper && !o.way && !o.breaks && (!o.can || g.val(o.can, c, s, p))); act((L2) => { g.answerScene(c, L2, s, Math.max(0, i)); }); c.sceneOut = null; }
+    Object.entries(c.said || {}).forEach(([id, yr]) => { if (yr !== c.year) return; const was = seen.get(id); used[id] = (used[id] || 0) + 1; if (was !== undefined && was !== yr && yr - was < 10) { again += 1; repeats[id] = 1; } seen.set(id, yr); });
+  }
+  plain += c.plain || 0;
+}
+const all = Object.values(g.Ln.poolOf()).flat().map((e) => e.id), sum = Object.values(used).reduce((a, b) => a + b, 0), never = all.filter((x) => !used[x]);
+console.log(N + " lives, " + total + " lines read. " + all.length + " written lines used " + sum + " times, " + plain + " plain ones (" + Math.round(plain / (plain + sum) * 100) + "%)");
+console.log("people who came to talk: " + (talks / N).toFixed(1) + " a life.  missions: " + (cases / N).toFixed(0) + " a life, " + Math.round(fights / cases * 100) + "% came to blows, ended " + JSON.stringify(ends)); console.log("never seen: " + (never.join(", ") || "none"));
+const fail = []; if (again) fail.push(again + " came back within ten years: " + Object.keys(repeats).slice(0, 5)); if (bad.length) fail.push("broken: " + bad.join(" | ")); if (plain / (plain + sum) > 0.15) fail.push("too many plain lines");
+if (fail.length) { console.log("\nPROBLEMS\n  " + fail.join("\n  ")); process.exit(1); } console.log("\nall inside the limits");

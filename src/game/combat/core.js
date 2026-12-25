@@ -10,6 +10,8 @@ import { cl, gearPerks, gearVal, maxCK, maxHP, randName } from "../core/helpers.
 import { FORMS } from "../battle/forms.js";
 import { armourLeft } from "./effects.js";
 import { STYLES, STYLE_BY_KEY, TRAITS_OF } from "../data/fighters.js";
+import { fxOf } from "../core/growth.js";
+import { handOf, inHand } from "../core/affinity.js";
 
 export const RANGE_LABEL = { close: "Close range", mid: "Mid range", far: "Long range" };
 const NOFX = () => ({ evade: 0, atk: 0, def: 0, stun: 0, burn: 0, acc: 0, sage: 0, baryon: 0, held: 0, bleed: 0, bleedN: 0, poison: 0, blind: 0, fear: 0, seal: 0, pin: 0, open: 0 });
@@ -42,7 +44,7 @@ export function playerFighter(c) {
     gen: Math.round((s.gen * 0.9 + s.int * 0.4 + gearVal(c, "gen")) * (spec.gen || 1)),
     def: Math.round((s.str + s.tai) * 0.3 + c.rank * 2 + gearVal(c, "def")),
     eva: Math.round(s.spd * 0.42 + s.int * 0.12 + gearVal(c, "eva")),
-    spd: s.spd, nature: c.natures[0] || null, natures: c.natures.slice(), specialty: c.specialty || null, spec: c.specialty || null,
+    spd: s.spd, nature: c.natures[0] || null, natures: c.natures.slice(), hand: handOf(c, fxOf(c)), specialty: c.specialty || null, spec: c.specialty || null,
     read: Math.round(s.int * 0.55 + (c.specialty === "sen" ? 60 : 0) + gearVal(c, "read")), sen: sensesOf(c), luck: luckOf(c),
     poise: 0, poiseMax: Math.round(42 + s.con * 0.42 + c.rank * 3 + gearVal(c, "poise")), steady: 0,
     shield: (c.specialty === "fuin" ? Math.round(max * 0.14) : 0) + (gp.ward ? Math.round(max * 0.08 * gp.ward) : 0),
@@ -134,10 +136,10 @@ export function calcDmg(a, d, kind, pow, nature, pierce, luck) {
   /* a small technique only lets a little of you through. Without this the cheapest one always won */
   const reach = a.side === "p" ? cl(0.5 + pow / 115, 0.62, 1.3) : 1;
   let base = (pow * 0.52 + stat * 0.72 * reach) * (0.86 + (luck === undefined ? Math.random() : luck) * 0.28);
-  base *= natMult(nature, d.nature, d.natures);
+  base *= natMult(nature, d.nature, d.natures) * (kind === "nin" ? inHand(a.hand, nature) : 1);
   base *= rangeMult(kind, a.range || "mid");
-  /* Ninjutsu used to fall behind the blade and the fist from thirty on */
-  if (kind === "nin" && a.side === "p") base *= 1 + 0.12 * cl(((a.nin || 0) - 88) / 10, 0, 1);
+  /* Ninjutsu used to fall behind the blade and the fist from thirty on. Measured with several seeds: npm run balance */
+  if (kind === "nin" && a.side === "p") base *= 1 + 0.22 * cl(((a.nin || 0) - 84) / 14, 0, 1);
   /* momentum: the one pressing the fight hits harder */
   base *= 1 + Math.max(-0.18, Math.min(0.28, (a.momentum || 0) * 0.04));
   const fm = a.form && FORMS[a.form] ? FORMS[a.form] : null;

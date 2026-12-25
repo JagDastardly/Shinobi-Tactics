@@ -59,7 +59,7 @@ const { open } = require('./lib/harness.cjs');
   /* ---------- a life from the histories ---------- */
   await page.evaluate(() => localStorage.removeItem('shinobiLife.save.v1'));
   await page.reload({ waitUntil: 'load' }); await wait(600);
-  if (await page.locator('.tm').count()) await page.click('[data-do=new-life]'); await page.locator('text=Madara Uchiha').first().click();
+  if (await page.locator('.tm').count()) await page.click('[data-do=new-life]'); await page.click('[data-do=story]'); await page.click('[data-canon=madara]');
   for (let i = 0; i < 6; i++) { const n = await page.locator('text=Continue →').count(); if (!n) break; await page.locator('text=Continue →').first().click().catch(() => {}); await wait(250); }
   if (await page.locator('[data-do=rest]').count()) await page.click('[data-do=rest]'); await page.locator('text=Begin life').first().click().catch(() => {});
   await wait(700);

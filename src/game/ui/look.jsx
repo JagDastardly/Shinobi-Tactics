@@ -1,12 +1,14 @@
 /* A person, on the page: a whole figure, the head and shoulders, or just the face */
 import React, { useEffect, useRef } from "react";
-import { drawLook, headOf, heightOf } from "./figures.js";
+import { drawLook, headOf, heightOf, homeBand } from "./figures.js";
 import { stageFor } from "./stage.js";
 import { personLook } from "../data/looks.js";
 import { drawFalkor } from "./falkor.js";
 
 /* crop: body | bust | face. live: they breathe and blink */
-export function Figure({ look, scene, w, h, crop, up, left, live, pose, label, className, style }) {
+export function Figure({ look: L0, scene, w, h, crop, up, left, live, pose, label, className, style }) {
+  /* the plate of a headband says where somebody is from. Whoever comes without a village is from yours */
+  const look = L0.band === undefined ? { ...L0, band: homeBand() } : L0;
   const cv = useRef(null); const now = useRef({}); now.current = { look, scene, up, left, pose, crop, w, h };
   const paint = (t) => {
     const el = cv.current; if (!el) return; const P = now.current; const dpr = Math.min(2, window.devicePixelRatio || 1); const W = Math.round(P.w * dpr), H = Math.round(P.h * dpr); if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }

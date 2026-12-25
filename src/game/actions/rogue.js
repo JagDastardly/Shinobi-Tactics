@@ -112,7 +112,7 @@ export function akatsukiAct(game, kind) {
       c.infamy = cl(c.infamy + 4);
       if (!held) { P(L, "Three days of holding a seal on an empty statue. Nobody says what it is for and you have stopped asking.", "n"); return; }
       P(L, "Three days on the statue's finger while it took its time. " + held + " of the nine are in it now, and the room was quieter afterwards than it was before.", "e");
-      if (held >= 7 && roll(40)) P(L, "Somebody counted how many are left.", "b");
+      if (held >= 7 && roll(40)) P(L, "After the fight somebody counted how many of your group are left.", "b");
       if (roll(26)) {
         const mv = pick(["Sealing: Nine Phantom Dragons", "Chakra Drain Seal", "Shared Vision Link"]);
         if (!c.jutsu.includes(mv)) ask("show", c, L, mv, "watching", "You watched the same sequence for three days.");
@@ -336,10 +336,10 @@ export function seekPardon(game) {
       const root = c.v13m && c.v13m.leftRoot;
       c.rogue = false; c.infamy = cl(c.infamy - 40); c.bingo = null; c.bounty = 0; c.bountyLog = null; c.rank = 2; c.rankName = rankLabel(c, 2); c.standing = 20; c.pardonedY = c.year;
       const why = best.f >= 1 ? { pardon: "The favours had been counted, every one of them.", debt: "The debt had been paid to the last ryo.", cause: "Too many of them had seen who fought on their flank." }[best.k] + " " : "";
-      P(L, why + "Someone in the tower vouched for you. Probation, a new headband, a lot of eyes on your back.", "e");
+      P(L, why + "Someone in the Kage's office vouched for you. Probation, a new headband, a lot of eyes on your back.", "e");
       const txt = c.name + " came home to " + vName2(c.village) + ".";
       chron(c, { cat: "villages", big: true, line: c.name, cause: root || null, txt });
-      newsItem(c, c.name + " has been taken back by " + vName2(c.village) + " on probation. " + (best.f >= 1 ? cap(why.trim()) : "Somebody in the tower vouched for them."), "THE VILLAGES", true);
+      newsItem(c, c.name + " has been taken back by " + vName2(c.village) + " on probation. " + (best.f >= 1 ? cap(why.trim()) : "Somebody in the Kage's office vouched for them."), "THE VILLAGES", true);
       c.road = null;
     } else P(L, "Your envoy came back in pieces. The village said no.", "b");
   });

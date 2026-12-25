@@ -23,17 +23,20 @@ import { NAMED_ID_OF } from "../world/pulse.js";
 import { sensesOf } from "../combat/senses.js";
 import { ask, onHeir, onYear, provide } from "./registry.js";
 import { hasTime } from "../core/time.js";
+import { NATURE_OF } from "../data/natures.js";
 
 const F = (p) => String(p.name).split(" ")[0]; const NAT = ["Fire", "Wind", "Lightning", "Earth", "Water"]; const RKEY = "shinobiLife.recent.v1";
 const roleOf = (n) => ["blade", "medic", "caster", "scout"][String(n).split("").reduce((a, x) => a + x.charCodeAt(0), 0) % 4];
 const lerp = (T, x) => { for (let i = 1; i < T.length; i++) if (x <= T[i][0]) { const [a, b] = [T[i - 1], T[i]]; return b[0] === a[0] ? b[1] : a[1] + (b[1] - a[1]) * Math.max(0, x - a[0]) / (b[0] - a[0]); } return T[T.length - 1][1]; };
+/* most people of a clan have what the clan has */
+const matesOwn = (x, clan) => { const l = NATURE_OF[clan] || []; return l.length && x < 0.65 ? l[Math.floor(x / 0.65 * l.length)] : NAT[Math.min(4, Math.floor((l.length ? (x - 0.65) / 0.35 : x) * 5))]; };
 /* how strong an ordinary shinobi is at each age. The same people the growth simulation finds */
 const CURVE = [[6, 14], [12, 30], [16, 40], [20, 48], [30, 57], [40, 62], [50, 61], [60, 55], [70, 46], [90, 34]];
 
 /* ---------- who they are ---------- */
 export function mindOf(c, p) {
   if (p.mind) return p.mind; const d = dice("mind" + p.name + (c.birthYear || 0)), one = (l) => l[Math.floor(d.f() * l.length)]; const last = String(p.name).split(" ").slice(1).pop(), clan = CLANS.some((x) => x.n === last && x.n !== "Civilian-born") ? last : "Civilian-born";
-  const t0 = one(TEMPERS), temper = PER_IS[p.per] || Object.keys(IS_PER).find((k) => IS_PER[k] === p.per) || t0; const x = d.f(); p.mind = { temper, way: one(Object.keys(NINDO)), tal: x > 0.96 ? 16 : Math.round((d.f() + d.f() + d.f() - 1.5) * 13), nature: one(NAT), role: p.k || roleOf(p.name), clan };
+  const t0 = one(TEMPERS), temper = PER_IS[p.per] || Object.keys(IS_PER).find((k) => IS_PER[k] === p.per) || t0; const x = d.f(); p.mind = { temper, way: one(Object.keys(NINDO)), tal: x > 0.96 ? 16 : Math.round((d.f() + d.f() + d.f() - 1.5) * 13), nature: matesOwn(d.f(), clan), role: p.k || roleOf(p.name), clan };
   return p.mind;
 }
 /* a child and an old student are written down with other words */
@@ -110,12 +113,12 @@ const OUT = {
 };
 export function influence(c, L, name, k) {
   ensureCell(c); const p = (c.team || []).concat(c.sensei || []).find((x) => x && x.name === name), A = INFLUENCE[k]; if (!p || !A || A.can(c, p)) return false; const f = F(p), m = mindOf(c, p), won = A.o ? roll(A.o(c, p)) : true;
-  if (k === "advise") { p.advY = c.year; if (won) { addRespect(p, rr(4, 7)); warm(c, p, 4); calm(c, p, 1); P(L, "You said what you thought. " + f + " " + OUT.advise[m.temper] + ".", "g"); } else { addRespect(p, -2); P(L, f + " heard you out, and changed the subject.", "n"); } }
-  else if (k === "teach") { p.teachY = c.year; const gap = power(c) - strengthOf(c, p); if (won) { const n = rr(10, 20) / 10; p.tr = Math.min(12, (p.tr || 0) + n); addRespect(p, rr(5, 9)); warm(c, p, 3); P(L, "You spent a season on one thing with " + f + ", until neither of you had to think about it.", "g"); if (m.temper === "jealous" && gap > 18) { wrong(c, p, "pushed", 0.6); P(L, f + " thanked you, and did not look at you while saying it.", "n"); } } else P(L, "It did not take. " + f + " learns differently from you, and by the end you were both tired of it.", "n"); }
-  else if (k === "push") { p.teachY = c.year; p.tr = Math.min(12, (p.tr || 0) + rr(20, 32) / 10); if (won) { addRespect(p, rr(6, 10)); P(L, f + " was sick twice, and swore at you, and is better than " + (F(p) === f ? "a year ago by more than anybody expected" : "before") + ".", "g"); } else { wrong(c, p, "pushed"); warm(c, p, -5); P(L, f + " got better. " + f + " has also stopped sitting with you at lunch.", "b"); } }
-  else if (k === "ask") { if (won) { p.told = c.year; const x = (p.causes || []).slice().sort((a, b) => b.w - a.w)[0]; warm(c, p, 3); P(L, x ? f + " told you. " + said(p, CAUSES[x.k][0]) + ", in " + x.y + "." : f + " says it is nothing, and seems to mean it.", "n"); } else P(L, "“Nothing,” said " + f + ".", "n"); }
-  else if (k === "amends") { p.sorryY = c.year; if (won) { const x = mend(p, p.told ? 1 : 0.6); warm(c, p, 6); addRespect(p, 3); P(L, x && p.told ? "You said it properly, with the year in it. " + f + " took a while, and then moved over so that you could sit down." : "You said that you were sorry, without being sure for what. " + f + " let you off some of it.", "g"); } else { P(L, f + " said “fine”. It was not the good kind.", "b"); p.f.s = cl(p.f.s + 2); } }
-  else if (k === "space") { p.spaceY = c.year; warm(c, p, -2); P(L, "You stopped trying to fix it, and let " + f + " have a year of not being asked.", "n"); }
+  if (k === "advise") { p.advY = c.year; if (won) { addRespect(p, rr(4, 7)); warm(c, p, 4); calm(c, p, 1); P(L, "You gave them your honest advice. " + f + " " + OUT.advise[m.temper] + ".", "g"); } else { addRespect(p, -2); P(L, f + " listened to you, and then changed the subject.", "n"); } }
+  else if (k === "teach") { p.teachY = c.year; const gap = power(c) - strengthOf(c, p); if (won) { const n = rr(10, 20) / 10; p.tr = Math.min(12, (p.tr || 0) + n); addRespect(p, rr(5, 9)); warm(c, p, 3); P(L, "You practiced one thing with " + f + " for a whole season, until both of you could do it without thinking.", "g"); if (m.temper === "jealous" && gap > 18) { wrong(c, p, "pushed", 0.6); P(L, f + " thanked you, but was not happy about it.", "n"); } } else P(L, "It did not work. " + f + " learns in a different way from you, and in the end both of you were tired of it.", "n"); }
+  else if (k === "push") { p.teachY = c.year; p.tr = Math.min(12, (p.tr || 0) + rr(20, 32) / 10); if (won) { addRespect(p, rr(6, 10)); P(L, f + " was exhausted and angry with you, but is better than " + (F(p) === f ? "anybody had expected a year ago" : "before") + ".", "g"); } else { wrong(c, p, "pushed"); warm(c, p, -5); P(L, f + " got better. " + f + " also does not sit with you at lunch any more.", "b"); } }
+  else if (k === "ask") { if (won) { p.told = c.year; const x = (p.causes || []).slice().sort((a, b) => b.w - a.w)[0]; warm(c, p, 3); P(L, x ? f + " told you what is wrong. " + said(p, CAUSES[x.k][0]) + ", in " + x.y + "." : f + " says that nothing is wrong, and it seems to be true.", "n"); } else P(L, "“Nothing is wrong,” said " + f + ".", "n"); }
+  else if (k === "amends") { p.sorryY = c.year; if (won) { const x = mend(p, p.told ? 1 : 0.6); warm(c, p, 6); addRespect(p, 3); P(L, x && p.told ? "You apologised, and said exactly what for. " + f + " needed a moment, and then asked you to sit down." : "You apologised, although you were not sure what you had done. " + f + " is less angry with you now.", "g"); } else { P(L, f + " said that everything was fine, and it was not true.", "b"); p.f.s = cl(p.f.s + 2); } }
+  else if (k === "space") { p.spaceY = c.year; warm(c, p, -2); P(L, "You stopped asking, and are leaving " + f + " alone for a year.", "n"); }
   return true;
 }
 /* talking somebody down also quietens whatever the squad is living with */
@@ -125,7 +128,7 @@ function calm(c, p, n) { const t = c.cell && c.cell.tension; if (t && (t.a === p
 export const pairBlock = (c, p) => ((c.pairs || []).some((x) => x.who === p.name) ? "You have one already" : (p.rel || 0) < 72 ? "Needs their trust at 72" : respectOf(p) < 55 ? "Needs their respect at 55" : (p.with || 0) < 5 ? "Fight beside each other a few more times first" : c.rank < 3 ? "You are both too new for it" : null);
 export function makePair(c, L, name, n) {
   const p = cellOf(c).find((x) => x.name === name); if (!p || pairBlock(c, p) || !hasTime(c, "own")) return false; const nm = String(n || "").trim().slice(0, 32) || PAIR_NAMES[mindOf(c, p).role][0];
-  c.pairs = (c.pairs || []).concat([{ who: p.name, n: nm, y: c.year, k: mindOf(c, p).role }]); warm(c, p, 6); addRespect(p, 4); P(L, "It took you and " + F(p) + " most of a year, and one eyebrow. You call it " + nm + ".", "e"); return true;
+  c.pairs = (c.pairs || []).concat([{ who: p.name, n: nm, y: c.year, k: mindOf(c, p).role }]); warm(c, p, 6); addRespect(p, 4); P(L, "You and " + F(p) + " worked on it together for most of a year. You call it " + nm + ".", "e"); return true;
 }
 export const PAIR_NAMES = { blade: ["Two Blades", "The Closing Gate"], medic: ["Hands and Heart", "Second Breath"], caster: ["Twin Seals", "Weather for Two"], scout: ["Flush and Strike", "The Long Way Round"] };
 

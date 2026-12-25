@@ -37,16 +37,18 @@ export const OATHS = {
   master: { can: (c) => c.jutsu.length >= 5, t: () => "Learn everything I wrote down, and then go past it", done: (c, o) => c.jutsu.length >= Math.min(40, (o.n || 10) + 5) },
 };
 
+/* what somebody like this might have said. Plain things, about the people and the life that were really there */
 export function wordsFor(c) {
-  const kid = (c.kids || []).find((k) => !k.dead); const out = [];
-  if (kid) out.push("Tell " + F(kid) + " that I was only ever stern because I was frightened.");
-  if (c.spouse) out.push("I was thinking about the kitchen. That is all. Just the kitchen, in the morning.");
-  else if (c.widowed) out.push("Leave the cupboards open.");
-  if (c.rogue) out.push("I would walk out of that gate again. I would walk back in, too.");
-  if (c.rank >= 6) out.push("It is a hat. Do not let them tell you that it is anything else.");
-  if (c.kills >= 10) out.push("I remember all of their faces. Somebody should know that I did.");
-  if (c.child && c.child.kind === "kind") out.push("Stop for things.");
-  out.push("I would have liked one more spring.", "It was a good life. I kept meaning to say so.", "Go home. All of you. It is cold.");
+  const kids = (c.kids || []).filter((k) => !k.dead && !k.relative), far = kids.find((k) => k.estranged), kid = kids.filter((k) => !k.estranged).sort((a, b) => (b.trained || 0) - (a.trained || 0))[0], him = (p) => ((p.gender || p.g) === "f" ? "her" : (p.gender || p.g) === "m" ? "him" : "them"), out = [], lost = (c.marks || []).find((m) => m.k === "lost" && m.rel === "mate");
+  if (far) out.push("Tell " + F(far) + " that I should have come to see " + him(far) + ".");
+  if (kid) out.push("Tell " + F(kid) + " that I was proud of " + him(kid) + ". I did not say it often enough.");
+  if (c.spouse && !c.spouse.dead) out.push("The money is in the tea tin, " + F(c.spouse) + "."); else if (c.widowed && c.widowed.name) out.push("Bury me next to " + F(c.widowed) + ".");
+  if (c.rogue) out.push("I would leave again. This time I would say goodbye first.");
+  if (c.rank >= 6 && !c.rogue) out.push("Tell the next one to ask somebody who was there before believing a report.");
+  if (lost) out.push("Put a flower on " + F({ name: lost.n }) + "'s grave for me. It was my turn this year.");
+  if (c.kills >= 10) out.push("I wrote down the names of the people I killed. The list is in my desk.");
+  if (c.child && c.child.kind === "kind") out.push("Help people when you can. It never cost me much.");
+  out.push("It was a good life.", "I would have liked a few more years.", "Look after each other.");
   return out.slice(0, 5);
 }
 export const keepsakesFor = (c) => Object.keys(KEEPSAKES).filter((k) => KEEPSAKES[k].can(c));
@@ -72,10 +74,10 @@ GEAR_BONUS.push(heirloomGear);
 scenes({
   "heir:letter": {
     who: false, head: "WHAT YOU WERE LEFT", t: "The envelope",
-    d: (c) => "It was in the lining of " + (((c.heirlooms || [])[c.heirlooms.length - 1] || {}).n || "an old coat") + ". It has your name on it, in " + c.letter.from + "'s handwriting. It is not a long letter. You can tell from the weight.",
+    d: (c) => "It was in the lining of " + (((c.heirlooms || [])[c.heirlooms.length - 1] || {}).n || "an old coat") + ". It has your name on it, in " + c.letter.from + "'s handwriting. It is a letter for you.",
     a: (c) => [
-      { t: "Open it now", e: (c2, L) => { c2.letter.open = c2.year; c2.health = cl(c2.health + 6); P(L, "“" + c2.letter.t + "”", "e"); P(L, "You read it four times, and then you folded it along the same lines.", "n"); } },
-      { t: "Keep it for a day when you need it", s: "It will open itself, on the worst one.", e: (c2, L) => { c2.letter.sealed = true; P(L, "You put it back into the lining. You always know exactly where it is.", "n"); } },
+      { t: "Open it now", e: (c2, L) => { c2.letter.open = c2.year; c2.health = cl(c2.health + 6); P(L, "“" + c2.letter.t + "”", "e"); P(L, "You read the letter four times, and folded it up again.", "n"); } },
+      { t: "Keep it for a day when you need it", s: "It will open itself, on the worst one.", e: (c2, L) => { c2.letter.sealed = true; P(L, "You put the letter back into the coat without opening it.", "n"); } },
     ],
   },
 });
@@ -85,12 +87,12 @@ onYear("what you were left", (c, L) => {
   (c.heirlooms || []).forEach((h) => { const K = KEEPSAKES[h.k]; if (K && K.yr) K.yr(c); });
   const l = c.letter;
   if (l && !l.open && !l.sealed && c.heirlooms && c.heirlooms.length) queueScene(c, "heir:letter", {});
-  if (l && !l.open && l.sealed && c.health <= 32) { l.open = c.year; c.health = cl(c.health + 30); P(L, "It was the worst day of your life so far, and so you opened it. “" + l.t + "” You got up.", "e"); chron(c, { cat: "people", line: c.name, txt: c.name + " opens a letter " + (c.year - l.y) + " years old, and gets up." }); }
+  if (l && !l.open && l.sealed && c.health <= 32) { l.open = c.year; c.health = cl(c.health + 30); P(L, "It was the worst day of your life so far, and you opened the letter. “" + l.t + "” It helped you to go on.", "e"); chron(c, { cat: "people", line: c.name, txt: c.name + " opens a letter " + (c.year - l.y) + " years old, and gets up." }); }
   const o = c.oath;
   if (o && !o.kept && OATHS[o.k] && c.year - o.y >= 2 && OATHS[o.k].done(c, o)) {
     o.kept = c.year; c.standing = cl(c.standing + 10); c.health = cl(c.health + 10); addTitle(c, "Kept the Promise");
     chron(c, { cat: "people", line: c.name, big: true, txt: c.name + " keeps a promise made to " + o.from + ": “" + o.t + ".”" });
     newsItem(c, "In " + (villageExists(c, c.village) ? vName2(c.village) : "the old country") + ", " + c.name + " was seen at a grave this week, telling it something.", "THE VILLAGES");
-    P(L, "“" + o.t + ",” " + o.from + " had asked. You went to the grave to say that it was done. You stood there for a while. " + pick(["Somebody had left an orange.", "It had been swept.", "It was the right sort of weather for it."]), "e");
+    P(L, "“" + o.t + ",” " + o.from + " had made you promise. You have kept that promise, and went to the grave to say so. " + pick(["Somebody else had left an orange there.", "Somebody had swept it.", "You stayed there until the evening."]), "e");
   }
 });

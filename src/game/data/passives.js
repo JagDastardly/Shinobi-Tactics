@@ -16,7 +16,7 @@ export const PASSIVES = [
   { id: "opening", n: "Strong Start", d: "18% more while their composure is untouched.", need: ["Beat 3 people at your level or above", (c) => (c.upsets || 0) >= 3] },
   { id: "pouch", n: "Quick Items", d: "Your first item each turn is free.", need: ["30 missions", (c) => (c.missions || 0) >= 30], gp: { quick: 1 } },
   { id: "wheel", n: "Nature Expert", d: "Beating their nature is worth 8% more.", need: ["Ninjutsu at C", (c) => st(c, "nin", 30)] },
-  { id: "second", n: "Second Nature Expert", d: "Techniques of any nature but your first hit 12% harder.", need: ["Two chakra natures", (c) => (c.natures || []).length >= 2] },
+  { id: "second", n: "Second Nature Expert", d: "Techniques of any release but your strongest hit 12% harder.", need: ["Two chakra releases", (c) => (c.natures || []).length >= 2] },
   { id: "stubborn", n: "Hard to Fool", d: "You break out of illusions much more easily.", need: ["Intellect at C", (c) => st(c, "int", 30)] },
   { id: "old", n: "Second Wind", d: "Once a fight, below a quarter health, you find a breath of chakra and speed.", need: ["35 years old, and 20 fights won", (c) => c.age >= 35 && (c.wins || 0) >= 20], fx: { second: 1 } },
   /* the specialities, two each */

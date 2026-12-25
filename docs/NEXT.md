@@ -7,9 +7,52 @@ Rules for what belongs in the game are in [PHILOSOPHY.md](PHILOSOPHY.md).
 | 20. Will of Fire | What one life leaves for the next: a system for each of the eight main clans, goals over several lives, playing on as your heir, better writing, strong clans that are hunted, a life with no clan |
 | 21. The Scroll of Seals | How you, your family and your village get better: skill trees, what finished lives unlock, discoveries that villages race for |
 | 22. The Five Great Nations | Villages that want different things and act by themselves |
-| 23. The Mission Desk | What a shinobi does for a living: missions with other goals, careers, an easier first hour |
+| 23. The Mission Desk | What a shinobi does for a living: missions with other goals (destroying things too, on maps built for it), careers, an easier first hour |
 | 24. The Hidden Village | The people around you, and what they do without you |
-| 25. Battle Formation | How fights are won: other goals on a field, enemy squads that work together, phones |
+| 25. Battle Formation | How fights are won: other goals on a field, buildings to defend, fields of different sizes, enemy squads that work together, phones |
+
+## Built in 20, and used fully in 21: genes
+
+Everybody has two of everything and hands on one of the two (core/genes.js, core/kin.js, tools/genes.mjs). In 20 this decides skin, hair, eyes, curls, height, build and features. It already stores the releases and the bloodline of both parents, and a bloodline from the other parent can show or be carried. Still to decide for 21:
+
+1. Which bloodlines are dominant when somebody has two. The place for it is `rank` in data/bloodlines.js. In the story most people only ever have one.
+2. Which pairs mix, what comes out, and how likely it is. The place is `MIXES` in the same file. An entry with `secret` is not mentioned anywhere until it has happened.
+3. Whether releases are handed on through the same two places instead of by weight.
+4. Whether abilities of a clan (the shadow of the Nara, the sealing of the Uzumaki) can be learned by half of the clan, and at what cost.
+5. What a clan thinks of a child whose blood is mixed.
+
+## Later, without a number yet
+
+- **More than one goal for each clan.** A clan has one goal now, and a determined family can finish it in a few lives, or in one. Each clan should have several that belong together, more than fit into one life, so that you choose which one your family works on and later lives still have something to do.
+- **Hair and features that belong to a people.** Each clan gets a small set of cuts and features that turn up more often in it, and a clan that you found chooses its own. The genes are ready for it (`core/genes.js`).
+- **The wider family, for more than looking.** Uncles, cousins and in-laws can be seen in the family tree since 20. They could be asked for help, marry, quarrel and inherit.
+- **The wardrobe.** Clothes that are handed down, shelves for each layer, looks that only one clan can be born with, and eight worn things with an effect were planned for 20 and moved here, because they need the outfit sheet below first.
+- **Appearances that look like the story.** People who are drawn at random should wear what somebody in this world would wear: flak vests, high collars, mesh, sashes, clan robes, village colors, plain clothes for people who are not shinobi. Now a random person can end up in any mix of parts. How it will be worked out: a sheet of outfits is drawn first and shown to the designer, who marks the good and the bad ones. The good ones become sets with a village, an era, a rank and a clan, and random people are dressed from the sets with small changes, instead of from single parts. No costume of a character from the story is copied.
+
+**Challenges.** The character creation page gets a rework, and lives with a story of their own move out of it to a tab of their own.
+
+- Challenge lives start with something missing, such as a merchant who knows no ninjutsu (after a rework of trade).
+- People from the histories are unlocked. You play the events of their life, and can keep to what happened or change it, with branches and several endings.
+- Playing one unlocks things for other lives: gear, stories, hidden techniques.
+
+It needs the unlocks from 21 and the mission goals from 23.
+
+## To talk about first: desktop and phone
+
+The game is made for a desktop screen, and that stays the first goal. On a phone it fits and can be played, but it is the same pages in one narrow column. Before any work goes into a phone version, these have to be answered:
+
+- Is a phone version meant for playing, or for looking at a life and doing one year? The second is much smaller.
+- The fights on a board need a large picture. Would a phone only have duels and automatic fights?
+- One set of pages that rearranges itself, or two sets of pages for the same rules? The rules do not know anything about the screen, so both are possible. Two sets are twice the work for every later update.
+- Installed like an app or opened in a browser, and how does a save get from one to the other?
+
+Until then: every page is designed at 1240 points and wider, and checked at 390 only for being cut off or impossible to press.
+
+## Decided about missions and maps
+
+- In 20, the goal of a fight belongs to its mission. Before, one of four was picked at random.
+- Destroying things waits for 23: only people can be attacked today, so objects need health and somebody who guards them.
+- Defending a building and fields of other sizes wait for 25: the camera, how enemies think and every balance number assume 10 by 10.
 
 ## Left out so far
 

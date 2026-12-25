@@ -76,7 +76,7 @@ export function otsuAct(game, kind, arg) {
       if (!door(c2, L2, "tree")) return;
       c2.treePlanted = v ? v.id : c2.village;
       P(L2, "You put it in the ground outside " + (v ? v.name : "the village") + " and it came up through the road overnight. It is drinking the country dry and everybody can see it doing that.", "e");
-      newsItem(c2, "A tree has come up outside " + (v ? v.name : "the village") + " overnight, taller than the tower, and the fields around it are already dead. Nobody has a name for it.", "WAR", true);
+      newsItem(c2, "A tree has come up outside " + (v ? v.name : "the village") + " overnight, taller than the stone faces, and the fields around it are already dead. Nobody has a name for it.", "WAR", true);
       return;
     }
     if (kind === "harvest") {
@@ -177,7 +177,7 @@ export function enterSeal(game) {
         P(L, st.n + ": " + st.d, "e"); st.j.forEach((j) => learn(c, L, j));
         if (b.stage >= 3) { bd.j.forEach((j) => learn(c, L, j)); if (!c.natures.includes(bd.nat) && NC[bd.nat]) { c.natures.push(bd.nat); P(L, b.name + "'s nature bleeds into yours: " + bd.nat + ".", "e"); } }
         c.stats.cha = cl(c.stats.cha + rr(6, 12));
-        if (b.stage === 5) { addTitle(c, "Perfect Jinchuriki"); P(L, "There is no seam left between you.", "e"); }
+        if (b.stage === 5) { addTitle(c, "Perfect Jinchuriki"); P(L, "You and the Tailed Beast act as one now, and neither of you has to ask the other.", "e"); }
       } else P(L, "You sat in the water in front of the cage and talked. " + b.name + " listened. Bond " + b.rel + ".", "g");
     } else { const d = rr(10, 25); c.health = cl(c.health - d); c.standing = cl(c.standing - rr(3, 10)); b.rel = cl(b.rel - rr(3, 8)); P(L, b.name + " nearly took the wheel. You woke in a crater you made. -" + d + " health.", "b"); if (c.health <= 0) die(c, L, "was consumed by the beast inside"); }
   });

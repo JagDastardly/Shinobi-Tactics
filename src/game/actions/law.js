@@ -33,7 +33,7 @@ export function summitAct(game, kind, arg) {
     commit((c, L) => {
       const s2 = c.summit; if (!s2 || s2.started) return;
       const cost = 120000 + s2.crew.length * 80000;
-      if (c.ryo < cost) { P(L, "Nobody works this job on credit.", "b"); return; }
+      if (c.ryo < cost) { P(L, "You could not pay the people you need for this job, and none of them works on credit.", "b"); return; }
       if (s2.crew.length >= 3) { P(L, "Three is already more people than can move quietly.", "n"); return; }
       c.ryo -= cost;
       const odds = cl(42 + c.infamy * 0.5 + (c.akatsuki ? 22 : 0), 12, 92);
@@ -574,7 +574,7 @@ export function benchAct(game, kind, arg) {
           ? pick(["Eleven years, no marks, two commendations and one line about arriving late to a funeral.",
                   "The record has nothing in it but dates and signatures.",
                   "Two officers wrote references without being asked to."])
-          : pick(["There is a sealed page in the file and the seal is the department's, not the tower's.",
+          : pick(["There is a sealed page in the file and the seal is the department's, not the Kage's.",
                   "This is the third time. The first two were settled inside the department.",
                   "A transfer four years ago has no stated reason and the officer who signed it has retired abroad."]), w });
       } else if (step === "ti") {
@@ -671,16 +671,16 @@ export function benchAct(game, kind, arg) {
         /* ---- the mind-delve comes first, and it is not optional ----
            Nobody at rank is put down before the village has confirmed they
            acted alone. Being mind-controlled by a foreign handler or bought
-           by an elder inside the tower is not a defence the court hears, it
-           is a thing the tower has to know either way. */
+           by an elder inside the Kage's office is not a defence the court hears, it
+           is a thing the Kage's office has to know either way. */
         if (!cs.delved && cs.rank !== "Academy Student") {
           P(L, "Before it was carried out they went to the Torture and Interrogation Force, because nobody at that rank is put down until the village is certain they acted alone.", "n");
           const net = mindDelve(c, L, cs);
           if (cs.truth && roll(18)) {
             P(L, "And they did not act alone. The delve came back with a handler in another country who has been inside their head for years. It does not change the sentence.", "e");
-            newsItem(c, "The Torture and Interrogation Force in " + homeName(c) + " has confirmed foreign influence in a case already closed by execution. The tower has not said which case.", "THE COURTS");
+            newsItem(c, "The Torture and Interrogation Force in " + homeName(c) + " has confirmed foreign influence in a case already closed by execution. The Kage's office has not said which case.", "THE COURTS");
           } else if (cs.truth && roll(12)) {
-            P(L, "The delve found somebody inside the tower who paid them. That name is above your bench and you have been told, politely, that it will be handled.", "b");
+            P(L, "The delve found somebody inside the Kage's office who paid them. That name is above your bench and you have been told, politely, that it will be handled.", "b");
             b.buried = (b.buried || 0) + 1;
           }
           if (net && net.length) P(L, "It also came back with " + joinList(net) + ".", "n");
@@ -694,7 +694,7 @@ export function benchAct(game, kind, arg) {
           b.quiet = (b.quiet || 0) + 1;
           newsItem(c, cs.rank === "ANBU"
             ? "An operative has been removed from " + homeName(c) + "'s active roster. No reason is recorded, no hearing is recorded, and the roster is the only document that changed."
-            : "A name has quietly left " + homeName(c) + "'s register. The tower has issued nothing and been asked nothing.", "NOTICES");
+            : "A name has quietly left " + homeName(c) + "'s register. The Kage's office has issued nothing and been asked nothing.", "NOTICES");
         } else {
           newsItem(c, who + " has been executed in " + homeName(c) + " on a finding of " + ch.n.toLowerCase() + ", handed down by " + c.name + "." + (ex.witnesses ? " The clan heads and the military command were required to attend." : ""), "OBITUARIES", true);
         }
@@ -839,7 +839,7 @@ export function benchAct(game, kind, arg) {
         pr.status = "pardoned"; pr.out = c.year;
         if (pr.named) c.held = (c.held || []).filter((x) => x !== pr.named);
         c.standing = cl(c.standing - rr(2, 6));
-        P(L, "You pardoned " + pr.name + " with " + Math.max(0, pr.left) + " years still to run. Somebody in the tower has already asked why.", "g");
+        P(L, "You pardoned " + pr.name + " with " + Math.max(0, pr.left) + " years still to run. Somebody in the Kage's office has already asked why.", "g");
         newsItem(c, pr.name + " has been pardoned in " + homeName(c) + " by " + c.name + ", " + pr.served + " years into " + pr.sentence.toLowerCase() + ".", "THE COURTS");
       } else {
         const cut = Math.max(1, Math.round(pr.left / 2));
@@ -892,7 +892,7 @@ export function kageCrisis(game, c, L, cs, what) {
   /* a Kage who surrendered has already resigned, so the seat has already moved */
   if (!cs.resigned && c.kages && c.kages[c.village] && c.kages[c.village].name === cs.name) {
     const nw = handOverSeat(c, c.village, { why: what + " by the high bench" });
-    if (nw) P(L, nw.name + " holds the seat now, as " + nw.title + ". Nobody asked them whether they wanted it this way.", "n");
+    if (nw) P(L, nw.name + " holds the seat now, as " + nw.title + ".", "n");
   }
 }
 
@@ -909,13 +909,13 @@ export function courtAct(game, kind, arg) {
       if (!p2) return;
       const okRank = c.rank >= (p2.need.rank || 0);
       const okStat = (!p2.need.int || c.stats.int >= p2.need.int) && (!p2.need.standing || c.standing >= p2.need.standing);
-      if (!okRank || !okStat) { P(L, "They looked at your file and did not finish reading it.", "b"); return; }
+      if (!okRank || !okStat) { P(L, "You applied to the court. They looked at your file, saw what is in it, and said no.", "b"); return; }
       if (roll(cl(30 + c.standing * 0.4 + c.stats.int * 0.25, 8, 88))) {
         c.court.post = p2.id; c.court.favour = cl(c.court.favour + p2.favour);
         addTitle(c, p2.n);
         P(L, "You have been given a post at court: " + p2.n + ". " + p2.d, "e");
         newsItem(c, c.name + " has been appointed " + p2.n + " to the Daimyo of the " + land + ".", "THE COURTS");
-      } else P(L, "The post went to somebody with a name the court already knew.", "b");
+      } else P(L, "You applied for the post at court, and it went to somebody whose family the court already knew.", "b");
     } else if (kind === "serve") {
       const g = rr(5, 11) + Math.round(c.stats.int / 22) + (c.court.post ? 4 : 0);
       c.court.favour = cl(c.court.favour + g);

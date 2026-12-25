@@ -73,7 +73,7 @@ export const GOALS12 = {
   hospital: { n: "Put a medic on every squad", v: ["compassion", "duty"], inst: ["hospital", 1], know: "medical" },
   mind: { n: "Open a clinic for the children the wars left behind", v: ["compassion"], inst: ["hospital", 3] },
   intel: { n: "Build an intelligence service that answers to the council", v: ["duty", "knowledge"], inst: ["intel", 1], know: "intel" },
-  shadow: { n: "Put the shadows above the tower", v: ["power", "duty"], inst: ["anbu", 2] },
+  shadow: { n: "Put the shadows above the Kage's office", v: ["power", "duty"], inst: ["anbu", 2] },
   institutions: { n: "Build the institutions a village runs on", v: ["duty", "tradition"], inst: ["police", 0] },
   peace: { n: "End the fighting for good", v: ["peace"], scar: -15 },
   feud: { n: "Make peace with {foe}", v: ["peace", "compassion"], scar: -25 },
@@ -224,7 +224,7 @@ export function planAchieve(c, L, p) {
     np.hist.push({ y: c.year, t: "Now: " + p.long.toLowerCase() + "." });
     AG(c).plans[p.key] = np;
   }
-  if (home && !c.watching) P(L, p.name + " did it: \u201c" + p.t + ".\u201d", "g");
+  if (home && !c.watching) P(L, p.name + " has reached what they were working toward: \u201c" + p.t + ".\u201d", "g");
 }
 
 export function planTick(c, L) {
@@ -324,14 +324,14 @@ export function planAct(c, L, key, dir) {
 /* ---- a decision engine you can read ---- */
 export const HARD_QS = {
   execution: { t: "The daimyo wants a head", short: "the execution", inst: "prison",
-    d: (vid) => "The Daimyo of the " + landOf(vid) + " has demanded the public execution of a captured enemy jonin, as a message. The tower has not answered yet. Everybody who matters has already said what they think, in rooms you were not in.",
+    d: (vid) => "The Daimyo of the " + landOf(vid) + " has demanded the public execution of a captured enemy jonin, as a message. The Kage's office has not answered yet. Everybody who matters has already said what they think, in rooms you were not in.",
     o: [
       { t: "Execute them, publicly", s: "wants the execution", v: { duty: 2, tradition: 1, revenge: 3, power: 2 }, tag: "hard", ph: { mercy: -12, order: 8 }, fx: [["prison", 0], ["court", 0]], scar: 8 },
       { t: "Refuse the daimyo, and say why", s: "refuses outright", v: { compassion: 3, peace: 2, freedom: 1 }, tag: "right", ph: { mercy: 12, order: -4 }, fx: [["prison", 2], ["court", 2]] },
       { t: "Spare them quietly, and send them to the Vault", s: "wants it done quietly", v: { loyalty: 2, duty: 1, knowledge: 1 }, tag: "quiet", ph: { mercy: 4, open: -6 }, fx: [["prison", 1]] },
     ] },
   jinchuriki: { t: "A child for the beast", short: "the sealing",
-    d: (vid) => "The seal holding " + vName2(vid) + "'s beast is failing, and the host is old. It has to go into somebody. The tower is asking who, and the answer everybody is avoiding is: a child.",
+    d: (vid) => "The seal holding " + vName2(vid) + "'s beast is failing, and the host is old. It has to go into somebody. The Kage's office is asking who, and the answer everybody is avoiding is: a child.",
     o: [
       { t: "An orphan. Nobody will object", s: "says an orphan", v: { duty: 2, power: 2, tradition: 1 }, tag: "hard", ph: { mercy: -10, order: 6 }, fx: [["elders", 1]] },
       { t: "A child of the Kage's own family", s: "says it has to be one of ours", v: { loyalty: 3, duty: 2, tradition: 1 }, tag: "right", ph: { mercy: 2, tradition: 8 }, fx: [["elders", 1]] },
@@ -439,11 +439,11 @@ export function hardQDecide(c, L, i) {
   const O = Q.o[out];
   const who = (x.voices || []).filter((vc) => vc.opt === out).map((vc) => vc.name);
   const root = chron(c, { cat: "villages", line: c.name, big: kage, txt: vName2(x.vid) + " decides " + Q.short + ": " + O.t.charAt(0).toLowerCase() + O.t.slice(1) + ". " + (out === i ? (kage ? "The Kage, " + c.name + ", decided it." : c.name + "'s voice tipped it.") : c.name + " argued the other way and lost.") + (who.length ? " " + joinList(who) + " argued for it." : "") });
-  (O.fx || []).forEach(([k, to]) => instChange(c, x.vid, k, to, [Q.t, "the tower chose: " + O.t.toLowerCase()], { cause: root, by: out === i ? c.name : null }));
-  if (O.know) knowGain(c, x.vid, O.know, "the tower's decision on " + Q.short, root);
+  (O.fx || []).forEach(([k, to]) => instChange(c, x.vid, k, to, [Q.t, "the Kage's office chose: " + O.t.toLowerCase()], { cause: root, by: out === i ? c.name : null }));
+  if (O.know) knowGain(c, x.vid, O.know, "the Kage's decision on " + Q.short, root);
   if (O.dist) distAdd(c, x.vid, O.dist, "the decision on " + Q.short, root);
   if (O.scar) { const f = scarWorst(c, x.vid); if (f) scarAdd(c, x.vid, f, O.scar, "the execution of one of theirs"); }
-  P(L, out === i ? "The tower went your way: " + O.t.toLowerCase() + "." : "You argued for “" + o.t.toLowerCase() + ".” The room went the other way: " + O.t.toLowerCase() + ".", out === i ? "g" : "n");
+  P(L, out === i ? "The Kage's office went your way: " + O.t.toLowerCase() + "." : "You argued for “" + o.t.toLowerCase() + ".” The room went the other way: " + O.t.toLowerCase() + ".", out === i ? "g" : "n");
 }
 
 

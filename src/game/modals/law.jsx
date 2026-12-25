@@ -13,7 +13,7 @@ import { AMNESTY_REASONS, DOCTRINES, IRON, IRON_ACCORDS, IRON_POSTS, IRON_SCANDA
   ironRulings, ironTrustAvg, ironWorthy, partyLabel, staffFrom, staffOf, staffSecret } from "../law/scales.js";
 import { cap, villageExists } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
-import { homeName, vName2, ledBy, there } from "../world/incidents.js";
+import { homeName, vName2, there, ledBy } from "../world/incidents.js";
 import { headOf, liveClans } from "../world/village.js";
 import { cl, money, power } from "../core/helpers.js";
 import { COURT_POSTS, DAIMYO_ACTS } from "../world/court.js";
@@ -1006,7 +1006,7 @@ export function benchModal(game) {
                 <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mb-1">{cs.resigned ? "THE HAT CAME OFF BEFORE THE HEARING" : "THEY CAME IN ON THEIR OWN"}</div>
                 <div style={{ color: T.soft, fontFamily: SERIF, fontSize: 12.5 }}>
                   {cs.resigned
-                    ? "They walked into the tower alone and handed over the document themselves. Continued service was untenable the moment it existed, so the resignation went in that same morning and the Daimyo accepted it. The seat has already moved. What is left for this hall is the sentence, and a court has always counted a surrender: the fair outcome here is a reduced one, five to ten years, or house arrest, while the others on that page answer for their own parts in it."
+                    ? "They walked into the Kage's office alone and handed over the document themselves. Continued service was untenable the moment it existed, so the resignation went in that same morning and the Daimyo accepted it. The seat has already moved. What is left for this hall is the sentence, and a court has always counted a surrender: the fair outcome here is a reduced one, five to ten years, or house arrest, while the others on that page answer for their own parts in it."
                     : "Nobody brought them. They walked in and said it themselves, which a court has always counted in their favour. People who hand themselves in are nearly always the people who did it."}
                 </div>
               </div>

@@ -43,7 +43,32 @@ import "./sealing.js";
 import "./losing.js";
 import "./strength.js";
 import "./youth.js";
+import "./lines.js";
+import "./cases.js";
+import "./talk.js";
+import "./keep.js";
+import "./keeps/dog.js";
+import "./keeps/house.js";
+import "./keeps/trust.js";
+import "./keeps/taken.js";
+import "./keeps/seals.js";
+import "./keeps/plan.js";
+import "./keeps/reserves.js";
+import "./keeps/secrets.js";
+import "./keeps/simple.js";
+import "./keeps/oath.js";
+import "./keeps/own.js";
+import "./goals.js";
+import "./openings.js";
+import "./watched.js";
+import "./ruin.js";
 import "./lookback.js";
+import "./elders.js";
+import "./paper.js";
+import "./turns.js";
+import "./ending.js";
+import "./farArts.js";
+import "./street.js";
 import "./perks.js"; /* last: it adds to what the others leave an heir */
 
 settle(INITIAL_SAVE); /* everything is loaded now */

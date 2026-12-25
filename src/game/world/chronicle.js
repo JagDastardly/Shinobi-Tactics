@@ -127,7 +127,7 @@ export const ECHOES = {
     x.revealed = c.year;
     chron(c, { cat: x.cat, cause: x.id, line: x.line, big: true, txt: "The truth comes out: " + x.truth + ". The world had been told " + (x.reported || "something else") + " for " + (c.year - x.y) + " years." });
     newsItem(c, "NEW EVIDENCE: " + cap(x.truth) + ", " + (c.year - x.y) + " years ago. The account the villages accepted at the time was wrong.", "THE COURTS", true);
-    if (x.line === c.name && L) { P(L, "It came out. " + cap(x.truth) + ", and everybody knows now. " + (c.rogue ? "The Bingo Book was updated by the afternoon." : "The tower asked you to come in and explain."), "b"); if (c.rogue) c.infamy = cl(c.infamy + 10); else c.standing = cl(c.standing - 10); }
+    if (x.line === c.name && L) { P(L, "It came out. " + cap(x.truth) + ", and everybody knows now. " + (c.rogue ? "The Bingo Book was updated by the afternoon." : "The Kage's office asked you to come in and explain."), "b"); if (c.rogue) c.infamy = cl(c.infamy + 10); else c.standing = cl(c.standing - 10); }
     else if (x.line && isAncestor(c, x.line) && L) { P(L, "It came out: " + x.truth + ". That was your " + relOf(c, x.line) + ". People look at you differently this week, and you understand why.", "b"); c.standing = cl(c.standing - 4); }
   },
   /* the legend outgrows the person */
@@ -368,7 +368,7 @@ export const DEEDS = [
   /* from ordinary lives. ok(c) is looked at once a year and when a life ends; at(c) is how far along somebody is */
   { id: "fromnothing", n: "From Nothing", d: "Become a Jonin with no clan behind you.", ok: (c) => c.rank >= 4 && c.clan === "Civilian-born" && !c.canonId },
   { id: "slowclimb", n: "The Slow Climb", d: "Become a Jonin after thirty-five.", ok: (c) => c.rank === 4 && !c.retired && (c.joninYears || 0) >= 1 && c.age - c.joninYears >= 35 },
-  { id: "everynature", n: "Every Nature", d: "Hold all five chakra natures.", ok: (c) => five(c) >= 5, at: (c) => five(c) + " of 5" },
+  { id: "everynature", n: "Every Release", d: "Have all five chakra releases.", ok: (c) => five(c) >= 5, at: (c) => five(c) + " of 5" },
   { id: "oddsagainst", n: "Against the Odds", d: "Beat ten opponents as strong as you or stronger.", ok: (c) => (c.upsets || 0) >= 10, at: (c) => Math.min(10, c.upsets || 0) + " of 10" },
   { id: "nextflame", n: "The Next Flame", d: "Raise a child who grows stronger than you.", ok: (c) => (c.kids || []).some((k) => !k.relative && (k.trained || 0) >= 2 && (k.pw || 0) > power(c)) },
   { id: "lights", n: "Lights in Every Window", d: "Stay married for thirty years.", ok: (c) => !!(c.spouse && c.spouse.since && c.year - c.spouse.since >= 30), at: (c) => (c.spouse && c.spouse.since ? Math.min(30, c.year - c.spouse.since) + " of 30 years" : null) },
@@ -510,7 +510,7 @@ export function crisisStart(c, vid, why) {
     cands: [{ k: "council", n: ln.current.name }, { k: "daimyo", n: freshName(c, null) }, { k: "clans", n: clan ? freshName(c, clan) : freshName(c, null) }, { k: "people", n: ask("risenMate", c, vid) || freshName(c, null) }] };
   c.crises = (c.crises || []).concat([k]);
   k.root = chron(c, { cat: "villages", big: true, txt: "A succession crisis in " + vName2(vid) + ": " + k.cands.map((x) => x.n + " (" + CRISIS_BACKERS[x.k] + ")").join(", ") + " all claim the seat." });
-  newsItem(c, "SUCCESSION CRISIS IN " + vName2(vid).toUpperCase() + ". " + k.holder + " holds the tower, but the daimyo, the clans and the crowd each have a candidate of their own.", "THE VILLAGES", true);
+  newsItem(c, "SUCCESSION CRISIS IN " + vName2(vid).toUpperCase() + ". " + k.holder + " holds the seat, but the daimyo, the clans and the crowd each have a candidate of their own.", "THE VILLAGES", true);
   if (vid === c.village && !c.rogue && c.rank >= 3 && !c.dilemma) { c.dilemma = "crisis"; c.dilemmaCtx = { vid }; }
 }
 
@@ -536,7 +536,7 @@ export function crisisTick(c, L) {
     let txt;
     if (win === "strife" || roll(8)) {
       if (W.stability) W.stability[k.vid] = cl((W.stability[k.vid] || 50) - 18);
-      txt = "The crisis in " + vName2(k.vid) + " turns to fighting in the streets. " + ln.current.name + " keeps the tower, and the village loses a year.";
+      txt = "The crisis in " + vName2(k.vid) + " turns to fighting in the streets. " + ln.current.name + " keeps the Kage's office, and the village loses a year.";
       win = "strife";
     } else if (win === "council") {
       const contested = roll(35);
@@ -546,9 +546,9 @@ export function crisisTick(c, L) {
       const old = ln.current.name;
       ln.current = { ...ln.current, name: cand.n, id: null };
       if (c.kages && c.kages[k.vid]) c.kages[k.vid] = { ...c.kages[k.vid], named: null, name: cand.n };
-      txt = win === "daimyo" ? "The daimyo's candidate, " + cand.n + ", is installed in " + vName2(k.vid) + "'s tower. " + old + " is sent to the coast."
+      txt = win === "daimyo" ? "The daimyo's candidate, " + cand.n + ", is put in charge of " + vName2(k.vid) + ". " + old + " is sent to the coast."
         : win === "clans" ? "A coalition of the clans puts " + cand.n + " in the seat of " + vName2(k.vid) + ". " + old + " steps down rather than fight them all."
-        : "The crowd carries " + cand.n + " to the tower of " + vName2(k.vid) + " on its shoulders. " + old + " watches from a window and does not come down.";
+        : "The crowd carries " + cand.n + " to the Kage's office of " + vName2(k.vid) + " on its shoulders. " + old + " watches from a window and does not come down.";
     }
     const id = chron(c, { cat: "villages", cause: k.root, big: true, txt });
     newsItem(c, txt, "THE VILLAGES", true);

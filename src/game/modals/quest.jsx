@@ -2,19 +2,22 @@
 import React from "react";
 import { optionNote, suits } from "../systems/temper.js";
 import { Moment } from "./scene.jsx";
+import { Case } from "./case.jsx";
 import { SERIF, T } from "../core/theme.js";
 import { TT } from "../data/shinobi.js";
 import { AH } from "../world/calendar.js";
 import { HARD_QS, trustOf } from "../world/minds.js";
 import { cap } from "../world/kagelines.js";
-import { STAT_KEYS } from "../core/helpers.js";
+import { STAT_KEYS, cl } from "../core/helpers.js";
 import { DILEMMAS } from "../life/dilemmas.js";
 import { ON, glass } from "../ui/art.jsx";
 import { Option, Row } from "../ui/pieces.jsx";
 import { grade } from "../core/grades.js";
+import { ask } from "../systems/registry.js";
 
 export function questModal(game) {
   const { quest, accent, c, choose, startBattle, setQuest } = game;
+  if (quest && quest.type === "case") return <Case game={game} />;
   return (quest && quest.type !== "exam" && (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3" style={{ background: "rgba(4,5,8,.9)" }}>
       <div style={{ background: T.ink, border: "1px solid " + T.line, borderRadius: 14 }} className="w-full max-w-lg p-5">
@@ -24,7 +27,7 @@ export function questModal(game) {
         {quest.story.c ? (
           <>
             <div style={{ color: T.dim }} className="text-xs mb-2">{quest.story.c.q}</div>
-            {quest.story.c.a.map((o, i) => <Row key={i} label={o.t} sub={STAT_KEYS.find((s) => s[0] === o.stat)[1] + " check · you have " + grade(c.stats[o.stat]) + " vs " + grade(o.dc)} onClick={() => choose(i)} />)}
+            {quest.story.c.a.map((o, i) => <Row key={i} label={o.t} sub={STAT_KEYS.find((s) => s[0] === o.stat)[1] + ", you have " + grade(c.stats[o.stat]) + ". It decides who has the better start"} right={Math.round(cl(50 + (c.stats[o.stat] - o.dc) * 2.2, 15, 92)) + "%"} onClick={() => choose(i)} />)}
           </>
         ) : (
           <button onClick={() => startBattle(quest.story.e, { type: quest.type, key: quest.key, story: quest.story }, 0)} style={{ background: accent, color: ON(), borderRadius: 8 }} className="w-full py-3 font-bold">Engage</button>
@@ -81,9 +84,8 @@ export function dilemmaModal(game) {
             </div>
           )}
           {d.a.map((opt, i) => (
-            suits(c, opt) && <Option key={i} note={optionNote(c, opt)} label={typeof opt.t === "function" ? opt.t(c) : opt.t} sub={typeof opt.s === "function" ? opt.s(c) : opt.s} onClick={() => { const go = () => commit((c2, L2) => { const dd = DILEMMAS.find((x) => x.id === c2.dilemma); if (dd) dd.a[i].e(c2, L2); c2.dilemma = null; c2.dilemmaCtx = null; }); if (opt.breaks) game.guard(opt.breaks, go); else go(); }} />
+            suits(c, opt) && <Option key={i} note={optionNote(c, opt)} label={typeof opt.t === "function" ? opt.t(c) : opt.t} sub={typeof opt.s === "function" ? opt.s(c) : opt.s} onClick={() => { const go = () => commit((c2, L2) => { const dd = DILEMMAS.find((x) => x.id === c2.dilemma); const n = L2.length, say = (t) => (typeof t === "function" ? t(c2) : t); if (dd) { const about = say(dd.t), chose = say(dd.a[i].t); ask("chose", c2, "D:" + dd.id, i, {}); dd.a[i].e(c2, L2); if (L2[n]) { L2[n].of = about; L2[n].did = chose; } } c2.dilemma = null; c2.dilemmaCtx = null; }); if (opt.breaks) game.guard(opt.breaks, go); else go(); }} />
           ))}
-          <div style={{ color: T.dim }} className="text-xs mt-2">There is no right answer and the game will not tell you there was.</div>
         </div>
       </div></Moment>
     );

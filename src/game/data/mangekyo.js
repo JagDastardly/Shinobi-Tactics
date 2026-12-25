@@ -46,8 +46,8 @@ Kamui: Vortex|-|6|nin|108|46|-|pull,crack|burst6|Space twists, and everything ne
 Kamui: Phase|-|5|buff|0|12|evade|-|self|Attacks pass through you for a moment.|dark|orb|#4a4478|#d0c8f0|3|2
 Kamui: Ambush|-|6|nin|134|36|-|first,snap|dash6|You step out of the air beside them and strike.|dark|blade|#4a4478|#d0c8f0|2|4
 Kotoamatsukami: Obey|-|6|gen|112|50|stun|pin,seal|burst6|Everyone who meets your eyes does what you want.|mind|wings|#4f8a6a|#d9f0c8|1|8
-Ohirume|-|5|nin|94|38|-|pull,crack|one6|A black sun that pulls the target in and crushes it.|dark|orb|#241a2a|#e0503a|2|3
-Ohirume: Black Suns|-|6|nin|112|48|-|pull,crack|burst6|Several black suns at once. The ground breaks under them.|dark|crown|#241a2a|#e87a4a|1|6
+Ohirume|-|5|nin|102|38|-|pull,crack|one6|A black sun that pulls the target in and crushes it.|dark|orb|#241a2a|#e0503a|2|3
+Ohirume: Black Suns|-|6|nin|120|48|-|pull,crack|burst6|Several black suns at once. The ground breaks under them.|dark|crown|#241a2a|#e87a4a|1|6
 Kanayago|-|5|nin|84|34|-|flurry,bleed|burst6|Every loose blade nearby flies where you look.|steel|needles|#8a96a4|#e4ecf4|2|3
 Kanayago: Hundred Blades|-|6|nin|110|46|-|flurry,sunder|cone5|A storm of blades that tears armor apart.|steel|blade|#8a96a4|#e4ecf4|1|5
 Sarutahiko|-|5|nin|84|30|-|first,push|dash6|You trade places with something behind the target and strike.|wind|hawk|#c98a4a|#f0dcb0|3|2

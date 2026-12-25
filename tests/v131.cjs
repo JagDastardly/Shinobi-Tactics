@@ -25,7 +25,7 @@ const { open } = require('./lib/harness.cjs');
   T('X1 the mission desk opens in place with the whole board and the duties of the rank', /D-rank mission/.test(t) && /S-rank mission/.test(t) && /Duty of the rank/.test(t) && !(await ovOpen()), t.slice(0, 300));
   let sv = await save(); const ms0 = sv.c.missions || 0;
   await cardBtn('desk', '^C-rank mission'); await wait(400);
-  await clickOv('check · you have'); await wait(500);
+  await clickOv('It decides who has the better start'); await wait(500);
   const fought = await fightTo('EXPLORE');
   await settle();
   sv = await save(); t = await card('desk');

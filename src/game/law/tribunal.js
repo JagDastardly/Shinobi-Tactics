@@ -46,7 +46,7 @@ export const CHARGES = [
   { id: "desert", n: "Desertion of post", sev: 3, ranks: ["Genin", "Chunin", "Special Jonin", "Jonin"],
     line: "left the line and did not come back until it was over",
     pros: ["The post log has them signed on and nobody signed them off.", "Two people on the same watch put them at the gate and then not at the gate.", "They were found nine days later four countries away with a civilian pack."],
-    def: ["The order to hold was given by somebody who was already dead when they gave it.", "They carried a wounded chunin out and the log has no column for that.", "The rotation had them on watch forty hours without relief and the tower knew."],
+    def: ["The order to hold was given by somebody who was already dead when they gave it.", "They carried a wounded chunin out and the log has no column for that.", "The rotation had them on watch forty hours without relief and the Kage's office knew."],
     guilty: "\"I was not going to die for a hill the map does not even name.\"",
     clean: "\"I went where the fighting was. Nobody wrote it down because nobody was left to write it down.\"" },
   { id: "armoury", n: "Theft from the village armoury", sev: 2, ranks: ["Academy Student", "Genin", "Chunin", "Special Jonin"],
@@ -58,7 +58,7 @@ export const CHARGES = [
   { id: "roster", n: "Selling a mission roster across a border", sev: 7, ranks: ["Chunin", "Special Jonin", "Jonin", "Jonin Commander"],
     line: "sold the movements of their own village to a rival one",
     pros: ["The ambush was waiting at a crossing only four people knew the squad would use.", "Their accounts hold a payment in a foreign denomination the same week.", "A courier was taken with a list in their handwriting."],
-    def: ["The crossing was in a standing order any chunin could read.", "The payment was a settlement from their late father's estate, filed with the tower.", "The handwriting comparison was made by somebody who wanted their post."],
+    def: ["The crossing was in a standing order any chunin could read.", "The payment was a settlement from their late father's estate, filed with the Kage's office.", "The handwriting comparison was made by somebody who wanted their post."],
     guilty: "\"Four squads. I know what four squads is. I also know what my sister's treatment costs.\"",
     clean: "\"Somebody sold that roster and it was not me, and when you find them I would like to be in the room.\"" },
   { id: "comrade", n: "Killing a comrade in the field", sev: 8, ranks: ["Genin", "Chunin", "Special Jonin", "Jonin", "ANBU"],
@@ -86,17 +86,17 @@ export const CHARGES = [
     guilty: "\"I was not going to walk into that. I am still not going to, and you can hang me for it.\"",
     clean: "\"I was carrying somebody. You can ask them, they are outside.\"" },
   { id: "smuggle", n: "Smuggling across a closed border", sev: 3, ranks: ["Genin", "Chunin", "Special Jonin", "Jonin"],
-    line: "ran contraband through a border the tower had closed",
+    line: "ran contraband through a border the Kage's office had closed",
     /* a genin with medicine in a pack is a customs matter. somebody who holds a
-       specialist's clearance and knows where the tower's own seals are thin is
+       specialist's clearance and knows where the Kage's own seals are thin is
        running a route, and a route is a military asset in somebody else's hands. */
     escalate: { ranks: ["Special Jonin", "Jonin", "Jonin Commander"], sev: 8,
       n: "Espionage: running a closed border",
       line: "held a working route through a sealed border and did not tell the village it existed",
-      note: "This is not a customs charge. Somebody at this rank does not carry contraband, they hold a route: tunnels, bought guards and middlemen. A route through a closed border is a military asset that is currently not the village's. The tower has listed it as espionage and the tower is not wrong to." },
+      note: "This is not a customs charge. Somebody at this rank does not carry contraband, they hold a route: tunnels, bought guards and middlemen. A route through a closed border is a military asset that is currently not the village's. The Kage's office has listed it as espionage and the Kage's office is not wrong to." },
     pros: ["Three crossings in a month, all of them logged as training runs.", "The customs house in the next country has their description and a nickname for them.", "They are carrying more money than their rank explains."],
-    def: ["The crossings were on a standing supply order the tower itself signed.", "The nickname belongs to somebody a head taller.", "The money is a family inheritance and the paperwork is in the file."],
-    guilty: "\"Medicine. It was medicine, and the tower closed the border on a country that needed it.\"",
+    def: ["The crossings were on a standing supply order the Kage's office itself signed.", "The nickname belongs to somebody a head taller.", "The money is a family inheritance and the paperwork is in the file."],
+    guilty: "\"Medicine. It was medicine, and the Kage's office closed the border on a country that needed it.\"",
     clean: "\"I have crossed that border on orders eleven times. Somebody has counted three of them.\"" },
   { id: "human", n: "Experimentation on living subjects", sev: 9, ranks: ["Special Jonin", "Jonin", "ANBU", "Jonin Commander"],
     line: "kept people alive in a basement in order to find out what would happen to them",
@@ -112,7 +112,7 @@ export const CHARGES = [
     clean: "\"They came at me. I put my hands up. Everything after that is somebody else's account.\"" },
   { id: "bounty", n: "Taking a bounty on your own village's shinobi", sev: 8, ranks: ["Chunin", "Special Jonin", "Jonin", "ANBU"],
     line: "collected foreign money for the head of somebody from their own gate",
-    pros: ["A bounty station in a neutral country has their mark on a receipt.", "The dead man was on their own roll and they were the last to see him.", "The sum matches a book entry the tower has been reading for a month."],
+    pros: ["A bounty station in a neutral country has their mark on a receipt.", "The dead man was on their own roll and they were the last to see him.", "The sum matches a book entry the Kage's office has been reading for a month."],
     def: ["The mark on the receipt is a standard hunter-nin seal used by four people.", "They brought the body home, which no bounty collector has ever done.", "The book entry is a payment for a legitimate escort contract."],
     guilty: "\"He was going to turn anyway. I got paid for something that was going to happen for free.\"",
     clean: "\"I carried him home. Look at the receipt and then look at the transport manifest.\"" },
@@ -124,7 +124,7 @@ export const CHARGES = [
     clean: "\"Audit the four people before me. I am the one who asked for the audit.\"" },
   { id: "coup", n: "Conspiracy against the seat", sev: 9, ranks: ["Jonin", "ANBU", "Jonin Commander", "Kage"],
     line: "moved against the seat itself, with other people, in writing",
-    pros: ["Eleven signatures, and theirs is the one at the top of the page.", "Two ANBU squads were moved without an order from the tower, by somebody who could move ANBU squads.", "The night it was meant to happen, they were not where they said they would be."],
+    pros: ["Eleven signatures, and theirs is the one at the top of the page.", "Two ANBU squads were moved without an order from the Kage's office, by somebody who could move ANBU squads.", "The night it was meant to happen, they were not where they said they would be."],
     def: ["The page is a petition for a council vote, which is legal, and eleven people signed a legal thing.", "The squads were moved on a standing counter-intelligence order signed by the previous Kage.", "They were with the bench's own clerk that night, who is willing to say so."],
     guilty: "\"Somebody was going to. I would rather it was somebody who intended to hand it back.\"",
     clean: "\"I signed a petition. If a petition is treason then half this room is in the dock with me.\"" },
@@ -133,7 +133,7 @@ export const CHARGES = [
     pros: ["The bodies are all from one house and the wounds are all from one hand.", "They were seen leaving through the compound's own gate before dawn.", "They have not denied it once since they were brought in."],
     def: ["The compound had been feuding with two others for a decade and everybody there was armed.", "The person seen leaving was wearing a mask the clan itself issues.", "They have not denied it because they have not said anything at all."],
     guilty: "\"You will not like the order that was given to me, and the person who gave it is not standing here.\"",
-    clean: "\"I will not answer that here. Ask the tower what I was doing that night and watch what happens.\"" },
+    clean: "\"I will not answer that here. Ask the Kage's office what I was doing that night and watch what happens.\"" },
 ];
 
 
@@ -156,7 +156,7 @@ export const CHARGES_MORE = [
   { id: "debt", n: "Debt to a foreign house", sev: 4, ranks: ["Chunin", "Special Jonin", "Jonin"],
     line: "owes an amount of money to people in another country that makes them a lever",
     pros: ["The house that holds the note has bought two officers in two other villages this decade.", "The amount is four years of their pay and it is growing monthly.", "They were seen at the house's own table the week before a mission leaked."],
-    def: ["The debt is their late brother's and they took it on rather than let the family carry it.", "They reported the debt to the tower themselves, before any of this.", "The leak came from a squad they were not on."],
+    def: ["The debt is their late brother's and they took it on rather than let the family carry it.", "They reported the debt to the Kage's office themselves, before any of this.", "The leak came from a squad they were not on."],
     guilty: "\"I have not given them anything yet. That is the honest answer and I know exactly how it sounds.\"",
     clean: "\"I declared it. It is in the file. I declared it because this was always going to be the conversation.\"" },
   { id: "memorial", n: "Desecrating the memorial stone", sev: 3, ranks: ["Academy Student", "Genin", "Chunin"],
@@ -212,7 +212,7 @@ export const CHARGES_EXTREME = [
   { id: "sealbreak", n: "Opening a tailed beast's seal inside the walls", sev: 9, rare: true, ranks: ["Special Jonin", "Jonin", "ANBU", "Jonin Commander"],
     line: "broke a jinchuriki's seal inside the village, on purpose, with the village around it",
     pros: ["Nine hundred dead in a night, and the seal array was cut from the outside.", "The cut is a technique held by four people alive and three of them were in another country.", "They were inside the compound that night with no order placing them there."],
-    def: ["The seal had been failing for a decade and the tower has the maintenance reports it ignored.", "The technique is taught in two other villages and has been for twenty years.", "They were inside the compound trying to hold the array and have the burns to prove it."],
+    def: ["The seal had been failing for a decade and the Kage's office has the maintenance reports it ignored.", "The technique is taught in two other villages and has been for twenty years.", "They were inside the compound trying to hold the array and have the burns to prove it."],
     guilty: "\"You were all going to be eaten by the next war anyway. I wanted to see what the village was actually worth.\"",
     clean: "\"I had my hands in that array until they stopped working. Look at them. Look at them and ask me again.\"" },
   { id: "selljin", n: "Selling a jinchuriki to a foreign power", sev: 9, rare: true, ranks: ["Jonin", "ANBU", "Jonin Commander"],
@@ -231,7 +231,7 @@ export const CHARGES_EXTREME = [
     line: "put something in the cisterns that killed across four districts before anybody understood why",
     pros: ["The compound is a hospital-grade agent signed out under their authorisation.", "They moved their own family out of the affected districts three weeks before.", "They were the one who suggested the cisterns be tested, on the day it became obvious."],
     def: ["The agent is signed out by that department forty times a year.", "The family moved because the building was condemned, and the notice is in the file.", "They suggested testing because they worked it out first, which is not a confession."],
-    guilty: "\"I wanted to know how long it would take the tower to notice a thing happening to poor people. Eleven days.\"",
+    guilty: "\"I wanted to know how long it would take the Kage's office to notice a thing happening to poor people. Eleven days.\"",
     clean: "\"I worked it out and I told you, and you have made that the case against me. Think about what that teaches the next person who works something out.\"" },
   { id: "bloodline", n: "A bloodline-harvesting operation in the hospital", sev: 9, rare: true, ranks: ["Special Jonin", "Jonin", "ANBU", "Jonin Commander"],
     line: "ran a theatre inside the village hospital taking bloodline tissue out of living people",
@@ -242,9 +242,9 @@ export const CHARGES_EXTREME = [
   { id: "children", n: "Trafficking children out of the Academy", sev: 9, rare: true, ranks: ["Chunin", "Special Jonin", "Jonin"],
     line: "moved Academy children out of the village to people who paid for them",
     pros: ["Six children off the register in four years, all of them with no family to ask after them.", "Their travel records put them at the same border crossing within a day of each disappearance.", "One of the six has been found, alive, and has given an account."],
-    def: ["The six were transferred to a partner village under a programme the tower ran and then stopped admitting to.", "The border crossing is the only one on that road and they crossed it two hundred times.", "The child's account names somebody a foot taller."],
+    def: ["The six were transferred to a partner village under a programme the Kage's office ran and then stopped admitting to.", "The border crossing is the only one on that road and they crossed it two hundred times.", "The child's account names somebody a foot taller."],
     guilty: "\"Orphans. Nobody was coming for them. You have a hundred more and you do not know their names either.\"",
-    clean: "\"There was a programme. It has a name and a file number and the tower has spent four years pretending neither exists.\"" },
+    clean: "\"There was a programme. It has a name and a file number and the Kage's office has spent four years pretending neither exists.\"" },
   { id: "edo", n: "Reanimating the village's dead", sev: 9, rare: true, ranks: ["Special Jonin", "Jonin", "ANBU", "Jonin Commander"],
     line: "pulled the village's own dead out of the ground to fight, using living people as the cost",
     pros: ["Four graves in the shinobi cemetery are empty and four of those people were seen walking.", "The sacrifices were prisoners signed out of the cells on their authority.", "The scroll was signed out of the forbidden vault with their seal on the ledger."],
@@ -298,7 +298,7 @@ export const EXECUTIONS = {
       "Chakra suppressed, barrier team in the room, and a specialist's death done by specialists.",
       "Hunter-nin burned the body afterwards. A special jonin is a narrow and very deep set of skills plus whatever classified work they were attached to, and none of that leaves the village.",
     ],
-    after: "The tower posted the finding and not the method, which is the most anybody gets.",
+    after: "The Kage's office posted the finding and not the method, which is the most anybody gets.",
   },
   "Chunin": {
     style: "The formal disciplinary execution", secret: false, burn: false, strip: true, family: true,
@@ -320,7 +320,7 @@ export const EXECUTIONS = {
       "It was done quietly and the village was not told, because a village that executes its children has to explain how it got children into that position.",
       "The body went home to the parents. The family keeps the name and the name keeps the stain, which is a sentence of its own on people who did nothing.",
     ],
-    after: "Somewhere in the tower a file was opened on how a fourteen-year-old got that far without one person stopping it. It will not be finished.",
+    after: "Somewhere in the Kage's office a file was opened on how a fourteen-year-old got that far without one person stopping it. It will not be finished.",
   },
   "Academy Student": {
     style: "The reluctant execution", secret: true, burn: false, family: true, shame: true,
@@ -393,20 +393,20 @@ export const CHARGES_MORE2 = [
   { id: "clansecret", n: "Leaking a clan's secret technique", sev: 5, ranks: ["Chunin", "Special Jonin", "Jonin"],
     line: "taught a technique their clan has held for three hundred years to somebody outside it",
     pros: ["A shinobi of another house performed it in the exams, and nobody outside the clan could have taught them.", "They were paid, and the payment is in the other house's accounts.", "The clan elders have brought it themselves, which they have never done before."],
-    def: ["The technique was published in a war-era manual the tower itself released.", "The other shinobi's mother was of the clan and taught her own child, which clan law permits.", "The elders brought it because the defendant voted against them in council."],
+    def: ["The technique was published in a war-era manual the Kage's office itself released.", "The other shinobi's mother was of the clan and taught her own child, which clan law permits.", "The elders brought it because the defendant voted against them in council."],
     guilty: "\"A technique that can save lives sat in a locked room for three hundred years. I unlocked the room.\"",
     clean: "\"That technique is in a manual in the library. Go and get it. It is on the third shelf.\"" },
   { id: "heir", n: "Abducting a clan heir", sev: 7, ranks: ["Chunin", "Special Jonin", "Jonin"],
     line: "took a clan's heir out of the compound at night, and the heir has not been fully accounted for since",
     pros: ["The heir was found at the border with them, sedated, heading toward a country that wants that bloodline.", "The compound's guard was drugged with something they had signed out.", "They had been in that country three times that year on no mission anybody can find."],
-    def: ["The heir went willingly, and says so, and is sixteen.", "The sedative was issued to half their squad for a mission that week.", "The three trips were black missions and the tower will not confirm them in a court."],
+    def: ["The heir went willingly, and says so, and is sixteen.", "The sedative was issued to half their squad for a mission that week.", "The three trips were black missions and the Kage's office will not confirm them in a court."],
     guilty: "\"Somebody offered me enough to buy my mother out of debt twice over. The child was not going to be hurt.\"",
     clean: "\"She asked me to take her out. She is sixteen and she asked me, and I was trying to talk her out of it at that border.\"" },
   { id: "forgery", n: "Forging the Kage's seal", sev: 6, ranks: ["Chunin", "Special Jonin", "Jonin"],
     line: "put the Kage's seal on an order the Kage never gave",
-    pros: ["An order moved a squad, and the tower has no record of issuing it.", "The seal impression has a flaw the real seal does not have.", "A seal-carver in the lower market has identified them as a customer."],
-    def: ["Orders under the Kage's seal are applied by six clerks and one of them has gone missing.", "The flaw is in the wax, not the seal, and the wax is the tower's own.", "The seal-carver has identified four other people as customers this month."],
-    guilty: "\"The order was right. Ask the squad whether it was right. I just did not have time to wait for the tower to agree.\"",
+    pros: ["An order moved a squad, and the Kage's office has no record of issuing it.", "The seal impression has a flaw the real seal does not have.", "A seal-carver in the lower market has identified them as a customer."],
+    def: ["Orders under the Kage's seal are applied by six clerks and one of them has gone missing.", "The flaw is in the wax, not the seal, and the wax is the Kage's own.", "The seal-carver has identified four other people as customers this month."],
+    guilty: "\"The order was right. Ask the squad whether it was right. I just did not have time to wait for the Kage's office to agree.\"",
     clean: "\"I have never been inside the room where that seal is kept. Check who has.\"" },
   { id: "contract", n: "Stealing a summoning contract", sev: 5, ranks: ["Chunin", "Special Jonin", "Jonin"],
     line: "took a summoning scroll that was not theirs and signed it in their own blood",
@@ -447,11 +447,11 @@ export const CHARGES_MORE2 = [
   { id: "harbour", n: "Hiding a missing-nin", sev: 5, ranks: ["Genin", "Chunin", "Special Jonin", "Jonin"],
     line: "kept a listed missing-nin in their house and fed them for a month",
     pros: ["The missing-nin was taken out of their cellar by hunter-nin.", "They lied to two patrols about who was staying with them.", "The missing-nin has named them as the reason they came back."],
-    def: ["The missing-nin is their brother and was dying.", "They were going to hand him over once he could walk, and there is a letter to the tower saying so, undelivered.", "The missing-nin has named everybody he has ever met."],
+    def: ["The missing-nin is their brother and was dying.", "They were going to hand him over once he could walk, and there is a letter to the Kage's office saying so, undelivered.", "The missing-nin has named everybody he has ever met."],
     guilty: "\"He is my brother. Arrest me for it every day and I will do it every day.\"",
-    clean: "\"I wrote to the tower. The letter is in my desk. Nobody came to collect it.\"" },
+    clean: "\"I wrote to the Kage's office. The letter is in my desk. Nobody came to collect it.\"" },
   { id: "dignitary", n: "An unsanctioned assassination", sev: 7, ranks: ["Jonin", "ANBU"],
-    line: "killed a foreign official on a trip nobody at the tower authorised",
+    line: "killed a foreign official on a trip nobody at the Kage's office authorised",
     pros: ["A minister of a neighbouring country is dead and the wound is a technique taught here.", "They were out of the village the week it happened with no mission on file.", "The neighbouring country has sent a formal protest naming them."],
     def: ["The technique is taught in three villages and was used in two wars.", "They were out of the village on leave, visiting family, as filed.", "The protest names them because they were the last foreign shinobi the minister met with."],
     guilty: "\"That man was going to start a war. You are all alive this year because I did something you would not sign.\"",
@@ -483,7 +483,7 @@ export const CHARGES_MORE2 = [
   { id: "map", n: "Negligence that cost a squad", sev: 4, ranks: ["Chunin", "Special Jonin", "Jonin"],
     line: "sent a squad out on a route they had not checked, and the route killed them",
     pros: ["The map they issued was ten years out of date and they had the new one on their desk.", "Four people are dead at a crossing that washed out two springs ago.", "They were warned about that crossing in writing by the squad leader."],
-    def: ["The map was the only one the tower issued; the new one had not been approved.", "They were told the crossing was repaired and the repair was signed off.", "The squad leader's warning arrived the day after the squad left."],
+    def: ["The map was the only one the Kage's office issued; the new one had not been approved.", "They were told the crossing was repaired and the repair was signed off.", "The squad leader's warning arrived the day after the squad left."],
     guilty: "\"I had forty missions that week. I did not check that one. That is the truth and it is not an excuse.\"",
     clean: "\"The crossing was signed as repaired. Ask who signed it. It was not me.\"" },
 ];
@@ -498,11 +498,11 @@ export const HOW_TO_COURT = [
   "It came in as an anonymous letter under the clerk's door, in handwriting nobody has matched.",
   "An audit found it. Nobody was looking; the auditors were checking something else.",
   "They were caught in the act by a patrol that was not supposed to be on that street.",
-  "A civilian walked into the tower and would not leave until somebody wrote it down.",
+  "A civilian walked into the Kage's office and would not leave until somebody wrote it down.",
   "It surfaced during somebody else's trial, when that defendant traded a name for a lighter sentence.",
   "ANBU handed it over sealed, with a note saying they would prefer a court did this one.",
   "Their own clan brought it, which the clan has never done before and will not explain.",
-  "A foreign village complained formally, and the tower needs to be seen doing something.",
+  "A foreign village complained formally, and the Kage's office needs to be seen doing something.",
   "They turned themselves in. Nobody in the hall knows what to do with that.",
   "A dying jonin named them in the hospital, in front of two medics and a chaplain.",
   "The mission desk flagged it after the fourth report in a row did not add up.",
@@ -546,7 +546,7 @@ export const SENTENCES = [
   { id: "strip", n: "Strip them of rank", sev: 2, d: "Back down the roll, publicly, and everybody they trained under knows by evening." },
   { id: "labour1", n: "One year's hard labour", sev: 2, years: 1, d: "A short one. The quarries until next winter and then back to whatever is left of their life.", labour: true },
   { id: "labour", n: "Two years' hard labour", sev: 3, years: 2, d: "Not the cells. The quarries, the wall, the drainage under the village.", labour: true },
-  { id: "house", n: "House arrest", sev: 3, years: 5, d: "Five years inside their own walls with a guard on the gate. No cell, no quarry, no visitors the tower has not approved. What a village gives somebody it cannot quite bring itself to lock up.", house: true },
+  { id: "house", n: "House arrest", sev: 3, years: 5, d: "Five years inside their own walls with a guard on the gate. No cell, no quarry, no visitors the Kage's office has not approved. What a village gives somebody it cannot quite bring itself to lock up.", house: true },
   { id: "labour5", n: "Five years' hard labour", sev: 4, years: 5, d: "Five years of the quarries. People come out of that unable to stand straight and unable to go back to the work they were trained for.", labour: true },
   { id: "labour10", n: "Ten years' hard labour", sev: 6, years: 10, d: "Ten years on the wall and under it. Most of a working life, spent, and the village gets the wall.", labour: true },
   { id: "penance", n: "The penal unit", sev: 4, years: 4, d: "Four years in the units that go first and are not replaced. Fewer than half come back.", penal: true },
@@ -561,7 +561,7 @@ export const SENTENCES = [
   { id: "exile", n: "Exile: struck from the roll", sev: 6, d: "Out of the gate with nothing. They are a missing-nin by nightfall, and they will remember who said it.", exile: true },
   { id: "vault", n: "The Iron Vault", sev: 8, d: "Under Tetsu, three rings deep, with a Kage-level warden who has not lost a prisoner in thirty years. Where the five send the people none of them can hold.", vault: true },
   { id: "blood", n: "The Blood Prison", sev: 8, years: 99, d: "Hozuki Castle. The sentence has no number on it and nobody has ever been released from it by a court.", hard: true },
-  { id: "life", n: "Life, no appeal", sev: 8, years: 99, d: "The cells under the tower until they stop. No appeal means no appeal." },
+  { id: "life", n: "Life, no appeal", sev: 8, years: 99, d: "The cells under the Kage's office until they stop. No appeal means no appeal." },
   { id: "anbuhand", n: "Hand them to ANBU", sev: 8, d: "Out of your hall and into a department that does not file. There is no register entry for this and there never will be.", vanish: true },
   { id: "death", n: "Execution", sev: 9, d: "Carried out by the village, in the village's name, which from today means partly in yours.", death: true },
 ];
@@ -605,7 +605,7 @@ export const CONSPIRACY_ROLES = [
   { id: "drafter", n: "drafted the document", sev: 9, odds: 88, ranks: ["Jonin", "Jonin Commander"],
     line: "wrote the document the others signed, in their own hand, across several drafts that were found" },
   { id: "squads", n: "moved the ANBU squads", sev: 8, odds: 84, ranks: ["ANBU", "Jonin Commander"],
-    line: "moved two ANBU squads on the night without any order from the tower" },
+    line: "moved two ANBU squads on the night without any order from the Kage's office" },
   { id: "signer", n: "signed it", sev: 6, odds: 86, ranks: ["Jonin", "Special Jonin", "ANBU"],
     line: "put their name to the document knowing what it was for" },
   { id: "silent", n: "knew and said nothing", sev: 4, odds: 62, ranks: ["Jonin", "Special Jonin", "Chunin"],
@@ -708,7 +708,7 @@ export function buildCase(c, seat) {
     done: false,
   };
   /* handing yourself in is not just a way of arriving. The person who walked
-     into the tower on their own is nearly always the person who did it, they
+     into the Kage's office on their own is nearly always the person who did it, they
      say so, and a court has always counted that in their favour. */
   if (/turned themselves in/.test(out.how || "")) {
     out.surrendered = true;
@@ -722,8 +722,8 @@ export function buildCase(c, seat) {
 }
 
 export const PRESSURE_SRC = [
-  { who: "The tower", want: "free", txt: "The tower has let it be known that a conviction here would be inconvenient in a year it cannot afford inconvenience." },
-  { who: "The tower", want: "convict", txt: "The tower wants this one finished and wants it finished publicly." },
+  { who: "The Kage's office", want: "free", txt: "The Kage's office has let it be known that a conviction here would be inconvenient in a year it cannot afford inconvenience." },
+  { who: "The Kage's office", want: "convict", txt: "The Kage's office wants this one finished and wants it finished publicly." },
   { who: "The council", want: "free", txt: "Two of the elders have found reasons to be in the corridor outside." },
   { who: "The clans", want: "convict", txt: "The clans have sent somebody to sit at the back with their arms folded, which is the whole message." },
   { who: "ANBU", want: "free", txt: "ANBU has requested the file be sealed and the request came back before you asked for it." },
@@ -858,14 +858,14 @@ export function benchTick(c, L) {
         if (cs.surrendered || roll(40)) {
           const word = (VILLAGES.find((v) => v.id === c.village) || { kage: "Kage" }).kage;
           cs.surrendered = true; cs.truth = true; cs.plea = "guilty"; cs.mitigated = true;
-          cs.how = "They turned themselves in. They walked into the tower alone before dawn and put the document on the clerk's desk themselves.";
+          cs.how = "They turned themselves in. They walked into the Kage's office alone before dawn and put the document on the clerk's desk themselves.";
           /* continued service is untenable once the document exists, so the
              resignation goes in the same morning and the Daimyo accepts it */
           const nw = handOverSeat(c, c.village, { why: "resigned and surrendered to the high bench" });
           cs.resigned = true;
           P(L, cs.name + " surrendered to the high bench this morning and resigned the seat in the same hour. The Daimyo accepted the resignation before noon, formally, in a letter nobody expected to be so short.", "e");
           if (nw) P(L, nw.name + " holds the seat now, as " + nw.title + ".", "n");
-          newsItem(c, "THE " + word.toUpperCase() + " HAS SURRENDERED. " + cs.name + " walked into the tower in " + homeName(c) + " and handed over a document naming themselves and others in a move against the seat. The resignation has been accepted by the Daimyo." + (nw ? " " + nw.name + " succeeds them." : ""), "THE COURTS", true);
+          newsItem(c, "THE " + word.toUpperCase() + " HAS SURRENDERED. " + cs.name + " walked into the Kage's office in " + homeName(c) + " and handed over a document naming themselves and others in a move against the seat. The resignation has been accepted by the Daimyo." + (nw ? " " + nw.name + " succeeds them." : ""), "THE COURTS", true);
         }
         /* and the others on the page */
         const fit = CONSPIRACY_ROLES.slice();
@@ -884,7 +884,7 @@ export function benchTick(c, L) {
             plea: t2 ? (roll(40) ? "guilty" : "not guilty") : "not guilty",
             steps: [], facts: [], pressure: buildPressure(c, null, null), done: false,
             coOf: cs.name, coOfSurrendered: !!cs.surrendered,
-            how: "Their name is on the document " + cs.name + (cs.surrendered ? " carried into the tower." : " was charged over."),
+            how: "Their name is on the document " + cs.name + (cs.surrendered ? " carried into the Kage's office." : " was charged over."),
           });
         }
         P(L, "A file was put in front of you this morning with the " + (VILLAGES.find((v) => v.id === c.village) || { kage: "Kage" }).kage + "'s name on the front of it. The clerk did not stay in the room.", "e");
@@ -896,6 +896,6 @@ export function benchTick(c, L) {
   /* a bench that is never wrong and a bench that is never lenient both get noticed */
   if (b.heard >= 5 && b.years % 4 === 0) {
     if (b.fair >= 74) newsItem(c, "The bench in " + homeName(c) + " has acquired a reputation nobody expected it to: people are asking to be tried there. " + c.name + " has heard " + b.heard + " cases.", "THE COURTS");
-    else if (b.fair <= 26) newsItem(c, "Defence advocates in " + homeName(c) + " have begun asking for cases to be moved away from " + c.name + "'s court. The tower has not answered them.", "THE COURTS");
+    else if (b.fair <= 26) newsItem(c, "Defence advocates in " + homeName(c) + " have begun asking for cases to be moved away from " + c.name + "'s court. The Kage's office has not answered them.", "THE COURTS");
   }
 }

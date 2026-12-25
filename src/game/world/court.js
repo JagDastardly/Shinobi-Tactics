@@ -203,7 +203,7 @@ export function rollTick(c, L) {
           p2.name + " has stood down after " + (p2.age - 12) + " years on the roll. " + vName2(vid) + " is one jonin short and everybody under thirty noticed.",
           "After " + (p2.age - 12) + " years, " + p2.name + " has handed in the vest. " + vName2(vid) + " has not named a replacement yet.",
           p2.name + " is retiring from active duty at " + p2.age + ". The genin who trained under them are, by now, mostly jonin themselves.",
-          "The tower has confirmed " + p2.name + "'s retirement. " + (p2.age - 12) + " years on the roll ends with a desk, not a headstone, which counts as a good outcome.",
+          "The Kage's office has confirmed " + p2.name + "'s retirement. " + (p2.age - 12) + " years on the roll ends with a desk, not a headstone, which counts as a good outcome.",
         ]), "THE VILLAGES");
       }
       continue;
@@ -212,7 +212,7 @@ export function rollTick(c, L) {
       list.splice(i, 1);
       if (roll(24)) {
         newsItem(c, pick([
-          p2.name + ", " + p2.rank + " of " + vName2(vid) + ", has been struck off the roll. The tower has not said which of the reasons it was.",
+          p2.name + ", " + p2.rank + " of " + vName2(vid) + ", has been struck off the roll. The Kage's office has not said which of the reasons it was.",
           vName2(vid) + " has quietly removed " + p2.name + " from the active roll. No cause was given and none was asked for.",
           p2.name + ", " + p2.rank + ", did not report for the spring muster. " + vName2(vid) + " has listed them as struck off.",
           "The roll at " + vName2(vid) + " is one " + p2.rank.toLowerCase() + " shorter. " + p2.name + " will not be replaced this season.",
@@ -231,7 +231,7 @@ export function rollTick(c, L) {
       newsItem(c, pick([
         p2.name + " has been raised to " + p2.rank + " in " + vName2(vid) + " at " + p2.age + ".",
         vName2(vid) + " has raised " + p2.name + " to " + p2.rank + ". They are " + p2.age + ".",
-        "The tower has confirmed " + p2.name + "'s promotion to " + p2.rank + ", at " + p2.age + ", on schedule, for once.",
+        "The Kage's office has confirmed " + p2.name + "'s promotion to " + p2.rank + ", at " + p2.age + ", on schedule, for once.",
         p2.name + ", " + p2.age + ", is " + p2.rank + " now. Nobody outside their own squad will remember the ceremony.",
         "One more name for the " + p2.rank + " roll at " + vName2(vid) + ": " + p2.name + ", " + p2.age + ".",
       ]), "THE VILLAGES");

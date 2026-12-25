@@ -30,10 +30,10 @@ async function open(opts = {}) {
   await page.evaluate((on) => { if (!on) localStorage.setItem('shinobiLife.tips.v1', JSON.stringify({ hints: false, labels: true, off: [] })); }, !!opts.hints);
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(350);
-  return helpers(page, browser, errs);
+  return helpers(page, browser, errs, opts);
 }
 
-function helpers(page, browser, errs) {
+function helpers(page, browser, errs, opt) {
   let pass = 0, fail = 0;
   const wait = (ms) => page.waitForTimeout(ms);
   const T = (name, ok, extra) => {
@@ -61,12 +61,16 @@ function helpers(page, browser, errs) {
   const save = () => page.evaluate(() => JSON.parse(localStorage.getItem('shinobiLife.save.v1')));
   const prefs = () => page.evaluate(() => JSON.parse(localStorage.getItem('shinobiLife.prefs.v1') || 'null'));
   /* rewrite the save and reload, for a precise situation */
+  const CASES = [...require('fs').readFileSync(require('path').resolve(__dirname, '../../src/game/data/cases.js'), 'utf8').matchAll(/\bid: "(\w+)"/g)].map((m) => m[1]);
   const inject = async (js) => {
-    await page.evaluate((fs) => {
+    await page.evaluate(([fs, ids]) => {
       const s = JSON.parse(localStorage.getItem('shinobiLife.save.v1'));
       (new Function('s', fs))(s);
+      /* missions that are settled without a fight are tried in v20.cjs; everywhere else the desk hands out fights */
+      if (ids && s.c) s.c.talkY = s.c.year;
+      if (ids && s.c) s.c.jobs = { ...(s.c.jobs || {}), ...Object.fromEntries(ids.map((k) => [k, s.c.year + 40])) };
       localStorage.setItem('shinobiLife.save.v1', JSON.stringify(s));
-    }, js);
+    }, [js, opt.cases ? null : CASES]);
     await page.reload({ waitUntil: 'load' });
     await wait(700);
   };

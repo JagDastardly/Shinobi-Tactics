@@ -3,7 +3,7 @@ import { createChakraEngine, createDropLayer } from "./ChakraEngine.js";
 /* the whole game, in load order */
 import "./game/core/save.js";
 import { ERA_SKIN, FS, SERIF, T, THEME, UI, applyTheme, setSkin } from "./game/core/theme.js";
-import { BEASTS, CLANS, CLAN_LORE, VILLAGES } from "./game/data/villages.js";
+import { BEASTS, CLANS, CLAN_LORE, VILLAGES, clansIn } from "./game/data/villages.js";
 import { SPECIALTIES } from "./game/data/jutsu.js";
 import { NAMED, TT, eraOf } from "./game/data/shinobi.js";
 import { ORGS, namedVillage } from "./game/world/named.js";
@@ -16,7 +16,7 @@ import { ROAD_ACTS } from "./game/life/road.js";
 import { occDecide, warRoomInit } from "./game/war/warroom.js";
 import { vName2 } from "./game/world/incidents.js";
 import { CRIME_STORIES, SAGE_TYPES, SUMMONS } from "./game/data/lore.js";
-import { P, STAT_KEYS, cl, clone, familyName, givenName, learn, money, newChar, pick, power, randName, roll, rr } from "./game/core/helpers.js";
+import { P, STAT_KEYS, cl, clone, familyName, givenName, learn, money, newChar, ownLog, pick, power, randName, roll, rr } from "./game/core/helpers.js";
 import { HAND_SEALS, canonSeals } from "./game/battle/engine.jsx";
 import { beastWhere, eyeChoose, eyeEdge, strongestAlive, tailsWord, totaForge, vNameOf, wayChoose, wayFinish,
   wayReady } from "./game/powers/eyes.js";
@@ -25,7 +25,7 @@ import { madaraTick } from "./game/story/madara.js";
 import { bountyTick } from "./game/powers/arts.js";
 import { hitOpener, hitStart } from "./game/adventure/strikes.js";
 import { ROLL_RANKS } from "./game/world/court.js";
-import { Icon, ON, SEAL_KEYS } from "./game/ui/art.jsx";
+import { Icon, Mark, ON, SEAL_KEYS } from "./game/ui/art.jsx";
 import { EyeAwakening, MadaraScene, TsukuyomiScene } from "./game/ui/scenes.jsx";
 import { Modal, Row, useRipple } from "./game/ui/pieces.jsx";
 import * as TitleS from "./game/screens/title.jsx";
@@ -98,7 +98,10 @@ import { HintPop, NudgeLayer } from "./game/ui/tips.jsx";
 import { luckyRange } from "./game/core/luck.js";
 import { sealsLeft } from "./game/core/seals.js";
 import { inventModal } from "./game/modals/invent.jsx";
-import { ask } from "./game/systems/registry.js";
+import { ask, provide } from "./game/systems/registry.js";
+import { EVENTS } from "./game/data/events.js";
+import { bandOf, setHome } from "./game/ui/figures.js";
+import { handModal } from "./game/modals/handover.jsx";
 
 
 /* ============================ MAIN ============================ */
@@ -116,7 +119,7 @@ export default function ShinobiLife() {
   const [modal, setModal0] = useState(null);
   const [charTab, setCharTab] = useState("overview");
   /* what used to be six windows is six tabs on the Character page. The old names still work, from anywhere */
-  const CHAR_AT = { self: "skills", path: "career", life: "overview", special: "arts", powers: "arts", profile: "overview" };
+  const CHAR_AT = { self: "skills", path: "career", life: "overview", special: "arts", powers: "arts", profile: "overview", myclan: "clan", compound: "clan" };
   function setModal(m) {
     const tab = CHAR_AT[m] || (typeof m === "string" && m.startsWith("char:") ? m.slice(5) : null);
     if (!tab) { setModal0(m); return; }
@@ -475,11 +478,12 @@ export default function ShinobiLife() {
   }
 
   /* ---------- creation ---------- */
-  const clanOptions = [{ n: "__random", d: "Chosen for you." }, ...CLANS.filter((x) => x.v === draft.village || x.v === "any"), CLANS.find((x) => x.n === "Civilian-born")];
+  const clanOptions = [{ n: "__random", d: "Chosen for you." }, ...clansIn(draft.village, true), CLANS.find((x) => x.n === "Civilian-born")];
   function rollPreview() { const p2 = newChar(draft.name.trim(), draft.gender, draft.village, draft.clan, draft.era, draft.otsuEye); p2.clanChoice = draft.clan; p2.otsuEyeChoice = draft.otsuEye; setPreview(p2); }
   function begin(...a) { return LifecycleA.begin(game, ...a); }
   function ageUp(...a) { return LifecycleA.ageUp(game, ...a); }
   function die(...a) { return LifecycleA.die(game, ...a); }
+  provide("dieOf", (c2, L2, cause) => die(c2, L2, cause));
   function doTrain(...a) { return TrainingA.doTrain(game, ...a); }
   function doDuty(...a) { return TrainingA.doDuty(game, ...a); }
   function buy(...a) { return TrainingA.buy(game, ...a); }
@@ -489,27 +493,6 @@ export default function ShinobiLife() {
   function studyJutsu() { setModal("study"); }
 
 
-  /* ---------- yearly events ---------- */
-  const EVENTS = [
-    { c: (x) => x.age >= 3 && x.age <= 11, f: (c, L) => { P(L, "You spent the year copying hand signs off the older kids."); c.stats.con = cl(c.stats.con + rr(1, 3)); } },
-    { c: (x) => x.age >= 5 && x.age <= 12 && !x.rival, f: (c, L) => { const r = randName(roll(50) ? "m" : "f"); c.rival = { name: r, rel: rr(20, 45) }; P(L, r + " beat you in a spar and would not shut up about it. You have a rival.", "b"); } },
-    { m: 1, c: (x) => x.rank >= 1, f: (c, L) => { P(L, "A festival lit up the district. You ate too much and slept well.", "g"); c.health = cl(c.health + 5); } },
-    { m: 1, c: (x) => x.rank >= 2, f: (c, L) => { const g = luckyRange(c, 4000, 18000); c.ryo += g; P(L, "You found an old sealing scroll in a storehouse and sold it. +" + money(g), "g"); } },
-    { m: -1, c: (x) => x.rank >= 2, f: (c, L) => { c.health = cl(c.health - rr(6, 16)); P(L, "You caught a kunai you should have dodged. Bad year for your ribs.", "b"); } },
-    { m: 1, c: (x) => x.rank >= 2 && x.team, f: (c, L) => { const m = pick(c.team.filter((t) => t.alive)); if (!m) return; m.rel = cl(m.rel + rr(6, 15)); P(L, "You and " + m.name + " trained until sunrise. Something between you got stronger.", "g"); } },
-    { m: 1, c: (x) => x.rank >= 3, f: (c, L) => { const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(3, 7)); P(L, "Something clicked mid-fight this year. You broke a wall you had been stuck at.", "e"); } },
-    { m: 1, c: (x) => x.rank >= 2 && !x.rogue, f: (c, L) => { P(L, "They praised your last mission report at " + TT(c, "body") + ".", "g"); c.standing = cl(c.standing + rr(4, 10)); } },
-    { m: 1, c: (x) => x.age >= 16 && !x.spouse && !x.crush, f: (c, L) => { const n = randName(roll(50) ? "m" : "f"); c.crush = { name: n, rel: rr(35, 60) }; P(L, "You met " + n + " at the market and have not stopped thinking about it.", "g"); } },
-    { m: 1, c: (x) => x.rank >= 3 && x.age >= 16 && !x.summon, f: (c, L) => { c.summon = pick(SUMMONS); learn(c, L, "Summoning: Combat Beast", "You stumbled into the " + c.summon + " and signed the contract in blood."); } },
-    { m: -1, c: (x) => x.eye && x.eye.t === "Sharingan" && x.eye.lv < 3 && x.rank >= 2, f: (c, L) => { P(L, "A mission went wrong in a way that should have killed you. Your eyes burned for a week afterwards.", "b"); eyeEdge(c, L, 35); } },
-    { m: 1, c: (x) => x.eye && x.eye.t === "Byakugan" && x.rank >= 2 && !x.jutsu.includes("Gentle Fist"), f: (c, L) => { learn(c, L, "Gentle Fist", "Your clan finally taught you the Gentle Fist."); c.stats.tai = cl(c.stats.tai + 6); } },
-    { c: (x) => x.rank >= 2, f: (c, L) => { P(L, "You spent the off-season reading every scroll in the archive."); c.stats.int = cl(c.stats.int + rr(2, 5)); } },
-    { c: (x) => x.rogue, f: (c, L) => { c.infamy = cl(c.infamy + rr(4, 10)); P(L, "Your page in the Bingo Book was updated. The bounty went up.", "b"); } },
-    { m: 1, c: (x) => x.rank >= 4, f: (c, L) => { P(L, "A younger genin asked you to train them. You said yes. You are getting old.", "g"); c.standing = cl(c.standing + 6); } },
-    { c: (x) => x.age >= 13 && x.age <= 32 && !x.curse && x.rank >= 2, f: (c, L) => { if (!roll(28) || !ask("lead", c, "curse")) P(L, "A pale man in a white coat watched you train from the treeline, and then he was gone.", "b"); } },
-    { m: 1, c: (x) => x.founded, f: (c, L) => { const g = luckyRange(c, 30000, 120000); c.ryo += g; P(L, c.founded.name + " took outside contracts. Your cut: " + money(g), "g"); } },
-    { c: (x) => x.akatsuki, f: (c, L) => { P(L, "The organisation met by hologram again. Another beast went into the statue.", "e"); c.infamy = cl(c.infamy + 8); } },
-  ];
   function settle(...a) { return TrainingA.settle(game, ...a); }
   function answerBroadcast(...a) { return TrainingA.answerBroadcast(game, ...a); }
   function endWar(...a) { return WarA.endWar(game, ...a); }
@@ -750,7 +733,7 @@ export default function ShinobiLife() {
     if (stage === 0) return { key: "hunter", n: "The Gate Guard", d: "Two chunin on the wall and a jonin who was already awake." };
     if (stage === 1) { const r = c.roster.filter((x) => NAMED[x] && !c.dead.includes(x) && NAMED[x].lvl < 95 && namedVillage(x) === vid); const eid = r.length ? pick(r) : "missing"; return { key: eid, id: NAMED[eid] ? eid : null, n: "The Village Elite", d: "They send their best before they send their Kage." }; }
     const K = c.kages[vid];
-    return { key: km || "kage", n: K.title, d: K.name + " comes down from the tower to meet you personally.", forced: km ? null : { name: K.name, title: K.title } };
+    return { key: km || "kage", n: K.title, d: K.name + " comes out to meet you personally.", forced: km ? null : { name: K.name, title: K.title } };
   }
   function startRaid(vid) { if (c && vid === c.village) guard("village", () => RogueA.startRaid({ ...game, c: cRef.current }, vid)); else RogueA.startRaid(game, vid); }
   function raidFight() {
@@ -925,29 +908,17 @@ export default function ShinobiLife() {
   }
 
   /* ============================ RENDER ============================ */
+  /* whose mark is on a headband when a picture does not say where somebody is from */
+  setHome(c ? bandOf(c) : eraOf({ era: draft.era }).hideVillages ? "blank" : draft.village);
   function Headband({ size = 40, slashed }) {
     const founded = c && c.founded;
     const vv = VILLAGES.find((x) => x.id === (c ? c.village : draft.village));
-    const SYM = {
-      konoha: <path d="M20 8c-6 0-9 5-9 9 0 6 6 8 9 15 3-7 9-9 9-15 0-4-3-9-9-9z" />,
-      suna: <path d="M11 8h18l-9 12 9 12H11l9-12z" />,
-      kiri: <g><path d="M8 12h24v3H8zM8 19h24v3H8zM8 26h24v3H8z" /></g>,
-      kumo: <path d="M9 24c-3 0-4-3-2-5 0-5 5-8 9-6 2-4 9-4 11 1 4 0 6 4 4 7-1 3-4 3-6 3z" />,
-      iwa: <path d="M20 7l11 9-4 14H13L9 16z" />,
-      ame: <g stroke="currentColor" strokeWidth="2.5" fill="none"><path d="M12 8l3 10-3 4M20 6l3 12-3 5M28 9l3 10-3 4" /></g>,
-      taki: <path d="M20 6c-4 8-9 10-9 16 0 5 4 8 9 8s9-3 9-8c0-6-5-8-9-16z" />,
-      kusa: <path d="M20 32c0-10-6-14-9-20 8 1 12 5 13 11 2-6 6-9 12-10-3 7-9 10-9 19z" />,
-      oto: <path d="M12 30V10l16 5v15z" />,
-      uzu: <path d="M20 6a14 14 0 105 27 10 10 0 11-4-19 6 6 0 100 12" fill="none" stroke="currentColor" strokeWidth="3" />,
-      yu: <g><path d="M14 26h12v6H14z" /><path d="M16 8c2 4-2 5 0 9M24 8c2 4-2 5 0 9" fill="none" stroke="currentColor" strokeWidth="2.5" /></g>,
-    };
-    const founder = <g><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" strokeWidth="3" /><path d="M20 9v22M9 20h22" stroke="currentColor" strokeWidth="2.5" /></g>;
     return (
       <svg width={size * 1.9} height={size} viewBox="0 0 76 40" style={{ display: "block", flexShrink: 0 }}>
         <rect x="0" y="12" width="76" height="16" rx="2" fill="#191d24" />
         <rect x="14" y="4" width="48" height="32" rx="5" fill={founded ? "#b59a5c" : "#878d96"} />
         <rect x="16" y="6" width="44" height="28" rx="4" fill={founded ? "#dcc489" : "#a9aeb7"} />
-        <g transform="translate(18,4)" fill="#1a1e25" color="#1a1e25">{founded ? founder : SYM[vv.id]}</g>
+        <g transform="translate(38,20) scale(11)"><Mark band={c ? bandOf(c) : vv.id} color="#1a1e25" /></g>
         <circle cx="19" cy="9" r="1.5" fill="#5f646c" /><circle cx="57" cy="9" r="1.5" fill="#5f646c" />
         <circle cx="19" cy="31" r="1.5" fill="#5f646c" /><circle cx="57" cy="31" r="1.5" fill="#5f646c" />
         {slashed && <line x1="12" y1="34" x2="64" y2="6" stroke={T.blood} strokeWidth="3.5" strokeLinecap="round" />}
@@ -1008,7 +979,7 @@ export default function ShinobiLife() {
   const ATMOS = AtmosphereS.atmosphere(game);
   const pw = power(c);
   Object.assign(game, { pw });
-  const canAcademy = c.rank === 1 && c.age >= gradAge(c);
+  const canAcademy = c.rank === 1 && c.age >= gradAge(c) && c.gradTry !== c.year;
   Object.assign(game, { canAcademy });
   const canExam = c.rank === 2 && c.age >= chuninAge(c) && c.examCooldown === 0 && !c.rogue && !c.founded;
   Object.assign(game, { canExam });
@@ -1028,7 +999,7 @@ export default function ShinobiLife() {
   Object.assign(game, { canFound });
   const hasPowers = c.beast || c.eye || c.summon || c.curse || c.specialty === "tai" || c.gates > 0 || pw >= 70;
   Object.assign(game, { hasPowers });
-  const recent = log.filter((e) => e.age >= c.age - 1);
+  const recent = ownLog(log).filter((e) => e.age >= c.age - 1);
   Object.assign(game, { recent });
   const itemCount = Object.values(c.items).reduce((a, b) => a + b, 0);
   Object.assign(game, { itemCount });
@@ -1176,7 +1147,7 @@ export default function ShinobiLife() {
   Object.assign(game, { acts });
 
   return (
-    <div className={"sl-scale lay-" + layout} style={{ background: bgMode === "none" ? "linear-gradient(180deg,#04050a 0%," + T.bg + " 42%,#030409 100%)" : T.bg, backgroundAttachment: "fixed", color: T.text, minHeight: "100dvh", fontFamily: UI, position: "relative" }}>
+    <div className={"sl-scale lay-" + layout} style={{ background: bgMode === "none" && !THEME.light ? "linear-gradient(180deg,#04050a 0%," + T.bg + " 42%,#030409 100%)" : T.bg, backgroundAttachment: "fixed", color: T.text, minHeight: "100dvh", fontFamily: UI, position: "relative" }}>
       {ATMOS}
       <NewStyles accent={accent} />
       <YearCtx.Provider value={{ c, turn: () => { setModal(null); ageUp(); } }}>
@@ -1391,7 +1362,7 @@ export default function ShinobiLife() {
       {PeopleS.studentsModal(game)}
 
       {TrainingS.studyModal(game)}
-      {inventModal(game)}
+      {inventModal(game)}{handModal(game)}
 
       {LawS.summitModal(game)}
 

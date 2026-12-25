@@ -2,8 +2,8 @@
 import { NAMED_ID_BY_NAME } from "../data/shinobi.js";
 import { fitMates, whyNot } from "../actions/people.js";
 import React from "react";
-import { shave, describe, kidLook, personLook, spouseLook } from "../data/looks.js";
-import { lookOfLife } from "../ui/figures.js";
+import { describe } from "../data/looks.js";
+import { faceFor, lookOfLife } from "../ui/figures.js";
 import { Figure } from "../ui/look.jsx";
 import { HOME_ACTS, kidBlock, marriageWord } from "../systems/family.js";
 import { arcWant } from "../systems/arcs.js";
@@ -32,12 +32,13 @@ import { CLAN_GATES, CLAN_LADDER, bornClan, clanRankIdx } from "../clans/ladder.
 import { Bar, Chip, ON, glass } from "../ui/art.jsx";
 import { Modal, Row } from "../ui/pieces.jsx";
 import { grade } from "../core/grades.js";
+import { backIn } from "../systems/ruin.js";
 
 export function peopleModal(game) {
   const { modal, accent, setModal, c, folkUi, socialize, look } = game;
   return (modal === "people" && (
     <Modal title="PEOPLE YOU KNOW" accent={accent} onClose={() => setModal(null)}>
-      <div className="lk-people">{[{ k: "you", n: c.name, l: lookOfLife(c) }].concat(c.spouse && c.spouse.alive !== false ? [{ n: c.spouse.name, l: spouseLook(c), p: c.spouse, title: "Your " + (c.gender === "f" ? "husband" : "wife") }] : [], (c.kids || []).filter((k) => !k.dead).map((k) => ({ n: k.name, l: { ...kidLook(c, k), kid: k.age < 13 ? (k.age < 8 ? 2 : 1) : 0, ...(k.age < 12 ? { hat: "none", carry: "none" } : {}) }, p: k, title: "Your child, " + k.age })), (c.team || []).filter((t) => t.alive).map((t) => ({ n: t.name, l: shave(personLook(t.name, { gender: t.gender }), { gender: t.gender, age: c.age }), p: t, who: "mate" })), c.sensei && c.sensei.alive ? [{ n: c.sensei.name, l: personLook(c.sensei.name), p: c.sensei, title: "Your " + TT(c, "sensei") }] : [], c.rival ? [{ n: c.rival.name, l: shave(personLook(c.rival.name), { age: c.age }), p: c.rival, title: "Your rival" }] : []).slice(0, 10).map((q, i) => { const id = q.p && NAMED_ID_BY_NAME[q.p.name]; const pic = <><Figure look={q.l} w={58} h={88} /><span className="lk-n">{q.n.split(" ")[0]}</span></>; return q.p ? <button key={i} data-person={q.n} onClick={() => look({ p: { ...q.p, look: q.l }, id, who: q.who, title: q.title })} aria-label={"About " + q.n} data-hint={"Inspect|Look properly at " + q.n + "."}>{pic}</button> : <figure key={i}>{pic}</figure>; })}</div>
+      <div className="lk-people">{[{ k: "you", n: c.name, l: lookOfLife(c) }].concat(c.spouse && c.spouse.alive !== false ? [{ n: c.spouse.name, l: faceFor(c, c.spouse), p: c.spouse, title: "Your " + (c.gender === "f" ? "husband" : "wife") }] : [], (c.kids || []).filter((k) => !k.dead).map((k) => ({ n: k.name, l: { ...faceFor(c, k), ...(k.age < 12 ? { hat: "none", carry: "none" } : {}) }, p: k, title: "Your child, " + k.age })), (c.team || []).filter((t) => t.alive).map((t) => ({ n: t.name, l: faceFor(c, t), p: t, who: "mate" })), c.sensei && c.sensei.alive ? [{ n: c.sensei.name, l: faceFor(c, c.sensei), p: c.sensei, title: "Your " + TT(c, "sensei") }] : [], c.rival ? [{ n: c.rival.name, l: faceFor(c, c.rival), p: c.rival, title: "Your rival" }] : []).slice(0, 10).map((q, i) => { const id = q.p && NAMED_ID_BY_NAME[q.p.name]; const pic = <><Figure look={q.l} w={58} h={88} /><span className="lk-n">{q.n.split(" ")[0]}</span></>; return q.p ? <button key={i} data-person={q.n} onClick={() => look({ p: { ...q.p, look: q.l }, id, who: q.who, title: q.title })} aria-label={"About " + q.n} data-hint={"Inspect|Look properly at " + q.n + "."}>{pic}</button> : <figure key={i}>{pic}</figure>; })}</div>
       <Row label={c.rogue ? "The people you left behind" : "Walk through " + folkVillageName(c)}
         sub={c.rogue ? "After dark, if you are quick and nobody sees you." : (c.folk ? c.folk.list.filter((f) => folkReq(f)).length + " of them could use your help. " : "") + "The people who live there: the cook, the teacher, the smith, the old soldier and the rest."}
         right="Visit" onClick={() => folkUi("open")} tone={accent} />
@@ -420,7 +421,7 @@ export function myclanModal2(game) {
             </>
           );
         })()}
-        {(c.broken || []).includes(c.clan) && <p data-fell style={{ color: T.text, fontFamily: SERIF, borderLeft: "3px solid " + T.blood, padding: "4px 0 4px 12px" }} className="mt-4">{c.clanNight && c.clanNight.y ? "The " + c.clan + " were killed in " + c.clanNight.y + " AH. " : "The " + c.clan + " are gone. "}{cap(ask("clanLeft", c) || "only you left")}. Children, matches and the compound are how a clan comes back.</p>}
+        {(c.broken || []).includes(c.clan) && <p data-fell style={{ color: T.text, fontFamily: SERIF, borderLeft: "3px solid " + T.blood, padding: "4px 0 4px 12px" }} className="mt-4">{c.clanNight && c.clanNight.y ? "The " + c.clan + " were killed in " + c.clanNight.y + " AH. " : "The " + c.clan + " are gone. "}{cap(ask("clanLeft", c) || "only you left")}. {(() => { const b = backIn(c); return b ? "The clan is counted as a clan again when eight years have passed (" + (b.years ? b.years + " to go" : "done") + "), two of its houses stand again (" + Math.min(2, b.rooms) + " of 2) and somebody of the family is alive (" + (b.family ? "yes" : "no") + ")." : "Children, matches and the compound are how a clan comes back."; })()}</p>}
         <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mt-4 mb-2">CLAN ROLL</div>
         {(() => {
           /* you are on your own clan's roll, at the rank the elders have you at */

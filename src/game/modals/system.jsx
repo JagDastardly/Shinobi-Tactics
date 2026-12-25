@@ -30,6 +30,7 @@ import { TERMS } from "../data/terms.js";
 import { BattleOptions } from "./loadout.jsx";
 import { DETAILS, GROUPS } from "../data/changes.js";
 import { PATCHES } from "../data/patches.js";
+import { playOn, setPlayOn } from "../systems/elders.js";
 
 export function shopModal(game) {
   const { modal, accent, setModal, c, itemCount, buy } = game;
@@ -168,7 +169,7 @@ export function lookModal(game) {
 const OPT_TABS = [["play", "Gameplay"], ["display", "Display"], ["access", "Accessibility"]];
 function Options({ game }) {
   const { accent, setModal, themeId, ripple, setThemeId, ui, setUi, layout, setLayout, bgMode, setBgMode, c, traitFade, setTraitFade, motion, setMotion, cinema, setCinema, engineFailed, engineMode, setEngineFailed, setEngineMode, touchFx, setTouchFx, v12Act, confirmWipe, setConfirmWipe, textSize, setTextSize, startAge, setStartAge, sealMode, setSealMode, sealFull, setSealFull } = game;
-  const [tab, setTab] = React.useState("play");
+  const [tab, setTab] = React.useState("play"), [, redraw] = React.useState(0);
   return (
     <Modal wide title="OPTIONS" accent={accent} onClose={() => setModal(null)}>
       <div className="ar-tabs ch-parts" role="tablist" aria-label="Options">{OPT_TABS.map(([k, n]) => <button key={k} role="tab" data-opt-tab={k} aria-selected={tab === k} onClick={() => setTab(k)} style={{ color: tab === k ? T.text : T.soft, background: tab === k ? accent + "2e" : "transparent", border: "1px solid " + (tab === k ? accent : T.line) }}>{n}</button>)}</div>
@@ -178,6 +179,8 @@ function Options({ game }) {
       <div className="ch-acts"><button className="ch-b" data-do="open-tour" onClick={() => setModal("tour")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Tutorial</button><button className="ch-b" onClick={() => setModal("guide")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Guide</button></div>
       <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">START NEW LIVES AT</div>
       {[["0", "Birth", "The first four years pass one moment at a time."], ["4", "Age 4", "The first years are answered for you and written into your Personal History. You start by choosing a temperament."]].map(([id, n2, d2]) => <Choice key={id} label={n2} sub={d2} on={startAge === id} onClick={() => setStartAge(id)} />)}
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">PLAYING ON AS YOUR HEIR</div>
+      <div data-set="playon">{[["off", "Every life until it ends", "You choose who comes next when a life is over."], ["on", "Hand over while you are alive", "From 45 you can become an elder of the family and go on as one of your children. You find it under Relationships."]].map(([id, n2, d2]) => <Choice key={id} label={n2} sub={d2} on={(playOn() || "off") === id} onClick={() => { setPlayOn(id); redraw((q) => q + 1); }} />)}</div>
       {c && <BattleOptions game={game} />}
       <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">HAND SEALS</div>
       <div className="sl-optgrid" data-set="seals">

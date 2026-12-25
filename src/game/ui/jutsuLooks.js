@@ -1,7 +1,24 @@
 /* Looks given by hand, for techniques whose names do not say it or which would otherwise look like each other.
    name: [material, form or -, colour or -, second colour]. Anything left out is worked out in jutsuFx.js */
 const L = `
+Let It Pass|smoke|-|#b4aebc
+Nobody in the Room|smoke|-|#6b6474
+Heavy Blood|poison|-|#8f1f24
+Red Dream|mind|-|#b5302c
+Dragon of the Red Springs|water|-|#a5262c|#e06a55
+Hide of the Mountain|earth|-|#8d8a80
+Grown Arm|fist|-|#8f7a5a
+Rage, on a Leash|fire|-|#8f7a5a
+Two Hearts|chakra|-|#c98f6a
+Four Hands|fist|-|#c98f6a
+House on Fire|mind|-|#e0762f
+What You Are Afraid Of|shadow|-|#5a3a70
+Yin-Yang Style: Made Real|light|-|#e8e2f2|#2b2438
 Sage Mode|wind|-|#e08a3a
+Ninken: Guard|beast|-|#c9a06a
+Partner: Guard|beast|-|#9a7b4f
+Stand in Front|chakra|-|#d9d2c0
+Call the Guard|chakra|-|#7f93b8
 Toad Sage Mode|earth|-|#e0752a|#ffd98a
 Snake Sage Mode|poison|-|#b9d9a0|#f4ffe6
 Slug Sage Mode|water|-|#b7c6ea|#f2f6ff

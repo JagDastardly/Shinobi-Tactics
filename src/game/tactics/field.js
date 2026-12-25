@@ -2,6 +2,7 @@
    The fight itself is battle.js, which asks this file at the right moments. */
 import { TERRAIN, alive, at, dist, free, near, stand } from "./board.js";
 import { cl, roll } from "../core/helpers.js";
+import { aimAt } from "../data/aims.js";
 
 const note = (b, t, k) => b.log.push({ t, k: k || "n" });
 const pop = (b, u, text) => { b.seq += 1; b.fx.push({ n: b.seq, id: u.id, x: u.x, y: u.y, text, kind: "word" }); };
@@ -53,21 +54,22 @@ export function bind(b, u, d) {
 
 /* ---------- why you are here ---------- */
 /* what the banner says. Bringing the leader down still ends any of them */
+const first = (b) => b.quest.name.split(" ")[0];
 export const QUESTS = {
-  hold: { n: "Hold out", t: (b) => "hold out, turn " + Math.min(b.quest.until, Math.max(1, b.turn)) + " of " + b.quest.until, say: (b) => "Nobody is asking you to win. Hold for " + b.quest.until + " turns, and the others will be here.", end: "Lights on the road behind them. They look at each other, and go.", done: "You held it until the others came" },
-  escape: { n: "Get through", t: () => "get to the far edge", say: () => "What you came for is already on your back, and it is heavy. Get to the far edge of the field, and keep going.", end: "You are past them, and faster than they are.", done: "You got through with it" },
-  protect: { n: "Keep them alive", t: (b) => "keep " + b.quest.name.split(" ")[0] + " alive", say: (b) => b.quest.name + ", " + b.quest.job + ", is behind you and cannot fight. If they go down, there is no mission.", end: "", done: "" },
-  rescue: { n: "Bring them home", t: (b) => "carry " + b.quest.name.split(" ")[0] + " back to your edge", say: (b) => b.quest.name + ", " + b.quest.job + ", is tied up on their side. Pick them up, and carry them back to your own edge.", end: "You are back over the line, with somebody on your shoulders who is already complaining about the ride.", done: "You carried them out" },
+  hold: { n: "Hold out", t: (b) => "hold out, turn " + Math.min(b.quest.until, Math.max(1, b.turn)) + " of " + b.quest.until, say: (b) => "You do not have to win this. Hold out for " + b.quest.until + " turns, and help will be here.", end: "Help has arrived, and the enemies leave.", done: "You held out until help came", left: () => "" },
+  escape: { n: "Get through", t: () => "get to the far edge", say: () => "You already have what you came for, and it is heavy. Get to the far edge of the field.", end: "You are past them, and they cannot catch up with you.", done: "You got through with what you came for", left: () => "Nobody is left to stop you on your way out." },
+  protect: { n: "Keep them alive", t: (b) => "keep " + first(b) + " alive", say: (b) => b.quest.name + ", " + b.quest.job + ", is behind you and cannot fight. If " + first(b) + " goes down, the mission has failed.", end: "", done: "", left: (b) => b.quest.name + " is unharmed." },
+  rescue: { n: "Bring them home", t: (b) => "carry " + first(b) + " back to your edge", say: (b) => b.quest.name + ", " + b.quest.job + ", is tied up on their side. Pick " + first(b) + " up, and carry " + first(b) + " back to your own edge of the field.", end: "You have brought them out, and nobody is following you.", done: "", left: (b) => "You untie " + b.quest.name + " and take the way home together." },
 };
-const JOBS = ["a map-maker", "a bridge builder", "a merchant's son", "a doctor", "a witness", "a clerk who saw the wrong ledger", "a retired cook", "the daughter of somebody important"];
 const rowOpen = (b, y) => { let n = 0; for (let x = 0; x < b.w; x++) if (stand(at(b, x, y))) n += 1; return n; };
-/* o.make(name, team, spot) puts a civilian on the board */
-export function setQuest(b, k, o) {
-  if ((k === "escape" && rowOpen(b, 0) < 4) || (k === "rescue" && rowOpen(b, b.h - 1) < 4)) k = "hold"; b.quest = { k };
+/* q: what to do, see data/aims.js. o.make(name, spot) puts a civilian on the board */
+export function setQuest(b, q, o) {
+  let k = q.k;
+  if ((k === "escape" && rowOpen(b, 0) < 4) || (k === "rescue" && rowOpen(b, b.h - 1) < 4)) { k = "hold"; q = { k }; } b.quest = { k, aim: q };
   if (k === "hold") b.quest.until = b.squad ? 6 : 5;
-  if (k === "protect" || k === "rescue") { const boss = b.units.find((u) => u.boss), me = b.units.find((u) => u.hero); const from = k === "protect" ? me : boss; const spot = near(b, from.x, from.y, 4, (x, y) => free(b, x, y) && (k === "protect" ? y >= me.y : y <= 3))[0] || near(b, from.x, from.y, 5, (x, y) => free(b, x, y))[0]; if (!spot) { b.quest = null; return; } const v = o.make(o.name, spot); b.quest.id = v.id; b.quest.name = o.name; b.quest.job = JOBS[Math.floor(Math.random() * JOBS.length)]; if (k === "rescue") { v.down = v.bound = true; } }
+  if (k === "protect" || k === "rescue") { const boss = b.units.find((u) => u.boss), me = b.units.find((u) => u.hero); const from = k === "protect" ? me : boss; const spot = near(b, from.x, from.y, 4, (x, y) => free(b, x, y) && (k === "protect" ? y >= me.y : y <= 3))[0] || near(b, from.x, from.y, 5, (x, y) => free(b, x, y))[0]; if (!spot) { b.quest = null; return; } const v = o.make(o.name, spot); b.quest.id = v.id; b.quest.name = o.name; b.quest.job = q.job; if (k === "rescue") { v.down = v.bound = true; } }
   if (k === "escape") b.units.find((u) => u.hero).load = true;
-  note(b, QUESTS[k].say(b), "e");
+  note(b, q.say ? q.say(b.quest.until, o.name) : QUESTS[k].say(b), "e");
 }
 export const questText = (b) => (b.quest ? QUESTS[b.quest.k].t(b) : null);
 /* has it been done, or lost? "won" | "lost" | null */
@@ -86,4 +88,11 @@ export function questPull(b, u, n) {
   if (q.k === "rescue") { const v = b.units.find((x) => x.id === q.id); if (u.carry === v.id) s += n.y * 8 + (n.y === b.h - 1 ? 300 : 0); else if (!v.held && u.hero) s -= dist(n, v) * 4; }
   return s;
 }
-export const pickQuest = (ctx, foe) => (!["mission", "crime"].includes(ctx.type) || ctx.beastId || ["beastRaw", "beast"].includes(foe) || !roll(42) ? null : ["hold", "escape", "protect", "rescue"][Math.floor(Math.random() * 4)]);
+/* what the log says about it afterwards. Nothing if there was no more to it than the fight */
+export function questSaid(b) {
+  const q = b.quest; if (!q) return null; const a = q.aim || {}; if (b.how === "lost") return a.lost || q.name + " was killed while you were trying to protect them";
+  if (!b.win) return null; if (b.how === q.k) return a.done || (q.k === "rescue" ? "You brought " + q.name + " home" : QUESTS[q.k].done);
+  return q.k === "protect" ? q.name + " is unharmed, and " + b.e.name + " was beaten" : q.k === "rescue" ? "You beat " + b.e.name + " and brought " + q.name + " home" : null;
+}
+/* the goal of a fight belongs to its story */
+export const pickQuest = (ctx, foe, y) => (!["mission", "crime"].includes(ctx.type) || ctx.beastId || ["beastRaw", "beast"].includes(foe) ? null : aimAt(ctx.aim || (ctx.story || {}).t, y));

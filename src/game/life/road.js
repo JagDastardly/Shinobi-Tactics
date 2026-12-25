@@ -88,7 +88,7 @@ export const ROAD_ACTS = {
       P(L, "You found " + c.sensei.name + " at the old training ground before dawn. They did not raise the alarm. They did not say much either.", "g");
       if (roll(roadSeen(c))) {
         c.infamy = cl((c.infamy || 0) + 3);
-        P(L, "Someone saw you on the way out.", "b");
+        P(L, "Somebody saw you when you left the place, and can describe you.", "b");
         newsItem(c, c.name + " was seen near " + vName2(roadHome(c)) + " before dawn. The village has not said who they came to see.", "BINGO BOOK");
       }
     },

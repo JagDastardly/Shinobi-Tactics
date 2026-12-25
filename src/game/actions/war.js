@@ -1,5 +1,5 @@
 /* actions/war */
-import { NAMED, NAMED_ERA, breakClan, eraIndex, eraOf, freshName, newsItem } from "../data/shinobi.js";
+import { NAMED, NAMED_ERA, eraIndex, eraOf, freshName, newsItem } from "../data/shinobi.js";
 import { champRoster, isDead, loyalTo, namedClan } from "../world/named.js";
 import { AH } from "../world/calendar.js";
 import { occupationCarry } from "../war/warroom.js";
@@ -11,6 +11,9 @@ import { P, cl, money, pick, roll, rr } from "../core/helpers.js";
 import { fieldOrder, fieldStart } from "../war/field.js";
 import { patrolEnc, patrolOdds, patrolPick, patrolStart } from "../adventure/patrol.js";
 import { FOLK_ROLES, folkDone, folkEnsure, folkReq, folkVisit } from "../life/folk.js";
+import { push } from "../clans/realm.js";
+import { ask } from "../systems/registry.js";
+import { wonOver } from "../systems/ruin.js";
 
 export function endWar(game, c, L) {
   const { endWar, setModal } = game;
@@ -18,12 +21,11 @@ export function endWar(game, c, L) {
   const w = c.war; const won = w.momentum >= 60;
   const clanFoes = (w.foes || []).filter((f) => f.kind === "clan").map((f) => f.key);
   if (won && clanFoes.length) {
-    const broke = [];
-    clanFoes.forEach((k, i) => { if (i === 0) return; if (breakClan(c, k, null)) broke.push(k); });
-    c.spoils = { clan: clanFoes[0], leader: (w.foes[0] || {}).leaderName || w.leaderName, war: w.name, also: broke };
-    if (!c.broken.includes(clanFoes[0])) c.broken.push(clanFoes[0]);
-    P(L, w.name + " is over. " + joinList(clanFoes.map((x) => "the " + x)) + " " + (clanFoes.length > 1 ? "are" : "is") + " broken and " + c.spoils.leader + " is kneeling in your compound.", "e");
-    newsItem(c, cap(w.side) + " has broken " + joinList(clanFoes.map((x) => "the " + x + " clan")) + ". " + c.spoils.leader + " was taken alive.", "WAR", true);
+    /* one lost war does not end a clan. It takes three, and then a decision: systems/ruin.js */
+    clanFoes.forEach((k) => { push(c, k, -14); ask("clanWonWar", c, k); });
+    c.spoils = { clan: clanFoes[0], leader: (w.foes[0] || {}).leaderName || w.leaderName, war: w.name, also: clanFoes.slice(1), n: wonOver(c, clanFoes[0]) };
+    P(L, w.name + " is over. You have beaten " + joinList(clanFoes.map((x) => "the " + x)) + ", and " + c.spoils.leader + " is your prisoner.", "e");
+    newsItem(c, cap(w.side) + " has beaten " + joinList(clanFoes.map((x) => "the " + x + " clan")) + ". " + c.spoils.leader + " was taken alive.", "WAR", true);
     c.standing = cl(c.standing + 20 + clanFoes.length * 4); c.ryo += 60000 + w.contribution * 20000 + (clanFoes.length - 1) * 40000;
     if (w.contribution >= 6) addTitle(c, "Victor of " + w.name);
     c.war = null;
@@ -240,7 +242,7 @@ export function warAct(game, kind) {
       if (roll(cl(36 + c.stats.int * 0.4 + c.stats.spd * 0.4, 10, 92))) {
         w2.momentum = cl(w2.momentum + rr(4, 9)); w2.contribution += 1; w2.intel = true;
         P(L, "You got inside " + w2.enemyName + "'s lines and came back with their order of battle. The next engagement will be on your terms.", "g");
-      } else { c.health = cl(c.health - rr(6, 16)); P(L, "You were spotted crossing back. Nothing gained but the scar.", "b"); }
+      } else { c.health = cl(c.health - rr(6, 16)); P(L, "You were seen on your way back across the border. You learned nothing over there, and you were wounded.", "b"); }
     }
     if (w2.momentum <= 0) endWar(c, L);
   });

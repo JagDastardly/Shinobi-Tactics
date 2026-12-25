@@ -160,7 +160,7 @@ export const VAULT_CODES = [
   { code: "DAWN", n: "An attack on the Vault from outside",
     trigger: "Anybody armed on the Iron road who should not be.",
     acts: ["The Land of Iron's samurai to the gate.", "Every inmate in the Deep sedated.", "The Arbiter informed within the hour."],
-    done: "Nobody has come for anybody in the Vault in thirty years. The Vault behaves as if somebody is always on the road." },
+    done: "Nobody has come for anybody in the Vault in thirty years. The guards still search every visitor." },
   { code: "FINAL SEAL", n: "Containment cannot be guaranteed",
     trigger: "Only when the Warden judges that an inmate will get out, and that nothing in the protocol can stop it.",
     acts: ["The Warden may end the inmate without a hearing.", "It is reported to the Arbiter of the Iron Scales within the hour, in writing, in full."],

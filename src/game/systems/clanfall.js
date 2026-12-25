@@ -1,6 +1,7 @@
 /* The night a clan falls, when it is your clan. History says that it happens (DOOM in data/realm.js); this says what happens
    to the people in your house. You are warned years before, you choose what to do about it, and the report names whoever
    lived and whoever did not. c.clanNight: { plan, y, lived: [], lost: [], n } */
+import { note } from "../core/facts.js";
 import { P, cl, loss, power, roll } from "../core/helpers.js";
 import { chron } from "../world/chronicle.js";
 import { provide } from "./registry.js";
@@ -9,7 +10,7 @@ import { queueScene, scenes } from "./scenes.js";
 const F = (n) => String(n).split(" ")[0], list = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
 /* everybody who sleeps in your house and could be found there */
 export function household(c) {
-  const out = [], add = (p, rel, g) => { if (p && p.name && p.alive !== false && !p.dead && !p.away && !p.estranged) out.push({ p, rel, g: p.gender || p.g || g }); };
+  const out = [], add = (p, rel, g) => { if (p && p.name && p.alive !== false && !p.dead && !p.away && !p.hostage && !p.estranged) out.push({ p, rel, g: p.gender || p.g || g }); };
   if (c.parents) { add(c.parents.f, "your father", "m"); add(c.parents.m, "your mother", "f"); } add(c.sibling, "your sibling"); add(c.spouse, c.gender === "f" ? "your husband" : "your wife", c.gender === "f" ? "m" : "f"); (c.kids || []).filter((k) => !k.relative && k.age < 26).forEach((k) => add(k, "your " + (k.gender === "f" ? "daughter" : "son"))); return out;
 }
 /* parents and spouses are not given an age. Everybody else is, and a newborn is 0 */
@@ -19,15 +20,15 @@ export const found = (c, plan) => Math.round(cl({ out: 10, watch: 42 - power(c) 
 const words = (n) => n + "% that your family is found. If they are, at least one of them dies.";
 const settle = (c, plan) => { c.clanNight = { ...(c.clanNight || {}), plan, risk: found(c, plan) }; };
 scenes({
-  "clan:warned": { who: false, head: "THE CLAN", t: (c, s) => "Something is coming for the " + (s.n || c.clan), d: (c) => { const h = household(c).map((x) => F(x.p.name)); return "The village and the clan have stopped talking to each other, and people think that it will end in blood. It may be a year away, or five. " + (h.length ? list(h) + (h.length > 1 ? " are" : " is") + " asleep in the next room." : "The house is quiet."); },
+  "clan:warned": { who: false, head: "THE CLAN", t: (c, s) => "Something is coming for the " + (s.n || c.clan), d: (c) => { const h = household(c).map((x) => F(x.p.name)); return "The village and the clan have stopped talking to each other. People think that somebody is going to attack the clan. It may happen in a year, or in five. " + (h.length ? list(h) + (h.length > 1 ? " are" : " is") + " asleep in the next room." : "Everybody in your family is out."); },
     a: (c) => [
-      { t: "Move your family out of the compound", s: words(found(c, "out")) + " The clan will think less of you.", e: (c2, L) => { settle(c2, "out"); c2.clanStanding = cl((c2.clanStanding || 0) - 8); P(L, "Two rooms over a rice shop, on the other side of the river. You told the clan that it was the damp.", "g"); } },
-      { t: "Stay, and keep watch at night", s: words(found(c, "watch")) + " The stronger you are, the safer they are.", e: (c2, L) => { settle(c2, "watch"); P(L, "You sleep in the hall now, against the door. Nobody has asked you why.", "n"); } },
-      { t: "Stay, and speak for the clan at the tower", s: words(found(c, "talk")) + " It may stop the whole thing.", e: (c2, L, s) => { settle(c2, "talk"); c2.clanNight.n = s.n; const k = ((c2.realm || {}).k || {})[s.n]; if (k) { k.off = (k.off || 0) + 9; k.p = cl(k.p + 5); } c2.standing = cl((c2.standing || 0) + 2); P(L, "They let you speak for an hour, and somebody wrote it down.", "n"); } },
+      { t: "Move your family out of the compound", s: words(found(c, "out")) + " The clan will think less of you.", e: (c2, L) => { settle(c2, "out"); c2.clanStanding = cl((c2.clanStanding || 0) - 8); P(L, "You moved your family into two rooms over a rice shop on the other side of the river. You told the clan that the old house was damp.", "g"); } },
+      { t: "Stay, and keep watch at night", s: words(found(c, "watch")) + " The stronger you are, the safer they are.", e: (c2, L) => { settle(c2, "watch"); P(L, "You sleep in front of the door now, so that nobody can come in without waking you.", "n"); } },
+      { t: "Stay, and speak for the clan at the Kage's office", s: words(found(c, "talk")) + " It may stop the whole thing.", e: (c2, L, s) => { settle(c2, "talk"); c2.clanNight.n = s.n; const k = ((c2.realm || {}).k || {})[s.n]; if (k) { k.off = (k.off || 0) + 9; k.p = cl(k.p + 5); } c2.standing = cl((c2.standing || 0) + 2); P(L, "You spoke for the clan at the Kage's office for an hour. Somebody wrote it down, and nobody answered.", "n"); } },
     ] },
 });
 /* returns what to print for this person, or null when it is not their clan or their story is already written */
-provide("clanWarned", (c, n) => { if (c.canonId || c.age < 14 || !household(c).length) return false; return queueScene(c, "clan:warned", { n }); });
+provide("clanWarned", (c, n) => { if (c.canonId || c.age < 14 || !household(c).length) return false; note(c, "warn"); return queueScene(c, "clan:warned", { n }); });
 provide("clanNight", (c, L, n, D) => {
   if (c.canonId) return null; const home = household(c), N = c.clanNight || {}, young = c.age < 14, now = found(c, N.plan || (young ? "talk" : "none")), risk = N.risk === undefined ? now : Math.min(now, N.risk) /* what was said on the button, or better if you have grown since */, hit = home.length > 0 && roll(risk); const lost = [];
   /* the button says that somebody dies if they are found. When every roll misses, it is the oldest of them */
@@ -36,8 +37,8 @@ provide("clanNight", (c, L, n, D) => {
   c.clanNight = { ...N, n, y: c.year, lived: lived.map((x) => x.p.name), lost: lost.map((x) => x.p.name) };
   const house = !home.length ? "" : !lost.length ? " One house was passed over. " + list(lived.map((x) => x.p.name)) + (lived.length > 1 ? " are" : " is") + " alive." : " " + list(lost.map((x) => x.p.name)) + (lost.length > 1 ? " were" : " was") + " among the dead." + (lived.length ? " " + list(lived.map((x) => x.p.name)) + (lived.length > 1 ? " live." : " lives.") : "");
   const news = (D.most || D.t) + house; chron(c, { cat: "villages", big: true, line: c.name, txt: news });
-  P(L, (N.plan === "watch" ? "You were in the hall, awake, when the street went quiet. " : N.plan === "out" ? "You were in the rooms over the rice shop, and heard it from across the river. " : "You were on a mission, three days from home. ") + (D.most || D.t), "b");
-  if (home.length && !lost.length) P(L, (N.plan === "out" ? "They were in the two rooms over the rice shop. " : N.plan === "watch" ? "There was a footprint in the hall, facing the door. Nobody had opened it. " : "Every door in the street was open except yours. ") + "Your family is alive: " + list(lived.map((x) => x.rel + ", " + F(x.p.name))) + "." + (N.plan === "out" ? "" : " You do not know why they were spared."), "e");
+  P(L, (D.intro ? D.intro : N.plan === "watch" ? "You were awake in the hall when the attack began. " : N.plan === "out" ? "You were in the rooms over the rice shop, and heard the attack from across the river. " : "You were on a mission, three days away from home. ") + (D.most || D.t), "b");
+  if (home.length && !lost.length) P(L, (D.safe ? D.safe[N.plan === "out" ? "out" : "watch"] : N.plan === "out" ? "Your family was in the two rooms over the rice shop. " : N.plan === "watch" ? "Somebody had been standing in your hall, but had not opened the door. " : "The attackers went into every house in the street except yours. ") + "Your family is alive: " + list(lived.map((x) => x.rel + ", " + F(x.p.name))) + "." + (N.plan === "out" || D.safe ? "" : " You do not know why they were spared."), "e");
   if (lost.length) { P(L, "They came to your house too. You have lost " + list(lost.map((x) => x.rel + ", " + F(x.p.name))) + "." + (lived.length ? " " + list(lived.map((x) => F(x.p.name))) + " hid, and " + (lived.length > 1 ? "were" : "was") + " not found." : ""), "b"); const near = lost[0]; loss(c, L, near.p.name, { g: near.g, how: "killed" }); c.lostSomeone = (c.lostSomeone || 0) + lost.length - 1; }
   if (!home.length) P(L, "There was nobody left in your house for them to find.", "b");
   return news;

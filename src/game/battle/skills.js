@@ -10,6 +10,7 @@ import { GROUND, SEEN, missHere, multHere, seenOf } from "../combat/rules.js";
 import { REACTIONS, reactionOf } from "../combat/effects.js";
 import { isBig } from "../combat/fight.js";
 import { whoLine } from "../core/know.js";
+import { inHand } from "../core/affinity.js";
 
 /* the battle menu, in order. `is` decides which techniques belong; the first match wins. */
 export const SKILL_CATS = [
@@ -73,6 +74,7 @@ export function skillFacts(name0, move, ctx) {
     if (isBig(m)) warn.push("Takes a turn to form and lands on the next, half as hard again. A hard hit or an interruption can stop it.");
     does.push(cat.k === "tai" ? "Strongest at close range, weak at long." : cat.k === "gen" ? "Strongest at mid or long range." : m.kind === "nin" ? "Strongest at long range, awkward up close." : "Range makes no difference.");
     if (e && m.nature && e.nature) { const nm = natMult(m.nature, e.nature, e.natures); if (nm > 1.15) does.push(m.nature + " beats their " + e.nature + "."); else if (nm < 0.85) warn.push("Their " + e.nature + " blunts " + m.nature + "."); }
+    if (m.nature && m.kind === "nin" && p && p.hand) { const k = inHand(p.hand, m.nature); if (k > 1.005) does.push("You practise only one release, so it hits " + Math.round((k - 1) * 100) + "% harder."); else if (p.hand.late.some((x) => partsOf(m.nature).includes(x))) warn.push("You learned this release and were not born with it: " + Math.round((1 - k) * 100) + "% weaker."); else if (k < 0.995) warn.push("Your weak affinity makes it " + Math.round((1 - k) * 100) + "% weaker."); }
     if (m.nature && partsOf(m.nature).length) does.push(m.nature + ". " + matchLine(m.nature) + " Thrown at a nature it beats while they are still forming it, it puts it out.");
   } else if (m.kind === "heal") {
     does.push(m.pow >= 900 ? "Heals you completely." : "Heals you for up to " + (m.pow || 20) + " HP."); does.push("Stops bleeding and poison, and you go on mending for two turns.");
@@ -82,6 +84,9 @@ export function skillFacts(name0, move, ctx) {
     if (E === "atk") does.push("Attack up 60% on your next turn and 30% on the one after.");
     if (E === "def") does.push("Closes your guard for this turn, and leaves a shield worth an eighth of your health. It does not stop illusions.");
     if (E === "acc") does.push("For three turns your attacks are much harder to dodge, you read the enemy better, and tricks fool you less. Steadies you.");
+    if (E === "ckback") does.push("Gives you back almost half of your chakra.");
+    if (E === "grow") does.push("Attack and guard rise for the next turns, and you get some of your health back.");
+    if (E === "red") { does.push("Everything rises as far as it can, and all of your chakra comes back."); warn.push("It can kill you after the fight. The chance is on your clan page."); }
     if (E === "sage") does.push("Attack, guard and aim all rise for the next two turns.");
     if (E === "baryon") does.push("Attack and aim up sharply. It burns 8% of your health every turn for five turns.");
     if (E === "gate") { does.push("Attack up 90% on your next turn, fading over two more."); warn.push("Costs 10 HP."); }

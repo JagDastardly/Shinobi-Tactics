@@ -8,7 +8,7 @@ import { chron } from "../world/chronicle.js";
 import { addTitle, villageExists } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { yoursBeast, there } from "../world/incidents.js";
-import { learn, P, STAT_KEYS, cl, natureCap, pick, power, roll, rr } from "../core/helpers.js";
+import { learn, P, STAT_KEYS, cl, natureBlock, natureOdds, pick, power, roll, rr } from "../core/helpers.js";
 import { isPlayerNamed } from "../world/court.js";
 import { door, tried, worn } from "../core/growth.js";
 import { grade } from "../core/grades.js";
@@ -283,30 +283,14 @@ export function eyeTick(c, L) {
 
 
 /* ============================ ALL FIVE, AND THREE AT ONCE ============================
-   Every body can take two natures. Past that it is rank, an eye that reads them, or years of
-   raw work: Ninjutsu, Chakra and Control high enough to hold one more without it tearing. The
-   Rinnegan and Six Paths chakra hold all five by nature. Hold fire, wind and earth at once and
-   you can try to force them into one shape: the Kekkei Tota. */
+   Releases are settled at birth (core/affinity.js), and a few can be learned later. The Rinnegan and Six Paths chakra
+   hold all five by themselves. Hold fire, wind and earth at once and you can try to force them into one shape: the Kekkei Tota. */
 export const baseNatures = (c) => (c.natures || []).filter((n) => NATURES.includes(n)).length;
 
-export const NATURE_TIERS = {
-  3: { why: "Jonin rank, or Ninjutsu at B", ok: (c) => c.rank >= 4 || c.stats.nin >= 45, now: (c) => "Yours: Ninjutsu " + grade(c.stats.nin) },
-  4: { why: "Kage rank, a three-tomoe Sharingan, or Ninjutsu and Chakra at A", ok: (c) => c.rank >= 6 || (c.eye && c.eye.t === "Sharingan" && (c.eye.lv || 0) >= 3) || (c.stats.nin >= 60 && c.stats.cha >= 60),
-    now: (c) => "Yours: Ninjutsu " + grade(c.stats.nin) + ", Chakra " + grade(c.stats.cha) },
-  5: { why: "the Rinnegan, Six Paths chakra, or Ninjutsu and Chakra at S and Control at A", ok: (c) => !!(c.eye && c.eye.rinnegan) || !!c.sixPaths || (c.stats.nin >= 75 && c.stats.cha >= 75 && c.stats.con >= 60),
-    now: (c) => "Yours: Ninjutsu " + grade(c.stats.nin) + ", Chakra " + grade(c.stats.cha) + ", Control " + grade(c.stats.con) },
-};
-
-export const NATURE_WORD = ["", "first", "second", "third", "fourth", "fifth"];
-
 export function natureLine(c) {
-  const held = baseNatures(c), cap = natureCap(c);
-  const have = (c.natures || []).filter((n) => NATURES.includes(n));
-  if (held >= 5) return "You hold all five: " + joinList(have) + ".";
-  const head = "You hold " + held + " of 5" + (have.length ? " (" + joinList(have) + ")" : "") + ". ";
-  if (held < cap) return head + "Your body can take a " + NATURE_WORD[held + 1] + " now. It is a year's work and it does not always take.";
-  const t = NATURE_TIERS[held + 1];
-  return head + "A " + NATURE_WORD[held + 1] + " needs " + t.why + " (" + t.now(c) + ").";
+  const have = (c.natures || []).filter((n) => NATURES.includes(n)); if (!have.length) return "You will find out what you were born with when you get your chakra paper, at eight.";
+  const late = (c.lateNats || []).filter((n) => have.includes(n)), born = have.filter((n) => !late.includes(n)), no = natureBlock(c);
+  return "You were born with " + joinList(born) + (late.length ? " and learned " + joinList(late) : "") + ". " + (have.length >= 5 ? "There is nothing left to learn." : no ? no + "." : "You can learn " + (c.relAim && !have.includes(c.relAim) ? c.relAim : late.length ? "another one" : "one more") + ". It works in about " + natureOdds(c) + " of 100 years, and more often after every failed one.");
 }
 
 /* the Rinnegan does not learn the five. it simply has them. */
@@ -315,7 +299,7 @@ export function natureAll(c, L, why) {
   if (!add.length) return;
   c.natures = (c.natures || []).concat(add);
   addTitle(c, "Master of Five Natures");
-  P(L, (why || "All five natures answer you now.") + " " + joinList(add) + " Release " + (add.length === 1 ? "is" : "are") + " yours.", "e");
+  P(L, (why || "All five releases answer you now.") + " " + joinList(add) + " Release " + (add.length === 1 ? "is" : "are") + " yours.", "e");
 }
 
 export const KEKKEI_TOTA = [
@@ -331,7 +315,7 @@ export const totaTeacher = (c, k) => (!c.rogue && c.village === k.v ? k.teach.fi
 export function totaOdds(c, k) {
   if (k.of.some((n) => !(c.natures || []).includes(n))) return 0;
   const over = Object.entries(k.need).reduce((a, [s, v]) => a + (c.stats[s] - v), 0);
-  return Math.round(cl(12 + over * 0.7 + (totaTeacher(c, k) ? 25 : 0) + (c.polymath ? 10 : 0) + (c.totaTries || 0) * 4, 3, 85));
+  return Math.round(cl(12 + over * 0.7 + (totaTeacher(c, k) ? 25 : 0) + (k.of.every((n) => (((c.myClan || {}).kg || {}).nats || []).includes(n)) ? 25 : 0) + (c.polymath ? 10 : 0) + (c.totaTries || 0) * 4, 3, 85));
 }
 
 /* a moment that is not an eye still gets the same screen */
@@ -352,7 +336,7 @@ export function totaForge(c, L, name) {
     P(L, pick([
       "The three would not hold one shape. The cube came apart in your hands and took a strip of skin with it.",
       "Fire and earth held. Wind slipped, and the whole thing went off sideways into a hillside that is not there any more.",
-      "A season of trying to keep three natures in one breath. Closer than last time. Not close enough.",
+      "A season of trying to keep three releases in one breath. Closer than last time. Not close enough.",
     ]) + (t ? " " + NAMED[t].name + " watched, and said it was closer than they had been at your age." : "") + " −" + d + " health.", "b");
     return;
   }
@@ -367,7 +351,7 @@ export function totaGrant(c, L, name) {
   addTitle(c, "Kekkei Tota: " + k.n);
   const story = (t ? NAMED[t].name + " stood over you for the last of it. " : "") + "Fire, wind and earth stop being three things. For a moment there is a small, bright cube between your hands, and then there is nothing where the boulder was.";
   P(L, story, "e");
-  newsItem(c, c.name + " has been seen using " + k.n + ". It is a Kekkei Tota, three natures at once, and the list of people who have ever held one is very short.", "BINGO BOOK", true);
+  newsItem(c, c.name + " has been seen using " + k.n + ". It is a Kekkei Tota, three releases at once, and the list of people who have ever held one is very short.", "BINGO BOOK", true);
   chron(c, { txt: c.name + " forged the Kekkei Tota " + k.n + " out of fire, wind and earth.", cat: "legend", big: true, line: c.name });
   powerShow(c, { stage: "tota", nat: k.of, head: "THREE BECOME ONE", title: "Kekkei Tota: " + k.n, story, gains: [["Ninjutsu", 8], ["Control", 6]], unlock: k.j.slice(), next: "There is nothing past this but the Kekkei Mora, and nobody alive holds one.", btn: "HOLD IT", btn2: null, dh: 0, k: "tota" });
 }
@@ -400,7 +384,7 @@ export function rinneganOpen(c, L, how) {
   P(L, story, "e");
   newsItem(c, c.name + " has been seen with the Rinnegan. An Uchiha with those eyes is the thing every village has a contingency for and none of them think will work.", "BINGO BOOK", true);
   chron(c, { txt: c.name + " awakened the Rinnegan" + (how === "sage" ? ", touched by the Sage of Six Paths" : how === "late" ? ", years after the Senju cells" : " through Senju cells") + ".", cat: "legend", big: true, line: c.name });
-  eyeShow(c, { stage: "rin", lv: 3, mk: null, k: how, uchiha: true, head: "THE EYE OF THE SAGE", title: "Rinnegan", story, gains: [["Ninjutsu", 12], ["Chakra", 10]], unlock: grant.concat(["All five natures"]), btn: how === "sage" ? "TAKE WHAT HE GAVE YOU" : "STAND UP", btn2: null, dh: 0 });
+  eyeShow(c, { stage: "rin", lv: 3, mk: null, k: how, uchiha: true, head: "THE EYE OF THE SAGE", title: "Rinnegan", story, gains: [["Ninjutsu", 12], ["Chakra", 10]], unlock: grant.concat(["All five releases"]), btn: how === "sage" ? "TAKE WHAT HE GAVE YOU" : "STAND UP", btn2: null, dh: 0 });
   return true;
 }
 
@@ -474,15 +458,16 @@ export function kageTargets(c) {
   }).filter(Boolean);
 }
 
+const topSkill = (c) => Math.max(...Object.values(c.stats || { a: 0 }));
 export const WAYS = {
   strongest: { n: "The Strongest Shinobi", tag: "THE WAY OF THE STRONGEST", col: "#e2b553",
     d: "Not the Kage, not the richest, not the most loved. The one nobody alive can beat.",
     steps: [
       { id: "s1", n: "Stand out from your year", d: "Reach power B.", ok: (c) => power(c) >= 45, now: (c) => "power " + grade(power(c)) + ", needs B", gain: { tai: 3, nin: 3 } },
-      { id: "s2", n: "Three natures", d: "Hold three chakra natures.", ok: (c) => baseNatures(c) >= 3, now: (c) => baseNatures(c) + "/3", gain: { nin: 4, cha: 3 } },
+      { id: "s2", n: "One thing better than anybody", d: "Bring one skill to A.", ok: (c) => topSkill(c) >= 60, now: (c) => "best skill " + grade(topSkill(c)) + ", needs A", gain: { nin: 4, cha: 3 } },
       { id: "s3", n: "A name in the book", d: "Kill someone the Bingo Book lists by name.", ok: (c) => (c.legendaryKills || []).length >= 1, now: (c) => (c.legendaryKills || []).length + "/1", gain: { spd: 4, str: 3 } },
       { id: "s4", n: "A power nobody teaches", d: "Sage Mode, the Sixth Gate, a Mangekyo or Rinnegan, a beast you can talk to, a Kekkei Tota, or the Curse Mark's second state.", ok: legendaryPower, now: () => "", gain: { cha: 6, con: 4 } },
-      { id: "s5", n: "All five natures", d: "Hold every chakra nature.", ok: (c) => baseNatures(c) >= 5, now: (c) => baseNatures(c) + "/5", gain: { nin: 6, con: 4 } },
+      { id: "s5", n: "Win when you should lose", d: "Win 25 fights against people who are at least as strong as you.", ok: (c) => (c.upsets || 0) >= 25, now: (c) => Math.min(25, c.upsets || 0) + "/25", gain: { nin: 6, con: 4 } },
       { id: "s6", n: "Power SS", d: "Strong enough that the top of the Bingo Book is a list of people you could beat.", ok: (c) => power(c) >= 88, now: (c) => "power " + grade(power(c)) + ", needs SS", gain: { tai: 4, nin: 4, gen: 4 } },
       { id: "s7", n: "Beat the strongest alive", d: "Challenge whoever stands highest in the Bingo Book, in front of witnesses, and win.", ok: (c) => !!(c.way && c.way.top), now: () => "", final: true },
     ] },

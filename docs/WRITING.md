@@ -19,4 +19,5 @@
 15. **Join sentences that belong together,** with because, but, so, when or after. A line cut short to sound heavy is still drama.
 16. **Check the logic.** Who knows this, how do they know it, and does the next sentence contradict it?
 17. **Every fact in a line comes from something the game has recorded,** or is something that nothing later can contradict.
-18. **Call people and places what they are.** The Hokage, the council, the mission desk. "The tower" meant all three, and nobody who had not written it could know. The game still says it about 230 times; those lines are part of Update 20, stage 1.
+18. **Call people and places what they are.** The Hokage, the council, the mission desk. "The tower" meant all three, and nobody who had not written it could know. The game no longer uses it.
+19. **A summary stands by itself.** Whoever reads one line in the log, a year later and without the window it came from, can tell who it was, what the problem was, what you did and how it ended. Not: "The village is still there." But: "You talked the owner of the dam into opening it, and the village has water again." If the interesting part is a small detail, it comes after the facts and never instead of them.

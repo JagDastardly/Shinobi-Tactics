@@ -10,6 +10,7 @@ export const houses = (c) => [c.clan, (c.kin || {}).half, c.house0, c.adopted].f
 /* does this blood run in them? */
 export function hasBlood(c, w) {
   if (!w || c.canonId || (c.cheats || {}).anyArt) return true;
+  if (w.far && (c.far || {})[w.far]) return true;
   if (w.house && houses(c).includes(w.house)) return true;
   if (w.eye && c.eye && (c.eye.t === w.eye || (w.eye === "Sharingan" && c.eye.rinnegan))) return true;
   if (w.kg && (c.kg === w.kg || houses(c).some((h) => (CLANS.find((x) => x.n === h) || {}).kg === w.kg && h === c.clan && c.kg === w.kg))) return true;
@@ -19,11 +20,11 @@ export function hasBlood(c, w) {
 }
 /* 1 for somebody who does it as it is meant to be done, less for somebody without the blood, 0 for not at all */
 export function fit(c, name) { const w = WHO[name]; if (!w || hasBlood(c, w) || (c.oldArts || []).includes(name)) return 1; return w.only ? 0 : w.soft || 1; }
-const whose = (w) => (w.eye ? "the " + w.eye : w.house ? "the " + w.house : w.kg ? w.kg : w.nature);
+const whose = (w) => (w.eye ? "the " + w.eye : w.house ? "the " + w.house : w.kg ? w.kg : w.far ? w.far : w.nature);
 /* said on every label: who it is for, and what it is worth to you */
 export function whoLine(c, name) {
   const w = WHO[name]; if (!w) return ""; const f = c ? fit(c, name) : null;
-  if (w.only) return w.eye ? "Needs " + whose(w) + "." : w.nature ? "Needs " + w.nature + " in the blood." : w.house ? "Only for " + whose(w) + "." : "Only for those born with " + whose(w) + ".";
+  if (w.only) return w.eye ? "Needs " + whose(w) + "." : w.nature ? "Needs " + w.nature + " in the blood." : w.house ? "Only for " + whose(w) + "." : (w.far ? "Only for those who have learned the art: " : "Only for those born with ") + whose(w) + ".";
   return "Made for " + whose(w) + "." + (f !== null && f < 1 ? " Without that it is " + (w.soft <= 0.65 ? "much " : "") + "weaker." : f === 1 ? "" : " Anybody can learn it, and it is weaker without the blood.");
 }
 /* how far a house opens its scrolls: by your place in it */
@@ -38,6 +39,7 @@ export function open(c, o = {}) {
   /* what runs in the blood goes one step further than what the village teaches, for a jonin who has the house behind them */
   const far = Math.max(cap, c.rank >= 4 || c.rogue ? Math.min(5, houseTier(c)) : 0); if (c.eye) take(c.eye.t, far); if (c.kg && JUTSU[c.kg]) take(c.kg, c.myClan && c.kg === c.myClan.kg.name ? cap : far);
   if ((c.houseArts || []).length) take("the family", c.age < 8 ? 0 : Math.max(cap, 3) + (c.rank >= 4 ? 1 : 0)); /* what somebody before you invented */
+  Object.keys(c.far || {}).forEach((n) => take(n, far));
   const also = c.kg && (CLANS.find((x) => x.n === c.clan) || {}).also; if (also) take(also, far);
   if (c.clan && c.clan !== "Civilian-born" && !c.rogue && JUTSU[c.clan] && !c.myClan) take(c.clan, Math.min(houseTier(c), Math.max(2, c.rank >= 4 ? 5 : c.rank >= 3 ? 4 : 2)));
   /* what somebody has shown you, whatever your rank: systems/shown.js. Nobody teaches you these in passing, so not when o.ready */

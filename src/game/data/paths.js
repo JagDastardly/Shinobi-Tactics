@@ -9,7 +9,7 @@ export const THEMES = {
   body: { n: "The Eight Gates", d: "Ask Taijutsu masters about pushing the body past its limits." },
   wild: { n: "Sage arts", d: "Ask hermits and people who have contracts with animals." },
   blood: { n: "Bloodlines and eyes", d: "Search family records and shrines." },
-  craft: { n: "Rare releases", d: "Ask shinobi who combine chakra natures." },
+  craft: { n: "Rare releases", d: "Ask shinobi who combine chakra releases." },
   dark: { n: "Forbidden arts", d: "Ask about cursed marks, seals and tailed beasts." },
 };
 export const PATHS = {
@@ -65,7 +65,7 @@ export const PATHS = {
     price: "It takes many years, and whoever teaches you will expect you to teach it to somebody.",
     lead: "There is a perfectly square hole in a cliff near the border, as big as a house, with nothing at the bottom of it. Somebody has been leaving flowers next to it. They leave them in spring.",
     follow: "You waited there in spring. She is about eighty. She looked at your hands before she looked at you.",
-    steps: [["Persuade her to teach it", "She said no for a year. Then she said that she was tired of saying no. She wants the roof mended, and for you never to tell anybody where the house is."], ["Hold two natures and add the third", "You have lost most of a fingernail and one good coat. The three of them stayed together for as long as it takes to blink."], ["Give it a shape", "It has to be a box, or a ball, or a cone. She does not know why. Hers is a box because her teacher's was."]],
+    steps: [["Persuade her to teach it", "She said no for a year. Then she said that she was tired of saying no. She wants the roof mended, and for you never to tell anybody where the house is."], ["Hold two releases and add the third", "You have lost most of a fingernail and one good coat. The three of them stayed together for as long as it takes to blink."], ["Give it a shape", "It has to be a box, or a ball, or a cone. She does not know why. Hers is a box because her teacher's was."]],
     trial: { t: "Make one, and let it go", d: "She has put a teapot on a rock. It is a good teapot.", ways: [["small", "Make it as small as you can", "Control. It only has to be big enough for the teapot.", "con", 4, 14], ["big", "Make it as big as you can", "It might be easier to hold if there is more of it.", "cha", -2, 26]] },
     fail: "It came apart before you could let go of it, and took some skin along. She swept up, and put the teapot back." },
   blaze: { n: "Blaze Release", theme: "blood", d: "Shaping the black fire of the Mangekyo with your hands, so that it goes where you put it.",

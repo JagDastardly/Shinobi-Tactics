@@ -17,7 +17,7 @@ const words = ["six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thir
 export const ageWord = (n) => words[n - 6] || String(n);
 
 const atWar = (c, vid) => atWarWith(c, vid).length > 0 || (!!c.war && vid === c.village) || !!greatWarAt(c.year);
-const kageOf = (c, vid) => { const ln = c.line && c.line[vid]; return (ln && ln.current && ln.current.name) || (c.kages && c.kages[vid] && c.kages[vid].name) || "the tower"; };
+const kageOf = (c, vid) => { const ln = c.line && c.line[vid]; return (ln && ln.current && ln.current.name) || (c.kages && c.kages[vid] && c.kages[vid].name) || "the Kage's office"; };
 
 /* where a village's law is heading, and why */
 function pull(c, vid) {
@@ -90,7 +90,7 @@ onYear("graduation age", (c, L) => {
   /* what a low age costs the village that keeps it, and what a high one buys */
   if (mine && c.vil) {
     const a = gradAge(c);
-    if (a <= 9) { c.vil.shinobi += (10 - a) * 12; c.vil.morale = cl(c.vil.morale - (10 - a)); if (roll((10 - a) * 6)) P(L, pick(["A cell of " + ageWord(a) + "-year-olds did not come back from the border. You signed the age and you signed the letters.", "A mother stood outside the tower all day with a headband that had come home by itself."]), "b"); }
+    if (a <= 9) { c.vil.shinobi += (10 - a) * 12; c.vil.morale = cl(c.vil.morale - (10 - a)); if (roll((10 - a) * 6)) P(L, pick(["A squad of " + ageWord(a) + "-year-olds was killed at the border. It was your decision to let them graduate so young.", "A mother stood in front of the Kage's office all day with the headband of her child, who is dead."]), "b"); }
     if (a >= 13) { c.vil.morale = cl(c.vil.morale + 1); c.vil.shinobi = Math.max(40, c.vil.shinobi - (a - 12) * 6); }
   }
 });
@@ -103,11 +103,11 @@ export function gradVote(c, to) {
 }
 export function signGradLaw(c, L, to) {
   const from = gradAge(c); if (to === from) return;
-  if (!roll(gradVote(c, to))) { P(L, "The council read it twice and voted it down. " + (to < from ? "One of them asked how old your own children are." : "One of them asked who holds the border while they are still in school."), "b"); return; }
+  if (!roll(gradVote(c, to))) { P(L, "The council read your law and voted against it. " + (to < from ? "One of them asked how old your own children are." : "One of them asked who will guard the border while they are still at school."), "b"); return; }
   const why = to < from ? (c.war ? "the war will not wait for them to grow up" : "the village needs shinobi") : "children are worth more than headbands";
   setGradLaw(c, L, c.village, to, c.name, why);
   if (c.vil) c.vil.morale = cl(c.vil.morale + (to < from ? -4 : 5));
   const ph = c.phil || (c.phil = {}); ph.mercy = cl((ph.mercy || 0) + (to < from ? -8 : 8), -100, 100);
-  remember(c, "the tower", to < from ? "You lowered the age they send children out" : "You kept children in school longer", to < from ? -3 : 3);
+  remember(c, "the Kage's office", to < from ? "You lowered the age they send children out" : "You kept children in school longer", to < from ? -3 : 3);
   P(L, "It is law. From this year " + vName2(c.village) + " graduates its students at " + ageWord(to) + ".", to < from ? "n" : "g");
 }

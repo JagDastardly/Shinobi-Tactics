@@ -34,6 +34,7 @@ import { historyBeasts, historyEras, historyJutsu, historyLine, historyPeople, h
 import { Chip, Icon, ON, glass } from "../ui/art.jsx";
 import { Modal, Row } from "../ui/pieces.jsx";
 import { grade } from "../core/grades.js";
+import { pageNamed, pageOf } from "../systems/page.js";
 
 export function bingoModal(game) {
   const { modal, c, accent, setModal, pw, clearUi, indictScopeOf, openIndict, openVault, bookAct, setAmnestyFor,
@@ -51,7 +52,7 @@ export function bingoModal(game) {
       .sort((a2, b2) => lvlOf(c, b2) - lvlOf(c, a2));
     return (
       <Modal wide title="BINGO BOOK" accent={c.rogue ? T.blood : accent} onClose={() => setModal(null)}>
-        <p style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-1">The names that define {ERA.n}. Beat one and you take their signature technique off them.</p>
+        <p style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-1">The names that define {ERA.n}. Beat one and spare them, and you may be able to make them teach you.</p>
         <p style={{ color: T.dim }} className="text-xs mb-3">
           {c.rogue ? "As a missing-nin they are hunting you as well. Expect visitors." : "Challenging your own village's names is a duel, not a crime."} Your power: {grade(pw)}.
         </p>
@@ -62,12 +63,13 @@ export function bingoModal(game) {
               <div>
                 <div className="text-sm font-bold">{c.name}{c.epithet ? ": " + c.epithet : ""}</div>
                 <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mt-0.5">
-                  {(BINGO_TIERS.find((t) => t.r === (c.bingo || "C")) || {}).d || "a nuisance with a name"}.
+                  {cap((BINGO_TIERS.find((t) => t.r === (c.bingo || "C")) || {}).d || "a nuisance with a name")}.
                   {c.bounty ? " Bounty " + money(c.bounty) + (c.bountyLog && c.bountyLog.year === c.year && c.bountyLog.gain ? " (up " + money(c.bountyLog.gain) + " this year)" : "") + "." : ""}
                 </div>
               </div>
               <div style={{ color: T.blood, fontSize: 12, whiteSpace: "nowrap" }} className="font-bold">Lvl {grade(pw)}</div>
             </div>
+            <div data-page="you" style={{ color: T.soft, fontFamily: SERIF, fontSize: 13.5, lineHeight: 1.5 }} className="mt-2 pt-2">{pageOf(c).map((x) => <p key={x} className="mb-1">{x}</p>)}</div>
           </div>
         )}
         {c.wrongful && (
@@ -180,7 +182,7 @@ export function bingoModal(game) {
                 return (
                   <div style={{ ...glass(), marginLeft: 14, marginBottom: 8 }} className="p-3 sl-panel-in">
                     <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".22em" }} className="font-bold mb-1.5">THE WHOLE FILE</div>
-                    <div style={{ color: T.soft, fontFamily: SERIF, fontSize: 12, lineHeight: 1.45, marginBottom: 6 }}>{f.desc}</div>
+                    <div data-page={id} style={{ color: T.soft, fontFamily: SERIF, fontSize: 13.5, lineHeight: 1.5, marginBottom: 6 }}>{[f.desc].concat(pageNamed(c, id)).map((x) => <p key={x} className="mb-1">{x}</p>)}</div>
                     {f.village || f.clan ? (
                       <div style={{ color: T.dim, fontSize: 12, marginBottom: 6 }}>
                         {[f.clan ? "Of the " + f.clan : null, f.village ? vName2(f.village) : null, "Level " + grade(f.lvl)].filter(Boolean).join(" · ")}
@@ -700,15 +702,15 @@ export function hubModal(game) {
               </div>
             ))}
             <H col={T.gold}>HOW THEY ARE REMEMBERED</H>
-            <p style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">Four versions of every life that mattered. Somewhere there is an archive that will settle it, and it opens when it opens.</p>
-            {!Object.keys((c.ag || {}).rep || {}).length && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">Nobody has been dead long enough to be argued about.</div>}
+            <p style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">What the lives of people who have died were about, and what is said of them now.</p>
+            {!Object.keys((c.ag || {}).rep || {}).length && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">Nobody yet.</div>}
             {Object.values((c.ag || {}).rep || {}).sort((a, b) => (b.y || 0) - (a.y || 0)).slice(0, 8).map((r) => (
               <div key={r.name} className="mb-2 sl-rep" style={{ background: T.panel2, border: "1px solid " + (isAncestor(c, r.name) ? G + "66" : T.line), borderRadius: 10, padding: "8px 11px" }}>
-                <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 14 }} className="font-bold">{r.name}</span><span style={{ color: T.dim, fontSize: 12 }}>{isAncestor(c, r.name) ? "your " + (relOf(c, r.name) || "family") + " · " : ""}died {r.y}{r.phil && r.phil.n !== "No philosophy" ? " · " + r.phil.n : ""}</span></div>
+                <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 14 }} className="font-bold">{r.name}</span><span style={{ color: T.dim, fontSize: 12 }}>{isAncestor(c, r.name) ? "your " + (relOf(c, r.name) || "family") + " · " : ""}died {r.y}{!r.way && r.phil && r.phil.n !== "No philosophy" ? " · " + r.phil.n : ""}</span></div>
                 <div className="grid gap-2 mt-1" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
-                  {[["WHAT THEY WERE", r.actual], ["WHAT PEOPLE SAY", r.pub + (r.pub2 ? " " + r.pub2 : "")], ["THE OFFICIAL LINE", r.off], ["THE FAMILY SAYS", r.fam || "—"]].map(([h2, t2]) => <div key={h2}><div style={{ color: T.dim, fontSize: 12, letterSpacing: ".16em" }} className="font-bold">{h2}</div><div style={{ color: T.soft, fontFamily: SERIF, fontSize: 12 }}>{t2}</div></div>)}
+                  {r.way ? <><div style={{ gridColumn: "1 / -1", color: T.soft, fontFamily: SERIF, fontSize: 13.5 }}><b style={{ color: T.text }}>{r.way.n}.</b> {r.way.o}{r.way.why.map((q) => <div key={q.t} style={{ fontSize: 13, marginTop: 3 }}><span style={{ color: T.gold }}>{q.a === undefined ? "In all" : "At " + q.a}</span> {q.t}.</div>)}</div>{(r.says || []).slice(0, 3).map((v) => <div key={v.n}><div style={{ color: T.dim, fontSize: 12.5 }}><b>{v.n}</b>, {v.who.charAt(0).toLowerCase() + v.who.slice(1)}</div><div style={{ color: T.soft, fontFamily: SERIF, fontSize: 13 }}>{/^what the/i.test(v.who) ? v.t : "“" + v.t + "”"}</div></div>)}</> : [["What they were", r.actual], ["What people say", r.pub + (r.pub2 ? " " + r.pub2 : "")], ["The official version", r.off], ["What the family says", r.fam]].filter((x) => x[1]).map(([h2, t2]) => <div key={h2}><div style={{ color: T.dim, fontSize: 12.5 }} className="font-bold">{h2}</div><div style={{ color: T.soft, fontFamily: SERIF, fontSize: 13 }}>{t2}</div></div>)}
                 </div>
-                {r.archive && <div style={{ color: r.archive.found ? T.gold : T.dim, fontFamily: SERIF, fontSize: 12, marginTop: 4 }}>{r.archive.found ? "THE ARCHIVE: " + r.archive.t : "There is an archive. It has not been found yet."}</div>}
+                {r.archive && <div style={{ color: r.archive.found ? T.gold : T.dim, fontFamily: SERIF, fontSize: 12, marginTop: 4 }}>{r.archive.found ? "THE ARCHIVE: " + r.archive.t : ""}</div>}
               </div>
             ))}
             <H col={T.gold}>THE HISTORIANS</H>
@@ -848,7 +850,7 @@ export function hubModal(game) {
               <Hero k="VILLAGE INSTITUTIONS" n={vName2(vid)} line={"Civil tension " + tn.t + "/100" + (tn.why.length ? ": " + tn.why.slice(0, 2).join("; ") + "." : ". Nothing is pulling it apart right now.")}
                 stats={[["Creeds changed, 20 yrs", changed], ["Generations", gens.length], ["Open posts", succ.length], ["Civil wars", civ.filter((x) => !x.done).length], ["Veterans", vets.length ? vets.reduce((a, v) => a + Math.round(v.n), 0) + ",000" : 0], ["Districts", distOf(c, vid, true).length]]} />
               <H col={G}>INSTITUTIONS</H>
-              <p style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">What each part of the village believes, since when, and why. {kage ? "You sit in the chair: you can order a new creed." : c.rank >= 4 && !c.rogue ? "You can petition the tower to change one. The head of an institution can order it." : "You are not senior enough to ask for anything yet."}</p>
+              <p style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">What each part of the village believes, since when, and why. {kage ? "You sit in the chair: you can order a new creed." : c.rank >= 4 && !c.rogue ? "You can petition the Kage's office to change one. The head of an institution can order it." : "You are not senior enough to ask for anything yet."}</p>
               {Object.keys(INST12).map((k) => {
                 const x = I[k]; const D = INST12[k];
                 const canOrder = kage || postHeldBy(c, vid, k) === c.name;
@@ -1179,7 +1181,7 @@ export function landsModal(game) {
         })()}
         {landsTab === "lands" && !landPick && (
           <>
-            <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-2">The people who pay for every war in this world, and what it costs them. Mission pay follows the price of bread: the tower pays more when everything costs more. Open a country for its whole profile.</p>
+            <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-2">The people who pay for every war in this world, and what it costs them. Mission pay follows the price of bread: the Kage's office pays more when everything costs more. Open a country for its whole profile.</p>
             {vs.map((v) => {
               const Ld = lands[v.id]; if (!Ld) return null;
               const foes = atWarWith(c, v.id);
@@ -1717,7 +1719,7 @@ export function broadcastModal(game) {
               : b.target === "jin" ? "The host is missing. The seal team were left where they stood and the beast was taken out of the country."
               : b.target === "town" ? "It was market day."
               : b.target === "caravan" ? "The strongbox is open and empty and the guard detail is still in formation, which tells you how fast it happened."
-              : b.target === "lab" ? "Whatever was inside is not inside any more, and nobody from the tower will tell us what was."
+              : b.target === "lab" ? "Whatever was inside is not inside any more, and nobody from the Kage's office will tell us what was."
               : "The garrison had eleven minutes of warning. They used it to get the civilians out, and that is why the count is not higher."}
           </p>
           <p style={{ fontFamily: SERIF, color: T.dim }} className="text-xs italic">{cap(b.vName)} has not issued a statement. {b.named || c.year >= 1000 ? (b.tag ? cap(b.tag) + " are being named in every account we have." : "") : "Nobody has a name to give us. The descriptions do not match anything on file."}</p>

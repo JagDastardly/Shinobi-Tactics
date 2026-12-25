@@ -8,11 +8,13 @@ import { BEASTS, VILLAGES } from "../data/villages.js";
 import { NAMED, TT, eraOf, rankLabel } from "../data/shinobi.js";
 import { ORGS, TERROR, hasDestructive, namedVillage } from "../world/named.js";
 import { boardLine } from "../data/lore.js";
+import { askedOf } from "../systems/cases.js";
+import { startAsked } from "../actions/missions.js";
 import { dangerLine } from "../actions/battle.js";
 import { SEV_COL, situationOf } from "../world/memory.js";
 import { namedTitle, villageExists } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
-import { vName2, ledBy, there } from "../world/incidents.js";
+import { vName2, there, ledBy } from "../world/incidents.js";
 import { ANBU_OPS } from "../data/changelog.js";
 import { P, STAT_KEYS, cl, money } from "../core/helpers.js";
 import { beastWhere, tailsWord } from "../powers/eyes.js";
@@ -36,7 +38,7 @@ export function missionModal(game) {
           <>
             <div style={{ color: T.gold, letterSpacing: ".22em", fontSize: 12 }} className="mb-1 font-bold">ASSIGNED BY NAME</div>
             <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">
-              The tower asked for you specifically. These run in stages and the last stage has a name on it.
+              The Kage's office asked for you specifically. These run in stages and the last stage has a name on it.
             </div>
             {open2.map((m) => {
               const locked = c.rank < (RANK_MIN[m.rank] || 2);
@@ -53,6 +55,7 @@ export function missionModal(game) {
           </>
         );
       })()}
+      {askedOf(c).map((x) => { const locked = c.rank < (RANK_MIN[x.r] || 2); return <Row key={x.id} label={x.r + "-rank \u00b7 " + x.t} sub={"Asked for by " + x.by + ". They want somebody from your family."} right={locked ? "Needs " + rankLabel(c, RANK_MIN[x.r] || 2) : "Take it"} disabled={locked || c.actions < 1} onClick={() => startAsked(game, x.id)} tone={T.gold} />; })}
       {!c.rogue && ["D", "C", "B", "A", "S"].map((k) => {
         const req = k === "S" || k === "A" ? 4 : k === "B" ? 3 : 2;
         const locked = c.rank < req;
@@ -397,7 +400,7 @@ export function strikeModal(game) {
             ))}
             <Annexed c={c} />
             {!VILLAGES.some((v) => villageExists(c, v.id)) && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-2">There are no hidden villages yet. There are only clans.</div>}
-            <Row label="Hit a village once" sub="One fight, lasting damage that thins their defenders for when you do come for the tower." right="Open" onClick={() => setModal("terror")} tone={T.blood + "88"} />
+            <Row label="Hit a village once" sub="One fight, lasting damage that thins their defenders for when you do come for the Kage's office." right="Open" onClick={() => setModal("terror")} tone={T.blood + "88"} />
           </>
         )}
       </Modal>

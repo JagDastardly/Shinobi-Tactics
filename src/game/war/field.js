@@ -21,7 +21,7 @@ export const FIELD_ORDERS = {
   charge: { n: "Charge", d: "Everything forward. Catches seal teams mid-cast and flankers strung out in the trees. Breaks on a line that is set.", atk: 1.25, def: 1.15 },
   hold: { n: "Hold the line", d: "Dig in and let them come. Stops a charge cold. A barrage or a flank will find you.", atk: 0.75, def: 0.68 },
   flank: { n: "Flank", d: "Send the wings round. Beats a held line or casters standing still. A charge runs it down. Speed helps.", atk: 1.1, def: 1 },
-  barrage: { n: "Ninjutsu barrage", d: "Every seal team at once. Breaks a dug-in line. A flank comes round it. Ninjutsu and natures help.", atk: 1, def: 0.95 },
+  barrage: { n: "Ninjutsu barrage", d: "Every seal team at once. Breaks a dug-in line. A flank comes round it. Ninjutsu and more than one release help.", atk: 1, def: 0.95 },
 };
 
 /* your order against what they actually did: +1 you read it, -1 they read you */
@@ -295,7 +295,7 @@ export function fieldEnd(c, L, how) {
     draw: ["Neither side gave at " + F.site + ". The " + F.unit + " and " + F.cmdr.name + "'s force both pulled back at dusk."],
     lost: ["The " + F.unit + " was driven off " + F.site + " by " + F.cmdr.name + ". " + cap(wn) + " goes on."],
     routed: ["SETBACK AT " + F.site.toUpperCase() + ". The " + F.unit + " broke under " + F.cmdr.name + "'s attack. " + c.name + " was among the last off the field."],
-    withdrew: ["The " + F.unit + " under " + c.name + " withdrew from " + F.site + " rather than be ground down. Opinion in the tower is divided."],
+    withdrew: ["The " + F.unit + " under " + c.name + " withdrew from " + F.site + " rather than be ground down. Opinion in the Kage's office is divided."],
   }[how];
   if (solo) pool.unshift("Witnesses at " + F.site + " say " + c.name + " went through " + F.foeName + "'s line personally and the line stopped holding. Both armies tell the same story.");
   if (F.cmdrDown) pool.unshift(c.name + " beat " + F.cmdr.name + " in the middle of the battle at " + F.site + ". " + cap(F.foeName) + "'s line did not last long after that.");

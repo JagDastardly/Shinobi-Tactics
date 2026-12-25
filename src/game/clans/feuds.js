@@ -20,6 +20,7 @@ import { BATTLE_SITES, joinList } from "../war/greatwars.js";
 import { beastLabel, existing, incidentTick, syncBeasts, timesTick, vName2, worldEnsure, yoursBeast } from "../world/incidents.js";
 import { ORDINALS, headOf, liveClans } from "../world/village.js";
 import { P, R, cl, money, pick, randName, roll, rr } from "../core/helpers.js";
+import { ask } from "../systems/registry.js";
 
 
 /* ============================ BLOOD FEUDS ============================ */
@@ -85,12 +86,10 @@ export function feudTick(c, L) {
       if (mine(f) && L) P(L, "There is almost nobody left to send. " + f.dead + " of ours have gone into the ground since the price was set.", "b");
     } else if (odds < 76) {
       killFolk(c, targetHead);
-      const broke = breakClan(c, f.target, H + " burned the last " + f.target + " holdings to the ground and killed " + targetHead + " in the ruin of them. The " + f.target + " clan is broken and the survivors have scattered.");
-      if (broke && mine(f)) {
-        c.clanBrokenYear = c.year;
-        if (L) P(L, "It is over. The compound is ash, " + targetHead + " is dead, and the " + c.clan + " name is something people say quietly. What is left of us is scattered.", "b");
-        c.standing = cl(c.standing - 10);
-      }
+      if (mine(f)) { /* your own clan does not end like this: it is a war that you lost. systems/ruin.js */
+        const dead = killClanFolk(c, f.target, 4); newsItem(c, H + " and the " + f.hunter + " burned the holdings of the " + f.target + " outside the walls, and killed " + targetHead + ".", "OBITUARIES", true); c.standing = cl(c.standing - 6);
+        if (L) { P(L, "The " + f.hunter + " burned everything the " + c.clan + " own outside the walls. " + targetHead + (dead.length ? " and " + dead.length + " others are" : " is") + " dead. It counts as a war that the clan has lost.", "b"); ask("clanLostWar", c, L, f.hunter); }
+      } else breakClan(c, f.target, H + " burned the last " + f.target + " holdings to the ground and killed " + targetHead + " in the ruin of them. The " + f.target + " clan is broken and the survivors have scattered.");
     } else if (odds < 90) {
       const avenger = targetHead;
       if (killFolk(c, H)) {
@@ -117,10 +116,9 @@ export function clanWarTick(c, L) {
     case 0: newsItem(c, "The " + a + " and the " + b + " met in the " + land + ". Both sides are claiming it and neither is giving numbers.", "WAR"); break;
     case 1: newsItem(c, "The Daimyo of the " + land + " has hired " + headOf(c, a) + " and the " + a + " clan against his own vassals. They took the contract by nightfall.", "THE COURTS"); break;
     case 2: {
-      const fallenHead = headOf(c, a);
+      if (a === c.clan) { beginFeud(c, a, b); break; } const fallenHead = headOf(c, a);
       if (!killFolk(c, fallenHead)) break;
       breakClan(c, a, fallenHead + " is dead and the " + a + " clan is broken. What is left of them has scattered into the " + land + " and is being hunted.");
-      if (a === c.clan) c.clanBrokenYear = c.year;
       break;
     }
     case 3: newsItem(c, headOf(c, a) + " and " + headOf(c, b) + " have agreed a truce over the winter. Nobody expects it to survive the thaw.", "THE COURTS"); break;

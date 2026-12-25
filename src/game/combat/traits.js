@@ -50,6 +50,8 @@ export function eachTurn(b) {
     if (b.clay) { b.clay = null; if (b.clayAt === p.range) { const d = Math.round(e.lvl * 0.62); p.hp -= d; say(b, "The thing beside you goes off. " + d + " damage. You had not moved.", "b"); } else say(b, "It goes off where you were standing a moment ago.", "g"); }
     else if (t % 3 === 0 && e.fx.stun <= 0) { b.clay = true; b.clayAt = p.range; say(b, "Something small and white has landed next to you, and it is ticking. Change the distance.", "b"); }
   }
+  if (T(e, "pack") && !(b.gap > 5) /* a dog does not run across the whole field */ && t % 3 === 0 && !(e.fx.stun > 0)) { const d = Math.max(3, Math.round(e.lvl * 0.16)); p.hp = Math.max(1, p.hp - d); say(b, e.name + "'s dog comes at you from the other side. " + d + " damage.", "b"); }
+  if (T(e, "giant") && !e.grown && e.hp < e.max / 2) { e.grown = true; e.fx.atk = 4; e.shield = Math.max(e.shield || 0, Math.round(e.max * 0.12)); say(b, e.name + " swallows something green and grows to three times their size.", "b"); }
   if (T(e, "gates") && e.gated) e.hp -= Math.round(e.max * 0.045);
 }
 

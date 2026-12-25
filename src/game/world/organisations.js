@@ -147,7 +147,7 @@ export function orgAct(c, L, kind, arg, val) {
       stations: () => { const g = rr(60000, 160000); c.ryo += g; c.kills += 1; c.infamy = cl((c.infamy || 0) + 2); return "You brought in a head. The keeper weighed it, checked the page, and paid you " + money(g) + " without looking up."; },
       medics: () => { c.stats.con = cl(c.stats.con + 2); c.standing = cl(c.standing + 3); const war = (W.wars || []).find((w) => w.years > 0); if (war && W.lands && W.lands[war.a]) W.lands[war.a].pop += 2; return war ? "A season behind the lines between " + vName2(war.a) + " and " + vName2(war.b) + ", treating whoever was carried in. You stopped asking which side." : "A season in a fever town, with no war to blame it on."; },
       monks: () => { let n = 0; if (W.refugees) W.refugees.filter((r) => !r.settled).slice(0, 2).forEach((r) => { const k = Math.min(r.n, rr(1, 4)); r.n -= k; n += k; }); c.stats.cha = cl(c.stats.cha + 2); return n ? "You opened the temple gates and kept them open. " + (n * 1000).toLocaleString() + " people slept inside the walls this winter who would have slept on the road." : "There was nobody at the gates this year. You swept the courtyard and trained until your hands bled."; },
-      mercs: () => { const g = rr(80000, 220000); c.ryo += g; c.kills += rr(1, 4); c.health = cl(c.health - rr(4, 14)); return "A contract, a fight, a purse of " + money(g) + ". Nobody asked you whose side it was."; },
+      mercs: () => { const g = rr(80000, 220000); c.ryo += g; c.kills += rr(1, 4); c.health = cl(c.health - rr(4, 14)); return "You fought in somebody else's quarrel for the organisation, and were paid " + money(g) + " for it."; },
       syndicate: () => { const g = rr(90000, 260000); c.ryo += g; c.infamy = cl((c.infamy || 0) + 4); c.darkDeeds = (c.darkDeeds || 0) + (roll(30) ? 1 : 0); return "A racket on a river toll. " + money(g) + " came in, and a man who did not pay does not walk right any more."; },
       seals: () => { c.stats.int = cl(c.stats.int + 2); c.ryo += rr(30000, 70000); if (roll(30)) { const mv = pick(["Five Elements Seal", "Barrier Seal", "Chakra Suppression Seal", "Sealing Scroll"].filter((m) => MOVES[m] && !c.jutsu.includes(m))); if (mv) learn(c, L, mv, "You drafted it a hundred times for customers and the hundred-and-first was for you."); } return "A season drafting seals by lamplight. Your hand is steadier than it has ever been."; },
       network: () => { c.stats.int = cl(c.stats.int + 2); c.ryo += rr(40000, 90000); if (c.iron && c.iron.seated) { c.iron.legit = cl((c.iron.legit || 50) + 1); } return "You spent a season in bathhouses and teahouses, listening. You know three things now that three Kage would pay to keep quiet."; },
@@ -295,7 +295,7 @@ export function wrongfulTick(c, L) {
   if (!roll(1)) return;
   const why = pick(WRONG_WHYS);
   const real = freshName(c, null);
-  c.wrongful = { year: c.year, why, real, tries: 0 };
+  c.wrongful = { year: c.year, why, real, tries: 0 }; c.framed = { y: c.year, why, real, n: ((c.framed || {}).n || 0) + 1, over: null };
   c.bingo = c.bingo || "B"; c.bounty = Math.max(c.bounty || 0, 160000);
   c.standing = cl(c.standing - 15);
   const id = chron(c, { cat: "outlaws", line: c.name, big: true, txt: c.name + " is entered in the Bingo Book for " + why + ".", truth: real + " did it, and " + c.name + " was framed", reported: c.name + " did it", revealed: false });
@@ -309,7 +309,7 @@ export function clearName(c, L, how) {
   w.tries += 1;
   const odds = how === "won" ? 100 : how === "scales" ? cl(40 + (c.standing || 0) / 3 + (c.iron && c.iron.npcArbiter ? 10 : 0), 20, 85) : how === "trial" ? 55 : cl(50 + (power(c) - 60) * 2, 15, 90);
   if (roll(odds)) {
-    c.wrongful = null; c.bingo = c.rogue ? c.bingo : null; c.bounty = c.rogue ? c.bounty : 0; if (!c.rogue) c.bountyLog = null; c.standing = cl(c.standing + 12);
+    c.wrongful = null; if (c.framed) c.framed.over = c.year; c.bingo = c.rogue ? c.bingo : null; c.bounty = c.rogue ? c.bounty : 0; if (!c.rogue) c.bountyLog = null; c.standing = cl(c.standing + 12);
     const x = chronById(c, w.entry); if (x) x.revealed = c.year;
     bookName(c, { name: w.real, rank: "Missing-nin", tier: "B", why: w.why, by: "the Iron Scales", pw: rr(55, 72) });
     chron(c, { cat: "courts", cause: w.entry, line: c.name, big: true, txt: c.name + "'s name is cleared. The real culprit, " + w.real + ", is listed in their place." });

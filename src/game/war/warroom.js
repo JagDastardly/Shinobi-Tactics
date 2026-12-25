@@ -252,7 +252,7 @@ export const ASSETS = [
   { id: "gates", n: () => "Open the Eight Gates", ok: (c) => (c.jutsu || []).some((j) => /^Gate of/.test(j)), push: [10, 16], kill: [1500, 4000], fear: 8, blame: 0, t: "the Eight Gates", self: (c, L) => { c.health = cl(c.health - rr(20, 40)); if (roll(35) && typeof injure === "function") injure(c, L, "The gates took something and did not give it back."); } },
   { id: "forbidden", n: () => "Use a forbidden technique", ok: (c) => (c.jutsu || []).some((j) => MOVES[j] && MOVES[j].tier >= 6 && j !== "Edo Tensei"), push: [12, 20], kill: [3000, 8000], fear: 10, blame: 6, t: "a forbidden technique", self: (c) => { c.health = cl(c.health - rr(5, 15)); } },
   { id: "summon", n: (c) => "Call your summons to the front", ok: (c) => !!c.summon, push: [8, 13], kill: [800, 2500], fear: 5, blame: 0, t: "a legendary summoning" },
-  { id: "baryon", n: () => "Baryon Mode", ok: (c) => (c.jutsu || []).includes("Baryon Mode"), push: [20, 28], kill: [5000, 12000], fear: 12, blame: 2, t: "Baryon Mode", self: (c, L) => { c.health = cl(c.health - 35); P(L, "Every second of it cost you years. You felt them go.", "b"); } },
+  { id: "baryon", n: () => "Baryon Mode", ok: (c) => (c.jutsu || []).includes("Baryon Mode"), push: [20, 28], kill: [5000, 12000], fear: 12, blame: 2, t: "Baryon Mode", self: (c, L) => { c.health = cl(c.health - 35); P(L, "You used a power that burns up your own life, and it took years off the end of it.", "b"); } },
   { id: "strike", n: (c) => (preVillage(c) ? "Send the clan's strongest as a strike team" : "Send a Kage-level strike team"), ok: (c) => warRole(c) === "kage", push: [8, 12], kill: [1000, 3000], fear: 6, blame: 0, t: "a Kage-level strike" },
 ];
 
@@ -513,13 +513,13 @@ export const cmdTally = (c, k, n) => { if (warRole(c) !== "kage") return; const 
 export const styleTally = (c, R, k, n) => { if (R && R.style) R.style[k] = (R.style[k] || 0) + (n || 1); if (warRole(c) === "kage") { const C = commandRec(c); C.style[k] = (C.style[k] || 0) + (n || 1); } };
 
 export const COMMAND_DOCTRINES = {
-  attack: ["The Iron Spear", "emphasized rapid concentration against weak points"],
-  defend: ["The Stone Wall", "held ground at any cost and let the enemy break themselves on it"],
-  encircle: ["The Closing Hand", "never fought an army it could surround instead"],
-  covert: ["The Quiet Blade", "won wars behind the lines before they were fought in front of them"],
-  assets: ["The Beast's Leash", "relied on weapons nobody else was willing to use"],
-  scorched: ["The Ash Road", "left nothing behind it for anybody"],
-  peace: ["The Open Hand", "ended wars at the table as often as in the field"],
+  attack: ["The Iron Spear", "looked for the weakest point and put everybody there", "You looked for the weakest point, and put everybody there."],
+  defend: ["The Stone Wall", "held a good position and let the enemy attack it", "You held a good position, and let the enemy attack it."],
+  encircle: ["The Closing Hand", "surrounded armies instead of fighting them", "You surrounded armies instead of fighting them."],
+  covert: ["The Quiet Blade", "won wars with spies and small units behind the lines", "You won wars with spies and small units behind the lines."],
+  assets: ["The Beast's Leash", "relied on tailed beasts and other weapons that most Kage do not use", "You relied on tailed beasts and other weapons that most Kage do not use."],
+  scorched: ["The Ash Road", "burned what it could not hold", "You burned what you could not hold."],
+  peace: ["The Open Hand", "ended wars by talking as often as by fighting", "You ended wars by talking as often as by fighting."],
 };
 
 export function commandDoctrine(C) {
@@ -528,7 +528,7 @@ export function commandDoctrine(C) {
   const tot = Object.values(C.style).reduce((a, b) => a + b, 0);
   if (tot < 10) return null;
   const k = Object.entries(w).sort((a, b) => b[1] - a[1])[0][0];
-  return { k, n: COMMAND_DOCTRINES[k][0], d: COMMAND_DOCTRINES[k][1] };
+  return { k, n: COMMAND_DOCTRINES[k][0], d: COMMAND_DOCTRINES[k][1], you: COMMAND_DOCTRINES[k][2] };
 }
 
 
@@ -971,7 +971,7 @@ export function exhaustionEvents(c, L, R, ev) {
   [20, 40, 60, 80, 95].forEach((t) => {
     if (R.exhaust < t || R.exThr.includes(t)) return;
     R.exThr.push(t);
-    if (t === 20) { polAdd(R, "civilian", -3); newsItem(c, "EDITORIAL: What is " + lowerName(w.name) + " for? The Times asks the question the tower will not answer.", "THE VILLAGES"); ev.push(["The papers have started criticising the war.", "n"]); }
+    if (t === 20) { polAdd(R, "civilian", -3); newsItem(c, "EDITORIAL: What is " + lowerName(w.name) + " for? The Times asks the question the Kage's office will not answer.", "THE VILLAGES"); ev.push(["The papers have started criticising the war.", "n"]); }
     if (t === 40) { polAdd(R, "civilian", -6); chron(c, { cat: "villages", txt: "Families march against conscription in " + vn + "." }); movementStart(c, "antiwar", c.village); ev.push(["Families are marching against conscription in the streets of " + vn + ".", "b"]); }
     if (t === 60) { polAdd(R, "council", -5); R.demand = R.clock + 3; chron(c, { cat: "villages", txt: "The council of " + vn + " demands a peace proposal within three months." }); ev.push(["The council demands a peace proposal. Three months.", "b"]); }
     if (t === 80) { R.refuse = R.clock + 3; chron(c, { cat: "war", big: true, txt: "The army of " + vn + " refuses another offensive in " + lowerName(w.name) + "." }); ev.push(["The military refuses another offensive. Unless their support for you is high, every attack order will be held for three months.", "b"]); }

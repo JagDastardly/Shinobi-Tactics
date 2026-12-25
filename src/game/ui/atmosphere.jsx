@@ -1,6 +1,6 @@
 /* All of the game's own CSS */
 import React from "react";
-import { T } from "../core/theme.js";
+import { T, THEME } from "../core/theme.js";
 
 export function atmosphere(game) {
   const { accent } = game;
@@ -617,7 +617,7 @@ export function atmosphere(game) {
       .v13-btn.is-primary { padding: 12px 20px; font-size: 14.5px; }
       .v13-sect-h { display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .24em; font-weight: 800; margin-bottom: 8px; }
       .v13-rule { flex: 1; height: 1px; }
-      .v13-link { font-size: 12px; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
+      .v13-link { font-size: 12px; font-weight: 700; letter-spacing: 0; white-space: nowrap; } @media (max-width: 640px) { .v13-link, .sl-panel-in button { min-height: 32px; } }
       .v13-sugs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
       .v13-sug { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 14px 13px; border-radius: 14px; min-height: 104px; transition: transform .14s ease; }
       .v13-sug:not(:disabled):hover { transform: translateY(-2px); }
@@ -664,7 +664,7 @@ export function atmosphere(game) {
       .v13-badge { font-family: 'Trebuchet MS',system-ui,sans-serif; font-size: 12px; font-weight: 800; border-radius: 99px; padding: 1px 7px; }
       .v13-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
       .v13-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-      .v13-num { background: rgba(0,0,0,.24); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .v13-num { background: ${THEME.light ? "rgba(90,70,40,.08)" : "rgba(0,0,0,.24)"}; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
       .v13-num b { font-family: Georgia,'Times New Roman',serif; font-size: 18px; line-height: 1; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .v13-num span { font-size: 12px; letter-spacing: .08em; }
       .v13-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 14px; margin-top: 10px; }

@@ -68,7 +68,7 @@ export function trainModal(game) {
         <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-2 font-bold">CORE TRAINING</div>
         {core.map((r) => <Row key={r.id} label={r.n} sub={r.nature ? r.d + " " + natureLine(c) : r.d} right={line(r)} time="own" onClick={() => doTrain(r)} />)}
         {c.tota && <div className="sl-tota">
-          <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-1 font-bold">KEKKEI TOTA {"\u00b7"} THREE NATURES AT ONCE</div>
+          <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-1 font-bold">KEKKEI TOTA {"\u00b7"} THREE RELEASES AT ONCE</div>
           {KEKKEI_TOTA.map((k) => {
             const has = (c.natures || []).includes(k.n);
             const miss = k.of.filter((x) => !(c.natures || []).includes(x));
@@ -102,7 +102,7 @@ export function scrollsModal(game) {
       <Modal wide title="SCROLL SHOP" accent={accent} onClose={() => setModal("shop")}>
         <div className="flex justify-between items-center mb-2 gap-2">
           <span style={{ color: T.gold }} className="font-bold">{money(c.ryo)}</span>
-          <span style={{ color: T.dim }} className="text-xs">{nat.length ? "Your natures: " + joinList(nat) : "No nature yet"}</span>
+          <span style={{ color: T.dim }} className="text-xs">{nat.length ? "Your releases: " + joinList(nat) : "No release yet"}</span>
         </div>
         <div className="flex flex-wrap gap-1.5 mb-3 sl-scroll-tabs">
           {SCROLL_TABS.map(([k, n]) => {
@@ -120,7 +120,7 @@ export function scrollsModal(game) {
           </>
         ) : (
           <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">
-            {scrollTab === "nature" ? "Nothing left for your natures at your rank. Higher tiers open with rank, or take another nature on the training ground." : "Nothing in this section you can learn at your rank."}
+            {scrollTab === "nature" ? "Nothing left for your releases at your rank. Higher tiers open with rank." : "Nothing in this section you can learn at your rank."}
           </div>
         )}
       </Modal>

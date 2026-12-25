@@ -487,12 +487,12 @@ export function spoilsModal(game) {
   return (modal === "spoils" && c.spoils && (
     <Modal title="THE FIELD IS YOURS" accent={T.gold} onClose={() => setModal(null)}>
       <p style={{ fontFamily: SERIF, color: T.soft }} className="text-sm mb-4">
-        {c.spoils.war} is over. The {c.spoils.clan} are broken and {c.spoils.leader}, their head, is kneeling in your compound with both clans watching. What happens next will be repeated for a hundred years.
+        {c.spoils.war} is over, and you have beaten the {c.spoils.clan}{(c.spoils.n || 1) > 1 ? " for the " + (c.spoils.n === 2 ? "second" : "third") + " time" : ""}. {c.spoils.leader}, the head of their clan, is your prisoner. Everybody is waiting to hear what you will do.{(c.spoils.n || 1) >= 3 ? " They are weak enough now that you could end the clan, if that is what you want. You will find it under Clan Relations." : ""}
       </p>
-      <Row label={"Execute " + c.spoils.leader} sub="In front of everyone. The clan name ends today." right="+18 infamy" onClick={() => resolveSpoils("execute")} tone={T.blood} />
-      <Row label="Take them apart for what they know" sub="Eleven days of questions. You will find everything they buried." right="+¥120k to 320k" onClick={() => resolveSpoils("torture")} tone={T.blood + "88"} />
-      <Row label={"Absorb the " + c.spoils.clan} sub="Let them live under your name. Their fighters become yours." right="Ally + fighters" onClick={() => resolveSpoils("absorb")} tone={T.gold} />
-      <Row label="Let them walk" sub="Ask for nothing and go home. Half your own council will think you a fool." right="+16 standing" onClick={() => resolveSpoils("spare")} />
+      <Row label={"Execute " + c.spoils.leader} sub="In front of both clans. They will choose a new head, and they will not forget it." right="+18 infamy" onClick={() => resolveSpoils("execute")} tone={T.blood} />
+      <Row label={"Make " + c.spoils.leader + " tell you where the money is"} sub="It takes eleven days, and it is torture. People will hear about it." right="+¥120k to 320k" onClick={() => resolveSpoils("torture")} tone={T.blood + "88"} />
+      <Row label={"Have the " + c.spoils.clan + " serve you"} sub="They keep their houses, and fight for you from now on." right="Ally + fighters" onClick={() => resolveSpoils("absorb")} tone={T.gold} />
+      <Row label="Let them walk" sub="You ask for nothing. Some of your own people will say that you have wasted the war." right="+16 standing" onClick={() => resolveSpoils("spare")} />
     </Modal>
   ));
 }

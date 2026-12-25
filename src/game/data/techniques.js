@@ -158,6 +158,12 @@ House Barrier|-|4|buff|0|18|def|-|self|The old barrier of the house, the one rou
 # Hozuki
 Drowning Grip|Water|4|nin|76|30|-|pin,soak|one3|Your arm turns to water round their head.
 Rising Flood Body|Water|5|nin|91|37|-|push,crack,soak|burst4|You are the wave.
+# Hoshigaki
+Rough Skin|-|2|buff|0|10|def|-|self|Your skin turns rough enough to take the edge off a blade.
+Blood in the Water|-|3|buff|0|10|acc|-|self|You can smell one drop of blood across the whole harbor. Nobody hides from you now.
+Five Sharks|Water|3|nin|62|22|-|flurry,bleed|one4|Five sharks of water swim around somebody, and then all of them turn inward.
+The Sea on Land|Water|4|nin|80|32|-|push,soak|burst5|You bring a small sea with you. Nobody else here can breathe in it.
+Feeding Hour|Water|5|nin|92|38|-|drain,bleed,soak|burst5|Every shark that you can call, all at once. The chakra they bite off is yours.
 # Uchiha
 Crow Illusion|-|3|gen|58|19|-|fear,blind|one5|You come apart into crows, and the crows look at them.
 Blazing Shuriken|Fire|3|wep|60|18|-|flurry,burn|one5|Wire, shuriken and one breath of fire along the wire.
@@ -254,6 +260,50 @@ Garden Under Glass|Crystal Release|4|heal|46|23|-|-|one2|It closes over the woun
 Rose Glass|Crystal Release|3|nin|-|24|-|bleed,pin|one5|It opens where the light touches them.
 Clear Coat|Crystal Release|3|buff|0|14|def|-|self|You can see right through it. They cannot get through it.
 Cathedral|Crystal Release|5|nin|-|38|-|pin,ward,thorn|burst5|It grows up round everybody, and only you know the way out.
+# Typhoon Release
+Typhoon Style: Standing Gale|Typhoon Release|3|buff|0|14|evade|-|self|Wind that blows around you in a circle. Whatever is thrown at you lands somewhere else.
+Typhoon Style: Loose Tiles|Typhoon Release|3|nin|-|24|-|flurry,bleed|cone3|Everything that is not nailed down flies in one direction.
+Typhoon Style: Clear the Field|Typhoon Release|4|nin|-|31|-|push,crack,wind|cone4|A gust that lifts everybody in front of you off their feet and drops them again.
+Typhoon Style: Landfall|Typhoon Release|5|nin|-|38|-|pull,crack,bleed|burst5|The middle of a storm, set down on top of them.
+# Tempest Release
+Tempest Style: First Rain|Tempest Release|3|nin|-|24|-|soak,blind|burst5|Heavy rain on one small place. Nobody in it sees far, and everybody in it is wet.
+Tempest Style: Under the Cloud|Tempest Release|3|buff|0|14|evade|-|self|A dark cloud hangs around you, and nobody can say where in it you are.
+Tempest Style: Forked Sky|Tempest Release|4|nin|-|31|-|numb,snap|line6|Lightning that comes down in a line, from cloud to cloud.
+Tempest Style: Hour of Weather|Tempest Release|5|nin|-|38|-|flurry,numb,soak|burst5|Rain, wind and lightning, one after the other, in the same place.
+# Glass Release
+Glass Style: Clear Wall|Glass Release|3|buff|0|15|def|-|self|A wall of glass between you and them. They can see you through it.
+Glass Style: Splinter Rain|Glass Release|4|nin|-|31|-|flurry,bleed|cone4|A hundred splinters, all of them in one direction.
+Glass Style: Shattering Hall|Glass Release|5|nin|-|38|-|bleed,sunder|burst5|A room of glass closes around them, and then it breaks inward.
+# Meteor Release
+Meteor Style: Glowing Stones|Meteor Release|3|nin|-|25|-|crack,burn|burst5|A handful of burning stones that fall one after another.
+Meteor Style: Crater Wall|Meteor Release|3|buff|0|15|def|-|self|You bring one down in front of you and stand behind the edge of the hole.
+Meteor Style: Fallen Iron|Meteor Release|4|nin|-|32|-|crack,sunder|one5|One heavy stone from very high up.
+Meteor Style: New Lake|Meteor Release|5|nin|-|40|-|crack,rattle,burn|burst6|What is left afterwards fills with rain.
+# Yin-Yang Release
+Yin-Yang Style: Borrowed Shape|Yin-Yang Release|3|buff|0|15|def|-|self|You draw a shield in the air, and for a moment it is one.
+Yin-Yang Style: Paper Swallows|Yin-Yang Release|3|nin|-|24|-|flurry,bleed|one5|A handful of paper birds that are real for as long as they need to be.
+Yin-Yang Style: Drawn Beast|Yin-Yang Release|4|nin|-|31|-|bleed,fear|dash5|It was an illusion until it jumped.
+Yin-Yang Style: Made Real|Yin-Yang Release|5|nin|-|38|-|pin,rattle|burst5|They are standing in a place that you thought of, and it has walls.
+# Smoke Body
+Let It Pass|-|3|buff|0|14|evade|-|self|You are smoke for a moment, and the blow goes through you.
+Full Lungs|-|4|nin|76|30|-|blind,poison|cone3|You breathe out, and they breathe you in.
+Nobody in the Room|-|5|nin|94|37|-|first,blind|dash6|The smoke is behind them before they have looked up, and it has a knife.
+# Ketsuryugan
+Heavy Blood|-|3|gen|58|23|-|pin,rattle|one5|Their arms and legs become too heavy to lift, because you have told their blood to stay where it is.
+Red Dream|-|4|gen|76|30|-|fear,numb|burst5|Everybody who looks into your eyes sees the springs, and cannot find the way out of the valley.
+Dragon of the Red Springs|-|5|nin|95|38|-|leech,rattle|line6|A dragon made of blood. Some of it is yours, and you get that back.
+# Nature's Body
+Grown Arm|-|3|tai|58|20|-|crack,push|dash3|One arm grows to three times its size and hits them.
+Hide of the Mountain|-|4|buff|0|22|def|-|self|Your skin turns grey and as thick as bark.
+Rage, on a Leash|-|5|tai|96|35|-|crack,rattle,sunder|dash5|Jets of chakra push you forward. You know exactly whom you are going to hit.
+# Real Illusions
+The Cut That Was Not There|-|3|gen|58|22|-|bleed|one5|They see a blade, and then they find the cut.
+House on Fire|-|4|gen|76|30|-|fear,rattle|burst5|They stand in a burning house. The burns are still there when the house is gone.
+What You Are Afraid Of|-|5|gen|95|38|-|fear,crack|one6|It is different for everybody, and it always hurts.
+# Shared Body
+Two Hearts|-|3|buff|0|14|def|-|self|Your twin takes half of the next blow.
+Mend Each Other|-|4|heal|60|24|-|-|self|One of you heals while the other keeps fighting.
+Four Hands|-|5|tai|94|34|-|flurry,crack|dash4|They block two of the hands, and there are two more.
 # Doroki
 Potter's Hands|Mud Release|4|heal|46|23|-|-|one2|Warm mud, packed on thick. It smells terrible and it works.
 Bog Lantern|Mud Release|4|gen|70|28|-|blind,pin|burst5|They follow a small light, and then they are up to the knees.
@@ -266,7 +316,7 @@ const RELEASE = / Release$/;
 /* one power for one tier, whoever wrote the technique down. The bloodline lists used to disagree by half. A little up
    or down for each release, found by fighting them all against each other: tools/releases.mjs */
 export const CURVE = { 3: 62, 4: 80, 5: 97 };
-export const LEAN = { "Scorch Release": 0.8, "Lava Release": 0.82, "Ice Release": 0.84, "Swift Release": 0.94, "Boil Release": 1.15, "Crystal Release": 1.12, "Steel Release": 1.22, "Mud Release": 1.24, "Wood Release": 1.2, "Storm Release": 1.03, "Blaze Release": 1.02, "Dark Release": 1.22, "Magnet Release": 0.98, "Dust Release": 1.15, "Explosion Release": 1.05 };
+export const LEAN = { "Scorch Release": 0.8, "Lava Release": 0.82, "Ice Release": 0.84, "Swift Release": 0.94, "Boil Release": 1.15, "Crystal Release": 1.12, "Steel Release": 1.22, "Mud Release": 1.24, "Wood Release": 1.2, "Storm Release": 1.03, "Blaze Release": 1.02, "Dark Release": 1.22, "Magnet Release": 0.98, "Dust Release": 1.15, "Explosion Release": 1.05, "Typhoon Release": 1.22, "Yin-Yang Release": 1.12, "Tempest Release": 1.1, "Glass Release": 1.12 };
 const PAY = { 3: 25, 4: 31, 5: 38 };
 
 const aim = (t) => { const m = /^([a-z]+)(\d?)$/.exec(t); if (!m) return null; const [, a, n] = m, r = +n || 0; const o = (rr, s, x) => ({ r: rr, a: s[0], s: s[1] || 0, sight: true, on: "foe", ...(x || {}) }); return a === "one" ? o(r, ["one"]) : a === "dash" ? o(r, ["one"], { dash: true }) : a === "line" ? o(r, ["line", r]) : a === "cone" ? o(r, ["cone", r]) : a === "burst" ? o(r, ["burst", 1]) : a === "ring" ? o(0, ["ring", r || 1], { on: "self" }) : null; };
@@ -286,8 +336,8 @@ LIST.trim().split("\n").forEach((l) => {
 ["Fire Style: Great Fire Destruction", "Uchiha Flame Formation"].forEach((n) => { const m = MOVES[n]; if (m) m.pow = Math.round(m.pow * 0.95); });
 
 /* ---- the new releases ---- */
-["Swift Release", "Steel Release", "Crystal Release", "Mud Release", "Blaze Release", "Dark Release"].forEach((n) => { if (!ADVANCED.includes(n)) ADVANCED.push(n); });
-Object.assign(NC, { "Mud Release": "#8d6a45", "Blaze Release": "#6b4a86", "Dark Release": "#5a5568", "Swift Release": "#a9d8d0", "Steel Release": "#9aa6b2", "Crystal Release": "#e38fb8", "Yin Release": "#6a5f8f", "Yang Release": "#e6c877" });
+["Swift Release", "Steel Release", "Crystal Release", "Mud Release", "Blaze Release", "Dark Release", "Typhoon Release", "Tempest Release", "Glass Release", "Meteor Release", "Yin-Yang Release"].forEach((n) => { if (!ADVANCED.includes(n)) ADVANCED.push(n); });
+Object.assign(NC, { "Mud Release": "#8d6a45", "Blaze Release": "#6b4a86", "Dark Release": "#5a5568", "Swift Release": "#a9d8d0", "Steel Release": "#9aa6b2", "Crystal Release": "#e38fb8", "Yin Release": "#6a5f8f", "Yang Release": "#e6c877", "Typhoon Release": "#5fb39a", "Tempest Release": "#6f8fc9", "Glass Release": "#b9dcd8", "Meteor Release": "#c9633a", "Yin-Yang Release": "#b8a6cf", "Smoke Body": "#9b95a3", Ketsuryugan: "#b5302c", "Nature's Body": "#8f7a5a", "Real Illusions": "#8a5f9f", "Shared Body": "#c98f6a" });
 const KG = (n, v, d, j) => { if (!EXTRA_KG.some((k) => k.n === n)) EXTRA_KG.push({ n, v, d, nat: n, j }); };
 KG("Mud Release", "iwa", "Water and earth, and neither of them clean. People laugh until they are in it to the neck.", [["Mud Style: Clinging Mire", 3], ["Mud Style: Mudslide", 4], ["Mud Style: Sinking Grave", 5]]);
 KG("Dark Release", "any", "There is a mark on your palm. It is hungry, and it is not particular.", [["Dark Style: Open Hand", 3], ["Dark Style: Give It Back", 4], ["Dark Style: Empty the Well", 5]]);
@@ -295,7 +345,7 @@ EXTRA_KG.forEach((k) => { if (["Steel Release", "Swift Release"].includes(k.n)) 
 
 /* ---- what the lists got wrong ---- */
 /* named after a release, and never marked with it */
-const PRE = { Boil: "Boil Release", Lava: "Lava Release", Magnet: "Magnet Release", Wood: "Wood Release", Dust: "Dust Release", Ice: "Ice Release", Storm: "Storm Release", Scorch: "Scorch Release", Explosion: "Explosion Release", Crystal: "Crystal Release", Steel: "Steel Release", Swift: "Swift Release", Fire: "Fire", Wind: "Wind", Water: "Water", Earth: "Earth", Lightning: "Lightning" };
+const PRE = { Boil: "Boil Release", Lava: "Lava Release", Magnet: "Magnet Release", Wood: "Wood Release", Dust: "Dust Release", Ice: "Ice Release", Storm: "Storm Release", Scorch: "Scorch Release", Explosion: "Explosion Release", Crystal: "Crystal Release", Steel: "Steel Release", Swift: "Swift Release", Typhoon: "Typhoon Release", Tempest: "Tempest Release", Glass: "Glass Release", Meteor: "Meteor Release", "Yin-Yang": "Yin-Yang Release", Fire: "Fire", Wind: "Wind", Water: "Water", Earth: "Earth", Lightning: "Lightning" };
 Object.values(MOVES).forEach((m) => { const p = /^(\w+) Style: /.exec(m.name); if (p && PRE[p[1]] && !m.nature) m.nature = PRE[p[1]]; });
 /* marked with whatever nature the person who used them happened to have */
 ["Shadow Possession Jutsu", "Shadow Possession", "Mind Body Switch Jutsu", "Fang Passing Fang", "Butterfly Bullet Bombing", "Gentle Step: Twin Lion Fists", "Striking Shadow Snakes", "Demon Flute: Phantom Sound Chains", "Heavenly Transfer Technique", "Vanishing Rasengan", "Chakra Enhanced Strength", "Hell Stab", "Earth Grudge Fear", "Puppet Technique", "Paper Ocean of Tags", "Sage Transformation", "Moonlight Slash", "Demonic Illusion: Tree Binding Death"].forEach((n) => { if (MOVES[n]) MOVES[n].nature = null; });
@@ -333,6 +383,7 @@ EYE_LIST.trim().split("\n").forEach((l) => {
   const [name, nat, tier, kind, pow, cost, eff, roles, shape, text, el, form, col, col2, once, blind] = l.split("|"); MOVES[name] = { name, tier: +tier, kind, nature: nat === "-" ? null : nat, pow: +pow, cost: +cost, eff: eff === "-" ? null : eff, seals: 0, ...(roles === "-" ? {} : { roles: roles.split(",") }) };
   const a = shape === "self" ? null : aim(shape); if (a) MOVES[name].aim = { ...a, ...(kind === "heal" ? { on: "friend" } : {}) }; SKILL_TEXT[name] = text; WHO[name] = EYE("Sharingan"); LOOKS_OF[name] = { el, form: form === "-" ? "none" : form, c: col, c2: col2 }; ULT_RULES[name] = { once: +once, cost2: { blind: +blind } };
 });
+["Smoke Body", "Ketsuryugan", "Nature's Body", "Real Illusions", "Shared Body"].forEach((p) => (JUTSU[p] || []).forEach(([n]) => { WHO[n] = { only: true, far: p }; }));
 Object.values(MOVES).forEach((m) => { if (!WHO[m.name] && RELEASE.test(m.nature || "")) WHO[m.name] = { only: true, nature: m.nature }; });
 /* from here on nobody can be handed a technique their blood cannot do */
 GATE.fit = fit;

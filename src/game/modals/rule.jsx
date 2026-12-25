@@ -148,7 +148,7 @@ function Career({ game }) {
             <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">
               {c.rank >= 4
                 ? "A jonin is not asked, they are assigned, and the village runs on who takes which of these."
-                : "Chunin do not only take missions. These are the rotations the tower puts your name down for."}
+                : "Chunin do not only take missions. These are the rotations the Kage's office puts your name down for."}
               {served ? " You have served " + served + (served === 1 ? " rotation." : " rotations.") : ""}
             </div>
             {mine.map((d) => {
@@ -278,7 +278,7 @@ export function hostileModal(game) {
       )}
       <div style={{ color: T.blood, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-1 font-bold">TERROR STRIKES ON A VILLAGE</div>
       <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">
-        Hit a village without trying to take it. One fight each, and every strike leaves permanent damage that thins their defenders when you do come for the tower.
+        Hit a village without trying to take it. One fight each, and every strike leaves permanent damage that thins their defenders when you do come for the Kage's office.
       </div>
       <Row label="Choose a target village" sub={Object.keys(c.vdamage).length ? Object.entries(c.vdamage).map(([k, v2]) => VILLAGES.find((x) => x.id === k).short + " " + v2 + "%").join(" · ") : "No village has been hit yet"} right="Open" onClick={() => setModal("terror")} tone={T.blood + "66"} />
     </Modal>
@@ -297,7 +297,7 @@ export function settlementModal(game) {
         </p>
         <Row label="Demand reparations" sub="They pay now and every year for a decade. Their economy carries the war long after the fighting stops." right="Treasury" onClick={() => settle("reparations")} tone={T.gold} />
         <Row label="Disarm them" sub="Walls down, ANBU halved, no army for a generation. They stay standing and they stay harmless." right="Defences" onClick={() => settle("disarm")} tone={T.blood} />
-        <Row label="Install your own Kage" sub="Their tower, your appointment. The village survives intact and answers to you." right="+18 infamy" onClick={() => settle("puppet")} tone={T.epic} />
+        <Row label="Install your own Kage" sub="Their office, your appointment. The village survives intact and answers to you." right="+18 infamy" onClick={() => settle("puppet")} tone={T.epic} />
         <Row label="Redraw the border" sub="Take the country you fought over. Their maps get reprinted and the villages on it wake up somewhere else." right="Territory" onClick={() => settle("land")} tone={T.blood} />
         <Row label="Take their archives" sub="Their technique scrolls, open to you. Their jonin will call it worse than losing the war, and you will learn two things from it." right="+2 jutsu" onClick={() => settle("scrolls")} tone={T.epic} />
         <Row label="Take hostages" sub="Children of their ruling houses, living in your village as guests. The oldest guarantee there is." right="Guarantee" onClick={() => settle("hostage")} />

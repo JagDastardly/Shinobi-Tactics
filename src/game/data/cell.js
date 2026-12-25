@@ -27,7 +27,7 @@ export const TENSIONS = {
   passed: { w: 8, n: "Somebody left at the bottom of a list", need: (c, a) => (a.rank || 2) < 4 },
   credit: { w: 8, n: "Whose work it was" },
   hurt: { w: 8, n: "An injury nobody mentioned" },
-  letter: { w: 7, n: "Reports to the tower" },
+  letter: { w: 7, n: "Reports to the Kage's office" },
   money: { w: 7, n: "Money out of the squad's box" },
   sweet: { w: 7, two: true, n: "Two people who get on very well" },
   froze: { w: 8, n: "A bad moment on a bridge" },
@@ -38,10 +38,10 @@ export const TENSIONS = {
 /* where people go when the squad is over: [id, what it is, what they are, needs(p, m)] */
 export const POSTS = [
   ["border", "the border garrison", () => true], ["hospital", "the hospital", (p, m) => m.role === "medic"], ["school", "the Academy", (p, m) => ["gentle", "patient", "charming", "loyal"].includes(m.temper)], ["anbu", "a unit nobody will name", (p, m) => ["suspicious", "patient", "stubborn"].includes(m.temper) && (p.rank || 2) >= 3],
-  ["messages", "the messenger corps", (p, m) => m.role === "scout"], ["clan", "their clan's guard", (p, m) => m.clan !== "Civilian-born"], ["tower", "the tower, on the Kage's staff", (p, m) => ["blunt", "greedy", "charming", "curious"].includes(m.temper) && (p.rank || 2) >= 3], ["squad", "another squad", () => true],
+  ["messages", "the messenger corps", (p, m) => m.role === "scout"], ["clan", "their clan's guard", (p, m) => m.clan !== "Civilian-born"], ["tower", "the Kage's office, as one of the staff", (p, m) => ["blunt", "greedy", "charming", "curious"].includes(m.temper) && (p.rank || 2) >= 3], ["squad", "another squad", () => true],
 ];
 /* why it ends */
 export const ENDINGS = {
   promo: "Too many of you have been promoted, and nobody is left to do the D-ranks.", sensei: "Your sensei has asked to be relieved. Four years is a long time to stand at the back and count heads.",
-  posts: "The tower has work for each of you, and none of it is in the same place.", war: "There is a war. The tower is breaking up squads to fill gaps in the line.", loss: "There is an empty place in it, and none of you wants it filled.", years: "It has been years, and the four of you have stopped needing each other to tell you what to do.",
+  posts: "The Kage's office has work for each of you, and none of it is in the same place.", war: "There is a war. The Kage's office is breaking up squads to fill gaps in the line.", loss: "There is an empty place in it, and none of you wants it filled.", years: "It has been years, and the four of you have stopped needing each other to tell you what to do.",
 };

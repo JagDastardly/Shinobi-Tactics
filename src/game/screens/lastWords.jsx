@@ -9,7 +9,7 @@ export function LastWords({ game }) {
   const { c, commit } = game;
   const w = willOf(c); const [own, setOwn] = useState("");
   const set = (p) => commit((c2) => { c2.will = { ...willOf(c2), ...p }; });
-  const lab = (t) => <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".16em" }} className="font-bold mt-4 mb-2">{t}</div>;
+  const lab = (t) => <div style={{ color: T.dim }} className="fw-sub">{t}</div>;
   const opt = (on, key, title, sub, go) => (
     <button key={key} aria-pressed={on} onClick={go} className="lw-opt" style={{ border: "1px solid " + (on ? T.gold : T.line), background: on ? T.gold + "1f" : T.panel, color: T.text }}>
       <span style={{ fontFamily: SERIF, fontSize: 15 }}>{title}</span>{sub && <span style={{ color: T.soft, fontSize: 12 }}>{sub}</span>}
@@ -20,10 +20,10 @@ export function LastWords({ game }) {
   const words = wordsFor(c);
   return (
     <div style={{ ...glass(T.gold) }} className="p-4 mb-3 sl-lastwords">
-      <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="font-bold">BEFORE YOU GO</div>
-      <p style={{ fontFamily: SERIF, color: T.soft, fontSize: 14, marginTop: 4 }}>Whoever plays on after you will find these.</p>
+      <h3 className="fw-next" style={{ color: T.gold }}>What you leave to them</h3>
+      <p className="fw-say" style={{ color: T.soft }}>Whoever comes next gets these three things. They are chosen for you, and you can change them.</p>
       {fold("One thing you owned", w.keep ? up(KEEPSAKES[w.keep].n(c)) : "Nothing", "keep", <div className="lw-grid">{keepsakesFor(c).map((k) => opt(w.keep === k, k, up(KEEPSAKES[k].n(c)), KEEPSAKES[k].d, () => set({ keep: k })))}</div>)}
-      {lab("THE LAST THING YOU SAID")}
+      {lab("Your last words")}
       <div className="lw-list">{words.map((t) => opt(w.words === t, t, "“" + t + "”", null, () => set({ words: t })))}
         {!words.includes(w.words) && opt(true, "own", "“" + w.words + "”", null, () => {})}</div>
       <form className="lw-own" onSubmit={(e) => { e.preventDefault(); const t = own.trim(); if (t) { set({ words: t }); setOwn(""); } }}>

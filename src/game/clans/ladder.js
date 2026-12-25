@@ -176,7 +176,7 @@ export function studentProgressTick(c, L) {
       if (extra.infamy) c.infamy = cl(c.infamy + extra.infamy);
     });
     const names = c.students.filter((x) => x.alive).map((x) => x.name);
-    P(L, "Your cell has been dissolved. " + (names.length ? joinList(names) + " are their own shinobi now" : "There is nobody left of it") + ", and the tower has taken them off your roll after " + c.studentYears + " years.", "e");
+    P(L, "Your cell has been dissolved. " + (names.length ? joinList(names) + " are their own shinobi now" : "There is nobody left of it") + ", and the Kage's office has taken them off your roll after " + c.studentYears + " years.", "e");
     if (names.length) newsItem(c, cap(c.studentSquad || "A cell") + " has been dissolved. " + joinList(names) + " are being assigned separately.", "THE VILLAGES");
     c.students = null; c.studentYears = 0; c.studentSquad = null; c.studentEarn = null; c.studentTitled = false;
   }
@@ -216,6 +216,6 @@ export function assignSenseiSquad(c, L) {
   c.studentSquad = sq.n;
   c.canonSquadDone = true;
   if (sq.earns) c.studentEarn = sq.earns;
-  P(L, "The tower has given you a cell of your own. " + sq.n + ": " + joinList(sq.mates) + ". " + sq.d, "e");
+  P(L, "The Kage's office has given you a cell of your own. " + sq.n + ": " + joinList(sq.mates) + ". " + sq.d, "e");
   newsItem(c, c.name + " has been assigned " + sq.n + " as their first command: " + joinList(sq.mates) + ".", "THE VILLAGES");
 }

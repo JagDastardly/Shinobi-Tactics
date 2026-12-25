@@ -235,7 +235,7 @@ export const RUMOUR_STATUS = { confirmed: "CONFIRMED", suspected: "SUSPECTED", r
 export function rumour(c, t, s, about) {
   if (!c.rumours) c.rumours = [];
   if (c.rumours.some((r) => r.t === t)) return;
-  c.rumours.unshift({ y: c.year, t, s: s || "rumoured", about: about || null, src: s === "classified" ? "An ANBU leak" : s === "confirmed" ? "The Shinobi Times" : s === "suspected" ? pick(["A border guard", "A clerk in the tower", "Somebody who was there"]) : pick(["Teahouse talk", "The bathhouses", "A merchant on the east road", "Children repeating their parents"]) });
+  c.rumours.unshift({ y: c.year, t, s: s || "rumoured", about: about || null, src: s === "classified" ? "An ANBU leak" : s === "confirmed" ? "The Shinobi Times" : s === "suspected" ? pick(["A border guard", "A clerk in the Kage's office", "Somebody who was there"]) : pick(["Teahouse talk", "The bathhouses", "A merchant on the east road", "Children repeating their parents"]) });
   if (c.rumours.length > 50) c.rumours.pop();
 }
 
@@ -565,7 +565,7 @@ export function disasterRelief(c, L, i, how) {
   } else if (how === "help") {
     c.standing = cl(c.standing + 3); dz.relief += 1; if (Ld) Ld.prosper = cl(Ld.prosper + 3);
     P(L, "You spent a season helping in the " + landOf(dz.vid) + " after the " + dz.n.toLowerCase() + ". It did not make the papers. It did not need to.", "g");
-  } else { c.standing = cl(c.standing - 2); P(L, "You kept taking missions. Somebody has to, you told yourself.", "n"); }
+  } else { c.standing = cl(c.standing - 2); P(L, "You kept taking missions, although you were not well enough for it.", "n"); }
 }
 
 
@@ -637,8 +637,8 @@ export function movementBack(c, L, id, dir) {
   remember(c, m.leader, dir > 0 ? "You spoke for our cause when it was not safe to" : "You spoke against our cause", dir > 0 ? 4 : -4);
   const home = m.vid === c.village;
   const brave = ["reform", "civil", "antiwar"].includes(m.kind) && home;
-  if (dir > 0) { c.standing = cl(c.standing + (brave ? -3 : 2)); c.stats.cha = cl(c.stats.cha + 1); P(L, "You spoke for " + m.n + " in public. " + (brave ? "The tower noted your name." : "People listened."), "g"); }
-  else { c.standing = cl(c.standing + (brave ? 3 : -1)); P(L, "You spoke against " + m.n + ". " + (brave ? "The tower was grateful. The crowd was not." : "Some people will not forget it."), "n"); }
+  if (dir > 0) { c.standing = cl(c.standing + (brave ? -3 : 2)); c.stats.cha = cl(c.stats.cha + 1); P(L, "You spoke for " + m.n + " in public. " + (brave ? "The Kage's office noted your name." : "People listened."), "g"); }
+  else { c.standing = cl(c.standing + (brave ? 3 : -1)); P(L, "You spoke against " + m.n + ". " + (brave ? "The Kage's office was grateful. The crowd was not." : "Some people will not forget it."), "n"); }
   chron(c, { cat: "villages", cause: m.root, line: c.name, txt: c.name + " speaks " + (dir > 0 ? "for" : "against") + " " + m.n + " in " + vName2(m.vid) + "." });
 }
 
@@ -792,7 +792,7 @@ export function collisionTick(c, L) {
 
 
 /* ---- cold cases ---- */
-export const REOPEN_LINES = ["A deathbed letter arrives at the tower, addressed to nobody in particular.", "Builders digging a foundation found what should not have been under it.", "Somebody who was a child at the time has come forward.", "A ledger turned up in an estate sale.", "A retired ANBU operative has started talking."];
+export const REOPEN_LINES = ["A deathbed letter arrives at the Kage's office, addressed to nobody in particular.", "Builders digging a foundation found what should not have been under it.", "Somebody who was a child at the time has come forward.", "A ledger turned up in an estate sale.", "A retired ANBU operative has started talking."];
 
 export const POI_FOR = (o) => /council/.test(o) ? "A councillor who voted against the inquiry" : /Akatsuki/.test(o) ? "A cloaked stranger seen at the gate" : /archivist/.test(o) ? "The archivist on duty" : /merchant/.test(o) ? "A merchant from the east road" : /clan/.test(o) ? "The head of a minor branch family" : /missing|rogue/.test(o) ? "A chunin who never came back from leave" : /twin/.test(o) ? "A woman nobody can place" : "Somebody who was there that night";
 

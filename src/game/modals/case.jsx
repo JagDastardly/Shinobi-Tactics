@@ -1,0 +1,30 @@
+/* A mission you settle yourself: what happened so far, the decision now, and how it ended */
+import React from "react";
+import { SERIF, T } from "../core/theme.js";
+import { grade } from "../core/grades.js";
+import { answerCase, briefOf, caseOf, chanceOf, endCase, endText, factsOf, fightFor, skillName, wayText, withYou } from "../systems/cases.js";
+import { ENEMIES } from "../data/shinobi.js";
+import { glass } from "../ui/art.jsx";
+import { Row } from "../ui/pieces.jsx";
+import { Moment } from "./scene.jsx";
+
+const say = (x, f) => (typeof x === "function" ? x(f) : x);
+export function Case({ game }) {
+  const { quest: q, setQuest, c, commit, startBattle, accent } = game, x = caseOf(q), n = x.steps.length, now = x.steps[q.step], who = q.by ? q.by + ", " + q.role : q.role;
+  const go = (i) => setQuest(answerCase(c, q, i)); const over = q.over && !q.fight;
+  return <Moment label={x.t}><div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3" style={{ background: T.bg + "ee" }}>
+    <div data-case={x.id} style={{ ...glass(accent), maxWidth: 600, width: "100%", maxHeight: "92dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise">
+      <div className="flex justify-between items-baseline gap-2"><span style={{ color: accent, letterSpacing: ".18em", fontSize: 12 }} className="font-bold">{x.r}-RANK</span><span style={{ color: T.dim, fontSize: 12.5 }}>Asked for by {who}</span></div>
+      <h2 style={{ fontFamily: SERIF, fontSize: 25, lineHeight: 1.12 }} className="font-bold mt-1 mb-2">{x.t}</h2>
+      <div className="flex gap-1.5 mb-3" role="img" aria-label={"Decision " + Math.min(n, q.step + 1) + " of " + n}>{x.steps.map((s, i) => <i key={i} style={{ flex: 1, height: 4, borderRadius: 9, background: i < q.step ? (q.lines[i] && q.lines[i].k === "g" ? T.good : T.bad) : i === q.step && !over ? accent : T.line }} />)}</div>
+      {q.step === 0 ? <p style={{ fontFamily: SERIF, color: T.soft, lineHeight: 1.55, fontSize: 15.5 }} className="mb-3">{briefOf(c, q)}</p>
+        : <details className="cs-fold mb-2"><summary style={{ color: T.dim, fontSize: 13 }}>The mission</summary><p style={{ fontFamily: SERIF, color: T.soft, fontSize: 14.5 }}>{briefOf(c, q)}</p></details>}
+      {q.lines.map((l, i) => <p key={i} style={{ fontFamily: SERIF, fontSize: 15.5, lineHeight: 1.5, borderLeft: "3px solid " + (l.k === "g" ? T.good : T.bad), paddingLeft: 10, color: i === q.lines.length - 1 ? T.text : T.soft }} className="mb-2"><span style={{ display: "block", color: T.dim, fontSize: 13 }}>{l.did}</span>{l.t}</p>)}
+      {q.fight ? <Row label="Fight" sub={(ENEMIES[q.fight] || {}).name + ". Winning it saves what can still be saved."} right={grade((ENEMIES[q.fight] || {}).lvl || 40)} tone={T.bad} onClick={() => { const a = fightFor(c, q); setQuest(null); startBattle(...a); }} />
+        : over ? <><p data-case-end={q.end} style={{ fontFamily: SERIF, fontSize: 17, lineHeight: 1.45, color: q.end === "good" ? T.epic : q.end === "mixed" ? T.text : T.bad }} className="my-3">{endText(c, q)}</p><Row label="Go home" sub="Hand in the report" onClick={() => { commit((c2, L) => { game.spend(c2); endCase(c2, L, q); }); setQuest(null); }} tone={accent} /></>
+        : <><p style={{ fontFamily: SERIF, fontSize: 16, lineHeight: 1.45 }} className="mb-2">{say(now.q, factsOf(c, q))}</p>
+          {now.a.map((a, i) => <Row key={i} label={wayText(c, q, i)} sub={skillName(a[1]) + ", you have " + grade(c.stats[a[1]] || 0) + (a[5] && a[5].fight ? ". If it fails, you will have to fight" : a[5] && a[5].hurt ? ". If it fails, you will be hurt" : "")} right={chanceOf(c, q, i) + "%"} onClick={() => go(i)} />)}
+          {q.step === 0 && <button onClick={() => setQuest(null)} style={{ color: T.dim }} className="w-full text-xs mt-1 py-2">Do not take it</button>}
+          {q.step === 0 && withYou(c) > 0 && <p style={{ color: T.dim, fontSize: 12.5 }}>Whoever comes with you makes every chance a little better.</p>}</>}
+    </div></div></Moment>;
+}

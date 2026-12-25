@@ -137,7 +137,7 @@ export const MADARA_BEATS = [
     story: "The daimyo's men, Tobirama, and a vote you were never going to win. Hashirama is Hokage. The Uchiha watch you to see what you will do about it, and Tobirama watches the Uchiha.",
     choices: [
       { id: "swallow", t: "SWALLOW IT", sub: "For him, and for the village.", fx: (c, L) => { c.madara.bond += 10; c.standing = cl(c.standing + 10); P(L, "You congratulated him in public. It cost you more than any fight ever has.", "n"); } },
-      { id: "speak", t: "Say what you think of Tobirama", sub: "Out loud, in the council.", fx: (c, L) => { c.madara.bond -= 5; if (c.eye) c.eye.heart = cl((c.eye.heart || 0) + 10, -100, 100); c.standing = cl(c.standing - 10); P(L, "You said it. Tobirama wrote it down.", "b"); } },
+      { id: "speak", t: "Say what you think of Tobirama", sub: "Out loud, in the council.", fx: (c, L) => { c.madara.bond -= 5; if (c.eye) c.eye.heart = cl((c.eye.heart || 0) + 10, -100, 100); c.standing = cl(c.standing - 10); P(L, "You said it aloud in front of everybody, and Tobirama wrote it down.", "b"); } },
     ] },
   { id: "tablet", y: 900, part: 1, n: "The Tablet", head: "UNDER THE NAKA SHRINE", art: "tablet",
     story: "The Uchiha stone tablet has more on it than the elders ever read. With the Mangekyo you can read further: the Sage of Six Paths, the moon, the tree, and a dream big enough to hold everybody in the world at once. There is a name for it. Infinite Tsukuyomi.",

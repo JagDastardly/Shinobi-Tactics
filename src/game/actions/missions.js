@@ -1,7 +1,8 @@
 /* actions/missions */
 import { ENEMIES, NAMED } from "../data/shinobi.js";
 import { landPayMult } from "../world/lands.js";
-import { STORIES } from "../data/lore.js";
+import { done, openCase, pickJob } from "../systems/cases.js";
+import { placeOf } from "../core/facts.js";
 import { P, STAT_KEYS, cl, money, pick, rr } from "../core/helpers.js";
 import { CANON_MISSIONS } from "../data/missions.js";
 
@@ -14,7 +15,7 @@ export function startCanonMission(game, id) {
   if (!m) return;
   commit((c, L) => {
     c.canonRun = { id, stage: 0 };
-    P(L, "The tower gave you this one by name. " + m.t + ": " + m.brief, "e");
+    P(L, "The Kage's office gave you this one by name. " + m.t + ": " + m.brief, "e");
   });
   setModal("canonmission");
 }
@@ -36,15 +37,20 @@ export function canonBeat(game) {
 
 export function startMission(game, key) {
   const { startMission, commit, spend, setModal, setQuest } = game;
-  const story = pick(STORIES[key]);
+  const { cRef } = game, c0 = cRef.current, job = pickJob(c0, key);
+  if (job.x) { setQuest(openCase(c0, job.id)); setModal(null); return; }
+  const story = job.s;
   if (story.noFight) {
     commit((c, L) => {
       spend(c);
       const pay = Math.round(rr(3500, 11000) * landPayMult(c)); c.ryo += pay; c.missions += 1; c.standing = cl(c.standing + 2);
       const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + 1);
-      P(L, story.t + ": " + story.i + " Done, badly paid. +" + money(pay), "g");
+      done(c, job.id); c.jobNow = { t: story.t, r: key, pl: placeOf(c) }; P(L, story.t + ". " + story.done + " +" + money(pay), "g");
     });
     setModal(null); return;
   }
   setQuest({ type: "mission", key, story, phase: "brief" }); setModal(null);
 }
+
+/* a mission for which somebody asked for your family */
+export function startAsked(game, id) { const { cRef, setQuest, setModal } = game; setQuest(openCase(cRef.current, id)); setModal(null); }

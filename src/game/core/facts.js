@@ -1,0 +1,41 @@
+/* What has happened, kept so that people can talk about it. A line may only mention what is in here, or what is true of the life
+   right now (docs/WRITING.md, 17).
+     note(c, k, data)     writes one down: { k: kind, y: year, a: your age, ...data }
+     seen(c, k, years)    the ones of a kind, newest first, no older than so many years
+     placeOf(c)           a town or a road in your country, for something that happened outside the walls
+   Kinds: job (pl, who, t, r) · hurt (pl, who) · kill (who) · death (who, how) · wed (who) · born (who) · rank (to) · broke (who) ·
+   kept (who) · spared (who) · refused (what) · fed (who) · taught (who, what) · hostage (who, where) · rescue (who) · dog (who, what) */
+const PLACES = {
+  konoha: ["Tanzaku", "Shukuba", "Otafuku", "the Naka river", "the southern post road", "Hikage pass", "the Tani border", "Degarashi harbor"],
+  suna: ["the salt road", "Kagero wells", "the eastern dunes", "Tenchi bridge", "the glass flats", "Roran", "the canyon post", "Sasori springs"],
+  kiri: ["Kasumi harbor", "the outer islands", "Nagi strait", "the lighthouse at Uzu", "Jiro island", "the mangrove road", "Moya village", "the northern reef"],
+  kumo: ["the Genbu ridge", "Tetsuno mines", "the cable bridge", "Raiko pass", "the terraces at Inazuma", "the northern pines", "Hibari village", "the cloud road"],
+  iwa: ["the quarry at Doto", "Kikyo pass", "the red canyon", "Ganseki village", "the old rail tunnel", "Tsuchi ford", "the western wall", "Hokori station"],
+};
+const KEEP = 170;
+/* these are what a life is told by, so they are never thrown away */
+const BIG = ["kill", "death", "wed", "born", "rank", "broke", "hostage", "rescue"];
+const draw = (l) => l[Math.floor(Math.random() * l.length)];
+export const placeOf = (c) => draw(PLACES[c.village] || PLACES.konoha);
+export function note(c, k, data) {
+  const F = (c.facts = c.facts || []); F.push({ k, y: c.year, a: c.age, ...(data || {}) });
+  if (F.length > KEEP) { const i = F.findIndex((x) => !BIG.includes(x.k)); F.splice(i >= 0 ? i : 0, 1); } return F[F.length - 1];
+}
+export const seen = (c, k, years) => (c.facts || []).filter((x) => x.k === k && (years === undefined || c.year - x.y <= years)).reverse();
+export const lastOf = (c, k, years) => seen(c, k, years)[0] || null;
+
+const alive = (p) => !!p && p.alive !== false && !p.dead;
+const names = (l) => (l || []).filter(alive).map((p) => p.name);
+/* most of it is written down here, in one place, by looking at what an action changed */
+export function compare(was, c) {
+  if (!was || was.name !== c.name) return; const job = c.jobNow || {};
+  if ((c.missions || 0) > (was.missions || 0)) { const who = (c.party && c.party.length ? c.party : names(c.team)).slice(0, 3).filter((n) => typeof n === "string"); note(c, "job", { pl: job.pl || placeOf(c), who, t: job.t || null, r: job.r || null }); }
+  c.jobNow = null;
+  if ((c.kills || 0) > (was.kills || 0)) note(c, "kill", { who: job.foe || null, first: !(was.kills || 0) });
+  if ((c.rank || 0) > (was.rank || 0) && c.rank >= 2) note(c, "rank", { to: c.rankName, r: c.rank });
+  if (c.spouse && (!was.spouse || was.spouse.name !== c.spouse.name)) note(c, "wed", { who: c.spouse.name });
+  if ((c.kids || []).length > (was.kids || []).length) note(c, "born", { who: c.kids[c.kids.length - 1].name });
+  const lost = (list, old, how) => { const now = new Set(names(list)); names(old).forEach((n) => { const p = (list || []).find((x) => x.name === n); if (!now.has(n) && p && (p.dead || p.alive === false)) note(c, "death", { who: n, how }); }); };
+  lost(c.team, was.team, "squad"); lost(c.kids, was.kids, "child"); if (was.spouse && alive(was.spouse) && c.spouse && !alive(c.spouse)) note(c, "death", { who: was.spouse.name, how: "spouse" }); if (alive(was.sensei) && c.sensei && !alive(c.sensei)) note(c, "death", { who: c.sensei.name, how: "sensei" });
+  ["f", "m"].forEach((k) => { const a = (was.parents || {})[k], b = (c.parents || {})[k]; if (alive(a) && b && !alive(b)) note(c, "death", { who: k === "f" ? "your father" : "your mother", how: "parent" }); });
+}

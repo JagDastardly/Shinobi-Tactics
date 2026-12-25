@@ -32,7 +32,7 @@ export const KG_KINDS = [
       { at: 2, suffix: ["Eternal", "True", "Absolute", "Unbroken"], d: "It stopped costing what it used to cost and started costing something else." },
       { at: 3, suffix: ["Divine", "Origin", "Celestial", "First"], d: "There is an eye like this in the oldest records, and nobody believed those records." },
     ] },
-  { id: "release", n: "Chakra release", d: "Two chakra natures combined into one. It cannot be copied.",
+  { id: "release", n: "Chakra release", d: "Two chakra releases combined into one. It cannot be copied.",
     stat: "nin", moveKind: "nin", colour: "#4a8fd6",
     stages: ["Unstable", "Controlled", "Mastered"],
     verbs: ["Release", "Style", "Current", "Flow"],

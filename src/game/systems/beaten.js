@@ -39,23 +39,23 @@ export function beatenEnd(c, L, x, how) {
     if (roll(holdOdds(c, x))) {
       vaultAdmit(c, L, { name: n.name, named: x.id, from: namedVillage(x.id), rank: namedRank(c, x.id), pw: lvlOf(c, x.id), age: namedAge(c, x.id), crime: aka ? "membership of the Akatsuki" : "taken in the field" });
       const pay = rr(200000, 700000); c.ryo += pay; if (aka) quiet(c, rr(2, 4)); if (!c.rogue) c.standing = cl(c.standing + 10);
-      P(L, "It took nine seals and two nights without sleep. " + nm + " is under Tetsu now. +" + money(pay), "e");
+      P(L, "It took nine seals and two nights without sleep. " + nm + " is a prisoner in Tetsu now. It took nine seals and two nights without sleep to get them there. +" + money(pay), "e");
       newsItem(c, n.name + " has been taken alive by " + c.name + " and is on the road to Tetsu under seal.", "THE COURTS", true); return;
     }
-    const d = rr(6, 14); c.health = Math.max(1, cl(c.health - d)); P(L, nm + " was out of the ropes before the second milestone. −" + d + " health.", "b"); remember(c, n.name, "You tried to put me in the Vault", -4); return;
+    const d = rr(6, 14); c.health = Math.max(1, cl(c.health - d)); P(L, nm + " broke free on the way to the prison and attacked you. −" + d + " health.", "b"); remember(c, n.name, "You tried to put me in the Vault", -4); return;
   }
   if (how === "teach") {
     const sig = teaches(c, x); if (sig && roll(forceOdds(c, x))) { show(c, L, sig, n.name, nm + " showed you slowly, twice, with your blade at their throat."); remember(c, n.name, "You made me teach you", -3); return; }
-    const d = rr(8, 18); c.health = Math.max(1, cl(c.health - d)); P(L, nm + " taught you something that was not it, and it went off in your hands. They were over the wall before you could see again. −" + d + " health.", "b"); remember(c, n.name, "You tried to make me teach you", -4); return;
+    const d = rr(8, 18); c.health = Math.max(1, cl(c.health - d)); P(L, nm + " tricked you: the technique that they taught you exploded in your hands, and they escaped. −" + d + " health.", "b"); remember(c, n.name, "You tried to make me teach you", -4); return;
   }
   if (how === "press") {
-    if (roll(talkOdds(c, x))) { if (aka) quiet(c, rr(3, 6)); c.stats.int = cl(c.stats.int + 2); if (!c.rogue) c.standing = cl(c.standing + 7); P(L, nm + " gave you two safe houses and a name, and then you kept your side of it." + (aka ? " Both houses were empty by the end of the week. They will be busy finding new ones." : ""), "g"); }
-    else P(L, nm + " told you a long story about a warehouse. There was no warehouse.", "n");
+    if (roll(talkOdds(c, x))) { if (aka) quiet(c, rr(3, 6)); c.stats.int = cl(c.stats.int + 2); if (!c.rogue) c.standing = cl(c.standing + 7); P(L, nm + " told you about two safe houses and gave you a name, so you let them go, as you had promised." + (aka ? " Both houses were given up by the end of the week." : ""), "g"); }
+    else P(L, nm + " told you a story about a warehouse, and it was a lie.", "n");
     remember(c, n.name, "You asked, and you let me go", 1); return;
   }
   c.mercy = (c.mercy || 0) + 1; c.spared = (c.spared || []).filter((s) => s.id !== x.id).concat([{ id: x.id, y: c.year }]).slice(-20); remember(c, n.name, "You let me walk away", 5);
   if (n.sig && canShow(c, n.sig) && fit(c, n.sig) && roll(25)) show(c, L, n.sig, n.name, nm + " showed you how it begins, and left.");
-  else { const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(1, 3)); P(L, nm + " sat up, looked at you for some time, and left without " + pick(["their hat", "a word", "limping, which cannot have been easy"]) + ".", "n"); }
+  else { const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(1, 3)); P(L, nm + " got up, looked at you for a while and left without " + pick(["their hat", "saying a word", "any thanks"]) + ".", "n"); }
 }
 /* people who owe you do not come to your door */
 export const owes = (c, id) => (c.spared || []).some((s) => s.id === id && c.year - s.y <= 10);

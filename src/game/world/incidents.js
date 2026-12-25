@@ -99,7 +99,7 @@ export function incidentTick(c, L) {
   const who = incidentNames(c, inc);
   newsItem(c, "Two of " + inc.org + " have hit " + inc.targetName + " in the " + inc.land + ": " + who + ". " + inc.dead + " dead and the bodies are still being counted.", "WAR", true);
   if (c.world && c.world.stability) c.world.stability[inc.vid] = cl((c.world.stability[inc.vid] || 50) - inc.stab);
-  P(L, "Word came in from " + inc.site + " in the " + inc.land + ". It is bad enough that the tower is broadcasting it.", "b");
+  P(L, "Word came in from " + inc.site + " in the " + inc.land + ". It is bad enough that the Kage's office is broadcasting it.", "b");
 }
 
 /* filler is what makes a newspaper feel like a newspaper. these run alongside the events that matter. */
@@ -111,11 +111,11 @@ export const TIMES_TRADES = ["a blacksmith", "a seal-maker", "an apothecary", "a
 /* extra colour so the paper does not repeat itself across a long life */
 export const EXTRA_LINES = [
   (c, v, o) => [cap(v.name) + " has closed its gates to travellers for the season. The stated reason is illness and nobody in the trade believes it.", "THE ROAD"],
-  (c, v, o) => ["A genin team out of " + v.name + " came back from a D-rank with something in a box. The box has been taken by the tower.", "THE VILLAGES"],
+  (c, v, o) => ["A genin team out of " + v.name + " came back from a D-rank with something in a box. The box has been taken by the Kage's office.", "THE VILLAGES"],
   (c, v, o) => ["The " + v.land + " has had no rain since spring. Two villages are quietly buying the same water rights.", "THE MARKETS"],
   (c, v, o) => ["An archivist in " + v.name + " has been arrested for what they were copying rather than what they were stealing.", "NOTICES"],
   (c, v, o) => [cap(v.name) + " and " + o.name + " have exchanged prisoners at a bridge neither will name.", "THE COURTS"],
-  (c, v, o) => ["A jonin of " + v.name + " has refused a mission in writing. The tower has not published the reason and the jonin has not withdrawn it.", "THE VILLAGES"],
+  (c, v, o) => ["A jonin of " + v.name + " has refused a mission in writing. The Kage's office has not published the reason and the jonin has not withdrawn it.", "THE VILLAGES"],
   (c, v, o) => ["Somebody has been leaving food at the memorial stone in " + v.name + ". It is gone by morning and nobody has admitted to either half of it.", "NOTICES"],
   (c, v, o) => ["The " + v.land + " has raised the price of chakra paper by a third. Every Academy in three countries has noticed.", "THE MARKETS"],
   (c, v, o) => ["A caravan guard on the " + v.land + " road killed four bandits alone and then declined a village posting. They have been offered it twice more since.", "THE ROAD"],
@@ -123,7 +123,7 @@ export const EXTRA_LINES = [
   (c, v, o) => ["A bloodline child in the " + v.land + " has been taken into protective custody, which is the phrase being used.", "THE VILLAGES"],
   (c, v, o) => ["The hot springs at the " + v.land + " border have been booked out by somebody who paid in gold and gave no name.", "THE ROAD"],
   (c, v, o) => [cap(v.name) + " has quietly stopped issuing S-rank contracts. The last three are unaccounted for.", "THE MARKETS"],
-  (c, v, o) => ["An old shinobi in " + v.name + " has published a memoir. The tower has bought every copy and the second printing is already circulating.", "NOTICES"],
+  (c, v, o) => ["An old shinobi in " + v.name + " has published a memoir. The Kage's office has bought every copy and the second printing is already circulating.", "NOTICES"],
   (c, v, o) => ["A shrine on the " + v.land + " road has started collecting headbands. There are forty on the wall and the priest will not discuss it.", "THE ROAD"],
 ];
 
@@ -171,7 +171,7 @@ export function villageEraNews(c, others) {
     () => [pick(TIMES_TRADES).replace(/^a[n]? /, "A ") + " in " + v.name + " has been arrested for selling technique scrolls across the border.", "NOTICES"],
     () => ["A team of " + v.name + " genin came back from a C-rank with an A-rank story and one fewer member.", "OBITUARIES"],
     () => [v.name + " has begun a census of bloodline families. The families are being told it is for medical records.", "THE VILLAGES"],
-    () => ["Three " + v.name + " jonin have requested transfer to border duty in the same month. Nobody at the tower will say what they saw.", "THE VILLAGES"],
+    () => ["Three " + v.name + " jonin have requested transfer to border duty in the same month. Nobody at the Kage's office will say what they saw.", "THE VILLAGES"],
     () => ["A funeral in " + v.name + " drew " + rr(200, 4000) + " people for a shinobi the village will not name.", "OBITUARIES"],
     () => ["Weddings are up in " + v.name + " for the third year running. The Academy is projecting an intake it cannot house.", "NOTICES"],
     () => ["A retired " + v.name + " jonin has opened a dango stand by the gate and is teaching taijutsu to anyone who buys two sticks.", "NOTICES"],
@@ -202,7 +202,7 @@ export function playerNews(c) {
   if (c.titles.length >= 3) opts.push(() => ["A storyteller in the " + pick(VILLAGES).land + " is making a living on " + c.name + "'s war. Most of it is wrong and all of it is flattering.", "NOTICES"]);
   if (c.spouse) opts.push(() => ["A gossip sheet in " + vName2(c.village) + " has run a piece on " + c.name + "'s marriage. It is inaccurate and widely read.", "NOTICES"]);
   if (c.kids && c.kids.length) opts.push(() => ["Instructors at " + TT(c, "school") + " have been told to expect a great deal of " + c.kids[0].name + ". The child is " + c.kids[0].age + ".", "NOTICES"]);
-  if (c.beast) opts.push(() => ["Somebody in " + vName2(c.village) + " has written to the tower again about what is sealed inside " + c.name + ". The letter was filed and not answered.", "THE VILLAGES"]);
+  if (c.beast) opts.push(() => ["Somebody in " + vName2(c.village) + " has written to the Kage's office again about what is sealed inside " + c.name + ". The letter was filed and not answered.", "THE VILLAGES"]);
   if (c.jutsu.length >= 12) opts.push(() => [c.name + " is credited with " + c.jutsu.length + " techniques in the village registry. Two of them nobody else can perform.", "NOTICES"]);
   if (!opts.length) return null;
   return pick(opts)();

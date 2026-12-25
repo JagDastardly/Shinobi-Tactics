@@ -21,10 +21,10 @@ export const FOLK_ROLES = {
   cook: { s: "Noodle cook", n: "runs the noodle stall by the gate", pre: "keeps the cookfire for the war band", perk: 60, pd: "Feeds you whenever you come by: +6 health every year" },
   teacher: { s: "Academy teacher", n: "teaches at the Academy", pre: "teaches the clan children their first seals", perk: 60, pd: "Sends the promising ones your way: your children and students grow faster" },
   smith: { s: "Weaponsmith", n: "forges blades in the market quarter", pre: "keeps the clan forge", perk: 60, pd: "Forged you a blade made for your hand: +4 Taijutsu and +2 Speed, once" },
-  veteran: { s: "Old soldier", n: "fought in the last war and sits outside the tower most days", pre: "is the oldest fighter still alive in the clan", perk: 50, pd: "Taught you to read a battlefield: better scout reads in Field Command" },
+  veteran: { s: "Old soldier", n: "fought in the last war and sits outside the Kage's office most days", pre: "is the oldest fighter still alive in the clan", perk: 50, pd: "Taught you to read a battlefield: better scout reads in Field Command" },
   medic: { s: "Medic", n: "works the wards at the hospital", pre: "is the clan's healer", perk: 60, pd: "Patches you up between missions: +8 health every year" },
   merchant: { s: "Merchant", n: "trades at the market", pre: "trades with the river towns for the clan", perk: 60, pd: "Cut you into the trade: ryo every year" },
-  guard: { s: "Gate guard", n: "stands the main gate", pre: "keeps the watch on the compound wall", perk: 50, pd: "Speaks up for you at the tower: +2 standing every year" },
+  guard: { s: "Gate guard", n: "stands the main gate", pre: "keeps the watch on the compound wall", perk: 50, pd: "Speaks up for you at the Kage's office: +2 standing every year" },
   elder: { s: "Old neighbour", n: "feeds every stray cat in the village and knows everybody's business", pre: "keeps the shrine and knows everybody's business", perk: 50, pd: "Hears everything and tells you: +1 Intellect every year" },
   apprentice: { s: "Your apprentice", n: "an Academy kid who has decided you are their hero", pre: "a clan child who follows you to the training yard", perk: 50, pd: "Stands with you in a war once they wear a headband: a lieutenant in Field Command" },
 };
@@ -91,7 +91,7 @@ export const FOLK_REQ = {
     { id: "wall", min: 2, n: "Something came over the wall last night", d: "They saw it, and nobody believes them.", fight: "hunter", ftitle: "Intruder on the wall", bond: 18, stand: 5, ok: "They were right. Now everyone believes them.", no: "It got away. At least now people believe them.", news: "An intruder was stopped on the wall of {V} by {name} before the alarm had finished sounding." },
   ],
   elder: [
-    { id: "cat", min: 0, n: "Find the cat. Again.", d: "It is called Mochi and it does not want to be found.", stat: "spd", dc: 30, bond: 15, ok: "You found Mochi on the tower roof. Mochi scratched you. Worth it.", no: "Mochi came home on their own three days later, looking smug." },
+    { id: "cat", min: 0, n: "Find the cat. Again.", d: "It is called Mochi and it does not want to be found.", stat: "spd", dc: 30, bond: 15, ok: "You found Mochi on the Kage's office roof. Mochi scratched you. Worth it.", no: "Mochi came home on their own three days later, looking smug." },
     { id: "shrine", min: 0, n: "Help clean the old shrine", d: "Nobody else remembers what it is for.", bond: 12, gain: { int: 1 }, ok: "They told you what it is for. It is a better story than you expected." },
   ],
   apprentice: [
@@ -129,7 +129,7 @@ export function folkEnsure(c, L) {
   if (c.rogue) return c.folk || null;
   if (!c.folk) return folkInit(c);
   if (c.folk.home !== folkHome(c)) {
-    if (L) P(L, "You left the people you knew behind. It takes a while to know anybody in a new place.", "n");
+    if (L) P(L, "You left the people whom you knew behind. It will take a while to get to know anybody in the new place.", "n");
     return folkInit(c);
   }
   return c.folk;
@@ -150,9 +150,9 @@ export function folkVisit(c, L, id) {
   f.seen = c.year;
   const tier = fameTier(c);
   if (c.rogue) {
-    if (!roll(patrolOdds(c, "spd", 45))) { c.infamy = cl(c.infamy + 2); P(L, "Somebody on " + f.name + "'s street recognised you. You were gone before the guard came, and " + f.name + " never knew you had been there.", "b"); return; }
+    if (!roll(patrolOdds(c, "spd", 45))) { c.infamy = cl(c.infamy + 2); P(L, "Somebody in the street where " + f.name + " lives recognized you. You got away before the guard came, but you did not see " + f.name + ".", "b"); return; }
     f.bond = cl(f.bond + rr(2, 5));
-    P(L, "You saw " + f.name + " after dark, for a few minutes, with the shutters closed. They did not ask where you had been.", "n");
+    P(L, "You visited " + f.name + " after dark for a few minutes. They did not ask where you had been.", "n");
     return;
   }
   const add = rr(3, 7) + tier;
@@ -210,11 +210,11 @@ export function folkTick(c, L) {
       else if (f.rank === 2 && f.age >= 19 && roll(14 + (f.mentor || 0) * 4)) f.rank = 3;
       if (f.rank > was) {
         const word = ["", preVillage(c) ? "fought in their first battle" : "graduated from the Academy", "made chunin", "made jonin"][f.rank];
-        P(L, f.name + ", the kid who used to follow you around, " + word + ". They came to tell you first.", "e");
+        P(L, f.name + (c.age < 16 ? ", a child from your street, " : ", the child who used to follow you around, ") + word + ". They came to tell you first.", "e");
         if (f.bond >= 40) newsItem(c, f.name + " " + word + " in " + V + " this year. They credit " + c.name + ", who they have been following around since they were eight.", "THE VILLAGES");
         if (f.root) chron(c, { cat: "villages", cause: f.root, txt: f.name + " " + word + " in " + V + ". " + c.name + " taught them." });
         if (f.root && f.rank === 3) echo(c, "apprenticeCell", 6, { root: f.root, name: c.name, ap: f.name });
-        if (f.rank >= 1 && f.bond >= FOLK_ROLES.apprentice.perk) P(L, f.name + " will stand with you if there is a war.", "n");
+        if (f.rank >= 1 && f.bond >= FOLK_ROLES.apprentice.perk) P(L, f.name + " will fight on your side if there is a war.", "n");
       }
     }
     if (f.bond >= FOLK_ROLES[f.role].perk) {
@@ -230,12 +230,12 @@ export function folkTick(c, L) {
   });
   if (tier > (F.tier || 0)) {
     F.tier = tier;
-    P(L, ["", "People on your street have started saying hello first.", "People in " + V + " stop talking when you walk into a room, then start again about you.", "There is not a person in " + V + " who does not know your name."][tier], "n");
+    P(L, ["", "People in your street have begun to say hello to you first.", "People in " + V + " talk about you when you walk into a room.", "Everybody in " + V + " knows your name now."][tier], "n");
   }
   if (tier >= 3 && !F.fest) {
     F.fest = c.year;
     addTitle(c, "Pride of " + V);
-    P(L, V + " held a festival day in your name. You were told about it afterwards, because you were away.", "e");
+    P(L, V + " held a festival in your honor. You were away and heard about it afterwards.", "e");
     const ftxt = V + " held a festival day this year for " + c.name + ". Every stall on the main street was named after something they did.";
     const root = chron(c, { cat: "villages", big: true, line: c.name, txt: ftxt });
     newsItem(c, ftxt, "THE VILLAGES", true);

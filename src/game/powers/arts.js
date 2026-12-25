@@ -87,7 +87,7 @@ EXTRA_ARTS.forEach((m) => {
 /* ---- the scroll broker: every technique you could learn, sorted by what it actually is ---- */
 export const SCROLL_PRICE = [0, 20000, 30000, 45000, 65000, 90000, 140000];
 
-export const SCROLL_TABS = [["nature", "Your natures"], ["nin", "Ninjutsu"], ["tai", "Taijutsu"], ["gen", "Genjutsu"], ["sup", "Support"], ["all", "All"]];
+export const SCROLL_TABS = [["nature", "Your releases"], ["nin", "Ninjutsu"], ["tai", "Taijutsu"], ["gen", "Genjutsu"], ["sup", "Support"], ["all", "All"]];
 
 export const KIND_WORD = { nin: "Ninjutsu", tai: "Taijutsu", gen: "Genjutsu", heal: "Medical", buff: "Support", guard: "Defence", ken: "Kenjutsu", wep: "Weapons" };
 
@@ -124,7 +124,7 @@ export const VILLAGE_JUTSU = {
   konoha: { name: "Reaper Death Seal", tier: 6, kind: "nin", pow: 150, cost: 55, eff: "stun", d: "You call something older than the village and it takes what you point it at. It takes part of you with it." },
   suna: { name: "Magnet Style: Gold Dust Tsunami", tier: 6, kind: "nin", pow: 142, cost: 50, eff: null, d: "The country's entire gold reserve, in the air, moving." },
   kumo: { name: "Lightning Armour: Full Output", tier: 6, kind: "tai", pow: 138, cost: 46, eff: "atk", d: "The nervous system overclocked until you outrun the technique meant to catch you." },
-  iwa: { name: "Dust Style: Detachment of the Primitive World", tier: 6, kind: "nin", pow: 156, cost: 58, eff: null, d: "Three natures at once. What it touches stops existing in every form it ever had." },
+  iwa: { name: "Dust Style: Detachment of the Primitive World", tier: 6, kind: "nin", pow: 156, cost: 58, eff: null, d: "Three releases at once. What it touches stops existing in every form it ever had." },
   kiri: { name: "Boil Style: Skilled Mist", tier: 6, kind: "nin", pow: 140, cost: 48, eff: "burn", d: "Acid worn as weather. It goes through armour, then through what the armour was protecting." },
   ame: { name: "Rain Tiger at Will", tier: 6, kind: "gen", pow: 132, cost: 46, eff: "acc", d: "Every drop falling on the country is an eye, and all of them are yours." },
   uzu: { name: "Adamantine Sealing Chains", tier: 6, kind: "nin", pow: 130, cost: 44, eff: "stun", d: "Chains out of your own body strong enough to hold a tailed beast still." },
@@ -186,7 +186,7 @@ export function beastTick(c, L) {
     c.standing = cl(c.standing - rr(5, 14));
     c.kills += rr(0, 3);
     P(L, "You lost control. " + tails + " tails, in the middle of the village, and you do not remember any of it. They are still counting.", "b");
-    newsItem(c, "Something came out of " + c.name + " in " + homeName(c) + " and " + rr(2, 14) + " people are dead. The tower is calling it an incident.", "THE BEASTS", true);
+    newsItem(c, "Something came out of " + c.name + " in " + homeName(c) + " and " + rr(2, 14) + " people are dead. The Kage's office is calling it an incident.", "THE BEASTS", true);
   }
 }
 
@@ -270,6 +270,7 @@ export const BINGO_TIERS = [
 
 export function bingoTick(c, L) {
   if (!c.rogue && c.infamy < 30) return;
+  if (!c.rogue && c.pardonedY && c.year - c.pardonedY < 3) return; /* a village that has just taken somebody back does not list them the same year */
   if (c.madara && c.madara.phase === "cave") return;   /* the Bingo Book does not update the page of a dead man */
   const tier = BINGO_TIERS.filter((t) => c.infamy >= t.at).pop();
   if (!tier) return;

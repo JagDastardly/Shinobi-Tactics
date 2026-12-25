@@ -62,7 +62,7 @@ const { open } = require('./lib/harness.cjs');
   T('N16 advancing from any destination goes Home for the review', /LAST YEAR/.test(await home()) && !!(await page.$('.v13-hero')));
 
   /* ---------- the stages of a life put different things first ---------- */
-  const stage = async (js) => { await inject('const c=s.c; c.dilemma=null; c.eyeAwake=null; c.scene=null; c.war=null; c.field=null; c.patrol=null; c.hit=null; c.raid=null; c.canonRun=null; c.broadcast=null; c.akatsuki=null; c.rogue=false; c.anbu=null; c.iron=null; c.actions=4; c.examCooldown=0; c.folk=null; ' + js); await dest('Home'); };
+  const stage = async (js) => { await inject('const c=s.c; c.dilemma=null; c.eyeAwake=null; c.scene=null; c.war=null; c.field=null; c.patrol=null; c.hit=null; c.raid=null; c.canonRun=null; c.broadcast=null; c.akatsuki=null; c.rogue=false; c.anbu=null; c.iron=null; c.actions=4; c.examCooldown=0; c.folk=null; if (c.world) c.world.disasters=[]; ' + js); await dest('Home'); };
   await stage("c.rank=1; c.rankName='Academy Student'; c.age=12;");
   m = await chapterTxt();
   T('S1 an Academy student of twelve: graduation is the next chapter', /GRADUATION/.test(m) && /Take the exam/.test(m), m);
@@ -119,7 +119,7 @@ const { open } = require('./lib/harness.cjs');
   sv = await save(); const ms0 = sv.c.missions || 0;
   await page.evaluate(() => { const card = document.querySelector('.v13-place[data-place="desk"]'); const b = card && [...card.querySelectorAll('button')].find((x) => /^See the board$/.test(x.innerText.trim())); if (b) b.click(); }); await wait(300);
   await page.evaluate(() => { const card = document.querySelector('.v13-place[data-place="desk"]'); const b = card && [...card.querySelectorAll('button')].find((x) => /^C-rank mission/.test(x.innerText.trim()) && !x.disabled); if (b) b.click(); }); await wait(400);
-  await clickOv('check · you have'); await wait(500);
+  await clickOv('It decides who has the better start'); await wait(500);
   const fought = await fightTo('NEXT GOAL|EXPLORE');
   sv = await save();
   T('C1 a mission from the Explore desk runs the real battle and counts', fought && (sv.c.missions || 0) === ms0 + 1, { fought, before: ms0, after: sv.c.missions });

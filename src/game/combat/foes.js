@@ -15,8 +15,9 @@ const BASIC = ["Fire", "Wind", "Lightning", "Earth", "Water"], LAND = { konoha: 
 /* what a family fights with: nature, what their blood does in a fight, and the grade it needs before it shows. 3 is B */
 const HOUSE = {
   Uchiha: { nature: "Fire", pool: "Sharingan", trait: "copy", at: 3 }, Hyuga: { pool: "Byakugan", trait: "points", at: 3 }, Nara: { trait: "shadow", at: 3 }, Yamanaka: { trait: "crows", at: 4 }, Aburame: { trait: "venom", at: 3 },
+  Inuzuka: { trait: "pack", at: 3 }, Akimichi: { nature: "Earth", trait: "giant", at: 3 },
   Senju: { nature: "Water", trait: "regen", at: 4 }, Uzumaki: { nature: "Wind", trait: "regen", at: 4 }, Hatake: { nature: "Lightning", trait: "parry", at: 4 }, Sabaku: { nature: "Wind", trait: "sand", at: 4 }, Kazekari: { trait: "venom", at: 3 },
-  Yuki: { nature: "Water", trait: "flash", at: 4 }, Hozuki: { nature: "Water", trait: "through", at: 5 }, Kaguya: { trait: "parry", at: 3 }, Terumi: { nature: "Water", trait: "venom", at: 4 }, Yotsuki: { nature: "Lightning", trait: "plated", at: 4 },
+  Yuki: { nature: "Water", trait: "flash", at: 4 }, Hozuki: { nature: "Water", trait: "through", at: 5 }, Hoshigaki: { nature: "Water", trait: "regen", at: 4 }, Kaguya: { trait: "parry", at: 3 }, Terumi: { nature: "Water", trait: "venom", at: 4 }, Yotsuki: { nature: "Lightning", trait: "plated", at: 4 },
   Kurogane: { nature: "Lightning" }, Gansaku: { nature: "Earth", trait: "clay", at: 4 }, Akabane: { nature: "Fire" }, Kanagi: { nature: "Earth", trait: "plated", at: 4 }, Kazama: { nature: "Wind", trait: "flash", at: 4 }, Doroki: { nature: "Earth" }, Suisho: { nature: "Earth", trait: "plated", at: 4 }, Kamizuru: { nature: "Earth", trait: "venom", at: 3 },
 };
 /* the special powers: [the lowest grade that has it, the highest it is still news for, how common, what it does in a fight, levels it is worth, what is said, who can have it] */

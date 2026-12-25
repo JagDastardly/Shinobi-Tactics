@@ -24,6 +24,8 @@ export const TRAITS = {
   curse:   { n: "Blood ritual", d: "Once they have drawn your blood, a quarter of what you do to them happens to you." },
   hearts:  { n: "Five hearts", d: "Killing them once is not enough. They have spares." },
   clay:    { n: "Hidden clay", d: "Leaves a bomb beside you. Change the distance before it goes off." },
+  pack:    { n: "A dog at their side", d: "Every third turn the dog attacks you as well." },
+  giant:   { n: "Expansion", d: "Below half of their health they grow, once. Then they hit harder and are harder to hurt." },
   venom:   { n: "Everything is poisoned", d: "Every physical hit poisons you. Bring an antidote." },
   sand:    { n: "Moves by itself", d: "A shield comes back every third turn. Break guards to get through it." },
   gates:   { n: "Opens the gates", d: "At half health they get far stronger, and start burning themselves up. Last it out." },

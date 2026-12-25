@@ -9,6 +9,7 @@ import { Option, Row, useDialog } from "../ui/pieces.jsx";
 import { faceFor } from "../ui/figures.js";
 import { Figure } from "../ui/look.jsx";
 import { optionNote, suits } from "../systems/temper.js";
+import { ChakraPaper } from "../ui/releaseWheel.jsx";
 
 /* keeps the keyboard and a screen reader inside whatever is being asked. There is no way out but an answer */
 export function Moment({ label, children }) { const ref = useDialog(null); return <div ref={ref} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>{children}</div>; }
@@ -24,7 +25,7 @@ export function sceneModal(game) {
     return shell(
       <>
         <div style={{ color: accent, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mb-2">{String(c.sceneOut.t).toUpperCase()}</div>
-        {c.sceneOut.lines.map((l, i) => <p key={i} style={{ fontFamily: SERIF, fontSize: 16, lineHeight: 1.5, color: l.k === "b" ? T.bad : l.k === "e" ? T.epic : l.k === "g" ? T.good : T.text }} className="mb-3">{l.txt}</p>)}
+        {c.sceneOut.did && <p style={{ color: T.dim, fontSize: 13.5 }} className="mb-2">You chose: {String(c.sceneOut.did).replace(/[.]$/, "")}</p>}{c.sceneOut.lines.map((l, i) => <p key={i} style={{ fontFamily: SERIF, fontSize: 16, lineHeight: 1.5, color: l.k === "b" ? T.bad : l.k === "e" ? T.epic : l.k === "g" ? T.good : T.text }} className="mb-3">{l.txt}</p>)}
         <Row label="Continue" onClick={() => { const call = c.feudCall; commit((c2) => { c2.sceneOut = null; c2.feudCall = null; }); if (call) setTimeout(() => game.feudDo(call.act, call.fam), 0); }} tone={accent} />
       </>
     );
@@ -42,8 +43,8 @@ export function sceneModal(game) {
           {p && <div style={{ color: T.dim, fontSize: 12.5 }}>{p.name}{p.f && p.mind ? " · Trust " + Math.round(p.rel || 0) + " · Respect " + Math.round(p.f.r) : bond !== undefined ? " · " + relState(bond).n : ""}</div>}
         </div>
       </div>
-      <h2 style={{ fontFamily: SERIF, fontSize: 25, lineHeight: 1.12 }} className="font-bold mb-2">{val(d.t, c, s, p)}</h2>
-      <p style={{ fontFamily: SERIF, color: T.soft, lineHeight: 1.55, fontSize: 15.5 }} className="mb-4">{val(d.d, c, s, p)}</p>
+      <div className={d.pic ? "sc-pic" : undefined}>{d.pic === "paper" && <ChakraPaper nats={c.inborn || []} h={190} />}<div><h2 style={{ fontFamily: SERIF, fontSize: 25, lineHeight: 1.12 }} className="font-bold mb-2">{val(d.t, c, s, p)}</h2>
+      <p style={{ fontFamily: SERIF, color: T.soft, lineHeight: 1.55, fontSize: 15.5 }} className="mb-4">{val(d.d, c, s, p)}</p></div></div>
       {val(d.a, c, s, p).map((o, i) => {
         if (!suits(c, o)) return null;
         const go = () => commit((c2, L2) => answerScene(c2, L2, s, i));

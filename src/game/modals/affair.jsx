@@ -20,7 +20,7 @@ const para = { color: T.soft, fontFamily: SERIF, fontSize: 14.5, lineHeight: 1.5
 function Seat({ game }) {
   const { c, setModal, affairDo, affair } = game; const k = (c.crises || []).find((x) => x.vid === affair.seat && !x.done) || (c.crises || []).filter((x) => x.vid === affair.seat).pop(); if (!k) return null; const mine = c.village === k.vid && !c.rogue; const no = k.done ? "It is settled" : k.backed ? "You have declared" : !mine ? "It is not your village" : c.age < 16 ? "Nobody asks a child" : null;
   return <Modal wide title="A CONTESTED SEAT" accent={T.blood} onClose={() => setModal(null)}>
-    <h3 style={{ fontFamily: SERIF, fontSize: 25, color: T.text }}>Who holds the tower in {vName2(k.vid)}</h3><p style={{ ...para, marginTop: 6 }}>{k.holder} sits there now, and there are {k.cands.length} names for the seat. It will be settled within the year.{mine ? " What you say will be remembered by all of them." : ""}</p>
+    <h3 style={{ fontFamily: SERIF, fontSize: 25, color: T.text }}>Who is Kage of {vName2(k.vid)}</h3><p style={{ ...para, marginTop: 6 }}>{k.holder} sits there now, and there are {k.cands.length} names for the seat. It will be settled within the year.{mine ? " What you say will be remembered by all of them." : ""}</p>
     <Lab>{k.backed ? "YOU ARE FOR" : "WHO YOU COULD STAND WITH"}</Lab><div className="rl-acts">{k.cands.map((x) => <Act key={x.k} id={"back-" + x.k} t={x.n} s={k.backed === x.k ? "You have said so in public." : "Has " + CRISIS_BACKERS[x.k] + "."} off={k.backed === x.k ? null : no} on={k.backed ? undefined : () => affairDo("back", x.k)} col={k.backed === x.k ? T.good : T.gold} />)}</div>
   </Modal>;
 }

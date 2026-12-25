@@ -42,8 +42,8 @@ export function doTrain(game, reg) {
     c.yr.reg = c.yr.reg || {}; c.yr.reg[reg.id] = (c.yr.reg[reg.id] || 0) + 1;
     c.health = cl(c.health - (reg.risky ? rr(1, 4) : rr(0, 1)));
     const onPath = reg.spec && reg.spec === c.specialty;
-    P(L, reg.n + ": " + parts.join(", ") + (breakthrough ? ", and something gave. Twice the usual." : onPath ? " Your path, your pace." : ""), breakthrough ? "e" : "g");
-    if (reg.risky && unlucky(c, 8)) { const d = rr(5, 12); c.health = cl(c.health - d); P(L, "A live blade got through your guard. -" + d + " health.", "b"); }
+    P(L, reg.n + ": " + parts.join(", ") + (breakthrough ? ". You had a breakthrough, and it counts twice." : onPath ? " This is what you are best at, so it goes faster." : ""), breakthrough ? "e" : "g");
+    if (reg.risky && unlucky(c, 8)) { const d = rr(5, 12); c.health = cl(c.health - d); P(L, "You trained with a live blade and were wounded. −" + d + " health.", "b"); }
   });
   setModal(null);
 }
@@ -99,12 +99,12 @@ export function doDuty(game, d) {
     if (!c.dutyLog) c.dutyLog = {};
     c.dutyLog[d.id] = (c.dutyLog[d.id] || 0) + 1;
     const served = Object.values(c.dutyLog).reduce((a, b) => a + b, 0);
-    if (served === 8) { addTitle(c, "Carried the Rank"); P(L, "Eight rotations now, on top of the missions. The tower has stopped asking whether you will take them.", "e"); }
+    if (served === 8) { addTitle(c, "Carried the Rank"); P(L, "You have now taken eight extra duties on top of your missions, and the Kage's office counts on you.", "e"); }
 
     c.health = cl(c.health - rr(0, 2));
     P(L, d.n + ": " + parts.join(", ") + ", +" + pay.toLocaleString() + " ryo" + (st ? ", " + (st > 0 ? "+" : "") + st + " standing" : "") + ".", "n");
     P(L, o.t + tail, o.k);
-    if (o.k === "g" && d.stand >= 5 && roll(30)) newsItem(c, c.name + " is being spoken about well in the tower: " + d.n.toLowerCase() + " went the way it should have.", "THE VILLAGES");
+    if (o.k === "g" && d.stand >= 5 && roll(30)) newsItem(c, c.name + " is being spoken about well in the Kage's office: " + d.n.toLowerCase() + " went the way it should have.", "THE VILLAGES");
   });
   setModal(null);
 }
@@ -120,23 +120,23 @@ export function buy(game, it) {
     else if (it.kind === "item") { c.items[it.id] = (c.items[it.id] || 0) + it.ct; P(L, "Stocked up: " + it.n + ".", "g"); }
     else {
       if (it.id === "medic") { c.health = 100; P(L, "A week in the hospital. Back to full health.", "g"); }
-      if (it.id === "bribe") { c.standing = cl(c.standing + 18); P(L, "The right envelopes reached the right desks. +18 standing.", "g"); }
+      if (it.id === "bribe") { c.standing = cl(c.standing + 18); P(L, "You paid the right people in the right offices. +18 standing.", "g"); }
       if (it.id === "guard") { c.guardBattles += 3; P(L, "You hired a sword. He fights beside you for three battles.", "g"); }
       if (it.id === "contract") { c.summon = pick(SUMMONS); learn(c, L, "Summoning: Combat Beast", "You bought a contract with the " + c.summon + "."); }
       if (it.id === "retreat") {
         if (!spend(c, "own")) { c.ryo += it.cost; P(L, "You had no Training actions left this year.", "n"); return; }
         const best = STAT_KEYS.map(([k]) => k).sort((a, b) => c.stats[b] - c.stats[a]).slice(0, 2);
-        best.forEach((k) => { const g = Math.max(3, Math.round(11 * (1 - c.stats[k] / 150))); c.stats[k] = cl(c.stats[k] + g); P(L, "The retreat sharpened your " + STAT_KEYS.find((x) => x[0] === k)[1] + ".", "e"); });
+        best.forEach((k) => { const g = Math.max(3, Math.round(11 * (1 - c.stats[k] / 150))); c.stats[k] = cl(c.stats[k] + g); P(L, "You spent the retreat training, and it improved your " + STAT_KEYS.find((x) => x[0] === k)[1] + ".", "e"); });
         c.health = cl(c.health + 8);
       }
       if (it.id === "tutor") {
         if (!spend(c, "own")) { c.ryo += it.cost; P(L, "You had no Training actions left this year.", "n"); return; }
         ["nin", "tai", "con", "int"].forEach((k) => { const g = Math.max(2, Math.round(7 * (1 - c.stats[k] / 145))); c.stats[k] = cl(c.stats[k] + g); });
-        P(L, "A retired jonin drilled you for a full year. Everything sharpened.", "e");
+        P(L, "A retired jonin trained you for a full year, and all of your stats have improved.", "e");
       }
       if (it.id === "scroll") {
         const opts = availableJutsu(c);
-        if (!opts.length) { P(L, "The broker has nothing you can't already do.", "n"); c.ryo += it.cost; }
+        if (!opts.length) { P(L, "The broker has nothing to sell that you cannot already do.", "n"); c.ryo += it.cost; }
         else learn(c, L, pick(opts), null);
       }
     }
@@ -192,11 +192,11 @@ export function studyPick(game, name) {
     } else {
       const pct = Math.round((c.study.put / need) * 100);
       P(L, pick([
-        "A year on " + name + ". You can do the seals in your sleep and the technique still will not come.",
-        "You are closer to " + name + " than you were. Not close enough to use it in front of anyone.",
-        name + " is starting to answer. " + pct + "% of the way there.",
+        "You have practiced " + name + " for a year. You know the seals, but the technique still does not work.",
+        "You are closer to " + name + " than you were, but it does not work reliably yet.",
+        name + " is beginning to work. You are " + pct + "% of the way there.",
       ]) + (inArchive ? " " + c.legacy.from + " left notes on this one, and they are the only reason it is going this fast." : ""), "n");
-      if (tier >= 4 && unlucky(c, 18)) { const d = rr(3, 9); c.health = cl(c.health - d); P(L, "It went wrong in the practice field. -" + d + " health.", "b"); }
+      if (tier >= 4 && unlucky(c, 18)) { const d = rr(3, 9); c.health = cl(c.health - d); P(L, "The technique went wrong while you were practicing. −" + d + " health.", "b"); }
     }
   });
   setModal(null);
@@ -223,7 +223,7 @@ export function settle(game, kind) {
       newsItem(c, names + " has been demilitarised under the terms ending " + lowerName(st.war) + ". Their defences are gone and the border is being watched by somebody else's people.", "THE COURTS", true);
     } else if (kind === "puppet") {
       c.standing = cl(c.standing + 4); c.infamy = cl(c.infamy + 18);
-      P(L, "You chose who sits in their tower. " + names + " has a new Kage, and you chose them.", "e");
+      P(L, "You chose who leads them. " + names + " has a new Kage, and you chose them.", "e");
       newsItem(c, "A new Kage has been installed in " + names + " under the terms ending " + lowerName(st.war) + ". The country was not asked.", "THE COURTS", true);
     } else if (kind === "land") {
       c.standing = cl(c.standing + 6); c.infamy = cl(c.infamy + 14);
@@ -299,26 +299,26 @@ export function answerBroadcast(game, kind) {
       if (roll(take ? odds.sendtake : odds.send)) {
         c.standing = cl(c.standing + (take ? 13 : 9)); calm(5);
         if (take) { c.broadcast = null; vaultAdmit(c, L, { name: NAMED[id].name, named: id, from: namedVillage(id), rank: namedRank(c, id), pw: lvlOf(c, id), crime: "membership of " + b2.org }); c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(2, 4)); P(L, "They came back on the third day carrying a box made for one person, and " + NAMED[id].name + " was in it. The box is on its way to Tetsu.", "e"); newsItem(c, "A squad sent by " + c.name + " has taken " + NAMED[id].name + " alive.", "WAR", true); }
-        else { P(L, "Your squad reached " + b2.site + " in time to stop the second half of it. " + joinList(who) + " looked at the numbers and left.", "g"); newsItem(c, cap(c.founded ? c.founded.name : vName2(c.village)) + " put a team on the ground at " + b2.targetName + " within the day. " + joinList(who) + " broke off and withdrew.", "WAR", true); }
+        else { P(L, "Your squad reached " + b2.site + " in time to stop most of it. " + joinList(who) + " saw how many of you there were and left.", "g"); newsItem(c, cap(c.founded ? c.founded.name : vName2(c.village)) + " put a team on the ground at " + b2.targetName + " within the day. " + joinList(who) + " broke off and withdrew.", "WAR", true); }
       } else {
         c.standing = cl(c.standing - 6);
         const lost = take ? rr(3, 6) : rr(1, 3);
-        P(L, "You sent them and " + lost + " did not come back. " + joinList(who) + " were gone before the squad reached the treeline.", "b");
+        P(L, "You sent them and " + lost + " were killed. " + joinList(who) + " had already gone when the others arrived.", "b");
         newsItem(c, "A squad sent after " + joinList(who) + " was cut apart short of " + b2.targetName + ". " + lost + " dead, no contact made.", "OBITUARIES", true);
         { const al = cellOf(c); if (al.length && unlucky(c, take ? 40 : 22)) { const d = pick(al); P(L, d.name + " was one of them.", "b"); dies(c, L, d, "on the road you sent them down", "mission"); } }
       }
     } else if (kind === "track") {
-      if (roll(odds.track)) { c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(4, 8)); c.standing = cl(c.standing + 8); const g = rr(60000, 220000); c.ryo += g; P(L, "You stayed half a day behind them for eleven days, and then you knew where they slept. You gave the tower a map. " + b2.org + " will be moving house for years. +" + money(g), "e"); newsItem(c, "Four safe houses belonging to " + b2.org + " have been found and burned. The tower will not say who found them.", "WAR", true); }
-      else { const d = rr(4, 12); c.health = Math.max(1, cl(c.health - d)); P(L, "You lost them at a river, and found out why you had lost them when the bank went off. −" + d + " health.", "b"); }
+      if (roll(odds.track)) { c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(4, 8)); c.standing = cl(c.standing + 8); const g = rr(60000, 220000); c.ryo += g; P(L, "You followed them for eleven days until you knew where they sleep, and gave the Kage's office a map. " + b2.org + " will have to find new hiding places. +" + money(g), "e"); newsItem(c, "Four safe houses belonging to " + b2.org + " have been found and burned. The Kage's office will not say who found them.", "WAR", true); }
+      else { const d = rr(4, 12); c.health = Math.max(1, cl(c.health - d)); P(L, "You followed them to a river and walked into a trap that they had left there. −" + d + " health.", "b"); }
     } else if (kind === "help") {
       c.standing = cl(c.standing + 6); c.mercy = (c.mercy || 0) + 1; calm(b2.stab); c.health = Math.max(1, cl(c.health - 3));
-      P(L, "You went to " + b2.targetName + " instead, and carried stretchers and then water, and slept on a floor. " + rr(4, 19) + " of the people you carried are alive.", "g"); if (b2.vid !== c.village) rememberVillage(c, b2.vid, c.name + " came, and stayed until the last one was out", 6);
+      P(L, "You went to " + b2.targetName + " instead and helped the wounded, day and night. You carried " + rr(4, 19) + " people who are alive because of it.", "g"); if (b2.vid !== c.village) rememberVillage(c, b2.vid, c.name + " came, and stayed until the last one was out", 6);
     } else if (kind === "talk") {
-      if (roll(odds.talk)) { c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(2, 4)); c.akaContact = c.year; c.infamy = cl(c.infamy + 4); P(L, "You sat down in the middle of the road and waited. " + who[0] + " sat down as well. By the time the tea was cold they had agreed to be somewhere else for a while, and had asked you two questions about yourself.", "e"); }
-      else { const d = rr(8, 20); c.health = Math.max(1, cl(c.health - d)); P(L, who[0] + " listened very politely to the first half of it. −" + d + " health.", "b"); }
+      if (roll(odds.talk)) { c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(2, 4)); c.akaContact = c.year; c.infamy = cl(c.infamy + 4); P(L, "You sat down in the middle of the road and waited. " + who[0] + " sat down as well. You talked for a long time, and in the end they agreed to leave the country alone for a while.", "e"); }
+      else { const d = rr(8, 20); c.health = Math.max(1, cl(c.health - d)); P(L, who[0] + " listened politely to the first half of what you had to say, and then attacked you. −" + d + " health.", "b"); }
     } else {
-      if (b2.mine) { c.standing = cl(c.standing + 4); P(L, "You stayed on the street and answered questions until dark. The district stayed calm.", "n"); }
-      else P(L, "You did nothing. It was not your country.", "n");
+      if (b2.mine) { c.standing = cl(c.standing + 4); P(L, "You stayed on the street and answered questions until it was dark. The district stayed calm.", "n"); }
+      else P(L, "You did nothing, because it was not your country.", "n");
       newsItem(c, cap(b2.vName) + " has buried its dead from " + b2.targetName + ". " + b2.org + " have not been seen since and nobody went after them.", "OBITUARIES");
     }
     c.broadcast = null;
@@ -337,14 +337,14 @@ export function kageJutsu(game, name) {
     if (c2.jutsu.includes(name)) return;
     const odds = cl(30 + (power(c2) - 70) * 1.4 + c2.stats.int * 0.25 - (m.tier - 5) * 18, 6, 88);
     if (roll(odds)) {
-      learn(c2, L2, name, "The archive under the tower opened for you. " + name + " is yours. About nine people alive know it.");
+      learn(c2, L2, name, "The archive under the Kage's office opened for you. " + name + " is yours. About nine people alive know it.");
       if (m.tier >= 6) {
         addTitle(c2, "Keeper of " + name);
-        newsItem(c2, c2.name + " has been seen using something the tower does not admit exists. Two other villages have asked about it and had no answer.", "THE VILLAGES", true);
+        newsItem(c2, c2.name + " has been seen using something the Kage's office does not admit exists. Two other villages have asked about it and had no answer.", "THE VILLAGES", true);
       }
     } else {
       c2.health = cl(c2.health - rr(6, 16));
-      P(L2, "You could not hold it. The scroll went back in the archive and the elders did not comment.", "b");
+      P(L2, "You could not control it. The scroll went back to the archive.", "b");
     }
   });
   setModal(null);
@@ -357,7 +357,7 @@ export function learnForbidden(game, name) {
     if (!spend(c2, "own")) { P(L2, "You had no Training actions left this year.", "n"); return; }
     const f = FORBIDDEN.find((x) => x.n === name); if (!f) return;
     if (c2.jutsu.includes(name)) return;
-    if (f.req && !f.req(c2)) { P(L2, "You are not ready for this one. Not yet.", "b"); return; }
+    if (f.req && !f.req(c2)) { P(L2, "You are not strong enough for this one yet.", "b"); return; }
     const odds = f.rare
       ? cl(9 + (power(c2) - 88) * 0.6 + c2.stats.int * 0.15 - (c2.forbidden || []).length * 2, 2, 35)
       : cl(24 + (power(c2) - 72) * 1.5 + c2.stats.int * 0.3 - (c2.forbidden || []).length * 6, 5, 82);
@@ -365,8 +365,8 @@ export function learnForbidden(game, name) {
       learn(c2, L2, name, "You learned something that is on a list with a line through it. " + name + ".");
       c2.forbidden = (c2.forbidden || []).concat([name]);
       c2.infamy = cl(c2.infamy + (f.cost === "dark" ? 14 : 6));
-      if (f.cost === "life") { c2.lifespan = (c2.lifespan || 0) - rr(3, 8); P(L2, "Learning it alone has taken years off you.", "b"); }
-      if (f.cost === "self") { c2.stats.cha = cl(c2.stats.cha - rr(3, 8)); P(L2, "You have not been well since.", "b"); }
+      if (f.cost === "life") { c2.lifespan = (c2.lifespan || 0) - rr(3, 8); P(L2, "You learned it without a teacher, and it has cost you years of your life.", "b"); }
+      if (f.cost === "self") { c2.stats.cha = cl(c2.stats.cha - rr(3, 8)); P(L2, "It has damaged your body, and you have not been well since.", "b"); }
       if (f.cost === "health") { c2.health = cl(c2.health - rr(8, 18)); }
       if (f.cost === "eye" && c2.eye) { c2.eye.blind = cl((c2.eye.blind || 0) + 20); }
       if ((c2.forbidden || []).length >= 4) {
@@ -375,10 +375,10 @@ export function learnForbidden(game, name) {
       }
     } else if (f.rare) {
       c2.health = cl(c2.health - rr(25, 45));
-      P(L2, "The scroll fought you for it and won. It burned both your hands before it closed.", "b");
+      P(L2, "The scroll was stronger than you. It burned both of your hands before you could close it.", "b");
     } else {
       c2.health = cl(c2.health - rr(12, 28));
-      P(L2, "You attempted it and it very nearly took you apart. The scroll is back in its box.", "b");
+      P(L2, "You tried it, and it almost killed you. The scroll is back in its box.", "b");
     }
   });
   setModal(null);
@@ -398,18 +398,18 @@ export function beastAct(game, id) {
     if (act.power) { const k = pick(["cha", "nin", "con"]); c2.stats[k] = cl(c2.stats[k] + rr(2, 5)); }
     if (act.int) c2.stats.int = cl(c2.stats.int + 1);
     if (id === "meditate") P(L2, pick([
-      "You sat in front of the bars for a season and said nothing. " + cap(nm) + " called you nine kinds of coward and did not stop watching you.",
+      "You sat in front of the seal every night for a season and said nothing. " + cap(nm) + " called you a coward, but did not stop watching you.",
       "You went in every night for a year. Around the eighth month " + nm + " started answering.",
-      "You sat where it could reach you and did not move. After a while it stopped trying.",
+      "You sat down where it could reach you, and did not move. After a while it stopped trying to hurt you.",
     ]), "g");
-    else if (id === "pull") { c2.health = cl(c2.health - rr(4, 12)); P(L2, "You took what you needed and it let you, the way a trapped animal lets you. The seal held. Bond " + b.rel + ".", "b"); }
+    else if (id === "pull") { c2.health = cl(c2.health - rr(4, 12)); P(L2, "You took the chakra that you needed, and it could not stop you. The seal held. Bond " + b.rel + ".", "b"); }
     else if (id === "argue") P(L2, pick([
-      "You argued about the villages for hours. " + cap(nm) + " has watched every one of them lie to a child with a seal on their stomach and it listed them by name.",
-      "It asked you what you would call being kept in people for so long. You did not have an answer it accepted.",
+      "You argued about the villages for hours. " + cap(nm) + " has seen every village lie to a child about the thing that was sealed inside them.",
+      "It asked you what you would call it if somebody locked you up inside a person. You did not have a good answer.",
     ]), "g");
-    else if (id === "name") { if (bd) { b.named = true; revealBeast(c2, bd.id); P(L2, "It told you. " + bd.name + ", and it watched your face while you said it back.", "e"); } }
-    else if (id === "share") P(L2, "You told it something you have never told a person. It did not laugh.", "e");
-    else if (id === "sync") { c2.health = cl(c2.health - rr(6, 16)); P(L2, "Months of failing at it in a canyon nobody goes to, until the day the two of you moved as one thing. Bond " + b.rel + ".", "e"); }
+    else if (id === "name") { if (bd) { b.named = true; revealBeast(c2, bd.id); P(L2, "It told you. " + bd.name + ". It watched your face while you repeated it.", "e"); } }
+    else if (id === "share") P(L2, "You told it something that you have never told anybody. It did not laugh.", "e");
+    else if (id === "sync") { c2.health = cl(c2.health - rr(6, 16)); P(L2, "You practiced together in a canyon where you could not hurt anybody, for months, until it worked. Bond " + b.rel + ".", "e"); }
   });
   setModal(null);
 }

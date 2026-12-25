@@ -1,5 +1,6 @@
 /* actions/people */
 import { lift, studentAge } from "../core/grown.js";
+import { line } from "../systems/lines.js";
 import { teachKid, upOf } from "../systems/raising.js";
 import { automatic, first, lesson, setKit, toggle, usualKit } from "../systems/party.js";
 import { INFLUENCE, influence, makePair, willing, wrong } from "../systems/cell.js";
@@ -21,6 +22,7 @@ import { fameTier, folkVillageName } from "../life/folk.js";
 import { grade } from "../core/grades.js";
 import { lucky, unlucky } from "../core/luck.js";
 import { WHO } from "../data/who.js";
+import { likeness, settleGenes } from "../core/kin.js";
 
 /* the squad that can really turn out: alive, on their feet, and not posted somewhere else */
 export const fitMates = (c) => (c.team || []).filter((t) => t.alive !== false && !t.dead && willing(c, t).k !== "no");
@@ -163,35 +165,35 @@ export function socialize(game, kind, idx) {
       c.crush = { name: nm, rel: rr(30, 55) };
       P(L, "You started spending time with " + nm + ". It is going somewhere.", "g");
     }
-    if (kind === "date") { c.crush.rel = cl(c.crush.rel + rr(8, 20)); P(L, "You spent the day with " + c.crush.name + ". It went well.", "g"); }
+    if (kind === "date") { c.crush.rel = cl(c.crush.rel + rr(8, 20)); P(L, line(c, "date", { n: c.crush.name.split(" ")[0] }), "g"); }
     if (kind === "marry") {
-      settle(c.crush); c.spouse = { name: c.crush.name, rel: c.crush.rel, clan: c.crush.clan, gift: c.crush.gift }; const wed = c.spouse.clan; if (mineOf(c) && wed && wed !== "Civilian-born" && wed !== c.clan && clanAt(c, wed)) { like(c, wed, 25); if (!["feud"].includes((clanRelOf(c, c.clan, wed) || {}).kind)) setClanRel(c, c.clan, wed, "marriage", "the wedding of " + c.name + " and " + c.crush.name); } c.crush = null; spouseSetup(c); P(L, "You married " + c.spouse.name + ". The whole squad showed up.", "e");
+      settle(c.crush); c.spouse = { name: c.crush.name, rel: c.crush.rel, clan: c.crush.clan, gift: c.crush.gift }; const wed = c.spouse.clan; if (mineOf(c) && wed && wed !== "Civilian-born" && wed !== c.clan && clanAt(c, wed)) { like(c, wed, 25); if (!["feud"].includes((clanRelOf(c, c.clan, wed) || {}).kind)) setClanRel(c, c.clan, wed, "marriage", "the wedding of " + c.name + " and " + c.crush.name); } c.crush = null; spouseSetup(c); settleGenes(c); P(L, "You married " + c.spouse.name + ". The whole squad showed up.", "e");
       const ft = fameTier(c); const wv = folkVillageName(c);
       newsItem(c, ft >= 3 ? "THE WEDDING OF THE YEAR. " + c.name + " married " + c.spouse.name + " in " + wv + ". Half the village turned out and the other half watched from the roofs."
         : ft >= 2 ? c.name + " married " + c.spouse.name + " this year. The ceremony in " + wv + " was small, by request. Thirty people turned up."
         : c.name + " and " + c.spouse.name + " were married in " + wv + ".", "THE VILLAGES", ft >= 3);
-      if (c.folk && !c.rogue) { c.folk.list.forEach((f) => { f.bond = cl(f.bond + 3); }); P(L, "The people on your street all came. The cook did the food.", "n"); }
+      if (c.folk && !c.rogue) { c.folk.list.forEach((f) => { f.bond = cl(f.bond + 3); }); P(L, "Everybody from your street came to the wedding, and the cook made the food.", "n"); }
     }
     if (kind === "kid") {
       if (kidBlock(c)) return;
       const g = roll(50) ? "m" : "f";
       const kid = { name: givenName(g, takenGiven(c)) + " " + familyName(c), gender: g, age: 0, pw: rr(4, 12), bond: 70, trained: 0 };
       kid.gift = childOf(c);
-      c.kids.push(kid);
-      P(L, kid.name + " was born. You held them and thought about your own parents.", "e");
+      c.kids.push(kid); settleGenes(c);
+      P(L, line(c, "born", { n: kid.name.split(" ")[0], k: kid }) + (likeness(c, kid) ? " " + likeness(c, kid) : ""), "e");
       newsItem(c, "A child was born to " + c.name + (c.spouse ? " and " + c.spouse.name : "") + ".", "THE VILLAGES");
     }
     if (kind === "raise") {
       const kid = c.kids[idx];
       /* a year has one good year of teaching in it. After that it is only time together */
-      const u = upOf(kid), again = u.last === c.year; kid.bond = cl(kid.bond + rr(3, 9)); if (again) { P(L, "You had already taught " + kid.name + " everything that would go in this year. You did it again anyway, and stopped for plums.", "g"); return; }
+      const u = upOf(kid), again = u.last === c.year; kid.bond = cl(kid.bond + rr(3, 9)); if (again) { P(L, line(c, "again", { n: kid.name.split(" ")[0], k: kid }), "g"); return; }
       u.last = c.year; kid.trained = (kid.trained || 0) + 1; teachKid(c, kid, rr(3, 6) + Math.round(power(c) / 30));
-      P(L, "You spent the year training " + kid.name + ". Power " + grade(kid.pw) + ", and they are starting to move like you.", "g");
+      P(L, line(c, "teach", { n: kid.name.split(" ")[0], k: kid, g: grade(kid.pw) }), "g");
     }
     if (kind === "rival") { c.rival.rel = cl(c.rival.rel + rr(5, 15)); c.stats.tai = cl(c.stats.tai + rr(1, 3)); P(L, "You and " + c.rival.name + " fought to a draw again. Both of you improved.", "g"); }
     if (kind === "home") homeAct(c, L, idx);
     if (kind === "mend") kidMend(c, L, idx);
-    if (kind === "sibling") { const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(1, 3)); P(L, "You trained with " + c.sibling.name + " in the clan yard until dark.", "g"); }
+    if (kind === "sibling") { const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(1, 3)); P(L, line(c, "sib", { b: c.sibling.name.split(" ")[0], w: c.sibling.g === "f" ? "sister" : "brother", k: STAT_KEYS.find((q) => q[0] === k)[1] }), "g"); }
   });
   if (game.modal !== "mate") setModal(null);
 }

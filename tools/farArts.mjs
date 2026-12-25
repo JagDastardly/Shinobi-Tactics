@@ -1,0 +1,29 @@
+/* npm run far: how many families reach one of the ten arts of a family by their third life, and that none of them is stronger
+   than it should be.  node tools/farArts.mjs [families] [seed]   exits with 1 when a number is outside the limits */
+const N0 = +process.argv[2] || 300, S0 = process.argv[3] || "7"; process.argv[2] = "0"; process.argv[3] = S0;
+import path from "path"; import os from "os"; import fs from "fs"; import { fileURLToPath } from "url";
+const { build } = await import("esbuild"); const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(os.tmpdir(), "st-far-" + process.pid + ".mjs");
+await build({ stdin: { contents: `import "./game/systems/index.js"; export * from "./game/core/helpers.js"; export * as Pa from "./game/systems/paths.js"; export * as Fa from "./game/systems/farArts.js"; export { FAR } from "./game/data/farArts.js"; export * as Na from "./game/systems/nature.js"; export { runYearly, runHeirs } from "./game/systems/registry.js"; export { MOVES, JUTSU } from "./game/data/jutsu.js"; export { CLANS } from "./game/data/villages.js"; export { fit } from "./game/core/know.js"; export { answerScene, currentScene, SCENES } from "./game/systems/scenes.js";`, resolveDir: path.join(here, "../src"), loader: "js" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "error", jsx: "transform" });
+const st = {}; globalThis.localStorage = { getItem: (k) => st[k] ?? null, setItem(k, v) { st[k] = v; }, removeItem(k) { delete st[k]; } }; const errs = []; console.error = (...a) => errs.push(a.join(" ").slice(0, 160));
+const g = await import("file://" + out); fs.unlinkSync(out); const { Pa, Fa, FAR, Na } = g;
+let sd = (+S0) >>> 0; Math.random = () => { sd = (sd + 0x6d2b79f5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const R = Math.random;
+const bad = [];
+/* every technique can only be used by those who have the art, and is as strong as its kind */
+Object.entries(FAR).forEach(([id, F]) => { const n = F.nat || F.own, l = g.JUTSU[n] || []; if (l.length < 3) bad.push(id + ": " + l.length + " techniques"); l.forEach(([m]) => { if (!g.MOVES[m]) return bad.push(m + " does not exist"); if (g.fit({ natures: [], jutsu: [] }, m) !== 0) bad.push(m + " can be learned by anybody"); if (g.fit({ natures: F.nat ? [F.nat] : [], far: { [n]: 1 }, jutsu: [] }, m) !== 1) bad.push(m + " cannot be used by whoever has it"); }); if (Fa.CHECKS[id].length !== F.asks.length) bad.push(id + ": checks and words do not match"); });
+/* a family of three lives. Everybody trains for an ordinary life, and follows whatever they hear of (keen) or now and then (not keen) */
+function life(c, keen) {
+  const to = 45 + R() * 30; for (let y = c.age + 1; y <= to; y++) {
+    c.year += 1; c.age = y; c.actions = 5; c.yr = {}; c.health = Math.max(70, c.health); c.team = c.team || []; if (y === 12) c.rank = 2; if (y === 17) c.rank = 3; if (y === 24) c.rank = 4;
+    if (y < 45) Object.keys(c.stats).forEach((k) => { const top = y < 12 ? 22 : y < 18 ? 38 : y < 25 ? 50 : 64; if (c.stats[k] < top) c.stats[k] = Math.min(top, c.stats[k] + 2.6); }); const L = []; g.runYearly(c, L);
+    for (let i = 0; i < 4; i++) { const s = g.currentScene(c); if (!s) break; const D = g.SCENES[s.k], l = typeof D.a === "function" ? D.a(c, s, null) : D.a; let at = s.k.startsWith("far:") || s.k === "road:lead" ? 0 : (R() * l.length) | 0; if (l[at].can === false) at = l.findIndex((x) => x.can !== false); try { g.answerScene(c, L, s, Math.max(0, at)); } catch (e) { c.scenes = []; } }
+    const t = Pa.trails(c); if (!Pa.onRoad(c) && y >= 16) { const l = Object.keys(t.leads).filter((k) => !t.shut[k]); const f = l.filter((k) => FAR[k]); if (keen ? l.length : f.length && R() < 0.3) Pa.follow(c, L, (f[0] || l[(R() * l.length) | 0])); else if (keen) Pa.askAround(c, L, ["blood", "craft", "body", "wild"][(R() * 4) | 0]); }
+    const w = Pa.onRoad(c); if (w && (keen || R() < 0.5)) { if (!Pa.ready(c, w)) Pa.workOn(c, L); else if (Pa.strongEnough(c, w)) { const ways = Pa.PATHS[w].trial.ways.filter((x) => !Pa.wayBlock(c, w, x[0])).sort((a, b) => Pa.trialOdds(c, w, b[0]) - Pa.trialOdds(c, w, a[0])); if (ways[0]) Pa.faceTrial(c, L, ways[0][0]); } }
+  }
+}
+const tally = {}, first = { keen: 0, not: 0 }; let ages = [];
+for (const keen of [true, false]) for (let f = 0; f < N0; f++) {
+  let old = null, got = 0; for (let gen = 0; gen < 3; gen++) { const c = g.newChar("Ken Mori", "m", "konoha", "Civilian-born", "naruto"); Na.begun(c, {}, null); if (gen && old) g.runHeirs(old, c); c.year = 960 + gen * 30; c.birthYear = c.year; c.age = 1; if (gen && R() < 0.3) { c.house = c.house || { rooms: {} }; c.house.rooms = { ...(c.house.rooms || {}), shrine: gen + 1 }; } life(c, keen); const l = Object.keys(c.far || {}); if (l.length && !got) { got = 1; first[keen ? "keen" : "not"] += 1; } l.forEach((n) => { tally[n] = (tally[n] || 0) + 1; }); old = c; }
+}
+const pc = (n) => (n * 100 / N0).toFixed(1); console.log(N0 + " families of three lives each, clanless to begin with"); console.log("  reached one, following what they hear of:   " + pc(first.keen) + " in 100"); console.log("  reached one, living an ordinary life:       " + pc(first.not) + " in 100"); console.log("  " + Object.entries(tally).sort((a, b) => b[1] - a[1]).map(([n, k]) => n + " " + k).join(", "));
+if (+pc(first.not) > 12) bad.push("too common without trying"); if (+pc(first.keen) < 8 || +pc(first.keen) > 55) bad.push("somebody who tries should get there in 8 to 55 of 100 families"); if (errs.length) bad.push(errs.length + " errors, first: " + errs[0]);
+bad.forEach((b) => console.log("  !! " + b)); console.log(bad.length ? "OUTSIDE" : "everything is inside its limits"); process.exit(bad.length ? 1 : 0);

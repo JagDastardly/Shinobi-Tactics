@@ -6,13 +6,13 @@
 export const THEMES = [
   { id: "deep", n: "Deep Field", d: "The current one. Layered glass over near-black, era light bleeding through.", flat: false,
     p: { bg: "#05060a", ink: "#0b0e14", panel: "#11151d", panel2: "#171d27", line: "#232b38",
-         text: "#f0ece2", dim: "#828c9c", soft: "#b0b9c6", gold: "#e2b24a", blood: "#cf4232",
+         text: "#f0ece2", dim: "#8d97a7", soft: "#b3bcc9", gold: "#e2b24a", blood: "#d9503f",
          good: "#6cc47c", bad: "#e06a55", epic: "#bd88ec", ck: "#4f97e0",
          s0: "rgba(255,255,255,.030)", s1: "rgba(255,255,255,.055)", s2: "rgba(255,255,255,.085)",
          edge: "rgba(255,255,255,.10)", edgeHi: "rgba(255,255,255,.20)", shadow: "rgba(0,0,0,.55)" } },
   { id: "classic", n: "Classic", d: "The original flat build. No glass, no lift, no bloom: just panels and rules.", flat: true,
     p: { bg: "#07080c", ink: "#0d1015", panel: "#12161d", panel2: "#181d26", line: "#242b36",
-         text: "#ece8de", dim: "#7d8695", soft: "#a9b2bf", gold: "#d9a441", blood: "#c0392b",
+         text: "#ece8de", dim: "#8a94a4", soft: "#adb6c3", gold: "#d9a441", blood: "#d04a3a",
          good: "#63b972", bad: "#d8624f", epic: "#b47fe0", ck: "#4a8fd6",
          s0: "rgba(255,255,255,.02)", s1: "rgba(255,255,255,.03)", s2: "rgba(255,255,255,.04)",
          edge: "rgba(255,255,255,.06)", edgeHi: "rgba(255,255,255,.08)", shadow: "rgba(0,0,0,.35)" } },
@@ -88,3 +88,6 @@ export const setSkin = (c) => { SKIN = skinFor(c && c.era); return SKIN; };
 export const UI = "'Trebuchet MS','Segoe UI',system-ui,sans-serif";
 
 export const SERIF = "Georgia,'Times New Roman',serif";
+
+/* a color that was chosen for a dark page, made dark enough to read on a light one */
+export const inkOf = (c) => (THEME.light ? "color-mix(in srgb, " + c + " 52%, #1c120a)" : c);

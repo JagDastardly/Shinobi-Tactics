@@ -42,4 +42,3 @@ export * as Foe from "./game/combat/foes.js"; export * as Gr from "./game/core/g
 export { ENEMIES } from "./game/data/shinobi.js";
 export * as Hc from "./game/systems/homecoming.js"; export * as Fk from "./game/systems/falkor.js";
 export * as Yo from "./game/systems/youth.js"; export { lvlOf } from "./game/world/calendar.js"; export { BORN_YEAR, DEATH_YEAR } from "./game/world/calendar.js"; export { AGELESS } from "./game/world/kagelines.js"; export { CANON_STARTS } from "./game/life/starts.js"; export * as Tr from "./game/law/tribunal.js"; export { strengthOf } from "./game/systems/cell.js";
-export * as Inc from "./game/world/incidents.js";

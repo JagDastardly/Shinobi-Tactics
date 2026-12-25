@@ -9,6 +9,7 @@ import { CANON_TEMPER, CANON_WAY } from "../data/nindo.js";
 import { tidy } from "./text.js";
 import { bornWith, graft, setTemper, temperOf, temperPick } from "../systems/nature.js";
 import { fit } from "./know.js";
+import { settleGenes } from "./kin.js";
 
 const arr = (c, ...ks) => ks.forEach((k) => { if (!Array.isArray(c[k])) c[k] = []; });
 const obj = (c, k, d) => { if (!c[k] || typeof c[k] !== "object") c[k] = d; };
@@ -70,6 +71,12 @@ const STEPS = [
   },
   /* 8: 19.1. Children who were stronger than any child can be: the family, students, the village roll, and you */
   (c, log) => { late("ages", c, log); },
+  /* 9: 20. The office has its real name now, also in a quarrel that is still going on */
+  (c) => { (((c.ag || {}).civil) || []).forEach((w) => { if (w && w.b === "the tower") w.b = "the Kage's office"; }); },
+  /* 10: 20. Every clan keeps something. Whoever is old enough gets it now, with a reason */
+  (c, log) => { late("keepOld", c, log); },
+  /* 11: 20. Genes. Everybody is written down as they look now, so that the children of an old save keep their faces */
+  (c) => { settleGenes(c, true); },
 ];
 export const SAVE_STEP = STEPS.length;
 

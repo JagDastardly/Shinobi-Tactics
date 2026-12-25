@@ -62,7 +62,7 @@ const { open } = require('./lib/harness.cjs');
   sv = await save(); const ms0 = sv.c.missions || 0;
   await cardBtn('desk', '^See the board$'); await wait(250);
   await cardBtn('desk', '^C-rank mission'); await wait(400);
-  await clickOv('check · you have'); await wait(500);
+  await clickOv('It decides who has the better start'); await wait(500);
   await fightTo('EXPLORE'); await settle();
   sv = await save();
   T('F5 a C-rank from the mission desk card is fought and counted', (sv.c.missions || 0) === ms0 + 1, { ms0, ms: sv.c.missions });

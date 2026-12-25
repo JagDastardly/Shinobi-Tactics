@@ -8,7 +8,8 @@ import { peopleRows } from "../screens/character.jsx";
 import { Modal } from "./pieces.jsx";
 import { playChapter, put, setTour, useTour } from "./tourState.js";
 
-const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && e.offsetParent !== null; };
+const under = (e) => { const top = [...document.querySelectorAll(".sl-modal-sheet")].pop(); return !!top && !top.contains(e); }; /* behind a window that is open: the step has to close it first */
+const visible = (e) => { if (under(e)) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && e.offsetParent !== null; };
 const find = (sel) => { if (!sel) return null; for (const s of sel.split(",")) { const e = [...document.querySelectorAll(s.trim())].find(visible); if (e) return e; } return null; };
 
 export function Tour({ game }) {
@@ -55,7 +56,7 @@ function Chapters({ game }) {
   const mode = (m, n, d) => <button key={m} role="radio" aria-checked={s.mode === m} data-tour-mode={m} onClick={() => (s.mode === m ? null : setTour(m))} style={{ border: "1px solid " + (s.mode === m ? T.gold : T.line), background: s.mode === m ? T.gold + "22" : T.panel, color: T.text }}><b style={{ fontFamily: SERIF }}>{n}</b><span style={{ color: T.soft }}>{d}</span></button>;
   return <Modal wide title="TUTORIAL" accent={accent} onClose={() => setModal(null)}>
     <p style={{ color: T.soft, fontSize: 14, lineHeight: 1.5 }} className="mb-3">Short chapters that open as your life reaches them. You learn each thing by doing it, and practice never costs you anything.</p>
-    <div className="nd-grid is-3" role="radiogroup" aria-label="Tutorial">{mode("all", "Everything", "All eight chapters.")}{mode("basic", "Only the basics", "Your shinobi, a year, and a fight.")}{mode("off", "Off", "Hints still appear.")}</div>
+    <div className="nd-grid is-3" role="radiogroup" aria-label="Tutorial">{mode("all", "Everything", "All " + ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][TOUR.length] + " chapters.")}{mode("basic", "Only the basics", "Your shinobi, a year, and a fight.")}{mode("off", "Off", "Hints still appear.")}</div>
     <label className="lk-dye" style={{ color: T.text, marginTop: 12 }}><input type="checkbox" checked={tourAsk !== "never"} onChange={(e) => setTourAsk(e.target.checked ? "ask" : "never")} /> Offer it when a new life begins</label>
     <div className="ch-sub" style={{ color: T.dim }}>Play a chapter now</div>
     {!live && <p style={{ color: T.soft, fontSize: 13.5 }}>{c ? "The tutorial needs the interface called A Life Worth Living, under Options, Display." : "Open a life first."}</p>}

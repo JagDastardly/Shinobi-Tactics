@@ -142,8 +142,8 @@ export function closeChunin(c, L) {
   const won = E.champ === c.name;
   if (won) { addTitle(c, "Winner of the Chunin Exams"); c.standing = cl(c.standing + 10); chron(c, { cat: "people", line: c.name, big: true, txt: c.name + " wins the Chunin Exams in " + vName2(E.host) + "." }); newsItem(c, c.name + " of " + vName2(c.village) + " won the Chunin Exams in " + vName2(E.host) + ". The stands were still full an hour later.", "THE VILLAGES", true); }
   else if (E.champ) newsItem(c, E.champ + " won this year's Chunin Exams in " + vName2(E.host) + ".", "THE VILLAGES");
-  if (pass && !won && E.lost) P(L, "You lost to " + E.lost + ", and they promoted you anyway. “We are not looking for the last one standing,” somebody told you.", "e");
-  if (!pass && E.wins >= 2) P(L, "You won in the ring, and they did not promote you. The report used the word judgement four times.", "b");
+  if (pass && !won && E.lost) P(L, "You lost to " + E.lost + ", but they promoted you anyway, because of how you had fought.", "e");
+  if (!pass && E.wins >= 2) P(L, "You won your matches, but they did not promote you. The report says that you make bad decisions.", "b");
   if ((E.kind || 0) >= 4) { addTitle(c, "The One Who Stopped"); c.standing = cl(c.standing + 4); }
   E.mates.concat(c.rival ? [{ name: c.rival.name }] : []).forEach((m) => { const p = (c.team || []).find((t) => t.name === m.name) || (c.rival && c.rival.name === m.name ? c.rival : null); if (p && !p.chunin && !E.failed && roll(E.champ === p.name ? 90 : 40)) { p.chunin = true; P(L, p.name + " made chunin.", "g"); } });
   c.chunin = null;

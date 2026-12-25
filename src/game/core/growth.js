@@ -7,6 +7,7 @@ import { houseFx, levels } from "../data/house.js";
 import { NINDO } from "../data/nindo.js";
 import { GRADES, gradeIdx, gradeTop } from "./grades.js";
 import { aheadOf, riseAt, skillAt } from "./grown.js";
+import { leanFx } from "./affinity.js";
 
 export const KEYS = ["nin", "tai", "gen", "cha", "con", "spd", "str", "int"];
 /* what a clan has said it is for */
@@ -20,7 +21,7 @@ export function bloodOf(c, k) { const own = c.myClan && c.clan === c.myClan.name
 /* everything your traits, your house and your clan add up to */
 export function fxOf(c) {
   const o = { pot: {}, learn: {}, study: 0, bear: 0, luck: 0, heal: 0, shun: 0, bond: 0, pay: 0, under: 0, late: false, fate: false }; const way = c.nindo && !c.nindo.broken && NINDO[c.nindo.id];
-  (c.traits || []).map((t) => TRAITS[t.id] && TRAITS[t.id].fx[t.lv]).concat(wornFx(c), houseFx(c), perkFx(c), discFx(c), way ? way.fx : null, CALLING_FX[(c.myClan || {}).doctrine]).forEach((f) => { if (!f) return; Object.entries(f).forEach(([k, v]) => { if (v && typeof v === "object") Object.entries(v).forEach(([q, n]) => { o[k][q] = (o[k][q] || 0) + n; }); else if (typeof v === "number") o[k] = (o[k] || 0) + v; else o[k] = v; }); });
+  (c.traits || []).map((t) => TRAITS[t.id] && TRAITS[t.id].fx[t.lv]).concat(wornFx(c), houseFx(c), perkFx(c), discFx(c), leanFx(c), way ? way.fx : null, CALLING_FX[(c.myClan || {}).doctrine]).forEach((f) => { if (!f) return; Object.entries(f).forEach(([k, v]) => { if (v && typeof v === "object") Object.entries(v).forEach(([q, n]) => { o[k][q] = (o[k][q] || 0) + n; }); else if (typeof v === "number") o[k] = (o[k] || 0) + v; else o[k] = v; }); });
   const near = bonds(c); if (near) { o.learn.all = (o.learn.all || 0) + Math.min(6, near) * 0.025; o.poise = (o.poise || 0) + Math.min(6, near); }
   return o;
 }

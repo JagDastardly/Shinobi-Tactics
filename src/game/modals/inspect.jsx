@@ -4,9 +4,10 @@ import React from "react";
 import { SERIF, T } from "../core/theme.js";
 import { NAMED } from "../data/shinobi.js";
 import { CLAN_LORE } from "../data/villages.js";
-import { describe, personLook } from "../data/looks.js";
+import { describe } from "../data/looks.js";
 import { NC } from "../data/jutsu.js";
-import { lookOf } from "../ui/figures.js";
+import { faceFor, lookOf } from "../ui/figures.js";
+import { homeOf } from "../world/homes.js";
 import { Figure } from "../ui/look.jsx";
 import { BeastPicture, nineOf } from "../ui/fxStage.jsx";
 import { Bar, Chip } from "../ui/art.jsx";
@@ -45,7 +46,7 @@ export function inspectModal(game) {
   const u = inspect.u ? (bt && ((bt.units || []).find((q) => q.id === inspect.u) || (inspect.u === "boss" ? bt.e : inspect.u === "hero" ? bt.p : null))) : null; const P = inspect.p; if (!u && !P && !inspect.id) return null;
   const key = inspect.id || (u && NAMED[u.key] ? u.key : null); const mine = u && (u.hero || u.side === "p" && !u.id); const foe = u && !mine && u.team !== "p" && (u.side === "e" || u.team === "e"); const lv = u ? insight(bt.p, u, c, bt) : 4; const k = u ? known(bt.p, u, c, bt) : null;
   const file = key ? (() => { try { return dossier(c, key); } catch (e) { return null; } })() : null; const met = key && (c.met || {})[key]; const name = u ? u.name : P ? P.name : file ? file.name : "";
-  const look = u ? lookOf(u.side === "e" && !u.id ? { ...u, team: "e", look: u.key } : u) : P ? P.look || personLook(P.name, { gender: P.gender }) : lookOf({ name, team: "e", key, look: key, named: true, boss: true, lvl: (NAMED[key] || {}).lvl }); const mate = u && u.team === "p" && !mine ? (c.team || []).find((t) => t.name === u.name) : P && inspect.who === "mate" ? P : null;
+  const look = u ? lookOf(u.side === "e" && !u.id ? { ...u, team: "e", look: u.key } : u) : P ? faceFor(c, P) : lookOf({ name, ...homeOf(c, key), team: "e", key, look: key, named: true, boss: true, lvl: (NAMED[key] || {}).lvl }); const mate = u && u.team === "p" && !mine ? (c.team || []).find((t) => t.name === u.name) : P && inspect.who === "mate" ? P : null;
   const lore = file && file.clan && CLAN_LORE[file.clan]; const title = mine ? c.rankName : inspect.who === "mate" || mate ? "Your teammate" : inspect.title || (u && u.title) || (file && file.title) || "";
   return (
     <Modal wide title="INSPECT" accent={accent} onClose={() => setModal(inspect.back || null)}>

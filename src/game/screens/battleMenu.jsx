@@ -36,7 +36,7 @@ function blockedBy(m, bt) {
 
 /* the short words on a button; the full story is in its label */
 function tagsOf(m) {
-  if (m.kind === "buff") return [{ evade: "dodge", atk: "attack up", def: "guard and shield", acc: "aim and reading up", sage: "all up", baryon: "all in", gate: "attack up, costs HP", izanagi: "refuse death" }[m.eff || "atk"] || "power up"];
+  if (m.kind === "buff") return [{ evade: "dodge", atk: "attack up", def: "guard and shield", acc: "aim and reading up", sage: "all up", ckback: "chakra back", grow: "attack and guard up", red: "all in, may kill you", baryon: "all in", gate: "attack up, costs HP", izanagi: "refuse death" }[m.eff || "atk"] || "power up"];
   if (m.kind === "heal") return ["heals " + (m.pow >= 900 ? "all" : m.pow || 20), "stops bleeding"];
   const f = rolesOf(m).map((r) => ROLES[r].t);
   if (isBig(m)) f.unshift("takes a turn");

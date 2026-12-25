@@ -11,6 +11,7 @@ import { CANON_HOSTS, vName2 } from "./incidents.js";
 import { ORDINALS } from "./village.js";
 import { P, cl, pick, randName, roll, rr } from "../core/helpers.js";
 import { isPlayerNamed } from "./court.js";
+import { VILLAGE_FELL, VILLAGE_FOUNDED } from "../data/founded.js";
 
 
 /* ---------------- NOBODY LIVES FOREVER ----------------
@@ -181,7 +182,7 @@ export const HISTORIC = [
   { y: 968, t: "The Second Great Ninja War has ended in treaty. Almost nobody expects it to hold.", c: "WAR", big: true },
   { y: 969, t: "The Third Great Ninja War has begun. Some are calling it a continuation of the last one rather than a new war.", c: "WAR", big: true },
   { y: 973, t: "The Third Great Ninja War is over. Minato Namikaze ended a battle single-handedly and enemy shinobi now have standing orders to flee on sight.", c: "WAR", big: true },
-  { y: 983, t: "The Nine-Tails has come over the wall at Konohagakure. The village is burning and the tower is not answering.", c: "THE BEASTS", big: true },
+  { y: 983, t: "The Nine-Tails has come over the wall at Konohagakure. The village is burning and the Kage's office is not answering.", c: "THE BEASTS", big: true },
   { y: 985, t: "A criminal organisation calling itself Akatsuki has been identified operating across three countries.", c: "BINGO BOOK", big: true },
   { y: 1000, t: "The Fourth Great Ninja War has begun. All five nations have signed a single alliance for the first time in history.", c: "WAR", big: true },
   { y: 1000, t: "The Fourth Great Ninja War is over after two days. Kaguya Otsutsuki has been sealed.", c: "WAR", big: true },
@@ -198,9 +199,11 @@ export const eraSpan = (id) => TIMELINE.find((t) => t.id === id);
 
 
 /* when each hidden village is founded */
-export const VILLAGE_FOUNDED = { konoha: 890, kumo: 891, iwa: 891, kiri: 892, suna: 892, uzu: 892, ame: 895, taki: 898, kusa: 900, yu: 905, oto: 985 };
+export { VILLAGE_FOUNDED };
 
-export const villageExists = (c, vid) => (c.year || 0) >= (VILLAGE_FOUNDED[vid] || 890);
+/* a village that history destroyed has no Kage and fights no wars, unless you live there, or somebody saved or rebuilt it */
+const fell = (c, vid) => !!VILLAGE_FELL[vid] && (c.year || 0) > VILLAGE_FELL[vid] && c.village !== vid && !(c.opened || {}).Uzumaki && !((c.realm || {}).saved || []).includes("Uzumaki");
+export const villageExists = (c, vid) => (c.year || 0) >= (VILLAGE_FOUNDED[vid] || 890) && !fell(c, vid);
 
 
 /* the canon succession, in order, with how long each held the seat */

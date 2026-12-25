@@ -2,7 +2,7 @@
 import { childhoodEnds } from "../systems/childhood.js";
 import { TT, eraOf, newsItem, rankLabel } from "../data/shinobi.js";
 import { vName2 } from "../world/incidents.js";
-import { P, assignNature, cl, makeTeam, roll } from "../core/helpers.js";
+import { P, cl, makeTeam, roll } from "../core/helpers.js";
 import { schooled } from "../systems/nature.js";
 
 export function attemptStep(game) {
@@ -33,14 +33,13 @@ export function finishExam(game, c, L, kind, passes, total) {
       if (c.look && c.look.hat === "none" && c.look.neck !== "band") c.look = { ...c.look, hat: "band" }; /* it can be taken off again under Appearance */
       childhoodEnds(c, L); schooled(c, L);
       c.pending = "specialty";
-    } else { c.gradFails += 1; c.stats.con = cl(c.stats.con + 3); P(L, eraOf(c).hideVillages ? "They carried you back. Another year before they let you near the line again." : "You passed " + passes + " of " + (total || 3) + ". Not enough. Another year in " + TT(c, "school") + ".", "b"); }
+    } else { c.gradFails += 1; c.gradTry = c.year; c.stats.con = cl(c.stats.con + 3); P(L, eraOf(c).hideVillages ? "They carried you back. Another year before they let you near the line again." : "You passed " + passes + " of " + (total || 3) + ". Not enough. Another year in " + TT(c, "school") + ".", "b"); }
   } else {
     spend(c); c.examCooldown = 1;
     if (passes >= need) {
       c.rank = 3; c.rankName = rankLabel(c, 3); c.standing = cl(c.standing + 12);
       P(L, TT(c, "examPass"), "e");
       newsItem(c, c.name + " has passed " + TT(c, "exam") + " and been raised to Chunin in " + vName2(c.village) + ".", "THE VILLAGES");
-      if (c.natures.length < 2) assignNature(c, L);
     } else { c.standing = cl(c.standing - 3); P(L, "You washed out of " + TT(c, "exam") + ". Next year.", "b"); }
   }
 }

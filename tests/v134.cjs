@@ -44,7 +44,7 @@ const { open } = require('./lib/harness.cjs');
   await inject("const c=s.c;" + calm + "c.team=[{name:'Aiko Mori',gender:'f',per:'quiet',rel:60,alive:true,arc:{k:'vest',step:0,next:0,f:{}}},{name:'Ren Sato',gender:'m',per:'loyal',rel:50,alive:true}];c.scenes=[{k:'arc:vest:0',name:'Aiko Mori',y:c.year}];");
   T('N8 a teammate comes to you with what they want', /Aiko wants to be a jonin/.test(await ovTxt()));
   await press('^Every morning'); await wait(250);
-  const after = await ovTxt(); T('N9 the choice shows what came of it, and is remembered', /cold grass/.test(after) && (await save()).c.team[0].arc.f.trained === true && (await save()).c.mem['Aiko Mori'].length > 0);
+  const after = await ovTxt(); T('N9 the choice shows what came of it, and is remembered', /every morning for five months/.test(after) && (await save()).c.team[0].arc.f.trained === true && (await save()).c.mem['Aiko Mori'].length > 0);
   await press('^Continue$'); await wait(200); T('N10 and then lets you go', !(await visible('.sl-scene')));
 
   /* ---------- a marriage you can do something about ---------- */

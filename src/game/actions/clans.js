@@ -7,15 +7,16 @@ import { vName2 } from "../world/incidents.js";
 import { buildClanMembers, isCelestialClan, liveClans } from "../world/village.js";
 import { ANBU_MASKS } from "../data/changelog.js";
 import { WANDERING } from "../data/lore.js";
-import { P, cl, givenName, learn, pick, power, roll, rr } from "../core/helpers.js";
+import { P, cl, givenName, learn, pick, power, roll, rr, money } from "../core/helpers.js";
 import { bornClan } from "../clans/ladder.js";
 import { KG_KINDS, kgMoves, registerClanKG } from "../clans/founding.js";
-import { RAID, courtAct, declare, endWar, proposeLaw, raidBlock, repair, sue, termOpen } from "../clans/realm.js";
+import { RAID, courtAct, declare, endWar, proposeLaw, raidBlock, repair, sue, termOpen, like, push } from "../clans/realm.js";
 import { askAround, court } from "../systems/matches.js";
 import { lesson, together } from "../systems/raising.js";
 import { favour } from "../systems/favours.js";
-import { FOUND_COST, build, buyLand, callingBlock, canFound, growBlood } from "../systems/clan.js";
+import { FOUND_COST, addRelease, build, buyLand, callingBlock, canFound, growBlood } from "../systems/clan.js";
 import { door } from "../core/growth.js";
+import { HUNT, SIEGE_FIGHT, giveIn, huntFightBlock, ruin, siegeBlock, startHunt, stopHunt } from "../systems/ruin.js";
 
 export function resolveSpoils(game, kind) {
   const { resolveSpoils, commit, setModal } = game;
@@ -24,27 +25,29 @@ export function resolveSpoils(game, kind) {
     if (kind === "execute") {
       if (c.clanHeads && c.clanHeads[sp.clan]) c.clanHeads[sp.clan] = givenName(roll(50) ? "m" : "f") + " " + sp.clan;
       c.kills += 1; c.infamy = cl(c.infamy + 18); c.standing = cl(c.standing + 6);
-      addTitle(c, "Broke the " + sp.clan);
-      P(L, "You had " + sp.leader + " killed in front of both clans. Nobody spoke on the walk back.", "e");
-      newsItem(c, sp.leader + ", head of the " + sp.clan + ", was executed by " + c.name + " after " + sp.war + ". The " + sp.clan + " name ends here.", "OBITUARIES", true);
+      addTitle(c, "Beat the " + sp.clan); like(c, sp.clan, -45); push(c, sp.clan, -6);
+      P(L, "You had " + sp.leader + " killed in front of both clans. The " + sp.clan + " have chosen a new head, who was standing in the front row.", "e");
+      newsItem(c, sp.leader + ", head of the " + sp.clan + ", was executed by " + c.name + " after " + sp.war + ".", "OBITUARIES", true);
     }
     if (kind === "torture") {
       c.infamy = cl(c.infamy + 28); c.standing = cl(c.standing - 6);
-      c.ryo += rr(120000, 320000);
-      P(L, "You kept " + sp.leader + " alive and asked questions for eleven days. You learned where everything of theirs was buried.", "b");
-      newsItem(c, "The " + sp.clan + " have been stripped to nothing. What was done to " + sp.leader + " is being repeated in every country as a warning.", "OBITUARIES", true);
+      { const n = rr(120, 320) * 1000; c.ryo += n; like(c, sp.clan, -40); push(c, sp.clan, -8);
+      P(L, "You had " + sp.leader + " tortured for eleven days, and learned where the " + sp.clan + " had buried their money. It was " + money(n) + ".", "b"); }
+      newsItem(c, "The " + sp.clan + " have lost most of their money. " + sp.leader + " was tortured for eleven days until it was found.", "OBITUARIES", true);
     }
     if (kind === "absorb") {
       if (!c.rule.allies.includes(sp.clan)) c.rule.allies.push(sp.clan);
       c.standing = cl(c.standing + 12);
       if (c.vil) c.vil.shinobi += rr(80, 220);
-      P(L, "You let " + sp.leader + " live and took the " + sp.clan + " in under your own name. Their fighters answer to you now.", "g");
-      newsItem(c, "The " + sp.clan + " have sworn to the " + c.clan + " rather than be wiped out. " + c.name + " commands both.", "THE COURTS", true);
+      like(c, sp.clan, 45); { const r = ruin(c); r.under = (r.under || []).filter((n) => n !== sp.clan).concat([sp.clan]); }
+      P(L, "You let " + sp.leader + " live, and the " + sp.clan + " serve you now. They fight for you, and pay you every year.", "g");
+      newsItem(c, "The " + sp.clan + " have promised to serve the " + c.clan + ". " + c.name + " commands both.", "THE COURTS", true);
     }
     if (kind === "spare") {
       c.standing = cl(c.standing + 16); c.infamy = cl(c.infamy - 10);
-      P(L, "You let " + sp.leader + " walk out with what was left of them. Half your own council thinks you are a fool.", "g");
-      newsItem(c, c.name + " spared " + sp.leader + " and the surviving " + sp.clan + ". It is the first time anyone has done that in this war.", "THE COURTS", true);
+      like(c, sp.clan, 30);
+      P(L, "You let " + sp.leader + " and the other prisoners go home. Some of your own people say that you have wasted the war.", "g");
+      newsItem(c, c.name + " has let " + sp.leader + " and the other prisoners of the " + sp.clan + " go home. Nobody else has done that in this war.", "THE COURTS", true);
     }
     c.spoils = null;
   });
@@ -86,7 +89,7 @@ export function foundClan(game, d) {
     const good = (d.good || []).filter((k, i, a) => k && a.indexOf(k) === i).slice(0, 2); if (good.length < 2) [kind.stat, "con", "cha"].forEach((k) => { if (good.length < 2 && !good.includes(k)) good.push(k); });
     c.myClan = {
       name: clanName, founded: c.year, land: c.founded ? c.founded.land : c.land, good, crest: d.crest || "moon",
-      kg: { name: abil, kind: kind.id, power: power.id, colour: d.colour || kind.colour, stage: 0, cost: power.cost, ways: [], iris: d.iris || "petal", nats: (d.nats || []).filter((n) => (c.natures || []).includes(n)).slice(0, 2), look: d.look || null },
+      kg: { name: abil, kind: kind.id, power: power.id, colour: d.colour || kind.colour, stage: 0, cost: power.cost, ways: [], iris: d.iris || "petal", nats: (d.nats || []).filter((n) => (c.natures || []).includes(n)).slice(0, 1), look: d.look || null },
       members: buildClanMembers(clanName).map((m, i) => (i === 0 ? { ...m, name: c.name, role: "Clan Head" } : m)),
       heirs: 0,
     };
@@ -107,10 +110,11 @@ export function foundClan(game, d) {
   setModal("myclan");
 }
 /* one thing done to the land, the blood or the name */
-export function landAct(game, kind, arg) { game.commit((c, L) => { if (kind === "buy") buyLand(c, L); if (kind === "build") build(c, L, arg); if (kind === "grow") growBlood(c, L, arg); if (kind === "repair") repair(c, L, arg); }); }
+export function landAct(game, kind, arg) { game.commit((c, L) => { if (kind === "buy") buyLand(c, L); if (kind === "build") build(c, L, arg); if (kind === "grow") growBlood(c, L, arg); if (kind === "repair") repair(c, L, arg); if (kind === "release") addRelease(c, L, arg); }); }
 /* between clans: systems in clans/realm.js. Each of these takes some of your year, if it happens at all */
-export function clanDo(game, kind, a, b) { game.commit((c, L) => { const did = kind === "court" ? courtAct(c, L, a, b) : kind === "declare" ? declare(c, L, a) : kind === "sue" ? sue(c, L) : kind === "terms" ? termOpen(c, a) && endWar(c, L, "won", a) : kind === "law" ? proposeLaw(c, L, a) : false; if (did) game.spend(c, "duty"); }); }
+export function clanDo(game, kind, a, b) { game.commit((c, L) => { const did = kind === "court" ? courtAct(c, L, a, b) : kind === "declare" ? declare(c, L, a) : kind === "sue" ? sue(c, L) : kind === "terms" ? termOpen(c, a) && endWar(c, L, "won", a) : kind === "law" ? proposeLaw(c, L, a) : kind === "hunt" ? startHunt(c, L, a) : false; if (kind === "unhunt") stopHunt(c, L); if (kind === "yield") giveIn(c, L); if (did) game.spend(c, "duty"); }); }
 export function clanRaid(game) { const { c, startBattle, setModal } = game; if (!c.clanWar || c.actions < 1 || raidBlock(c)) return; setModal(null); startBattle(...RAID(c)); }
+export function ruinFight(game, kind) { const { c, startBattle, setModal } = game; if (c.actions < 1 || (kind === "end" ? huntFightBlock(c) : siegeBlock(c))) return; setModal(null); startBattle(...(kind === "end" ? HUNT(c) : SIEGE_FIGHT(c))); }
 export function familyDo(game, kind, a, b) { game.commit((c, L) => { if (kind === "ask") { askAround(c); return; } if (kind === "tutor") { lesson(c, L, a, b, true); return; } if (kind === "favour") { const n = c.actions; if (n > 0) { game.spend(c, "people"); if (!favour(c, L, a)) c.actions = n; } return; } const did = kind === "court" ? court(c, L, a) : kind === "lesson" ? lesson(c, L, a, b, false) : kind === "together" ? (together(c, L, a), true) : false; if (did) game.spend(c, "people"); }); }
 
 /* serving the house you were born into */

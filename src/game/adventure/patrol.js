@@ -31,13 +31,13 @@ export const PATROL_ENC = [
     t: () => "A mule train is coming down the goat path after dark, loaded heavier than anything honest needs to be.",
     o: [
       { n: "Stop them and search the loads", d: "Six of them, and one is not a mule driver.", fight: () => ({ key: "bandit", title: "Smuggler boss" }),
-        go: (c, P2, x, ok) => ok ? (P2.ryo += rr(6000, 18000), P2.stand += 3, ["The loads were contraband sealing tags. The tower let you keep a finder's share.", "g"]) : ["They scattered into the dark with most of the loads.", "b"] },
+        go: (c, P2, x, ok) => ok ? (P2.ryo += rr(6000, 18000), P2.stand += 3, ["The loads were contraband sealing tags. The Kage's office let you keep a finder's share.", "g"]) : ["They scattered into the dark with most of the loads.", "b"] },
       { n: "Let them through and follow them to the buyer", d: "The loads are nothing. The buyer is something.", stat: "int", dc: 40,
         go: (c, P2, x, ok) => {
           if (!ok) return ["You lost them at the river crossing.", "b"];
           P2.stand += 5; if (c.war) c.war.intel = true;
-          newsItem(c, "A smuggling ring moving contraband across " + P2.where + " has been broken up from the buyer's end. The tower credits " + c.name + ".", "THE ROAD");
-          return ["You followed them two days to a warehouse with a name on the door. The tower has the name now.", "g"];
+          newsItem(c, "A smuggling ring moving contraband across " + P2.where + " has been broken up from the buyer's end. The Kage's office credits " + c.name + ".", "THE ROAD");
+          return ["You followed them two days to a warehouse with a name on the door. The Kage's office has the name now.", "g"];
         } },
       { n: "Count them and report it", d: "Somebody else's problem, properly written down.", go: (c, P2) => (P2.stand += 1, ["You noted the time, the count and the direction.", "n"]) },
     ] },
@@ -55,9 +55,9 @@ export const PATROL_ENC = [
         go: (c, P2, x, ok) => {
           if (!ok) { const d = rr(6, 14); c.health = cl(c.health - d); return ["They doubled back and you had to fight your way clear. -" + d + " health.", "b"]; }
           if (c.war) { c.war.intel = true; P2.stand += 3; return ["You came back with where their camp is and how many are in it. The front has it by morning.", "g"]; }
-          P2.stand += 5; return ["You found a camp nobody knew about. The tower has sent people to ask why it is there.", "g"];
+          P2.stand += 5; return ["You found a camp nobody knew about. The Kage's office has sent people to ask why it is there.", "g"];
         } },
-      { n: "Light the signal", d: "Safe, and the tower takes it from here.", go: (c, P2) => (P2.stand += 2, ["The signal went up and a hunter team went out. Your part was done.", "n"]) },
+      { n: "Light the signal", d: "Safe, and the Kage's office takes it from here.", go: (c, P2) => (P2.stand += 2, ["The signal went up and a hunter team went out. Your part was done.", "n"]) },
     ] },
   { id: "caravan", w: () => 12,
     t: () => "A merchant caravan is stopped on the road below the ridge, and the men around it are not merchants.",
@@ -109,14 +109,14 @@ export const PATROL_ENC = [
         go: (c, P2, x, ok) => {
           if (!ok) { const d = rr(3, 8); c.health = cl(c.health - d); return ["The scroll burned itself the moment you broke the seal. -" + d + " health.", "b"]; }
           if (c.war) { c.war.intel = true; return ["Troop movements, in a code you can read. The front has their order of battle because of you.", "g"]; }
-          P2.stand += 4; return ["It was a forgery of the tower's own seal. Somebody is going to have a very bad week.", "g"];
+          P2.stand += 4; return ["It was a forgery of the Kage's own seal. Somebody is going to have a very bad week.", "g"];
         } },
       { n: "Detain them", d: "Couriers do not usually fight back.", fight: () => ({ key: "chunin", title: "Courier with a forged seal" }),
         go: (c, P2, x, ok) => {
           if (!ok) return ["This one fought back, and got away.", "b"];
           P2.stand += 6;
-          if (!preVillage(c)) newsItem(c, "A courier carrying forged seals was stopped at " + P2.where + " by " + c.name + ". The tower is not saying whose seals they were.", "THE VILLAGES");
-          return ["Not a courier. The tower took them off your hands without asking any questions.", "g"];
+          if (!preVillage(c)) newsItem(c, "A courier carrying forged seals was stopped at " + P2.where + " by " + c.name + ". The Kage's office is not saying whose seals they were.", "THE VILLAGES");
+          return ["Not a courier. The Kage's office took them off your hands without asking any questions.", "g"];
         } },
       { n: "Wave them through", d: "It is probably nothing.", go: () => ["You let it go. It was probably nothing.", "n"] },
     ] },

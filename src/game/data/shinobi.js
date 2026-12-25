@@ -52,7 +52,7 @@ export const ERAS = [
     t: { school: "the clan training yard", grad: "your first battle", gradPass: "You came back from your first battle. The clan counts you a fighter now.",
          exam: "the clan head's judgement", examPass: "The clan head named you a Warrior in front of everyone.", jonin: "elevation to Clan Elite", joninPass: "The clan head hands you a war banner of your own.",
          anbu: "nothing of the kind exists yet", anbuName: "Hidden Blade", squad: "War band", sensei: "war-band veteran", council: "the clan elders", body: "the clan council" },
-    d: "No hidden villages. Only clans, hired out to whichever lord pays, burying children younger every year.",
+    d: "There are no hidden villages yet. The clans fight for whichever lord pays them, and their children fight as well.",
     hideVillages: true, warChance: 32, warLen: [3, 6],
     ranks: ["Child", "Clan Apprentice", "Foot Soldier", "Warrior", "Clan Elite", "Clan Captain", "Clan Head"],
     kage: "Clan Head", foundBonus: true,
@@ -60,24 +60,24 @@ export const ERAS = [
   { id: "founding", n: "The Founding Era", yr: "890\u2013926 AH", war: "The Unification Campaigns",
     t: { school: "the newly built Academy", grad: "the first graduation exam the village has ever held", gradPass: "You are one of the village's first genin. Nobody is quite sure what that means yet.",
          exam: "the first Chunin Exams", examPass: "Promoted to chunin. The rank is younger than you are." },
-    d: "Two clans shook hands and the world reorganised around it. Everyone is building walls and naming them.",
+    d: "The Senju and the Uchiha have made peace and founded the first hidden village. The other countries are founding theirs now.",
     warChance: 22, warLen: [2, 5], foundBonus: true,
     roster: ["hashirama", "tobirama", "madara", "mito", "toka", "mu", "gengetsu", "onoki"], pool: ["genin", "chunin", "hunter"] },
   { id: "sannin", n: "The Era of the Great Ninja Wars", yr: "927\u2013968 AH", war: "The Second Great Ninja War",
-    d: "The First War kills both Senju brothers. The Second follows twenty years later, and three names come out of the Rain that everyone will remember.",
+    d: "The First and the Second Great Ninja War. Both Senju brothers die in the first one, and three students of the Third Hokage become famous in the second.",
     warChance: 26, warLen: [3, 6],
     roster: ["hiruzen", "jiraiya", "tsunade", "orochimaru", "hanzo", "danzo", "chiyo", "mito", "pakura", "thirdRaikage"], pool: ["chunin", "hunter", "swordsman"] },
   { id: "third", n: "The Third Great Ninja War", yr: "969\u2013973 AH", war: "The Third Great Ninja War",
-    d: "Four years of it, begun before the last war had properly ended. Kannabi Bridge, the Kamikaze Pass, and a man in a white coat enemy shinobi were ordered to flee on sight.",
+    d: "Four years of war, soon after the last one. Children are sent to the front, and a Jonin called Minato Namikaze becomes famous.",
     warChance: 45, warLen: [4, 7],
     roster: ["minato", "kushina", "sakumo", "kakashiYoung", "guyYoung", "rin", "kurenai", "anko", "yugao", "tsume", "yugito", "ay", "killerb", "zabuza", "kisame", "obitoYoung"], pool: ["hunter", "swordsman", "missing"] },
   { id: "naruto", n: "The Interwar Period", yr: "974\u20131000 AH", war: "The Fourth Great Ninja War",
-    d: "Minato holds the hat, the Nine-Tails comes over the wall in 983, and the Akatsuki start collecting beasts. It ends in the Fourth Great Ninja War.",
+    d: "In 983 the Nine-Tails attacks Konohagakure. Later the Akatsuki begin to capture the tailed beasts, and that leads to the Fourth Great Ninja War.",
     warChance: 16, warLen: [2, 3], allied: true,
     roster: ["kakashi", "guy", "naruto", "sasuke", "sakura", "hinata", "ino", "tenten", "temari", "shizune", "kurenai", "anko", "itachi", "pain", "zetsu", "konan", "karin", "tayuya", "guren", "fu", "samui", "karui", "deidara", "sasori", "hidan", "kakuzu", "gaara", "neji", "lee", "shikamaru", "kabuto", "obito", "madaraRe"],
     pool: ["missing", "akatsuki", "jin"], bosses: ["kabuto", "obito", "madaraRe", "kaguya"] },
   { id: "boruto", n: "The New Era", yr: "1001 AH onward", war: "The Otsutsuki Incursion",
-    d: "Trains, screens, and a peace nobody under twenty has ever seen broken. Something is coming from outside the world anyway.",
+    d: "There are trains and phones, and the villages have been at peace for years. The next enemy is not from this world.",
     warChance: 14, warLen: [2, 3], allied: true,
     roster: ["narutoAdult", "sasukeAdult", "kawaki", "boruto", "sarada", "mitsuki", "himawari", "hanabi", "sumire", "chocho", "mirai", "temari", "hinata", "ino", "koji", "delta", "jigen", "momoshiki"],
     pool: ["akatsuki", "jin", "kage"], bosses: ["delta", "koji", "jigen", "momoshiki"] },
@@ -288,8 +288,8 @@ export function setClanHead(c, clan, name) {
 export const clanGone = (c, clan) => (c.extinct || []).includes(clan) || (c.broken || []).includes(clan);
 
 /* the one place a clan is ever broken. returns false if it was already broken or already extinct */
-export function breakClan(c, clan, txt, cat) {
-  if (!clan || clan === "Civilian-born") return false;
+export function breakClan(c, clan, txt, cat, own) {
+  if (!clan || clan === "Civilian-born" || (clan === c.clan && !own)) return false; /* yours ends in systems/ruin.js or by history, and by nothing else */
   if (!c.broken) c.broken = [];
   if (!c.extinct) c.extinct = [];
   if (clanGone(c, clan)) return false;

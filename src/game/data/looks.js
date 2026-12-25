@@ -33,7 +33,7 @@ export const PARTS = {
   hairM: [P("none", "One colour"), P("streak", "Streak"), P("tips", "Dyed tips"), P("split", "Half and half"), P("roots", "Dark roots")],
   glasses: [P("none", "None"), P("round", "Round"), P("square", "Square"), P("shades", "Dark"), P("goggles", "Goggles, pushed up"), P("patchR", "Eyepatch"), P("patchL", "Eyepatch, other eye"), P("mono", "One lens")],
   mask: [P("none", "None"), P("cloth", "Cloth mask"), P("wraps", "Bandaged jaw"), P("filter", "Filter mask"), P("scarf", "Pulled-up scarf"), P("cat", "Cat mask", { need: "anbu" }), P("bird", "Bird mask", { need: "anbu" }), P("blank", "White mask", { need: "anbu" }), P("oni", "Demon mask", { need: "trials" })],
-  hat: [P("none", "Nothing"), P("band", "Headband", { need: "genin", common: true }), P("tilt", "Headband, over one eye", { need: "genin", common: true }), P("cap", "Headband, tied over", { need: "genin", common: true }), P("cut", "Headband, cut through", { need: "rogue" }), P("straw", "Straw hat"), P("beanie", "Wool hat"), P("hood", "Hood"), P("flower", "Flower"), P("ribbon", "Ribbon"), P("feather", "Feather"), P("clip", "Hair clips"), P("ears", "Festival ears"), P("horns", "Small horns", { need: "beast" }), P("kage", "The hat", { need: "kage" }), P("crown", "Paper crown", { need: "stair" })],
+  hat: [P("none", "Nothing"), P("band", "Headband", { need: "genin", common: true }), P("tilt", "Headband, over one eye", { need: "genin", common: true }), P("hair", "Headband, in the hair", { need: "genin", common: true }), P("long", "Headband, long ends", { need: "genin", common: true }), P("cap", "Headband, tied over", { need: "genin", common: true }), P("back", "Tied over, plate at the back", { need: "genin", common: true }), P("straw", "Straw hat"), P("beanie", "Wool hat"), P("hood", "Hood"), P("flower", "Flower"), P("ribbon", "Ribbon"), P("feather", "Feather"), P("clip", "Hair clips"), P("ears", "Festival ears"), P("horns", "Small horns", { need: "beast" }), P("kage", "The hat", { need: "kage" }), P("crown", "Paper crown", { need: "stair" })],
   top: [P("tee", "T-shirt"), P("mesh", "Mesh shirt"), P("collar", "High collar"), P("gi", "Wrapped jacket"), P("open", "Open jacket"), P("vest", "Flak vest"), P("track", "Tracksuit"), P("wrap", "Sleeveless wrap"), P("tunic", "Tunic"), P("bind", "Chest wraps"), P("hoodie", "Hoodie"), P("blazer", "School blazer"), P("suit", "Suit and tie"), P("monk", "One bare shoulder"), P("stripes", "Striped"), P("dress", "Battle dress"), P("armour", "Lacquered armour"), P("robe", "Robe"), P("long", "Long sleeves"), P("shirt", "Buttoned shirt"), P("bare", "Nothing at all")],
   /* what goes under the top and over it. Together with a coat, that is four layers */
   under: [P("none", "Nothing"), P("tee", "T-shirt"), P("long", "Long sleeves"), P("mesh", "Mesh shirt"), P("collar", "High collar"), P("stripes", "Striped"), P("shirt", "Buttoned shirt"), P("bind", "Chest wraps")],
@@ -43,6 +43,9 @@ export const PARTS = {
   coatP: [P("none", "Plain"), P("hem", "Banded hem"), P("checks", "Checks"), P("mist", "Morning mist", { need: "dquiet" }), P("waves", "Harbour waves", { need: "dwayhome" }), P("peaks", "Mountain border", { need: "dslowclimb" }), P("leaves", "Falling leaves", { need: "dbroughthome" }), P("embers", "Embers", { need: "dnextflame" }), P("stars", "Constellation", { need: "doddsagainst" }), P("lamps", "Lit windows", { need: "dlights" }), P("seams", "Mended seams", { need: "dmended" }), P("plumes", "White feathers", { need: "dkeeper" }), P("rings", "Five rings", { need: "deverynature" }), P("rain", "Falling rain", { need: "akatsuki" })],
   feet: [P("sandals", "Sandals"), P("tall", "Tall sandals"), P("boots", "Boots"), P("bare", "Bare"), P("wraps", "Foot wraps"), P("geta", "Wooden clogs"), P("shoes", "Shoes")],
   neck: [P("none", "None"), P("scarf", "Scarf"), P("long", "Long scarf"), P("band", "Headband", { need: "genin", common: true }), P("beads", "Beads"), P("collar", "Choker"), P("stone", "Crystal necklace")],
+  /* a headband does not have to be on the head. scratch: only for somebody who has left the village it belongs to */
+  tie: [P("none", "Nowhere else"), P("arm", "Round the arm", { need: "genin", common: true }), P("waist", "As a belt", { need: "genin", common: true }), P("leg", "Round the thigh", { need: "genin", common: true })],
+  scratch: [P("yes", "Scratched through"), P("no", "Left as it is")],
   hands: [P("none", "Bare"), P("gloves", "Gloves"), P("fingerless", "Fingerless"), P("plated", "Plated"), P("wraps", "Wraps"), P("band", "Arm bands")],
   carry: [P("none", "Nothing"), P("sword", "Sword on the back"), P("hip", "Sword at the hip"), P("scroll", "Great scroll"), P("fan", "War fan"), P("umbrella", "Umbrella"), P("gourd", "Gourd"), P("twin", "Two swords"), P("staff", "Staff"), P("pouch", "Pouches"), P("cleaver", "Great cleaver", { need: "legend" })],
   pet: [P("none", "Nobody"), P("falkor", "Falkor", { need: "falkor", secret: true })],
@@ -53,7 +56,7 @@ export const PARTS = {
 const some1 = (o) => Object.values(o.gear || {}).concat(o.bag || []);
 export const UNLOCKS = {
   genin: { n: "Become a Genin", ok: (c) => c.rank >= 2 || !!c.rogue, live: true },
-  rogue: { n: "Leave a village behind", ok: (c) => !!c.rogue },
+  rogue: { n: "Leave a village behind", ok: (c) => !!c.rogue, live: true },
   anbu: { n: "Serve in the ANBU", ok: (c) => !!c.anbu },
   kage: { n: "Become Kage", ok: (c) => c.rank >= 6 },
   akatsuki: { n: "Join the Akatsuki", ok: (c) => !!c.akatsuki },
@@ -66,7 +69,7 @@ export const UNLOCKS = {
   left: { n: "Somebody in the family leaves a village behind", fam: true, ok: (c) => !!c.rogue },
 };
 /* coat patterns: one for each of these Deeds, and the family keeps them. [the Deed, how it is done] */
-export const WOVEN = { quiet: "Reach seventy without taking a life", wayhome: "Leave your village, earn a pardon, and come back", slowclimb: "Become a Jonin after thirty-five", broughthome: "Complete fifty missions without losing a teammate", nextflame: "Raise a child who grows stronger than you", oddsagainst: "Beat ten opponents as strong as you or stronger", lights: "Stay married for thirty years", mended: "Win back a child who had stopped coming by", keeper: "Do what a parent asked of you", everynature: "Hold all five chakra natures" };
+export const WOVEN = { quiet: "Reach seventy without taking a life", wayhome: "Leave your village, earn a pardon, and come back", slowclimb: "Become a Jonin after thirty-five", broughthome: "Complete fifty missions without losing a teammate", nextflame: "Raise a child who grows stronger than you", oddsagainst: "Beat ten opponents as strong as you or stronger", lights: "Stay married for thirty years", mended: "Win back a child who had stopped coming by", keeper: "Do what a parent asked of you", everynature: "Have all five chakra releases" };
 Object.keys(WOVEN).forEach((d) => { UNLOCKS["d" + d] = { n: WOVEN[d], fam: true, ok: (c) => !!(c.deeds || {})[d], by: (c) => ({ by: c.deeds[d].who, y: c.deeds[d].y }) }; });
 /* what the Akatsuki wear: a greatcoat with the rain of the village they started in */
 export const RAINCOAT = { coat: "toggle", coatC: "#2f3b4d", coatP: "rain", patC: "#c4d2da", mask: "none" };
@@ -87,7 +90,11 @@ export const partOf = (slot, id) => (PARTS[slot] || []).find((p) => p.id === id)
 export const mayWear = (slot, id, got) => { const p = partOf(slot, id); return !!p && (!p.need || got.includes(p.need)); };
 /* how each temperament stands */
 export const STANCE = { loyal: "chest", stubborn: "cross", curious: "chin", merciful: "open", jealous: "hip", reckless: "fist", patient: "low", charming: "wave", blunt: "hips", greedy: "pockets", gentle: "clasp", suspicious: "half" };
-export const BANDS = ["band", "tilt", "cap", "cut"];
+export const BANDS = ["band", "tilt", "hair", "long", "cap", "back"];
+/* without a headband anywhere */
+export const unbound = (l) => ({ ...l, hat: BANDS.includes(l.hat) ? "none" : l.hat, neck: l.neck === "band" ? "none" : l.neck, tie: "none" });
+/* the same few people wear it the same way every time */
+const wayOf = (seed) => ["band", "band", "band", "hair", "long", "back"][hash("way" + seed) % 6], elsewhere = (seed) => ["none", "none", "arm", "waist", "leg"][hash("tie" + seed) % 5];
 
 /* ---------- chance, but the same chance every time for the same name ---------- */
 export const hash = (s) => { let h = 2166136261; String(s || "").split("").forEach((c) => { h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; }); return h; };
@@ -141,13 +148,14 @@ export function randomLook(seed, o) {
     top: x.rank >= 3 && vest ? "vest" : x.civil && ["vest", "armour", "bare", "bind"].includes(any) ? "tunic" : any, topC: set[0], trimC: set[1], legs: some(r, "legs", { trousers: 3, skirt: m ? 0.05 : 1, leggings: m ? 0.05 : 1.4, long: m ? 0.1 : 0.7 }), legsC: set[2], coat: r.p(14) ? some(r, "coat", { none: 0 }) : "none", coatC: r.of([set[2], set[3], "#1f2430"]), coatP: ["none", "none", "none", "hem", "checks"][hash("cloth:" + seed) % 5], patC: set[1],
     feet: some(r, "feet", { sandals: 4, geta: 0.4, bare: 0.3 }), feetC: "#23232b", neck: r.p(24) ? some(r, "neck", { none: 0 }) : "none", neckC: set[3], hands: r.p(40) ? some(r, "hands", { none: 0 }) : "none", carry: r.p(48) ? some(r, "carry", { none: 0, umbrella: 0.4, gourd: 0.3, fan: 0.4 }) : "none",
   }); /* the layers have dice of their own, so that nobody's face changed when they came in */
+  if (!x.civil) { if (l.hat === "band") l.hat = wayOf(seed); else if (["none", "clip"].includes(l.hat) && l.neck !== "band") l.tie = elsewhere(seed); }
   return layered(l, dice("layers:" + seed), { f, civil: x.civil, plain: x.civil && hash("plain:" + seed) % 2 });
 }
 /* four more, for whoever wants them. Left alone, each follows the rest of the outfit */
 export const EXTRA_DYES = ["underT", "beltC", "handC", "coatT"];
 const COLOURS = { underC: CLOTHS[23], overC: CLOTHS[0], overT: CLOTHS[11], skin: SKINS[3], eyeL: EYES[1], eyeR: EYES[1], markC: "#8f2f2a", hairC: HAIRS[1], hairC2: HAIRS[10], bandC: "#23304a", topC: CLOTHS[1], trimC: CLOTHS[11], legsC: CLOTHS[20], coatC: CLOTHS[0], patC: CLOTHS[23], feetC: "#23232b", neckC: CLOTHS[13] };
 const PLAIN = { build: "mid", height: "mid", hat: "band" };
-export function mend(l) { const o = { ...(l || {}), v: 1 }; Object.keys(PARTS).forEach((k) => { if (!partOf(k, o[k])) o[k] = PLAIN[k] || (partOf(k, "none") ? "none" : PARTS[k][0].id); }); Object.keys(COLOURS).forEach((k) => { if (!/^#[0-9a-f]{6}$/i.test(o[k] || "")) o[k] = COLOURS[k]; }); EXTRA_DYES.forEach((k) => { if (k in o && !/^#[0-9a-f]{6}$/i.test(o[k] || "")) delete o[k]; }); return o; }
+export function mend(l) { const o = { ...(l || {}), v: 1 }; if (o.hat === "cut") o.hat = "band"; /* before 20 a scratched headband was a hat of its own */ Object.keys(PARTS).forEach((k) => { if (!partOf(k, o[k])) o[k] = PLAIN[k] || (partOf(k, "none") ? "none" : PARTS[k][0].id); }); Object.keys(COLOURS).forEach((k) => { if (!/^#[0-9a-f]{6}$/i.test(o[k] || "")) o[k] = COLOURS[k]; }); EXTRA_DYES.forEach((k) => { if (k in o && !/^#[0-9a-f]{6}$/i.test(o[k] || "")) delete o[k]; }); return o; }
 /* the tops somebody has on, from the skin outwards: [{ k, c: colour, t: trim, over }] */
 export function layersOf(l) {
   const out = []; if (l.under && l.under !== "none") out.push({ k: l.under, c: l.underC || CLOTHS[23], t: l.underT || l.trimC }); if (!(out.length && l.top === "bare")) out.push({ k: l.top, c: l.topC, t: l.trimC }); if (l.over && l.over !== "none") out.push({ k: l.over, c: l.overC || CLOTHS[0], t: l.overT || l.trimC, over: 1 }); return out;
@@ -162,8 +170,8 @@ export const lookFor = (c) => shave(c.look ? mend(c.look) : randomLook(c.name, {
 
 /* Colouring is somewhere between two parents, and usually nearer one of them than the middle. 0 is one parent, 1 the other */
 const between = (r) => Math.sin((r.f() * Math.PI) / 2) ** 2;
-/* a child of two people: colouring from between them, features from one or the other, and their own taste in clothes */
-export function childLook(a, b, name, o) {
+/* How children looked before 20. Only for old saves, so that nobody gets a new face. Now: core/genes.js and core/kin.js */
+function childThen(a, b, name, o) {
   const r = dice("child:" + name), own = randomLook("own:" + name, o), A = mend(a), B = mend(b), one = (k) => (r.p(50) ? A : B)[k]; const ia = SKINS.indexOf(A.skin), ib = SKINS.indexOf(B.skin);
   const skin = ia >= 0 && ib >= 0 ? SKINS[Math.max(0, Math.min(SKINS.length - 1, Math.round(ia + (ib - ia) * between(r))))] : one("skin"); const nat = (L) => L.born || (L.hairM === "roots" ? L.hairC2 : L.hairC); const hair = mixHex(nat(A), nat(B), between(r)); const eye = mixHex(A.eyeL, r.p(50) ? B.eyeL : B.eyeR, between(r));
   return mend({ ...own, skin, hairC: hair, born: hair, eyeL: eye, eyeR: (A.eyeL !== A.eyeR || B.eyeL !== B.eyeR) && r.p(25) ? one("eyeR") : eye, eyes: one("eyes"), brow: one("brow"), nose: one("nose"), head: one("head"), mouth: r.p(60) ? one("mouth") : own.mouth, build: r.p(65) ? one("build") : own.build, hairF: r.p(45) ? one("hairF") : own.hairF, mark: ["fangs", "dots", "freckles", "mole", "brow"].includes(A.mark) && r.p(60) ? A.mark : ["fangs", "dots", "freckles", "mole", "brow"].includes(B.mark) && r.p(60) ? B.mark : own.mark, markC: A.markC, scar: "none", beard: "none", glasses: own.glasses, mask: "none" });
@@ -174,9 +182,7 @@ export function agedLook(l, age, dye) { if (!age || age < 45 || dye) return l; c
 /* anybody at all, by name: the same person looks the same wherever you meet them */
 export const personLook = (name, o) => randomLook(name || "Nobody", o);
 export const spouseLook = (c) => (c.spouse ? (c.spouse.look ? mend(c.spouse.look) : personLook(c.spouse.name, { gender: c.spouse.gender })) : null);
-export const kidLook = (c, k) => { const other = spouseLook(c) || personLook("the other parent of " + k.name); return k.relative ? childLook(lookFor(c), personLook("aunt or uncle of " + k.name), k.name, { gender: k.gender }) : childLook(lookFor(c), other, k.name, { gender: k.gender }); };
-/* what an heir keeps when they become you */
-export const heirLook = (c, k, name, gender) => (k && k.look ? mend(k.look) : kidLook(c, k ? { ...k, name } : { name, gender }));
+export const childBefore20 = (c, k) => childThen(lookFor(c), k.relative ? personLook("aunt or uncle of " + k.name) : spouseLook(c) || personLook("the other parent of " + k.name), k.name, { gender: k.gender });
 /* a wound that shows */
 export function scarOn(c, id) {
   if (id !== "scar" && id !== "eye") return; const l = lookFor(c);
@@ -186,7 +192,7 @@ export function scarOn(c, id) {
 export const FIXED = ["skin", "height", "build", "head", "eyes", "eyeL", "eyeR", "nose", "scar"];
 /* and what somebody born to people you played keeps as well: the hair they grew up with, though they can cut it how they like */
 export const INHERITED = ["hairC", "brow"];
-export const CLOTHES = ["glasses", "mask", "hat", "bandC", "under", "underC", "top", "topC", "trimC", "over", "overC", "overT", "underT", "beltC", "handC", "coatT", "legs", "legsC", "coat", "coatC", "coatP", "patC", "feet", "feetC", "neck", "neckC", "hands", "carry"];
+export const CLOTHES = ["glasses", "mask", "hat", "bandC", "under", "underC", "top", "topC", "trimC", "over", "overC", "overT", "underT", "beltC", "handC", "coatT", "legs", "legsC", "coat", "coatC", "coatP", "patC", "feet", "feetC", "neck", "neckC", "tie", "scratch", "hands", "carry"];
 export const FULL_MASKS = ["cat", "bird", "blank", "oni"];
 export const hidden = (l) => !!l && FULL_MASKS.includes(l.mask);
 
@@ -196,7 +202,7 @@ export const hueOf = (hex) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h
 const HAIRY = { spiky: "spiky", wild: "wild", afro: "an afro of", locs: "locs of", rows: "cornrows of", curls: "curly", mohawk: "a mohawk of", slick: "swept-back", bolt: "wild", peaks: "wild", flame: "tall", hightop: "a high top of", pomp: "a great wave of", twists: "twists of", wind: "windblown", crown: "braided" };
 const LONG = { long: "long", floor: "very long", wave: "long, waving", mane: "a mane of", braid: "braided", braids: "braided", high: "tied-back", twin: "twin tails of", locs: "locs of", rings: "ringlets of", trio: "braided" };
 export function describe(l) {
-  const size = l.height === "tall" ? (l.build === "big" || l.build === "broad" ? "Big and tall" : "Tall") : l.height === "short" ? "Short" : l.build === "slim" ? "Slight" : l.build === "big" ? "Heavy-set" : l.build === "broad" ? "Broad" : "Nobody you would look at twice"; const hw = LONG[l.hairB] || HAIRY[l.hairF]; const bits = [];
+  const size = l.height === "tall" ? (l.build === "big" || l.build === "broad" ? "Big and tall" : "Tall") : l.height === "short" ? "Short" : l.build === "slim" ? "Slight" : l.build === "big" ? "Heavy-set" : l.build === "broad" ? "Broad" : "Medium height"; const hw = LONG[l.hairB] || HAIRY[l.hairF]; const bits = [];
   if (hidden(l)) bits.push({ cat: "a cat mask", bird: "a bird mask", blank: "a white mask", oni: "a demon's face over their own" }[l.mask]); else if (l.hat === "straw" || l.hat === "hood") bits.push(l.hat === "straw" ? "a straw hat pulled low" : "a hood"); else bits.push(l.hairF === "bald" && l.hairB === "none" ? "no hair at all" : (hw ? hw + " " : "") + hueOf(l.hairC) + " hair");
   if (l.scar !== "none") bits.push(l.scar === "burn" ? "an old burn" : "a scar " + { eyeR: "through one eye", eyeL: "through one eye", cheek: "on the cheek", cross: "like a cross on the cheek", nose: "across the nose", lip: "through the lip", brow: "on the forehead" }[l.scar]); else if (["patchR", "patchL"].includes(l.glasses)) bits.push("an eyepatch"); else if (["cloth", "wraps", "filter", "scarf"].includes(l.mask)) bits.push("half the face covered"); else if (l.beard !== "none" && l.beard !== "stubble") bits.push("a " + { tache: "moustache", goatee: "goatee", full: "beard", strap: "thin beard", long: "long beard", burns: "pair of sideburns" }[l.beard]);
   return size + ", with " + bits.join(" and ") + ".";

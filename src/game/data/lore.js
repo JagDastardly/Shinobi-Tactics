@@ -71,10 +71,10 @@ export function moveCat(m) {
 /* mission stories: intro, a tactical choice, then a fight */
 export const STORIES = {
   D: [
-    { t: "The Daimyo's Cat", i: "Tora has escaped again. The bamboo grove is thick and the cat is faster than you.", noFight: true },
-    { t: "Bridge Repair", i: "Flooding took out the river crossing. Six hours of hauling timber in the rain.", noFight: true },
-    { t: "Kennel Duty", i: "Fourteen dogs, one leash each, and a market square full of fish stalls.", noFight: true },
-    { t: "Field Clearing", i: "An elderly farmer needs a season's worth of weeding done by Friday.", noFight: true },
+    { t: "The Daimyo's Cat", i: "Tora has escaped again.", done: "You caught Tora in the bamboo grove after four hours and brought her back to the daimyo's wife. The cat had scratched you twice.", noFight: true },
+    { t: "Bridge Repair", i: "The flood took the bridge.", done: "You carried timber for six hours in the rain, and people could cross the river again in the evening.", noFight: true },
+    { t: "Kennel Duty", i: "Fourteen dogs have to be walked.", done: "You walked fourteen dogs for the kennel. The way home led past the fish market, and it took all of your strength to hold them.", noFight: true },
+    { t: "Field Clearing", i: "A field has to be weeded.", done: "You weeded a field for an old farmer who can no longer bend down. He sat at the edge of it and told you about the last war.", noFight: true },
   ],
   C: [
     { t: "The Bridge Builder", i: "You're escorting a bridge engineer to the Land of Waves. Two shapes are standing in the puddle ahead, and it hasn't rained in a week.", c: { q: "The puddle is a giveaway. What do you do?", a: [{ t: "Attack first, hard", stat: "spd", dc: 30, g: "You throw before they move. First blood is yours.", b: "You commit too early and they read it." }, { t: "Signal the client to run", stat: "int", dc: 30, g: "The client is clear. You fight without a hostage.", b: "The client freezes in the open." }] }, e: "thug", pay: [18000, 34000] },
@@ -101,8 +101,8 @@ export const STORIES = {
 };
 
 /* one line for the mission board: what kind of work it is, and what it pays */
-const WORK = { D: "Chores around the village. No fighting.", C: "Escort work. Bandits, or a Genin who took the wrong job.", B: "Against trained shinobi, usually Chunin.", A: "Against missing-nin and swordsmen. People die on these.", S: "Against the Akatsuki, a jinchuriki, or a tailed beast." };
-export const boardLine = (k) => { const p = STORIES[k].map((s) => s.pay).filter(Boolean); const yen = (n) => "¥" + n.toLocaleString("en-US"); return WORK[k] + " Pays " + (p.length ? yen(Math.min(...p.map((x) => x[0]))) + " to " + yen(Math.max(...p.map((x) => x[1]))) : "about ¥7,000") + "."; };
+const WORK = { D: "Errands and small troubles in the village.", C: "Work outside the walls: people who need help, and bandits.", B: "Work that other villages would like to stop.", A: "Work that can start a war, or end one. People die on these.", S: "Work for the very few who might come back from it." };
+export const boardLine = (k) => { const p = STORIES[k].map((s) => s.pay).filter(Boolean); const yen = (n) => "¥" + n.toLocaleString("en-US"); return WORK[k] + " Pays " + (p.length ? yen(Math.min(...p.map((x) => x[0]))) + " to " + yen(Math.max(...p.map((x) => x[1]))) : "¥4,000 to ¥12,000") + "."; };
 export const CRIME_STORIES = {
   Low: [{ t: "Convoy Robbery", i: "A merchant train, two guards, and nobody who will report it properly.", e: "thug", pay: [18000, 50000] }, { t: "Records House", i: "A client wants a birth registry to stop existing.", e: "genin", pay: [20000, 48000] }],
   Mid: [{ t: "The Advisor", i: "A feudal lord's advisor, in his own compound, with a chunin guard.", e: "chunin", pay: [70000, 190000] }, { t: "Forbidden Scroll", i: "A village vault, a sealed scroll, and the hunter waiting when you come out.", e: "hunter", pay: [80000, 210000] }],

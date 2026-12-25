@@ -4,7 +4,9 @@
 import { lvlOf } from "../world/calendar.js";
 import { personFor } from "../combat/foes.js";
 import { ENEMIES, NAMED, eraOf } from "../data/shinobi.js";
+import { homeOf, homes } from "../world/homes.js";
 import { STORIES } from "../data/lore.js";
+import { ask } from "../systems/registry.js";
 import { grade } from "../core/grades.js";
 import { pick, cl, clone, givenName, power, roll, rr } from "../core/helpers.js";
 import { HAND_SEALS, enemyFighter, playerFighter, sealSeqFor } from "../battle/engine.jsx";
@@ -15,7 +17,7 @@ import { movesOf } from "../combat/loadout.js";
 import * as Grid from "../tactics/battle.js";
 import { mapFor } from "../tactics/maps.js";
 import { pickQuest } from "../tactics/field.js";
-import { lookOfLife } from "../ui/figures.js";
+import { faceFor, lookOfLife } from "../ui/figures.js";
 import { holds } from "../systems/nindo.js";
 import { PERFECTS, filled, practise, quality, remembers, stepOf } from "../core/seals.js";
 
@@ -33,6 +35,11 @@ export function dangerOf(c, key) {
   const lo = Math.min(...l), hi = Math.max(...l), mid = l.reduce((a, n) => a + n, 0) / l.length - pw; return [grade(lo), grade(hi), mid > 20 ? "far too much for you alone" : mid > 9 ? "dangerous" : mid > -4 ? "a fair fight" : "easy work"];
 }
 export const dangerLine = (c, key) => { const d = dangerOf(c, key); return d ? " Opponents are likely " + (d[0] === d[1] ? "about " + d[0] : d[0] + " to " + d[1]) + ", and you are " + grade(power(c)) + ": " + d[2] + "." : ""; };
+/* what there is to do besides fighting. If it is about somebody of yours, it is really them */
+function goalOf(c, cx, key) {
+  const q = pickQuest(cx, key, c.year); if (!q || !q.kin) return q; const n = (c.hostage || {}).n, p = [].concat(c.sibling || [], c.kids || []).find((x) => x.name === n);
+  return n ? { ...q, n, look: p ? faceFor(c, p) : undefined, young: p && p.age < 13 } : q;
+}
 /* carry: a fighter from the fight before, for fights that follow straight on */
 export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   const { c, setQuest, cinema, setBt } = game;
@@ -52,9 +59,11 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   /* and it matches the job to the person, as far as it can: somebody weaker than the work is sent to the easier end of it */
   const scale = (ctx && ctx.type === "mission" && !ctx.beastId ? sentTo(tpl.lvl, power(c), ctx.key) : 1) * (adv > 0 ? 0.88 : adv < 0 ? 1.12 : 1) * (EASE[c.fightEase] || EASE.std)[1] * green;
   /* anybody without a name of their own gets one here, with a family, a nature and techniques that go with how strong they are */
-  const near = cx.vid || (cx.type === "patrol" || cx.type === "mission" ? pick(["konoha", "suna", "kiri", "kumo", "iwa"]) : null), who = personFor(enemyKey, { ...tpl, lvl: tpl.lvl * scale }, { name: forced && forced.name, village: near, plain: (forced && forced.auto) || cx.type === "chunin" });
+  const abroad = homes(c).filter((v) => ["konoha", "suna", "kiri", "kumo", "iwa"].includes(v)), near = cx.vid || (cx.type === "patrol" || cx.type === "mission" ? pick(abroad.length ? abroad : ["konoha", "suna", "kiri", "kumo", "iwa"]) : null), who = personFor(enemyKey, { ...tpl, lvl: tpl.lvl * scale }, { name: forced && forced.name, village: near, plain: (forced && forced.auto) || cx.type === "chunin" });
   const e = enemyFighter(who.tpl, 1, false, who.name ? { ...(forced || {}), name: who.name } : forced, eraOf(c).hideVillages, enemyKey);
   if (who.traits && who.traits.length) e.traits = who.traits; if (who.tpl.rated) e.rated = who.tpl.rated; if (who.special) e.special = who.special;
+  /* what is on their headband, and whether they have put a scratch through it */
+  { const h = homeOf(c, enemyKey, cx, near, e.name); e.band = h.band; e.cut = h.cut; }
   const p = playerFighter(c);
   p.lookData = lookOfLife(c, true);
   if (cx.type === "proving") p.hp = p.max;
@@ -74,7 +83,7 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   const showIntro = (legendTier > 0 || cinemaOn) && !carry;
   if (c.combat === "grid") {
     const allies = (cx.rules || {}).solo ? [] : Grid.companions(c, cx);
-    setBt(Grid.begin(p, e, { map: mapFor(cx, enemyKey, cx.vid || c.village), flip: roll(50), ctx: cx, vid: cx.vid || c.village, quest: carry ? null : pickQuest(cx, enemyKey), allies, adv, lines, rules: cx.rules, more: { god: !!(c.cheats && c.cheats.god), guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro, upkeep: (c.reanimated || []).length ? game.reanimUpkeep(c) : 0 } }));
+    setBt(Grid.begin(p, e, { map: mapFor(cx, enemyKey, cx.vid || c.village), flip: roll(50), ctx: cx, vid: cx.vid || c.village, quest: carry ? null : goalOf(c, cx, enemyKey), allies, adv, lines, rules: cx.rules, more: { god: !!(c.cheats && c.cheats.god), guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro, upkeep: (c.reanimated || []).length ? game.reanimUpkeep(c) : 0 } }));
   } else setBt(begin(p, e, { c, ctx: cx, adv, lines, rules: cx.rules, range: close ? "close" : "mid", more: { ctx: cx, guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro } }));
   if (showIntro) setTimeout(() => setBt((prev) => (prev && prev.showIntro ? { ...prev, showIntro: false } : prev)), 2700);
 }
@@ -106,6 +115,7 @@ export function playerMoves(game) {
   const list = [STRIKE];
   movesOf(c).forEach((m) => { m.full = m.seals || 0; m.seals = sealsNeeded(m); list.push(m); });
   if (c.eye) list.push({ name: c.eye.t + " (focus)", kind: "buff", eff: "acc", cost: 8, pow: 0, seals: 0 });
+  [].concat(ask("keepMoves", c, game.bt) || [], ask("oathMoves", c) || []).forEach((m) => list.push(m)); /* what the clan keeps */
   if (c.curse) list.push({ name: "Curse Mark", kind: "buff", eff: "atk", cost: 14, pow: 0, seals: 0 });
   list.push({ name: "Close in", kind: "range", to: "close", cost: 4 });
   list.push({ name: "Keep distance", kind: "range", to: "far", cost: 6 });

@@ -10,9 +10,23 @@ import { whoLine } from "../core/know.js";
 import { MASTERS, WANTS, canSettle, findOdds, hasTeacher, leave, lesson, lessonsFor, seek, settle } from "../systems/teachers.js";
 import { PATHS, THEMES, askAround, bury, chanceOf, chanceWord, drop, faceTrial, follow, goes, left, kindOf, needPower, needWork, onRoad, ready, stepOf, strongEnough, trialOdds, tried, wayBlock, workOn } from "../systems/paths.js";
 
+import { total, within } from "../systems/farArts.js";
+
 const NM = Object.fromEntries(STAT_KEYS);
 const Head = ({ t, x }) => <div className="flex justify-between items-baseline mt-5 mb-2 sp-head" style={{ color: T.gold }}><b>{t}</b><span>{x}</span></div>;
 const nameOf = (c, id) => (id === "blood" && ((c.trails || {}).leads || {}).blood && c.trails.leads.blood.known ? c.trails.leads.blood.kg : PATHS[id].n);
+
+/* the arts that take a family: what has to be true, and what is. Those without a single thing true are only counted */
+function FamilyArts({ c }) {
+  const l = within(c), rest = total - l.length; const on = (c.trails || {}).on, led = (c.trails || {}).leads || {};
+  return <details className="bt-more pth-far" data-art="family arts" style={{ color: T.soft }} open={l.some((x) => !x.done && (x.kin || x.asks.every((a) => a[1])))}><summary><b style={{ color: T.gold }}>Arts that take a family</b> <span style={{ color: T.dim }}>{l.length ? l.length + " of " + total + " known to you" : "None known to you yet"}</span></summary>
+    <p className="text-sm my-2" style={{ fontFamily: SERIF }}>{total} rare arts only become possible when certain things are true of your family. Then you hear about them within a few years, or sooner if you ask around. Once somebody in your family has learned one, everybody after them can.</p>
+    <div className="pth-farl">{l.map((x) => <div key={x.id} data-far={x.id} className="pth-farrow" style={{ borderTop: "1px solid " + T.line }}><b style={{ color: x.done ? T.good : T.text }}>{x.n}</b><p style={{ color: T.soft }}>{x.d}</p>
+      {x.done ? <p style={{ color: T.good }}>You have learned it.</p> : x.kin ? <p style={{ color: T.gold }}>Somebody in your family could do this, so you can look for it too.</p> : <ul>{x.asks.map(([t, ok]) => <li key={t} data-ok={ok ? 1 : 0} style={{ color: ok ? T.good : T.dim }}>{ok ? "✓ " : "○ "}{t}</li>)}</ul>}
+      {!x.done && (led[x.id] || on === x.id) && <p style={{ color: T.gold }}>{on === x.id ? "You are following this path now." : "You have heard about it. It is listed above."}</p>}</div>)}</div>
+    {rest > 0 && <p style={{ color: T.dim }}>{rest === total ? "" : rest + " more that nobody in your family has come near yet."}</p>}
+  </details>;
+}
 
 export function Trails({ game }) {
   const { c, commit } = game; const [bin, setBin] = useState(null); if (c.age < 6 || c.canonId) return null;
@@ -34,6 +48,7 @@ export function Trails({ game }) {
     {c.age >= 12 && <details className="sp-later" data-ask={asked || ""}><summary style={{ color: T.gold }}>Search for a path</summary><p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mt-2 mb-2">Takes time for people. {asked ? "You have already asked this year." : "Once a year."}</p>
       <div className="ld-grid">{Object.entries(THEMES).map(([k, h]) => { const p = chanceOf(c, k), off = !!asked || !ppl || p <= 0; return <button key={k} className="ld-row" data-theme={k} disabled={off} onClick={() => commit((x, L) => { askAround(x, L, k); })} style={{ background: T.panel, border: "1px solid " + (asked === k ? T.gold : T.line), color: T.text, opacity: off ? 0.6 : 1 }}><b>{h.n}</b><span style={{ color: T.soft }}>{h.d}</span><span style={{ color: T.gold }}>{chanceWord(p)}</span></button>; })}</div></details>}
     <p className="pth-f" data-term="destiny" style={{ color: T.dim }}>{FATES[fateMode(c)][0]}: {FATES[fateMode(c)][1]}</p>
+    <FamilyArts c={c} />
   </section>;
 }
 

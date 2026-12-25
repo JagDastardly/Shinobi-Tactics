@@ -5,6 +5,7 @@ import { carvedOf } from "./mountain.js";
 import { HOME, PlacePicture } from "./places.jsx";
 import React from "react";
 import { T, THEME } from "../core/theme.js";
+import { MARKS, markPath } from "../data/marks.js";
 import { cl } from "../core/helpers.js";
 
 
@@ -75,28 +76,9 @@ export const ICONS = {
 /* ---------- the six ages: cut in ui/eras.js ---------- */
 export function EraArt({ era, height = 190, dim }) { return <div style={{ height, width: "100%", opacity: dim ? 0.5 : 1 }}><PlacePicture place={"era-" + (ERA_SKY["era-" + era] ? era : "naruto")} /></div>; }
 
-/* ---------- village crests ---------- */
-export const CRESTS = {
-  konoha: "M12 3c3 3.5 4.5 6.4 4.5 8.8 0 3-2 5.2-4.5 5.2s-4.5-2.2-4.5-5.2C7.5 9.4 9 6.5 12 3ZM12 9v11",
-  suna:   "M6 3h12L6 21h12M6 3l6 7 6-7",
-  kiri:   "M4 8h16M6 12h13M4 16h11M9 20h10",
-  kumo:   "M6 15a3.6 3.6 0 0 1 .5-7.1A5 5 0 0 1 16 8.4 3.4 3.4 0 0 1 18 15ZM9 18l-1.5 3M13 18l-1.5 3M17 18l-1.5 3",
-  iwa:    "M12 3 3 10l3.5 10h11L21 10ZM12 3v17M3 10h18",
-  ame:    "M12 3s6 6.6 6 10.4A6 6 0 0 1 6 13.4C6 9.6 12 3 12 3Z",
-  taki:   "M7 3v9a5 5 0 0 0 10 0V3M7 12c0 5 2 7 5 9 3-2 5-4 5-9",
-  kusa:   "M12 21c0-7 3-11 8-13-1 8-4 11-8 13ZM12 21c0-7-3-11-8-13 1 8 4 11 8 13Z",
-  uzu:    "M12 12a3 3 0 1 1 3 3c-3 0-5-2-5-5a6 6 0 0 1 11-3",
-  yu:     "M8 4v5M12 3v6M16 4v5M5 12h14a7 7 0 0 1-14 0Z",
-};
-
-export function Crest({ vid, size = 22, color }) {
-  const d = CRESTS[vid] || CRESTS.konoha;
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      {d.split("M").filter(Boolean).map((seg, i) => <path key={i} d={"M" + seg} />)}
-    </svg>
-  );
-}
+/* ---------- village marks: the same shapes as on the headbands in the pictures, see data/marks.js ---------- */
+export function Mark({ band, color }) { const M = MARKS[band]; return M ? <g fill="none" stroke={color} strokeWidth={M.w} strokeLinecap="round" strokeLinejoin="round">{(M.l || []).map((l, i) => <path key={i} d={markPath(l)} />)}{(M.f || []).map((l, i) => <path key={"f" + i} d={markPath(l) + "Z"} fill={color} stroke="none" />)}</g> : null; }
+export function Crest({ vid, size = 22, color }) { return <svg width={size} height={size} viewBox="-1.2 -1.2 2.4 2.4" aria-hidden><Mark band={vid} color={color} /></svg>; }
 
 /* ---------- village scenery: the place you actually live ---------- */
 export const VILLAGE_ART = {

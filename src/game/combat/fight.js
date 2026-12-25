@@ -37,6 +37,9 @@ export function applyBuff(b, f, eff) {
   if (eff === "atk") { f.fx.atk = 3; say(b, You + " draw everything up and hold it. Attack raised.", "g"); }
   if (eff === "def") { f.fx.def = 3; f.guard = true; const v = Math.round(f.max * 0.12); f.shield = Math.min(Math.round(f.max * 0.35), (f.shield || 0) + v); say(b, "You put something solid between you. Guard up, and a shield worth " + v + ".", "g"); }
   if (eff === "acc") { f.fx.acc = 4; settle(f, 12); say(b, "You read every movement now.", "g"); }
+  if (eff === "ckback") { const n = Math.round(f.ckMax * 0.45); f.ck = Math.min(f.ckMax, f.ck + n); say(b, "+" + n + " chakra.", "g"); }
+  if (eff === "grow") { f.fx.atk = 4; f.fx.def = 3; const h = Math.min(f.max - f.hp, Math.round(f.max * 0.14)); f.hp += h; settle(f, 14); say(b, You + " grow until the roof is in the way. Attack and guard rise" + (h ? ", +" + h + " HP." : "."), "e"); }
+  if (eff === "red") { f.fx.atk = 5; f.fx.def = 3; f.fx.acc = 3; f.ck = f.ckMax; f.hp = Math.min(f.max, f.hp + Math.round(f.max * 0.3)); settle(f, 40); say(b, "Wings of chakra open behind you. You have a few minutes, and everybody here knows it.", "e"); }
   if (eff === "sage") { f.fx.atk = 3; f.fx.def = 2; f.fx.acc = 3; settle(f, 20); say(b, "You gather, and hold it. Attack, guard and senses all rise.", "e"); }
   if (eff === "izanagi") { f.fx.izanagi = true; say(b, "The eye is open and the world has gone provisional. Whatever happens next, you can decide it did not.", "e"); }
   if (eff === "baryon") { f.fx.baryon = 5; f.fx.atk = 3; f.fx.acc = 3; say(b, "You enter Baryon Mode. Every strike now lands like a Kage's, and every second costs years.", "e"); }

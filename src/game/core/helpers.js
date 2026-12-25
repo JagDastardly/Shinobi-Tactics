@@ -2,8 +2,8 @@
 import "../data/lore.js"; /* load order: keep this line first */
 import { ask, gearBonus } from "../systems/registry.js";
 import { aheadOf, mostAt } from "./grown.js";
-import { NATURE_OF, releaseOf } from "../data/natures.js";
-import { BEASTS, CLANS, VILLAGES } from "../data/villages.js";
+import { releaseOf } from "../data/natures.js";
+import { BEASTS, CLANS, VILLAGES, clansIn } from "../data/villages.js";
 import { ADVANCED, MOVES, NATURES } from "../data/jutsu.js";
 import { ERAS, TT, newsItem } from "../data/shinobi.js";
 import { TIMELINE } from "../world/calendar.js";
@@ -11,7 +11,9 @@ import { addTitle } from "../world/kagelines.js";
 import { vName2 } from "../world/incidents.js";
 import { buildClanMembers } from "../world/village.js";
 import { F_NAMES, M_NAMES, PERS, SURNAMES } from "../data/lore.js";
-import { KEKKEI_TOTA, NATURE_TIERS, eyeAwaken, eyeEdge, madaraHold, mangekyoOpen, natureLine, powerShow } from "../powers/eyes.js";
+import { KEKKEI_TOTA, eyeAwaken, eyeEdge, madaraHold, mangekyoOpen, powerShow } from "../powers/eyes.js";
+import { fxOf } from "./growth.js";
+import { basic, lateCap, lateOdds, paperLine, settleBirth, showBirth } from "./affinity.js";
 
 
 /* ============================ HELPERS ============================ */
@@ -40,6 +42,9 @@ export const givenName = (g, avoid) => {
 };
 
 export const takenGiven = (c) => [c.name.split(" ")[0]].concat((c.kids || []).map((k) => k.name.split(" ")[0])).concat(c.spouse ? [c.spouse.name.split(" ")[0]] : []);
+
+/* the name of somebody new who is going to be close to you: nobody else around you is called that */
+export const newName = (c, g, also) => { const no = takenGiven(c).concat((also || []).concat(c.team || [], c.child && c.child.friend ? [c.child.friend] : [], c.child && c.child.foe ? [c.child.foe] : [], c.rival ? [c.rival] : []).map((p) => String(p.name || "").split(" ")[0])); let n = randName(g); for (let i = 0; i < 12 && no.includes(n.split(" ")[0]); i++) n = randName(g); return n; };
 
 /* born into a clan means you carry its name */
 export const bornName = (g, clan) => givenName(g) + " " + (clan && clan !== "Civilian-born" ? clan : pick(SURNAMES));
@@ -104,7 +109,7 @@ export function newChar(name, gender, vid, clanName, eraId, otsuEye) {
   const v = VILLAGES.find((x) => x.id === vid);
   let clan;
   if (clanName === "__random") {
-    const pool = CLANS.filter((x) => x.v === vid);
+    const pool = clansIn(vid);
     clan = roll(62) && pool.length ? pick(pool) : CLANS.find((x) => x.n === "Civilian-born");
   } else clan = CLANS.find((x) => x.n === clanName) || CLANS.find((x) => x.n === "Civilian-born");
 
@@ -176,6 +181,8 @@ export function newChar(name, gender, vid, clanName, eraId, otsuEye) {
 }
 
 
+/* the log of the life that is being played. Whoever plays on as an heir has the lives before in the same log, above the line */
+export const ownLog = (log) => { let i = log.length - 1; while (i >= 0 && !/^\u2014{4,}$/.test(log[i].txt || "")) i -= 1; return i < 0 ? log : log.slice(i + 1); };
 export function P(L, txt, k = "n") { L.push({ txt, k }); }
 
 /* set by core/know.js, which knows whose blood a technique needs */
@@ -187,68 +194,41 @@ export function learn(c, L, name, why) {
   c.jutsu.push(name); P(L, why || "Learned " + name + ".", "e"); return true; }
 
 
-/* how many natures this person can hold. most shinobi manage two, a strong jonin three.
-   the ones the histories call complete — the Professor, the Copy Ninja — learn all five. */
-export function natureCap(c) {
-  if (c.polymath) return 5;
-  let cap = 2;
-  [3, 4, 5].forEach((n) => { if (NATURE_TIERS[n].ok(c)) cap = Math.max(cap, n); });
-  return cap;
+/* ---- the releases ---- what somebody is born with, and what can be learned later: core/affinity.js */
+const wide = (c) => fxOf(c).rel || 0;
+export const natureCap = (c) => (c.polymath ? 5 : Math.min(5, basic(c.inborn || c.natures).length + lateCap(c, wide(c))));
+export const natureOdds = (c) => lateOdds(c, wide(c));
+/* what stands in the way of learning one, or null */
+export function natureBlock(c) {
+  if (basic(c.natures).length >= 5) return "You have all five"; if (!(c.natures || []).length) return "After the chakra paper, at eight"; const max = lateCap(c, wide(c)), had = (c.lateNats || []).length;
+  if ((c.traits || []).some((t) => t.id === "pure")) return "Your chakra only ever does one thing"; return had < max ? null : max === 0 ? "From Jonin, or Ninjutsu at B" : max === 1 ? "A second one needs Kage rank, a three-tomoe Sharingan, or Ninjutsu and Chakra at A" : max === 2 ? "A third one needs Ninjutsu, Chakra and Control at S" : "You have learned as many as anybody can";
 }
-
-/* take a new nature by working at it rather than by being handed one */
+/* learn a release you were not born with. Slow, and it does not always take */
 export function trainNature(c, L) {
-  const cap = natureCap(c);
-  const base = NATURES.filter((n) => !c.natures.includes(n));
-  if (!base.length) { P(L, "There are no basic natures left to take. You hold all five.", "n"); return; }
-  const held = c.natures.filter((n) => NATURES.includes(n)).length;
-  if (held >= cap) {
-    P(L, "You cannot hold another yet. " + natureLine(c), "b");
-    return;
-  }
-  /* each one after the first is markedly harder than the last — the fourth and fifth
-     are the work of a decade, which is why so few names in the records hold them */
-  const odds = cl(20 + c.stats.nin * 0.30 + c.stats.cha * 0.22 + c.stats.int * 0.12 - held * 16 + (c.polymath ? 15 : 0) + (c.natureTries || 0) * 5, 5, 84);
-  if (roll(odds)) {
-    const n = pick(base);
-    c.natures.push(n);
-    c.natureTries = 0;
-    c.stats.nin = cl(c.stats.nin + rr(2, 5));
-    P(L, "It took the whole year and it took. " + n + " Release is yours. That is " + (held + 1) + " natures now, and most people never get past one.", "e");
-    if (held + 1 >= 5) {
+  settleBirth(c); const no = natureBlock(c); if (no) { P(L, "You cannot learn another release now. " + no + ".", "b"); return; }
+  const left = NATURES.filter((n) => !c.natures.includes(n)), n = left.includes(c.relAim) ? c.relAim : pick(left);
+  if (roll(natureOdds(c))) {
+    c.natures.push(n); c.lateNats = (c.lateNats || []).concat([n]); c.natureTries = 0; delete c.relAim; c.stats.nin = cl(c.stats.nin + rr(2, 5)); const all = basic(c.natures).length;
+    P(L, "You have learned " + n + " Release. You were not born with it, so it will always be a little weaker than " + joinWords(c.inborn) + ", and your children will not have it from you.", "e");
+    if (all >= 5) {
       addTitle(c, "Master of Five Natures");
-      newsItem(c, c.name + " is being called complete. All five nature transformations, held by one person, which almost nobody in the records has managed.", "BINGO BOOK", true);
-      P(L, "All five. There is a very short list of people who have done this and everybody on it is remembered.", "e");
-      powerShow(c, { stage: "five", head: "ALL FIVE", title: "Master of Five Natures", story: "Fire, wind, lightning, earth and water, and all of them answer you. The chakra paper does not know what to do: it burns, splits, crumples, crumbles and soaks through at once.", gains: [["Ninjutsu", 3]], unlock: ["Title: Master of Five Natures"].concat(KEKKEI_TOTA.filter((k) => !(c.natures || []).includes(k.n)).map((k) => k.n + " (Kekkei Tota) can now be forged")), next: "Fire, wind and earth can be forced into one shape: Dust Release, the Kekkei Tota. The training ground has it.", btn: "HOLD THEM ALL", btn2: null, dh: 0, k: "five" });
-    } else if (held + 1 >= 3) {
-      newsItem(c, c.name + " of " + (c.founded ? c.founded.name : vName2(c.village)) + " is fielding a third nature. The tower has taken an interest.", "THE VILLAGES");
-    }
+      newsItem(c, c.name + " can use all five releases. Almost nobody in the records has managed that.", "BINGO BOOK", true);
+      powerShow(c, { stage: "five", head: "ALL FIVE", title: "Master of Five Natures", story: "You were born with " + joinWords(c.inborn) + " and learned the rest. Tonight you lit a lamp, blew it out, and lit it again with lightning, and nobody was there to see it.", gains: [["Ninjutsu", 3]], unlock: ["Title: Master of Five Natures"].concat(KEKKEI_TOTA.filter((k) => !(c.natures || []).includes(k.n)).map((k) => k.n + " (Kekkei Tota) can now be forged")), next: "Fire, wind and earth can be forced into one shape: Dust Release, the Kekkei Tota. The training ground has it.", btn: "GO ON", btn2: null, dh: 0, k: "five" });
+    } else if (all >= 4) newsItem(c, c.name + " of " + (c.founded ? c.founded.name : vName2(c.village)) + " has been seen using a fourth release. The Kage's office has taken an interest.", "THE VILLAGES");
   } else {
-    c.health = cl(c.health - rr(2, 6));
-    c.natureTries = (c.natureTries || 0) + 1;
-    P(L, pick([
-      "A year of leaves that would not cut and water that would not climb. The nature did not take.",
-      "You burned through the exercises and got nothing back but a headache that lasted into autumn.",
-      "Close, twice. Both times it slipped. Nature transformation does not care how hard you tried.",
-    ]), "b");
+    c.health = cl(c.health - rr(2, 6)); c.natureTries = (c.natureTries || 0) + 1; c.relAim = n;
+    P(L, pick(["You worked on " + n + " Release all year, and it did not take. The next try is a little easier.", "You practised " + n + " Release until your hands shook. Nothing came of it but a headache that lasted into the autumn. The next try is a little easier.", "You were close to " + n + " Release twice this year, and lost it both times. The next try is a little easier."]), "b");
   }
 }
-
-export function assignNature(c, L) {
-  const v = VILLAGES.find((x) => x.id === c.village);
-  /* releases run in families. Your own clan passes on what is in its blood; an old clan leans hard towards its own */
-  const kg = (c.myClan || {}).kg, mine = kg && c.kg === kg.name ? kg.nats || [] : []; if (mine.length) { mine.forEach((x, i) => { if (!c.natures.includes(x) && (i === (c.birthYear || 0) % mine.length || roll(55))) c.natures.push(x); }); const rel = kg.kind === "release" && (kg.stage || 0) >= 1 ? releaseOf(mine) : null; if (rel && !c.natures.includes(rel)) c.natures.push(rel); P(L, "The chakra paper reacts, and nobody at home is surprised. You have " + c.natures.join(" and ") + ".", "e"); return; }
-  const line = (NATURE_OF[c.clan] || []).concat(NATURE_OF[(c.kin || {}).half] || []); const bag = [...NATURES, v.bias, v.bias, ...line, ...line, ...line];
-  const n = pick(bag.filter((x) => !c.natures.includes(x)));
-  if (n) { c.natures.push(n); P(L, "The chakra paper reacts. Your nature is " + n + " Release.", "e"); }
-  if (c.kg && ADVANCED.includes(c.kg) && !c.natures.includes(c.kg)) { c.natures.push(c.kg); P(L, "Your bloodline burns through: " + c.kg + " awakens alongside it.", "e"); }
-}
+const joinWords = (l) => (l.length < 2 ? (l[0] || "what you have") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+/* the chakra paper, at eight: what you were born with shows itself */
+export function assignNature(c, L) { if (showBirth(c).length) P(L, paperLine(c), "e"); }
 
 export function makeTeam(c, L) {
   const t = [];
-  for (let i = 0; i < 2; i++) { const g = roll(50) ? "m" : "f"; t.push({ name: randName(g), gender: g, per: pick(PERS), rel: rr(45, 68), alive: true }); }
-  c.team = t; ask("newCell", c);
-  const sg = roll(50) ? "m" : "f"; c.sensei = { name: randName(sg), gender: sg, per: pick(PERS), rel: rr(45, 62), alive: true };
+  for (let i = 0; i < 2; i++) { const g = roll(50) ? "m" : "f"; t.push({ name: newName(c, g, t), gender: g, per: pick(PERS), rel: rr(45, 68), alive: true }); }
+  c.team = t; ask("newCell", c); ask("squadOfThree", c);
+  const sg = roll(50) ? "m" : "f"; c.sensei = { name: newName(c, sg, t), gender: sg, per: pick(PERS), rel: rr(45, 62), alive: true };
   P(L, TT(c, "squad") + " assignment: you, " + t[0].name + " (" + t[0].per + ") and " + t[1].name + " (" + t[1].per + ").", "g");
   P(L, "Your " + TT(c, "sensei") + " is " + c.sensei.name + ", " + c.sensei.per + " and unimpressed so far.", "g");
 }
