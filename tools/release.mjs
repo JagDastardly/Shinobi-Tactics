@@ -3,7 +3,7 @@
      node tools/release.mjs --test     the same, but only for people who have switched on test versions
    A version that has been published is never made again under the same number */
 import fs from "fs"; import path from "path"; import { deflateRawSync, crc32 } from "zlib"; import { createHash } from "crypto"; import { fileURLToPath } from "url";
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), FILES = ["index.html", "bundle.js", "style.css", "LICENSE", "DISCLAIMER.md"];
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."); export const FILES = ["index.html", "bundle.js", "style.css", "LICENSE", "DISCLAIMER.md"];
 /* the same files always make the same zip, down to the last byte, so its fingerprint can be checked by anybody */
 export function zipGame(v) {
   const parts = [], list = []; let at = 0; FILES.forEach((f) => { const d = fs.readFileSync(path.join(root, f)), z = deflateRawSync(d, { level: 9 }), n = Buffer.from("Shinobi-Tactics-" + v + "/" + f), h = Buffer.alloc(26); h.writeUInt16LE(20, 0); h.writeUInt16LE(0x800, 2); h.writeUInt16LE(8, 4); h.writeUInt16LE(0, 6); h.writeUInt16LE(0x5c21, 8); h.writeUInt32LE(crc32(d), 10); h.writeUInt32LE(z.length, 14); h.writeUInt32LE(d.length, 18); h.writeUInt16LE(n.length, 22);

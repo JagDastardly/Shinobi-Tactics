@@ -11,7 +11,6 @@ The program is a small server that only the player's own computer can reach. It 
 | `main.go` | Starting, one at a time, stopping |
 | `store.go` | Lives as files, the last ten copies, putting everything back |
 | `update.go` | Finding, checking and unpacking a version of the game |
-| `self.go` | Putting a newer launcher in the place of this one, and going back if it does not start |
 | `server.go` | What the window may ask for |
 | `window.go`, `window_windows.go`, `window_other.go` | The window, and where Windows keeps things |
 | `ui/` | The window itself. `art.js` draws it with the game's own paper |
@@ -36,7 +35,8 @@ The program is a small server that only the player's own computer can reach. It 
 - The page of the game can load nothing from outside, and no script that is not in its own files runs (`policy` in `server.go`).
 - On Windows, system files are only taken from the folder of Windows, never from the folder in which the program lies (`harden`).
 - `go.mod` names the newest Go. An old number there switches old kinds of encryption back on. Build with the newest patch of Go, and build again when Go has fixed something in `net/http`, `archive/zip` or `crypto`.
-- The launcher replaces itself only with a program that is signed for exactly its version, size and fingerprint (`signed` in `self.go`). The public half of the key is in `self.go`.
+- The launcher never downloads or starts a program, not even a newer launcher. It says that there is one and opens this page.
+- It looks as harmless as it is: no other programs of Windows apart from `explorer.exe` and the browser, the game inside as ordinary files, and nothing stripped from the program. Virus scanners guess from such things.
 
 ## Publishing a new version
 
@@ -50,12 +50,9 @@ The launcher itself only has to be built again when something in `launcher/` cha
 ## Publishing a new launcher
 
 1. Raise `launcher.v` in `updates.json`, and say in `launcher.why` what is new, in one sentence.
-2. `SHINOBI_SIGN_KEY=<the file with the secret key> npm run launcher`. It builds the program and writes its size, fingerprint and signature into `updates.json`.
-3. `npm test launcher`, then push.
-
-Launchers from 1.2 on offer it with a button. Older ones ask the player to get it from this page.
-
-The secret key must never be in this repository. If it is lost, make a new one, put its public half into `self.go`, and players have to download that launcher by hand once. If somebody else gets it, do the same at once and say so on the page.
+2. `npm run launcher`, then `npm test launcher`.
+3. Try the file on a real Windows computer with its antivirus on. If Windows reports it, do not publish it.
+4. Push. Launchers that are older show the sentence, with a link to this page.
 
 `npm run icon` draws the icon again, from `icon()` in `launcher/ui/art.js`.
 

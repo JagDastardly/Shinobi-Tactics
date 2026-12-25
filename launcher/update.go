@@ -100,17 +100,14 @@ func get(ctx context.Context, u string) (*http.Response, error) {
 }
 
 // the newest version that can be installed. tests: previews count as well. And what there is to say about this launcher itself, if it is too old
-func findRelease(ctx context.Context, tests bool) (*release, news, error) {
+func findRelease(ctx context.Context, tests bool) (*release, string, error) {
 	res, err := get(ctx, source+"updates.json")
 	if err != nil {
-		return nil, news{}, err
+		return nil, "", err
 	}
 	defer res.Body.Close()
 	var l struct {
-		Launcher struct {
-			V, Why, File, Sha256, Sig string
-			Size                      int64
-		}
+		Launcher struct{ V, Why string }
 		Versions []struct {
 			V, Name, Notes, File, Sha256, Picture string
 			Test                                  bool
@@ -118,7 +115,7 @@ func findRelease(ctx context.Context, tests bool) (*release, news, error) {
 		}
 	}
 	if err := json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&l); err != nil {
-		return nil, news{}, err
+		return nil, "", err
 	}
 	var best *release
 	for _, r := range l.Versions {
@@ -131,13 +128,10 @@ func findRelease(ctx context.Context, tests bool) (*release, news, error) {
 			best.pic, best.Pic = source+r.Picture, true
 		}
 	}
-	old := news{}
-	if n := l.Launcher; verName.MatchString(n.V) && newer(n.V, launcherVersion) {
-		if old.why = n.Why; len(old.why) > 200 || old.why == "" {
-			old.why = "There is a newer launcher."
-		}
-		if sum := strings.ToLower(n.Sha256); inProject.MatchString(n.File) && !strings.Contains(n.File, "..") && n.Size > 0 && n.Size <= maxProgram && signed(n.V, n.Size, sum, n.Sig) {
-			old.file = &release{V: n.V, Size: n.Size, url: source + n.File, sum: sum}
+	old := ""
+	if verName.MatchString(l.Launcher.V) && newer(l.Launcher.V, launcherVersion) {
+		if old = l.Launcher.Why; len(old) > 200 || old == "" {
+			old = "There is a newer launcher."
 		}
 	}
 	return best, old, nil
@@ -247,9 +241,14 @@ func unpack(b []byte, to string) error {
 	if !complete(tmp) {
 		return errors.New("the game is not in that file")
 	}
+	return putInPlace(tmp, to)
+}
+
+func putInPlace(tmp, to string) error {
 	os.RemoveAll(to)
 	for i := 0; ; i++ { // a virus scanner looks at new files first, and Windows does not move a folder while it does
-		if err = os.Rename(tmp, to); err == nil || i == 40 {
+		err := os.Rename(tmp, to)
+		if err == nil || i == 40 {
 			return err
 		}
 		time.Sleep(250 * time.Millisecond)

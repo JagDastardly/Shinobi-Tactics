@@ -25,8 +25,7 @@ The game is inside, so it works without the internet too.
 
 - An owl tells you when there is a new version. You read what is in it, and decide whether to update, to try it first with a copy of your lives, or to leave it.
 - Your lives are files in **Documents, Shinobi Tactics**, with the last ten copies of each. If you do not like an update, you can go back.
-- It can also update itself, when you press **Update the launcher**. If the new one does not start, the one you had comes back. Launchers before 1.2 cannot do this yet, so download the new one here once.
-- Windows will say that it does not know this program, because the project does not pay for a signature. Choose **More info**, then **Run anyway**, but only if you downloaded it from this page. [SECURITY.md](SECURITY.md) says how to check that it is the real one, and what it can and cannot do. The code of the launcher is in [launcher/](launcher), and [docs/LAUNCHER.md](docs/LAUNCHER.md) says how to build it yourself and compare.
+- Windows may say that it does not know this program, because the project does not pay for a signature. **If your antivirus reports a virus, do not run it and do not make an exception.** Tell us, and play the game on its own instead. [SECURITY.md](SECURITY.md) says how to check that it is the real one, and what it can and cannot do. The code of the launcher is in [launcher/](launcher), and [docs/LAUNCHER.md](docs/LAUNCHER.md) says how to build it yourself and compare.
 
 ### On its own
 

@@ -20,7 +20,7 @@ func openAppWindow(url string, p places) (<-chan struct{}, error) {
 		if _, err := os.Stat(b); err != nil {
 			continue
 		}
-		c := exec.Command(b, "--app="+url, "--user-data-dir="+filepath.Join(p.app, "window"), size(), "--no-first-run", "--no-default-browser-check", "--disable-background-mode", "--disable-sync", "--disable-extensions", "--hide-crash-restore-bubble", "--disable-features=msEdgeSidebarV2,msHubApps,Translate")
+		c := exec.Command(b, "--app="+url, "--user-data-dir="+filepath.Join(p.app, "window"), size(), "--no-first-run", "--no-default-browser-check")
 		if c.Start() != nil {
 			continue
 		}

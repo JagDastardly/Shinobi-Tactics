@@ -49,11 +49,8 @@ type app struct {
 	play, try   *store
 	status      string // looking, new, none, offline
 	found       *release
-	newLauncher news
-	next        string        // the launcher that takes over now: its version
-	asked       chan struct{} // somebody has asked whether this one is there
-	askedOnce   sync.Once
-	ctx         context.Context
+	newLauncher string
+	next        string // the launcher that takes over now: its version
 	job         *job
 	pic         []byte
 	picOf       string
@@ -65,7 +62,7 @@ type app struct {
 }
 
 func newApp(p places) (*app, error) {
-	a := &app{p: p, token: token(), status: "looking", since: time.Now(), pages: map[string]bool{}, asked: make(chan struct{}), ctx: context.Background()}
+	a := &app{p: p, token: token(), status: "looking", since: time.Now(), pages: map[string]bool{}}
 	b, _ := inside.ReadFile("web/inside.json")
 	if err := json.Unmarshal(b, &a.inside); err != nil || !verName.MatchString(a.inside.V) {
 		return nil, errors.New("this program is not complete. Please download it again")
@@ -128,19 +125,42 @@ func (a *app) versions() []string {
 	sort.Slice(o, func(i, j int) bool { return newer(o[i], o[j]) })
 	return o
 }
+
+// the game that came with the program lies in it as ordinary files
 func (a *app) installInside() error {
-	z, err := inside.ReadFile("game.zip")
+	d := a.p.version(a.inside.V)
+	os.RemoveAll(d + ".new")
+	l, err := inside.ReadDir("game")
 	if err != nil {
 		return err
 	}
+	if err := os.MkdirAll(d+".new", 0o755); err != nil {
+		return err
+	}
+	for _, e := range l {
+		b, err := inside.ReadFile("game/" + e.Name())
+		if err == nil {
+			err = writeFile(filepath.Join(d+".new", e.Name()), b)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	if err := putInPlace(d+".new", d); err != nil {
+		return err
+	}
 	pic, _ := inside.ReadFile("web/picture.jpg")
-	return a.install(z, a.inside, pic)
+	return a.describe(a.inside, pic)
 }
 func (a *app) install(z []byte, x about, pic []byte) error {
 	d := a.p.version(x.V)
 	if err := unpack(z, d); err != nil {
 		return err
 	}
+	return a.describe(x, pic)
+}
+func (a *app) describe(x about, pic []byte) error {
+	d := a.p.version(x.V)
 	if x.Pic = len(pic) > 0; x.Pic {
 		_ = writeFile(filepath.Join(d, "about.jpg"), pic)
 	}
@@ -194,8 +214,6 @@ func say(err error) string {
 		return "The download was damaged or changed on the way, so it was thrown away. Nothing has changed. Please try again."
 	case errors.Is(err, syscall.ENOSPC), isFull(err):
 		return "There is no room left on this computer. Nothing has changed. Make some room and try again."
-	case errors.Is(err, errProtected):
-		return "The launcher may not change files in its own folder. Move it to another one, such as your desktop, or get the new launcher on GitHub."
 	case errors.As(err, &no), errors.As(err, &move):
 		return "A file could not be written, so nothing has changed. Another program may be using it. Please try again."
 	default:
@@ -514,12 +532,8 @@ func (a *app) state() map[string]any {
 	if a.found != nil {
 		o["found"], o["later"] = *a.found, a.c.Later == a.found.V
 	}
-	if a.newLauncher.why != "" {
-		n := map[string]any{"why": a.newLauncher.why}
-		if f := a.newLauncher.file; f != nil && me != "" {
-			n["v"], n["size"] = f.V, f.Size
-		}
-		o["newLauncher"] = n
+	if a.newLauncher != "" {
+		o["newLauncher"] = a.newLauncher
 	}
 	if a.job != nil {
 		o["job"] = *a.job
@@ -551,9 +565,7 @@ func (a *app) api(w http.ResponseWriter, r *http.Request, what string) {
 			a.ever, a.since = 0, time.Now()
 		}
 		a.mu.Unlock()
-		a.askedOnce.Do(func() { close(a.asked) })
 		w.Header().Set("X-Shinobi-Tactics", "1")
-		w.Header().Set("X-Shinobi-Launcher", launcherVersion)
 		return
 	case "state":
 		answer(a.state())
@@ -622,12 +634,6 @@ func (a *app) api(w http.ResponseWriter, r *http.Request, what string) {
 			a.job = nil
 		}
 		a.mu.Unlock()
-		answer(a.state())
-	case "updatelauncher":
-		if err := a.fetchSelf(); err != nil {
-			fail("There is no new launcher right now.")
-			return
-		}
 		answer(a.state())
 	case "later":
 		set(func() error {
@@ -793,28 +799,28 @@ func (a *app) stay(w http.ResponseWriter, r *http.Request) {
 // only asleep, because the window has been minimized for hours, says nothing, and then the program stays: otherwise the player would come
 // back to a game that can no longer save.
 // gone: the window's own program has ended. That counts too, unless another start has opened a window in some other way
-// The answer is empty when the window was closed, and a version when a new launcher is ready to take over
-func (a *app) waitUntilClosed(gone <-chan struct{}) string {
-	over, start := false, time.Now()
+func (a *app) waitUntilClosed(gone <-chan struct{}) {
+	over, start, ended := false, time.Now(), time.Time{}
 	for {
 		time.Sleep(500 * time.Millisecond)
 		if gone != nil {
 			select {
 			case <-gone:
-				gone = nil
-				if over = time.Since(start) > handOver; !over { // Edge started itself again and left the window to the new one
-					a.mu.Lock()
-					a.shared = true
-					a.mu.Unlock()
-				}
+				gone, ended = nil, time.Now()
 			default:
 			}
 		}
-		a.mu.Lock()
-		next := a.next
-		a.mu.Unlock()
-		if next != "" || a.finished(over, time.Now()) {
-			return next
+		if !ended.IsZero() && !over {
+			// Edge can start itself again right away and leave the window to the new one. Then somebody is still here a little later
+			if a.mu.Lock(); ended.Sub(start) > handOver || (a.live == 0 && time.Since(ended) > lookAgain) {
+				over = true
+			} else if time.Since(ended) > lookAgain {
+				a.shared, ended = true, time.Time{}
+			}
+			a.mu.Unlock()
+		}
+		if a.finished(over, time.Now()) {
+			return
 		}
 	}
 }
@@ -833,4 +839,4 @@ func (a *app) finished(over bool, now time.Time) bool {
 	return away > 24*time.Hour
 }
 
-var closeAfter, handOver = 8 * time.Second, 30 * time.Second
+var closeAfter, handOver, lookAgain = 8 * time.Second, 30 * time.Second, 15 * time.Second

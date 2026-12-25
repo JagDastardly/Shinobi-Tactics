@@ -10,5 +10,4 @@ launcher/web/inside.json
 launcher/web/picture.jpg
 launcher/*.syso
 launcher/testdata/
-*.pem
-*.key
+launcher/game/

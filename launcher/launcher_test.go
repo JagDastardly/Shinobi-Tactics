@@ -6,9 +6,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
-	"crypto/ed25519"
 	"crypto/sha256"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -339,52 +337,9 @@ func TestOldLauncherIsTold(t *testing.T) {
 	pretend(t, func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, list) })
 	for l, want := range map[string]string{`{"launcher":{"v":"99.0","why":"Safer."}}`: "Safer.", `{"launcher":{"v":"99.0","why":"` + strings.Repeat("x", 500) + `"}}`: "There is a newer launcher.", `{"launcher":{"v":"0.1","why":"x"}}`: "", `{}`: ""} {
 		list = l
-		if _, got, err := findRelease(context.Background(), false); err != nil || got.why != want || got.file != nil {
+		if _, got, err := findRelease(context.Background(), false); err != nil || got != want {
 			t.Error(l[:20], got, err)
 		}
-	}
-}
-
-// only a launcher that was signed with the project's key, as exactly this version, size and file, can be installed from the window
-func TestSignedLauncher(t *testing.T) {
-	pub, secret, _ := ed25519.GenerateKey(nil)
-	_, stranger, _ := ed25519.GenerateKey(nil)
-	was := signedBy
-	signedBy = hex.EncodeToString(pub)
-	defer func() { signedBy = was }()
-	list := ""
-	pretend(t, func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, list) })
-	sum := strings.Repeat("ab", 32)
-	sig := func(k ed25519.PrivateKey, v string, size int64, sum string) string {
-		return base64.StdEncoding.EncodeToString(ed25519.Sign(k, signedText(v, size, sum)))
-	}
-	good := sig(secret, "99.0", 1000, sum)
-	for what, x := range map[string]struct {
-		v, file, sum, sig string
-		size              int64
-		ok                bool
-	}{
-		"the real one":               {"99.0", "download/a.exe", sum, good, 1000, true},
-		"signed by somebody else":    {"99.0", "download/a.exe", sum, sig(stranger, "99.0", 1000, sum), 1000, false},
-		"not signed":                 {"99.0", "download/a.exe", sum, "", 1000, false},
-		"rubbish":                    {"99.0", "download/a.exe", sum, "%%%", 1000, false},
-		"another file":               {"99.0", "download/a.exe", strings.Repeat("cd", 32), good, 1000, false},
-		"another size":               {"99.0", "download/a.exe", sum, good, 1001, false},
-		"an old one with a new name": {"99.1", "download/a.exe", sum, good, 1000, false},
-		"older than this one":        {"0.1", "download/a.exe", sum, sig(secret, "0.1", 1000, sum), 1000, false},
-		"far too large":              {"99.0", "download/a.exe", sum, sig(secret, "99.0", maxProgram+1, sum), maxProgram + 1, false},
-		"from another place":         {"99.0", "https://evil.example/a.exe", sum, good, 1000, false},
-		"outside of the project":     {"99.0", "../../evil/a.exe", sum, good, 1000, false},
-	} {
-		b, _ := json.Marshal(map[string]any{"launcher": map[string]any{"v": x.v, "why": "New.", "file": x.file, "sha256": x.sum, "sig": x.sig, "size": x.size}})
-		list = string(b)
-		if _, got, err := findRelease(context.Background(), false); err != nil || (got.file != nil) != x.ok {
-			t.Error(what, got, err)
-		}
-	}
-	signedBy = "" // a launcher without a key trusts nobody
-	if signed("99.0", 1000, sum, good) {
-		t.Error("no key")
 	}
 }
 
@@ -521,23 +476,43 @@ func TestTwoWindows(t *testing.T) {
 	}
 }
 
-// Edge can start itself again and end the program that was started. The window is still there
+// Edge can start itself again and end the program that was started. The window is still there, and may fall asleep later
 func TestHandOver(t *testing.T) {
-	a := &app{ever: 1, since: time.Now().Add(-time.Hour), pages: map[string]bool{"asleep": true}}
-	gone, ended := make(chan struct{}), make(chan struct{})
-	close(gone)
-	go func() { a.waitUntilClosed(gone); close(ended) }()
-	select {
-	case <-ended:
-		t.Fatal("stopped while a window was asleep")
-	case <-time.After(1500 * time.Millisecond):
-	}
-	a.mu.Lock()
-	delete(a.pages, "asleep")
-	a.mu.Unlock()
-	select {
-	case <-ended:
-	case <-time.After(3 * time.Second):
-		t.Fatal("still running after the last window said goodbye")
+	was := lookAgain
+	lookAgain = 300 * time.Millisecond
+	defer func() { lookAgain = was }()
+	for _, crashed := range []bool{false, true} {
+		a := &app{ever: 1, live: 1, since: time.Now().Add(-time.Hour), pages: map[string]bool{"page": true}}
+		if crashed { // the window is gone and never said goodbye
+			a.live = 0
+		}
+		gone, ended := make(chan struct{}), make(chan struct{})
+		close(gone)
+		go func() { a.waitUntilClosed(gone); close(ended) }()
+		if crashed {
+			select {
+			case <-ended:
+			case <-time.After(4 * time.Second):
+				t.Fatal("still running after the window crashed")
+			}
+			continue
+		}
+		time.Sleep(1200 * time.Millisecond)
+		a.mu.Lock()
+		a.live = 0 // asleep
+		a.mu.Unlock()
+		select {
+		case <-ended:
+			t.Fatal("stopped while a window was asleep")
+		case <-time.After(1500 * time.Millisecond):
+		}
+		a.mu.Lock()
+		delete(a.pages, "page")
+		a.mu.Unlock()
+		select {
+		case <-ended:
+		case <-time.After(3 * time.Second):
+			t.Fatal("still running after the last window said goodbye")
+		}
 	}
 }

@@ -68,7 +68,7 @@ func browsers() []string {
 }
 
 func openAnyBrowser(url string) error {
-	return exec.Command(windows("System32", "rundll32.exe"), "url.dll,FileProtocolHandler", url).Start()
+	return exec.Command(windows("explorer.exe"), url).Start()
 }
 func openFolder(dir string) error { return exec.Command(windows("explorer.exe"), dir).Start() }
 
@@ -134,20 +134,4 @@ func screen() (int, int) {
 		}
 	}
 	return int(r.right-r.left) * 96 / dpi, int(r.bottom-r.top) * 96 / dpi
-}
-
-func unlock() {
-	if held != 0 {
-		_ = syscall.CloseHandle(held)
-		held = 0
-	}
-}
-
-// Windows remembers the picture of a program by its name, and would go on showing the old one
-func showNewIcon(path string) {
-	f := shell32.NewProc("SHChangeNotify")
-	if p, err := syscall.UTF16PtrFromString(path); err == nil && f.Find() == nil {
-		f.Call(0x2000, 0x5, uintptr(unsafe.Pointer(p)), 0) // SHCNE_UPDATEITEM, SHCNF_PATHW
-		f.Call(0x08000000, 0, 0, 0)                        // SHCNE_ASSOCCHANGED
-	}
 }

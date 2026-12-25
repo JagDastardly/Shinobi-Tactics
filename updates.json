@@ -1,11 +1,7 @@
 {
  "launcher": {
-  "v": "1.3",
-  "why": "Launcher 1.3 is here, with a new icon.",
-  "file": "download/Shinobi-Tactics.exe",
-  "size": 11941888,
-  "sha256": "ab0c5a2b2759b200fed9e474cfa389e232701acad3bdfaff110ec89a1d43c02a",
-  "sig": "/7FRkI6tmEeSrhxYdZ5oMdYXy1MylIovmyeJLD620vJ/ktMtlZpIdPzyTr9RYhG0P/WIqyNJQ2SLVwbpn535Bw=="
+  "v": "1.4",
+  "why": "Launcher 1.4 is here."
  },
  "versions": [
   {
