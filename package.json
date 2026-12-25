@@ -37,7 +37,8 @@
     "destiny": "node tools/destiny.mjs",
     "people": "node tools/people.mjs",
     "release": "node tools/release.mjs",
-    "launcher": "node launcher/build.mjs"
+    "launcher": "node launcher/build.mjs",
+    "icon": "node tools/icon.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

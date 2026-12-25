@@ -86,13 +86,36 @@ type store struct {
 	mu   sync.Mutex
 	dir  string
 	keys map[string]string
+	seq  int           // goes up with every page that is opened and everything that is written
+	last map[string]by // who wrote a key last. A page that is older than that must not write over it
+}
+type by struct{ seq, page int }
+
+var errOlder = errors.New("written by another window since")
+
+// options may be written by any window. Lives, points and clothes may not
+func shared(key string) bool {
+	return !lifeKey.MatchString(key) && key != prefix+"legacy.v1" && key != prefix+"wardrobe.v1"
+}
+
+// a page is opened: its number, and everything it needs to know
+func (s *store) page() (int, map[string]string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	d := make(map[string]string, len(s.keys))
+	for k, v := range s.keys {
+		d[k] = v
+	}
+	s.seq++
+	return s.seq, d
 }
 
 func openStore(dir string) (*store, error) {
-	s := &store{dir: dir, keys: map[string]string{}}
+	s := &store{dir: dir, keys: map[string]string{}, seq: int(time.Now().UnixMilli())} // a page from an earlier run is always older
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
+	s.last = map[string]by{}
 	return s, s.load()
 }
 
@@ -164,13 +187,16 @@ func (s *store) all() map[string]string {
 	return o
 }
 
-// nil takes the key away
-func (s *store) set(key string, v *string) error {
+// nil takes the key away. page 0 is the launcher itself
+func (s *store) set(key string, v *string, page int) error {
 	if key == "" || len(key) > 200 {
 		return errors.New("not a key")
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if l := s.last[key]; page > 0 && l.page != page && l.seq > page && !shared(key) {
+		return errOlder
+	}
 	was, had := s.keys[key]
 	if (v == nil && !had) || (v != nil && had && was == *v) {
 		return nil
@@ -196,8 +222,11 @@ func (s *store) set(key string, v *string) error {
 		} else {
 			delete(s.keys, key)
 		}
+		return err
 	}
-	return err
+	s.seq++
+	s.last[key] = by{s.seq, page}
+	return nil
 }
 
 // everything at once: written beside the old folder first, then the two change places
@@ -225,6 +254,7 @@ func (s *store) replace(keys map[string]string) error {
 	os.RemoveAll(old)
 	if err := os.Rename(s.dir, old); err != nil { // somebody has the folder open. One file after the other, then
 		if err := s.oneByOne(next); err != nil {
+			_ = s.load()
 			return err
 		}
 	} else if err := os.Rename(next, s.dir); err != nil {
@@ -233,6 +263,12 @@ func (s *store) replace(keys map[string]string) error {
 	}
 	os.RemoveAll(old)
 	os.RemoveAll(next)
+	s.seq++
+	for _, o := range []map[string]string{s.keys, keys} { // whoever has a page open knows none of this
+		for k := range o {
+			s.last[k] = by{s.seq, 0}
+		}
+	}
 	s.keys = map[string]string{}
 	for k, v := range keys {
 		s.keys[k] = v
@@ -360,7 +396,7 @@ func (s *store) lives() int {
 
 // the file that "Save everything as a file" makes: src/game/core/backup.js
 func readEverything(b []byte) (map[string]string, error) {
-	bad := errors.New("That file is not from Shinobi Tactics, or it only holds one life. In the game, choose Save everything as a file.")
+	bad := errors.New("That file is not from Shinobi Tactics. Nothing was changed.")
 	var f struct {
 		Game, Kind string
 		Keys       map[string]json.RawMessage
@@ -379,4 +415,43 @@ func readEverything(b []byte) (map[string]string, error) {
 		return nil, bad
 	}
 	return o, nil
+}
+
+// the file with a single life, which every version of the game can make: src/game/core/save.js
+func readOne(b []byte) string {
+	var f struct {
+		Game string
+		C    json.RawMessage
+		Log  json.RawMessage
+	}
+	var c struct {
+		Name  *string
+		Stats map[string]json.RawMessage
+	}
+	if json.Unmarshal(b, &f) != nil || f.Game != "shinobi-life" || json.Unmarshal(f.C, &c) != nil || c.Name == nil || len(c.Stats) == 0 {
+		return ""
+	}
+	if len(f.Log) == 0 || f.Log[0] != '[' {
+		f.Log = json.RawMessage("[]")
+	}
+	var o bytes.Buffer
+	fmt.Fprintf(&o, `{"c":%s,"log":%s,"at":%d}`, f.C, f.Log, time.Now().UnixMilli())
+	return o.String()
+}
+
+// the number of the place it went to, or 0 if there is none
+func (s *store) addLife(v string) (int, error) {
+	for n := 1; n <= 6; n++ {
+		k := saveKey
+		if n > 1 {
+			k += fmt.Sprintf(".s%d", n)
+		}
+		s.mu.Lock()
+		_, taken := s.keys[k]
+		s.mu.Unlock()
+		if !taken {
+			return n, s.set(k, &v, 0)
+		}
+	}
+	return 0, nil
 }

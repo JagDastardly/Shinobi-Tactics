@@ -8,15 +8,29 @@
 
 ## Play
 
-**On Windows 10 or 11: [download the launcher](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics.exe)** and open it. The game is inside, so it works without the internet too.
+There are two ways, and the game is the same in both.
+
+| | **[The launcher](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics.exe)** | **[The game on its own](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics-20.1.zip)** |
+|---|---|---|
+| Runs on | Windows 10 and 11 | Anything with a browser |
+| To start | Open `Shinobi-Tactics.exe` | Unzip it and open `index.html` |
+| New versions | It finds them and asks you first | You download them here |
+| Your lives | Files in your Documents, with copies | In that browser |
+
+### With the launcher
+
+The game is inside, so it works without the internet too.
 
 ![The launcher: a wooden sign that says Play, three lives on a hill, a scroll with the latest update, and an owl](docs/screens/launcher.jpg)
 
 - An owl tells you when there is a new version. You read what is in it, and decide whether to update, to try it first with a copy of your lives, or to leave it.
 - Your lives are files in **Documents, Shinobi Tactics**, with the last ten copies of each. If you do not like an update, you can go back.
+- It can also update itself, when you press **Update the launcher**. If the new one does not start, the one you had comes back. Launchers before 1.2 cannot do this yet, so download the new one here once.
 - Windows will say that it does not know this program, because the project does not pay for a signature. Choose **More info**, then **Run anyway**, but only if you downloaded it from this page. [SECURITY.md](SECURITY.md) says how to check that it is the real one, and what it can and cannot do. The code of the launcher is in [launcher/](launcher), and [docs/LAUNCHER.md](docs/LAUNCHER.md) says how to build it yourself and compare.
 
-**Anywhere else:** press the green **Code** button, choose **Download ZIP**, unzip it, and open `index.html` in a browser. There is nothing to install. Your lives are then saved in that browser and nowhere else, so press **Save everything as a file** in the main menu now and then. The launcher can read that file as well.
+### On its own
+
+Download the zip, unzip it, and open `index.html` in a browser. There is nothing to install. The green **Code** button and **Download ZIP** work as before, and give you the source code as well. Your lives are saved in that browser and nowhere else, so press **Save everything as a file** in the main menu now and then. The launcher can read that file as well.
 
 ## New in Update 20: Will of Fire
 

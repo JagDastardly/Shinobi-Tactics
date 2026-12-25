@@ -86,7 +86,9 @@ func windows(rest ...string) string {
 // The program usually lies in Downloads, where anything else may lie as well. From here on Windows looks for its own parts (DLLs) in
 // its own folder only, and never beside the program
 func harden() {
-	kernel32.NewProc("SetDefaultDllDirectories").Call(0x800) // LOAD_LIBRARY_SEARCH_SYSTEM32
+	if f := kernel32.NewProc("SetDefaultDllDirectories"); f.Find() == nil {
+		f.Call(0x800) // LOAD_LIBRARY_SEARCH_SYSTEM32
+	}
 	empty := uint16(0)
 	kernel32.NewProc("SetDllDirectoryW").Call(uintptr(unsafe.Pointer(&empty)))
 }
@@ -116,4 +118,36 @@ func complain(s string) {
 // ERROR_HANDLE_DISK_FULL and ERROR_DISK_FULL
 func isFull(err error) bool {
 	return errors.Is(err, syscall.Errno(39)) || errors.Is(err, syscall.Errno(112))
+}
+
+// the screen without the taskbar. Windows says it in dots, and a browser measures in units of 96 to the inch
+func screen() (int, int) {
+	var r struct{ left, top, right, bottom int32 }
+	ok, _, _ := user32.NewProc("SystemParametersInfoW").Call(0x30, 0, uintptr(unsafe.Pointer(&r)), 0) // SPI_GETWORKAREA
+	if ok == 0 {
+		return 0, 0
+	}
+	dpi := 96
+	if f := user32.NewProc("GetDpiForSystem"); f.Find() == nil {
+		if d, _, _ := f.Call(); d >= 96 && d <= 960 {
+			dpi = int(d)
+		}
+	}
+	return int(r.right-r.left) * 96 / dpi, int(r.bottom-r.top) * 96 / dpi
+}
+
+func unlock() {
+	if held != 0 {
+		_ = syscall.CloseHandle(held)
+		held = 0
+	}
+}
+
+// Windows remembers the picture of a program by its name, and would go on showing the old one
+func showNewIcon(path string) {
+	f := shell32.NewProc("SHChangeNotify")
+	if p, err := syscall.UTF16PtrFromString(path); err == nil && f.Find() == nil {
+		f.Call(0x2000, 0x5, uintptr(unsafe.Pointer(p)), 0) // SHCNE_UPDATEITEM, SHCNF_PATHW
+		f.Call(0x08000000, 0, 0, 0)                        // SHCNE_ASSOCCHANGED
+	}
 }

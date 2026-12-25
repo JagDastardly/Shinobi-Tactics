@@ -99,15 +99,18 @@ func get(ctx context.Context, u string) (*http.Response, error) {
 	return res, nil
 }
 
-// the newest version that can be installed. tests: previews count as well. The text says that this launcher itself is too old, if it is
-func findRelease(ctx context.Context, tests bool) (*release, string, error) {
+// the newest version that can be installed. tests: previews count as well. And what there is to say about this launcher itself, if it is too old
+func findRelease(ctx context.Context, tests bool) (*release, news, error) {
 	res, err := get(ctx, source+"updates.json")
 	if err != nil {
-		return nil, "", err
+		return nil, news{}, err
 	}
 	defer res.Body.Close()
 	var l struct {
-		Launcher struct{ V, Why string }
+		Launcher struct {
+			V, Why, File, Sha256, Sig string
+			Size                      int64
+		}
 		Versions []struct {
 			V, Name, Notes, File, Sha256, Picture string
 			Test                                  bool
@@ -115,7 +118,7 @@ func findRelease(ctx context.Context, tests bool) (*release, string, error) {
 		}
 	}
 	if err := json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&l); err != nil {
-		return nil, "", err
+		return nil, news{}, err
 	}
 	var best *release
 	for _, r := range l.Versions {
@@ -128,10 +131,13 @@ func findRelease(ctx context.Context, tests bool) (*release, string, error) {
 			best.pic, best.Pic = source+r.Picture, true
 		}
 	}
-	old := ""
-	if verName.MatchString(l.Launcher.V) && newer(l.Launcher.V, launcherVersion) {
-		if old = l.Launcher.Why; len(old) > 200 || old == "" {
-			old = "There is a newer launcher."
+	old := news{}
+	if n := l.Launcher; verName.MatchString(n.V) && newer(n.V, launcherVersion) {
+		if old.why = n.Why; len(old.why) > 200 || old.why == "" {
+			old.why = "There is a newer launcher."
+		}
+		if sum := strings.ToLower(n.Sha256); inProject.MatchString(n.File) && !strings.Contains(n.File, "..") && n.Size > 0 && n.Size <= maxProgram && signed(n.V, n.Size, sum, n.Sig) {
+			old.file = &release{V: n.V, Size: n.Size, url: source + n.File, sum: sum}
 		}
 	}
 	return best, old, nil
@@ -242,11 +248,11 @@ func unpack(b []byte, to string) error {
 		return errors.New("the game is not in that file")
 	}
 	os.RemoveAll(to)
-	for i := 0; ; i++ {
-		if err = os.Rename(tmp, to); err == nil || i == 8 {
+	for i := 0; ; i++ { // a virus scanner looks at new files first, and Windows does not move a folder while it does
+		if err = os.Rename(tmp, to); err == nil || i == 40 {
 			return err
 		}
-		time.Sleep(time.Duration(40*(i+1)) * time.Millisecond)
+		time.Sleep(250 * time.Millisecond)
 	}
 }
 

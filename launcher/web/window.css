@@ -31,3 +31,5 @@ h1 { position: absolute; left: 50px; width: 400px; top: 47px; margin: 0; text-al
 @media (prefers-reduced-motion: no-preference) { .owl.is-sleep, .owl.is-stand, .owl.is-letter, .owl.is-rain { animation: breathe 3.4s ease-in-out infinite; } .owl.is-fly { animation: hover 1.5s ease-in-out infinite; } .owl i b { animation: doze 3.4s ease-in-out infinite; } .owl i b + b { animation-delay: .5s; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @keyframes breathe { 50% { transform: scale(1.012, 1.03); } } @keyframes hover { 50% { transform: translateY(-9px); } } @keyframes doze { 0%, 100% { opacity: .25; transform: translateY(3px); } 50% { opacity: 1; transform: translateY(-3px); } }
+.ver { position: absolute; right: 12px; top: 666px; font-size: 13px; color: #f1e2bf; opacity: .8; }
+.also .link { font-size: 13px; padding: 0; } .also { margin-top: 2px; }

@@ -49,17 +49,23 @@ type app struct {
 	play, try   *store
 	status      string // looking, new, none, offline
 	found       *release
-	newLauncher string
+	newLauncher news
+	next        string        // the launcher that takes over now: its version
+	asked       chan struct{} // somebody has asked whether this one is there
+	askedOnce   sync.Once
+	ctx         context.Context
 	job         *job
 	pic         []byte
 	picOf       string
 	kept        bool
 	live, ever  int
+	shared      bool
+	pages       map[string]bool // that are open, asleep or not
 	since       time.Time
 }
 
 func newApp(p places) (*app, error) {
-	a := &app{p: p, token: token(), status: "looking", since: time.Now()}
+	a := &app{p: p, token: token(), status: "looking", since: time.Now(), pages: map[string]bool{}, asked: make(chan struct{}), ctx: context.Background()}
 	b, _ := inside.ReadFile("web/inside.json")
 	if err := json.Unmarshal(b, &a.inside); err != nil || !verName.MatchString(a.inside.V) {
 		return nil, errors.New("this program is not complete. Please download it again")
@@ -182,16 +188,27 @@ func (a *app) check() {
 // in words for a player
 func say(err error) string {
 	var no *os.PathError
+	var move *os.LinkError // a file that could not take the place of the old one
 	switch {
 	case errors.Is(err, errWrongFile):
 		return "The download was damaged or changed on the way, so it was thrown away. Nothing has changed. Please try again."
 	case errors.Is(err, syscall.ENOSPC), isFull(err):
 		return "There is no room left on this computer. Nothing has changed. Make some room and try again."
-	case errors.As(err, &no):
+	case errors.Is(err, errProtected):
+		return "The launcher may not change files in its own folder. Move it to another one, such as your desktop, or get the new launcher on GitHub."
+	case errors.As(err, &no), errors.As(err, &move):
 		return "A file could not be written, so nothing has changed. Another program may be using it. Please try again."
 	default:
 		return "The download did not finish. Nothing has changed. Check your internet connection and try again."
 	}
+}
+
+// the same for a life that is being saved. The page keeps trying: web/shim.js
+func sayUnsaved(err error) string {
+	if errors.Is(err, syscall.ENOSPC) || isFull(err) {
+		return "There is no room left on this computer. Make some room, and it is saved by itself."
+	}
+	return "The file is in use by another program, perhaps a virus scanner or OneDrive. The game tries again every few seconds."
 }
 
 func (a *app) snapshot(v string) error {
@@ -460,8 +477,9 @@ func (a *app) game(w http.ResponseWriter, r *http.Request, part, rest string) {
 func (a *app) keep(w http.ResponseWriter, r *http.Request, s *store, what string, trial bool) {
 	if what == "store.js" {
 		shim, _ := inside.ReadFile("web/shim.js")
-		d, _ := json.Marshal(s.all())
-		i, _ := json.Marshal(map[string]any{"folder": a.p.lives(), "trial": trial, "home": "/" + a.token + "/"})
+		n, all := s.page()
+		d, _ := json.Marshal(all)
+		i, _ := json.Marshal(map[string]any{"folder": a.p.lives(), "trial": trial, "home": "/" + a.token + "/", "page": n, "id": token()[:16]})
 		w.Header().Set("Content-Type", kinds[".js"])
 		fmt.Fprintf(w, "(%s)(%s,%s);", strings.TrimSpace(string(shim)), d, i)
 		return
@@ -473,13 +491,17 @@ func (a *app) keep(w http.ResponseWriter, r *http.Request, s *store, what string
 	var q struct {
 		K string
 		V *string
+		P int
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<20)).Decode(&q); err != nil {
 		http.Error(w, "unreadable", 400)
 		return
 	}
-	if err := s.set(q.K, q.V); err != nil {
-		http.Error(w, say(err), 507)
+	if err := s.set(q.K, q.V, max(q.P, 1)); errors.Is(err, errOlder) {
+		http.Error(w, "older", 409)
+		return
+	} else if err != nil {
+		http.Error(w, sayUnsaved(err), 507)
 		return
 	}
 	w.WriteHeader(204)
@@ -492,8 +514,12 @@ func (a *app) state() map[string]any {
 	if a.found != nil {
 		o["found"], o["later"] = *a.found, a.c.Later == a.found.V
 	}
-	if a.newLauncher != "" {
-		o["newLauncher"] = a.newLauncher
+	if a.newLauncher.why != "" {
+		n := map[string]any{"why": a.newLauncher.why}
+		if f := a.newLauncher.file; f != nil && me != "" {
+			n["v"], n["size"] = f.V, f.Size
+		}
+		o["newLauncher"] = n
 	}
 	if a.job != nil {
 		o["job"] = *a.job
@@ -519,8 +545,15 @@ func (a *app) api(w http.ResponseWriter, r *http.Request, what string) {
 		_ = json.NewEncoder(w).Encode(map[string]string{"error": s})
 	}
 	switch what { // to look at
-	case "alive":
+	case "alive": // another start asks, and opens a window here in a moment
+		a.mu.Lock()
+		if a.shared = true; a.live == 0 {
+			a.ever, a.since = 0, time.Now()
+		}
+		a.mu.Unlock()
+		a.askedOnce.Do(func() { close(a.asked) })
 		w.Header().Set("X-Shinobi-Tactics", "1")
+		w.Header().Set("X-Shinobi-Launcher", launcherVersion)
 		return
 	case "state":
 		answer(a.state())
@@ -568,12 +601,31 @@ func (a *app) api(w http.ResponseWriter, r *http.Request, what string) {
 		answer(a.state())
 	}
 	switch what { // to do
+	case "bye":
+		a.mu.Lock()
+		delete(a.pages, r.URL.Query().Get("page"))
+		a.since = time.Now()
+		a.mu.Unlock()
+		w.WriteHeader(204)
 	case "check":
 		a.check()
 		answer(a.state())
 	case "update", "try":
 		if err := a.fetch(what); err != nil {
 			fail("There is nothing to download right now.")
+			return
+		}
+		answer(a.state())
+	case "seen": // the player has read what went wrong
+		a.mu.Lock()
+		if a.job != nil && a.job.Done {
+			a.job = nil
+		}
+		a.mu.Unlock()
+		answer(a.state())
+	case "updatelauncher":
+		if err := a.fetchSelf(); err != nil {
+			fail("There is no new launcher right now.")
 			return
 		}
 		answer(a.state())
@@ -618,6 +670,17 @@ func (a *app) api(w http.ResponseWriter, r *http.Request, what string) {
 		b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 128<<20))
 		if err != nil {
 			fail("That file could not be read.")
+			return
+		}
+		if one := readOne(b); one != "" { // a single life goes to a free place, and nothing is replaced
+			n, err := a.play.addLife(one)
+			if err != nil {
+				fail(say(err))
+			} else if n == 0 {
+				fail("All six places are taken. Delete a life in the game first.")
+			} else {
+				answer(map[string]any{"done": true, "lives": 1})
+			}
 			return
 		}
 		k, err := readEverything(b)
@@ -703,6 +766,9 @@ func (a *app) stay(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	a.live++
 	a.ever++
+	if id := r.URL.Query().Get("page"); id != "" {
+		a.pages[id] = true
+	}
 	a.mu.Unlock()
 	defer func() { a.mu.Lock(); a.live--; a.since = time.Now(); a.mu.Unlock() }()
 	w.Header().Set("Content-Type", "text/event-stream")
@@ -723,28 +789,48 @@ func (a *app) stay(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// gone: the window's own program has ended. A page that is only being changed for another one is away for less than a second
-func (a *app) waitUntilClosed(gone <-chan struct{}) {
-	over := gone == nil
+// When to stop. A page says goodbye when it is closed or changed for another one, and a new page is there within a second. A page that is
+// only asleep, because the window has been minimized for hours, says nothing, and then the program stays: otherwise the player would come
+// back to a game that can no longer save.
+// gone: the window's own program has ended. That counts too, unless another start has opened a window in some other way
+// The answer is empty when the window was closed, and a version when a new launcher is ready to take over
+func (a *app) waitUntilClosed(gone <-chan struct{}) string {
+	over, start := false, time.Now()
 	for {
 		time.Sleep(500 * time.Millisecond)
-		if !over {
+		if gone != nil {
 			select {
 			case <-gone:
-				over = true
+				gone = nil
+				if over = time.Since(start) > handOver; !over { // Edge started itself again and left the window to the new one
+					a.mu.Lock()
+					a.shared = true
+					a.mu.Unlock()
+				}
 			default:
 			}
 		}
 		a.mu.Lock()
-		live, ever, away, busy := a.live, a.ever, time.Since(a.since), a.job != nil && !a.job.Done
+		next := a.next
 		a.mu.Unlock()
-		switch {
-		case live > 0 || busy:
-		case ever == 0 && away < 90*time.Second:
-		case over && away > closeAfter, away > 30*time.Minute:
-			return
+		if next != "" || a.finished(over, time.Now()) {
+			return next
 		}
 	}
 }
+func (a *app) finished(over bool, now time.Time) bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	away, busy := now.Sub(a.since), a.job != nil && !a.job.Done
+	switch {
+	case a.live > 0 || busy:
+		return false
+	case a.ever == 0: // a window is on its way. A slow computer needs a while for its first one
+		return away > 2*time.Minute
+	case len(a.pages) == 0 || (over && !a.shared):
+		return away > closeAfter
+	}
+	return away > 24*time.Hour
+}
 
-var closeAfter = 8 * time.Second
+var closeAfter, handOver = 8 * time.Second, 30 * time.Second

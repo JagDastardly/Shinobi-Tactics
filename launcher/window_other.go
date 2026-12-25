@@ -54,3 +54,12 @@ func lock(path string) bool {
 var held *os.File
 
 func isFull(error) bool { return false }
+
+func screen() (int, int) { return 0, 0 }
+
+func unlock() {
+	if held != nil {
+		held.Close()
+	}
+}
+func showNewIcon(string) {}

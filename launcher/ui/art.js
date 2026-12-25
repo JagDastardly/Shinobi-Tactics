@@ -74,5 +74,12 @@ export function owl(g, st) {
   if (st === "rain") { C.cut(limb([[x + 50, y - 8], [x + 44, y - 104]], [4, 4]), "#4a3428"); C.cut(smooth([[x - 60, y - 88, 1], [x - 38, y - 118], [x + 12, y - 134], [x + 62, y - 122], [x + 94, y - 92, 1], [x + 68, y - 98], [x + 43, y - 90, 1], [x + 16, y - 98], [x - 9, y - 88, 1], [x - 34, y - 95]]), "#c4503c"); [[-9, 88], [43, 90]].forEach(([a, b]) => C.cut(limb([[x + 13, y - 130], [x + a, y - b]], [1, 1.6]), "#8d342c", { flat: 1 })); }
   g.restore();
 }
-/* a drawing kept for its shape: the owl's face, as an icon */
-export function icon(g, n) { const k = n / 64; g.save(); g.scale(k, k); g.fillStyle = "#e2602f"; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill(); g.fillStyle = "#f7b56c"; g.beginPath(); g.arc(32, 32, 26.5, 0, 7); g.fill(); g.beginPath(); g.arc(32, 32, 31, 0, 7); g.clip(); g.translate(32, 78); g.scale(0.62, 0.62); g.translate(-100, -150); owl(g, "stand"); g.restore(); }
+/* the icon of the program and of its window: a giant shuriken in front of the moon, 256 by 256. small: for 32 dots and less, with fewer details.
+   tools/icon.mjs cuts it out and writes web/icon.ico and web/icon.png */
+export function icon(g, small) {
+  const T = scissors(g, 260), e = small ? 1.14 : 1, tile = [[196, 60, -90], [196, 196, 0], [60, 196, 90], [60, 60, 180]].flatMap(([x, y, d]) => Array.from({ length: 11 }, (_, i) => { const t = ((d + i * 9) * Math.PI) / 180; return [x + Math.cos(t) * 52, y + Math.sin(t) * 52]; })), edge = new Path2D(); tile.forEach(([a, b], i) => (i ? edge.lineTo(a, b) : edge.moveTo(a, b)));
+  T.cut(tile, "#33407c", { hold: 0.6 }); g.save(); g.clip(edge); const q = g.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, "#121838"); q.addColorStop(1, "#33407c"); g.globalAlpha = 0.92; g.fillStyle = q; g.fillRect(0, 0, 256, 256); g.globalAlpha = 1; glow(g, 128, 128, 160, "#cfdcff", "99");
+  const r = small ? 98 : 90; T.cut(oval(128, 128, r, r), "#e4dcbc"); T.cut(oval(124, 124, r * 0.856, r * 0.856), "#f7f0d6", { flat: 1 }); if (!small) [[34, 206, 60, 15, 8], [226, 54, 50, 13, 7]].forEach(([x, y, a, b, n]) => T.cut(cloud(x, y, a, b, n, 0.3), "#2c3a72"));
+  g.translate(128, 128); g.rotate(0.35); const K = scissors(g, 260); for (let i = 0; i < 4; i++) { g.save(); g.rotate((i * Math.PI) / 2); const B = scissors(g, 260); B.cut(smooth([[-13, -12, 1], [-30 * e, -52, 1], [-16, -94], [34, -134, 1], [18, -92], [15 * e, -52], [15, -10, 1]]), "#454e6a"); B.cut(smooth([[-12, -14, 1], [-28 * e, -52, 1], [-14, -93], [33, -132, 1], [6, -92], [-3, -52], [-2, -12, 1]]), i > 1 ? "#dbe3ee" : "#a3afc6", { flat: 1 }); g.restore(); }
+  K.cut(oval(0, 0, 31, 31), "#2b314a"); K.cut(oval(0, 0, 23, 23), "#c9463c", { flat: 1 }); K.cut(oval(0, 0, 11, 11), "#f7f0d6", { flat: 1 }); g.restore();
+}

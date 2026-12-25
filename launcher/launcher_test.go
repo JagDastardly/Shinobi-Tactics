@@ -6,7 +6,9 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -60,10 +62,10 @@ func TestLivesStay(t *testing.T) {
 	must(t, err)
 	want := map[string]string{saveKey: `{"c":{"name":"Jūzō “the Deep” 忍 🍥 <b>&"}}`, saveKey + ".s3": "~st1~\u0100ÿ\n", "shinobiLife.prefs.v1": `{"a":"<x>&"}`, "shinobiLife.legacy.v1": "7"}
 	for k, v := range want {
-		must(t, s.set(k, text(v)))
+		must(t, s.set(k, text(v), 0))
 	}
-	must(t, s.set("shinobiLife.gone", text("x")))
-	must(t, s.set("shinobiLife.gone", nil))
+	must(t, s.set("shinobiLife.gone", text("x"), 0))
+	must(t, s.set("shinobiLife.gone", nil, 0))
 	r, err := openStore(d)
 	must(t, err)
 	a, _ := json.Marshal(r.all())
@@ -79,7 +81,7 @@ func TestLivesStay(t *testing.T) {
 func TestStoppedWhileWriting(t *testing.T) {
 	d := filepath.Join(t.TempDir(), "Lives")
 	s, _ := openStore(d)
-	must(t, s.set(saveKey, text("old")))
+	must(t, s.set(saveKey, text("old"), 0))
 	must(t, os.WriteFile(filepath.Join(d, "Life 1.json.new"), []byte("ha"), 0o644))
 	r, err := openStore(d)
 	must(t, err)
@@ -113,7 +115,7 @@ func TestReplaceIsAllOrNothing(t *testing.T) {
 	d := filepath.Join(t.TempDir(), "Lives")
 	s, _ := openStore(d)
 	for i := 2; i < 6; i++ {
-		must(t, s.set(fmt.Sprintf("%s.s%d", saveKey, i), text("before")))
+		must(t, s.set(fmt.Sprintf("%s.s%d", saveKey, i), text("before"), 0))
 	}
 	must(t, s.replace(map[string]string{saveKey: "after", "shinobiLife.x": "1"}))
 	r, _ := openStore(d)
@@ -131,7 +133,7 @@ func TestTenCopies(t *testing.T) {
 	s, _ := openStore(filepath.Join(d, "Lives"))
 	at := time.Date(2026, 12, 25, 6, 0, 0, 0, time.UTC)
 	for i := 0; i < 14; i++ {
-		must(t, s.set(saveKey, text(fmt.Sprint("year ", i))))
+		must(t, s.set(saveKey, text(fmt.Sprint("year ", i)), 0))
 		must(t, s.keepOld(filepath.Join(d, "Copies"), at.Add(time.Duration(i)*time.Hour)))
 		must(t, s.keepOld(filepath.Join(d, "Copies"), at.Add(time.Duration(i)*time.Hour+time.Minute))) // nothing new, no copy
 	}
@@ -256,9 +258,9 @@ func TestFullDisk(t *testing.T) {
 	t.Cleanup(func() { giveBack(d) })
 	s, err := openStore(filepath.Join(d, "Lives"))
 	must(t, err)
-	must(t, s.set(saveKey, text("the life")))
+	must(t, s.set(saveKey, text("the life"), 0))
 	big := strings.Repeat("x", 3<<20)
-	if err := s.set(saveKey, &big); !errors.Is(err, syscall.ENOSPC) {
+	if err := s.set(saveKey, &big, 0); !errors.Is(err, syscall.ENOSPC) {
 		t.Error("it should have said that there is no room:", err)
 	}
 	if err := s.replace(map[string]string{saveKey: big}); err == nil {
@@ -275,7 +277,7 @@ func TestFullDisk(t *testing.T) {
 	if !strings.Contains(say(syscall.ENOSPC), "no room") {
 		t.Error(say(syscall.ENOSPC))
 	}
-	must(t, s.set(saveKey, text("a year later")))
+	must(t, s.set(saveKey, text("a year later"), 0))
 }
 
 func TestProtectedDocuments(t *testing.T) {
@@ -337,9 +339,52 @@ func TestOldLauncherIsTold(t *testing.T) {
 	pretend(t, func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, list) })
 	for l, want := range map[string]string{`{"launcher":{"v":"99.0","why":"Safer."}}`: "Safer.", `{"launcher":{"v":"99.0","why":"` + strings.Repeat("x", 500) + `"}}`: "There is a newer launcher.", `{"launcher":{"v":"0.1","why":"x"}}`: "", `{}`: ""} {
 		list = l
-		if _, got, err := findRelease(context.Background(), false); err != nil || got != want {
+		if _, got, err := findRelease(context.Background(), false); err != nil || got.why != want || got.file != nil {
 			t.Error(l[:20], got, err)
 		}
+	}
+}
+
+// only a launcher that was signed with the project's key, as exactly this version, size and file, can be installed from the window
+func TestSignedLauncher(t *testing.T) {
+	pub, secret, _ := ed25519.GenerateKey(nil)
+	_, stranger, _ := ed25519.GenerateKey(nil)
+	was := signedBy
+	signedBy = hex.EncodeToString(pub)
+	defer func() { signedBy = was }()
+	list := ""
+	pretend(t, func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, list) })
+	sum := strings.Repeat("ab", 32)
+	sig := func(k ed25519.PrivateKey, v string, size int64, sum string) string {
+		return base64.StdEncoding.EncodeToString(ed25519.Sign(k, signedText(v, size, sum)))
+	}
+	good := sig(secret, "99.0", 1000, sum)
+	for what, x := range map[string]struct {
+		v, file, sum, sig string
+		size              int64
+		ok                bool
+	}{
+		"the real one":               {"99.0", "download/a.exe", sum, good, 1000, true},
+		"signed by somebody else":    {"99.0", "download/a.exe", sum, sig(stranger, "99.0", 1000, sum), 1000, false},
+		"not signed":                 {"99.0", "download/a.exe", sum, "", 1000, false},
+		"rubbish":                    {"99.0", "download/a.exe", sum, "%%%", 1000, false},
+		"another file":               {"99.0", "download/a.exe", strings.Repeat("cd", 32), good, 1000, false},
+		"another size":               {"99.0", "download/a.exe", sum, good, 1001, false},
+		"an old one with a new name": {"99.1", "download/a.exe", sum, good, 1000, false},
+		"older than this one":        {"0.1", "download/a.exe", sum, sig(secret, "0.1", 1000, sum), 1000, false},
+		"far too large":              {"99.0", "download/a.exe", sum, sig(secret, "99.0", maxProgram+1, sum), maxProgram + 1, false},
+		"from another place":         {"99.0", "https://evil.example/a.exe", sum, good, 1000, false},
+		"outside of the project":     {"99.0", "../../evil/a.exe", sum, good, 1000, false},
+	} {
+		b, _ := json.Marshal(map[string]any{"launcher": map[string]any{"v": x.v, "why": "New.", "file": x.file, "sha256": x.sum, "sig": x.sig, "size": x.size}})
+		list = string(b)
+		if _, got, err := findRelease(context.Background(), false); err != nil || (got.file != nil) != x.ok {
+			t.Error(what, got, err)
+		}
+	}
+	signedBy = "" // a launcher without a key trusts nobody
+	if signed("99.0", 1000, sum, good) {
+		t.Error("no key")
 	}
 }
 
@@ -390,4 +435,109 @@ func FuzzName(f *testing.F) {
 			t.Error(n, "went beside the version")
 		}
 	})
+}
+
+func TestWhenToStop(t *testing.T) {
+	one := map[string]bool{"x": true}
+	now := time.Now()
+	h := func(d time.Duration) time.Time { return now.Add(-d) }
+	for what, x := range map[string]struct {
+		a          app
+		over, stop bool
+	}{
+		"somebody plays": {app{live: 1, ever: 1, since: h(9 * time.Hour)}, true, false},
+		"minimized overnight, the page is asleep": {app{ever: 3, pages: one, since: h(10 * time.Hour)}, false, false},
+		"closed":                        {app{ever: 3, since: h(9 * time.Second)}, false, true},
+		"from the launcher to the game": {app{ever: 3, since: h(time.Second)}, false, false},
+		"the browser crashed":           {app{ever: 3, pages: one, since: h(9 * time.Second)}, true, true},
+		"its first window is gone, another one sleeps":  {app{ever: 3, shared: true, pages: one, since: h(5 * time.Hour)}, true, false},
+		"started again, the window is still on its way": {app{shared: true, since: h(40 * time.Second)}, true, false},
+		"no window ever came":                           {app{since: h(3 * time.Minute)}, false, true},
+		"closed in the middle of an update":             {app{ever: 3, since: h(time.Minute), job: &job{}}, true, false},
+		"forgotten for days":                            {app{ever: 3, pages: one, since: h(25 * time.Hour)}, false, true},
+	} {
+		a := x.a
+		if a.finished(x.over, now) != x.stop {
+			t.Error(what)
+		}
+	}
+}
+
+func TestOneLife(t *testing.T) {
+	s, _ := openStore(t.TempDir())
+	good := readOne([]byte(`{"game":"shinobi-life","at":"2026","c":{"name":"Aoba <b>","stats":{"nin":5}},"log":[{"t":"x"}]}`))
+	for want := 1; want <= 7; want++ {
+		n, err := s.addLife(good)
+		must(t, err)
+		if n != want%7 {
+			t.Error(n, want)
+		}
+	}
+	if !strings.Contains(s.keys[saveKey], "Aoba <b>") || !json.Valid([]byte(s.keys[saveKey])) {
+		t.Error(s.keys[saveKey])
+	}
+	for _, x := range []string{``, `{}`, `{"game":"chess","c":{"name":"x","stats":{"a":1}}}`, `{"game":"shinobi-life","c":{"stats":{"a":1}}}`, `{"game":"shinobi-life","c":{"name":"x"}}`, `{"game":"shinobi-life","c":5}`, `{"game":"shinobi-life"}`} {
+		if readOne([]byte(x)) != "" {
+			t.Error("taken for a life:", x)
+		}
+	}
+}
+
+func TestWindowFitsTheScreen(t *testing.T) {
+	if size() != "--window-size=1240,820" {
+		t.Error(size())
+	}
+}
+
+func TestTwoWindows(t *testing.T) {
+	s, _ := openStore(t.TempDir())
+	v := func(x string) *string { return &x }
+	first, _ := s.page()
+	must(t, s.set(saveKey, v("age 12"), first))
+	second, d := s.page()
+	if d[saveKey] != "age 12" {
+		t.Error(d)
+	}
+	must(t, s.set(saveKey, v("age 13"), first)) // nobody has written in the second one yet
+	third, _ := s.page()
+	must(t, s.set(saveKey, v("age 20"), third))
+	must(t, s.set(saveKey, v("age 21"), third))
+	for _, p := range []int{first, second} {
+		if s.set(saveKey, v("age 14"), p) != errOlder || s.set(saveKey, nil, p) != errOlder {
+			t.Error("an older window wrote over a newer one")
+		}
+	}
+	must(t, s.set("shinobiLife.prefs.v1", v("{}"), third))
+	must(t, s.set("shinobiLife.prefs.v1", v("{ }"), first))
+	must(t, s.set(saveKey+".s2", v("another life"), first))
+	must(t, s.replace(map[string]string{saveKey: "brought in"}))
+	for _, k := range []string{saveKey, saveKey + ".s2"} {
+		if s.set(k, v("age 22"), third) != errOlder {
+			t.Error("a window from before wrote over what was brought in")
+		}
+	}
+	if s.keys[saveKey] != "brought in" {
+		t.Error(s.keys)
+	}
+}
+
+// Edge can start itself again and end the program that was started. The window is still there
+func TestHandOver(t *testing.T) {
+	a := &app{ever: 1, since: time.Now().Add(-time.Hour), pages: map[string]bool{"asleep": true}}
+	gone, ended := make(chan struct{}), make(chan struct{})
+	close(gone)
+	go func() { a.waitUntilClosed(gone); close(ended) }()
+	select {
+	case <-ended:
+		t.Fatal("stopped while a window was asleep")
+	case <-time.After(1500 * time.Millisecond):
+	}
+	a.mu.Lock()
+	delete(a.pages, "asleep")
+	a.mu.Unlock()
+	select {
+	case <-ended:
+	case <-time.After(3 * time.Second):
+		t.Fatal("still running after the last window said goodbye")
+	}
 }
