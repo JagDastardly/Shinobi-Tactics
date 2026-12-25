@@ -19,7 +19,7 @@ export const dirTo = (a, c) => { const dx = c.x - a.x, dy = c.y - a.y; return Ma
 export const free = (b, x, y) => stand(at(b, x, y)) && !unitAt(b, x, y);
 
 export function buildBoard(map, flip) {
-  const w = 10, h = 10; const tiles = []; const X = (x) => (flip ? w - 1 - x : x);
+  const w = map.t[0].length, h = map.t.length; const tiles = []; const X = (x) => (flip ? w - 1 - x : x);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) tiles.push({ k: map.t[y][X(x)], h: +map.h[y][X(x)] });
   return { map: map.id, w, h, tiles, starts: { p: map.p.map(([x, y]) => [X(x), y]), e: map.e.map(([x, y]) => [X(x), y]) } };
 }

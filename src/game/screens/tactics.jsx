@@ -145,12 +145,12 @@ export function Tactics({ game }) {
   const undo = () => run((b, w) => { w.x = b.home.x; w.y = b.home.y; w.face = b.home.face; b.moved = false; });
   const end = () => { reset(); run((b) => { G.endTurn(b); }); };
   const plain = (k, arg) => { reset(); run((b, w) => G.basic(b, w, k, arg)); };
-  const live = useRef({}); live.current = { mine, pick, aim, hover, u, tap, end, reset, rot, sealQTE, modal, fire };
+  const live = useRef({}); live.current = { w: bt.w, h: bt.h, mine, pick, aim, hover, u, tap, end, reset, rot, sealQTE, modal, fire };
   useEffect(() => {
     const on = (ev) => {
       const L = live.current; if (L.sealQTE || L.modal || ev.ctrlKey || ev.metaKey) return; const el = document.activeElement; if (el && ["INPUT", "TEXTAREA"].includes(el.tagName)) return; const k = ev.key;
       if (k === "Escape") { L.reset(); setLook(null); } else if (k === "q" || k === "e") setRot((r) => (r + (k === "q" ? 3 : 1)) % 4); else if (k === "t") setFlat((v) => !v);
-      else if (/^Arrow/.test(k)) { ev.preventDefault(); const d = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[k]; const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][(d - L.rot + 4) % 4]; const from = L.aim || L.hover || L.u || { x: 5, y: 5 }; const n = { x: Math.max(0, Math.min(9, from.x + dx)), y: Math.max(0, Math.min(9, from.y + dy)) }; setAim(null); setHover(n); }
+      else if (/^Arrow/.test(k)) { ev.preventDefault(); const d = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[k]; const [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][(d - L.rot + 4) % 4]; const from = L.aim || L.hover || L.u || { x: L.w >> 1, y: L.h >> 1 }; const n = { x: Math.max(0, Math.min(L.w - 1, from.x + dx)), y: Math.max(0, Math.min(L.h - 1, from.y + dy)) }; setAim(null); setHover(n); }
       else if (k === "Enter" && el === document.body) { ev.preventDefault(); const q = L.aim || L.hover; if (q) L.tap(q); } else if (k === " " && L.mine && el === document.body) { ev.preventDefault(); L.end(); }
     };
     window.addEventListener("keydown", on); return () => window.removeEventListener("keydown", on);
@@ -205,7 +205,7 @@ export function Tactics({ game }) {
         {canLift(bt, u).map((q) => btn("lift", "Pick up " + q.name.split(" ")[0], "carry them", () => plain("lift", q.id), bt.acted, "Pick them up|You move one tile less, and cannot use anything that takes time. " + (q.hero ? "While somebody has you, your last breaths stop counting down." : "If you withdraw, they come with you."), T.gold))}
         {u.carry && btn("drop", "Put them down", "costs nothing", () => plain("drop"), false, "Put them down|On the nearest free tile.")}
         {canBind(bt, u).slice(0, 2).map((q) => btn("bind-" + q.id, "Tie up " + q.name.split(" ")[0], bindOdds(u, q) + "%", () => plain("bind", q.id), bt.acted, "Tie them up|Out of the fight, and alive. Bounties and missions pay more for that. It is easier when they are badly hurt, or their composure is broken.", T.good))}
-        {u.hero && btn("flee", "Withdraw", u.x % 9 === 0 || u.y % 9 === 0 ? "you are at the edge" : "better at an edge", flee, bt.acted, "Withdraw|Get off the board. At the edge it nearly always works.")}
+        {u.hero && btn("flee", "Withdraw", u.x === 0 || u.y === 0 || u.x === bt.w - 1 || u.y === bt.h - 1 ? "you are at the edge" : "better at an edge", flee, bt.acted, "Withdraw|Get off the board. At the edge it nearly always works.")}
         {u.hero && canYield(bt) && btn("surrender", "Surrender", "ends the fight", surrender, false, "Surrender|Put your hands up. The fight ends, you are not killed, and it costs you money and standing. Some opponents will not accept it.")}
       </div>
       <div className="tc-tabs" role="tablist">{[["", "Best"]].concat(cats.map((q) => [q.k, q.n]), forms.length ? [["form", "Transform"]] : [], items.length && !(bt.rules && (bt.rules.ban || []).includes("item")) ? [["item", "Items"]] : []).map(([k, n]) => <button key={k} role="tab" data-tab={k || "best"} aria-selected={(tab || "") === k} onClick={() => setTab(k || null)} style={{ color: (tab || "") === k ? T.text : T.soft, background: (tab || "") === k ? accent + "2e" : "transparent", border: "1px solid " + ((tab || "") === k ? accent : T.line) }}>{n}</button>)}</div>

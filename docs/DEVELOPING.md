@@ -16,16 +16,16 @@ places can be used right on their card, and the world comes back to what you
 did years later, tied in the Chronicle to the deed that caused it. See
 `docs/V13.md` for the interface map and the plan.
 
-V17 made it Shinobi Tactics: a main menu with six lives, techniques, habits and masteries that grow with you, and hints (`docs/V17.md`). 17.5 put everything about your character on one page, with a Ninja Way, temperaments, plain names, a tutorial and a Guide (`docs/V17.5.md`). 18 made teammates into people who decide whether to follow you, and let you end a feud yourself (`docs/V18.md`).
+V17 made it Shinobi Tactics: a main menu with six lives, techniques, habits and masteries that grow with you, and hints (`docs/V17.md`). 17.5 put everything about your character on one page, with a Ninja Way, temperaments, plain names, a tutorial and a Guide (`docs/V17.5.md`). 18 made teammates into people who decide whether to follow you, and let you end a feud yourself (`docs/V18.md`). 19 added paths to rare powers, sealing, your own jutsu and clan techniques (`docs/V19.md`), and 19.1 tied strength to age and work (`docs/V19.1.md`). 20 is about what one life leaves for the next: what each clan keeps, goals over several lives, playing on as your child, genes, and new screens for the beginning and the end of a life (`docs/V20.md`).
 
 Since V14.2 everybody has a face. You choose yours when a life begins, change it under **Appearance**, on the Character page,
-and see it on the battlefield, on your wanted poster and in your children. V16 lets you start as nobody and found a clan: a designed bloodline, a compound that burns and is rebuilt, clan wars, and laws against them (`docs/V16.md`). V15 rebuilt how people grow: grades, walls, traits, Destiny, a divided year and legacy points; see `docs/V15.md`, and `docs/NEXT.md` for how it plays and what comes next. Since V14.3 all of it is drawn as a cut-paper theatre. See `docs/credits` for what was
+and see it on the battlefield, on your wanted poster and in your children. V16 lets you start as nobody and found a clan: a designed bloodline, a compound that burns and is rebuilt, clan wars, and laws against them (`docs/V16.md`). V15 rebuilt how people grow: grades, walls, traits, Destiny, a divided year and legacy points; see `docs/V15.md`. What comes next is in `docs/NEXT.md`. Since V14.3 all of it is drawn as a cut-paper theatre. See `docs/credits` for what was
 borrowed, and from whom.
 
 ## Running it
 
 The game ships pre-built as static files, so you can just **open
-`index.html`** in a browser — no Node, no server, nothing to install.
+`index.html`** in a browser. There is no Node, no server and nothing to install.
 
 If you want to make changes and rebuild:
 
@@ -50,6 +50,23 @@ npm run words            # looks for habits in the writing (docs/WRITING.md)
 npm run check            # names used but not imported
 ```
 
+The simulations play thousands of lives, families or fights without a browser. Each prints its numbers and exits with 1 when
+one is outside its limits. Run the ones that belong to what you changed:
+
+| Changed | Run |
+| --- | --- |
+| Techniques, releases, eyes | `releases`, `balance`, `inventions` |
+| What a clan keeps, its goal, how clans end | `clans`, `clanfights`, `ruin` |
+| Children, heirs, looks | `genes`, `births`, `children`, `lines`, `families` |
+| How people grow | `growth`, `people`, `destiny` |
+| Rare powers and family arts | `paths`, `far` |
+| A life with no clan, the end of a life | `street`, `endings` |
+
+All of them are called with `npm run`. `clans` is the slowest: `node tools/clans.mjs 6` is a quick look, and a small number of
+families can put a result outside its limits by chance.
+
+`npm run banner` draws `docs/screens/will-of-fire.jpg` with the game's own paper. It needs Playwright, like the tests.
+
 What belongs in the game and what does not: `docs/PHILOSOPHY.md`.
 
 The suites drive the built game in Chromium with Playwright (installed
@@ -60,12 +77,9 @@ serves the game itself, so nothing else needs to be running.
 ## Project structure
 
 ```
-index.html          static entry point — open this to play
+index.html          static entry point: open this to play
 bundle.js            built game bundle (React + the game, IIFE, not a module)
 style.css            built Tailwind stylesheet
-src/game/ui/places.jsx   the room on Home, the villages and the places on the Road, cut from paper
-                     (roles: wanted, squad, sensei, family, apprentice, street);
-                     add more files and the game uses them, no code changes
 src/ShinobiLife.jsx  state, and how the screens fit together
 src/game/            everything else, by subject (see docs/ARCHITECTURE.md)
 src/main.jsx         mounts <ShinobiLife /> into #root
@@ -74,8 +88,9 @@ esbuild.config.js    bundles src/main.jsx -> bundle.js
 tailwind.config.js   scans src/**/*.{js,jsx} for classes used
 tests/               Playwright suites (npm test) and their shared harness
 docs/ARCHITECTURE.md how the code is laid out and how to add to it
-tools/               check, words, balance
-docs/V13.md          the V13 interface map and migration plan
+tools/               checks, simulations, and the drawing of the README's banner
+docs/V13.md to V20.md  what each version added and where it is
+docs/screens/        the pictures in the README
 ```
 
 ## Combat

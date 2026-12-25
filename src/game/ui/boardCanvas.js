@@ -19,12 +19,14 @@ const BADGES = [["down", "#c0322a", "M-5 -5 L5 5 M5 -5 L-5 5", 0, (u) => u.down 
 export function makeBoard(cv, opt) {
   const x = cv.getContext("2d"); const O = opt || {}; let S = null, raf = 0, t0 = performance.now(), last = 0, seen = 0, W = 0, H = 0, dpr = 1, k = 1, ox = 0, oy = 0; const U = {}, floats = [], waves = []; let shake = 0, dead = false, cam = null, back = null, turnS = 0;
   const still = () => !!O.still; const now = () => (performance.now() - t0) / 1000;
-  const rot = (px, py) => { const n = S.b.w - 1; return [[px, py], [n - py, px], [n - px, n - py], [py, n - px]][S.rot || 0]; };
+  /* a field can be longer than it is wide, so turning it swaps the two */
+  const rot = (px, py) => { const m = S.b.w - 1, n = S.b.h - 1; return [[px, py], [n - py, px], [m - px, n - py], [py, m - px]][S.rot || 0]; };
+  const last2 = () => ((S.rot || 0) % 2 ? [S.b.h - 1, S.b.w - 1] : [S.b.w - 1, S.b.h - 1]);
   const proj = (px, py, z) => { const [a, b] = rot(px, py); return S.flat ? [a * 46, b * 46] : [(a - b) * TW / 2, (a + b) * TH / 2 - z * TZ]; };
   const scr = (px, py, z) => { const [a, b] = proj(px, py, z); return [ox + a * k, oy + b * k]; };
   function fit() {
     const r = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    let a = 1e9, b = 1e9, c = -1e9, d = -1e9; S.b.tiles.forEach((t, i) => { if (TERRAIN[t.k].hole) return; const [sx, sy] = proj(i % S.b.w, Math.floor(i / S.b.w), t.h); a = Math.min(a, sx - 34); c = Math.max(c, sx + 34); b = Math.min(b, sy - (S.flat ? 30 : 68)); d = Math.max(d, sy + (S.flat ? 26 : 34)); });
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9; S.b.tiles.forEach((t, i) => { if (TERRAIN[t.k].hole) return; const [sx, sy] = proj(i % S.b.w, Math.floor(i / S.b.w), t.h); a = Math.min(a, sx - 34); c = Math.max(c, sx + 34); b = Math.min(b, sy - (S.flat ? 30 : 68)); d = Math.max(d, sy + (S.flat ? 26 : 34 + t.h * TZ)); /* down to the foot of the bank, not only its top */ });
     const z = S.zoom || 1; const pt = O.top === undefined ? 0 : O.top, pb = O.bottom || 0; k = Math.min((W - 14) / (c - a), (H - pt - pb) / (d - b)) * z; let cx = (a + c) / 2, cy = (b + d) / 2;
     if (z > 1 && S.focus) { const [fx, fy] = proj(S.focus.x, S.focus.y, at(S.b, S.focus.x, S.focus.y).h); const mx = Math.max(0, (c - a) / 2 - W / k / 2 + 20), my = Math.max(0, (d - b) / 2 - H / k / 2 + 20); cx += Math.max(-mx, Math.min(mx, fx - cx)); cy += Math.max(-my, Math.min(my, fy - cy)); }
     if (z > 1 && S.pan) { cx -= S.pan.x / k; cy -= S.pan.y / k; }
@@ -37,9 +39,9 @@ export function makeBoard(cv, opt) {
   const res = () => Math.min(4, Math.max(1, Math.ceil(k * dpr * 2) / 2)); const beat = (T) => Math.floor(T * 12) / 12; /* moved by hand, twelve times a second */
   const inner = (px, py) => { let m = 9; [[0, -1], [1, 0], [0, 1], [-1, 0], [1, 1], [-1, -1], [1, -1], [-1, 1]].forEach(([dx, dy]) => { const q = at(S.b, px + dx, py + dy); if (q && !TERRAIN[q.k].tall && !TERRAIN[q.k].hole) m = Math.min(m, q.h); }); return m === 9 ? 0 : m; };
   function tile(i, T) {
-    const px = i % S.b.w, py = Math.floor(i / S.b.w), t = S.b.tiles[i], K = TERRAIN[t.k]; if (K.hole) return; const wet = K.wet, n1 = S.b.w - 1; const [ra, rb] = rot(px, py); const v = Math.floor(rnd(px, py, 1) * 97), r = res();
+    const px = i % S.b.w, py = Math.floor(i / S.b.w), t = S.b.tiles[i], K = TERRAIN[t.k]; if (K.hole) return; const wet = K.wet, [na, nb] = last2(); const [ra, rb] = rot(px, py); const v = Math.floor(rnd(px, py, 1) * 97), r = res();
     /* the walls nearest you are cut away, so that you can see in */
-    const cut = t.k === "#" && !S.flat && (ra === n1 || rb === n1); const z = cut ? Math.min(t.h, inner(px, py) + 0.5) : t.h - (wet ? 0.28 : 0);
+    const cut = t.k === "#" && !S.flat && (ra === na || rb === nb); const z = cut ? Math.min(t.h, inner(px, py) + 0.5) : t.h - (wet ? 0.28 : 0);
     const up = (da, db) => { const q = S.b.tiles.findIndex((o, j) => { const c = rot(j % S.b.w, Math.floor(j / S.b.w)); return c[0] === ra + da && c[1] === rb + db; }); const o = S.b.tiles[q]; return !o || TERRAIN[o.k].hole ? 0 : Math.max(0, Math.min(3, Math.round(o.h + (o.k === "#" ? 2.4 : 0) - z))); }; const key = px + "," + py + "," + (S.rot || 0) + "," + S.b.map; const dark = shade2[key + t.k + z] || (shade2[key + t.k + z] = [up(-1, 0), up(0, -1)]);
     const [a, b] = scr(px, py, z); put(x, tileOf(under(px, py, t), z, v, dark, S.rot || 0, S.b.map, S.flat, r), a, b, k); const T2 = still() ? 0 : beat(T);
     if (S.flat && t.h) { x.save(); poly(cap(px, py, z)); x.globalAlpha = Math.min(0.24, t.h * 0.045); x.fillStyle = "#fff3da"; x.fill(); x.restore(); }
@@ -141,7 +143,7 @@ export function makeBoard(cv, opt) {
     raf = 0; if (dead || !S) return; const T = now(), dt = Math.min(0.05, T - last); last = T; fit(); intake(); if (W < 4 || H < 4) return;
     x.setTransform(dpr, 0, 0, dpr, 0, 0); scenery(dt); if (shake > 0 && !still()) { shake = Math.max(0, shake - dt * 3); x.translate(Math.sin(T * 60) * 5 * shake, Math.cos(T * 53) * 3 * shake); }
     /* the table it all stands on */
-    if (!S.flat) { const n = S.b.w - 1; const c = [[-0.5, -0.5], [n + 0.5, -0.5], [n + 0.5, n + 0.5], [-0.5, n + 0.5]].map(([p, q]) => [ox + ((p - q) * TW / 2) * k, oy + ((p + q) * TH / 2 + 1.1 * TZ) * k]); x.save(); x.fillStyle = "rgba(18,8,30,.34)"; x.shadowColor = "rgba(18,8,30,.6)"; x.shadowBlur = 26 * k; x.shadowOffsetY = 12 * k * dpr; if (!S.b.tiles.some((t) => TERRAIN[t.k].hole)) x.fill(path(c)); x.restore(); }
+    if (!S.flat) { const [m, n] = last2(); const c = [[-0.5, -0.5], [m + 0.5, -0.5], [m + 0.5, n + 0.5], [-0.5, n + 0.5]].map(([p, q]) => [ox + ((p - q) * TW / 2) * k, oy + ((p + q) * TH / 2 + 1.1 * TZ) * k]); x.save(); x.fillStyle = "rgba(18,8,30,.34)"; x.shadowColor = "rgba(18,8,30,.6)"; x.shadowBlur = 26 * k; x.shadowOffsetY = 12 * k * dpr; if (!S.b.tiles.some((t) => TERRAIN[t.k].hole)) x.fill(path(c)); x.restore(); }
     const items = S.b.tiles.map((t, i) => { const [a, b] = rot(i % S.b.w, Math.floor(i / S.b.w)); return { d: a + b, i }; }); S.b.units.forEach((u) => { const q = U[u.id] || u; const [a, b] = rot(q.x, q.y); items.push({ d: Math.max(a + b, (() => { const [c, e] = rot(u.x, u.y); return q.p < 1 ? Math.max(a + b, c + e) : c + e; })()) + 0.5, u }); });
     items.sort((p, q) => p.d - q.d).forEach((o) => (o.u ? man(o.u, T, dt) : tile(o.i, T))); const lamp = LAMP[S.sky]; if (lamp) { x.save(); x.globalCompositeOperation = "soft-light"; x.globalAlpha = 0.16; x.fillStyle = lamp; x.fillRect(0, 0, W, H); x.restore(); } /* somebody as big as a beast is not cut off by the ground in front of it: it is put down again whole, then whoever stands nearer, and whoever is behind it shows through */
     const men = items.filter((o) => o.u), huge = men.findIndex((o) => (o.u.look === "beastRaw" || isHuge(o.u.form)) && !o.u.gone); if (huge >= 0) { men.slice(huge).forEach(({ u }) => { const q = U[u.id]; if (q && q.at && q.a > 0 && !u.held) body(u, q, T, 1); }); men.slice(0, huge).forEach(({ u }) => { const q = U[u.id]; if (q && q.at && q.a > 0 && !u.held) body(u, q, T, 0.5); }); } men.forEach((o) => man(o.u, T, 0, huge >= 0 ? "bars" : true)); sky2(T);

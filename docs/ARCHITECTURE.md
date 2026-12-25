@@ -61,8 +61,11 @@ signature also needs its rule in `combat/traits.js`.
 **Add a recipe or a material (Update 17).** `recipes({ ... })` from `systems/craft.js`, and a row in
 `data/materials.js`. Paying, checking, the bench screen and inheritance already work for any recipe.
 
-**Add a battlefield.** A row in `MAPS` in `tactics/maps.js`: ten rows of tiles, ten rows of heights, and where each side
-starts. List its id under `BY_CTX` or `BY_FOE` to have it used. `node tests/run.cjs grid` checks that nobody is cut off.
+**Add a battlefield.** A row in `MAPS` in `tactics/maps.js`: rows of tiles, rows of heights, and where each side
+starts. A ten by ten field is used when its id is listed under `BY_CTX` or `BY_FOE`. Any other size says itself what it is for, in
+`fit`: kinds of fight and of enemy. `sizeOf` sorts them into small, normal, medium and large, and `mapFor` picks by how many come
+with you. Keep the two sides at most ten rows apart, so that a large field does not mean a long walk. `node tests/run.cjs grid`
+checks that nobody is cut off and that every field is used, and `npm run balance` whether the fights on it are fair.
 
 **Add a habit, a mastery or a hint, or change what beats what.** See "Where to change things" in `docs/V17.md`.
 
@@ -71,6 +74,19 @@ starts. List its id under `BY_CTX` or `BY_FOE` to have it used. `node tests/run.
 **Add a path, a Mangekyo power, a clan technique, an effect or a family project.** See "Where to change things" in `docs/V19.md`.
 
 **Add something a squad lives through, a way to end a feud, or a coat pattern.** See "Where to change things" in `docs/V18.md`.
+
+**Give a clan something to keep, or a goal.** A file in `systems/keeps/` that registers itself with `systems/keep.js`, and a row in
+`data/goals.js`. What a finished goal opens for later lives is in `OPENED` in `systems/openings.js`. Then run `npm run clans` and
+`npm run clanfights`.
+
+**Change who takes after whom.** What is handed on is in `core/genes.js`, and who is related to whom is in `core/kin.js`. Bloodlines are
+in `data/bloodlines.js`. Then run `npm run genes`.
+
+**Add an art that takes a family.** A row in `FAR` in `data/farArts.js`, and its checks in `CHECKS` in `systems/farArts.js`, in the same
+order as `asks`. From there it is an ordinary path. Its techniques go into `data/techniques.js`. Then run `npm run far`.
+
+**Make a choice count at the end of a life.** A row in `TURNS` in `data/ways.js`: the scene, and for each answer the way of life it
+belongs to, how much it weighs, and what it says. `systems/ending.js` writes the story from these. Then run `npm run endings`.
 
 **Keep old saves working.** Every version has to open lives from the ones before it. New fields are filled in when they are first needed
 (`ensureCell` is an example), or by a new step in `core/migrate.js`. Never rename or reuse a field. If something cannot carry over,
@@ -85,7 +101,7 @@ button: then `roll(p)`, exactly as shown.
 **Add a haircut, a coat or a scar.** A row in `PARTS` in `data/looks.js` (with `need` if it has to be earned: say how in
 `NEEDS`, and test for it in `EARN`), and its shape: a row of `FRONT` or a line in `back` in `ui/figureHair.js` for
 hair, `ui/figureFace.js` for anything on the head, and `ui/figures.js` for clothes and what is carried. The creator, the mirror, chance and children pick it up on their own.
-`npm test looks` fails if it looks the same as something else.
+`node tests/run.cjs looks` fails if it looks the same as something else.
 
 **Add an eye.** Its colours in `IRIS` and its shape in `drawIris` in `ui/eyeArt.js`, and when somebody has it in `eyesOf`.
 
@@ -121,7 +137,7 @@ checks every technique's label and plays every choice in every scene. `combat` p
 fights without a browser and checks that they are fair. `v14` covers the 14.0 screens.
 `looks` covers faces, eyes, families, the creator and the mirror. `qol` covers time, hints, slots, habits and masteries, `menu` the main menu
 and storage, `inspect` the pointer and the inspect window, and `balance` plays seeded battles and fails outside its limits. `grid` plays whole battles on every map without a browser, and `tactics` plays them in one. `v134` covers the newer
-screens in a browser.
+screens in a browser. `v15` to `v20` each cover what that version added.
 
 ## How a fight runs
 

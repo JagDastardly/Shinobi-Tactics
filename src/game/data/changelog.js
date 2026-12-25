@@ -32,6 +32,7 @@ export const CHANGELOG = [
     "CLANS CAN BE DESTROYED, and so can yours. It takes several wars and a last fight, and giving in always prevents it. If somebody is left, the clan can come back.",
     "STRONG CLANS ARE WATCHED. A village that is afraid of you may ask for somebody from your family to live elsewhere. Agree, refuse, or go and get them back.",
     "MISSIONS ARE ABOUT SOMETHING. What you have to do in a fight belongs to the mission, and some missions are settled without one.",
+    "BATTLEFIELDS OF DIFFERENT SIZES. A squad gets a large field with room to come from the side: a valley, a village square, a ruined castle, a walled estate, a gorge or the ground between two trenches. With one teammate there are two of medium size, and alone you can end up in an alley, a tea house or on a ferry. Eleven new ones in all.",
     "HEADBANDS have the mark of your village, and are worn in six ways. Only shinobi have one. When you leave your village you can scratch it through.",
     "YEARS ARE EASIER TO FOLLOW. The lines in the log say what happened, to whom, and what came of it.",
     "THE TUTORIAL AND THE GUIDE cover everything that is new, with a chapter about your clan.",
@@ -45,6 +46,7 @@ export const CHANGELOG = [
     "Fixed: Uzushiogakure went on having a Kage and fighting wars after it had been destroyed.",
     "Fixed: villages that had been annexed were led by “null”.",
     "Fixed: a character with only a first name gave their children that name as a family name. Children are called after the clan now, or whatever you choose under Family.",
+    "Fixed: in some scenes you could press a choice that you could not pay for or had no time for.",
     "Fixed: after a second marriage, the children of the first one began to look like the new partner.",
   ] },
   { v: "19.1", n: "Earned Strength", items: [

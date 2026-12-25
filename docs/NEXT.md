@@ -4,12 +4,12 @@ Rules for what belongs in the game are in [PHILOSOPHY.md](PHILOSOPHY.md).
 
 | Update | Theme |
 |---|---|
-| 20. Will of Fire | What one life leaves for the next: a system for each of the eight main clans, goals over several lives, playing on as your heir, better writing, strong clans that are hunted, a life with no clan |
+| 20. Will of Fire (released) | What one life leaves for the next: a system for each of the eight main clans, goals over several lives, playing on as your heir, better writing, strong clans that are hunted, a life with no clan |
 | 21. The Scroll of Seals | How you, your family and your village get better: skill trees, what finished lives unlock, discoveries that villages race for |
 | 22. The Five Great Nations | Villages that want different things and act by themselves |
 | 23. The Mission Desk | What a shinobi does for a living: missions with other goals (destroying things too, on maps built for it), careers, an easier first hour |
 | 24. The Hidden Village | The people around you, and what they do without you |
-| 25. Battle Formation | How fights are won: other goals on a field, buildings to defend, fields of different sizes, enemy squads that work together, phones |
+| 25. Battle Formation | How fights are won: other goals on a field, buildings to defend, enemy squads that work together |
 
 ## Built in 20, and used fully in 21: genes
 
@@ -20,6 +20,12 @@ Everybody has two of everything and hands on one of the two (core/genes.js, core
 3. Whether releases are handed on through the same two places instead of by weight.
 4. Whether abilities of a clan (the shadow of the Nara, the sealing of the Uzumaki) can be learned by half of the clan, and at what cost.
 5. What a clan thinks of a child whose blood is mixed.
+
+## Reported by players after 20
+
+- **Bigger fields for team fights.** Done in 20: six large fields for squads, two medium ones and three small ones, up to 14 by 14.
+- **Too few People actions.** Training time is fine. A year has as many actions as it had in 19.1 (`shareOf` in `core/time.js`), but 20 added more that costs a People action, and Duty takes People actions when it runs out. To be measured before anything is changed.
+- **More outfits and hairstyles.** See the wardrobe and the outfit sheet below.
 
 ## Later, without a number yet
 
@@ -52,7 +58,8 @@ Until then: every page is designed at 1240 points and wider, and checked at 390 
 
 - In 20, the goal of a fight belongs to its mission. Before, one of four was picked at random.
 - Destroying things waits for 23: only people can be attacked today, so objects need health and somebody who guards them.
-- Defending a building and fields of other sizes wait for 25: the camera, how enemies think and every balance number assume 10 by 10.
+- Fields of other sizes came in 20. Getting through to the far edge brings one enemy less on a large field, because the way is longer.
+- Defending a building waits for 25.
 
 ## Left out so far
 

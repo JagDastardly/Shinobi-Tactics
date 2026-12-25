@@ -23,6 +23,7 @@
     "clanfights": "node tools/clanfights.mjs",
     "genes": "node tools/genes.mjs",
     "far": "node tools/farArts.mjs",
+    "banner": "node tools/banner.mjs",
     "street": "node tools/street.mjs",
     "paths": "node tools/paths.mjs",
     "growth": "node tools/growth.mjs",

@@ -48,7 +48,7 @@ export function sceneModal(game) {
       {val(d.a, c, s, p).map((o, i) => {
         if (!suits(c, o)) return null;
         const go = () => commit((c2, L2) => answerScene(c2, L2, s, i));
-        const can = o.can ? val(o.can, c, s, p) : true;
+        const can = o.can == null || !!val(o.can, c, s, p);
         return <Option key={i} note={optionNote(c, o)} label={val(o.t, c, s, p)} sub={val(o.s, c, s, p)} disabled={!can} onClick={() => (o.breaks ? game.guard(o.breaks, go) : go())} />;
       })}
     </>

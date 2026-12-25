@@ -4,7 +4,7 @@
 
 > **This is an unofficial fan project.** I do not own Naruto or anything that belongs to it, and this project is not affiliated with or endorsed by the people who do. It is free, it earns nothing, and it is made for fun. Please read the [disclaimer](DISCLAIMER.md), and support the official releases.
 
-![A battle on the paper battlefield, with a squad and Susanoo](docs/screens/battle.jpg)
+![Shinobi Tactics, Update 20: Will of Fire. A grandfather, a father and a daughter stand around a fire, and their ancestors carry torches along the ridge behind the village](docs/screens/will-of-fire.jpg)
 
 ## Play
 
@@ -12,13 +12,36 @@
 
 Your lives are saved in your browser and nowhere else. Before you move to a new version, take a copy under **More, Lives and Saves**.
 
+## New in Update 20: Will of Fire
+
+What you do with your clan and your family now goes on after you.
+
+- **Your clan has something to do.** Each of the eight large clans has a system of its own, such as the dogs of the Inuzuka or the plans of the Nara, and the other clans share four simpler ones. You decide something about it once a year.
+- **Clan goals take several lives.** Your children go on where you stopped, and a finished goal changes how later lives in that clan can begin.
+- **Play on as your child while you are still alive.** The older character stays in the family.
+- **Children take after both parents,** and a family tree shows whom. Chakra releases are something you are born with.
+- **Clans can be destroyed,** yours included, and the ones who are left can rebuild.
+- **A life with no clan** has a story of its own, and ten rare arts can only be reached by a family.
+- **Large battlefields for squads,** up to 14 by 14, and small ones for fights alone.
+- **New screens** for making a character and for the end of a life, which now tells you what happened in it and why it mattered.
+
+Lives from older versions still open. The full list is in the game, under **Changelog** on the main menu.
+
+| Your clan, and what it asks of you this year | Whom your children take after |
+|---|---|
+| ![The Clan tab of a Nara, with the decision of the year](docs/screens/clan.jpg) | ![A family tree with parents, a husband and three children](docs/screens/family-tree.jpg) |
+| **Choosing a clan** | **A large battlefield for a squad** |
+| ![The clan step of the new character screen](docs/screens/choose-clan.jpg) | ![A squad mission in the Valley](docs/screens/valley.jpg) |
+
 ## What you do
 
-- **Live a whole life.** Academy, exams, promotions, love, children, old age. Then go on as one of your children.
+![A battle on the paper battlefield, with a squad and Susanoo](docs/screens/battle.jpg)
+
+- **Live a whole life.** Academy, exams, promotions, love, children, old age. Then go on as one of your children, before or after you die.
 - **Fight two ways.** A turn-based battlefield with height, facing and a squad, or a classic one-on-one duel.
 - **Lead people with minds of their own.** Teammates trust you or they do not, and they remember how you treat them.
 - **Choose who goes with you:** your squad, your family, old friends and former students, and the techniques they bring.
-- **Build something that lasts.** Found a clan, design its bloodline, raise a compound, and work on projects that take several lives.
+- **Build something that lasts.** Found a clan, design its bloodline, raise a compound, and work on goals that take several lives.
 - **Chase a rare power.** Tailed beasts, Sage Mode, the Eight Gates, the Mangekyo Sharingan. Each is a path of years, with a trial and a cost.
 - **Create your own jutsu.** Choose what it does and how it looks.
 - **Look like yourself.** Everybody is a cut-paper figure, and you design your own.

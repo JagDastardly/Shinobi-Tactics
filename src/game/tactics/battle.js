@@ -84,7 +84,7 @@ export function begin(p, e, o) {
   const me = place(b, { ...p, id: "hero", hero: true, used: {}, cool: {} }, "p");
   (o.allies || []).forEach((a, i) => place(b, { ...allyFighter(a), id: "ally" + i }, "p"));
   const boss = place(b, { ...e, id: "boss", boss: true, look: e.key }, "e");
-  const n = (o.crowd === undefined ? crowdFor(ctx, e, o.allies || []) : o.crowd) + ({ hold: 1, escape: 2 }[(o.quest || {}).k] || 0);
+  const n = (o.crowd === undefined ? crowdFor(ctx, e, o.allies || []) : o.crowd) + ({ hold: 1, escape: b.h > 11 ? 1 : 2 }[(o.quest || {}).k] || 0);
   /* what the other side brings to match your squad. See ANSWER */
   const H = help(o.allies || []), W = ANSWER[H], PUP = (o.allies || []).some((a) => a.k === "puppet"); b.squad = H; boss.hp = boss.max = Math.round(boss.max * (H ? W.boss : n ? 0.74 : 0.94) * (PUP ? 1.3 : 1));
   for (let i = 0; i < n; i++) {
@@ -103,7 +103,7 @@ export function begin(p, e, o) {
   if (n) say(b, "Bring down " + boss.name + " and the rest will run.", "e");
   const v = view(b, me, boss); opening(v); stash(b, v); if (v.field) paint(b, near(b, boss.x, boss.y, 2, () => true), v.field.k, 40); v.log.forEach((l) => b.log.push(l));
   /* there is usually something lying about */
-  if (ctx.type !== "proving" && roll(bend(55, me.luck || 0))) { const c = near(b, 4 + Math.round(Math.random() * 2), 4 + Math.round(Math.random() * 2), 3, (x, y) => free(b, x, y))[0]; if (c) at(b, c[0], c[1]).loot = true; }
+  if (ctx.type !== "proving" && roll(bend(55, me.luck || 0))) { const c = near(b, (b.w >> 1) - 1 + Math.round(Math.random() * 2), (b.h >> 1) - 1 + Math.round(Math.random() * 2), 3, (x, y) => free(b, x, y))[0]; if (c) at(b, c[0], c[1]).loot = true; }
   return b;
 }
 export function crowdFor(ctx, e, allies) { if (ALONE.includes(ctx.type) || (ctx.rules || {}).solo || ["beastRaw", "classmate"].includes(e.key)) return 0; const h = help(allies); if (!h && allies.some((a) => a.k === "puppet")) return 1; return h ? ANSWER[h].more : e.lvl >= 40 && roll(45) ? 1 : 0; }

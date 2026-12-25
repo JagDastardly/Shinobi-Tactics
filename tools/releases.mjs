@@ -30,7 +30,7 @@ export function person(o = {}) {
 }
 /* one battle on the field, both sides played by the same mind */
 export function field(c, key, o = {}) {
-  const t = g.ENEMIES[key] || g.NAMED[key], ctx = { type: o.type || "bounty" }; const b = T.begin(g.playerFighter(c), g.enemyFighter(t, 1, false, null, false, key), { map: o.map || Mp.mapFor(ctx, key, "konoha"), flip: Math.random() < 0.5, ctx, allies: o.allies || [], crowd: o.crowd }); const list = [{ name: "Strike", kind: "tai", pow: 14, cost: 0, roles: [] }, g.Sh.THROW, ...g.LO.loadOf(c).map((n) => MOVES[n])]; let n = 0;
+  const t = g.ENEMIES[key] || g.NAMED[key], ctx = { type: o.type || "bounty" }; const b = T.begin(g.playerFighter(c), g.enemyFighter(t, 1, false, null, false, key), { map: o.map || Mp.mapFor(ctx, key, "konoha", (o.allies || []).length), flip: Math.random() < 0.5, ctx, allies: o.allies || [], crowd: o.crowd }); const list = [{ name: "Strike", kind: "tai", pow: 14, cost: 0, roles: [] }, g.Sh.THROW, ...g.LO.loadOf(c).map((n) => MOVES[n])]; let n = 0;
   while (!b.over && n++ < 900) { const u = T.advance(b); if (!u) continue; AI.takeTurn(b, u, u.hero ? { list: AI.heroList(b, list), acc: 1 } : {}); } if (!b.over) bad.push("a battle against " + key + " never ended"); return b;
 }
 /* a careful player in a duel */

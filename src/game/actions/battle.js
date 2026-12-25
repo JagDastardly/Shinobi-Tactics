@@ -83,7 +83,8 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   const showIntro = (legendTier > 0 || cinemaOn) && !carry;
   if (c.combat === "grid") {
     const allies = (cx.rules || {}).solo ? [] : Grid.companions(c, cx);
-    setBt(Grid.begin(p, e, { map: mapFor(cx, enemyKey, cx.vid || c.village), flip: roll(50), ctx: cx, vid: cx.vid || c.village, quest: carry ? null : goalOf(c, cx, enemyKey), allies, adv, lines, rules: cx.rules, more: { god: !!(c.cheats && c.cheats.god), guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro, upkeep: (c.reanimated || []).length ? game.reanimUpkeep(c) : 0 } }));
+    const quest = carry ? null : goalOf(c, cx, enemyKey);
+    setBt(Grid.begin(p, e, { map: mapFor(cx, enemyKey, cx.vid || c.village, Grid.help(allies), (quest || {}).k), flip: roll(50), ctx: cx, vid: cx.vid || c.village, quest, allies, adv, lines, rules: cx.rules, more: { god: !!(c.cheats && c.cheats.god), guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro, upkeep: (c.reanimated || []).length ? game.reanimUpkeep(c) : 0 } }));
   } else setBt(begin(p, e, { c, ctx: cx, adv, lines, rules: cx.rules, range: close ? "close" : "mid", more: { ctx: cx, guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro } }));
   if (showIntro) setTimeout(() => setBt((prev) => (prev && prev.showIntro ? { ...prev, showIntro: false } : prev)), 2700);
 }

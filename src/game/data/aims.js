@@ -8,7 +8,7 @@
 export const AIMS = {
   "The Bridge Builder": [{ k: "protect", job: "the engineer you are escorting" }],
   "The Relief Convoy": [{ k: "hold", say: (n) => "The wagons need " + n + " turns to get through the ford. Keep the bandits away from them until then.", end: "The last wagon is through the ford. The bandits can see that there is nothing left to take here, and go.", done: "The bandits did not get past you until the last wagon was through the ford" }],
-  "Supply Depot Sabotage": [{ k: "escape", say: () => "You have what you came to do, and the alarm has gone off. Get to the far edge of the field before more of them come.", end: "You are out. Behind you, the depot burns down.", done: "You got away while the depot burned down" }],
+  "Supply Depot Sabotage": [{ k: "escape", say: () => "You have done what you came for, and the alarm has gone off. Get to the far edge of the field before more of them come.", end: "You are out. Behind you, the depot burns down.", done: "You got away while the depot burned down" }],
   "The Informant": [{ k: "rescue", job: "your informant" }, { k: "protect", job: "your informant" }],
   "The Envoy's Road": [{ k: "protect", job: "the envoy you are escorting" }],
   "The Ceasefire Courier": [{ k: "escape", say: () => "The proposal is in your coat, and you do not have to win this. Get to the far edge of the field.", end: "You are past them, and the proposal is still in your coat.", done: "You got past them with the proposal" }],
