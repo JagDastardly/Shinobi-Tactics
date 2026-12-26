@@ -36,7 +36,7 @@ export const landAt = (c, vid) => (c.world && c.world.lands && c.world.lands[vid
 /* what the tower pays for a mission tracks what bread costs in the market */
 export function landPayMult(c) {
   const Ld = landAt(c, c.village);
-  return (Ld ? Math.max(0.85, Math.min(1.6, Ld.price / 100)) : 1) * (ask("clanPay", c) || 1);
+  return (Ld ? Math.max(0.85, Math.min(1.6, Ld.price / 100)) : 1) * (ask("clanPay", c) || 1) * (1 + ((ask("villageFx", c) || {}).pay || 0) / 100);
 }
 
 export const atWarWith = (c, vid) => ((c.world && c.world.wars) || []).filter((w) => w.years > 0 && (w.a === vid || w.b === vid)).map((w) => (w.a === vid ? w.b : w.a));

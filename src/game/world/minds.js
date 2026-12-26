@@ -1,4 +1,5 @@
 /* People decide: values, goals, plans, trust */
+import { moveBy } from "../core/ethos.js";
 import "../war/warroom.js"; /* load order: keep this line first */
 import { GREAT_VILLAGES, VILLAGES } from "../data/villages.js";
 import { NAMED, folkDead } from "../data/shinobi.js";
@@ -436,7 +437,7 @@ export function hardQDecide(c, L, i) {
   });
   const ph = c.phil || (c.phil = {});
   Object.entries(o.ph || {}).forEach(([k, v]) => { ph[k] = cl((ph[k] || 0) + v, -100, 100); });
-  const O = Q.o[out];
+  const O = Q.o[out]; moveBy(c, x.vid, O.ph);
   const who = (x.voices || []).filter((vc) => vc.opt === out).map((vc) => vc.name);
   const root = chron(c, { cat: "villages", line: c.name, big: kage, txt: vName2(x.vid) + " decides " + Q.short + ": " + O.t.charAt(0).toLowerCase() + O.t.slice(1) + ". " + (out === i ? (kage ? "The Kage, " + c.name + ", decided it." : c.name + "'s voice tipped it.") : c.name + " argued the other way and lost.") + (who.length ? " " + joinList(who) + " argued for it." : "") });
   (O.fx || []).forEach(([k, to]) => instChange(c, x.vid, k, to, [Q.t, "the Kage's office chose: " + O.t.toLowerCase()], { cause: root, by: out === i ? c.name : null }));

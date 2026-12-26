@@ -1,0 +1,96 @@
+@Ninjutsu|Techniques that shape chakra outside of the body.
+0 F Build Up :: You prepare a technique on this turn and release it on your next one, for twice the damage. Enemies can see that you are preparing something.
+A Power
+1 F Wide Technique :: You spread a technique over three tiles next to each other. It is weaker on each of them.
+2 F Two Techniques :: You use two techniques in one turn. You cannot use any on the next one.
+B Teamwork
+1 F Combine :: You add your chakra release to a technique that a teammate next to you is using. It does what both releases do. Wind on their fire, for example, makes it burn on more tiles.
+2 F Hand Over :: You begin a technique and pay for it. A teammate finishes it on their next turn from where they stand, so it can hit somebody whom you could not have reached.
+C Invention
+1 Y Useful at Home :: You use techniques for ordinary work, such as watering fields or heating a forge. You choose whom you help, and they like you more.
+2 Y Change a Technique :: Once a year you change one part of a technique you know, such as its reach, its cost or what it leaves on the ground.
+M F Signature :: One technique becomes your own. You can use it without hand seals, and people recognize you by it.
+@Taijutsu|Hitting, dodging and training the body.
+0 F Push :: Your hits can push an enemy back one tile.
+A Attack
+1 F Series :: You hit three times in one turn. Until your next turn you cannot guard.
+2 F Finish :: You hit an enemy who has fallen or is being held, and they fly three tiles. It takes so much strength that you cannot attack on your next turn.
+B Defense
+1 F Counter :: When an enemy next to you misses you, you can hit back at once.
+2 F Read the Body :: You watch how somebody moves. After two of their attacks you can dodge the third one without fail.
+C Training
+1 Y Contest :: You can take part in contests of strength in other villages. You earn money and become known there.
+2 Y Heavy Weights :: You wear weights for a year. In one fight of your choice you drop them and act twice in that turn. The tile they fall on breaks, and nobody can stand on it any more.
+M F Only My Body :: Once in a fight you use only your body for three turns and no techniques. Nobody can interrupt you in that time, and after each hit you may move one tile.
+@Genjutsu|Illusions that work on the mind.
+0 F False Tile :: You make an enemy believe that a tile is dangerous. For two turns they will not step on it, and have to go around it.
+A Fear
+1 F Worst Memory :: An enemy sees what they fear most and loses their Composure, so they panic and lose a turn. If they had lost it already, they run away from the fight.
+2 F Illusion Inside an Illusion :: Your illusion has a second layer. An enemy who breaks the first one is still caught in the other.
+B Disguise
+1 F Unseen :: An enemy cannot see you until you attack or touch them. Others can still see you.
+2 F Wrong Friend :: For one turn, an enemy takes one of their own people for you. If they wanted to attack you, they attack that person instead.
+C Mind
+1 F Wake Up :: You free yourself or somebody you touch from an illusion.
+2 Y Show a Memory :: You can show somebody one of your memories. They see exactly what you saw, so they believe you.
+M F Wide Illusion :: You use one of your illusions on everybody on the field, your friends included. If you warn your squad one turn earlier, it does not work on them, and enemies may notice the warning.
+@Chakra|How much chakra you have.
+0 F Overcharge :: You pay twice the chakra for a technique. It goes through what is in its way, such as a wall or a person, and hits what is behind it.
+A Outburst
+1 F Pressure :: You let everybody feel how much chakra you have. Weaker enemies stay out of reach for a turn, and stronger ones attack you first.
+2 F Release Everything :: You use all of your chakra in one attack. After it you cannot get any back, from anybody or by yourself, until the fight is over.
+B Support
+1 F Lend Chakra :: You give chakra to a teammate who is next to you.
+2 F Shared Technique Cost :: You and a teammate pay for one large technique together. Neither of you could afford it alone.
+C Endurance
+1 Y Train Longer :: You need less rest than others. Once every few years you can practice two steps in the same year.
+2 M Second Fight :: If you are attacked again on the same mission, you decide how your squad rests before it: everybody gets some chakra back, or one person gets all of it.
+M F Breathe In :: Once in a fight you stand still for a turn and get back half of your chakra.
+@Control|How precisely you use chakra.
+0 F Walk on Water :: You can stand and walk on water and up walls. On the field, deep water does not slow you down.
+A Hands
+1 F One-Handed Seals :: You make hand seals with one hand. You can use a technique while you hold a weapon or an enemy.
+2 F Break Off :: You stop your own technique halfway and get its chakra back. Enemies who prepared for it have wasted their turn.
+B Thrift
+1 F Exact Amount :: If a technique knocks out an enemy with damage to spare, you get back the chakra that was not needed.
+2 F Save Chakra :: You get back the chakra of a technique that misses or is blocked. It works as long as nobody has hit you since your last turn.
+C Craft
+1 Y Precise Work :: You can repair damaged seals and the inside of a puppet without tools. You do it for your own things, or others pay you for it.
+2 F Hide Your Chakra :: Nobody can find you by feeling for chakra. People who see you still know where you are.
+M F Perfect Form :: Each turn you choose one friend. Your techniques pass through them without doing any harm, even if they stand in the middle.
+@Speed|How fast you move and react.
+0 F Move Again :: After you have attacked, you can still move one tile.
+A Attack
+1 F Passing Hit :: You hit one enemy you run past, without stopping.
+2 F Act First :: Once in a fight you act before everybody else. In the following round you act last.
+B Rescue
+1 F Reach a Friend :: When somebody attacks a teammate within three tiles, you can run there at once and take the attack in their place. You can guard against it as if it had been meant for you.
+2 F Out of the Way :: When a technique hits an area, you can carry one person next to you out of it.
+C Travel
+1 M Short Trips :: You travel so fast that a mission in a neighboring country leaves you time for one more thing at home that year.
+2 Y Two Places :: You can keep two jobs in the same year, even if they are in different villages.
+M F Too Fast to See :: Once in a fight nobody can aim at you for two turns. They can only attack a tile and hope that you are on it.
+@Strength|How hard you hit and how much you can carry.
+0 F Throw Objects :: You pick up a rock, a log or a barrel from the field and throw it.
+A Destruction
+1 F Break Through :: You run through a wall, a door or somebody's cover. It is gone for the rest of the fight.
+2 F Break the Ground :: You hit the ground so hard that everybody within two tiles falls down, friends included. They cannot move on their next turn, and neither can you.
+B Protection
+1 F Carry Somebody :: You pick up a teammate who has been knocked out, so that nobody is left behind. While you carry them, you can still walk and fight.
+2 F Hold the Door :: You block one tile. As long as you stand there, no enemy can pass you or push you.
+C Work
+1 Y Heavy Work :: You help to build walls, dams and houses. The village finishes them a year sooner, and you can decide what is built first.
+2 F Heavy Weapon :: You can fight with a weapon that others cannot lift. It hits everybody in front of you.
+M F Bare Hands :: You catch a weapon, an animal or an enemy that comes at you, and throw it wherever you want on your next turn.
+@Intellect|How well you understand people, plans and ideas.
+0 F Recognize a Plan :: After you have watched an enemy for two turns, you see what they will do on their next turn.
+A Command
+1 F Give Orders :: You give up your own action, and a teammate acts right away in your place. Nobody can get more than one extra action in a round.
+2 F Planned Opening :: You choose your squad's first two turns before the fight begins. Your squad acts before every enemy in these turns, but cannot change the plan.
+B Deception
+1 F Bluff :: You pretend to prepare something large. Enemies guard or keep away for a turn.
+2 F Leave a Weak Spot :: You leave an opening on purpose. If an enemy attacks it, you get to act before the attack lands.
+C Study
+1 Y Find a Mistake :: When you read a report or hear a story, you are told if one detail in it is false. You can use that as proof in a trial or a negotiation.
+2 Y Lead a Project :: You can lead a team that works on a discovery for the village. With you as the leader it is ready about a third earlier, or earlier still if you have good helpers.
+M Y Ten Moves Ahead :: Once in your life you choose a great goal, such as making a friend the next Kage. For ten years, one event a year moves it forward or back.

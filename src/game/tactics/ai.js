@@ -8,18 +8,20 @@ import { isBig, limitOf } from "../combat/fight.js";
 import { TERRAIN, alive, at, canStop, dist, flood, reach, unitAt } from "./board.js";
 import { aimOf, covers, inRange } from "./shapes.js";
 import { canLift, questPull } from "./field.js";
+import { seesYou } from "./steps.js";
+import { LEAN } from "./plans.js";
 import { basic, endTurn, forecast, hero, optionsFor, perform, team, walk } from "./battle.js";
 
 const LIKES = { brawler: 1, duelist: 1, berserker: 1, guardian: 2, tactician: 3, trickster: 2, caster: 4, illusionist: 4 };
 const isHit = (m) => ["tai", "nin", "gen", "ken", "wep"].includes(m.kind);
 
 export function think(b, u, list, calm) {
-  const W = (STYLES[u.style] || STYLES.tactician).w; const foes = team(b, u.team === "p" ? "e" : "p"), pals = b.units.filter((q) => q.team === u.team && !q.gone && q !== u); if (!foes.length) return null;
+  const PL = LEAN[u.plan] || {}, W0 = (STYLES[u.style] || STYLES.tactician).w, W = u.plan ? { ...W0, guard: (W0.guard || 1) * (PL.guard || 1), buff: (W0.buff || 1) * (PL.buff || 1) } : W0; const own = u.wrong ? (u.team === "p" ? "e" : "p") : u.team, foes = team(b, own === "p" ? "e" : "p").filter((q) => q !== u && seesYou(u, q)), pals = b.units.filter((q) => q.team === u.team && !q.gone && q !== u); if (!foes.length) return null;
   const r = reach(b, u); const spots = Object.values(r).filter((n) => canStop(b, u, n) && !(b.moved && b.active === u.id && (n.x !== u.x || n.y !== u.y))); /* whoever has walked already stays where they are */ const kit = (list || optionsFor(u)).filter((m) => (m.cost || 0) <= u.ck);
   /* nobody has been touched for a while. Two careful people at opposite ends of a field would stand there for ever, so
      the longer it goes on, the less waiting is worth and the more it matters to be nearer */
   const dull = Math.min(12, Math.max(0, (b.still || 0) - 2 * b.units.filter((q) => alive(q)).length - 2)), wait = 1 - dull / 12;
-  const like = dull > 3 ? 1 : LIKES[u.style] || 2; const ox = u.x, oy = u.y; let best = null; const hurt = u.hp / u.max; const h = hero(b);
+  const like = dull > 3 ? 1 : PL.like || LIKES[u.style] || 2; const ox = u.x, oy = u.y; let best = null; const hurt = u.hp / u.max; const h = hero(b);
   const goal = foes.slice().sort((p, q) => dist(u, p) - dist(u, q) + (p.hp / p.max - q.hp / q.max) * 2)[0]; const f = flood(b, goal.x, goal.y, u.jump);
   const seat = (n) => { const t = at(b, n.x, n.y); const d = Math.min(...foes.map((q) => dist(n, q))); let s = t.h * 1.3 - Math.abs(d - like) * 1.1 - n.c * 0.15; if (t.g && t.g.k === "fire") s -= 9; if (t.g && t.g.k === "mist") s += like > 2 ? 1 : 0; if (t.loot && u.team === "p") s += 5; b.casts.forEach((c) => { if (c.kind !== "echo" && Math.abs(c.x - n.x) + Math.abs(c.y - n.y) <= 2 && (c.kind || c.u !== u.id)) s -= 14; }); if (hurt < 0.3) s += d * 0.9; if (TERRAIN[t.k].deep && u.team === "p") s -= u.ck < 14 ? 12 : 2; if (u.carry && b.quest && b.quest.k !== "rescue") s += d * 1.2; return s + questPull(b, u, n); };
   const offer = (score, n, act) => { const s = (score + seat(n)) * (calm ? 1 : 0.86 + Math.random() * 0.28 * (1.4 - Math.min(1, (u.lvl || 50) / 100))) ; if (!best || s > best.s) best = { s, to: { x: n.x, y: n.y }, act }; };
@@ -31,7 +33,7 @@ export function think(b, u, list, calm) {
         const roles = m.roles || rolesOf(m); const big = m.big || isBig(m);
         (aim.r === 0 ? [u] : foes).forEach((d) => {
           if (!inRange(b, u, d.x, d.y, aim)) return; let s = 0, hits = 0; const many = aim.a !== "one";
-          covers(b, u, d.x, d.y, aim).forEach(([x, y]) => { const q = unitAt(b, x, y); if (!q || q === u || !alive(q)) return; const e = forecast(b, u, q, m, null, many); const worth = Math.min(1.1, e.dmg / Math.max(1, q.hp)) * 52 + e.dmg * 0.12 + (e.kill ? 38 : 0) + (q.hero ? 3 : 0) + (q.boss ? 6 : 0) + (b.quest && q.id === b.quest.id ? 4 : 0) - (q.ghost ? 12 : 0); const v = worth * e.odds / 100; if (q.team === u.team) s -= v * 1.5 + 12; else { hits += 1; s += v; if (q.weaving && (roles.includes("snap") || roles.includes("rattle"))) s += 26; if (e.blocked) s -= 5; if (q.guard && roles.includes("crack")) s += 8; if (roles.includes("pin") && !(q.fx.pin > 0)) s += 3; if (roles.includes("bleed") || roles.includes("poison")) s += 3; if (m.kind === "gen" && q.fx.held >= 3) s -= 12; } });
+          covers(b, u, d.x, d.y, aim).forEach(([x, y]) => { const q = unitAt(b, x, y); if (!q || q === u || !alive(q)) return; const e = forecast(b, u, q, m, null, many); const worth = Math.min(1.1, e.dmg / Math.max(1, q.hp)) * 52 + e.dmg * 0.12 + (e.kill ? 38 : 0) + (q.hero ? 3 : 0) + (q.boss ? 6 : 0) + (b.quest && q.id === b.quest.id ? 4 : 0) - (q.ghost ? 12 : 0); const v = worth * e.odds / 100; if (q.team === own) s -= v * 1.5 + 12; else { hits += 1; s += v; if (q.weaving && (roles.includes("snap") || roles.includes("rattle"))) s += 26; if (e.blocked) s -= 5; if (q.guard && roles.includes("crack")) s += 8; if (roles.includes("pin") && !(q.fx.pin > 0)) s += 3; if (roles.includes("bleed") || roles.includes("poison")) s += 3; if (m.kind === "gen" && q.fx.held >= 3) s -= 12; } });
           if (!hits) return; const k = ["ken", "wep"].includes(m.kind) ? "tai" : m.kind; s *= 0.6 + 0.4 * Math.min(2, W[k] === undefined ? 1 : W[k]); if (m.nature) s *= Math.sqrt(groundMult({ field: at(b, d.x, d.y).g ? { k: at(b, d.x, d.y).g.k } : null }, m.nature)); if (big) s *= 0.62 * (W.weave || 1); if (u.last === m.name && u.team === "e") s *= 0.88; s -= (m.cost || 0) * 0.08; offer(s, n, { m, x: d.x, y: d.y });
         });
       } else if (m.kind === "heal") pals.concat(u).filter((q) => !q.ghost).forEach((q) => { if (!(q === u ? aim.on !== "none" : inRange(b, u, q.x, q.y, aim))) return; const lack = 1 - Math.max(0, q.hp) / q.max; if (q.down ? q.hero || lack > 0.5 : lack > 0.35) offer(q.down ? (q.hero ? 120 : 40) : lack * 34 * (u.kind === "medic" ? 1.4 : 1), n, { m, x: q.x, y: q.y }); });
@@ -65,4 +67,4 @@ export function takeTurn(b, u, o) {
   return "acted";
 }
 /* what the player's own list looks like to the same mind */
-export const heroList = (b, moves) => moves.filter((m) => !["range", "focus"].includes(m.kind) && !limitOf({ p: b.p, used: b.p.used, cool: b.p.cool }, m) && !((b.rules || {}).ban || []).includes(["ken", "wep"].includes(m.kind) ? "tai" : m.kind) && !(m.kind === "buff" && ["izanagi", "baryon"].includes(m.eff)));
+export const heroList = (b, moves) => moves.filter((m) => !["range", "focus"].includes(m.kind) && !m.op && !limitOf({ p: b.p, used: b.p.used, cool: b.p.cool }, m) && !((b.rules || {}).ban || []).includes(["ken", "wep"].includes(m.kind) ? "tai" : m.kind) && !(m.kind === "buff" && ["izanagi", "baryon"].includes(m.eff)));

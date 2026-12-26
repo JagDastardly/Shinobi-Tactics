@@ -1,7 +1,7 @@
 /* How far a technique goes and what it covers, worked out from what it is. A few are set by hand.
    { r: range, a: "one" | "burst" | "line" | "cone" | "ring", s: size, sight, on: "foe" | "friend" | "self" | "tile", dash } */
 import { rolesOf } from "../data/skillRoles.js";
-import { DIRS, at, dirTo, sees, stand, TERRAIN } from "./board.js";
+import { DIRS, at, dirTo, sees, stand, TERRAIN, unitAt } from "./board.js";
 
 export const THROW = { name: "Shuriken", kind: "tai", pow: 9, cost: 0, nature: null, seals: 0, roles: [], thrown: true };
 export const AID = { name: "First Aid", kind: "heal", pow: 34, cost: 0, nature: null, seals: 0, aid: true };
@@ -47,7 +47,9 @@ export function inRange(b, from, x, y, aim) {
   const t = at(b, x, y); if (!t || TERRAIN[t.k].hole) return false;
   const d = Math.abs(from.x - x) + Math.abs(from.y - y);
   if (aim.r === 0) return d === 0;
+  if (aim.on === "tile" && aim.r === 1) return d === 1;
   if (aim.a === "line" || aim.a === "cone") return d >= 1 && d <= aim.r && (from.x === x || from.y === y);
+  if (aim.via) { const o = unitAt(b, x, y); if (o && b.units.some((q) => q.team === aim.via && !q.gone && !q.down && Math.abs(q.x - x) + Math.abs(q.y - y) <= 3 && Math.abs(q.x - from.x) + Math.abs(q.y - from.y) <= 3)) return true; }
   const up = aim.r > 1 ? Math.max(-1, Math.min(2, Math.floor((at(b, from.x, from.y).h - t.h) / 2))) : 0;
   if (d > aim.r + up || (d === 0 && aim.on === "foe")) return false;
   if (aim.r === 1 && Math.abs(at(b, from.x, from.y).h - t.h) > 3) return false;

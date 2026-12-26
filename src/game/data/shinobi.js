@@ -41,7 +41,7 @@ export const ENEMIES = {
      you tracked down the Nine-Tails and fought a jinchuriki called Kenji Mori. */
   /* the Warden of the Iron Vault. Kage-level, and has never lost a prisoner */
   warden: { ...EN("Kurogane J\u016bz\u014d", "Warden of the Iron Vault", 95, 50, "Earth", [["Nine-Ring Iron Seal", 1.4, "nin"], ["Chakra Severance", 1.25, "tai"], ["The Deep Closes", 0, "guard"]], "Thirty years in the Deep and not one of them has ever got past him."), named: true },
-  beastRaw: { ...EN("Rampaging Beast", "Tailed beast", 90, 30, "Chakra", [["Tailed Beast Bomb", 1.35, "nin"], ["Tail Sweep", 1.15, "tai"], ["Chakra Roar", 1.0, "nin"]], "No seal, no host, no reason, no mercy."), named: true },
+  beastRaw: { ...EN("Rampaging Beast", "Tailed Beast", 90, 30, "Chakra", [["Tailed Beast Bomb", 1.35, "nin"], ["Tail Sweep", 1.15, "tai"], ["Chakra Roar", 1.0, "nin"]], "No seal, no host, no reason, no mercy."), named: true },
 };
 
 

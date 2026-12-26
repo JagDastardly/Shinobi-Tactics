@@ -1,0 +1,148 @@
+@Kaguya|Land of Water|Strength, Freedom|Blade, Fist
+about: The clan fights in dances, and everybody learns the same steps, with short swords, chains and spears. About one in six is born with the power to shape their own bones, and does every dance in a stronger form. The rest of the clan is proud of these people and afraid of them. The clan loves fighting, and was almost wiped out when it attacked Kirigakure.
+with: Somebody who can heal you, because the dances take you close to many enemies at once. The Chinoike can use the blood of everybody you have cut.
+0 F Dance of the Camellia :: You stab somebody next to you again and again with a short sword, each time from another side. Whether you hit them or they dodge, they cannot use hand seals on their next turn. ++ You pull the sword out of your own shoulder. It goes through armor, and nobody can take it away from you.
+A Turning
+1 F Dance of the Willow :: You turn between your enemies with a blade in each hand and cut up to two of them who stand next to you. ++ Blades of bone grow from your palms, elbows and knees. You cut everybody who stands next to you, and nobody can hold you while you turn.
+2 F Dance of the Larch :: You spin close to the ground with your blades turned outward. Until your next turn, whoever attacks you from the next tile is cut, and ropes, nets and roots around you are cut too. ++ You spin the same way, with bones sticking out of your whole body. Whoever attacks or holds you from the next tile is wounded, and has to let go of you.
+B Clematis
+1 F Vine of the Clematis :: You throw a chain and dance around an enemy up to two tiles away. It holds them until your next turn. ++ The chain is your own spine. It reaches three tiles, and nobody can cut it.
+2 F Flower of the Clematis :: You put your whole weight into one step and one thrust with a spear. It goes through any guard. You need a turn to prepare it. ++ A drill of the hardest bone grows around your arm. It goes through walls too, but you cannot use that arm again in this fight.
+C Close Steps
+1 F Finger Bullets :: You flick lead balls from between your fingers while you dance, at an enemy up to three tiles away. It interrupts a technique that they are preparing. ++ You shoot the tips of your own fingers, up to four tiles. They go through a guard, and they grow back.
+2 F Catch the Blade :: You let a weapon slide along your arm guard and trap it. Its owner has to let go of it, or stay next to you. ++ You harden the bone under your skin, and the weapon gets stuck there, wherever it hits you. This works against arrows and thrown knives too.
+M F Dance of the Seedling Fern :: You dance through everybody within three tiles of you in a single turn and cut each enemy once. You decide on which of these tiles you stop. ++ You dance the same way, and bones grow as high as trees wherever you have stepped. They stay until the fight is over and wound your friends too. You can sink into one bone and come out of another.
+1 Y The Child in the Cage :: The clan locks up children whose power it fears. When you hear of one, you can open the cage and raise the child, guard the door, or tell the village.
+2 Y Bone Illness :: Some of those who can shape their bones become ill because of it. Once a year you can examine a relative, and early treatment lets them live longer.
+
+@Chinoike|Land of Hot Water|Secrecy, Endurance|Deceiver, Healer
+new
+about: Their red eyes control blood and the iron in it. When a lord in the Land of Lightning died, his wife blamed them, and hired the Uchiha to drive them into a closed valley. They still live there.
+with: A teammate who fights with a blade, because Drain and Blood Dragon need somebody who is bleeding.
+0 F Heavy Blood :: You look at an enemy and take hold of the iron in their blood. For two turns their arms and legs are heavy, and they can move only one tile.
+A Illusions
+1 F Red Haze :: Enemies who look at you see everybody in the same shape. On their next turn they cannot tell friends from enemies.
+2 Y Hidden Order :: Once a year you put somebody you meet under an illusion and give them an order, such as opening a door or stealing a letter. They carry it out later in the year and do not know why.
+B Blood
+1 F Blood Blade :: You form a weapon from your own blood. You decide how much you give for it, and it can be a knife, a sword, or a spear that reaches three tiles.
+2 F Drain :: You draw blood from an enemy who is bleeding, and get back the health that they lose.
+M F Blood Dragon :: You form a dragon from the blood that was lost in this fight. It is one tile long for each person who was wounded. For three turns nobody can pass it, and it bites enemies next to it.
+1 Y The Closed Valley :: The clan still avoids strangers. You can suggest that the valley opens to visitors and trade, and the elders decide.
+2 Y Clear the Name :: Each year you collect a piece of evidence that the clan did not kill the lord. Once you have enough, you show it to his descendants or to the Uchiha. If they believe you, nobody treats the clan as criminals any more.
+
+@Fuma|Land of Rain, Land of Rice Fields|Craft, Trade|Smith, Trader
+new
+about: Two families share this name and may once have been one. Both are known for a giant folding shuriken, and both work for anybody who pays.
+with: Smith, who can put a chakra release into your shuriken.
+0 F Giant Shuriken :: You throw a shuriken as large as a wheel. It flies around cover and comes back on your next turn, and it can hit somebody both on the way out and on the way back.
+A Throwing
+1 F Wire :: You tie a wire to your shuriken. When it comes back, you can steer it to another enemy.
+2 F Hidden Second Shuriken :: You throw two so that the second is hidden behind the first. An enemy who dodges the first one is hit by the second.
+B Close Range
+1 F Catch a Blade :: You hold the shuriken in front of you. If somebody attacks you with a weapon, it gets caught, and they lose it.
+2 F Bomb on a Blade :: You fix a paper bomb to the shuriken. It explodes at the tile where the shuriken turns around.
+M F Spinning Guard :: Your shuriken circles around you for three turns. It cuts enemies who come next to you and stops thrown weapons.
+1 Y Weapon Workshop :: The family makes and sells shuriken. Each year you decide who gets the best one: a friend, the village, or a customer who pays well and does not say what it is for.
+2 Y Work for Several Lords :: Your relatives live in several countries. You can take missions from each of them without being called a traitor.
+
+@Shiin|Land of Rice Fields|Duty, Secrecy|Deceiver, Monk
+new
+about: They can erase memories. Many of them later serve Otogakure, whose leader wants nobody to know where his hideouts are.
+with: Deceiver. An enemy who has forgotten where you are cannot tell you from a clone.
+0 F Forget :: An enemy forgets what happened in the last turn. They no longer know where you are hiding or where you set a trap.
+A In a Fight
+1 F Forget a Technique :: An enemy cannot remember how one of their techniques works. You choose which one, and they cannot use it for two turns.
+2 F Forget the Fear :: When a teammate panics, you take the memory of the last moments from them. They can act normally again.
+B In Secret
+1 M Unnoticed :: Guards who have seen your squad forget it. You can enter a place without a fight.
+2 M No Witnesses :: Enemies who flee or surrender forget who beat them. Nobody takes revenge on you for this fight.
+M Y Erase a Year :: You take a whole year from somebody's memory. They could still find out about it, from letters or from other people.
+1 Y Painful Memories :: People come to you because they want to forget something. Their grief ends sooner, but good memories of the same time are lost as well.
+2 Y Family Records :: The clan writes down everything that it has erased. You can look up old secrets there, and you decide who else may read them.
+
+@Jugo's Clan|No fixed home|Freedom, Strength|Fist, Monk
+new
+about: Their bodies absorb natural energy, which makes them very strong and sometimes sends them into a rage. Many live far away from others to protect them. Some later go to Otogakure.
+with: One friend who stays near you. Without them your strongest steps turn against your own squad.
+0 F Partial Transformation :: One arm changes until your next turn. You choose whether it becomes a heavy fist that breaks a guard or a shield that stops a hit.
+A Rage
+1 F Jet Punch :: Openings in your arm release chakra and throw you forward. You cross three tiles and hit the first enemy in the way.
+2 F Rising Rage :: You become stronger every turn. From the fourth turn you attack the person who is closest to you, even if it is a friend. You can stop on any turn before that.
+B Control
+1 F Trust :: While a good friend stands next to you, you can change your whole body for one turn. You hit much harder, can take more, and still know who your friends are.
+2 F Give Flesh :: You heal a teammate's severe wound with part of your own body. You lose as much health as they get back.
+M F Full Transformation :: Your whole body changes until the fight is over. You hit twice as hard, and hits do half as much to you. In every turn in which no friend stands next to you, you attack whoever is closest, a teammate too.
+1 Y Talk to Animals :: Animals are not afraid of the clan. Birds and other animals tell you what they have seen near your home.
+2 Y Blood for the Marks :: Otogakure uses the blood of your clan to make marks that give its fighters more strength. You can sell yours, refuse, or help people who want to get rid of such a mark.
+
+@Suisho|Land of Rice Fields|Freedom, Craft|Trapper, Artist
+about: They have a bloodline that turns things into crystal. The family has no village of its own, and some of its members work for Otogakure.
+with: A teammate with strong ninjutsu, whose techniques you can send around corners with your crystal.
+0 F Crystal Wall :: You grow a wall of crystal on up to three tiles. It blocks the way until somebody breaks it.
+A Mirrors
+1 F Reflect :: A ninjutsu that hits your crystal bounces off, and you choose the direction.
+2 F Crystal Double :: You create a reflection of yourself next to every crystal on the field. Enemies cannot tell which one is real.
+B Enclosing
+1 F Crystal Armor :: You cover a teammate with crystal. It absorbs the next two hits and then breaks.
+2 F Enclose :: You close an enemy in crystal for one turn. They cannot act, and nobody can hurt them during this time.
+M F Crystal Field :: Crystal grows on every free tile within three steps of you and blocks the way. When a strong attack breaks a piece, everybody next to it is cut, you and your friends included.
+1 Y Preserve :: Things that you enclose in crystal do not change. You can keep medicine or food for years, or a badly wounded person until help arrives.
+2 Y Crystal Cutter :: You make jewelry from crystal. Each year you can sell it, or give a piece to somebody whose friendship you want.
+
+@Tsuchigumo|Own fortress in the Land of Fire|Faith, Duty|Trapper, Sealer
+about: A small clan with its own village and a fort in the mountains. It guards a forbidden technique of enormous power, which is sealed into the body of one member in each generation. The Third Hokage promised to protect them.
+with: Teammates who attack from far away. Once you have learned the step Let Friends Through, they can shoot through your barriers, and enemies cannot shoot back.
+0 F Barrier :: You choose two tiles that are up to four tiles apart and put a wall of chakra between them. For two turns, neither people nor techniques get through.
+A Barriers
+1 F Closed Room :: Your barrier closes around up to nine tiles and stays for four turns. The air in it runs out, and from the third turn on everybody inside loses health.
+2 F Let Friends Through :: Your teammates and their techniques can pass through your barriers.
+B Webs
+1 F Web Line :: You stretch a strong thread between two tiles. The first enemy who runs into it is stuck for a turn.
+2 F Feel the Web :: You feel every step within two tiles of the threads that you have laid out. You know where hidden enemies are, and nobody can surprise you or your squad there.
+M F Release the Power :: In each generation one person carries the forbidden technique, and now it is you. You use a small part of it. It wounds everybody on the field, friends included, and injures you badly.
+1 Y Protect the Carrier :: Once a year you choose guards, traps or a hiding place for the member who carries the technique. This decides how hard it is to kidnap them.
+2 Y Call Konohagakure :: The clan has the Hokage's promise. When it is attacked, you can ask for help, and Konohagakure sends a squad.
+
+@Otsutsuki|Not from this world|Knowledge, Strength|Sealer, Archivist
+about: A clan that came from another world. All chakra comes from them, and they take it back from people and places.
+with: Teammates who fight hand to hand. You absorb the enemies' ninjutsu, and they deal with whoever attacks with fists or weapons.
+0 F Float :: You leave the ground for as long as you like. Water, traps and mud do not affect you, and you can see the whole field.
+A Chakra
+1 F Absorb :: You take in a ninjutsu that is aimed at you and gain the chakra that it cost.
+2 F Release :: You send out a technique that you have absorbed in this fight. It comes from any tile you can see, even from behind the enemy.
+B Space
+1 F Pull :: You draw everybody within four tiles one step toward you, or push them one step away.
+2 F Gate :: You open a gate between two tiles that you can see. For two turns everybody can step through it, your friends and your enemies.
+M F Another Place :: You take one enemy with you to an empty world, where the two of you fight alone. After three turns, or when one of you is knocked out, you both come back.
+1 Y Read the Tablets :: The clan left stone tablets behind. Once in ten years you find one, and it leads you to a forgotten technique.
+2 Y Choose a Side :: The clan wants to take the chakra of this world. If you help it, it gives you power, and everybody here becomes your enemy. If you protect the people here, they trust you, and the clan hunts you.
+
+@Elders' Families|Takigakure|Duty, Secrecy|Sealer, Healer
+invented
+about: Takigakure once punished a man for a failed mission. He killed the village elders and fled with a technique that lets black threads grow in the body. The families of the dead kept a copy of it and guard it, together with the water of the village's great tree.
+with: Healer, because many of your steps cost health.
+0 F Forbidden Technique :: You attack with a technique that the village has banned. It hits as hard as one from the next higher rank, and costs you health as well as chakra.
+A Threads
+1 F Stitch :: Black threads grow in your body. You sew up a wound of your own during a fight, and the bleeding stops.
+2 F Long Arm :: Your forearm flies off on threads and grabs an enemy up to four tiles away. You pull them to you.
+B Water of the Tree
+1 F A Sip of Water :: You drink water from Takigakure's great tree. For three turns your techniques also reach the tiles next to their target, and afterwards you lose health.
+2 M Under the Falls :: You know the caves behind the waterfall. Your squad can leave the village and return to it without being seen.
+M F Second Heart :: You carry the heart of somebody who has died. You can use their chakra release, and you survive one deadly hit, which destroys this heart.
+1 Y Forbidden Scrolls :: Your family keeps the scrolls that are left. You can teach one of them to somebody you trust, or burn it so that nobody can steal it.
+2 Y Seat of the Elders :: The families of the murdered elders have a permanent seat on the village council. You can apply for it.
+
+@Wardens|Kusagakure|Secrecy, Knowledge|Sealer, Speaker
+invented
+about: Kusagakure runs a prison for criminals from many countries. This family guards it, and has learned a lot from the people inside.
+with: The clans that can hold somebody, such as the Nara, so that you have time to tie them up.
+0 F Chakra Lock :: You put a seal on an enemy whom you touch. For two turns, every ninjutsu costs them twice as much chakra.
+A Arrest
+1 F Tie Up :: You tie up an enemy who is being held and has lost half of their health. They are out of the fight, and you can take them prisoner.
+2 F Fire Seal :: You touch an enemy and put the seal of the prison on them. Until the fight is over, it burns them each time they use chakra or try to run away.
+B Knowledge
+1 F Known Style :: You have studied prisoners from one village, which you choose. You recognize that village's techniques while they are being prepared, and can interrupt them.
+2 Y Talk to a Prisoner :: Once a year you spend time with a prisoner. You learn something about their village or a technique that they used.
+M F Closed Cell :: A barrier shuts you in with one enemy for three turns. Neither of you can use ninjutsu in there.
+1 Y Run the Prison :: Once a year you decide about one prisoner. If you set them free, they owe you a favor. If you hand them over, their village does. If you keep them, the prison is paid for them.
+2 Y Diplomat :: Kusagakure lives between stronger countries and sends observers to their talks. You accompany one, and learn what each side really wants.

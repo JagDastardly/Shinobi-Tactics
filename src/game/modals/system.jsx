@@ -1,4 +1,5 @@
 /* modals/system */
+import { LEVELS, setSound, sound, soundLevel } from "../ui/sounds.js";
 import { whistle } from "../systems/falkor.js";
 import React from "react";
 import { smithStock } from "../systems/spoils.js";
@@ -247,7 +248,9 @@ function Options({ game }) {
           {bgMode === "village" ? <VillageArt vid={c.village} c={c} height={150} /> : <EraArt era={c.era} height={150} />}
         </div>
       )}
-      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2">INTERFACE</div>
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">SOUND</div>
+      <SoundChoice />
+      <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2 mt-4">INTERFACE</div>
       <div style={{ color: T.dim, fontSize: 12, marginBottom: 8, lineHeight: 1.5 }}>
         A different arrangement of the whole game. All three open the same Character page.
       </div>
@@ -314,6 +317,9 @@ function Options({ game }) {
   );
 }
 
+/* how loud. Each choice plays itself, so that you hear what you have chosen */
+function SoundChoice() { const [n, set] = React.useState(soundLevel()); return LEVELS.map((l, i) => <Choice key={l} label={l} sub={["No sounds at all.", "Very soft. You only hear it in a quiet room.", "Soft taps of paper and wood, and something of its own when you buy or learn something.", "The same, for quiet speakers."][i]} on={n === i} onClick={() => { setSound(i); set(i); if (i) sound("learn"); }} />); }
+
 /* the same history at two lengths. Simplified is data/patches.js and, before that, the first lines of each version */
 export function changelogModal(game) { return game.modal === "changelog" ? <Changes game={game} /> : null; }
 export function LongShort({ game }) { const { longNotes, setLongNotes } = game; return <div className="ar-tabs ch-parts" role="radiogroup" aria-label="How much detail">{[[false, "Simplified"], [true, "Detailed"]].map(([v, n]) => <button key={n} role="radio" data-notes={n.toLowerCase()} aria-checked={longNotes === v} onClick={() => setLongNotes(v)} style={{ color: longNotes === v ? T.text : T.soft, background: longNotes === v ? T.gold + "2e" : "transparent", border: "1px solid " + (longNotes === v ? T.gold : T.line) }}>{n}</button>)}</div>; }
@@ -356,6 +362,7 @@ export function moreModal(game) {
         E("f1", "People You Know", "Everyone, and how close you are", () => setModal("people"), { x: "friends squad teammates sensei rival" }),
         c.rank >= 2 || c.rogue ? E("party", "Who Goes With You", "Choose who fights beside you, and their techniques", () => setModal("party:home"), { x: "squad team companions allies loadout mission party" }) : null,
         c.age >= 6 ? E("f2", "Family", "Marriage, children, the house", () => setModal("family"), { x: "spouse kids match" }) : null,
+        c.age >= 6 ? E("trees", "Your Trees", "Steps you can learn from your clan and in the eight skills", () => setModal("trees"), { x: "skill tree practice learn abilities" }) : null,
         E("f3", "Lineage", "Your family across the generations", () => { setChronTab("line"); setModal("chronicle"); }, { x: "your line ancestors family tree" }),
         E("f4", "Deeds of the Age", "What your family has done", () => { setChronTab("deeds"); setModal("chronicle"); }, { x: "achievements" }),
         E("hub:people", "Trust", "Who trusts you, and who does not", () => { setHub("people"); setModal("hub"); }, { x: "relationships" }),

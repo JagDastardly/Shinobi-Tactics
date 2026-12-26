@@ -16,7 +16,7 @@ places can be used right on their card, and the world comes back to what you
 did years later, tied in the Chronicle to the deed that caused it. See
 `docs/V13.md` for the interface map and the plan.
 
-V17 made it Shinobi Tactics: a main menu with six lives, techniques, habits and masteries that grow with you, and hints (`docs/V17.md`). 17.5 put everything about your character on one page, with a Ninja Way, temperaments, plain names, a tutorial and a Guide (`docs/V17.5.md`). 18 made teammates into people who decide whether to follow you, and let you end a feud yourself (`docs/V18.md`). 19 added paths to rare powers, sealing, your own jutsu and clan techniques (`docs/V19.md`), and 19.1 tied strength to age and work (`docs/V19.1.md`). 20 is about what one life leaves for the next: what each clan keeps, goals over several lives, playing on as your child, genes, and new screens for the beginning and the end of a life (`docs/V20.md`).
+V17 made it Shinobi Tactics: a main menu with six lives, techniques, habits and masteries that grow with you, and hints (`docs/V17.md`). 17.5 put everything about your character on one page, with a Ninja Way, temperaments, plain names, a tutorial and a Guide (`docs/V17.5.md`). 18 made teammates into people who decide whether to follow you, and let you end a feud yourself (`docs/V18.md`). 19 added paths to rare powers, sealing, your own jutsu and clan techniques (`docs/V19.md`), and 19.1 tied strength to age and work (`docs/V19.1.md`). 20 is about what one life leaves for the next: what each clan keeps, goals over several lives, playing on as your child, genes, and new screens for the beginning and the end of a life (`docs/V20.md`). 21 gives every village a culture that can change, trees of steps for clans and skills, contracts with two sides, discoveries, and events on the road that have a cause (`docs/V21.md`).
 
 Since V14.2 everybody has a face. You choose yours when a life begins, change it under **Appearance**, on the Character page,
 and see it on the battlefield, on your wanted poster and in your children. V16 lets you start as nobody and found a clan: a designed bloodline, a compound that burns and is rebuilt, clan wars, and laws against them (`docs/V16.md`). V15 rebuilt how people grow: grades, walls, traits, Destiny, a divided year and legacy points; see `docs/V15.md`. What comes next is in `docs/NEXT.md`. Since V14.3 all of it is drawn as a cut-paper theatre. See `docs/credits` for what was
@@ -91,7 +91,7 @@ tailwind.config.js   scans src/**/*.{js,jsx} for classes used
 tests/               Playwright suites (npm test) and their shared harness
 docs/ARCHITECTURE.md how the code is laid out and how to add to it
 tools/               checks, simulations, and the drawing of the README's banner
-docs/V13.md to V20.md  what each version added and where it is
+docs/V13.md to V21.md  what each version added and where it is
 docs/screens/        the pictures in the README
 ```
 

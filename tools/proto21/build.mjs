@@ -1,0 +1,2 @@
+import {build} from 'esbuild';
+await build({entryPoints:[new URL('page.js',import.meta.url).pathname],bundle:true,format:'iife',outfile:new URL('page/app.js',import.meta.url).pathname,loader:{'.js':'jsx','.json':'json'},logLevel:'error',nodePaths:[new URL('../../node_modules',import.meta.url).pathname],minifySyntax:true,minifyWhitespace:true,charset:'utf8',define:{'process.env.NODE_ENV':'"production"'}});

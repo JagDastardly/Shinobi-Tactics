@@ -1,11 +1,12 @@
 /* The front of the game: every life you have going, each standing on its own small stage, and the way to a new one.
    Whoever you leave is exactly where you left them. */
-import React, { useMemo, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ERA_SKIN, SERIF, T, UI } from "../core/theme.js";
 import { SLOTS, clearSave, downloadSave, livesList, loadSave } from "../core/save.js";
 import { downloadAll, launcher } from "../core/backup.js";
 import { useBring } from "../ui/bring.jsx";
 import { PATCHES } from "../data/patches.js";
+import { LOGO, logo } from "../ui/logo.js";
 import { lookOfLife } from "../ui/figures.js";
 import { vName2 } from "../world/incidents.js";
 import { EraArt } from "../ui/art.jsx";
@@ -17,6 +18,8 @@ import { tourModal } from "../ui/tour.jsx";
 import { guideModal } from "../modals/ways.jsx";
 import { LongShort, Version, lookModal } from "../modals/system.jsx";
 import { CHANGELOG } from "../data/changelog.js";
+
+function Logo() { const ref = useRef(null); useLayoutEffect(() => { const z = 0.43 * Math.min(3, Math.max(1, window.devicePixelRatio || 1)), el = ref.current; el.width = Math.ceil(LOGO.w * z); el.height = Math.ceil(LOGO.h * z); const g = el.getContext("2d"); g.scale(z, z); logo(g); }, []); return <canvas ref={ref} className="tm-logo" aria-hidden />; }
 
 /* the paper stage each village has */
 const STAGE = { konoha: "leaf", suna: "sand", kiri: "mist", kumo: "snow", iwa: "stone", ame: "mist" };
@@ -52,7 +55,7 @@ function Title({ game }) {
       {chakraCanvas}{dropSheet}<NewStyles accent={T.gold} /><HintLayer /><NudgeLayer />
       {!engineOn && <div className="tm-bg" aria-hidden><EraArt era={era} height="100%" /></div>}<div className="tm-shade" aria-hidden />
       <main className="tm-in">
-        <header><span className="tm-kick">THE LONG MISSION</span><h1 style={{ fontFamily: SERIF }}>Shinobi <em>Tactics</em></h1></header>
+        <header><h1 aria-label="Shinobi Tactics"><Logo /></h1></header>
         <nav className="tm-nav" aria-label="Main menu">
           {last && <button className="tm-main" data-do="continue" onClick={() => open(last.n)}><b>Continue</b><span>{last.name}, {last.age}, {last.rank}</span></button>}
           <button className={last ? "tm-btn" : "tm-main"} data-do="new-life" disabled={!free} onClick={() => newLifeIn(free.n)}><b>New life</b><span>{free ? (last ? "The others stay as they are" : "One life, one year at a time") : "All " + SLOTS.length + " places are taken. Delete one first"}</span></button>

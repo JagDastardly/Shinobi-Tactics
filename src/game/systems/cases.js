@@ -16,7 +16,7 @@ import { ask, onHeir, onYear, provide } from "./registry.js";
 import { comingOf } from "./party.js";
 
 export const HARD = { D: 16, C: 28, B: 47, A: 64, S: 80 };
-const PAY = { D: [4000, 12000], C: [15000, 32000], B: [45000, 105000], A: [130000, 290000], S: [380000, 900000] };
+export const PAY = { D: [4000, 12000], C: [15000, 32000], B: [45000, 105000], A: [130000, 290000], S: [380000, 900000] };
 const STAND = { D: 2, C: 4, B: 6, A: 9, S: 14 };
 /* these also make sense before there were villages */
 const OLD = ["olddog", "roof", "goats", "well", "ferry", "bones", "twins", "horses", "medicine", "procession", "famine", "wedding", "boy", "forestfire", "apprentices", "whirl"];

@@ -4,7 +4,7 @@ import { lines } from "../../systems/lines.js";
 import { seen } from "../../core/facts.js";
 import { F, he, him, his } from "./who.js";
 
-const role = (...r) => ({ x }) => r.includes(x.role), temper = (...t) => ({ x }) => t.includes(x.temper), near = (n) => ({ x }) => x.trust >= n, far = (n) => ({ x }) => x.trust < n;
+const role = (...r) => ({ x }) => r.includes(x.role), temper = (...t) => ({ x }) => t.includes(x.temper) || t.includes(x.also), near = (n) => ({ x }) => x.trust >= n, far = (n) => ({ x }) => x.trust < n;
 const all = (...l) => (f) => { let o = {}; for (const g of l) { const r = g(f); if (!r) return null; if (r !== true) o = { ...o, ...r }; } return o; };
 const not = (g) => (f) => !g(f);
 /* something the two of you were in together, not longer than ten years ago */

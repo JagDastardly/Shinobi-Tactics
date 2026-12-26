@@ -28,7 +28,7 @@ export function investitureOverlay(game) {
   const { c, commit } = game;
   return (c.investiture && (() => {
     const iv = c.investiture;
-    const line = iv.how === "seized" ? "Nobody voted. Everybody understood." : iv.how === "founded" ? "You built the thing you are now the head of." : iv.how === "histories" ? "It is in the histories already." : "They said the name and the room did not argue.";
+    const line = iv.how === "seized" ? "You took the office by force, and nobody voted." : iv.how === "founded" ? "You founded the village yourself." : iv.how === "histories" ? "The council elected you, as it says in the histories." : "The council named you, and nobody in the room objected.";
     return (
       <div style={{ position: "fixed", inset: 0, zIndex: 70, background: "radial-gradient(120% 90% at 50% 45%, rgba(12,10,6,.93), rgba(3,4,7,.985))", backdropFilter: "blur(6px)" }}
         className="flex items-center justify-center px-6">

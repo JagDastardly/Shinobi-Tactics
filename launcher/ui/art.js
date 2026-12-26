@@ -1,6 +1,7 @@
 /* The launcher's pictures, cut from the same paper as the game: ui/paper.js and ui/figures.js of the game do the cutting.
    Everything is measured on a stage of 1120 by 700. The sky and the hills go on beyond it, for windows of another shape */
 import { cloud, dk, limb, lock, lt, oval, rnd, scissors, smooth } from "../../src/game/ui/paper.js";
+import { drawFalkor } from "../../src/game/ui/falkor.js";
 import { drawLook, heightOf } from "../../src/game/ui/figures.js";
 
 export const STAGE = { w: 1120, h: 700, side: 420, top: 260 };
@@ -54,25 +55,18 @@ export function anyPicture(g) {
 /* somebody's life, standing: 100 across, 200 down, feet at 188 */
 export function person(g, look, tall, right, dead) { g.save(); g.fillStyle = "rgba(24,8,26,.34)"; g.beginPath(); g.ellipse(50, 189, tall * 0.2, tall * 0.026, 0, 0, 7); g.fill(); if (dead) g.globalAlpha = 0.55; g.translate(50, 188); drawLook(g, look, tall / heightOf(look, 1), { up: false, right }, {}); g.restore(); }
 
-/* ---------- the owl ----------
-   A sheet of 200 by 200 with the feet at 100, 150, and s the height. st: sleep, stand, blink, letter, fly, flap, rain */
-export function owl(g, st) {
-  const x = 100, y = 150, s = 92, up = st === "fly" || st === "flap", shut = st === "sleep" || st === "blink", C = scissors(g, s * 1.7), B = "#9c6640", D = "#6d4330", L = "#f4e3c0";
-  g.save(); if (up) { g.translate(x, y - s * 0.4); g.rotate(-0.14); g.translate(-x, -(y - s * 0.4)); }
-  C.cut(smooth([[x + s * 0.1, y - s * 0.3, 1], [x + s * 0.52, y - s * 0.16], [x + s * 0.62, y - s * 0.02, 1], [x + s * 0.4, y - s * 0.02], [x + s * 0.08, y - s * 0.08, 1]]), D);
-  if (st !== "sleep") { C.cut(limb([[x - s * 0.5, y - s * 0.34], [x + s * 0.5, y - s * 0.78]], [s * 0.15, s * 0.15]), "#e9d3a0"); [[-0.5, 0.34], [0.5, 0.78]].forEach(([a, b]) => C.cut(oval(x + a * s, y - b * s, s * 0.05, s * 0.1, -0.4), "#c4503c")); }
-  if (up) [-1, 1].forEach((m) => { const f = st === "flap" ? (h) => 0.62 - (h - 0.62) * 0.55 : (h) => h; C.cut(smooth([[x + m * s * 0.2, y - s * f(0.62), 1], [x + m * s * 0.66, y - s * f(1.08)], [x + m * s * 0.98, y - s * f(1.02), 1], [x + m * s * 0.88, y - s * f(0.84), 1], [x + m * s * 0.92, y - s * f(0.76), 1], [x + m * s * 0.74, y - s * f(0.62), 1], [x + m * s * 0.74, y - s * 0.54, 1], [x + m * s * 0.3, y - s * 0.34, 1]]), D); C.cut(smooth([[x + m * s * 0.24, y - s * f(0.6), 1], [x + m * s * 0.6, y - s * f(0.94)], [x + m * s * 0.76, y - s * f(0.9), 1], [x + m * s * 0.56, y - s * f(0.62)], [x + m * s * 0.3, y - s * 0.44, 1]]), lt(B, 0.12), { hold: 0.5 }); });
-  else [-0.15, 0.15].forEach((a) => { C.cut(limb([[x + a * s, y - s * 0.1], [x + a * s, y - s * 0.01]], [s * 0.05, s * 0.05]), "#e0953c"); C.cut(oval(x + a * s, y, s * 0.09, s * 0.035), "#e0953c"); });
-  C.cut(smooth([[x, y - s * 0.98], [x + s * 0.3, y - s * 0.86], [x + s * 0.42, y - s * 0.52], [x + s * 0.4, y - s * 0.2], [x, y - s * 0.03], [x - s * 0.4, y - s * 0.2], [x - s * 0.42, y - s * 0.52], [x - s * 0.3, y - s * 0.86]]), B);
-  C.cut(oval(x, y - s * 0.28, s * 0.28, s * 0.22), L, { hold: 0.4 }); [[-0.12, 0.3], [0.02, 0.24], [0.14, 0.31], [-0.03, 0.15], [0.1, 0.17], [-0.15, 0.19]].forEach(([a, b]) => C.cut(lock(x + a * s, y - b * s - s * 0.02, x + a * s, y - b * s + s * 0.035, s * 0.04), "#c08a58", { flat: 1 }));
-  C.cut(smooth([[x, y - s * 0.86], [x + s * 0.17, y - s * 0.9], [x + s * 0.3, y - s * 0.74], [x + s * 0.18, y - s * 0.55], [x, y - s * 0.52], [x - s * 0.18, y - s * 0.55], [x - s * 0.3, y - s * 0.74], [x - s * 0.17, y - s * 0.9]]), L, { hold: 0.4 });
-  [-1, 1].forEach((m) => { const a = x + m * s * 0.145, b = y - s * 0.73; if (shut) { g.save(); g.strokeStyle = "#3a2028"; g.lineWidth = s * 0.028; g.lineCap = "round"; g.beginPath(); g.arc(a, b - s * 0.02, s * 0.06, 0.25, Math.PI - 0.25); g.stroke(); g.restore(); } else { C.cut(oval(a, b, s * 0.07, s * 0.082), "#2a1a26", { flat: 1 }); C.cut(oval(a + s * 0.022, b - s * 0.03, s * 0.024, s * 0.026), "#fffaf0", { flat: 1, plain: 1 }); } C.cut(oval(x + m * s * 0.225, y - s * 0.635, s * 0.05, s * 0.032), "#e8917c", { flat: 1, a: 0.75 }); C.cut(lock(x + m * s * 0.08, y - s * 0.86, x + m * s * 0.33, y - s * (st === "rain" ? 0.86 : 0.97), s * 0.07, m * 0.1), D, { hold: 0.4 }); });
-  C.cut(smooth([[x - s * 0.055, y - s * 0.68, 1], [x + s * 0.055, y - s * 0.68, 1], [x + s * 0.02, y - s * 0.585], [x, y - s * 0.565, 1], [x - s * 0.02, y - s * 0.585]]), "#eaa23c", { hold: 0.4 });
-  C.cut(smooth([[x + s * 0.2, y - s * 0.48, 1], [x + s * 0.5, y - s * (up ? 0.5 : 0.36)], [x + s * 0.62, y - s * (up ? 0.6 : 0.2), 1], [x + s * 0.48, y - s * (up ? 0.4 : 0.18), 1], [x + s * 0.24, y - s * 0.38, 1]]), "#a83a34"); C.cut(smooth([[x - s * 0.4, y - s * 0.54, 1], [x, y - s * 0.46], [x + s * 0.4, y - s * 0.54, 1], [x + s * 0.4, y - s * 0.43, 1], [x, y - s * 0.35], [x - s * 0.4, y - s * 0.43, 1]]), "#c9463c", { hold: 0.7 });
-  if (!up) [-1, 1].forEach((m) => C.cut(smooth([[x + m * s * 0.4, y - s * 0.46], [x + m * s * 0.5, y - s * 0.24], [x + m * s * 0.36, y - s * 0.08, 1], [x + m * s * 0.27, y - s * 0.26]]), D, { hold: 0.6 }));
-  if (st === "letter") { C.cut(box(x + 24, y - 38, 46, 31, -3), "#fbf1d8"); C.cut([[x + 22, y - 38, 1], [x + 47, y - 19, 1], [x + 70, y - 39, 1]], "#eedcb2", { hold: 0.4 }); C.cut(oval(x + 47, y - 20, 6, 6), "#c4503c"); }
-  if (st === "rain") { C.cut(limb([[x + 50, y - 8], [x + 44, y - 104]], [4, 4]), "#4a3428"); C.cut(smooth([[x - 60, y - 88, 1], [x - 38, y - 118], [x + 12, y - 134], [x + 62, y - 122], [x + 94, y - 92, 1], [x + 68, y - 98], [x + 43, y - 90, 1], [x + 16, y - 98], [x - 9, y - 88, 1], [x - 34, y - 95]]), "#c4503c"); [[-9, 88], [43, 90]].forEach(([a, b]) => C.cut(limb([[x + 13, y - 130], [x + a, y - b]], [1, 1.6]), "#8d342c", { flat: 1 })); }
-  g.restore();
+/* ---------- Falkor ----------
+   He is drawn by the game (src/game/ui/falkor.js). A sheet of 200 by 200 with the feet at 100, 150. st: sleep, stand, blink, letter, fly, flap, rain.
+   Here he is old and wise. He brings the updates, and for that he sits on a cloud */
+export function falkor(g, st) {
+  const x = 100, y = 150, s = 88, up = st === "fly" || st === "flap", C = scissors(g, s * 1.7), SKY = ["#6f8fb4", "#86a5c6", "#9db8d2"];
+  const puffs = (l) => l.forEach(([a, b, w, h, c]) => C.cut(cloud(x + a, y + b + (st === "flap" ? 3 : 0), w, h, 9, 0.3), c));
+  if (up) { puffs([[-4, 14, 76, 18, SKY[0]], [26, 10, 46, 17, SKY[1]], [-36, 9, 38, 15, SKY[1]]]); [[-94, -4, 22], [-106, 10, 30], [-92, 22, 18]].forEach(([a, b, w], i) => C.cut(limb([[x + a - (st === "flap" ? 4 : 0), y + b], [x + a + w, y + b]], [1, 3.6]), i === 1 ? SKY[2] : SKY[1], { flat: 1 })); }
+  else { C.cut(smooth([[x - 62, y + 3, 1], [x - 66, y - 7], [x - 40, y - 14], [x + 40, y - 14], [x + 66, y - 7], [x + 62, y + 3, 1]]), "#a83a34"); C.cut(limb([[x - 63, y - 4], [x + 63, y - 4]], [2, 2.4, 2]), "#e9b94a", { flat: 1 }); } /* a red cushion */
+  g.save(); g.translate(x - 4, y + (up ? 4 : -8)); drawFalkor(g, s, { stage: 2, t: st === "flap" ? 0.21 : 0.001, blink: st === "sleep" || st === "blink", ground: up ? SKY[2] : "#c4503c" }); g.restore();
+  if (up) puffs([[-24, 14, 42, 11, SKY[2]], [32, 16, 36, 10, SKY[1]]]);
+  if (st === "letter") { C.cut(box(x + 26, y - 40, 52, 36, -3), "#c4503c"); C.cut([[x + 24, y - 40, 1], [x + 52, y - 17, 1], [x + 79, y - 41, 1]], "#a83a34", { hold: 0.4 }); C.cut(oval(x + 52, y - 19, 7.5, 7.5), "#f0b83c"); C.cut(oval(x + 52, y - 19, 3.6, 3.6), "#c98a1e", { flat: 1 }); }
+  if (st === "rain") { C.cut(limb([[x + 60, y - 2], [x + 52, y - 124]], [4, 4]), "#4a3428"); C.cut(smooth([[x - 66, y - 112, 1], [x - 42, y - 140], [x + 10, y - 150], [x + 66, y - 142], [x + 100, y - 114, 1], [x + 74, y - 120], [x + 47, y - 112, 1], [x + 18, y - 120], [x - 9, y - 110, 1], [x - 37, y - 117]]), "#2f5a8a"); [[-9, 110], [47, 112]].forEach(([a, b]) => C.cut(limb([[x + 13, y - 148], [x + a, y - b]], [1, 1.6]), "#1f3d60", { flat: 1 })); }
 }
 /* the icon of the program and of its window: a giant shuriken in front of the moon, 256 by 256. small: for 32 dots and less, with fewer details.
    tools/icon.mjs cuts it out and writes web/icon.ico and web/icon.png */

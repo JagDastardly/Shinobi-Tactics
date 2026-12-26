@@ -7,10 +7,10 @@
    fail   what is said when it does not work   shut    said about half way, to somebody it will never open for */
 export const THEMES = {
   body: { n: "The Eight Gates", d: "Ask Taijutsu masters about pushing the body past its limits." },
-  wild: { n: "Sage arts", d: "Ask hermits and people who have contracts with animals." },
-  blood: { n: "Bloodlines and eyes", d: "Search family records and shrines." },
-  craft: { n: "Rare releases", d: "Ask shinobi who combine chakra releases." },
-  dark: { n: "Forbidden arts", d: "Ask about cursed marks, seals and tailed beasts." },
+  wild: { n: "Sage Arts", d: "Ask hermits and people who have contracts with animals." },
+  blood: { n: "Bloodlines and Eyes", d: "Search family records and shrines." },
+  craft: { n: "Rare Releases", d: "Ask shinobi who combine chakra releases." },
+  dark: { n: "Forbidden Arts", d: "Ask about cursed marks, seals and tailed beasts." },
 };
 export const PATHS = {
   gates: { n: "The First Four Gates", theme: "body", d: "Limits inside the body that stop it from hurting itself. Opening one makes you stronger and faster for a short time, and damages you.",

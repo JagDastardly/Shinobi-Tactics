@@ -79,7 +79,7 @@ def("promise", { t: (c, s, p) => "The roof of the bathhouse, with " + F(p), d: (
   a: [{ t: "“I will come and get you. Wherever it is.”", e: (c, L, s, p) => { add(c, "kind"); p.rel = cl(p.rel + 14); c.child.vow = "come"; remember(c, p.name, "You promised to come and get me", 9); P(L, F(p) + " made the same promise to you.", "e"); } }, { t: "“We will both be famous.”", e: (c, L, s, p) => { add(c, "bold"); p.rel = cl(p.rel + 8); c.child.vow = "famous"; remember(c, p.name, "You promised we would both be famous", 5); P(L, "“You can be famous,” " + F(p) + " said. “I will be rich.” You shook hands on it.", "g"); } }, { t: "“I will tell you the truth. Always.”", e: (c, L, s, p) => { add(c, "sharp"); p.rel = cl(p.rel + 11); c.child.vow = "truth"; remember(c, p.name, "You promised me the truth", 7); P(L, F(p) + " thought about it. “I will not always like that,” " + F(p) + " said, and shook your hand.", "g"); } }] });
 
 const person = (c, s, rel) => ({ name: s.pn, gender: s.g, rel, alive: true, per: s.per, since: c.year, childhood: true });
-function make(c, s, rel, how) { c.child.friend = { ...person(c, s, rel), how }; chron(c, { cat: "people", line: c.name, txt: c.name + " and " + s.pn + " meet, at " + c.age + "." }); }
+export function make(c, s, rel, how) { c.child.friend = { ...person(c, s, rel), how }; chron(c, { cat: "people", line: c.name, txt: c.name + " and " + s.pn + " meet, at " + c.age + "." }); }
 function foe(c, s, rel) { c.child.foe = person(c, s, rel); }
 
 onYear("growing up", (c, L) => {

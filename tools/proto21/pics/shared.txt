@@ -1,0 +1,209 @@
+# Ninjutsu
+Hold Back = sign 0 8 .8 | orb:o 0 -20 .5
+Wide Technique = flame -22 4 .55 | flame 0 -2 .65 | flame 22 4 .55
+Two Techniques = flame -16 0 .75 | wave 17 6 .65
+Combine = flame 8 2 .8 | gust -14 8 .7
+Hand Over = hand -20 12 .5 .4 | flame 0 -14 .55 | hand 20 12 -.5 -.4
+Useful at Home = house 8 0 .75 | drop -20 10 .5
+Change a Technique = scroll -6 0 .8 | brush 14 6 .75
+Signature = sign 0 0 .9 | spark 20 -20 .5
+# Taijutsu
+Push = hand -16 0 .7 1.2 | arrow 14 0 .6
+Series = fist -14 -14 .5 | fist 4 2 .55 | fist 20 18 .6
+Finish = fist 0 0 1 | boom 26 -14 .4
+Counter = fist -16 -8 .6 | turn 10 12 .65
+Read the Body = shade 0 4 .9 | eye 0 10 .5
+Contest = strike -18 2 .65 | strike:r 20 2 -.65
+Heavy Weights = lift 0 12 .75 | rock:j 0 -20 .5
+No Seals Needed = arm -8 4 .85 | sign 20 -10 .4 | no 20 -10 .4
+# Genjutsu
+False Tile = tile 0 6 .95 | mask:v 0 -12 .45
+Worst Memory = face -10 8 .65 | dream:v 14 -16 .6
+Illusion Inside an Illusion = eye 0 0 1 | whirl:v 0 0 .85
+Unseen = eye 0 -14 .6 | no 0 -14 .42 | shade:l 0 18 .6
+Wrong Friend = shade:e -16 4 .65 | mask 18 0 .6
+Wake Up = shut -6 -12 .6 | eye 6 14 .7
+Show a Memory = pic -8 0 .75 | eye 18 14 .5
+Wide Illusion = moon 0 -12 .55 | halo:v 0 0 1.08 | shade -16 14 .36 | shade 0 18 .36 | shade 16 14 .36
+# Chakra
+Overcharge = orb 0 0 .9 | sparks 0 0 1.05
+Pressure = aura:b 0 0 1 | shade 0 14 .5
+Release Everything = boom:b 0 0 1.1 | stand 0 4 .6
+Lend Chakra = orb:l -8 -10 .65 | hand 8 14 .6
+Shared Technique Cost = orb 0 -14 .6 | stand -18 14 .5 | stand:e 18 14 .5
+Train Longer = sit 0 6 .8 | sun 18 -20 .4 | moon -20 -18 .4
+Second Fight = strike -16 0 .65 | strike:e 14 8 .65 | plus 24 -20 .3
+Breathe In = face -8 2 .8 | whirl:l 20 12 .5
+# Control
+Walk on Water = stand 0 -10 .8 | ripple 0 24 .9
+One-Handed Seals = sign -2 2 .8 | hand:g 22 14 .001 | spark 22 -14 .4
+Break Off = sign -8 6 .75 | no 18 -14 .5
+Exact Amount = drop -2 -4 .7 | scales 6 16 .55
+Save Chakra = bag:b 0 2 .9 | orb:l 0 12 .4
+Precise Work = needle 0 0 .9 | hand -14 14 .45
+Hide Your Chakra = orb:j 0 -2 .8 | cloud 0 16 .75
+Perfect Form = halo:l 0 0 1.05 | beam 0 0 1.05 | stand:e 0 2 .7
+# Speed
+Move Again = run -6 0 .75 | arrow 20 18 .5
+Passing Hit = run -4 2 .8 | boom 24 -14 .45
+Act First = run 4 0 .8 | spark -22 -18 .45 | flag 26 6 .4
+Reach a Friend = run -12 4 .7 | hand:e 20 -6 .55
+Out of the Way = jump:e 10 0 .75 | shuri -20 14 .5
+Short Trips = map 0 4 .8 | run 0 -12 .5
+Two Places = run -18 0 .6 | sign2 0 6 .5 | run 20 0 .6
+Too Fast to See = fast 0 0 1.05 | run:l 8 0 .8
+# Strength
+Throw Objects = rock 0 -18 .6 | lift 0 12 .75
+Break Through = wall 4 0 .85 | fist -10 2 .65
+Break the Ground = fist 0 -16 .65 1.57 | crack:d 0 20 .6 | tile 0 22 .7
+Carry Somebody = stand -4 4 .8 | fall:e 2 -20 .55
+Hold the Door = door 10 0 .85 | strike -14 6 .65
+Heavy Work = basket:u 10 8 .65 | arm -10 -4 .7
+Heavy Weapon = cleaver 0 0 1 .5
+Bare Hands = hand -18 4 .6 .4 | sword 0 0 .75 | hand 18 4 -.6 -.4
+# Intellect
+Recognize a Plan = eye 0 14 .7 | dream -2 -14 .6
+Give Orders = point -8 8 .75 | bubble 14 -16 .5
+Planned Opening = map 0 0 .95 | flag -12 -10 .4
+Bluff = mask -10 2 .8 | bubble:y 18 -14 .5
+Leave a Weak Spot = shield 0 0 .95 | crack 0 0 .75
+Find a Mistake = scroll -6 0 .8 | glass 14 10 .65
+Lead a Project = scroll -14 -4 .6 | hammer 14 6 .65
+Ten Moves Ahead = tiles:w 0 14 .85 | orb:d -12 0 .32 | orb:w 12 0 .32 | hat 0 -20 .5
+# Healer
+Emergency Treatment = hand -6 4 .8 | medic 16 -14 .5
+Extract Poison = arm -6 4 .75 | drop:v 18 -14 .5
+Triage = eye 0 -14 .65 | wrap 0 16 .65
+Work at the Hospital = bed 0 6 .95 | medic 14 -20 .4
+Prevent an Illness = shield:e 0 0 .95 | bugs:v 0 0 .5
+Save a Life = heart 0 -6 .8 | hand 0 18 .65
+# Sealer
+Prepared Seal = tile 0 8 1 | tag 0 -8 .5
+Catch in a Scroll = scroll 0 0 .95 | whirl:v 0 0 .5
+Chain Seals = tag -20 0 .65 -.15 | tag 0 0 .7 | tag 20 0 .65 .15
+House Seal = house 0 0 .9 | tag 0 12 .45
+Keep Something Safe = bag 0 4 .85 | tag 12 12 .45 .2
+Seal a Technique = flame 0 0 .85 | tag 0 6 .6
+# Blade
+Parry = sword -4 0 .9 -.7 | sword 4 0 .9 .7
+Cut Free = rope -8 4 .75 | kunai 14 -4 .8 .6
+Disarm = sword 10 -10 .75 .9 | hand -14 14 .6 | arrow 24 14 .3 -.8
+Settle by Duel = scales 0 -10 .6 | sword -10 16 .55 -1 | sword 10 16 .55 1
+First Cut = edge 0 0 1.05 | spark -14 -16 .45
+Single Combat = halo:r 0 0 1.08 | strike -13 2 .55 | strike:r 13 2 -.55
+# Fist
+Throw = lift -6 12 .7 | jump:r 14 -14 .55
+Follow Up = fist -10 -6 .7 | arrow 14 18 .55
+Human Shield = shade 8 6 .8 | shade:r -12 10 .6 | shuri -28 -16 .35
+Training Group = guard -20 6 .55 | guard:e 0 -4 .6 | guard:r 20 6 .55
+Take the Hit = shade 0 4 .85 | boom -14 0 .5
+Keep Standing = stand 0 0 .9 | wrap 0 4 .35 | sparks 0 -22 .5
+# Trapper
+Tripwire = wire 0 8 1.05 | fall 4 -14 .55
+Attach a Technique = wire 0 14 1 | flame 0 -8 .6
+Drop Net = net 0 0 1
+Secure a House = house 0 -6 .8 | wire 0 22 .8
+Read the Ground = tiles 0 10 .95 | glass 8 -10 .6
+Choose the Battlefield = map 0 4 .95 | kunai 0 -10 .75
+# Scout
+Look Ahead = eye 0 14 .65 | bush 0 -12 .75
+Mark a Target = shade 0 4 .8 | aim 0 0 .95
+Call the Shot = aim -10 -6 .75 | bubble 16 14 .55
+Draw a Map = map -4 0 .9 | brush 16 10 .65
+No Tracks = foot:j -8 -2 .8 | leaf 16 14 .55
+Lead Them Past = bush 0 16 .8 | run -20 -8 .5 | run:e 0 -8 .5 | run:e 20 -8 .5
+# Deceiver
+Leave a Clone = shade:l -12 2 .75 | shade 14 4 .75
+Disguise a Teammate = mask -4 -2 .85 | shade:e 20 14 .5
+Exploding Clone = shade:l 0 6 .75 | boom 0 6 .55
+Spread a Rumor = bubble -12 -10 .6 | bubble:p 14 8 .6
+Borrowed Voice = lips -10 0 .7 | sound 20 0 .75
+Undercover = hat:u 0 -16 .7 | shade:j 0 14 .65
+# Summoner
+Call an Animal = smoke -20 10 .5 | smoke 20 10 .5 | toad 0 4 .85
+Ride = toad 0 14 .85 | sit 0 -16 .5
+Joint Attack = toad -14 6 .65 | sword 20 -4 .75 .3
+Visit the Animals = mount:e 0 -4 .9 | toad 0 18 .5
+Messenger = bird -4 -8 .8 | rolled 8 18 .55
+Pass On the Contract = scroll:o -8 0 .85 | kid 20 14 .5
+# Teacher
+Private Lessons = book 0 14 .7 | shade -12 -12 .45 | kid 14 -12 .45
+Call Out = bubble 6 -6 .8 | strike:e -14 18 .45
+Show How = strike -16 0 .65 | strike:o 18 6 .55
+Difficult Pupil = kid:r 0 4 .8 | bolt -20 -18 .4 | bolt 20 -18 .4
+Exam Preparation = scroll -8 0 .8 | sun:o 18 -14 .4 | kid 18 16 .4
+Found a School = house:r 0 0 .95 | book 0 18 .5
+# Speaker
+Speak for Somebody = bubble 12 -10 .7 | shade -16 10 .6
+Offer Terms = hand -14 4 .65 | scroll 18 0 .6
+Give Courage = bubble:y 0 -14 .65 | heart 0 18 .55
+Pass On a Favor = coin 0 -14 .5 | hand -16 14 .5 .3 | hand 16 14 -.5 -.3
+Settle a Quarrel = shade:r -20 8 .5 | shade:b 20 8 .5 | bubble 0 -14 .55
+Council Seat = hat 0 -10 .75 | bubble 0 18 .5
+# Trader
+Buy Abroad = boat 0 -4 .85 | coin 18 18 .4
+Pay a Ransom = bag -10 0 .75 | bars 18 6 .5
+Local Contact = shade -14 6 .65 | coin 16 -10 .55
+Open a Shop = house:o 0 -2 .9 | coin 0 20 .45
+Lend Money = hand 0 12 .7 | coin 0 -14 .6
+Village Treasurer = scales 0 2 .95 | coin 0 24 .001 | bag 0 16 .45
+# Smith
+Forge a Weapon = anvil 0 14 .85 | hammer 8 -14 .65
+Repair = sword -6 0 .85 .4 | wrap 0 4 .45
+Sharpen for a Friend = edge 0 -4 .9 | sparks 8 10 .6
+Fitted Equipment = armor 0 0 1
+Take Something Apart = wheel -12 -8 .6 | hammer 14 8 .6 | kunai -10 22 .4 1.57
+Masterpiece = sword 0 0 1.05 | sparks 0 -8 1
+# Archivist
+Read the File = scroll -8 0 .8 | face 16 8 .55
+Known Weakness = shade 0 4 .85 | aim 0 12 .45
+Compare Notes = scroll -16 0 .65 | scroll:b 17 0 .65
+Research = book 0 8 .8 | lamp 14 -16 .5
+Write a Report = scroll -6 0 .8 | brush 14 4 .7
+Restricted Files = book:r 0 4 .9 | lock 0 6 .5
+# Artist
+Create a Work = stage 0 0 .9
+Ink Drawing = brush 14 -6 .75 | wolf:d -12 6 .6
+Quick Sketch = scroll -6 0 .8 | face -6 0 .4 | brush 18 8 .55
+Portrait = pic 0 0 1
+Hidden Message = note -10 0 .75 | letter 14 14 .5
+Change Opinions = stage 0 6 .75 | mind 0 -14 .5
+# Grower
+Herb Garden = sprout -14 4 .7 | sprout 14 8 .6 | pool:t 0 26 .7
+Sleeping Smoke = smoke:v 0 4 .9 | leaf 14 -16 .45
+Fast Vines = vine 0 0 1.05 | foot -4 0 .4
+Farm = grain 0 0 1
+Plant a Tree = tree 4 -4 .8 | spade -16 10 .55
+Feed the Village = basket 0 8 .8 | grain 0 -16 .5
+# Monk
+Restore Calm = halo:l 0 0 1.05 | sit 0 4 .8
+Stand Between = hand 0 0 .75 | sword -22 0 .6 | sword 22 0 .6
+Steady Mind = mind 0 -6 .7 | mount 0 18 .7
+Care for the Dying = bed 0 8 .85 | lamp:w 14 -16 .5
+Fasting = bowl:t 0 0 .95 | no 0 -2 .0001 | sun 0 -26 .35
+End a Feud = sword 0 6 .7 -.9 | sword 0 6 .7 .9 | flower 0 -10 .55
+# Fire Release
+Set Alight = tiles 0 14 .9 | fire3 0 -8 .75
+Smoke Screen = smoke 0 0 1.05 | flame 0 24 .35
+Warm the Village = house 0 -6 .8 | flame 0 20 .5
+Growing Fire = flame -24 16 .35 | flame -6 8 .55 | flame 18 -2 .8
+# Wind Release
+Clear the Air = smoke:j 14 6 .65 | gust -8 -6 .8
+Sharp Edge = edge 6 0 1 | gust:l -10 10 .55
+With the Wind = gust:l 0 14 .8 | run 0 -8 .7
+Lift Off = twister 0 12 .75 | jump 0 -16 .6
+# Lightning Release
+Conduct = bolt -8 -8 .75 | ripple:y 4 20 .85
+Numb Hands = hand 0 2 .85 | bolt 0 6 .5
+Restart = heart 0 0 .9 | bolt 0 0 .6
+Call Lightning = cloud:j 0 -18 .8 | bolt 0 12 .75
+# Earth Release
+Raise a Wall = wall 0 -4 .9 | arrow -20 10 .001 | rock -22 22 .4 | rock 22 22 .4
+Shape the Ground = tiles 0 6 1.05 | hand 0 -10 .5
+Build = bridge 0 0 1
+Go Under = tile 0 -2 1 | arrow 0 16 .5 1.57
+# Water Release
+Flood the Ground = tiles:b 0 6 1.05 | wave 0 -6 .6
+Current = wave -4 -6 .7 | arrow 6 20 .6
+Bring Water = drop -12 -4 .7 | grain 16 8 .6
+Mist = cloud 0 -14 .7 | cloud:l -12 8 .7 | ripple:w 6 22 .8

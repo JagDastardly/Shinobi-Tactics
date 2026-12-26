@@ -1,6 +1,7 @@
 /* The techniques you walk in with. How many is core/slots.js: it grows with rank, and some people hold more.
    c.load is what the player chose; empty places are filled with the best of what is left, so a new technique is
    never hidden by an old choice. c.sig is the one technique that is yours: { j, t, n }. */
+import { ask } from "../systems/registry.js";
 import { MOVES } from "../data/jutsu.js";
 import { rolesOf } from "../data/skillRoles.js";
 import { TWISTS } from "../data/passives.js";
@@ -16,7 +17,7 @@ export function bestLoad(c, start) {
   const max = techSlots(c), known = fightable(c); const out = (start || []).filter((n) => known.includes(n)).slice(0, max);
   const s = c.stats || {}; const worth = (n) => { const m = MOVES[n], g = group(m); const st = { tai: s.tai, nin: s.nin, gen: s.gen, heal: s.con, buff: 60 }[g] || 40;
     let w = (m.pow >= 900 ? 120 : m.pow || 42) * (0.5 + st / 120) - (m.cost || 0) * 0.6;
-    if (g === "gen") w = w * 1.2 + 22; if (g === "buff" && m.eff === "evade") w += 24; if (g === "buff" && m.eff === "acc") w += 6;
+    if (g === "gen") w = w * 1.2 + 22; if (m.op) w = m.quiet ? 34 : 26; /* a step that does something of its own is brought along when somebody chooses it */ if (g === "buff" && m.eff === "evade") w += 24; if (g === "buff" && m.eff === "acc") w += 6;
     if ((c.natures || []).includes(m.nature)) w *= 1.15;
     const have = out.filter((x) => group(MOVES[x]) === g).length; w *= [1.9, 1.15, 0.9, 0.7, 0.5, 0.4][have] || 0.3;
     if (g === "buff" && out.some((x) => MOVES[x].kind === "buff" && (MOVES[x].eff || "atk") === (m.eff || "atk"))) w *= 0.3;
@@ -37,4 +38,4 @@ export function yours(c, n) {
   if (s && s.j === n) { const t = TWISTS[s.t]; m.base = n; m.roles = rolesOf(m).concat(t.role && !rolesOf(m).includes(t.role) ? [t.role] : []); if (t.f) t.f(m); m.name = s.n || n; m.mine = true; }
   return m;
 }
-export const movesOf = (c) => loadOf(c).map((n) => yours(c, n));
+export const movesOf = (c) => loadOf(c).map((n) => { const m = yours(c, n); return ask("thrift", c, m) || m; });

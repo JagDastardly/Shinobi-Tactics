@@ -6,6 +6,7 @@ import { NINDO } from "../data/nindo.js";
 import { TRAITS } from "../data/gifts.js";
 import { TERMS, TERM_GROUPS } from "../data/terms.js";
 import { chooseTemper } from "../systems/temper.js";
+import { temperOf } from "../systems/nature.js";
 import { canChoose } from "../systems/nindo.js";
 import { WayPick } from "../screens/character.jsx";
 import { TraitCard, traitSay } from "./self.jsx";
@@ -24,11 +25,11 @@ const Say = ({ children }) => <p style={{ color: T.soft, fontSize: 14.5, lineHei
 const Go = ({ l, on, tone, quiet, k }) => <button data-do={k} className="ch-b is-big" onClick={on} style={quiet ? { background: "transparent", color: T.text, border: "1px solid " + T.line } : { background: tone, color: THEME.light ? "#f6f0e0" : ON(), border: "1px solid " + tone }}>{l}</button>;
 
 function Temper({ game }) {
-  const { c, commit } = game; const [id, setId] = useState(null); const late = c.age > 6;
-  return <Ask k="temper" head={late ? "WHO YOU ARE" : "YOU ARE FOUR"} title="What are you like?" tone={T.gold}>
-    <Say>{late ? "Everybody has a temperament now. Choose the one that fits the life you have been living." : "People have started to describe you, and they all say the same thing."} You keep it for life. It opens choices that other people do not get.</Say>
+  const { c, commit } = game; const [id, setId] = useState(null); const late = c.age > 6, two = !!c.temperTwo;
+  return <Ask k="temper" head={two ? "ANOTHER SIDE OF YOU" : late ? "WHO YOU ARE" : "YOU ARE FOUR"} title={two ? "What else are you like?" : "What are you like?"} tone={T.gold}>
+    <Say>{two ? "You are " + TRAITS[temperOf(c)].n.toLowerCase() + ", and everybody knows it. People who know you well have noticed something else. What you have done so far made some of these more likely." : late ? "Everybody has a temperament now. Choose the one that fits the life you have been living." : "People have started to describe you, and they all say the same thing."} You keep it for life. It opens choices that other people do not get.</Say>
     <div className="nd-grid is-3" role="radiogroup" aria-label="Temperament">{c.temperAsk.map((k) => <button key={k} role="radio" aria-checked={id === k} data-temper={k} onClick={() => setId(k)} style={{ border: "1px solid " + (id === k ? T.gold : T.line), background: id === k ? T.gold + "22" : T.panel, color: T.text }}><b style={{ fontFamily: SERIF }}>{TRAITS[k].n}</b><span style={{ color: T.text }}>{traitSay(k, 0)}</span><span style={{ color: T.dim, fontFamily: SERIF, fontStyle: "italic" }}>{TRAITS[k].d}</span></button>)}</div>
-    <div className="ch-acts">{id ? <Go k="temper-go" l={"You are " + TRAITS[id].n.toLowerCase()} tone={T.gold} on={() => commit((c2, L) => chooseTemper(c2, L, id))} /> : <span style={{ color: T.dim }}>Choose one of the three.</span>}</div>
+    <div className="ch-acts">{id ? <Go k="temper-go" l={(two ? "You are also " : "You are ") + TRAITS[id].n.toLowerCase()} tone={T.gold} on={() => commit((c2, L) => chooseTemper(c2, L, id))} /> : <span style={{ color: T.dim }}>Choose one of the three.</span>}{two && <Go k="temper-no" quiet l={"Only " + TRAITS[temperOf(c)].n.toLowerCase()} on={() => commit((c2, L) => chooseTemper(c2, L, null))} />}</div>
   </Ask>;
 }
 function Born({ game }) {

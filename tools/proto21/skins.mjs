@@ -1,0 +1,3 @@
+/* node skins.mjs: what the people of each land look like, in 4,000 people each */
+import { cultureLook, DRESS } from "./cultures.js"; import { SKINS } from "../../src/game/data/looks.js"; const N = 4000, B = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return r * 0.3 + g * 0.59 + b * 0.11; };
+console.log(SKINS.map((s, i) => i + ":" + s + ":" + Math.round(B(s))).join(" ")); for (const v of Object.keys(DRESS)) { const c = Array(SKINS.length + 1).fill(0); for (let i = 0; i < N; i++) { const l = cultureLook("sk" + i, { vid: v, gender: i % 2 ? "f" : "m" }); const k = SKINS.indexOf(l.skin); c[k < 0 ? SKINS.length : k]++; } console.log(v.padEnd(7), c.map((x) => String(Math.round((x / N) * 100)).padStart(3)).join(" ")); }

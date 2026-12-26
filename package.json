@@ -1,6 +1,6 @@
 {
   "name": "shinobi-tactics",
-  "version": "20.1.0",
+  "version": "21.0.0",
   "private": true,
   "license": "MIT",
   "author": "JagDastardly",
@@ -38,7 +38,10 @@
     "people": "node tools/people.mjs",
     "release": "node tools/release.mjs",
     "launcher": "node launcher/build.mjs",
-    "icon": "node tools/icon.mjs"
+    "icon": "node tools/icon.mjs",
+    "trees": "node tools/trees.mjs",
+    "teaching": "node tools/teaching.mjs",
+    "hear": "node tools/hear.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

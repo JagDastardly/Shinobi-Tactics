@@ -18,6 +18,37 @@ Shinobi Tactics is a life in the shinobi world. You are born, grow up, choose wh
 12. **Old lives keep working.** Every old save opens and plays on. When a change takes something away, it says so and gives something in return.
 13. **It is tested before it is kept.** Rules are run through simulated lives. Screens are shown to somebody who has never seen the game, and are redone if that person cannot say what they are for.
 
+## Stories that grow out of causes, in the words of the maintainer
+
+> "We want everything tying together so every aspect of this game creates believeable procedural stories rather than just outputting random nonsense."
+
+This is where the whole game is going, and no single update finishes it. Every new system is measured by it.
+
+- **Nothing happens without a cause that the game already knows.** An event looks for its reason in this life first: a feud and what it is about, a debt, a war, a shortage, what a country cares about, somebody you once helped or beat, how you treat your own people. If there is no reason, there is no event. Chance only decides which of the things that could happen does.
+- **The cause is in the text.** Who, why, since when. "They have recognized Shikori, because the Nara and the Kamizuru have been in a feud since 981" is a story. "You are attacked by strangers" is noise.
+- **People have business of their own.** A clan with an old score does not care about your mission. It uses the day on which one of you is outside the walls.
+- **Everything leaves something behind that later events can find.** A fight on a road is remembered by a family, a gift by a town. Write it down as a fact, with names and a year, so that another system can use it. An heir inherits these facts too.
+- **Places are somewhere.** A road goes through a real country, with its land, its laws, its culture and what it is short of this year.
+- **Villages, clans and countries are made of what happened to them.** What a village does follows from what it cares about now, and that comes from its clans, its politics and the people with influence. It never follows from its name. Konohagakure can become cruel, and Kirigakure can become kind, if somebody works on it for long enough.
+- **The next system does not start from nothing.** Before building something new, look for what already knows part of the answer (`clanRel`, `vendettas`, `world.lands`, `ethos`, `road`, `journeys`, the Chronicle), and use that.
+
+A question to ask of every event: could the player explain to a friend why this happened, and what it could lead to?
+
+## Intuitive depth, in the words of the maintainer
+
+This is the measure for everything else on this page. Where a rule above seems to ask for less, this comes first.
+
+> "We want to make sure this is extensive in features and testing so that everything is quality assured and feels replayable without always turning out the same. Replayability, meta progression, and immersion are all important under the intuitive depth philosophy. Intuitive means it makes sense how to navigate things and that everything is clear on a first read with no vagueness (without sacrificing some mystique and hidden numbers and whatnot), but depth means that the systems shouldn't be pruned just because there's too much, but rather because something doesn't belong or add anything. We always want to prioritize the depth, interactivity, and interconnected nature of mechanics. If something feels like sensory overload or too much information, rather than cutting we need to see how we're presenting it and if that can be optimized without cutting the content unless it truly doesn't belong."
+
+What follows from it:
+
+- **Too much on a screen is a question of order, not of amount.** First what matters now, then what could come next, then everything. Nothing is cut because a list is long.
+- **Cut only what does not belong:** it changes nothing, it repeats something else, or nothing else in the game touches it.
+- **Every new thing touches at least two others** that exist already.
+- **Two lives with the same start must be able to end differently,** and the reasons can be read afterwards.
+- **Hidden is allowed, vague is not.** A number, a chance or a secret can be hidden. A sentence that nobody can understand cannot stay.
+- **Fresh readers see it before the maintainer does,** and measured runs come before both.
+
 ## How strong is strong
 
 | Grade | Who |

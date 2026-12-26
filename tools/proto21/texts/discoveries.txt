@@ -1,0 +1,160 @@
+@Medicine|Healing people, and keeping them healthy.
+# 1|How are the wounded treated on the field?
+- Bandages and Herbs|Endurance,Craft|Somebody in every squad can stop a bleeding without chakra. It works on animals and villagers too, and you can collect herbs for them.
+- Healing Palm|Compassion,Knowledge|People with good chakra control can close wounds with their hands. You can be healed in the middle of a fight, or learn it yourself. A healer has less chakra left to fight with.
+# 2|Where do sick people go?
+- Village Hospital|Compassion,Order|One hospital treats everybody. Injuries heal within a season, and you can work there.
+- Clan Healers|Community,Secrecy|Each clan treats its own people, and faster than a hospital could. Without a clan you have to ask one for help, and you owe it a favor.
+- Traveling Doctors|Freedom,Trade|Doctors go from place to place. You can travel with one for a year and learn medicine from other countries.
+# 3|How do doctors keep a squad alive on dangerous missions?
+- Medic in Every Squad|Compassion,Duty|Every squad can take a medic along, and so can yours. If you are badly wounded on a mission, you are much less likely to die.
+- Antidote for Every Poison|Craft,Knowledge|Doctors look for a cure for each poison. If you bring them a sample from a mission, they can cure you and everybody else of it from then on.
+- Soldier Pills|Strength,Endurance|A pill gives back all chakra in the middle of a fight. Somebody who takes too many becomes ill.
+# 4|What can medicine do that it could never do before?
+- Replaced Limbs|Craft,Knowledge|A lost arm or leg can be replaced, so it no longer ends your career. The new one needs care every year.
+- Healing the Mind|Community,Compassion|Doctors treat fear and grief. You recover from a war sooner, but you stay off missions for a season.
+- Stronger Bodies|Strength,Secrecy|You can let doctors make your body stronger. It takes ten years off your life. Other villages must not hear of it, and whoever tells them is punished.
+# 5|What should medicine do in the future?
+- Grown Organs|Knowledge,Freedom|Organs are grown from a person's own cells. You live about ten years longer if your family can pay for it.
+- Illnesses Found Early|Order,Compassion|From the age of 8, every child is examined once a year. You learn which illnesses run in your family, and the village may refuse to train a child who is ill.
+- Copied Bloodlines|Strength,Knowledge|Doctors can give somebody a bloodline that they were not born with, and that includes you. The clan that it was taken from becomes your enemy.
+@Sealing|Storing, blocking and binding with written seals.
+# 1|What are seals used for?
+- Storage Scrolls|Trade,Craft|You carry large objects in a scroll, and can take one more item on a mission.
+- House Seals|Secrecy,Community|A seal at the door tells you who came in while you were away.
+# 2|How does the village protect itself?
+- Barrier Around the Village|Order,Duty|A barrier reports everybody who crosses it. Nobody can attack the village by surprise, and nobody can leave it unseen, not even you.
+- Seals on the Skin|Strength,Secrecy|Members of secret units wear a seal that stops them from talking about their work. If you join one, you cannot tell your family.
+- Protective Charms|Faith,Compassion|Temples give out charms. You can take one with you on each mission, and it stops one hit.
+# 3|What happens to a tailed beast?
+- Sealed in a Person|Strength,Duty|Somebody carries the beast. It could be a child you know, and people will be afraid of them.
+- Sealed in an Object|Order,Faith|The beast is kept in a jar or a temple, and nobody has to carry it. It can be stolen, and you may have to guard it.
+- An Agreement with the Beast|Freedom,Compassion|Somebody talks to the beast until it agrees to live near the village. You can be the one who tries, and it can take a lifetime.
+# 4|What is the strongest thing a seal can do?
+- Marked Places|Freedom,Knowledge|You can jump to a place you have marked. Your squad gets home from a mission at once, if the mark still exists.
+- Summoned Help|Community,Trade|If your squad is in danger, it can call another squad to its side. In some years it is your turn to be on call.
+- Locked Techniques|Order,Secrecy|A dangerous technique can be sealed for good. You can have one banned that has hurt you, and others can have yours banned.
+# 5|What should seals preserve?
+- Chakra Batteries|Craft,Trade|Machines run on stored chakra. You can sell yours, and people with little chakra can use techniques with a tool.
+- Stored Memories|Knowledge,Community|A person can leave memories behind in a seal. Your descendants can ask them for advice.
+- The Seal of the Dead|Faith,Duty|The village seals the bodies of its dead. No enemy can bring back your relatives and make them fight against you.
+@Weapons|Blades, tools and armor.
+# 1|Where do weapons come from?
+- Smiths for Everybody|Craft,Trade|Smiths sell to everybody. Good weapons cost half as much, and somebody can repair yours.
+- Family Weapons|Duty,Endurance|Each family makes its own and passes them on. An inherited weapon is better than a bought one.
+# 2|What does every shinobi carry?
+- Paper Bombs|Strength,Craft|Every Genin gets paper bombs. Fights are over sooner, and more people are hurt.
+- Wire and Smoke|Secrecy,Freedom|Every Genin learns to set traps and to disappear. It is easier to leave a fight.
+- Uniform Vests|Order,Community|From Chunin on, you wear a vest that stops one thrown weapon in each fight. Enemies can see your rank by it, and they attack the leader first.
+# 3|How do you win against a stronger village?
+- Chakra Blades|Knowledge,Strength|A weapon can hold your chakra release, for example fire. You can learn the first step of the Blade tree or the Smith tree without a teacher.
+- Puppets|Craft,Endurance|Anybody can learn to control a simple puppet. It takes hits in your place.
+- Poisoned Weapons|Secrecy,Endurance|Small wounds become dangerous. Other villages will use poison against you as well.
+# 4|How does the village make missions safer?
+- Light Armor|Compassion,Duty|You can wear armor without being slowed down. You carry one item less.
+- Two Squads per Mission|Community,Duty|Two squads go on every dangerous mission. It is safer, and you get half of the pay.
+- Refuse the Worst Missions|Compassion,Freedom|The village turns down the most dangerous missions. Fewer people die, and it takes longer to be promoted.
+# 5|Do people still need ninjutsu?
+- Ninja Tools for Everybody|Trade,Knowledge|Somebody without talent can use a tool that contains a technique. You can too, and old clans will think less of you.
+- Tools That Block Chakra|Order,Strength|The police can switch off chakra in a room. If you are arrested, you cannot fight your way out.
+- Tools Only for Emergencies|Faith,Duty|You may use a tool that contains a technique only if somebody's life is in danger. Everybody trains more instead, so your own techniques get a little better every year.
+@Intelligence|Finding things out, and keeping them secret.
+# 1|How does news travel?
+- Messenger Birds|Freedom,Trade|A letter reaches another country in a few days. You can stay in touch with friends abroad.
+- Coded Scrolls|Secrecy,Order|Only your own side can read your letters. You can work as somebody who breaks the codes of others.
+# 2|How do you learn about other villages?
+- Open Embassies|Community,Compassion|Each village sends an ambassador. You can become one, and you hear about quarrels before they turn into wars.
+- Spies Under False Names|Secrecy,Duty|Agents live in other villages for years. You can become one.
+- Bought Information|Trade,Freedom|You can buy a report before a mission. One in four is wrong.
+# 3|How do you find an enemy?
+- Sensor Teams|Community,Knowledge|People who can feel chakra watch the borders. You are warned a turn before an ambush, and with good control you can join them.
+- Files on Everybody|Order,Secrecy|The village keeps a file on every known fighter. You know one technique of each enemy, and somebody has a file on you.
+- Tracking Animals|Craft,Freedom|Dogs, insects and birds follow a trail for days. You can train one, and people who flee are found more often.
+# 4|What happens to prisoners?
+- Reading Memories|Knowledge,Secrecy|Specialists read the memories of prisoners, and nobody can lie to them. Some people never recover from it, the innocent ones too. If another village has such specialists and captures you, it can happen to you.
+- Fair Trials|Order,Compassion|A court decides what happens to each prisoner. If you or a friend are captured, the other village treats you better as well.
+- Exchange|Trade,Community|Prisoners are exchanged. If you are captured, you are home within a year, and the enemy gets somebody back too.
+# 5|Who may know what?
+- Only the Leader Knows|Secrecy,Duty|Only the leader of a squad knows what a mission is really for. Nobody else can betray it, and if you are not the leader, you hear it when it is over.
+- Watched Streets|Order,Strength|Cameras watch the whole village. If somebody robs or attacks you, you nearly always learn who it was. In return, it is very hard for you to meet somebody in secret.
+- Open Archives|Freedom,Knowledge|Old secrets are published. You can find out what really happened to your family.
+@Teaching|How people learn, and who may.
+# 1|Who teaches children?
+- Parents and Uncles|Community,Duty|You learn from your relatives. You can learn only what somebody in the family knows, and you learn it faster if they know it well.
+- Monks|Faith,Knowledge|Temples teach reading, calm and chakra control to every child who asks. You can learn there even if nobody in your family can teach you.
+# 2|What does a school look like?
+- The Academy|Order,Compassion|Every child can go to school. Without a clan, you learn the first steps there that otherwise only a family could teach you.
+- Apprentices|Craft,Freedom|You follow one shinobi from the age of 8. What you learn depends on who it is.
+- Survival Tests|Strength,Endurance|At 8 you spend a month in the wild with your class. If you come back, you are stronger than other children. Some die there.
+# 3|How is a squad put together?
+- One of Each Kind|Community,Knowledge|A squad gets one fighter, one thinker and one medic. You are placed by what you do best, and your teammates can do what you cannot.
+- Friends Together|Freedom,Compassion|You choose for yourself with whom you form a squad. You trust each other from the first day.
+- Rivals Together|Strength,Order|The best and the worst of a class share a squad. If you are one of them, both of you improve faster, or you begin to hate each other.
+# 4|Who gets promoted?
+- Promotion by Judges|Community,Knowledge|Several Jonin watch how you decide during an exam. You can lose every fight in it and still be promoted.
+- Promotion by Merit|Duty,Order|Your missions count. No exam can kill you, and you need more years for each rank.
+- Promotion by Combat|Strength,Endurance|Once a year you can challenge somebody of the next rank. If you win, you get the rank. If you lose, you may be injured.
+# 5|What should school teach in peacetime?
+- Many Professions|Trade,Freedom|Pupils can also become engineers, doctors or traders. Fewer become shinobi.
+- Theory of Chakra|Knowledge,Craft|You spend one more year at school. After that, making a technique of your own takes half as long.
+- Old Ways|Faith,Duty|You learn without tools or machines. Your skills last longer when you grow old.
+@Building|Houses, fields and water.
+# 1|Where do people live?
+- Hidden Camps|Secrecy,Freedom|The camp moves twice a year. Nobody can attack what they cannot find, and you own only what you can carry.
+- Walled Villages|Order,Endurance|People stay in one place. You can own a house and fields and have the same neighbors for years, and enemies know where to find you.
+# 2|How is the village fed?
+- Shared Fields|Community,Compassion|Everybody gets the same food. Your family never starves, and you work in the fields for one season a year.
+- Markets|Trade,Freedom|You buy what you need, and you can sell. In a bad year food becomes expensive, and poor families go into debt.
+- Water Works|Craft,Endurance|Canals and wells make dry land useful. A drought does less harm, and everybody has to help build for some years.
+# 3|What is built after a war?
+- Homes First|Compassion,Community|If you lose your house, you get a new one within a year. The walls stay broken for longer.
+- Defenses First|Duty,Strength|Walls and towers are rebuilt at once. People who lost their home live with relatives for some years.
+- Bridges and Roads|Trade,Knowledge|Trips abroad are shorter, and work for traders pays more. Enemy armies arrive sooner as well.
+# 4|What does a rich village build?
+- Theater and Library|Knowledge,Freedom|You can work as a writer or an actor. Your descendants can read or see what you made.
+- Training Grounds|Strength,Duty|Each tree has its own place to practice. Once a year, one season of training counts double.
+- Hot Water and Light|Craft,Compassion|Houses have hot water and electric light. You are ill less often, and fewer families move away.
+# 5|What becomes of the old village?
+- A Modern City|Trade,Craft|Tall houses, shops and many newcomers. A quarter of the people you meet have no clan, and clans have less to say.
+- A Protected Old Town|Faith,Community|The old streets stay as they were. Clans keep their quarters, and newcomers have to live outside.
+- Green Roofs|Endurance,Compassion|Gardens grow on every roof. You can live as a gardener, and the city feeds itself if it is surrounded.
+@Travel|Roads, ships and trade.
+# 1|How do you get to another country?
+- On Foot|Endurance,Freedom|A mission abroad takes a season. You see a lot on the way and meet people.
+- River Boats|Trade,Craft|Goods and people travel by water. You can work on a boat, and robbers wait at the narrow places.
+# 2|Who may enter?
+- Open Gates|Trade,Freedom|Anybody may come in. You find more shops, stories and work, and more thieves and spies.
+- Passes at the Gate|Order,Secrecy|Visitors need a paper. You know who is in the village, and friends from abroad need your request to come in.
+- Guests of a Family|Community,Compassion|Somebody from the village answers for each visitor. If you do and your guest commits a crime, you are punished too.
+# 3|What travels on the roads?
+- Caravans with Guards|Trade,Duty|You can guard traders every season. It is steady pay for a Genin, and you meet people abroad.
+- Shared Money|Order,Trade|Several countries use the same coins. You are paid the same abroad as at home, and your savings are safe if you move.
+- Pilgrims|Faith,Community|People walk from temple to temple. Travelers are safe on these roads, even in a war.
+# 4|How fast can you be somewhere?
+- Railway|Craft,Trade|Neighboring countries are a day away. Missions abroad take less of the year.
+- Fast Ships|Knowledge,Strength|Missions to islands take half as long, and you can serve on a ship.
+- Riding Animals|Freedom,Endurance|Large animals carry squads across any ground, so you need less time for a mission. The Summoner tree gets a new step, with which you call an animal to ride.
+# 5|How close do the villages become?
+- A Union of Villages|Community,Compassion|The great villages decide together. As a Jonin you can vote or speak before a war begins.
+- Free Trade|Trade,Freedom|Anybody can live and work anywhere. Clans spread over several villages.
+- Closed Borders|Secrecy,Endurance|Foreigners cannot learn your village's techniques. You cannot train or marry abroad.
+@Chakra|What people understand about chakra itself.
+# 1|Where does chakra come from?
+- A Gift|Faith,Duty|People pray before they use chakra. If you pray in every season of a year, your techniques cost less chakra in the next one.
+- A Force of the Body|Strength,Knowledge|People train it like a muscle. You can begin training at 5.
+# 2|How is a technique written down?
+- Hand Seals for Everybody|Knowledge,Order|All villages use the same twelve seals. You can learn a technique from a scroll without a teacher, and so can everybody else.
+- Secret Seals|Secrecy,Duty|Every clan uses its own hand seals. Nobody can copy your techniques by watching your hands, and you cannot copy theirs.
+- Learned by Feeling|Freedom,Craft|You learn a technique from a person and not from paper, so you need a teacher for each. Making a technique of your own takes you less time.
+# 3|How many releases should somebody learn?
+- Working Together|Community,Trade|Everybody learns one release, and squads put them together. When yours meets the release of a teammate, for example wind and fire, both do more.
+- Second Release|Knowledge,Strength|You can learn a second release in two years instead of five. Your first one gets better more slowly in that time.
+- One Release, Mastered|Endurance,Duty|Everybody learns one release and no other. You can take its last step five years earlier than people elsewhere.
+# 4|Where can people find more power than their own chakra?
+- Natural Energy|Faith,Freedom|People know how to collect energy from nature. You can learn Sage Mode in this village, which makes you much stronger for a few turns and turns you to stone if you lose control.
+- Inner Gates|Strength,Endurance|The body has eight gates that hold back its strength. You can learn to open them in this village. It makes you far stronger for a short time, and it damages your body.
+- Mind and Dream|Secrecy,Knowledge|People study illusions. The Genjutsu tree gets another step after its mastery, and it can be learned only in this village.
+# 5|What do people do with what they know about chakra?
+- Measured Chakra|Knowledge,Order|A machine shows all your talents at 8. Elsewhere you find out some of them only by practicing. The village sees them too, and may decide what you are trained for.
+- Shared Chakra|Community,Compassion|Many people can lend their chakra to one. You can take part in a battle without being on the field.
+- Quiet Chakra|Faith,Secrecy|Everybody in the village learns to hide their chakra. Enemy sensors cannot find you, and your own sensors cannot find your friends either.

@@ -70,6 +70,8 @@ export function barber(R) {
     if (B.ropes) (up ? [-0.32, -0.21, -0.1, 0.02, 0.13, 0.24, 0.35].map((x, i) => [x * 0.75, -0.42, x * 1.12, 0.42 + (i % 2) * 0.1]) : B.ropes).forEach((q, i) => rope(q, i, 0.12));
     if (!up) (B.locks || []).forEach((q, i) => { if (!roof || q[3] > 0.05) K(roof ? [q[0], Math.max(q[1], -0.18), q[2], q[3], q[4], q[5]] : q, i + 1, { hold: 0.7 }); });
   }
+  /* hair that hangs down at the temples falls over a headband: one lock on each side, from above the cloth to where the longest one ends */
+  function temples() { const B = FRONT[L.hairF]; if (!B || up) return; [-1, 1].forEach((d) => { if (d > 0 && L.hat === "side") return; if (B.sides === 1) { K([d < 0 ? -0.35 : 0.37, -0.34, d < 0 ? -0.42 : 0.44, d < 0 ? 0.85 : 0.82, 0.18, 0.02], 1); return; } const q = (B.locks || []).filter((l) => l[2] * d > 0.28 && l[3] > 0.1).sort((a, b) => b[3] - a[3])[0]; if (q) K([d < 0 ? -0.365 : 0.375, -0.31, q[2], q[3], q[3] > 0.2 ? 0.13 : 0.095, d * -0.04], 1, { hold: 0.6 }); }); }
   const arch = (x, y, a, b, n) => cloud(x, y, a, b, n, 0.13).map(([p, q], i, l) => l[(i + Math.round(l.length * 0.46)) % l.length]).slice(0, Math.round(n * 6 * 0.6));
   const rope = ([a, b, c, d], i, w) => { const x = (a + c) / 2 + (c - a) * 0.24; cut(limb([[a, b], [x, (b + d) / 2], [c, d]], [w, w, w * 0.8]), i, { hold: 0.7 }); if (S.fine) for (let j = 1; j < 6; j++) { const t = j / 6, X = (1 - t) * (1 - t) * a + 2 * t * (1 - t) * x + t * t * c, Y = (1 - t) * (1 - t) * b + t * (1 - t) * (b + d) + t * t * d; line([[X - w * 0.42, Y - 0.01], [X + w * 0.42, Y + 0.02]], 0.016); } };
   const tie = (x, y, r) => S.cut(H(oval(x, y, r || 0.085, (r || 0.085) * 0.8, 0.4)), R.trim || L.neckC, { hold: 0.7 });
@@ -96,5 +98,5 @@ export function barber(R) {
     if (k === "braid") plait(up ? 0 : -0.34, up ? 0.3 : 0.34, up ? 0 : -0.5, up ? 1.5 : 1.36, up ? 10 : 9, up ? 0.26 : 0.22); if (k === "trio") (up ? [[-0.28, -0.42], [0.0, 0.0], [0.28, 0.42]] : [[-0.38, -0.6], [-0.3, -0.4], [0.4, 0.54]]).forEach(([a, b], i) => plait(a, 0.22 + (i === 1 ? 0.08 : 0), b, 1.1 + (i === 1 ? 0.2 : 0), 8, 0.17)); if (k === "braids") { plait(-0.37, 0.24, -0.5, 1.16, 8, 0.2); plait(0.4, 0.24, 0.52, 1.14, 8, 0.2); }
     if (k === "locs") (up ? [-0.4, -0.27, -0.13, 0.0, 0.14, 0.28, 0.41] : [-0.42, -0.34, -0.25, 0.27, 0.36, 0.44]).forEach((x, i) => rope([x * 0.8, 0.0, x * 1.24 + sw, 1.05 + (i % 3) * 0.12], i, 0.13)); if (k === "wrap") { const x = up ? 0 : -0.34, e = up ? 0 : -0.46; cut(limb(m([[x, 0.3], [(x + e) / 2 - (up ? 0 : 0.05), 0.95], [e, 1.62]]), [0.14, 0.17, 0.11]), 0); K([e + sw, 1.5, e + sw, 1.84, 0.14, 0.05], 1); for (let i = 0; i < 6; i++) { const t = 0.12 + i * 0.14, X = x + (e - x) * t - (up ? 0 : 0.03) + sw * t * 0.9, Y = 0.3 + 1.32 * t; S.strip(H([[X - 0.09, Y - 0.03], [X + 0.09, Y + 0.05]]), 0.06 * R.hd, "#ece1c8", { flat: 0, hold: 0.4 }); } }
   }
-  return { front, back, over: ["side", "twin", "twinlow", "braids"].includes(L.hairB) };
+  return { temples, front, back, over: ["side", "twin", "twinlow", "braids"].includes(L.hairB) };
 }

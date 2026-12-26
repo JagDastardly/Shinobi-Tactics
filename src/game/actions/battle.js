@@ -55,9 +55,9 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   }
   if (cx.lvl) tpl = { ...tpl, lvl: cx.lvl };
   /* the desk does not send somebody on their first B-rank against the worst of what is out there */
-  const green = ctx && ctx.type === "mission" && !ctx.beastId ? { C: Math.min(1, 0.92 + (c.missions || 0) * 0.01), B: Math.min(1, 0.84 + Math.max(0, (c.missions || 0) - 4) * 0.009), A: Math.min(1, 0.86 + Math.max(0, (c.missions || 0) - 12) * 0.006) }[ctx.key] || 1 : 1;
+  const green = ctx && ["mission", "contract"].includes(ctx.type) && !ctx.beastId ? { C: Math.min(1, 0.92 + (c.missions || 0) * 0.01), B: Math.min(1, 0.84 + Math.max(0, (c.missions || 0) - 4) * 0.009), A: Math.min(1, 0.86 + Math.max(0, (c.missions || 0) - 12) * 0.006) }[ctx.key] || 1 : 1;
   /* and it matches the job to the person, as far as it can: somebody weaker than the work is sent to the easier end of it */
-  const scale = (ctx && ctx.type === "mission" && !ctx.beastId ? sentTo(tpl.lvl, power(c), ctx.key) : 1) * (adv > 0 ? 0.88 : adv < 0 ? 1.12 : 1) * (EASE[c.fightEase] || EASE.std)[1] * green;
+  const scale = (ctx && ["mission", "contract"].includes(ctx.type) && !ctx.beastId ? sentTo(tpl.lvl, power(c), ctx.key) : 1) * (adv > 0 ? 0.88 : adv < 0 ? 1.12 : 1) * (EASE[c.fightEase] || EASE.std)[1] * green;
   /* anybody without a name of their own gets one here, with a family, a nature and techniques that go with how strong they are */
   const abroad = homes(c).filter((v) => ["konoha", "suna", "kiri", "kumo", "iwa"].includes(v)), near = cx.vid || (cx.type === "patrol" || cx.type === "mission" ? pick(abroad.length ? abroad : ["konoha", "suna", "kiri", "kumo", "iwa"]) : null), who = personFor(enemyKey, { ...tpl, lvl: tpl.lvl * scale }, { name: forced && forced.name, village: near, plain: (forced && forced.auto) || cx.type === "chunin" });
   const e = enemyFighter(who.tpl, 1, false, who.name ? { ...(forced || {}), name: who.name } : forced, eraOf(c).hideVillages, enemyKey);
@@ -82,7 +82,7 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   const cinemaOn = cinema === "max";
   const showIntro = (legendTier > 0 || cinemaOn) && !carry;
   if (c.combat === "grid") {
-    const allies = (cx.rules || {}).solo ? [] : Grid.companions(c, cx);
+    const allies = (cx.rules || {}).solo ? [] : cx.with || Grid.companions(c, cx);
     const quest = carry ? null : goalOf(c, cx, enemyKey);
     setBt(Grid.begin(p, e, { map: mapFor(cx, enemyKey, cx.vid || c.village, Grid.help(allies), (quest || {}).k), flip: roll(50), ctx: cx, vid: cx.vid || c.village, quest, allies, adv, lines, rules: cx.rules, more: { god: !!(c.cheats && c.cheats.god), guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro, upkeep: (c.reanimated || []).length ? game.reanimUpkeep(c) : 0 } }));
   } else setBt(begin(p, e, { c, ctx: cx, adv, lines, rules: cx.rules, range: close ? "close" : "mid", more: { ctx: cx, guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro } }));
@@ -114,7 +114,7 @@ export const STRIKE = { name: "Strike", kind: "tai", pow: 14, cost: 0, nature: n
 export function playerMoves(game) {
   const { c, sealsNeeded } = game;
   const list = [STRIKE];
-  movesOf(c).forEach((m) => { m.full = m.seals || 0; m.seals = sealsNeeded(m); list.push(m); });
+  movesOf(c).filter((m) => !m.op || (game.bt && game.bt.mode === "grid")).forEach((m) => { m.full = m.seals || 0; m.seals = sealsNeeded(m); list.push(m); });
   if (c.eye) list.push({ name: c.eye.t + " (focus)", kind: "buff", eff: "acc", cost: 8, pow: 0, seals: 0 });
   [].concat(ask("keepMoves", c, game.bt) || [], ask("oathMoves", c) || []).forEach((m) => list.push(m)); /* what the clan keeps */
   if (c.curse) list.push({ name: "Curse Mark", kind: "buff", eff: "atk", cost: 14, pow: 0, seals: 0 });

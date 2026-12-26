@@ -22,6 +22,7 @@ import { mapById } from "../tactics/maps.js";
 import { THROW, aimOf, covers, inRange, shapeText } from "../tactics/shapes.js";
 import * as G from "../tactics/battle.js";
 import { heroList, takeTurn, think } from "../tactics/ai.js";
+import { blocked, extraMove, reachOf } from "../tactics/steps.js";
 import { beastOf } from "../actions/battle.js";
 import { WADE, bindOdds, canBind, canLift, moveOf, questText, skyOf } from "../tactics/field.js";
 import { lookOf } from "../ui/figures.js";
@@ -91,13 +92,13 @@ export function Tactics({ game }) {
   }, [bt, c]);
   const why = (m) => {
     if (bt.acted) return "you have acted"; if ((m.cost || 0) > u.ck) return "low chakra"; if (!u.hero) return null;
-    const r = ULT_RULES[m.name]; const kd = ["ken", "wep"].includes(m.kind) ? "tai" : m.kind; if (bt.rules && (bt.rules.ban || []).includes(kd)) return "not in this trial"; if (!r) return null;
+    const r = ULT_RULES[m.name]; const no = blocked(bt, u, m); if (no) return no.toLowerCase(); const kd = ["ken", "wep"].includes(m.kind) ? "tai" : m.kind; if (bt.rules && (bt.rules.ban || []).includes(kd)) return "not in this trial"; if (!r) return null;
     if (r.once && (u.used[m.name] || 0) >= r.once) return "spent"; if (r.cd && u.cool[m.name] > 0) return u.cool[m.name] + " turn" + (u.cool[m.name] === 1 ? "" : "s"); if (r.needsForm && !r.needsForm.includes(u.form)) return "needs form"; return null;
   };
 
   /* ---------- what is lit ---------- */
-  const A = pick ? (pick.item ? G.itemAim(ITEM_DEF[pick.item]) : aimOf(pick.m, u)) : null;
-  const walkable = useMemo(() => { if (!mine || bt.moved || pick) return null; const r = reach(bt, u); const o = {}; Object.keys(r).forEach((k) => { if (r[k].c > 0 && canStop(bt, u, r[k])) o[k] = 1; }); return o; }, [bt, mine, pick]);
+  const A = pick ? (pick.item ? G.itemAim(ITEM_DEF[pick.item]) : reachOf(bt, u, pick.m, aimOf(pick.m, u))) : null;
+  const walkable = useMemo(() => { const more = extraMove(bt, u) && bt.moved; if (!mine || (bt.moved && !more) || pick) return null; const r = reach(bt, u, more ? 1 : undefined); const o = {}; Object.keys(r).forEach((k) => { if (r[k].c > 0 && canStop(bt, u, r[k])) o[k] = 1; }); return o; }, [bt, mine, pick]);
   const lit = useMemo(() => {
     const L = { danger: {} };
     bt.casts.forEach((q) => { if (q.kind === "echo") return; const w = bt.units.find((x) => x.id === q.u); if (!w) return; const tiles = q.kind === "bomb" ? covers(bt, q, q.x, q.y, { a: "burst", s: 1 }) : covers(bt, w, q.x, q.y, aimOf(q.m, w)); tiles.forEach(([x, y]) => { L.danger[key(x, y)] = w.team; }); });
@@ -196,7 +197,7 @@ export function Tactics({ game }) {
   } else panel = (
     <div>
       <Card me u={u} b={bt} c={c} sub={u.hero ? "Your turn" : "Your orders"} onLook={see} />
-      <div className="tc-steps" style={{ color: T.soft }}><span data-done={bt.moved || undefined}>{bt.moved ? "Moved" : "Move: choose a blue tile"}</span><span data-done={bt.acted || undefined}>{bt.acted ? "Acted" : "Act: choose below"}</span>{bt.moved && !bt.acted && !bt.found && <button className="tc-undo" onClick={undo} style={{ color: accent }}>Undo move</button>}</div>
+      <div className="tc-steps" style={{ color: T.soft }}><span data-done={bt.moved || undefined}>{bt.moved ? (extraMove(bt, u) ? "One more tile" : "Moved") : "Move: choose a blue tile"}</span><span data-done={bt.acted || undefined}>{bt.acted ? "Acted" : "Act: choose below"}</span>{bt.moved && !bt.acted && !bt.found && <button className="tc-undo" onClick={undo} style={{ color: accent }}>Undo move</button>}</div>
       <div className="bt-bar tc-bar">
         {btn("guard", "Guard", "front and sides", () => plain("guard"), bt.acted || (bt.rules && (bt.rules.ban || []).includes("guard")), "Guard|Take less than half from the front and sides until your next turn. It does nothing against illusions or from behind.", T.good)}
         {btn("focus", "Focus", "+" + (u.hero ? FOCUS(u) : 34) + " chakra", () => plain("focus"), bt.acted, "Focus|Get chakra back, and some composure.", T.ck)}

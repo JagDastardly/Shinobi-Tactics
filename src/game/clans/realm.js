@@ -34,6 +34,7 @@ export const others = (c) => Object.keys(realm(c).k).filter((n) => n !== c.clan 
 export const near = (c, n) => { const h = homeOf(n); return h === "any" || h === c.village || eraOf(c).hideVillages; };
 
 /* ---------- walls come down ---------- */
+provide("houseHit", (c, L, by, n) => { if (c.house) damage(c, L, n, cap(by)); });
 provide("clanBurned", (c, L) => { damage(c, L, 9, "They"); });
 export const hurtRooms = (c) => Object.keys((c.house || {}).hurt || {});
 export function damage(c, L, n, by) {

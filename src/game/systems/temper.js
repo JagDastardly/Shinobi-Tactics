@@ -2,17 +2,28 @@
    A choice with temper: "<id>" is only there for somebody like that, and one with way: "<id>" only for somebody who holds
    that Ninja Way. modals/scene.jsx says which it was. To add a moment: a scene below, and its key in MOMENTS. */
 import { P, cl, pick, roll } from "../core/helpers.js";
-import { TRAITS } from "../data/gifts.js";
+import { TEMPERS, TRAITS } from "../data/gifts.js";
 import { onYear } from "./registry.js";
 import { queueScene, scenes } from "./scenes.js";
-import { setTemper, temperOf, temperPick } from "./nature.js";
+import { fits, isLike, setTemper, temperOf, temperPick } from "./nature.js";
+import { usualTempers } from "../core/home.js";
 import { remember } from "../world/memory.js";
 import { holds } from "./nindo.js";
 import { F } from "./arcs.js";
 
 const st = (c, k, n) => { c.stats[k] = cl(c.stats[k] + n); };
-export function askTemper(c) { if (temperOf(c)) { c.temperAsk = null; return; } if (!c.temperAsk) c.temperAsk = temperPick(null); }
-export function chooseTemper(c, L, id) { if (!TRAITS[id] || !TRAITS[id].temper) return; const had = temperOf(c); setTemper(c, id); c.temperAsk = null; if (!had) P(L, "You are " + TRAITS[id].n.toLowerCase() + ". " + TRAITS[id].d, "e"); }
+export function askTemper(c) { if (temperOf(c)) { if (!c.temperTwo) c.temperAsk = null; return; } if (!c.temperAsk) c.temperAsk = temperPick(null, usualTempers(c)); }
+export function chooseTemper(c, L, id) {
+  if (c.temperTwo) { c.temperAsk = null; c.temperTwo = 2; if (!id) { P(L, "You are " + TRAITS[temperOf(c)].n.toLowerCase() + ", and that describes you well enough.", "n"); return; } if (!TRAITS[id] || !TRAITS[id].temper) return; c.traits.push({ id, lv: 0, xp: 0, y: c.age, from: "second" }); P(L, "People have noticed another side of you. You are " + TRAITS[temperOf(c)].n.toLowerCase() + ", and you are " + TRAITS[id].n.toLowerCase() + " too. " + TRAITS[id].d, "e"); return; }
+  if (!TRAITS[id] || !TRAITS[id].temper) return; const had = temperOf(c); setTemper(c, id); c.temperAsk = null; if (!had) P(L, "You are " + TRAITS[id].n.toLowerCase() + ". " + TRAITS[id].d, "e"); }
+/* the second side shows at fourteen. What you did as a child and since then, how you were raised, and where you live make some of them likelier. c.temperTwo: 1 asked, 2 answered */
+export const SECOND = 14;
+export function tends(c) {
+  const t = {}, add = (l, n) => l.forEach((k) => { t[k] = (t[k] || 0) + n; }), q = (c.child && c.child.t) || {}; add(TEMPERS, 1); add(usualTempers(c), 1.5); add(c.tends || [], 5);
+  add(["reckless", "blunt"], Math.min(3, (q.bold || 0) * 0.35)); add(["gentle", "merciful", "loyal"], Math.min(3, (q.kind || 0) * 0.3)); add(["curious", "suspicious", "greedy"], Math.min(3, (q.sharp || 0) * 0.3)); add(["patient", "stubborn"], Math.min(3, (q.quiet || 0) * 0.35));
+  add(["charming"], Math.min(3, (c.talked || 0))); add(["reckless", "jealous"], Math.min(2, (c.kills || 0) * 0.1)); add(["stubborn"], Math.min(2, c.losses || c.brinks || 0)); return t;
+}
+export function secondPick(c) { const t = tends(c), a = temperOf(c); return TEMPERS.filter((k) => fits(a, k)).map((k) => [k, Math.random() ** (1 / t[k])]).sort((x, y) => y[1] - x[1]).slice(0, 3).map((x) => x[0]); }
 
 const talk = (c, n) => { c.talked = (c.talked || 0) + (n || 1); };
 scenes({
@@ -64,7 +75,7 @@ const MOMENTS = ["tm:purse", "tm:door", "tm:fight", "tm:prisoner", "tm:beaten", 
 
 onYear("temperament", (c) => {
   if (c.watching || c.alive === false || c.canonId === "madara") return;
-  if (c.age >= 4 && !temperOf(c)) askTemper(c);
+  if (c.age >= 4 && !temperOf(c)) askTemper(c); else if (c.age >= SECOND && !c.temperTwo && !(c.temperAsk || []).length && !c.canonId) { c.temperTwo = 1; c.temperAsk = secondPick(c); }
   if (c.age < 13 || c.rank < 2 || !roll(9)) return;
   const seen = (c.moments = c.moments || []), left = MOMENTS.filter((k) => !seen.includes(k) && !(c.rogue && ["tm:door", "tm:prisoner", "tm:wall"].includes(k)));
   const near = [].concat(c.team || [], c.spouse || []).filter((p) => p && p.alive !== false && p.rel >= 55);
@@ -74,5 +85,5 @@ onYear("temperament", (c) => {
 /* a choice that belongs to somebody else is left out; one that is yours says why it is there */
 /* what a choice says about itself on screen: why it is there, or what it would cost you */
 export const optionNote = (c, o) => (o.breaks && holds(c, o.breaks) ? { k: "break", t: "This breaks your Ninja Way" } : o.temper ? { k: "you", t: TRAITS[o.temper].n + " opened this choice" } : o.way ? { k: "you", t: "Your Ninja Way opened this choice" } : null);
-export const suits = (c, o) => (!o.temper || temperOf(c) === o.temper) && (!o.way || holds(c, o.way)) && (!o.when || !!o.when(c));
+export const suits = (c, o) => (!o.temper || isLike(c, o.temper)) && (!o.way || holds(c, o.way)) && (!o.when || !!o.when(c));
 

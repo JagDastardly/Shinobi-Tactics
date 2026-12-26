@@ -1,0 +1,54 @@
+@fight|Swords|Blade|sword|#6f7f94|They are known for one stance that every child in the family learns.
+0 F Family Guard :: You learned one stance as a child. While you hold it, the first enemy who comes next to you is cut before they can attack.
+1 F Second Stance :: You change to another stance. While you hold it, you cut the first enemy who comes within two tiles in front of you, and you cannot guard against attacks from behind.
+2 F Two Swords :: You fight with a sword in each hand. One turns a blow aside while the other attacks, and you have no hand free for seals.
+@fight|Hunting|Scout|deer|#7a8a5a|They have hunted in the same forests for generations.
+0 F Ambush :: You wait without moving in grass, water or snow, and no enemy sees you. When one comes next to you, you attack first, and they cannot guard against it.
+1 F Aim at the Legs :: You shoot an arrow at the legs. The enemy can still fight, but they cannot leave their tile on their next turn.
+2 M Follow a Trail :: You read tracks. If an enemy escapes, you choose whether your squad follows them home or lets them go.
+@fight|Tricks|Deceiver|mask|#8a6f94|They win against stronger people, and nobody likes to play cards with them.
+0 F Wrong Hand :: You show a weapon in one hand and throw with the other. The enemy guards the wrong side.
+1 F Pick a Pocket :: You take something that an enemy carries, such as a bomb or a scroll, and can use it on your next turn.
+2 F False Warning :: You shout that there is a trap. Enemies who believe you stop for a turn, and each of them believes you only once.
+@fight|Spears|Trapper|staff|#94765a|They guarded a bridge for a hundred years, and they still fight as if nobody may pass.
+0 F Long Spear :: You hold a spear across two tiles. Nobody can run past you without stopping.
+1 F Plant the Spear :: You push the end of the spear into the ground. An enemy who runs at you is held on that tile until your next turn.
+2 F Side by Side :: Teammates on both sides of you cannot be pushed away, and the three of you can step forward at the same time.
+@fight|Running|Scout|run|#6a9088|Their parents carried messages before there were birds for it.
+0 F Over the Roofs :: You run along walls and roofs. Enemies on the ground need a turn to climb up to you.
+1 F Your Turn Now :: Once in a fight you run to a teammate, and they can act at once instead of waiting for their turn.
+2 F Drop In :: You jump from a wall or a roof and land between two enemies. Both turn around to you, and until their next turn they cannot guard against your teammates.
+@fight|Paper Charms|Sealer|tag|#a0705a|Every door in their house has a charm on it, and nobody remembers what all of them are for.
+0 F Charm on a Door :: You put a paper charm on a tile or a door. You feel it when somebody passes, and you know who it was.
+1 F Charm for a Friend :: A friend wears your charm. If somebody puts them under an illusion, the charm burns, and they are awake again.
+2 F Read a Charm :: You can read what an enemy has written on their paper bombs and seals, and make one of them useless.
+@live|Trade|Trader|coin||They buy and sell in three countries.
+1 Y Market Stall :: You talk to people from other countries at your stall. Each year you learn one thing that the village does not know yet.
+2 M Goods in the Cart :: Your squad travels as merchants. Nobody at a border asks why you are there, and your weapons are under the goods.
+M Y House Abroad :: Your family has a house in another village. Relatives there can hide you, and in a war both villages ask which side you are on.
+@live|Healing Plants|Healer|sprout||They treat people who cannot pay a doctor.
+1 Y Village Remedy :: You treat somebody each year who cannot pay. They do not forget it, and some of them return the favor when you need it.
+2 M Bring an Enemy Home :: You can carry a wounded enemy back with you. They can become a prisoner, a guest or a friend.
+M Y Open Door :: Your house treats everybody, and nobody may fight in it. Enemies can meet there to talk.
+@live|Farming|Grower|grain||They have worked on the same fields since before the village was founded.
+1 Y Share the Harvest :: You share the harvest with one family each year. They help you when you need workers or a place to hide.
+2 M Know Every Path :: You know the land around the village. On missions there you choose where your squad sleeps, and nobody surprises you at night.
+M Y Own Land :: The family owns the land it works on. It can take in people who have lost their home, and they can join the clan.
+@live|Theater|Artist|stage||They travel with a cart, three masks and a drum.
+1 Y Traveling Show :: You perform in other villages. People there know your face, and they talk freely when the show is over.
+2 F Pretend to Fall :: You let yourself fall as if you were beaten. Enemies turn to your teammates, and you get up behind them.
+M Y Famous Play :: Your family performs a play about a real person. People love or hate that person for years because of it.
+@live|Building|Smith|house||Half of the street was built by a grandfather of theirs.
+1 Y Build a House :: You build a house for somebody. You know its hidden door, and you decide whether you tell them about it.
+2 F Weak Spot in a Wall :: You see where a wall is weak, and bring it down on one tile next to it.
+M Y Family Bridge :: The village lets your family build its new gate or bridge. It carries your name, and people blame you if it falls.
+@live|Writing|Archivist|brush||They write letters for people who cannot write.
+1 Y Register of Families :: You write down births, marriages and debts. You can look up who is related to whom, and some people pay you to forget an entry.
+2 M Copy a Signature :: You write a letter in somebody else's name. It gets your squad past one guard or into one building. If anybody asks the person whose name you used, it comes out.
+M Y Trusted Archive :: Courts believe what is in your archive. In a quarrel between clans, both sides come to you first.
+@work
+1 Y Take Somebody In :: Now and then a person without a clan asks to join you. They bring something they know, and people who are looking for them.
+2 Y A Name for the Clan :: When three people in the family use the same technique, it becomes the mark of the clan. You choose its name, its color and its sign.
+@own
+1 F Your Own Technique :: You put a technique together yourself. You choose when it works, what it does and where. Others in the family can learn it from you.
+2 Y Teach the Family :: Each year you teach your technique to one relative. When three of them know it, it belongs to the clan and stays after your death.

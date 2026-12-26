@@ -13,6 +13,7 @@ import { buildClanMembers } from "../world/village.js";
 import { F_NAMES, M_NAMES, PERS, SURNAMES } from "../data/lore.js";
 import { KEKKEI_TOTA, eyeAwaken, eyeEdge, madaraHold, mangekyoOpen, powerShow } from "../powers/eyes.js";
 import { fxOf } from "./growth.js";
+import { namesHere, world } from "./home.js";
 import { basic, lateCap, lateOdds, paperLine, settleBirth, showBirth } from "./affinity.js";
 
 
@@ -34,10 +35,12 @@ export const clone = (o) => JSON.parse(JSON.stringify(o));
 
 export const money = (n) => "\u00A5" + Math.round(n).toLocaleString();
 
-export const randName = (g) => (g === "f" ? pick(F_NAMES) : pick(M_NAMES)) + " " + pick(SURNAMES);
+/* in a life with cultures, six of ten people have a name that is usual where they live */
+const called = (g) => { const h = namesHere(g); return h && roll(60) ? h : g === "f" ? F_NAMES : M_NAMES; };
+export const randName = (g) => pick(called(g)) + " " + pick(SURNAMES);
 
 export const givenName = (g, avoid) => {
-  const pool = (g === "f" ? F_NAMES : M_NAMES).filter((n) => !avoid || !avoid.includes(n));
+  const pool = called(g).filter((n) => !avoid || !avoid.includes(n));
   return pick(pool.length ? pool : g === "f" ? F_NAMES : M_NAMES);
 };
 
@@ -106,7 +109,7 @@ export const maxCK = (c) => Math.round(45 + c.stats.cha * 1.4 + c.stats.con * 0.
 
 
 export function newChar(name, gender, vid, clanName, eraId, otsuEye) {
-  const v = VILLAGES.find((x) => x.id === vid);
+  const v = VILLAGES.find((x) => x.id === vid), cult = { v: 1, vid }; world({ cult }); /* who lives here, from the first name on */
   let clan;
   if (clanName === "__random") {
     const pool = clansIn(vid);
@@ -156,7 +159,7 @@ export function newChar(name, gender, vid, clanName, eraId, otsuEye) {
   if (eraStart >= 927 && local.length && roll(3)) { const b = pick(local); beast = { id: b.id, name: b.name, tails: b.tails, nat: b.nat, stage: 0, rel: 0 }; }
 
   return {
-    name: name || bornName(gender, clan.n), gender, village: vid, land: v.land, clan: clan.n, kg, eye, beast, era: eraId || "naruto",
+    name: name || bornName(gender, clan.n), gender, village: vid, cult, land: v.land, clan: clan.n, kg, eye, beast, era: eraId || "naruto",
     age: 0, rank: 0, rankName: (ERAS.find((e) => e.id === (eraId || "naruto")).ranks || RANKS)[0], specialty: null, natures: [], summon: null, sage: false, sageType: null,
     sixPaths: false, gates: 0, curse: 0, stats, health: 100, standing: 50, infamy: 0, ryo: rr(4000, 12000),
     jutsu: otsuBonusJutsu.slice(), otsu: otsuChakra, eyePaths: otsuEyePaths,

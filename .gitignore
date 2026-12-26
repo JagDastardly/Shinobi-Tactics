@@ -11,3 +11,4 @@ launcher/web/picture.jpg
 launcher/*.syso
 launcher/testdata/
 launcher/game/
+tools/proto21/page/app.js

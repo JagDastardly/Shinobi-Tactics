@@ -514,7 +514,7 @@ export function dossierPart(game) {
       )}
 
       <div style={card} className="p-3">
-        <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".22em" }} className="mb-2 font-bold">THE LONG MISSION</div>
+        <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".22em" }} className="mb-2 font-bold">SHINOBI TACTICS</div>
         <div style={{ color: T.dim }} className="text-xs mb-2">Version {CHANGELOG[0].v}: {CHANGELOG[0].n}</div>
         <button onClick={(e) => { ripple(e); setModal("look"); }} style={{ background: T.panel2, border: "1px solid " + accent + "55", color: accent, borderRadius: 8, position: "relative", overflow: "hidden" }} className="sl-tap w-full py-2 text-xs font-bold mb-2">Options</button>
         <button onClick={() => setModal("changelog")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: 8 }} className="w-full py-2 text-xs font-semibold">Changelog</button>

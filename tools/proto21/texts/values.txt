@@ -1,0 +1,36 @@
+@Community|People look after each other.
+1 Shared Technique :: Three friends in the same squad can agree on one technique that all of them learn.
+2 Raised Together :: Children who lose their parents grow up in a home that the whole village pays for. They go to school like everybody else, and you can choose somebody there to raise.
+@Secrecy|Knowledge is only given to those who need it.
+1 Agents Abroad :: The village sends people to live in other countries under a false name. Each year they report one secret, such as a planned attack. If one is found out, that country becomes less friendly.
+2 Secret Unit :: A secret unit takes missions that the Kage will not admit to. You may be asked to join it.
+@Compassion|Nobody is left without help.
+1 Open Hospital :: The hospital treats everybody, enemies included. Other villages become friendlier, and in a war there are fewer beds for your own people.
+2 Exchange of Prisoners :: The village offers to exchange prisoners during a war instead of keeping them.
+@Strength|The strong lead, and people respect ability.
+1 Hard Exams :: The exams are fought with real weapons. Those who pass are stronger, and some candidates die.
+2 Right to Challenge :: Anybody may challenge the holder of a post to a fight for it.
+@Freedom|Everybody decides about their own life.
+1 Leave to Travel :: Shinobi may travel for a year and come back without being called deserters.
+2 Choice of Missions :: Squads choose their own missions from the list.
+@Order|Rules are the same for everybody and are enforced.
+1 Police :: A police force looks into every crime. More criminals are caught, and the police may also search your house and find what you hide there.
+2 One Law for All :: The head of a clan can be judged like any other person.
+@Duty|The task comes before the person.
+1 Squad Oath :: A squad swears to protect each other. If one of them is in danger, the others can act once out of turn.
+2 Loyal Guards :: Guards cannot be bribed, and they stay at their posts until somebody relieves them.
+@Trade|Good business keeps the peace.
+1 Work for Anybody :: The village takes missions from every country that pays. You have more to choose from, and some of it harms people who are on your side.
+2 Trade with Former Enemies :: The village buys food and weapons from countries it was at war with.
+@Knowledge|What is known should be studied and written down.
+1 Public Archive :: Anybody may read in the archive. You can look up old events and known enemies there without asking anybody, and visitors from other villages can do the same.
+2 Exchange Students :: The village sends students to other villages for a year and takes theirs in. You can go yourself, and learn one step there that your own village does not have.
+@Faith|Some things are holy, and some are forbidden.
+1 Temple Peace :: Nobody may fight in the village's temple. People who are hunted can find shelter there.
+2 Forbidden Things :: Dangerous techniques and objects are locked away, and nobody may use them.
+@Craft|People are proud of what they make.
+1 Village Workshops :: The workshops develop one new piece of equipment every year.
+2 Tools for Techniques :: The village trades its equipment for techniques from other villages.
+@Endurance|People get by with little and do not give up.
+1 Stores for Bad Years :: The village keeps food in store. A bad harvest does not lead to a famine.
+2 Shared Hardship :: In a bad year everybody gets the same amount of food, the Kage included. Nobody starves, and nobody blames the Kage for being hungry.

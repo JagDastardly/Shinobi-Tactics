@@ -20,6 +20,32 @@ export const ANBU_OPS = [
 
 /* ============================ CHANGELOG ============================ */
 export const CHANGELOG = [
+  { v: "21.0", n: "Clans and Cultures", items: [
+    "EVERY VILLAGE HAS ITS OWN CULTURE. What the village cares about, how children grow up, what people wear and eat, and what is polite there. The creation screen shows it when you choose where you live, and the World page has it for all villages, under Life in the Villages.",
+    "PEOPLE LOOK LIKE WHERE THEY LIVE. In a new life, strangers have the clothes, hair, skin and names that are common in their village. There are exceptions everywhere, because people move.",
+    "SOMETHING HAPPENS TO EVERY CHILD of a village. In Sunagakure you are given a water bottle that has to last a day, in Takigakure you are shown the secret way through the waterfall. What you do is remembered in the child you become, and you may find your best friend that way.",
+    "FESTIVALS. Each village has one of its own, and it comes back every few years. What you do there can bring you closer to people, give you a name in the village, or go wrong.",
+    "TEMPERAMENTS FOLLOW FROM THE VILLAGE. At four, the temperaments that go with what your village cares about are more likely to be among your choices.",
+    "EIGHT WAYS OF TEACHING YOUR CHILDREN, on the Family page. Each gives them something that no other way does, and costs something. Your temperament closes some of them, and says why. A child is shaped by the way in which it was taught for the longest time.",
+    "TWENTY-FOUR THINGS THAT CAN HAPPEN TO A CHILD you are raising. You say what you would do, and see how likely it is that your child listens. What they learn from it shows in the temperaments you can choose from when you play on as them, and some of it comes back when they are grown up.",
+    "TREES. Every clan you can be born into has one, apart from the Otsutsuki, and so do the eight skills, five releases and sixteen professions. You choose a step and practice it a little every year, next to everything else. Each step is something new that you can do in a fight or during the year, and its card says exactly what. In a fight you see the name of the step, what it does, and a sign on whoever it changes, such as a shield for somebody who is protected. You find them under Skills, Your Trees.",
+    "CHILDREN LEARN YOUR STEPS. From nine on you can teach them the steps that you know, and they begin their own life with them.",
+    "TWO SIDES TO A PERSON. At fourteen another side of you shows, next to the temperament you chose at four. What you have done as a child makes some of them more likely, and you can turn it down. Most people around you have a second side too.",
+    "ASSASSINS. Somebody may pay to have you or one of your children killed. There is always a sign first, and a decision with the real chance on it. If a child dies, you may find out some years later who paid for it.",
+    "ATTACKS ON YOUR HOUSE. A clan that has a feud with yours may come at night, and sometimes two clans come together. You are warned, you read what the quarrel is about, and you decide whether to stay, to ask for guards or to leave.",
+    "CONTRACTS WITH TWO SIDES. As a Jonin you lead your three students on a journey of four days, as the defenders of somebody who travels or as the attackers. Look for signs of what the others are planning, choose who does what, and fight it yourself if you like. What your village agrees to depends on what it cares about, and it tells you why. You find them on the Mission Desk.",
+    "THE ROAD HAS PLACES AND PEOPLE. A contract takes you through real countries, each drawn in its own colors by day and in the evening. What happens there has a reason that you can read, such as a feud, a war, a bad harvest or somebody you once helped, and it is remembered by you and your heirs.",
+    "VILLAGES CAN CHANGE. What a village cares about comes from how it began, from its clans and from what people do. Contracts, decisions of the council and a Kage can move it, so a kind village can become a hard one, and the other way round. Life in the Villages shows where each of them stands.",
+    "WHAT THE VILLAGES HAVE LEARNED. In eight fields, such as medicine, farming and sealing, every village works on questions that have more than one answer. The council decides on one, it changes life there, and two worlds do not end up the same. You can work on a question too. It is on the World page.",
+    "STRONG ENEMIES HAVE A PLAN. Some hide and wait, some protect the others, some try to tire you out. After a few turns you understand which plan it is, and you are told what helps against it.",
+    "BATTLEFIELDS FIT THE MISSION. Ten new ones, among them a dam, a mine, a fallen forest and rice terraces. Small jobs stay on small fields. The largest are for Tailed Beasts, armies and the most difficult missions, and there you have a turn to get ready before anybody reaches you.",
+    "SOFT SOUNDS when you press something, buy something, or learn something. You can make them quieter or louder, or switch them off, under Options.",
+    "EYES are drawn more calmly. Wide eyes no longer stare, and dark rings are thinner.",
+    "Glasses are only worn by people who chose them. Strangers do not have them any more, apart from the dark ones of the Aburame.",
+    "The three questions about how you raise a child are gone. The eight ways and the new events take their place.",
+    "The list of what villages know has been replaced by the page What the Villages Have Learned.",
+    "YOUR SAVES: every life from an older version opens as before, and everybody in it keeps their face. The cultures begin with a new life. Trees, teaching, contracts, discoveries, assassins and sounds are there in older lives too, and what you have already taught your children counts.",
+  ] },
   { v: "20.1", n: "Will of Fire", items: [
     "A LAUNCHER FOR WINDOWS. It starts the game, keeps your lives as files on your computer, and an owl tells you when there is a new version. You can try a new version with a copy of your lives before you update, and go back afterwards. Playing in a browser works as before.",
     "SAVE EVERYTHING AS ONE FILE: all of your lives, legacy points, unlocked clothes and options. When you bring the file in, you choose whether it is added to what you have or replaces it. You find it in the main menu and under Lives and saves.",

@@ -1,0 +1,80 @@
+# Konohagakure
+Lessons Between Clans = kid:e -18 6 .6 | kid 18 6 .6 | leaf 0 -18 .5
+Team Attack = strike:e -20 6 .55 | strike 0 -6 .6 | strike:o 20 6 .55
+Medical Corps = medic 0 -12 .6 | stand -18 14 .5 | stand:e 18 14 .5
+A Way Back = gate 0 0 .95 | run:e 0 14 .5
+# Kirigakure
+Hidden Mist = tower:c 0 -4 .85 | ripple:w 0 18 1.05
+Hunter Corps = mask 0 0 1
+Seven Swords = cleaver -14 0 .75 -.3 | sword 0 0 .9 | cleaver:b 14 0 .75 .3
+Graduation Exam = kid:b -16 6 .6 | kid:r 16 6 .6 | sword 0 -10 .6
+# Iwagakure
+Mountain Roads = mount 0 -8 .95 | bridge 0 16 .7
+Hold the Position = shield:u 0 0 .95 | flag 2 -2 .6
+Explosion Corps = band:r 0 -10 .9 | boom 0 16 .5
+Hired Shinobi = shade:j -8 4 .75 | bag 18 14 .5
+# Sunagakure
+Water Supply = jar:b -4 0 .85 | drop 20 14 .45
+One Teacher, One Pupil = stand:u -10 0 .85 | kid:a 18 12 .55
+Puppets for Everybody = puppet 0 0 .85 | plus 22 -20 .35
+Independence = house:l -8 4 .7 | coin 20 12 .45 | flag:a 16 -14 .5
+# Kumogakure
+Captured Techniques = scroll:y -4 0 .85 | bolt 16 12 .55
+Combat Pairs = guard -14 0 .8 | guard:y 16 0 -.8
+Ranking Fights = flag:y 0 -8 .7 | fist 0 18 .55
+Training for a Tailed Beast = fox:b 0 -4 .95 | mount 0 24 .5
+# Amegakure
+Rain and Pipes = tower:j 0 8 .8 | rain 0 -12 .95
+Breathing Masks = gas 0 0 1.05
+Watched City = tower:j -8 2 .8 | eye 14 16 .55
+Between the Great Countries = arrow:r -22 0 .5 | house:j 0 0 .5 | arrow:b 22 0 -.5
+# Takigakure
+Hidden Entrance = wave:l 0 -8 .95 | gate 0 14 .5
+Missions with a Vow = scroll -10 0 .75 | hand 16 6 .6
+Host of the Seven-Tails = beetle:c 0 -4 .9 | shade 0 20 .45
+Hero Water = cup:y 0 4 .9 | drop 0 -20 .5
+# Kusagakure
+Study a Neighbor = book 0 12 .75 | mount 0 -12 .65
+Messengers = letter 0 -10 .7 | run:e 0 16 .6
+The Prison = bars 0 0 1
+Secret Help = hand -8 6 .7 | bag:j 16 -10 .55
+# Yugakure
+Guest Houses = house:p 0 2 .95 | lamp -28 6 .35 | lamp 28 6 .35
+Healing Springs = pool:l 0 14 1 | sit:p 0 -4 .6
+Neutral Village = sword 0 0 .8 .8 | no 0 0 .7
+Give Up Weapons = kunai -12 -4 .8 -.5 | flower 14 8 .65
+# Otogakure
+No Questions = lips -2 0 .9 | no 0 0 .4
+Sound Techniques = note -14 0 .8 | sound 20 0 .8
+The Leader's Mark = shade:j 0 4 .9 | gem:d 12 10 .35 | snake:v -2 14 .4
+Experiments = bottle:v -12 0 .8 | snake 16 6 .55
+# Uzushiogakure
+Seals in School = book -8 8 .7 | tag 18 -6 .6 .15
+The Way Through the Whirlpools = whirl:b 0 8 .95 | boat 0 -10 .55
+Seals for Sale = tag -12 0 .75 -.1 | coin 16 8 .6
+Hide the Archive = scroll:r 0 -4 .75 | lock 14 16 .5
+# Values
+Shared Technique = flame 0 -14 .55 | stand -20 14 .45 | stand:e 0 18 .45 | stand:o 20 14 .45
+Raised Together = house 0 -8 .7 | kid -14 18 .42 | kid:e 14 18 .42
+Agents Abroad = mask -10 -4 .75 | boat 16 14 .5
+Secret Unit = mask:j -18 4 .55 | mask 0 -8 .65 | mask:j 18 4 .55
+Open Hospital = bed 0 8 .85 | door 0 -16 .4
+Exchange of Prisoners = shade:r -18 -6 .5 | shade:b 18 -6 .5 | swap 0 20 .6
+Hard Exams = scroll -10 0 .75 | sword 16 0 .8 .2
+Right to Challenge = hat 0 -12 .7 | fist 0 16 .6
+Leave to Travel = sign2 0 0 .95 | bag 18 16 .4
+Choice of Missions = scroll:r -20 0 .55 | scroll:b 0 0 .6 | scroll:e 20 0 .55
+Police = band:n 0 -10 .9 | key 4 18 .5
+One Law for All = scales 0 0 1
+Squad Oath = fist 0 -14 .55 1.57 | fist:u -16 12 .55 -.5 | fist:p 16 12 -.55 .5
+Loyal Guards = gate 0 -4 .85 | guard -14 16 .45 | guard 14 16 -.45
+Work for Anybody = letter:y -10 -8 .65 | coin 14 12 .6
+Trade with Former Enemies = coin 0 -14 .55 | swap 0 16 .7
+Public Archive = book:e 0 0 1
+Exchange Students = kid:r -18 -4 .55 | kid:b 18 -4 .55 | swap 0 20 .55
+Temple Peace = gate:u 0 0 .95 | flower 0 14 .45
+Forbidden Things = jar:d 0 0 .9 | chain 0 8 .7 .78
+Village Workshops = anvil 0 6 .9 | plus 20 -20 .4
+Tools for Techniques = kunai -16 0 .8 | scroll 16 0 .65
+Stores for Bad Years = basket 0 10 .75 | flake 16 -18 .4 | grain -10 -16 .4
+Shared Hardship = bowl -14 10 .5 | bowl:u 16 10 .5 | bowl:t 0 -14 .5

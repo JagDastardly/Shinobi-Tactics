@@ -24,7 +24,7 @@ export function lookFor(c) {
   const l = (c.facts || []).filter((f) => worth(c, f)); if (!l.length) return false; l.sort((a, b) => Object.keys(ABOUT).indexOf(a.k) - Object.keys(ABOUT).indexOf(b.k)); const f = l[0];
   const who = speakers(c).filter(([p]) => p.name !== f.who || ["broke", "grad"].includes(f.k)); if (!who.length) return false;
   const own = who.filter(([p]) => p.name === f.who), [p, role] = own.length && Math.random() < 0.6 ? own[0] : pick(who);
-  const t = line(c, ABOUT[f.k][0], { p, role, temper: mindOf(c, p).temper, f, trust: trustOf(p) }); if (!t) return false;
+  const t = line(c, ABOUT[f.k][0], { p, role, temper: mindOf(c, p).temper, also: mindOf(c, p).also, f, trust: trustOf(p) }); if (!t) return false;
   if (!queueScene(c, "talk", { name: p.name, t, head: ABOUT[f.k][1], fk: f.k, role, f: { who: f.who, to: f.to, a: f.a } })) return false; f.said = 1; c.talkY = c.year; return true;
 }
 const SAD = ["death", "kill", "broke", "left", "warn", "loss"];

@@ -5,6 +5,7 @@ import { VILLAGES, clansIn } from "../../data/villages.js";
 import { VILLAGE_FELL, VILLAGE_FOUNDED } from "../../data/founded.js";
 import { buildLine, villageExists } from "../../world/kagelines.js";
 import { joinList } from "../../war/greatwars.js";
+import { Culture, hasCulture } from "../../ui/culture.jsx";
 import { Crest } from "../../ui/art.jsx";
 import { Box, DARK, Facts, Head, Pick, Spread, Title, bornIn, eraOfDraft, villageOfDraft } from "./parts.jsx";
 
@@ -18,5 +19,6 @@ export function Home({ draft, set, accent }) {
     <Head s={wild ? "There are no hidden villages yet. You live where one will be founded." : null}>{wild ? "Homeland" : "Home village"}</Head>
     <Spread className="cr-homes" items={VILLAGES.map((v) => { const on = draft.village === v.id, q = !wild && note(draft, v.id); return { k: v.id, on, el: <Pick on={on} accent={v.accent} data-village={v.id} onClick={() => set({ village: v.id, clan: "__random" })}><span className="cr-mark" style={{ color: on ? v.accent : DARK.dim }}><Crest vid={v.id} size={24} color="currentColor" /></span><span><b>{wild ? v.land : v.name}</b><i>{q || (wild ? clansIn(v.id).length + " clans" : v.land)}</i></span></Pick> }; })} box={<Box accent={V.accent} data-about="village"><Title>{wild ? V.land : V.name}</Title>{!wild && <p className="cr-say" style={{ color: T.soft }}>{V.d}{fell ? " You grow up among the people who came back after " + VILLAGE_FELL[V.id] + "." : ""}</p>}
       <Facts rows={[!wild && ["Country", V.land], !wild && [V.kage, who ? who + ", when you are born" : n ? "Nobody yet. The village is founded later" : null], ["Clans", clans.length ? joinList(clans.map((x) => x.n)) : "None that people have heard of"], ["Chakra", V.bias + " Release is a little more common here than elsewhere"]]} /></Box>} />
+    {!wild && !n && hasCulture(V.id) && <Box accent={V.accent} data-about="culture"><Title>Life in {V.name}</Title><Culture vid={V.id} name={V.name} accent={V.accent} short /></Box>}
   </div>;
 }

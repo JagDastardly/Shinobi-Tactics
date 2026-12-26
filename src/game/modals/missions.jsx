@@ -1,4 +1,5 @@
 /* modals/missions */
+import { offerOf, targetById } from "../systems/contract.js";
 import { lvlOf } from "../world/calendar.js";
 import { Coming } from "./squad.jsx";
 import { BeastPicture } from "../ui/fxStage.jsx";
@@ -55,6 +56,7 @@ export function missionModal(game) {
           </>
         );
       })()}
+      {(() => { const o = offerOf(c); if (!o) return null; const t = targetById(o.id); return <Row label={"A-rank \u00b7 The Journey of " + t.n} sub={"You lead three Genin for four days. " + (o.sides.length > 1 ? "You can be the defenders or the attackers." : o.sides[0] === "guard" ? "You are the defenders." : "You are the attackers.")} right="Read it" onClick={() => { setModal("contract"); }} tone={T.gold} />; })()}
       {askedOf(c).map((x) => { const locked = c.rank < (RANK_MIN[x.r] || 2); return <Row key={x.id} label={x.r + "-rank \u00b7 " + x.t} sub={"Asked for by " + x.by + ". They want somebody from your family."} right={locked ? "Needs " + rankLabel(c, RANK_MIN[x.r] || 2) : "Take it"} disabled={locked || c.actions < 1} onClick={() => startAsked(game, x.id)} tone={T.gold} />; })}
       {!c.rogue && ["D", "C", "B", "A", "S"].map((k) => {
         const req = k === "S" || k === "A" ? 4 : k === "B" ? 3 : 2;

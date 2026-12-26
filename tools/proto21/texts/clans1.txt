@@ -1,0 +1,157 @@
+@Uchiha|Konohagakure|Community, Order|Deceiver, Blade
+about: Everybody in the clan learns to breathe fire. About half of them also awaken the Sharingan, an eye that follows fast movement and can put people under an illusion. It wakes in danger, after a loss, or through years of genjutsu, and few people reach its last stage. In Konohagakure the clan runs the police.
+with: A teammate with a strong attack that takes time. An enemy who is caught by Eye Contact loses a turn, and your teammate uses it to prepare.
+0 F Great Fireball :: You breathe a ball of fire at a tile up to four tiles away. It burns there and on the tiles around it for two turns. The clan treats you as grown up once you can do it.
+A Copying
+1 F Copy a Technique :: When an enemy uses a technique in front of you, you can use the same one yourself once in this fight. Techniques that depend on a bloodline cannot be copied.
+2 Y Learn by Watching :: You can practice a technique that you copied until you know it for good. You need its chakra release, but no teacher.
+B Illusions
+1 F Eye Contact :: You put an enemy who is facing you under an illusion, without hand seals. They lose their next turn unless one of their friends wakes them.
+2 F Return an Illusion :: When somebody puts you under an illusion, you can send it back, so that they are caught in it instead.
+C Fire and Wire
+1 F Burning Wire :: You throw a wire around an enemy up to three tiles away and send fire along it. They burn, and they cannot leave their tile until the end of their next turn.
+2 F Blades That Meet :: You throw two blades so that they hit each other in the air. One of them turns and strikes an enemy from behind, even if they are guarding or standing behind a wall.
+M F Read Ahead :: You see what every enemy is going to do before you choose your own action, and they cannot change it. It costs a lot of chakra every turn, and it ends when you run out.
+N F Ring of Fire :: You set fire to a circle of tiles up to three tiles away from you. It burns for three turns, and nobody can cross it except you. Enemies inside it are burned a little every turn.
+1 Y Police Case :: Once a year you take on a case for the police of your village, question the people in it and decide what happens to them. Without a village, you settle a quarrel between two clans instead.
+2 Y Notice a Lie :: You see small movements in a face. Once a year, when you question somebody, you know for certain whether they lied.
+
+@Hyuga|Konohagakure|Duty, Secrecy|Fist, Scout
+about: Their eyes, the Byakugan, see chakra, and see through walls. They fight with open hands and hit the points where chakra leaves the body. The clan is divided into a main family and a branch family that protects it.
+with: A teammate who stays behind you, where you cannot see, and one who pushes enemies toward you, since your palm only reaches the next tile.
+0 F Byakugan :: You see through walls, smoke and mist, and almost all the way around you. Only somebody who stands directly behind you can still surprise you.
+A Gentle Fist
+1 F Gentle Fist :: Your palm strikes close the points where chakra leaves the body. An enemy you hit pays more chakra for their next technique.
+2 F Sixty-Four Palms :: If you have hit the same enemy twice, you can strike sixty-four of their chakra points in a row. They cannot use ninjutsu or genjutsu for two turns.
+B Defense
+1 F Rotation :: You spin and release chakra on all sides. Until your next turn it stops every attack and pushes back enemies who stand next to you. You can do it again after two turns.
+2 F Wider Circle :: Your Rotation becomes large enough to protect teammates who stand next to you.
+M F Palm at a Distance :: You push chakra through the air with your palm. You can close chakra points from up to four tiles away.
+1 M Survey :: With your Byakugan you look over the area before a mission begins. You know how many enemies are there and where they are.
+2 Y The Branch Family's Seal :: Children of the branch family get a seal. It destroys their Byakugan when they die, so that nobody can steal it, and it can be used to hurt them. Once a year you can ask the clan to end this. The vote counts for all children.
+
+@Senju|Konohagakure|Compassion, Community|Healer, Speaker
+about: They have more life force than other people and are known for being good at everything instead of one thing. Together with the Uchiha they founded Konohagakure.
+with: Teammates with expensive techniques, because you can give them chakra.
+0 F Strong Life Force :: When you spend your turn guarding, your wounds close a little. A teammate who stands next to you gets some of it too.
+A Life Force
+1 F Give Life :: You touch a teammate and pass some of your own health to them. You do not need medical training for it.
+2 F Share Chakra :: You pass chakra to a teammate, who can use it at once for a technique that they could not have paid for.
+B Many Skills
+1 F Change Technique :: Once in a fight you can exchange a technique you have prepared for any other technique that you know.
+2 F Follow with Another Release :: When you change to a different chakra release, what your last technique left on the field stays for one more turn. The two can then react with each other.
+M F Stay on Your Feet :: Once in a fight, when you would be knocked out, you stand up again and go on. Afterwards you are injured, and cannot go on a mission for the rest of the year.
+1 Y Teach Other Clans :: The Senju share what they know. You can teach a technique to somebody from another clan, and that clan's opinion of yours improves.
+2 Y Alliance :: You can bring two clans together that both think well of yours. If they agree, they fight on the same side the next time the village is attacked.
+
+@Uzumaki|Konohagakure|Community, Faith|Sealer, Healer
+about: They come from Uzushiogakure and are the best sealers in the world. They live long and have a lot of chakra, and many of them can form chains from it. Konohagakure has chosen Uzumaki more than once to carry a tailed beast.
+with: A teammate with a slow, strong attack, because your chains hold the enemy in place.
+0 F Vitality :: When you have no chakra left, you can pay for a technique with your health instead. You recover from this within a season.
+A Sealing
+1 F Protective Seal :: Before a fight you draw a seal on yourself or a teammate. The first attack that would hurt them badly does nothing, and then the seal is used up.
+2 F Sealed Technique :: You store one of your techniques in a scroll. Anybody who has the scroll can use the technique once, even if they could not perform it themselves.
+B Chains
+1 F Healing Bite :: A teammate bites your arm and takes in your chakra. They get back a large part of their health, and you lose some of yours.
+2 F Chakra Chains :: Chains of chakra come out of your back and hold one enemy until your next turn. They can also hold a tailed beast, for as long as you do nothing else.
+M F Barrier of Chains :: Your chains form a cage around up to nine tiles. Nobody can enter or leave it while you hold it, and you cannot do anything else.
+1 Y Stored Chakra :: Once a year you seal some of your chakra into a mark on your skin. You can open the mark later in a fight and get all of it back at once.
+2 Y Carry a Tailed Beast :: A tailed beast is a huge creature made of chakra. When the village looks for somebody to carry one in their body, you can offer yourself. You can use its power, and the sealing is less dangerous for you than for others.
+
+@Nara|Konohagakure|Knowledge, Compassion|Archivist, Grower
+about: They stretch their own shadow and join it to the shadows of others. The family keeps a forest with deer, makes medicine there, and many of its members plan missions for the village.
+with: A teammate who sets traps. An enemy who is held by your shadow has to take the same step as you, so you can walk them into a tripwire.
+0 F Shadow Imitation :: Your shadow reaches up to three tiles along the ground and joins an enemy's. On their next turn they cannot attack, and when you take a step, they have to take the same one.
+A Shadows
+1 F Through a Friend's Shadow :: Your shadow can pass through the shadow of a teammate. From there it reaches three more tiles.
+2 F Shadow Needles :: Your shadow rises from the ground in sharp points and stabs up to three enemies who stand next to each other. They are wounded and cannot move on their next turn.
+B Planning
+1 F Agreed Signal :: Before a fight you choose one teammate. When you catch an enemy, this teammate can attack them immediately.
+2 F Flash Bomb :: You throw a light that makes all shadows longer. For one turn, your shadow reaches across the whole field.
+M F One Shadow :: In a forest or by moonlight, all shadows touch each other. There you can hold every enemy on the field for one turn, and it takes almost all of your chakra.
+1 Y Medicine from the Forest :: The family makes medicine from the antlers that its deer shed. Once a year you prepare a dose that heals an injury of somebody you know.
+2 M Mission Plan :: Before a mission you are told three things that could go wrong. You prepare for one of them, and if it happens, nobody is hurt by it.
+
+@Akimichi|Konohagakure|Community, Compassion|Fist, Trader
+about: They turn what they eat into chakra and can make their bodies grow. Food is important in the family, and many people in the village know their restaurants.
+with: A teammate who can hold an enemy, such as a Nara. You roll in a straight line, and somebody who is held cannot step out of the way.
+0 F Partial Expansion :: One of your arms grows to several times its size. You hit an enemy up to two tiles away, and a guard does not stop it.
+A Human Boulder
+1 F Human Boulder :: You roll up and cross the field in a straight line. Everybody in your way is hit and pushed aside.
+2 F Steer :: You can change direction once while you are rolling, for example to go around a teammate or to reach somebody behind cover.
+B Protector
+1 F Full Expansion :: Your whole body grows for two turns. Enemies cannot hit teammates who are standing behind you.
+2 F Lift a Teammate :: While you are large, you can pick up a teammate and put them down on any tile next to you.
+M F Three Pills :: Once in a fight you take a pill. Green makes you hit harder. Yellow does more, and costs you a turn afterwards. Red gives you wings and a second attack each turn, and one time in four it kills you after the fight.
+1 M Cook for the Squad :: You cook before a mission and choose the dish. After meat nobody in the squad can be pushed, after fish you all act first, and broth keeps people from panicking.
+2 Y Feast :: Once a year your family gives a feast, and you choose the guests. All of them like you a little more, and if two of them have a quarrel, you can try to end it there.
+
+@Yamanaka|Konohagakure|Secrecy, Knowledge|Deceiver, Archivist
+about: They send their mind into other people. The village needs them to question prisoners and to pass on messages. The family also has a flower shop.
+with: The Nara and the Akimichi. A Nara's shadow keeps an enemy still while your mind is away, and an Akimichi stands in front of your body.
+0 F Mind Transfer :: You send your mind into an enemy and decide what they do on their next turn. Your own body lies there helpless until then, and if somebody hurts the enemy, you are hurt too.
+A Control
+1 F Confuse the Mind :: You disturb an enemy's thoughts, so that they attack one of their own side on their next turn. Your own body stays awake.
+2 F Look Around Inside :: While your mind is in an enemy, you also learn which techniques they have prepared.
+B Communication
+1 F Mind Link :: Your squad can speak to each other in thoughts. Once a round, two of you can swap places in the order of turns.
+2 F Shared Sight :: What one person in the link sees, all of you see. If one of you finds a hidden enemy, everybody can aim at them.
+M M Call over a Distance :: You can speak in thoughts to people you know, wherever they are. Once a year in a war you can warn a squad of your village before it is attacked, and the enemy does not surprise it.
+1 Y Question a Prisoner :: The village asks the family to look into the memories of prisoners. You do this once a year, and you decide how much of it you report.
+2 Y Flower Shop :: The family sells flowers, and customers like to talk. Once a year you choose somebody in the village and learn who their friends are, and who dislikes them.
+
+@Inuzuka|Konohagakure|Freedom, Community|Scout, Summoner
+about: Every child of the family grows up with a dog, and the two fight together. They have a very good sense of smell and often work as trackers.
+with: A teammate who fights with bare hands and can throw people. An enemy who lands between you and your dog cannot guard against both of you.
+0 F Fight as Two :: Your dog fights beside you. If the two of you stand on opposite sides of an enemy, they cannot guard against both.
+A Attacking Together
+1 F Beast Clone :: Your dog takes on your appearance. Until one of you has been hit, enemies who aim at you attack the dog half of the time.
+2 F Twin Fangs :: You and your dog spin through the enemy from two different tiles. Anybody who stands where your two paths cross is hit twice.
+B Tracking
+1 F Scent :: If you or your dog has touched an enemy, they cannot hide from you. If they escape, you can follow them after the fight.
+2 F Send the Dog :: Your dog runs to a teammate who is injured or held, frees them and brings them back to you.
+M F Two-Headed Wolf :: You and your dog turn into one large wolf for three turns. You attack twice each turn, but you cannot use any other technique.
+1 Y Puppies :: Your dog can have puppies, and you decide who gets them. The person who takes one becomes close to your family.
+2 Y Animal Doctor :: You learn to treat animals. Ninja dogs, summoned animals and messenger birds recover sooner when you look after them, and people pay you for it.
+
+@Aburame|Konohagakure|Secrecy, Duty|Trapper, Grower
+about: Insects that eat chakra live in their bodies from birth. In exchange for this home the insects work for them. The clan is quiet, and many of its members are used for tracking.
+with: Teammates who do not use fire or water, because both remove your insects.
+0 F Insect Swarm :: You cover an enemy with insects that eat chakra. They lose some every turn, until fire or water gets rid of the insects.
+A Tracking
+1 F Marking Insect :: You put a single insect on an enemy, and the rest of the swarm can smell it. The enemy cannot hide, and your next swarm cannot miss them.
+2 F Hidden Nest :: You leave insects on a tile, where nobody sees them. An enemy who steps on it is covered by the swarm.
+B Defense
+1 F Insect Wall :: The swarm forms a wall in front of you until your next turn. It stops thrown weapons, and it takes chakra out of a technique that hits it.
+2 F Insect Double :: You prepare a copy of yourself that is made of insects. The first enemy who hits you hits the copy, and the swarm covers them.
+M Y Breed a New Kind :: You spend ten years breeding a new kind of insect, and your children are born with it. You choose one: insects that eat poison and can cure a friend, or insects so small that nobody sees your swarm coming.
+1 Y Listening Insects :: You send insects into one house for a year. You learn what is said there, and you risk that somebody notices them.
+2 Y Search for Traces :: Your insects find out who was in a room or what somebody died of. You can use this in a police case or when somebody in your family was attacked.
+
+@Sarutobi|Konohagakure|Community, Duty|Teacher, Speaker
+about: They are known for using several chakra releases and for their contract with intelligent monkeys. Members of the family have led Konohagakure and taught at its Academy.
+with: Every chakra release you learn, because each one is another element that you can switch to.
+0 F Ash Cloud :: You breathe out hot ash over the tiles in front of you. Nobody can see through it, and next turn you can set it on fire.
+A Five Releases
+1 F Switch Release :: If an enemy answers your technique with a stronger element, you can switch yours to another release that you know. This works once in a fight.
+2 F Two at Once :: You use two different releases in one attack. If they react with each other, for example water with lightning, this happens immediately.
+B Monkeys
+1 F Monkey Partner :: A monkey from the family's contract fights at your side. It has its own turn and protects you when you are attacked.
+2 F Monkey Staff :: The monkey turns into a staff that can grow. You reach enemies three tiles away with it, or block an attack on a teammate.
+M F Five Nature Volley :: You attack with all five basic releases in the same turn, so no element is strong against it. You have to know all five, and it uses almost all of your chakra.
+1 Y Teach at the Academy :: You teach a class for a year. One pupil learns a technique from you. When they are grown up, you can ask them for a favor.
+2 Y Speak at the Council :: The village has been led by Sarutobi before, and people listen to the name. You can speak at the council even if you have no seat there.
+
+@Hatake|Konohagakure|Compassion, Secrecy|Blade, Archivist
+about: They are a small family without a bloodline, known for the sword, for lightning and for their dogs. One of them once gave up a mission to save his squad, and the village never forgave him.
+with: Your own Lightning Release, and a teammate who uses water. Lightning on your blade does much more damage to an enemy who is soaked.
+0 F Quick Draw :: You draw your sword and attack one enemy near you before the first turn of the fight.
+A Sword
+1 F Lightning on the Blade :: Lightning runs along your sword. An enemy you cut moves more slowly on their next turn.
+2 F Cut a Technique :: You cut through a ninjutsu that is aimed at you or at somebody next to you. If its grade is higher than your skill, you still stop it, but your sword breaks.
+B Captain
+1 F Hounds :: You call a pack of eight dogs that come out of the ground and hold an enemy by the arms and legs until your next turn.
+2 F Cover the Retreat :: Once in a fight your hounds hold back every enemy for a turn, and your whole squad can leave without being attacked.
+M F Lightning Strike :: You gather lightning in your hand or blade for one turn and then strike through any guard. If you are hit before that, it fails.
+1 M Your Squad First :: You can give up a mission to save somebody from your squad. The squad trusts you far more, and part of the village holds the failure against you for years.
+2 Y Family Sword :: The family's sword is passed on from parent to child. Each owner can add one property to it, such as sharper, lighter or able to carry chakra.

@@ -1,7 +1,7 @@
 /* actions/people */
 import { lift, studentAge } from "../core/grown.js";
 import { line } from "../systems/lines.js";
-import { teachKid, upOf } from "../systems/raising.js";
+import { cannotTeach, teachKid, upOf } from "../systems/raising.js";
 import { automatic, first, lesson, setKit, toggle, usualKit } from "../systems/party.js";
 import { INFLUENCE, influence, makePair, willing, wrong } from "../systems/cell.js";
 import { hasTime } from "../core/time.js";
@@ -190,7 +190,7 @@ export function socialize(game, kind, idx) {
     if (kind === "raise") {
       const kid = c.kids[idx];
       /* a year has one good year of teaching in it. After that it is only time together */
-      const u = upOf(kid), again = u.last === c.year; kid.bond = cl(kid.bond + rr(3, 9)); if (again) { P(L, line(c, "again", { n: kid.name.split(" ")[0], k: kid }), "g"); return; }
+      const u = upOf(kid), no = cannotTeach(c, kid), again = u.last === c.year; if (no) { P(L, kid.name.split(" ")[0] + (u.hid === c.year ? " is hidden with relatives this year." : " refuses to learn from you this year."), "n"); return; } kid.bond = cl(kid.bond + rr(3, 9)); if (again) { P(L, line(c, "again", { n: kid.name.split(" ")[0], k: kid }), "g"); return; }
       u.last = c.year; kid.trained = (kid.trained || 0) + 1; teachKid(c, kid, rr(3, 6) + Math.round(power(c) / 30));
       P(L, line(c, "teach", { n: kid.name.split(" ")[0], k: kid, g: grade(kid.pw) }), "g");
     }

@@ -1,5 +1,6 @@
 /* Two fighters and the arithmetic between them. No React, no save file, no screen: the same
    functions run the fight, the labels, the balance simulation and the tests. */
+import { ask } from "../systems/registry.js";
 import "../core/helpers.js"; /* load order: keep this line first */
 import { habitSet } from "./passives.js";
 import { natMult } from "../data/natures.js";
@@ -33,7 +34,7 @@ export const SPEC_COMBAT = {
 export function playerFighter(c) {
   const s = c.stats;
   const spec = SPEC_COMBAT[c.specialty] || { tai: 1, nin: 1, gen: 1 };
-  const max = maxHP(c), ck = maxCK(c), gp = gearPerks(c), H = habitSet(c); Object.entries(H.gp).forEach(([k, v]) => { gp[k] = (gp[k] || 0) + v; });
+  const VF = ask("villageFx", c) || {}, max = maxHP(c), ck = Math.round(maxCK(c) * (1 + Math.min(25, VF.ck || 0) / 100)), gp = gearPerks(c), H = habitSet(c); Object.entries(H.gp).forEach(([k, v]) => { gp[k] = (gp[k] || 0) + v; });
   /* you bring the body you have. Hurt going in means less to spend */
   const hp = Math.max(1, Math.round(max * cl(0.52 + (c.health === undefined ? 100 : c.health) * 0.0055, 0.5, 1)));
   const eye = !!(c.eye && c.eye.t);
@@ -47,9 +48,10 @@ export function playerFighter(c) {
     spd: s.spd, nature: c.natures[0] || null, natures: c.natures.slice(), hand: handOf(c, fxOf(c)), specialty: c.specialty || null, spec: c.specialty || null,
     read: Math.round(s.int * 0.55 + (c.specialty === "sen" ? 60 : 0) + gearVal(c, "read")), sen: sensesOf(c), luck: luckOf(c),
     poise: 0, poiseMax: Math.round(42 + s.con * 0.42 + c.rank * 3 + gearVal(c, "poise")), steady: 0,
-    shield: (c.specialty === "fuin" ? Math.round(max * 0.14) : 0) + (gp.ward ? Math.round(max * 0.08 * gp.ward) : 0),
+    shield: Math.round((max * Math.min(12, VF.shield || 0)) / 100) + (c.specialty === "fuin" ? Math.round(max * 0.14) : 0) + (gp.ward ? Math.round(max * 0.08 * gp.ward) : 0),
     gp, pas: H.on, fx: NOFX(), form: null, formLeft: 0, weak: 0, weaving: null, guard: false,
     manual: c.perks.includes("manual"), range: "mid", momentum: 0,
+    steps: ask("stepsKnown", c) || [], puppetLv: ask("puppetLevel", c) || 0, boned: c.kg === "Shikotsumyaku", swift: VF.first || 0,
     /* from traits: stronger reactions, effects that last longer, or that do not last on you, and one more breath */
     counters: (c.counters || []).slice(), react: gearVal(c, "react"), long: gearVal(c, "long"), tough: gearVal(c, "tough"), second: gearVal(c, "second"),
   };

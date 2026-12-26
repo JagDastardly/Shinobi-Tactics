@@ -9,6 +9,10 @@ export const CAUSES = {
 };
 /* how each temperament takes things. sore: how much it hurts. fade: how fast it goes. gain: how quickly they warm to you.
    warn: how likely they are to tell you */
+/* most people have two sides: m.temper is what others notice first, m.also is the second one, or null. like(m, [...]) asks for either */
+export const like = (m, l) => l.includes(m.temper) || (!!m.also && l.includes(m.also));
+/* how quickly somebody feels hurt, forgives, comes round to you and warns you. The first temperament counts twice */
+export const natureOf = (m) => { const a = NATURE[m.temper], b = m.also && NATURE[m.also]; return b ? Object.fromEntries(Object.keys(a).map((k) => [k, (a[k] * 2 + b[k]) / 3])) : a; };
 export const NATURE = {
   loyal: { sore: 0.65, fade: 1.3, gain: 1.15, warn: 0.6 }, stubborn: { sore: 1.05, fade: 0.6, gain: 0.95, warn: 0.6 }, curious: { sore: 0.9, fade: 1.3, gain: 1, warn: 0.7 }, merciful: { sore: 0.7, fade: 1.5, gain: 1.05, warn: 0.6 },
   jealous: { sore: 1.4, fade: 0.8, gain: 0.95, warn: 0.3 }, reckless: { sore: 1, fade: 1.3, gain: 1.05, warn: 0.8 }, patient: { sore: 0.8, fade: 0.9, gain: 0.95, warn: 0.3 }, charming: { sore: 0.9, fade: 1.2, gain: 1.15, warn: 0.4 },
@@ -37,8 +41,8 @@ export const TENSIONS = {
 
 /* where people go when the squad is over: [id, what it is, what they are, needs(p, m)] */
 export const POSTS = [
-  ["border", "the border garrison", () => true], ["hospital", "the hospital", (p, m) => m.role === "medic"], ["school", "the Academy", (p, m) => ["gentle", "patient", "charming", "loyal"].includes(m.temper)], ["anbu", "a unit nobody will name", (p, m) => ["suspicious", "patient", "stubborn"].includes(m.temper) && (p.rank || 2) >= 3],
-  ["messages", "the messenger corps", (p, m) => m.role === "scout"], ["clan", "their clan's guard", (p, m) => m.clan !== "Civilian-born"], ["tower", "the Kage's office, as one of the staff", (p, m) => ["blunt", "greedy", "charming", "curious"].includes(m.temper) && (p.rank || 2) >= 3], ["squad", "another squad", () => true],
+  ["border", "the border garrison", () => true], ["hospital", "the hospital", (p, m) => m.role === "medic"], ["school", "the Academy", (p, m) => like(m, ["gentle", "patient", "charming", "loyal"])], ["anbu", "a unit nobody will name", (p, m) => like(m, ["suspicious", "patient", "stubborn"]) && (p.rank || 2) >= 3],
+  ["messages", "the messenger corps", (p, m) => m.role === "scout"], ["clan", "their clan's guard", (p, m) => m.clan !== "Civilian-born"], ["tower", "the Kage's office, as one of the staff", (p, m) => like(m, ["blunt", "greedy", "charming", "curious"]) && (p.rank || 2) >= 3], ["squad", "another squad", () => true],
 ];
 /* why it ends */
 export const ENDINGS = {

@@ -1,6 +1,7 @@
 /* What is on somebody in a fight, in words, and how much you can tell about them by looking.
    Both combat screens, the pointer on the field and the inspect window read from here, so they always agree. */
 import { FORMS } from "../battle/forms.js";
+import { PLANS } from "../tactics/plans.js";
 import { STYLES, TRAITS } from "../data/fighters.js";
 import { grade } from "../core/grades.js";
 import { EFFECTS, FX_KEYS } from "./effects.js";
@@ -58,6 +59,7 @@ export function known(p, e, c, b) {
   if (L("release") >= 3 && rel.length > 1) add("Releases", rel.map(L("release") >= 4 ? spelled : (n) => n.replace(" Release", "")).join(", "), "release"); else if (nat && (sure || shown.length)) add("Nature", nat, sure ? "release" : null); else if (nat && L("release") === 1) add("Nature", "Probably " + nat, "release");
   if (!mine && L("reserve") >= 1) { const q = Math.min(100, Math.round((e.lvl || 30) * 0.7 + lean(e, "nin") * 0.3)); add("Reserves", L("reserve") >= 2 ? grade(q) : q >= 72 ? "A great deal" : q >= 45 ? "A fair amount" : "Not much", "reserve"); }
   if (L("strength") >= 1 && e.lvl) add("How strong", L("strength") >= 2 ? grade(e.rated || e.lvl) : (e.rated || e.lvl) >= 75 ? "Very" : (e.rated || e.lvl) >= 50 ? "Strong" : "Not very", "strength");
+  if (!mine && e.plan && e.read) add("Plan", PLANS[e.plan].n + ". " + PLANS[e.plan].beat, "style");
   if (!mine && L("style") >= 2 && e.style && STYLES[e.style]) add("Fights like", STYLES[e.style].n, "style");
   const K = kinds(e); if (L("skill") >= 3) { K.forEach(([k, n]) => add(k, grade(n), "skill")); add("Defence", grade(Math.min(100, Math.round((e.def || 0) * 2.4))), "skill"); add("Quickness", grade(Math.min(100, Math.round((e.spd || 20) * 1.4))), "skill"); } else if (L("skill") === 2) add("Strongest with", K[0][0].toLowerCase(), "skill");
   const traits = !mine && L("trait") >= 2 ? (e.traits || []).slice(0, L("trait") >= 3 ? 9 : 1).filter((k) => TRAITS[k]).map((k) => TRAITS[k]) : []; const kit = (e.kit || []).filter((m) => m && m.name && m.name !== "Strike"); const moves = mine || L("moves") >= 3 ? kit.slice(0, L("moves") >= 4 ? 12 : Math.ceil(kit.length / 2)).map((m) => m.name) : [];

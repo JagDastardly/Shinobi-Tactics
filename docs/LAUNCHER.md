@@ -42,7 +42,7 @@ The program is a small server that only the player's own computer can reach. It 
 
 1. Raise the number in `package.json`, and write `launcher/notes/<version>.md`. The parts called New, Changed and Fixed are shown in the scroll, one line from each.
 2. `npm run build`, then `npm test`.
-3. `npm run release`. It makes `download/Shinobi-Tactics-<version>.zip` and writes `updates.json`. With `-- --test`, only people who have switched on test versions are told.
+3. `npm run release`. It makes `download/Shinobi-Tactics-<version>.zip` and writes `updates.json`. With `-- --test`, no launcher tells anybody about it.
 4. Push. Launchers find it the next time they start, within a few minutes.
 
 The launcher itself only has to be built again when something in `launcher/` changes, or so that new players get the newest game at once.

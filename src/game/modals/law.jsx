@@ -1234,7 +1234,7 @@ export function benchModal(game) {
               const have = seat ? BENCH_SEATS.indexOf(seat) : -1;
               const ok = c.rank >= sq.rank && c.standing >= sq.standing && (b.heard || 0) >= sq.heard;
               return <Row key={sq.id} label={sq.n}
-                sub={sq.d + ", needs " + rankLabel(c, sq.rank) + ", standing " + sq.standing + (sq.heard ? ", " + sq.heard + " cases heard" : "")}
+                sub={sq.d + " Needs " + rankLabel(c, sq.rank) + ", standing " + sq.standing + (sq.heard ? ", " + sq.heard + " cases heard" : "")}
                 right={held ? "Yours" : idx <= have ? "Behind you" : ok ? "Take it" : "Locked"}
                 onClick={() => benchAct("take", sq.id)}
                 disabled={held || idx <= have || !ok || c.actions < 1}

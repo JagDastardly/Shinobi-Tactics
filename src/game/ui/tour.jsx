@@ -15,7 +15,7 @@ const find = (sel) => { if (!sel) return null; for (const s of sel.split(",")) {
 export function Tour({ game }) {
   const s = useTour(); const { c, bt, ui } = game; const [box, setBox] = useState(null); const was = useRef(null), at = useRef(""), moved = useRef({});
   const g = { ...game, hasOwn: hasTime(c, "own"), canPeople: hasTime(c, "people") && peopleRows(game).some((r) => !r.dis) };
-  const busy = c.alive === false || ui !== "life" || !!(game.quest || game.arrival || game.yearFlash != null || game.wayAsk || c.bornAsk || (c.temperAsk || []).length || (c.nindoAsk && c.rank >= 2 && !c.pending) || (c.scenes || []).length || c.sceneOut || c.dilemma || c.scene || c.investiture || c.eyeAwake || c.chunin || c.pending || c.tourAsk);
+  const busy = c.alive === false || ui !== "life" || !!(game.quest || c.contractRun || game.arrival || game.yearFlash != null || game.wayAsk || c.bornAsk || (c.temperAsk || []).length || (c.nindoAsk && c.rank >= 2 && !c.pending) || (c.scenes || []).length || c.sceneOut || c.dilemma || c.scene || c.investiture || c.eyeAwake || c.chunin || c.pending || c.tourAsk);
   const ch = s.cur && TOUR.find((x) => x.id === s.cur.id), step = ch && ch.steps[s.cur.i];
   /* the next chapter this life has reached */
   useEffect(() => { if (busy || s.cur || s.mode === "off" || bt || game.modal) return; const n = TOUR.find((x) => !s.done.includes(x.id) && (s.mode === "all" || x.basic) && x.when(g)); if (n) put({ cur: { id: n.id, i: 0 } }); });

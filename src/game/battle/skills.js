@@ -9,6 +9,7 @@ import { calcDmg, natMult, RANGE_LABEL } from "../combat/core.js";
 import { GROUND, SEEN, missHere, multHere, seenOf } from "../combat/rules.js";
 import { REACTIONS, reactionOf } from "../combat/effects.js";
 import { isBig } from "../combat/fight.js";
+import { waitWord } from "../tactics/steps.js";
 import { whoLine } from "../core/know.js";
 import { inHand } from "../core/affinity.js";
 
@@ -49,6 +50,8 @@ export function skillFacts(name0, move, ctx) {
   const attack = !["buff", "heal", "range", "focus"].includes(m.kind);
   const p = ctx && ctx.p, e = ctx && ctx.e;
   const roles = attack ? m.roles || rolesOf(m) : [];
+  /* a step of a tree says what it does itself. What is said of ordinary illusions and techniques would be wrong here */
+  if (m.step && m.op && (m.quiet || !attack)) return { name, cat, nature: m.nature, col: m.nature ? NC[m.nature] : null, tier: m.tier, text: skillText(name0, m), does: [m.free ? "You can still act in the same turn." : "It takes your action for this turn.", attack && m.aim.on === "foe" ? "It does no damage, and it can miss." : "It does no damage.", waitWord(m)].filter(Boolean), warn: ctx && ctx.p && (m.cost || 0) > (ctx.p.ck || 0) ? ["You do not have enough chakra for it."] : [], cost: m.cost ? m.cost + " chakra" : "No chakra" };
   if (attack) {
     const b = ctx && ctx.b;
     if (p && e && m.pow) {

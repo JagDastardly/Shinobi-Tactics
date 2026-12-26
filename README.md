@@ -4,13 +4,13 @@
 
 > **This is an unofficial fan project.** I do not own Naruto or anything that belongs to it, and this project is not affiliated with or endorsed by the people who do. It is free, it earns nothing, and it is made for fun. Please read the [disclaimer](DISCLAIMER.md), and support the official releases.
 
-![Shinobi Tactics, Update 20: Will of Fire. A grandfather, a father and a daughter stand around a fire, and their ancestors carry torches along the ridge behind the village](docs/screens/will-of-fire.jpg)
+![Shinobi Tactics, Update 21: Clans and Cultures. People from six lands stand in front of their country, with the marks of their clans above them](docs/screens/clans-and-cultures.jpg)
 
 ## Play
 
 There are two ways, and the game is the same in both.
 
-| | **[The launcher](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics.exe)** | **[The game on its own](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics-20.1.zip)** |
+| | **[The launcher](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics.exe)** | **[The game on its own](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics-21.0.zip)** |
 |---|---|---|
 | Runs on | Windows 10 and 11 | Anything with a browser |
 | To start | Open `Shinobi-Tactics.exe` | Unzip it and open `index.html` |
@@ -21,9 +21,9 @@ There are two ways, and the game is the same in both.
 
 The game is inside, so it works without the internet too.
 
-![The launcher: a wooden sign that says Play, three lives on a hill, a scroll with the latest update, and an owl](docs/screens/launcher.jpg)
+![The launcher: a wooden sign that says Play, three lives on a hill, a scroll with the latest update, and Falkor, a small white dog](docs/screens/launcher.jpg)
 
-- An owl tells you when there is a new version. You read what is in it, and decide whether to update, to try it first with a copy of your lives, or to leave it.
+- Falkor tells you when there is a new version. You read what is in it, and decide whether to update, to try it first with a copy of your lives, or to leave it.
 - Your lives are files in **Documents, Shinobi Tactics**, with the last ten copies of each. If you do not like an update, you can go back.
 - Windows may say that it does not know this program, because the project does not pay for a signature. **If your antivirus reports a virus, do not run it and do not make an exception.** Tell us, and play the game on its own instead. [SECURITY.md](SECURITY.md) says how to check that it is the real one, and what it can and cannot do. The code of the launcher is in [launcher/](launcher), and [docs/LAUNCHER.md](docs/LAUNCHER.md) says how to build it yourself and compare.
 
@@ -31,30 +31,39 @@ The game is inside, so it works without the internet too.
 
 Download the zip, unzip it, and open `index.html` in a browser. There is nothing to install. The green **Code** button and **Download ZIP** work as before, and give you the source code as well. Your lives are saved in that browser and nowhere else, so press **Save everything as a file** in the main menu now and then. The launcher can read that file as well.
 
-## New in Update 20: Will of Fire
+## New in Update 21: Clans and Cultures
 
-What you do with your clan and your family now goes on after you.
+Every village has its own way of life now, and what happens in the world has a reason that you can look up.
 
-- **Your clan has something to do.** Each of the eight large clans has a system of its own, such as the dogs of the Inuzuka or the plans of the Nara, and the other clans share four simpler ones. You decide something about it once a year.
-- **Clan goals take several lives.** Your children go on where you stopped, and a finished goal changes how later lives in that clan can begin.
-- **Play on as your child while you are still alive.** The older character stays in the family.
-- **Children take after both parents,** and a family tree shows whom. Chakra releases are something you are born with.
-- **Clans can be destroyed,** yours included, and the ones who are left can rebuild.
-- **A life with no clan** has a story of its own, and ten rare arts can only be reached by a family.
-- **Large battlefields for squads,** up to 14 by 14, and small ones for fights alone.
-- **New in 20.1:** the launcher, all of your lives in one file, and one more action every year for the people around you.
-- **A new screen for making a character,** in seven steps.
-- **The end of a life on one page:** its story, what it was about, what you set in motion, what people say, who outlived you, and everything on record about you.
+- **Eleven cultures.** What a village cares about, how children grow up, what people wear, and a festival. In a new life, strangers look like where they live.
+- **Villages can change.** What a village cares about follows from its clans, its Kage, its council and you. A kind village can become a hard one, and the other way round.
+- **Trees for every clan, skill, release and profession.** You practice a step a little every year, and each one is something new that you can do. In a fight, its name and a sign show what it does.
+- **Raising children matters.** There are eight ways of teaching, 24 events with your children, and steps that they learn from you.
+- **Contracts with two sides.** As a Jonin you lead three students through other countries, as the defenders of somebody or as the attackers.
+- **A road with places and people.** A feud, a war, a bad harvest or somebody you once helped can be waiting there.
+- **Discoveries.** Villages work on questions that have more than one answer, so two worlds do not end up the same.
+- **Assassins, and attacks on your house.** There is always a sign first, and a decision.
+- **Strong enemies have a plan,** and ten new battlefields fit the size of the mission.
 
-Lives from older versions still open. The full list is in the game, under **Changelog** on the main menu.
+Lives from older versions still open, and everybody in them keeps their face. The full list is in the game, under **Changelog** on the main menu.
+
+| Life in a village | A contract on the road |
+|---|---|
+| ![Seven people from Konohagakure in front of its forest, and what the village cares about](docs/screens/culture.jpg) | ![The second day of a journey: a shrine on a hill, three students, and a wedding on the road](docs/screens/contract.jpg) |
+| **The tree of a clan** | **What the villages have learned** |
+| ![The scroll with the steps of the Nara](docs/screens/trees.jpg) | ![Eight fields, and what Konohagakure has found out in medicine](docs/screens/discoveries.jpg) |
+
+![A large battlefield between rice terraces. A shield and a strip of paper show that somebody is protected](docs/screens/terraces.jpg)
+
+### From Update 20: Will of Fire
+
+What you do with your clan and your family goes on after you.
 
 | Your clan, and what it asks of you this year | Whom your children take after |
 |---|---|
 | ![The Clan tab of a Nara, with the decision of the year](docs/screens/clan.jpg) | ![A family tree with parents, a husband and three children](docs/screens/family-tree.jpg) |
-| **Choosing a clan** | **A large battlefield for a squad** |
-| ![The clan step of the new character screen](docs/screens/choose-clan.jpg) | ![A squad mission in the Valley](docs/screens/valley.jpg) |
-
-![The end of a life: who somebody was, their story, and what people say about them](docs/screens/end-of-life.jpg)
+| **Choosing a clan** | **The end of a life** |
+| ![The clan step of the new character screen](docs/screens/choose-clan.jpg) | ![Who somebody was, their story, and what people say about them](docs/screens/end-of-life.jpg) |
 
 ## What you do
 

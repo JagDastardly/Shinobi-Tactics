@@ -1,0 +1,16 @@
+# Peoples
+Long Tongue = toad -10 4 .75 | wave:r 22 -10 .4
+High Jump = jump 0 -6 .8 | arrow:b -22 14 .4 -1.57
+Evening Song = toad -12 8 .6 | note 18 -10 .55 | moon 20 -30 .3
+Land on Your Feet = fall 0 -14 .5 | paw -12 20 .5 | paw 14 20 .5
+Eyes in the Dark = moon 0 -20 .5 | shut -16 12 .5 | eye 14 12 .6
+Nine Homes = house -16 -8 .5 | house 16 -8 .5 | paw 0 18 .55
+Look Behind You = eye -18 0 .5 | eye 18 0 .5 | swap 0 -20 .5
+Glide = bird 0 -4 .8 | leaf -18 22 .35
+Night Library = book 0 14 .75 | moon 0 -18 .45
+Hear It Coming = deer -8 6 .75 | sound 24 -12 .5
+Antlers Down = deer -8 2 .8 | boom 26 10 .4
+Path Through the Forest = pine -22 -6 .55 | pine 22 -6 .55 | foot 0 14 .5
+Breathe Under Water = wave 0 -20 .7 | bubble -12 8 .5 | bubble 12 14 .4 | fin 0 26 .4
+Smell of Blood in the Water = shark -4 -6 .75 | drop:r 20 16 .45
+Rough Skin = arm 0 0 .8 | needles 16 -8 .45

@@ -104,6 +104,7 @@ export function finishBattle(game) {
         if (c.health <= 0) die(c, L, "was killed in the field");
       }
     }
+    if (ctx.contract) ask("contractFought", c, L, b);
     if (ctx.caseQ) ask("caseFought", c, L, b, ctx); else if (ctx.type === "mission" && ctx.story && ctx.story.t) { c.jobs = { ...(c.jobs || {}), ["s:" + ctx.story.t]: c.year }; }
     if (ctx.type === "mission" && ctx.story) c.jobNow = { t: ctx.story.t, r: ctx.key, pl: (ctx.caseQ || {}).pl, foe: b.e && b.e.name };
     if (ctx.type === "war" && c.war && ctx.headDuel) {
@@ -714,7 +715,7 @@ export function finishBattle(game) {
           c.vil.council.forEach((m) => (m.loyalty = cl(m.loyalty - rr(15, 35))));
           c.kages[c.village] = { named: null, name: c.name, title: kt };
           P(L, K.name + " is dead, and you have taken the seat by force. Half of the village accepts you as Kage, and the other half calls it murder.", "e");
-          stageInvestiture(c, { title: c.rankName, seat: V.name, how: "seized", line: "Half the village is calling it a succession." });
+          stageInvestiture(c, { title: c.rankName, seat: V.name, how: "seized", line: "The last Kage was killed in the fight, and half of the village accepts it." });
           if (c.anbu) { const cd3 = c.anbu.code; addTitle(c, TT(c, "anbuName") + " (retired)"); c.anbu = null; P(L, "Your ANBU name, " + cd3 + ", was retired the same night. Nobody can be Kage and ANBU at once.", "n"); }
         } else {
           c.rogue = true; c.rankName = "Missing-nin"; c.standing = 0; c.infamy = 100; c.bingo = "S";

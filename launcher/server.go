@@ -29,7 +29,6 @@ type about struct {
 type config struct {
 	Current  string `json:"current"`
 	Previous string `json:"previous,omitempty"`
-	Tests    bool   `json:"tests,omitempty"`
 	Later    string `json:"later,omitempty"`
 	Trial    string `json:"trial,omitempty"`
 }
@@ -180,17 +179,13 @@ func (a *app) aboutOf(v string) about {
 
 func (a *app) check() {
 	a.mu.Lock()
-	tests := a.c.Tests
 	a.status = "looking"
 	a.mu.Unlock()
 	ctx, stop := context.WithTimeout(context.Background(), 20*time.Second)
 	defer stop()
-	r, l, err := findRelease(ctx, tests)
+	r, l, err := findRelease(ctx)
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if tests != a.c.Tests {
-		return // somebody changed their mind, and another search is on its way
-	}
 	a.found = nil
 	if err == nil {
 		a.newLauncher = l
@@ -528,7 +523,7 @@ func (a *app) keep(w http.ResponseWriter, r *http.Request, s *store, what string
 func (a *app) state() map[string]any {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	o := map[string]any{"launcher": launcherVersion, "current": a.aboutOf(a.c.Current), "status": a.status, "lives": a.play.lives(), "folder": a.p.lives(), "tests": a.c.Tests}
+	o := map[string]any{"launcher": launcherVersion, "current": a.aboutOf(a.c.Current), "status": a.status, "lives": a.play.lives(), "folder": a.p.lives()}
 	if a.found != nil {
 		o["found"], o["later"] = *a.found, a.c.Later == a.found.V
 	}
@@ -646,18 +641,6 @@ func (a *app) api(w http.ResponseWriter, r *http.Request, what string) {
 		set(func() error { a.c.Later = ""; return nil })
 	case "tried": // back from a trial, and not convinced
 		set(func() error { a.c.Trial, a.try = "", nil; a.tidy(); return nil })
-	case "tests":
-		on := r.URL.Query().Get("on") == "1"
-		a.mu.Lock()
-		a.c.Tests = on
-		err := a.save()
-		a.mu.Unlock()
-		if err != nil {
-			fail(say(err))
-			return
-		}
-		a.check()
-		answer(a.state())
 	case "folder":
 		if err := openFolder(a.p.docs); err != nil {
 			fail("The folder could not be opened. It is " + a.p.docs)

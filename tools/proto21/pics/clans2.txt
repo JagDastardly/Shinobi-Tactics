@@ -1,0 +1,110 @@
+# Yuki
+Freeze = foot 0 -8 .75 | crystal 0 20 .6
+Mirror Step = mirror -20 0 .75 | run 2 0 .5 | mirror 24 0 .75
+House of Mirrors = mirror -24 2 .6 | mirror 24 2 .6 | mirror 0 -16 .6 | shade 0 18 .4
+Icy Ground = tile:l 0 10 1 | fall -2 -6 .7
+Falling Temperature = flake 0 -8 .8 | arrow:l 0 26 .45 1.57
+Snowfall = cloud 0 -16 .85 | flake -18 14 .35 | flake 2 20 .4 | flake 20 10 .32
+Hide Your Bloodline = mask 0 0 .9 | flake 18 18 .4
+Keep Cold = bed 0 8 .9 | flake 14 -20 .45
+Ice Companion = wolf:l 0 0 .95 | flake 20 -22 .35
+A Year in the Cave = rock:j 0 0 1.05 | shade:l 0 10 .5
+# Hozuki
+Water Body = shade:b -4 4 .9 | sword 8 -4 .8 1.2
+Water Shot = point -10 6 .75 | drop 26 -16 .4 1.57
+Heavy Arm = arm:b 0 0 1 | drop 20 18 .35
+Flow Past = net 0 4 .8 | wave 0 6 .65
+Join the Water = pool 0 16 1 | shade:b 0 -2 .55 | arrow 24 -12 .4 1.57
+Wave = wave 0 0 1.05
+Slip Through = door -6 -4 .85 | pool 10 28 .75
+Train with the Seven = sword -20 0 .7 -.35 | cleaver 0 -4 .8 | sword 20 0 .7 .35
+Steam Double = shade:l 0 8 .75 | steam 0 -14 .8
+Leave a Copy = bottle:b 0 0 1 | eye 0 18 .4
+# Hoshigaki
+Flood = wave -8 -6 .75 | wave 12 12 .75
+Water Sharks = shark -8 -12 .65 | shark 10 14 .65
+Chakra-Eating Shark = shark -10 4 .85 | flame 28 -6 .45
+Smell of Blood = fin -4 4 .85 | drop:r 20 -20 .45
+Shark Form = shade:b 0 6 .85 | fin -2 -22 .4 | tooth -6 0 .2 | tooth 6 0 .2
+Water Dome = dome:b 0 0 1 | shark 0 10 .55
+Harbor Watch = boat 0 -2 .8 | eye 16 20 .45
+Messenger Sharks = shark 0 10 .85 | letter 4 -20 .5
+One with the Sword = cleaver:v 12 0 .9 .4 | shark -12 6 .65
+Feed the Sword = cleaver:v 0 -4 .95 | orb:l 20 14 .4 | orb:l -20 16 .3
+# Terumi
+Lava = drop:o 0 -14 .6 | pool:o 0 20 .95
+Rock Wall = wall:j 0 -2 .95 | pool:o 0 28 .7
+Melt Armor = armor 0 -4 .9 | drop:o -8 20 .5 | drop:o 14 14 .4
+Acid Mist = smoke:e 0 0 1 | armor 0 10 .45
+Harmless to Friends = smoke:e -4 -6 .9 | shade:n 6 16 .55 | heart 20 -18 .35
+Lava Under Mist = smoke:g 0 -12 .85 | pool:o 0 22 .95
+Protect a Bloodline = shield:e 0 0 1 | kid 0 2 .62
+Mediator = shade:r -20 6 .5 | shade:b 20 6 .5 | hand 0 -8 .5
+Steam Strength = arm 0 4 .9 | steam:o 2 -18 .6
+Healing Baths = pool:l 0 16 1 | steam 0 -12 .85
+# Kamizuru
+Bees = bee -14 -10 .65 -.3 | bee 16 8 .75 .2
+Honey Trap = pool:y 0 18 1 | foot 0 -6 .7
+Exploding Bees = bee 0 -10 .85 | tag 0 22 .4
+Wax Shell = shield:y 0 0 1 | shade 0 2 .45
+Inside the Swarm = shade 0 6 .6 | bee -22 -12 .4 -.4 | bee 22 -14 .4 .4 | bee -20 18 .35 | bee 22 16 .35
+Queen Bee = bee 0 4 1 | hat:r 0 -28 .4
+Honey and Wax = hive -10 -2 .8 | lamp:y 20 12 .55
+Old Rivals = bee -16 0 .7 -.2 | beetle 18 0 .65 .2
+Shared Hive = hive 0 -6 .85 | beetle 18 18 .4 | bee -20 18 .4
+Honey for Peace = hive 0 4 .7 | leaf -20 -18 .45 | leaf 20 -18 -.45
+# Gansaku
+Exploding Fist = boom 14 0 .8 | fist -12 2 .8
+Delayed Charge = tile 0 12 .9 | bomb 0 -8 .65
+Chain Reaction = boom -20 10 .5 | boom 0 -10 .6 | boom 22 12 .5
+Clay Bird = bird:f 0 -2 1 | sparks 20 20 .4
+Blast Step = jump 6 -12 .7 | boom -4 22 .55
+Great Blast = boom 0 0 1.15
+Roads and Tunnels = mount 0 -4 1 | gatehole:t 0 20 .4
+Join the Explosion Corps = band 0 -12 .85 | bomb 0 16 .55
+Clay Giant = puppet:f 0 -2 1 | bomb 20 18 .4
+Finish a Sketch = bird:f -8 -8 .7 | brush 16 14 .65
+# Kanagi
+Steel Skin = shade:g 0 0 1 | shield:s 0 16 .4
+Blade Arms = arm:g -4 4 .85 | edge 20 -10 .6
+Hammer Blow = fist:g -10 4 .85 | crack 24 0 .75
+Step in Front = shade:g -8 4 .85 | shade:e 20 12 .5 | shuri -28 -14 .4
+Immovable = stand:g 0 -4 .9 | mount 0 26 .6
+Walking Armor = armor 0 -8 .85 | foot -12 24 .4 | foot 14 24 .4
+Forge Chakra Steel = anvil 0 14 .8 | sword:s 0 -14 .65 1.57
+Gate Guard = gate 0 0 .95 | shade:g 0 16 .45
+Black Skin = shade:d 0 2 .95 | bolt 18 -14 .55
+Find the Relative = hammer -14 -4 .7 | shade:g 16 8 .55
+# Doroki
+Mud = tile:t 0 12 1 | mud 0 0 .75
+Sink = mud 0 18 1 | shade 0 -6 .6
+Move Underground = mud -14 14 .7 | mud 18 14 .6 | turn:a 0 -14 .55
+Mud Double = shade:t 0 2 .9 | mud 0 24 .7 | sword 18 -8 .6 1.2
+Bake = wall:u -4 4 .8 | flame 20 14 .5
+Mudslide = mount:t -8 -6 .85 | mud 8 18 .95
+Better Fields = grain 0 -4 .85 | mud 0 24 .8
+Earthworks = wall:a 0 10 .9 | spade 14 -8 .65
+Swamp = mud:e 0 14 1.1 | vine -14 -8 .6 | shade 12 0 .4
+Move a River = wave 0 4 .8 | turn 8 -14 .55
+# Sabaku
+Sand Shield = sand -4 0 1 | shield:t 4 4 .6
+Sand Grip = sand 0 14 .85 | foot 0 -10 .75
+Crush = sand 0 0 1.05 | fist 0 0 .6
+Shield Others = sand 0 -8 .95 | shade:e 0 14 .55
+Sand Platform = sand 0 16 .9 1.4 | stand -10 -8 .5 | stand:e 10 -8 .5
+Iron or Gold = sand:j -14 0 .7 | sand:y 16 0 -.7
+Candidate for Kazekage = hat:e 0 0 1
+Protect the Village = dome:a 0 0 1.05 | tower 0 6 .7
+Guard Somebody = shade:e 0 4 .6 | halo:a 0 0 1 | sand 20 -16 .4
+Glass House = house:l 0 0 .9 | sprout 0 18 .5
+# Kazekari
+Chakra Thread = hand -12 -8 .7 | threads 18 10 .75
+Puppet = puppet 0 6 .85 | thread 0 -22 .5
+Hidden Weapons = puppet -6 0 .85 | needles 20 4 .5 | bottle 20 24 .3
+Move a Teammate = hand -20 -14 .5 | threads:l 2 -2 .5 .4 | jump:e 18 12 .55
+Puppet Armor = puppet 0 0 1.05 | shade 0 6 .4
+Many Puppets = puppet -22 6 .5 | puppet 0 -8 .6 | puppet 22 6 .5
+Puppet Workshop = puppet -10 0 .75 | hammer 18 8 .6
+Poison and Antidote = bottle:v -15 2 .75 | bottle:e 17 2 .75
+Free Puppet = puppet 0 2 .9 | heart 0 6 .3
+Ask Its Name = puppet -14 4 .75 | bubble 16 -12 .6

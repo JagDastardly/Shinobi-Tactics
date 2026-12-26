@@ -25,6 +25,7 @@ export const TOUR = [
   { id: "school", n: "The Academy", when: (g) => g.c.rank === 1 && !!g.hasOwn, can: (g) => g.c.rank >= 1 && !!g.hasOwn, needs: "Once you are at the Academy, with training left in the year.", steps: [
     { at: '[data-do="study"]', t: "Learn a technique", d: "Training raises skills. Studying teaches you techniques to use in a fight. Open it.", go: (g) => tab(g, "skills"), done: (g) => g.modal === "study" || !!g.c.study },
     { at: ".sl-modal-sheet", t: "Pick something to work on", d: "It can take more than one Training action. Your progress is kept.", go: (g) => g.setModal("study"), done: (g) => !!g.c.study || (g.c.jutsu || []).length > 0 || !g.hasOwn },
+    { at: '[data-do="trees"]', t: "Your trees", d: "A step from a tree gives you something new that you can do. Choose one, and you practice it a little every year next to everything else.", go: (g) => tab(g, "skills") },
     { at: "[data-wall]", t: "Limits", d: "The upright line on the bar is where training stops. Going past it takes a breakthrough, and those come from what you do: missions, exams and hard fights.", go: (g) => tab(g, "skills") },
     { at: '[data-term="natures"]', t: "Your releases", d: (g) => ((g.c.natures || []).length ? "These are the elements that your chakra can turn into. You were born with them. The wheel shows what each one beats." : "When you are eight, the chakra paper shows which elements your chakra can turn into. They will be shown here, on the Skills page."), go: (g) => tab(g, "skills") },
     { at: '[data-term="bond"]', t: "Close bonds", d: "People at 70 or more count as close. The more of them you have, the easier everything comes.", go: (g) => tab(g, "bonds") },
@@ -32,7 +33,7 @@ export const TOUR = [
   { id: "clan", n: "Your Clan", when: (g) => !!g.c.keep && g.c.age >= 8 && !g.c.rogue, can: (g) => !!g.c.keep, needs: "Once your clan has given you something to look after, at about eight.", steps: [
     { at: '[data-char-tab="clan"]', t: "Your clan", d: "Every clan has something of its own. Open the Clan tab.", go: (g) => tab(g, "overview"), done: (g) => g.dest === "character" && g.charTab === "clan" },
     { at: '[data-clan-card="year"]', t: "One decision a year", d: "Here is what you can do about your clan this year. You can choose one of them. What it costs is written next to it, and you can also let the year pass.", go: (g) => tab(g, "clan") },
-    { at: '[data-clan-card="goal"]', t: "The clan's goal", d: "It takes several lives. Your children go on where you stop.", go: (g) => tab(g, "clan") },
+    { at: '[data-clan-card="goal"]', t: "The Clan's Goal", d: "It takes several lives. Your children go on where you stop.", go: (g) => tab(g, "clan") },
   ] },
   { id: "fight", n: "First Fight", basic: true, when: (g) => g.c.rank >= 1 && g.c.age >= 8 && !g.c.pending && !g.c.nindoAsk, can: (g) => g.c.rank >= 1, needs: "From the Academy on.", steps: [
     { at: null, t: "A practice fight", d: "It costs nothing, and losing it does not hurt you.", act: ["Start the fight", (g) => g.startProving("practice", "classmate")], done: (g) => !!g.bt },

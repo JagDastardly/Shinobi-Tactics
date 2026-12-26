@@ -1,10 +1,11 @@
 /* The launcher's window. It asks the program (server.go) how things are, and shows it: the sign that starts the game, the lives on the
-   hill, the scroll with the news, and the owl. Nothing here decides anything about files or versions */
+   hill, the scroll with the news, and Falkor, who brings it. Nothing here decides anything about files or versions */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../src/game/systems/index.js";
 import { livesList } from "../../src/game/core/save.js";
 import { lookOfLife } from "../../src/game/ui/figures.js";
+import { listen } from "../../src/game/ui/sounds.js";
 import * as Art from "./art.js";
 import { brief, parse } from "./notes.js";
 
@@ -15,11 +16,11 @@ const hour = () => { const q = new URLSearchParams(window.location.search).get("
 function Paper({ w, h, x = 0, y = 0, zoom, draw, deps = [], className, style }) { const ref = useRef(null); useLayoutEffect(() => { draw(Art.sheet(ref.current, w, h, zoom, x, y)); }, [zoom, w, h, ...deps]); return <canvas ref={ref} className={className} style={style} aria-hidden="true" />; }
 function Slip({ w, h = 46, col = "#e6cf9c", tilt = 2, zoom, main, children, ...p }) { return <button type="button" className={"slip" + (main ? " main" : "")} style={{ width: w + 10, height: h + 10 }} {...p}><Paper w={w + 10} h={h + 10} zoom={zoom} draw={(g) => Art.slip(g, w, h, main ? "#c4503c" : col, tilt)} deps={[main]} /><span>{children}</span></button>; }
 
-/* the owl: frames drawn once, and shown in turn */
-function Owl({ mood, zoom, onClick, label }) {
+/* Falkor: frames drawn once, and shown in turn */
+function Falkor({ mood, zoom, onClick, label }) {
   const frames = { sleep: ["sleep"], stand: ["stand", "blink"], letter: ["letter", "blink"], fly: ["fly", "flap"], rain: ["rain"] }[mood], [n, set] = useState(0);
   useEffect(() => { set(0); if (still() || frames.length < 2) return; let t; const go = (i) => { t = setTimeout(() => { set(i); go(i ? 0 : 1); }, mood === "fly" ? 210 : i ? 2600 + Math.random() * 3000 : 150); }; go(1); return () => clearTimeout(t); }, [mood]);
-  return <button type="button" className={"owl is-" + mood} onClick={onClick} aria-label={label} title={label}>{frames.map((f, i) => <Paper key={f} w={200} h={200} zoom={zoom} draw={(g) => Art.owl(g, f === "blink" && mood === "letter" ? "letter" : f)} style={{ display: i === n ? "block" : "none" }} />)}{mood === "sleep" && <i aria-hidden="true"><b>z</b><b>z</b></i>}</button>;
+  return <button type="button" className={"falkor is-" + mood} onClick={onClick} aria-label={label} title={label}>{frames.map((f, i) => <Paper key={f} w={200} h={200} zoom={zoom} draw={(g) => Art.falkor(g, f === "blink" && mood === "letter" ? "letter" : f)} style={{ display: i === n ? "block" : "none" }} />)}{mood === "sleep" && <i aria-hidden="true"><b>z</b><b>z</b></i>}</button>;
 }
 
 /* everybody who is alive, or was, on the hill. Six fit */
@@ -48,7 +49,7 @@ function Window() {
   const bring = (f, over) => { setMsg(""); setBusy(true); ask("import" + (over ? "?replace=1" : ""), f).then((r) => { if (r.ask) setFile({ f, ...r }); else window.location.reload(); }).catch((e) => { setFile(null); setMsg(e.message); }).finally(() => setBusy(false)); };
   if (!st) return null;
   const F = st.found, news = F && !st.later, tried = st.trial && !working && view === "news"; const mood = working ? "fly" : st.status === "offline" ? "rain" : news || tried ? "letter" : view === "bring" ? "stand" : "sleep", at = { left: 912, top: -44 };
-  const says = { sleep: "Nothing new. Press to look again", rain: "There is no internet, or GitHub does not answer. Press to try again", letter: "A new version is here", fly: "Bringing the new version", stand: "The owl" }[mood];
+  const says = { sleep: "Nothing new. Press to look again", rain: "There is no internet, or GitHub does not answer. Press to try again", letter: "A new version is here", fly: "Bringing the new version", stand: "Falkor" }[mood];
   const btn = { zoom, disabled: busy };
   const page = () => {
     if (working) return <div className="mid" role="status"><p className="kick">{job.kind === "try" ? "GETTING IT READY" : "UPDATING"}</p><Title x={F || st.current} /><Paper w={464} h={74} zoom={zoom} draw={(g) => Art.lamps(g, job.lamps)} deps={[job.lamps]} className="lamps" /><p>{["Copying your lives", "Loading the new version", "Loading the new version", "Loading the new version", "Loading the new version", "Putting it in its place", "Ready"][job.lamps]}</p><p className="dim">You can leave this window open. If anything goes wrong, you keep the version you have.</p></div>;
@@ -57,9 +58,9 @@ function Window() {
     const x = news ? F : st.current, P = parse(x.notes);
     if (view === "all") return <div className="full"><Title x={x} /><div className="notes" tabIndex={0}>{P.lead.map((t, i) => <p key={i}>{t}</p>)}{P.parts.map((s) => <section key={s.h}><h3>{s.h}</h3><ul>{s.l.map((l, i) => <li key={i}>{l.b && <b>{l.b} </b>}{l.t}</li>)}</ul></section>)}</div><div className="row"><Slip w={110} {...btn} onClick={() => setView("news")}>Back</Slip></div></div>;
     if (tried) return <div className="mid"><p className="kick">YOU HAVE TRIED {st.trial}</p><h2 className="ttl">Do you want to keep it?</h2><p>What you did there was with a copy and does not count. Your own lives are where you left them, in version {st.current.v}.</p><div className="row c">{F && <Slip w={164} main {...btn} onClick={() => act("update")}>Update</Slip>}<Slip w={150} {...btn} onClick={() => go("try/")}>Try it again</Slip><Slip w={118} {...btn} onClick={() => act("tried", () => act("later"))}>Not now</Slip></div><p className="dim">Your lives are copied before anything changes.</p></div>;
-    return <><p className="kick">{news ? (F.test ? "A TEST VERSION HAS ARRIVED" : "A LETTER HAS ARRIVED") : fresh.current === st.current.v ? "YOU HAVE THE NEW VERSION" : "THE LATEST UPDATE"}{news && <em>{MB(F.size)}</em>}</p><Title x={x} /><Pic has={x.pic} src={"api/picture?of=" + (news ? "found" : "current") + "&v=" + x.v} name={x.name} zoom={zoom} />
+    return <><p className="kick">{news ? "A LETTER HAS ARRIVED" : fresh.current === st.current.v ? "YOU HAVE THE NEW VERSION" : "THE LATEST UPDATE"}{news && <em>{MB(F.size)}</em>}</p><Title x={x} /><Pic has={x.pic} src={"api/picture?of=" + (news ? "found" : "current") + "&v=" + x.v} name={x.name} zoom={zoom} />
       <div className="lines">{brief(P).map((l, i) => <p key={i}><Tag k={l.k} i={i} zoom={zoom} />{l.t}</p>)}</div><button type="button" className="link" onClick={() => setView("all")}>Read all of it</button>
-      {news ? <><div className="row acts"><Slip w={164} main {...btn} onClick={() => act("update")}>Update</Slip><Slip w={150} tilt={-2} {...btn} onClick={() => act("try")}>Try it first</Slip><Slip w={118} {...btn} onClick={() => act("later")}>Not now</Slip></div><p className="dim c also">{F.test ? "Lives can break in test versions. Yours are copied before anything changes." : st.newLauncher ? "" : "Your lives are copied before anything changes."}{st.newLauncher && !F.test && <>There is a newer launcher too. <button type="button" className="link" disabled={busy} onClick={() => act("getlauncher")}>Get it on GitHub</button></>}</p></> : <p className="dim c foot">{st.later && F ? <button type="button" className="link" onClick={() => act("show")}>Version {F.v} is out. Show it</button> : st.status === "offline" ? "The owl could not get through. You can play without it." : st.status === "looking" ? "The owl is looking for a new version." : "You have the newest version. The owl looks again whenever you start."}</p>}</>;
+      {news ? <><div className="row acts"><Slip w={164} main {...btn} onClick={() => act("update")}>Update</Slip><Slip w={150} tilt={-2} {...btn} onClick={() => act("try")}>Try it first</Slip><Slip w={118} {...btn} onClick={() => act("later")}>Not now</Slip></div><p className="dim c also">{st.newLauncher ? "" : "Your lives are copied before anything changes."}{st.newLauncher && <>There is a newer launcher too. <button type="button" className="link" disabled={busy} onClick={() => act("getlauncher")}>Get it on GitHub</button></>}</p></> : <p className="dim c foot">{st.later && F ? <button type="button" className="link" onClick={() => act("show")}>Version {F.v} is out. Show it</button> : st.status === "offline" ? "Falkor could not get through. You can play without the internet." : st.status === "looking" ? "Falkor is looking for a new version." : "You have the newest version. Falkor looks again whenever you start."}</p>}</>;
   };
   return <><div className="world" aria-hidden="true"><Paper w={W + side * 2} h={H + top * 2} x={-side} y={-top} zoom={Math.min(zoom, 2)} draw={(g) => Art.scene(g, when)} deps={[when]} /></div>
     <main className="stage" data-when={when}>
@@ -67,9 +68,10 @@ function Window() {
       <button type="button" className="play" onClick={start}><Paper w={420} h={150} x={40} y={134} zoom={zoom} draw={Art.plank} /><b>Play</b><span>Version {st.current.v}</span></button>
       <Lives list={lives} zoom={zoom} open={open} />{!lives.length && <p className="none">Nobody lives here yet. Press Play to begin a life, or bring in the ones you have in a browser.</p>}
       <Paper className="abs" w={640} h={540} x={480} y={90} zoom={zoom} draw={Art.scroll} style={{ left: 480, top: 90 }} /><section className="paper" aria-label="News">{page()}{st.newLauncher && !news && !working && !msg && !(job && job.done && job.error) && view === "news" && <p className="err calm" role="status">{st.newLauncher} <button type="button" className="link" onClick={() => act("getlauncher")}>Get it on GitHub</button></p>}{(msg || (job && job.done && job.error)) && <p className="err" role="alert">{msg || job.error} <button type="button" className="link" onClick={() => { setMsg(""); if (job) act("seen"); }}>All right</button></p>}</section>
-      <div className="perch" style={at}><Owl mood={mood} zoom={zoom} label={says} onClick={() => (mood === "sleep" || mood === "rain") && act("check")} /></div>
-      <nav className="tags" aria-label="More">{[["Open the folder", 146, () => act("folder")], ["Bring in lives from a browser", 246, () => { setView("bring"); setFile(null); }], ["Go back to an older version", 234, () => setView("older")], ["Test versions: " + (st.tests ? "on" : "off"), 166, () => act("tests?on=" + (st.tests ? 0 : 1))]].map(([t, w, on], i) => <Slip key={i} w={w} h={27} tilt={i % 2 ? 2 : -2} col={i % 2 ? "#d8c08c" : "#e6cf9c"} zoom={zoom} disabled={busy || working} onClick={on} title={i === 3 ? "Versions that are not finished. Lives can break in them" : undefined}>{t}</Slip>)}</nav>
+      <div className="perch" style={at}><Falkor mood={mood} zoom={zoom} label={says} onClick={() => (mood === "sleep" || mood === "rain") && act("check")} /></div>
+      <nav className="tags" aria-label="More">{[["Open the folder", 146, () => act("folder")], ["Bring in lives from a browser", 246, () => { setView("bring"); setFile(null); }], ["Go back to an older version", 234, () => setView("older")]].map(([t, w, on], i) => <Slip key={i} w={w} h={27} tilt={i % 2 ? 2 : -2} col={i % 2 ? "#d8c08c" : "#e6cf9c"} zoom={zoom} disabled={busy || working} onClick={on}>{t}</Slip>)}</nav>
       <span className="ver">Launcher {st.launcher}</span>
     </main></>;
 }
+listen(document); /* the same soft taps as in the game, as loud as there */
 createRoot(document.getElementById("root")).render(<Window />);

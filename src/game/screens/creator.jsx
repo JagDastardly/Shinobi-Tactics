@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { falkorAge } from "../data/worn.js";
 import { FS, SERIF, T } from "../core/theme.js";
 import { INHERITED, UNLOCKS, canBeard, shave, CLOTHES, CLOTHS, EYES, FIXED, HAIRS, NEEDS, ODD_SKINS, PARTS, EXTRA_DYES, SKINS, buried, partOf, mayWear, mend, newColours, randomLook, saveWardrobe, wardrobe } from "../data/looks.js";
-import { agedLook } from "../data/looks.js";
+import { BANDS, agedLook } from "../data/looks.js";
 
 import { Dog, Figure } from "../ui/look.jsx";
 import { EYE_NAMES } from "../ui/eyeArt.js";
@@ -11,15 +11,15 @@ import { EYE_NAMES } from "../ui/eyeArt.js";
 const MARKS = ["#8f2f2a", "#b5402c", "#d9912f", "#2f5a45", "#3d4f94", "#7a4d8f", "#2b2024", "#ece9df"];
 /* what is on each page: [slot, title, crop, when, colours]. The colours of a piece are on the page of that piece:
    [slot, title, colours, when, extra]: an extra one is only offered under More colours. A row whose third part is a list picks a colour and nothing else */
-const patterned = (l) => !["none", "medic", "kage"].includes(l.coat), TIED = ["band", "tilt", "hair", "long", "cap", "back"], tied = (l) => TIED.includes(l.hat) || l.neck === "band" || (l.tie || "none") !== "none";
+const patterned = (l) => !["none", "medic", "kage"].includes(l.coat), tied = (l) => BANDS.includes(l.hat) || l.neck === "band" || (l.tie || "none") !== "none";
 const TABS = [
   ["body", "Body", [["skin", "Skin", SKINS.concat(ODD_SKINS.map((x) => x[0]))], ["build", "Build", "body"], ["height", "Height", "body"], ["head", "Face shape", "face"]]],
-  ["face", "Face", [["eyes", "Eyes", "face", null, [["eyeL", "Eye colour", EYES], ["eyeR", "Other eye", EYES]]], ["brow", "Brows", "face"], ["nose", "Nose", "face"], ["mouth", "Mouth", "face"]]],
+  ["face", "Face", [["eyes", "Eyes", "face", null, [["eyeL", "Eye colour", EYES], ["eyeR", "Other eye", EYES]]], ["brow", "Brows", "face"], ["nose", "Nose", "face"], ["mouth", "Mouth", "face"], ["ears", "Ears", "face"]]],
   ["hair", "Hair", [["hairF", "Front", "bust", null, [["hairC", "Hair colour", HAIRS]]], ["hairB", "Back", "back", null, [["hairC", "Hair colour", HAIRS]]], ["hairM", "Streaks", "bust", null, [["hairC2", "Second colour", HAIRS, (l) => l.hairM !== "none"]]], ["beard", "Beard", "face"]]],
   ["marks", "Marks", [["mark", "Markings", "face", null, [["markC", "Paint colour", MARKS, (l) => l.mark !== "none"]]], ["scar", "Scars", "face"], ["glasses", "Eyewear", "face"]]],
   ["head", "Headwear", [["hat", "Headwear", "bust", null, [["bandC", "Headband cloth", CLOTHS, tied]]], ["tie", "Headband elsewhere", "body", (l, got) => got.includes("genin"), [["bandC", "Headband cloth", CLOTHS, tied]]], ["scratch", "Its plate", "bust", (l, got) => got.includes("rogue") && tied(l)], ["mask", "Mask", "bust", null, [["markC", "Paint colour", MARKS, (l) => l.mask !== "none"]]]]],
   ["clothes", "Clothes", [["under", "Under", "body", null, [["underC", "Under colour", CLOTHS, (l) => l.under !== "none"], ["underT", "Under trim", CLOTHS, (l) => l.under !== "none", 1]]], ["top", "Top", "body", null, [["topC", "Top colour", CLOTHS], ["trimC", "Trim", CLOTHS], ["beltC", "Belt", CLOTHS, null, 1]]], ["over", "Over", "body", null, [["overC", "Over colour", CLOTHS, (l) => l.over !== "none"], ["overT", "Trim", CLOTHS, (l) => l.over !== "none"]]], ["coat", "Coat", "body", null, [["coatC", "Coat colour", CLOTHS, (l) => l.coat !== "none"], ["coatT", "Coat edge", CLOTHS, (l) => l.coat !== "none", 1]]], ["coatP", "Coat pattern", "body", patterned, [["patC", "Pattern colour", CLOTHS, (l) => l.coatP !== "none"]]], ["legs", "Legs", "body", null, [["legsC", "Leg colour", CLOTHS]]]]],
-  ["extras", "Accessories", [["neck", "Neck", "body", null, [["neckC", "Accent colour", CLOTHS]]], ["hands", "Hands", "body", null, [["handC", "Glove colour", CLOTHS, (l) => !["none", "plated", "wraps"].includes(l.hands), 1]]], ["feet", "Feet", "body", null, [["feetC", "Shoe colour", CLOTHS]]], ["carry", "Carried", "body"], ["pet", "Companion", "body", (l, got) => got.includes("falkor")]]],
+  ["extras", "Accessories", [["neck", "Neck", "body", null, [["neckC", "Accent colour", CLOTHS]]], ["hands", "Hands", "body", null, [["handC", "Glove colour", CLOTHS, (l) => !["none", "plated", "wraps"].includes(l.hands), 1]]], ["waist", "Waist", "body"], ["feet", "Feet", "body", null, [["feetC", "Shoe colour", CLOTHS]]], ["carry", "Carried", "body"], ["pet", "Companion", "body", (l, got) => got.includes("falkor")]]],
 ];
 const SHUFFLES = [["Only hair", ["hairF", "hairB", "hairC", "hairC2", "hairM"]], ["Only clothes", CLOTHES]];
 /* a colour for one part of somebody: the ones that go with the drawings, and any other */
@@ -80,7 +80,7 @@ export function Studio({ look, onChange: change, mirror, accent, clan, gender, a
           {!mirror && <button style={b(false)} onClick={() => setAge((age + 1) % AGES.length)}>{AGES[age][0]}</button>}
           <button style={b(false)} disabled={!past.current.length} onClick={undo}>Undo</button>
         </div>
-        <div className={"lk-eyes" + (cur[0] !== "face" && !tryEye ? " is-plain" : "")}><Figure look={{ ...shown, ...(mirror ? { ...l, eyeKind: shown.eyeKind } : {}), hat: ["tilt", "hood"].includes(l.hat) ? "none" : l.hat, mask: ["cat", "bird", "blank", "oni"].includes(l.mask) ? "none" : l.mask }} w={small ? 138 : 236} h={small ? 48 : 78} crop="eyes" live={!still} label="Your eyes, close up" />
+        <div className={"lk-eyes" + (cur[0] !== "face" && !tryEye ? " is-plain" : "")}><Figure look={{ ...shown, ...(mirror ? { ...l, eyeKind: shown.eyeKind } : {}), hat: ["tilt", "tiltL", "guard", "hood"].includes(l.hat) ? "none" : l.hat, mask: ["cat", "bird", "blank", "oni"].includes(l.mask) ? "none" : l.mask }} w={small ? 138 : 236} h={small ? 48 : 78} crop="eyes" live={!still} label="Your eyes, close up" />
           {shown.eyeKind && !tryEye && <span>{EYE_NAMES[shown.eyeKind.k]}</span>}{tryEye && <div className="lk-try"><button aria-label="The eye before" onClick={() => setEy((ey + eyeList.length - 1) % eyeList.length)}>‹</button><span data-eye={tryEye[1] ? tryEye[1].k : "own"}>{tryEye[0]}</span><button aria-label="The next eye" onClick={() => setEy((ey + 1) % eyeList.length)}>›</button></div>}
         </div>
         <div className="lk-stage-b"><button className="lk-dice" onClick={() => some(null)} style={b(false)}>Random</button>{SHUFFLES.map(([n, k]) => <button key={n} style={b(false)} onClick={() => some(k)}>{n}</button>)}<button style={b(false)} data-do="colours" onClick={() => { setNote(""); push(newColours(l, "dye" + Math.random())); }}>Only colours</button></div>

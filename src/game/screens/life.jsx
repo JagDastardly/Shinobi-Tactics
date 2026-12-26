@@ -1,4 +1,5 @@
 /* The V13 interface: Home, Explore, Character, World, Chronicle */
+import { offerOf, targetById } from "../systems/contract.js";
 import React from "react";
 import { describe } from "../data/looks.js";
 import { lookOfLife } from "../ui/figures.js";
@@ -201,6 +202,7 @@ export function lifeScreen(game) {
             const need = RANK_MIN[m.rank] || 2; const locked = c.rank < need;
             return { k: "cm-" + m.id, l: m.rank + "-rank · " + m.t, s: locked ? "Needs " + rankLabel(c, need) : "Assigned to you by name. " + m.beats.length + " stages.", cost: "duty", r: locked ? "Locked" : "Begin", on: () => startCanonMission(m.id), dis: locked || c.actions < 1, tone: T.gold };
           });
+          const o = offerOf(c); if (o) named.push({ k: "contract", l: "A-rank · The Journey of " + targetById(o.id).n, s: "You lead three Genin for four days. " + (o.sides.length > 1 ? "You can be the defenders or the attackers." : o.sides[0] === "guard" ? "You are the defenders." : "You are the attackers."), cost: "duty", r: "Read it", on: () => setModal("contract"), tone: T.gold });
           const board = ["D", "C", "B", "A", "S"].map((k) => {
             const req = k === "S" || k === "A" ? 4 : k === "B" ? 3 : 2; const locked = c.rank < req;
             return { k: "m" + k, l: hv ? k + "-rank contract" : k + "-rank mission", s: locked ? "Requires " + rankLabel(c, req) : boardLine(k) + dangerLine(c, k), cost: "duty", r: locked ? "Locked" : "Take it", on: () => startMission(k), dis: locked || c.actions < 1 };
@@ -736,6 +738,8 @@ export function lifeScreen(game) {
               <Sect t="POLITICS AND SOCIETY">
                 <Door13 n="Politics" d="Who holds which seat, what each village wants, and who is losing patience." on={() => hubOpen("politics")} icon="rule" />
                 <Door13 n="Society" d="Institutions, generations, succession, civil unrest and what the villages believe." on={() => hubOpen("society")} icon="clans" />
+                <Door13 n="Life in the Villages" d="What each village cares about, how children grow up there, what people wear and eat, and its festival." on={() => setModal("culture")} icon="people" />
+                <Door13 n="What the Villages Have Learned" d="Medicine, sealing, weapons and five other fields. See what each village has found out, and work on the next question of your own." on={() => setModal("discover")} icon="people" />
                 <Door13 n="Lands and organisations" d="Every country, its people and prices, and every organisation with a doctrine." on={() => { setLandsTab("lands"); setModal("lands"); }} icon="path" />
                 <Door13 n="The world at a glance" d="Disasters, refugees, crises in motion." on={() => hubOpen("world")} icon="globe" />
               </Sect>

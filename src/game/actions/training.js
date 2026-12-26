@@ -20,7 +20,7 @@ import { studyPace } from "../core/growth.js";
 import { gainWord, ready } from "../data/training.js";
 import { lucky, unlucky } from "../core/luck.js";
 import { owes } from "../systems/beaten.js";
-import { temperOf } from "../systems/nature.js";
+import { isLike } from "../systems/nature.js";
 import { namedVillage } from "../world/named.js";
 import { namedRank, vaultAdmit } from "../law/vault.js";
 import { rememberVillage } from "../world/memory.js";
@@ -276,7 +276,7 @@ export function broadcastOdds(c, b) {
   const top = Math.max(...b.ids.map((id) => lvlOf(c, id))), S = c.stats, owed = b.ids.some((id) => owes(c, id));
   return { send: cl(38 + S.int * 0.5 + c.standing * 0.2, 10, 88), sendtake: cl(12 + S.int * 0.4 + c.standing * 0.15, 5, 60), track: cl(30 + S.spd * 0.22 + S.int * 0.3 + S.con * 0.15 - top * 0.25, 8, 85), talk: cl((owed ? 60 : c.rogue ? 34 : 14) + (c.akaContact ? 12 : 0) + S.gen * 0.12 + S.int * 0.15, 5, 90) };
 }
-export const canTalkToThem = (c, b) => !!(c.rogue || c.akaContact || c.exAkatsuki || b.ids.some((id) => owes(c, id)) || ["charming", "gentle"].includes(temperOf(c)));
+export const canTalkToThem = (c, b) => !!(c.rogue || c.akaContact || c.exAkatsuki || b.ids.some((id) => owes(c, id)) || ["charming", "gentle"].some((t) => isLike(c, t)));
 export function answerBroadcast(game, kind) {
   const { answerBroadcast, c, startBattle, setModal, commit, spend } = game;
   const b = c.broadcast;

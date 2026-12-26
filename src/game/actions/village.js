@@ -1,4 +1,5 @@
 /* actions/village */
+import { DECREE_MOVES, move } from "../core/ethos.js";
 import { lift } from "../core/grown.js";
 import { VILLAGES } from "../data/villages.js";
 import { NAMED, TT, eraOf, killFeat, killNamed, newsItem, rankLabel } from "../data/shinobi.js";
@@ -44,7 +45,7 @@ export function council(game, kind, arg) {
       if (d.cost && v.treasury < d.cost) { P(L, "The village cannot pay for it: it costs " + money(d.cost) + ".", "b"); return; }
       const ch = cl(councilLoyalty(v) * 0.9 + c.stats.int * 0.3 - (d.dark ? 22 : 0), 5, 95);
       if (roll(ch)) {
-        v.decrees.push(d.id);
+        v.decrees.push(d.id); move(c, c.village, DECREE_MOVES[d.id] || {});
         if (d.cost) v.treasury -= d.cost;
         if (d.gold) v.treasury += d.gold;
         Object.entries(d.e).forEach(([k, val]) => { v[k] = k === "shinobi" ? v[k] + val : cl(v[k] + val); });
@@ -352,7 +353,7 @@ export function promote(game, target) {
           initVillage(c, V.name, kageWordFor(c, c.village)); c.vil.gen = ln.past.length + 1;
           c.kages[c.village] = { named: null, name: c.name, title: c.rankName };
           P(L, "The jonin voted for you, and Daimyo " + (c.daimyo[c.village] ? c.daimyo[c.village].name : "of the " + V.land) + " has confirmed it. You are the " + c.rankName + " of " + V.name + ".", "e");
-          stageInvestiture(c, { title: c.rankName, seat: V.name, how: "elected", line: "The daimyo signed it the same afternoon." });
+          stageInvestiture(c, { title: c.rankName, seat: V.name, how: "elected", line: "The daimyo has agreed to it." });
           if (before && before !== c.name) {
             newsItem(c, before + " has stepped down after " + Math.max(1, c.year - (ln.past[ln.past.length - 1].from || c.year)) + " years and handed the seat to " + c.name + ", " + c.rankName + " of " + V.name + ".", "THE VILLAGES", true);
             if (beforeId && NAMED[beforeId]) P(L, before + " gave the seat to you and has gone back to the field. They are still alive, and still stronger than almost everybody in the village.", "n");
@@ -376,7 +377,7 @@ export function foundVillage(game) {
     const land = vLand.trim() ? (/^land/i.test(vLand.trim()) ? vLand.trim() : "Land of " + vLand.trim()) : "an unclaimed valley";
     const title = "First " + kageWord;
     c.founded = { name: nm, land, title, kageWord }; c.rank = 6; c.rankName = title; c.standing = 100; c.rogue = false; c.bingo = null;
-    stageInvestiture(c, { title, seat: nm, how: "founded", line: "There was nothing there last year." });
+    stageInvestiture(c, { title, seat: nm, how: "founded", line: "The village was founded this year." });
     if (c.anbu) { const cd2 = c.anbu.code; addTitle(c, TT(c, "anbuName") + " (retired)"); c.anbu = null; P(L, "You left the ANBU before the village was founded. Your ANBU name was " + cd2 + ". The founder of a village cannot be in the ANBU.", "n"); }
     initVillage(c, nm, kageWord);
     addTitle(c, title, "Village Founder"); c.ryo = Math.max(0, c.ryo - 200000);

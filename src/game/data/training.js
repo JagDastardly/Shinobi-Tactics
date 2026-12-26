@@ -9,10 +9,10 @@ export const REGIMENS = [
   /* core — everyone benefits, no specialty penalty */
   /* what a child of four or five does all day. core/helpers and the training window show these and nothing else until six */
   { id: "chase", n: "Chasing", d: "You, the neighbour's dog, and most of the street.", s: { spd: 6, str: 3 }, min: 0, kid: true },
-  { id: "climbing", n: "Climbing things", d: "Walls, trees, the good cupboard.", s: { str: 5, tai: 5 }, min: 0, kid: true },
-  { id: "leaf", n: "The leaf trick", d: "Make it stick to your forehead. Everybody can do it for a second.", s: { con: 6, cha: 4 }, min: 0, kid: true },
+  { id: "climbing", n: "Climbing Things", d: "Walls, trees, the good cupboard.", s: { str: 5, tai: 5 }, min: 0, kid: true },
+  { id: "leaf", n: "The Leaf Trick", d: "Make it stick to your forehead. Everybody can do it for a second.", s: { con: 6, cha: 4 }, min: 0, kid: true },
   { id: "pretend", n: "Pretending", d: "Today you are the Kage, and that is a dragon.", s: { gen: 6, nin: 3 }, min: 0, kid: true },
-  { id: "stories", n: "Stories at bedtime", d: "One more. And then one more after that.", s: { int: 7, gen: 2 }, min: 0, kid: true },
+  { id: "stories", n: "Stories at Bedtime", d: "One more. And then one more after that.", s: { int: 7, gen: 2 }, min: 0, kid: true },
   { id: "medit", n: "Meditation", d: "Sit until the chakra settles.", s: { cha: 4, con: 3 }, min: 0 },
   { id: "study", n: "Archive Study", d: "Tactics, anatomy, seal theory.", s: { int: 5, gen: 2 }, min: 0 },
   { id: "weights", n: "Weighted Laps", d: "Ankle weights, five hundred laps.", s: { spd: 5, str: 5 }, min: 0 },
@@ -24,12 +24,12 @@ export const REGIMENS = [
   { id: "tree", n: "Tree Climbing", d: "Chakra to the soles. No hands.", s: { con: 5, cha: 2 }, min: 0 },
   { id: "water", n: "Water Walking", d: "Constant output, constant adjustment.", s: { con: 4, cha: 3, int: 2 }, min: 2 },
   { id: "fall", n: "Waterfall Endurance", d: "Stand under it until you stop shaking.", s: { str: 6, cha: 4, tai: 3 }, min: 2 },
-  { id: "spar", n: "Spar With Your Squad", d: "Nothing beats a real opponent.", s: { tai: 3, spd: 3, nin: 2, gen: 2 }, min: 2, team: true },
+  { id: "spar", n: "Spar with Your Squad", d: "Nothing beats a real opponent.", s: { tai: 3, spd: 3, nin: 2, gen: 2 }, min: 2, team: true },
   /* specialty — huge on your own path, near worthless off it */
   { id: "mold", n: "Chakra Molding", d: "Push nature chakra through a leaf until it cuts.", s: { nin: 5, cha: 3 }, min: 1, spec: "nin" },
   { id: "clones", n: "Shadow Clone Mass Training", d: "A thousand of you training at once, and a thousand memories at sunset.", s: { nin: 8, cha: 5, con: 3 }, min: 3, spec: "nin" },
   { id: "kata", n: "Kata Drills", d: "The same strike, ten thousand times.", s: { tai: 5, spd: 2 }, min: 0, spec: "tai" },
-  { id: "laps", n: "Five Hundred Laps On Your Hands", d: "And if you fail, a thousand push-ups. No excuses, no shortcuts.", s: { tai: 8, spd: 5, str: 4 }, min: 2, spec: "tai" },
+  { id: "laps", n: "Five Hundred Laps on Your Hands", d: "And if you fail, a thousand push-ups. No excuses, no shortcuts.", s: { tai: 8, spd: 5, str: 4 }, min: 2, spec: "tai" },
   { id: "illusion", n: "Illusion Drills", d: "Break out, then cast it back.", s: { gen: 5, int: 3 }, min: 1, spec: "gen" },
   { id: "mirror", n: "Mirror Duel", d: "Fight your own genjutsu until you cannot tell which side you are standing on.", s: { gen: 8, int: 5, con: 3 }, min: 3, spec: "gen" },
   { id: "surgery", n: "Surgery Drills", d: "Chakra scalpel, live tissue, no margin for error.", s: { con: 6, int: 4 }, min: 1, spec: "med" },
@@ -83,7 +83,7 @@ export function trainGain(c, reg, k) {
    twelve-year-old. These are the jobs that come with the rank — repeatable, each
    worth an action, each with its own way of going well or badly. */
 export const DUTIES = [
-  { id: "border", n: "Take the border watch", min: 3, max: 5, s: { con: 2, spd: 1 },
+  { id: "border", n: "Take the Border Watch", min: 3, max: 5, s: { con: 2, spd: 1 },
     pay: [6000, 18000], stand: 3,
     d: "A fortnight on the wire at the edge of the country. Long, cold, and occasionally not boring.",
     out: [
@@ -92,7 +92,7 @@ export const DUTIES = [
       { t: "Something moved on the far ridge for three nights and stopped the night you doubled the watch. Nobody has explained it since.", k: "n" },
       { t: "You caught a courier going the wrong way with the wrong seal on his scroll. He is being questioned now.", k: "g", intel: true },
     ] },
-  { vill: true, id: "desk", n: "Rotation on the mission desk", min: 3, max: 6, s: { int: 3 },
+  { vill: true, id: "desk", n: "Rotation on the Mission Desk", min: 3, max: 6, s: { int: 3 },
     pay: [4000, 11000], stand: 2,
     d: "Grading requests, matching cells to jobs, and telling people older than you that they are not taking that one.",
     out: [
@@ -101,7 +101,7 @@ export const DUTIES = [
       { t: "You put a name to a client who has now commissioned four separate jobs that all point at the same compound.", k: "g", intel: true },
       { t: "You argued a B-rank up to an A and were right. The desk has stopped talking over you.", k: "g" },
     ] },
-  { id: "escort", n: "Shepherd a genin cell", min: 3, max: 5, s: { int: 1, gen: 1 },
+  { id: "escort", n: "Shepherd a Genin Cell", min: 3, max: 5, s: { int: 1, gen: 1 },
     pay: [7000, 16000], stand: 4,
     d: "Three children and a D-rank that should not be able to go wrong. You are there in case it does.",
     out: [
@@ -110,7 +110,7 @@ export const DUTIES = [
       { t: "They finished it without you having to move, and you let them believe that was always how it went.", k: "g" },
       { t: "It turned. You got all three home and the report is one paragraph long because the rest is not for writing down.", k: "b", hurt: true },
     ] },
-  { vill: true, id: "proctor", n: "Proctor the chunin exams", min: 3, max: 6, s: { int: 2, gen: 2 },
+  { vill: true, id: "proctor", n: "Proctor the Chunin Exams", min: 3, max: 6, s: { int: 2, gen: 2 },
     pay: [5000, 12000], stand: 5,
     d: "Stand in the arena, read the rules out, and decide which of them is ready and which is about to die proving they are not.",
     out: [
@@ -119,7 +119,7 @@ export const DUTIES = [
       { t: "You watched one of them lose and take it better than the winner took winning. You wrote that down.", k: "g", scout: true },
       { t: "One of them came out of the forest alone and would not say what happened to the other two. The Kage's office is handling it.", k: "b" },
     ] },
-  { id: "council", n: "Sit the jonin council", min: 4, max: 6, s: { int: 3, cha: 2 },
+  { id: "council", n: "Sit the Jonin Council", min: 4, max: 6, s: { int: 3, cha: 2 },
     pay: [12000, 30000], stand: 6,
     d: "The room where the village argues about itself. Your voice counts here now, whether or not you want it to.",
     out: [
@@ -128,7 +128,7 @@ export const DUTIES = [
       { t: "You were asked your opinion first, which has not happened before, and the room went quiet to hear it.", k: "g" },
       { t: "You lost the vote and made an enemy of somebody with a long memory and a seat two along from the hat.", k: "b" },
     ] },
-  { id: "command", n: "Take field command of a platoon", min: 4, max: 6, s: { tai: 2, int: 2, cha: 1 },
+  { id: "command", n: "Take Field Command of a Platoon", min: 4, max: 6, s: { tai: 2, int: 2, cha: 1 },
     pay: [18000, 44000], stand: 7,
     d: "Forty shinobi and a map. Whatever happens out there is yours on the way back.",
     out: [
@@ -137,7 +137,7 @@ export const DUTIES = [
       { t: "It went badly in the second hour and you got them out through ground nobody had mapped. They asked to serve under you again.", k: "n", war: true },
       { t: "You made the right call and it cost somebody anyway. You wrote the letter yourself rather than let the desk do it.", k: "b" },
     ] },
-  { vill: true, id: "teach", n: "Run a season at the academy", min: 4, max: 6, s: { int: 3, cha: 2 },
+  { vill: true, id: "teach", n: "Run a Season at the Academy", min: 4, max: 6, s: { int: 3, cha: 2 },
     pay: [6000, 14000], stand: 4,
     d: "Thirty children, wooden kunai, and the part of this job that decides what the village looks like in fifteen years.",
     out: [
@@ -146,7 +146,7 @@ export const DUTIES = [
       { t: "One of them asked a question you could not answer and you went and found out rather than bluff it.", k: "g" },
       { t: "A parent came to complain about how hard you push them. You listened, and then did not change anything.", k: "n" },
     ] },
-  { vill: true, id: "tandi", n: "A rotation in the interrogation wing", min: 4, max: 6, s: { int: 4, gen: 2 },
+  { vill: true, id: "tandi", n: "A Rotation in the Interrogation Wing", min: 4, max: 6, s: { int: 4, gen: 2 },
     pay: [10000, 26000], stand: 2, dark: true,
     d: "The rooms under the Kage's office, and the part of the work the village does not put in the newsletter.",
     out: [

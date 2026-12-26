@@ -26,6 +26,7 @@ import { lookOfLife } from "../ui/figures.js";
 import { Figure } from "../ui/look.jsx";
 import { Releases } from "../ui/natures.jsx";
 import { ON, glass } from "../ui/art.jsx";
+import { STEPS } from "../data/trees.js";
 import { InTab, Modal } from "../ui/pieces.jsx";
 import { StatWeb } from "../ui/web.jsx";
 import { Senses } from "../modals/inspect.jsx";
@@ -84,7 +85,7 @@ function Overview({ game }) {
 /* ---------- Skills ---------- */
 function SkillsTab({ game }) {
   const { c, setModal, studyJutsu } = game; const own = hasTime(c, "own");
-  return <Card wide><div className="ch-acts"><B main l={own ? "Train" : "No Training actions left"} on={() => setModal("train")} dis={c.age < 4} why="From four years old." k="train" /><B l={c.study ? "Study: " + c.study.name : "Study a technique"} on={studyJutsu} dis={c.rank < 1} why="The Academy starts at six." k="study" /></div>
+  return <Card wide><div className="ch-acts"><B main l={own ? "Train" : "No Training actions left"} on={() => setModal("train")} dis={c.age < 4} why="From four years old." k="train" /><B l={c.study ? "Study: " + c.study.name : "Study a technique"} on={studyJutsu} dis={c.rank < 1} why="The Academy starts at six." k="study" /><B l={c.tree && c.tree.on ? "Practice: " + STEPS[c.tree.on].n : "Your Trees"} on={() => setModal("trees")} dis={c.age < 6} why="From six years old." k="trees" /></div>
     <Parts name="Skills" list={[["skills", "Skills and Limits", () => <Skills game={game} />], ["senses", "Senses", () => <><p className="ch-note" style={{ color: T.soft }}>How well you read people. The better these are, the more you can tell about an opponent.</p><Senses s={sensesOf(c)} /></>], ["natures", "Chakra Releases", () => <Releases c={c} onAim={(n) => game.commit((x) => { x.relAim = n; })} />], c.age >= 12 && ["mast", "Masteries", () => <Masteries game={game} />]]} />
   </Card>;
 }

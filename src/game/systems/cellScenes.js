@@ -7,14 +7,14 @@
    Nobody dies in here without a moment first in which you could do something about it. */
 import { P, cl, loss, pick, power, roll, rr } from "../core/helpers.js";
 import { NINDO } from "../data/nindo.js";
-import { CAUSES, ENDINGS, POSTS } from "../data/cell.js";
+import { CAUSES, ENDINGS, POSTS, like } from "../data/cell.js";
 import { chron, echo } from "../world/chronicle.js";
 import { newsItem } from "../data/shinobi.js";
 import { remember } from "../world/memory.js";
 import { bookName } from "../powers/arts.js";
 import { vName2 } from "../world/incidents.js";
 import { odds, oddsWord, personOf, queueScene, scenes, tryOdds } from "./scenes.js";
-import { onYear, provide } from "./registry.js";
+import { ask, onYear, provide } from "./registry.js";
 import { F, bond, depart, mark, their, them, they } from "./arcs.js";
 import { addRespect, said, cellOf, ensureCell, mend, mindOf, pickTension, postFor, respectOf, soreOf, strengthOf, warm, wrong } from "./cell.js";
 import { clanTakes } from "./blame.js";
@@ -118,7 +118,7 @@ scenes({
   "sq:house:0": { head: (c, s, p) => "THE " + mindOf(c, p).clan.toUpperCase(), t: (c, s, p) => "They would like " + G(p) + " back", d: (c, s, p) => "Two old men in good coats have come to your training ground, and are standing where they can be seen. The " + mindOf(c, p).clan + " feel that a squad is a fine thing for a few years. " + G(p) + " has not told you about this. " + cap1(they(p)) + " is looking at you as though you might know what to do.",
     a: (c, s, p) => [
       { t: "Say that " + they(p) + " is needed here", s: "The clan will not like it.", e: (c2, L) => { warm(c2, p, 9); addRespect(p, 6); clanTakes(c2, L, p, "held"); on(c2, 1, 2, "kept"); P(L, "“Who needs a bodyguard here?” said one of the old men. “We do,” you said. They left without " + G(p) + ", who has not forgotten it.", "g"); } },
-      { t: "Ask " + G(p) + " what " + they(p) + " wants", s: "In front of them.", e: (c2, L) => { const m = mindOf(c2, p), stay = roll(40 + (p.rel || 0) * 0.4 - (m.temper === "loyal" ? 14 : 0)); addRespect(p, 10); if (stay) { warm(c2, p, 8); P(L, "Nobody said anything for a while. “I will stay until the squad is finished,” said " + G(p) + ". “Then I will come home.” The old men agreed to that, and bowed to " + them(p) + ".", "g"); over(c2); } else { warm(c2, p, 4); P(L, "“I ought to go,” said " + G(p) + ". " + cap1(they(p)) + " did not say that " + they(p) + " wanted to go.", "n"); on(c2, 1, 1, "torn"); } } },
+      { t: "Ask " + G(p) + " what " + they(p) + " wants", s: "In front of them.", e: (c2, L) => { const m = mindOf(c2, p), stay = roll(40 + (p.rel || 0) * 0.4 - (like(m, ["loyal"]) ? 14 : 0)); addRespect(p, 10); if (stay) { warm(c2, p, 8); P(L, "Nobody said anything for a while. “I will stay until the squad is finished,” said " + G(p) + ". “Then I will come home.” The old men agreed to that, and bowed to " + them(p) + ".", "g"); over(c2); } else { warm(c2, p, 4); P(L, "“I ought to go,” said " + G(p) + ". " + cap1(they(p)) + " did not say that " + they(p) + " wanted to go.", "n"); on(c2, 1, 1, "torn"); } } },
       { t: "Say that it is a clan matter", s: "It is, strictly.", e: (c2, L) => { wrong(c2, p, "side"); clanTakes(c2, L, p, "polite"); on(c2, 1, 1, "torn"); P(L, "The old men thanked you for your good sense. " + G(p) + " had hoped that you would say something else, and is hurt.", "b"); } },
     ] },
   "sq:house:1": { head: (c, s, p) => "THE " + mindOf(c, p).clan.toUpperCase(), t: (c, s, p) => (flag(c) === "kept" ? "Something left at the gate" : G(p) + " has a bag packed"), d: (c, s, p) => (flag(c) === "kept" ? "It is a box with " + G(p) + "'s name on it, and everything " + they(p) + " owned as a child, folded. There is no note. " + G(p) + " says that this is the note." : "It is not a large one. “It is only across the river,” says " + G(p) + ". You both know that it is further than that."),
@@ -154,12 +154,12 @@ export function closeCell(c, why) { c.cell.over = { y: c.year, why: why || "year
 /* what each of them might do. w: how likely, given who they are. A reason of their own is what makes it more than leaving */
 export const BREAKS = {
   leave: { n: "asks to be moved", w: () => 2.6 },
-  duel: { n: "wants it settled", w: (m) => (["stubborn", "reckless", "jealous", "blunt"].includes(m.temper) ? 3 : 0.4) + (["strength", "wrong", "teacher"].includes(m.way) ? 1.6 : 0) },
-  report: { n: "goes to the Kage's office", w: (m) => (["suspicious", "blunt"].includes(m.temper) ? 2.2 : 0.3) + (m.way === "village" ? 1.6 : 0) },
-  rogue: { n: "leaves the village", w: (m, c, p) => (strengthOf(c, p) < 36 ? 0 : (["reckless", "greedy", "jealous", "suspicious"].includes(m.temper) ? 1.7 : 0.2) + (["own", "strength", "vengeance", "knowledge"].includes(m.way) ? 1.8 : 0) + ((p.causes || []).some((x) => ["clan", "mission", "left"].includes(x.k)) ? 1.2 : 0)) },
-  sell: { n: "sells something", w: (m) => (["greedy", "charming"].includes(m.temper) ? 2.4 : 0) + (m.way === "own" ? 0.5 : 0) },
-  quit: { n: "puts the headband down", w: (m) => (["gentle", "merciful", "patient", "curious"].includes(m.temper) ? 2.4 : 0.2) + (m.way === "life" ? 1.4 : 0) },
-  rash: { n: "goes alone", w: (m) => (["reckless", "loyal", "jealous"].includes(m.temper) ? 1.8 : 0) + (["vengeance", "comrades", "wrong"].includes(m.way) ? 1.4 : 0) },
+  duel: { n: "wants it settled", w: (m) => (like(m, ["stubborn", "reckless", "jealous", "blunt"]) ? 3 : 0.4) + (["strength", "wrong", "teacher"].includes(m.way) ? 1.6 : 0) },
+  report: { n: "goes to the Kage's office", w: (m) => (like(m, ["suspicious", "blunt"]) ? 2.2 : 0.3) + (m.way === "village" ? 1.6 : 0) },
+  rogue: { n: "leaves the village", w: (m, c, p) => (strengthOf(c, p) < 36 ? 0 : (like(m, ["reckless", "greedy", "jealous", "suspicious"]) ? 1.7 : 0.2) + (["own", "strength", "vengeance", "knowledge"].includes(m.way) ? 1.8 : 0) + ((p.causes || []).some((x) => ["clan", "mission", "left"].includes(x.k)) ? 1.2 : 0)) },
+  sell: { n: "sells something", w: (m) => (like(m, ["greedy", "charming"]) ? 2.4 : 0) + (m.way === "own" ? 0.5 : 0) },
+  quit: { n: "puts the headband down", w: (m) => (like(m, ["gentle", "merciful", "patient", "curious"]) ? 2.4 : 0.2) + (m.way === "life" ? 1.4 : 0) },
+  rash: { n: "goes alone", w: (m) => (like(m, ["reckless", "loyal", "jealous"]) ? 1.8 : 0) + (["vengeance", "comrades", "wrong"].includes(m.way) ? 1.4 : 0) },
 };
 const whyThem = (p) => { const x = (p.causes || []).slice().sort((a, b) => b.w - a.w)[0]; if (!x) return "it has been a long time coming"; const t = said(p, CAUSES[x.k][0]); return t.charAt(0).toLowerCase() + t.slice(1); };
 /* a teammate who runs has a page in the Bingo Book like anybody else */
@@ -237,7 +237,7 @@ export function dies(c, L, p, how, blame) {
 /* they went down somewhere, and it is not decided yet. what: "job" while the mission can still be finished, "lost" after a defeat, "war", "climb" */
 /* it is rare: once in eight years at most, and even then more often than not they are only hurt */
 const FALLS = 8, DOWN = 29;
-export function fallen(c, L, p, where, what) { if (!p || p.alive === false || p.dead) return; if (c.fellY && c.year - c.fellY < FALLS || !roll(DOWN)) { p.hurtY = c.year; P(L, G(p) + " was hurt, and will need some months to recover.", "b"); return; } c.fellY = c.year; if (c.watching || !queueScene(c, "sq:fall", { name: p.name, where, what })) { if (roll(38)) dies(c, L, p, "at " + where, "trying"); else { p.hurtY = c.year + 1; P(L, p.name + " was carried home from " + where + ", and lived.", "n"); } } }
+export function fallen(c, L, p, where, what) { if (!p || p.alive === false || p.dead) return; if (c.fellY && c.year - c.fellY < FALLS || !roll(DOWN * Math.max(0.35, 1 - ((ask("villageFx", c) || {}).medic || 0) / 100))) { p.hurtY = c.year; P(L, G(p) + " was hurt, and will need some months to recover.", "b"); return; } c.fellY = c.year; if (c.watching || !queueScene(c, "sq:fall", { name: p.name, where, what })) { if (roll(38)) dies(c, L, p, "at " + where, "trying"); else { p.hurtY = c.year + 1; P(L, p.name + " was carried home from " + where + ", and lived.", "n"); } } }
 const carryOdds = (c, p) => cl(52 + (c.stats.str || 0) * 0.2 + (c.stats.spd || 0) * 0.16 + (mindOf(c, p).tal > 5 ? 5 : 0), 20, 92);
 const medOdds = (c) => cl((c.specialty === "med" ? 66 : 28) + (c.stats.con || 0) * 0.36 + ((c.jutsu || []).includes("Mystical Palm Jutsu") ? 16 : 0), 10, 95);
 scenes({

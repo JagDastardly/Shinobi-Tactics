@@ -1,6 +1,7 @@
 /* Being born, ageing a year, dying, and the next generation */
 import { heirAim, heirRank } from "../systems/nature.js";
 import { lift } from "../core/grown.js";
+import { usualTempers, world } from "../core/home.js";
 import { releaseOf } from "../data/natures.js";
 import { fallen } from "../systems/cellScenes.js";
 import { cellOf } from "../systems/cell.js";
@@ -168,11 +169,11 @@ export function begin(game) {
   }
   if (!(CS && CS.era)) openStart(ch, draft);
   begun(ch, draft, CS); settleGenes(ch); ch.sv = SAVE_STEP; ch.fam = {}; ch.bornAsk = 1; if (game.tourAsk !== "never" && game.ui === "life") ch.tourAsk = 1;
-  if (four) { earlyYears(ch, L); ch.temperAsk = temperPick(null); }
+  if (four) { earlyYears(ch, L); ch.temperAsk = temperPick(null, usualTempers(ch)); }
   newYear(ch);
   if (ch.beast && !L.some((e) => /^A seal was inked|^Inside the seal/.test(e.txt))) { const b = BEASTS.find((x) => x.id === ch.beast.id); L.push({ txt: "A seal was inked on your stomach before you could walk. Inside it: " + b.name + ", " + b.t + ".", k: "e", age: 0 }); ch.standing = 22; }
   ch.traits.forEach((t) => L.push({ txt: TRAITS[t.id].n + ". " + TRAITS[t.id].d, k: TRAITS[t.id].kind === "flaw" ? "b" : "g", age: 0 }));
-  if (!ch.look) ch.look = randomLook(ch.name, { clan: ch.clan, gender: ch.gender });
+  if (!ch.look) ch.look = lookFor(ch);
   setC(ch); setLog(L); setScreen("play"); setModal(null);
   if (villageExists(ch, ch.village)) {
     setArrival(ch.village);
@@ -214,7 +215,7 @@ export function ageUp(game) {
       c.kages[ps.vid] = { named: null, name: c.name, title: kt2 };
       P(L, "You were elected. You are the " + kt2 + " of " + (Vp ? Vp.name : "the village") + " now, as history says you should be.", "e");
       stageInvestiture(c, { title: kt2, seat: Vp ? Vp.name : "the village", vid: ps.vid, how: "histories",
-        line: "It is in the histories already." });
+        line: "The council elected them, as it says in the histories." });
     }
     c.year = (c.birthYear || 0) + c.age;
     if (c.field) { if (!c.field.done && c.war && c.war.name === c.field.war) fieldEnd(c, L, "withdrew"); c.field = null; }
@@ -566,6 +567,7 @@ export function nextGeneration(game, forcedName, kidIdx, live) {
     const nm = forcedName || (kid ? kid.name : heirName(old));
     const gender = kid ? kid.gender : roll(50) ? "m" : "f";
     const nc = newChar(nm, gender, old.village, kid || !old.clan ? old.clan : old.clan, old.era);
+    nc.cult = old.cult ? { ...old.cult } : null; world(nc); /* a family that began before the cultures keeps the faces it has */
     nc.combat = old.combat; nc.sv = SAVE_STEP; nc.bornAsk = 1; nc.fam = { ...(old.fam || {}) }; nc.look = heirLook(old, kid, nm, gender);
     nc.age = kid && kid.age > 12 ? kid.age : rr(13, 17);
     /* the world does not restart because you did. the heir is born into the year you died in. */

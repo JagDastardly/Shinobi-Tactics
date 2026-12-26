@@ -1,0 +1,55 @@
+@Konohagakure
+1 Lessons Between Clans :: Clans teach children from other families. If a friend's clan teaches a shared tree, such as Healer, you can learn it from them and do not have to look for a teacher.
+2 Team Attack :: Your squad of three practices one attack together. Once in a fight, while all three of you are on the field, you all hit the same enemy in one turn, and they cannot guard against it.
+3 Medical Corps :: Each year you can ask for a medic to join your squad. The Hokage has to choose which squads get one.
+4 A Way Back :: People who left the village can ask the council to let them return. You can speak for them or against them.
+@Kirigakure
+1 Hidden Mist :: Thick mist lies around the village. In a fight near Kirigakure, enemies cannot see your squad until one of you attacks.
+2 Hunter Corps :: Masked hunters track down people who have left the village. You can join them. If you ever leave the village yourself, they come after you.
+3 Seven Swords :: Seven famous swords belong to the village. Once you have four steps of the Blade tree, you can challenge one of the seven who carry them. If you win, the sword is yours. If you lose, you may be badly injured.
+4 Graduation Exam :: Pupils in Kirigakure once had to fight each other to the death to graduate. Each Mizukage decides how the exam is held, and you can speak for or against the old way.
+@Iwagakure
+1 Mountain Roads :: The village builds roads and bridges through the mountains. In a fight near them your reinforcements arrive two turns earlier. An invading army can use the roads too.
+2 Hold the Position :: Squads are trained not to retreat. While your whole squad is still on the field, none of you can lose Composure, so nobody panics and loses a turn.
+3 Explosion Corps :: The village trains specialists in explosives. You can take one of them on a mission to bring down a wall, a bridge or a tunnel.
+4 Hired Shinobi :: The village hires people from outside for work it does not want to be connected with. You can propose somebody, even a criminal, and answer for what they do.
+@Sunagakure
+1 Water Supply :: There is not enough water for everything. Each year the Kazekage gives more of it to the hospital, the fields or the workshops, which then do better that year. You can speak for one of them.
+2 One Teacher, One Pupil :: The village has few shinobi, so each Genin has one teacher for years. You learn the trees of that teacher faster, and nobody else teaches you in that time.
+3 Puppets for Everybody :: The workshops build simple puppets for shinobi outside the puppeteers' clan. You can take one into a fight, where it stands in the way of enemies.
+4 Independence :: Greenhouses and trade make the village less dependent on its daimyo. When he makes a demand, you can advise the Kazekage to accept or to refuse. If the village refuses, he may pay for fewer missions.
+@Kumogakure
+1 Captured Techniques :: Techniques from other countries are collected in the village. After a successful mission you can ask the Raikage to let you study one of them.
+2 Combat Pairs :: Shinobi are trained in pairs. If you keep the same partner for three years, the two of you develop a technique that you can only use together.
+3 Ranking Fights :: Twice a year you can fight for a place in the village ranking. A high place brings better missions, and more people who want to beat you.
+4 Training for a Tailed Beast :: On an island that belongs to the village, people who carry a tailed beast can learn to work with it. You have to defeat your beast without help before it lends you its chakra.
+@Amegakure
+1 Rain and Pipes :: It rains almost all year, and pipes run along every street. In a fight in the city there is always water on the field, and you can move through the pipes.
+2 Breathing Masks :: The village builds masks that filter the air. While you wear one, gas, smoke and airborne poison do not affect you.
+3 Watched City :: The village knows about everybody who enters the city, and you are told when somebody comes who is looking for you. The leader is also told whom you meet.
+4 Between the Great Countries :: Larger countries have fought their wars on this land. When one of them wants to march through again, you can speak for letting them, or for stopping them.
+@Takigakure
+1 Hidden Entrance :: The way into the village lies behind a waterfall. Enemies have to find it before they can attack, and you must not show it to anybody.
+2 Missions with a Vow :: Before a mission you can swear to finish it. You are paid double if you succeed, and if you fail you lose your rank for a year.
+3 Host of the Seven-Tails :: Somebody in the village carries a tailed beast, and most people avoid them. You can become their friend, and they can fight beside you.
+4 Hero Water :: The great tree gives a little water that makes your chakra many times stronger for three turns. If the village lets you drink it, it takes years off your life.
+@Kusagakure
+1 Study a Neighbor :: Each year the village studies one other village. When you fight somebody from there, you recognize their common techniques before they use them.
+2 Messengers :: The village carries messages between countries that are at war. You can take that work, and both sides have to let you pass.
+3 The Prison :: Other countries pay Kusagakure to guard their prisoners. You can work there, question a prisoner, or help one to escape.
+4 Secret Help :: In a war the village can help one side in secret. You can carry out that mission. If you are caught, the other side attacks Kusagakure.
+@Yugakure
+1 Guest Houses :: People from every country come to the hot springs, and nobody is allowed to fight there. You can meet shinobi from enemy villages and talk to them.
+2 Healing Springs :: If you spend a season at the hot springs, they heal an injury that a hospital could not.
+3 Neutral Village :: Yugakure does not take part in wars. You cannot be called up, and your village has to pay others to protect it.
+4 Give Up Weapons :: The village can stop training shinobi for good. If that is decided, you can choose another profession, or leave with those who want to go on fighting.
+@Otogakure
+1 No Questions :: The village takes in deserters and criminals. They can join your squad, and the villages they left may come for them.
+2 Sound Techniques :: You learn to attack with sound. Guarding does not stop it, and somebody who is hit cannot aim well for a turn.
+3 The Leader's Mark :: The leader can give you a mark made from the blood of Jugo's clan. It makes you much stronger for a few turns. The more often you use it, the harder it is to refuse an order.
+4 Experiments :: The leader tries out new abilities on prisoners and followers. You can offer yourself, and get an ability or be badly hurt. You can also look away, or help somebody escape.
+@Uzushiogakure
+1 Seals in School :: Children learn simple seals before they learn to fight. You begin with a scroll in which you can store one object of any size.
+2 The Way Through the Whirlpools :: Strong currents sink ships that do not know the route. You can learn it, and decide whom you bring to the island.
+3 Seals for Sale :: You can sell the seals you make to other villages. You earn well, and an enemy may use one of them against you.
+4 Hide the Archive :: If the island is about to fall, you can seal its knowledge away in a hidden place. If you later play one of your descendants, they can find it.

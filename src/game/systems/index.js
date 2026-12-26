@@ -2,6 +2,7 @@
 import { INITIAL_SAVE } from "../core/save.js"; /* load order: keep this line first */
 import { settle } from "../core/migrate.js";
 import "../data/techniques.js"; /* after every other list of techniques */
+import "../data/treeMoves.js";
 import "./gradlaw.js";
 import "./childhood.js";
 import "./family.js";
@@ -17,16 +18,23 @@ import "../clans/realm.js";
 import "./clanfall.js";
 import "./matches.js";
 import "./raising.js";
+import "./teaching.js";
+import "./strains.js";
 import "./favours.js";
 import "./omens.js";
 import "./passives.js";
 import "./masteries.js";
 import "./nindo.js";
 import "./temper.js";
+import "./customs.js";
 import "./beaten.js";
 import "./cell.js";
 import "./party.js";
 import "./cellScenes.js";
+import "./killers.js";
+import "./night.js";
+import "./discover.js";
+import "./contract.js";
 import "./feud.js";
 import "./seals.js";
 import "./invent.js";

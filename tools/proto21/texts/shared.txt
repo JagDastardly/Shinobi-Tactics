@@ -1,0 +1,144 @@
+@Healer|Medical techniques, in a fight and in a hospital.
+0 F Emergency Treatment :: You use your turn to close the wound of somebody next to you, so that they stop losing health.
+A In a Fight
+1 F Extract Poison :: You draw poison out of a teammate. You can keep it and put it on a weapon later.
+2 F Triage :: You look at the field and see who will not last another turn. You can move to them and treat them in the same turn.
+B At Home
+1 Y Work at the Hospital :: You spend part of the year at the hospital. People you have treated like you more, and you hear about an illness before it spreads.
+2 Y Prevent an Illness :: Once a year you can stop an illness from spreading in your street or your clan.
+M F Save a Life :: You bring somebody back who has just died. It takes years off your own life, and you can do it only once.
+@Sealer|Writing seals that store, block or protect something.
+0 F Prepared Seal :: Before a fight you put a seal on one tile. When an enemy steps on it, they cannot use ninjutsu for a turn.
+A In a Fight
+1 F Catch in a Scroll :: You catch a thrown weapon or a ninjutsu in a scroll and release it later in the same fight.
+2 F Chain Seals :: Two of your seals on the ground are connected. If one goes off, so does the other.
+B At Home
+1 Y House Seal :: You protect a house with a seal. It tells you who enters, even when you are far away.
+2 Y Keep Something Safe :: People pay you to seal things away for them. You can keep their secret, look inside, or give it to somebody else.
+M F Seal a Technique :: You take one technique away from an enemy forever. You also give up one of your own forever, and you choose which.
+@Blade|Swords and other weapons.
+0 F Parry :: When somebody attacks you with a weapon, you can turn the blow aside, so that it misses you or hits somebody next to you.
+A Defense
+1 F Cut Free :: You cut through nets, wires, webs and chains that hold a teammate.
+2 F Disarm :: When you parry, you can knock the weapon out of the enemy's hand. It lies on a tile next to them.
+B Duels
+1 Y Settle by Duel :: You can suggest a duel to end a quarrel. It is fought to the first wound, and the loser has to accept the result.
+2 F First Cut :: If an enemy next to you did not move on their last turn, they cannot guard against your first attack.
+M F Single Combat :: You challenge one enemy. Until one of you falls, nobody else can attack either of you, and you cannot leave.
+@Fist|Grabbing, throwing and taking hits.
+0 F Throw :: You grab an enemy and throw them up to two tiles. If they land on a trap, in water or in fire, it affects them.
+A Throws
+1 F Follow Up :: When a teammate throws or pushes an enemy, you can hit that enemy at once if they land next to you.
+2 F Human Shield :: You hold an enemy in front of you. The next attack against you hits them.
+B Endurance
+1 Y Training Group :: You train with others every morning, and some become friends or rivals. Somebody from the group can stand in when your squad is missing a person.
+2 F Take the Hit :: You choose not to dodge. The damage you take is added to your next attack.
+M F Keep Standing :: You can act for one more turn after you would have been knocked out. Afterwards you need a year to recover.
+@Trapper|Wires, paper bombs and prepared ground.
+0 F Tripwire :: You stretch a wire between two tiles. The first enemy who runs into it falls and loses the rest of their movement.
+A Wires
+1 F Attach a Technique :: A teammate can attach a technique to your wire. It is used on the first enemy who touches the wire.
+2 F Drop Net :: You hang a net above a tile, and you decide when it falls. Whoever stands there is caught, and needs a turn to get free.
+B Preparation
+1 Y Secure a House :: You put traps around your home. If somebody comes to rob or kill you, the fight begins with them caught. With a House Seal, you also know in time.
+2 M Read the Ground :: You see traps that others have set, and can turn one of them against its owner.
+M M Choose the Battlefield :: On a mission you decide where the fight takes place. Before it begins, you put three of your traps on tiles of your choice.
+@Scout|Finding people and not being found.
+0 M Look Ahead :: You go ahead of your squad and see who is waiting. You can then avoid them, or attack them from behind.
+A Finding
+1 F Mark a Target :: You throw paint or powder at an enemy. Your whole squad can see them for three turns, even in mist and in the dark.
+2 F Call the Shot :: You point at an enemy you have marked. The next attack against them by a teammate cannot miss.
+B Hiding
+1 Y Draw a Map :: You draw a map of a region. Squads that carry it are ambushed there less often. You can keep it, sell it or give it to the village.
+2 M No Tracks :: Your squad leaves no traces. Nobody can follow you home from a mission.
+M M Lead Them Past :: You lead a whole group past an enemy army, for example prisoners you have freed or people who flee. If one is discovered, all of you have to fight.
+@Deceiver|Disguises, clones and false information.
+0 F Leave a Clone :: You leave a clone in your place and move away unseen. It disappears when it is hit.
+A Clones
+1 F Disguise a Teammate :: You make a teammate look like you for two turns. Enemies have to guess which of you is real.
+2 F Exploding Clone :: Your clone carries a paper bomb. Anybody who hits it is hurt.
+B People
+1 Y Spread a Rumor :: You tell a rumor about somebody. If people believe it, their reputation changes, and it may be traced back to you.
+2 Y Borrowed Voice :: You can write or speak exactly like somebody you know well. One letter from you can cause a quarrel or prevent one.
+M Y Undercover :: You live in another village under a false name for a year. You learn its secrets, and if you are found out, you are arrested.
+@Summoner|Animals that you have a contract with.
+0 F Call an Animal :: You call an animal that fights beside you and has a turn of its own. It stays until the fight is over or it is badly hurt. What it can do depends on what kind of animal it is.
+A Together
+1 F Ride :: A large animal carries you or a teammate across the field. Traps and water do not stop it.
+2 F Joint Attack :: You and your animal attack one enemy from two sides at the same time. They can guard against only one of you.
+B Friendship
+1 Y Visit the Animals :: You travel to the place where they live. If you help them with a problem, they send you a stronger animal in the future.
+2 Y Messenger :: Your animal carries a message to anybody, even to somebody who is hiding.
+M Y Pass On the Contract :: You introduce your child or pupil to the animals. The animals test this person and decide whether to accept them.
+@Teacher|Passing on what you know.
+0 Y Private Lessons :: You choose a pupil and teach them something from one of your own trees, even if their clan or village does not have it.
+A In the Squad
+1 F Call Out :: You warn a teammate of an attack that you see coming. They can move out of the way before it happens.
+2 F Show How :: You use a technique, and a teammate who has seen it can use it once in this fight.
+B Pupils
+1 Y Difficult Pupil :: You take on a child whom other teachers have given up on. You have less time for yourself that year, and the child can still become a shinobi.
+2 Y Exam Preparation :: You prepare somebody for an exam, and they are much more likely to pass. If they fail anyway, they like you less for a year.
+M Y Found a School :: You open a school for one of the trees that you have mastered. It keeps teaching after your death, and later teachers may change what is taught.
+@Speaker|Talking to people, on the council and in a fight.
+0 Y Speak for Somebody :: You speak at the council for another person, for example when they are accused of something or want to be promoted. The council is more likely to decide in their favor.
+A In a Fight
+1 F Offer Terms :: During a fight you offer an enemy a way out, such as leaving unharmed. If they are losing, or do not want to fight, they may accept.
+2 F Give Courage :: You talk to your whole squad at once. Nobody can lose Composure until your next turn.
+B In the Village
+1 Y Pass On a Favor :: If somebody owes you a favor, you can ask them to help another person instead of you.
+2 Y Settle a Quarrel :: You bring two people to one table. If you know what each of them wants, they are likely to agree.
+M Y Council Seat :: You can run for a seat on the council. As a member you can propose one law a year, and the council votes on it. Members who are against it will like you less.
+@Trader|Money, goods and contacts in other countries.
+0 Y Buy Abroad :: You can buy equipment that nobody sells in your own village.
+A Abroad
+1 M Pay a Ransom :: You can offer money for a prisoner or for safe passage, instead of fighting.
+2 M Local Contact :: You know somebody in every large town. They can hide your squad for a night or sell you a tip.
+B At Home
+1 Y Open a Shop :: You own a shop that earns money every year. What sells best depends on which countries your village trades with.
+2 Y Lend Money :: You lend money to somebody. They pay it back with interest, or, if they cannot, they owe you a favor that you can ask for later.
+M Y Village Treasurer :: Each year you divide the village's money between food, defense and schools. Whatever gets too little does badly that year.
+@Smith|Weapons, armor and tools.
+0 Y Forge a Weapon :: You make a weapon that can hold a chakra release. A sword that holds fire, for example, also burns the person it hits.
+A Weapons
+1 M Repair :: You repair broken weapons and armor during a mission.
+2 Y Sharpen for a Friend :: Once a year you sharpen a weapon that belongs to somebody else. It cuts better until the next year, and they like you more.
+B Tools
+1 Y Fitted Equipment :: You make equipment for one person, and choose what it protects them from, such as fire, poison or wire.
+2 Y Take Something Apart :: You take a foreign weapon or tool apart until you can build it yourself. If your village is working on a discovery in Weapons, it is finished sooner.
+M Y Masterpiece :: Once in your life you make a weapon with a name of its own and one special ability that you choose. Your family inherits it, and others will try to buy it or steal it.
+@Archivist|Reports, history and research.
+0 M Read the File :: Before a mission you read what the village knows about an enemy. You learn two of their techniques.
+A In the Field
+1 F Known Weakness :: You tell your squad where an enemy is weak. For one turn, that enemy cannot guard against attacks from the side you name.
+2 F Compare Notes :: If you have fought an enemy before, you see all of their techniques and can dodge the first one.
+B In the Archive
+1 Y Research :: You look into an old event for a year. You can find out what really happened, or where something was hidden.
+2 Y Write a Report :: You write down what you know about an enemy, a place or a technique. Anybody from your village who reads it before a mission knows the same as you.
+M Y Restricted Files :: You get access to files that are closed to others. They contain forbidden techniques and the secrets of important families, and somebody notes down what you read.
+@Artist|Painting, music, theater and writing.
+0 Y Create a Work :: You create a play, a picture or a song about something that has happened. It becomes known in the village under your name.
+A Ink and Paper
+1 F Ink Drawing :: You paint an animal or an object that comes off the paper for two turns. It can fight or give cover.
+2 M Quick Sketch :: After a fight you draw somebody who escaped, with their face and the way they stand. Whoever has seen the drawing will recognize them, even in a disguise.
+B Stage and Book
+1 Y Portrait :: You paint somebody. The picture stays in their family, and later generations know their story. A portrait of somebody who died can help to end a feud.
+2 Y Hidden Message :: You put a message into a work that only one person understands.
+M Y Change Opinions :: A work of yours can change what people think about an event, a clan or the Kage. The people it criticizes will try to forbid it.
+@Grower|Fields, herbs and poisons.
+0 Y Herb Garden :: You grow herbs. Each year you decide whether you make medicine or poison from them.
+A Herbs
+1 F Sleeping Smoke :: Once in a fight you burn herbs, and everybody in the smoke falls asleep for a turn, including your friends.
+2 F Fast Vines :: You throw seeds that grow at once. Vines cover two tiles and slow everybody.
+B Land
+1 Y Farm :: You own a farm that feeds your family. You can give work there to people who have nowhere to go.
+2 Y Plant a Tree :: You plant a tree for somebody, and it still stands generations later. If that person died in a feud, both families go there once a year, and it becomes easier to make peace.
+M Y Feed the Village :: Your stores are full. In a bad year you can give the food away, sell it, or send it to a village that is your enemy.
+@Monk|Temple training, calm and faith.
+0 F Restore Calm :: You help a teammate who has panicked to concentrate. They get back their Composure and can act normally.
+A In a Fight
+1 F Stand Between :: You step between two people. Until your next turn, neither of them can attack the other. You can do it again after two turns.
+2 F Steady Mind :: You use one turn to become calm. For the rest of the fight, illusions do not work on you, and nobody can make you lose your Composure.
+B In the Village
+1 Y Care for the Dying :: You stay with people in their last days. You learn their last wish, and you can carry it out.
+2 Y Fasting :: You eat little for a winter and live at the temple. You hear who comes there and what they need, and can help them yourself. You are too weak for missions until spring.
+M Y End a Feud :: You work for years to end a feud between two clans. If it succeeds, both clans trust you, and both blame you if it starts again.

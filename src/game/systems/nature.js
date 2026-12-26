@@ -3,6 +3,7 @@
    the lists in data/gifts.js. */
 import { aheadOf, topAt, skillAt } from "../core/grown.js";
 import { compare, note } from "../core/facts.js";
+import { usualTempers } from "../core/home.js";
 import { P, assignNature, cl, learn, pick, power, roll, rr } from "../core/helpers.js";
 import { BEASTS, CLANS } from "../data/villages.js";
 import { gradeIdx } from "../core/grades.js";
@@ -148,10 +149,17 @@ export function rollGifts(destiny, few) { void destiny;
 function add2(list, kind) { const l = pool(kind).filter((k) => k !== "vessel" && !clash(list, k)); if (l.length) list.push(wpick(l)); }
 /* everybody is born with something good and something bad. Fills in whichever is missing */
 export function bornWith(traits, noFlaw) { const list = traits.slice(), kind = (k) => list.some((id) => TRAITS[id] && TRAITS[id].kind === k && TRAITS[id].born); if (!kind("gift") && !list.some((id) => ["late", "hot", "host", "vessel"].includes(id))) add2(list, "gift"); if (!noFlaw && !kind("flaw")) add2(list, "flaw"); return list; }
-export const temperOf = (c) => { const t = (c.traits || []).find((x) => TRAITS[x.id] && TRAITS[x.id].temper); return t ? t.id : null; };
+/* what somebody is like: temperOf is the temperament from the age of four, secondOf the one that shows at fourteen, if there is one */
+export const temperOf = (c) => { const t = (c.traits || []).find((x) => TRAITS[x.id] && TRAITS[x.id].temper && x.from !== "second"); return t ? t.id : null; };
+export const secondOf = (c) => { const t = (c.traits || []).find((x) => TRAITS[x.id] && TRAITS[x.id].temper && x.from === "second"); return t ? t.id : null; };
+export const isLike = (c, id) => temperOf(c) === id || secondOf(c) === id;
+/* two that nobody can be at the same time */
+const CLASH = [["reckless", "patient"], ["blunt", "charming"]];
+export const fits = (a, b) => a !== b && !CLASH.some((p) => p.includes(a) && p.includes(b));
 /* three to choose from. A child may see one of their parent's among them */
-export function temperPick(from) { const l = TEMPERS.slice().sort(() => Math.random() - 0.5); return from && TEMPERS.includes(from) && roll(65) ? [from].concat(l.filter((x) => x !== from).slice(0, 2)).sort(() => Math.random() - 0.5) : l.slice(0, 3); }
-export function setTemper(c, id) { c.traits = (c.traits || []).filter((t) => !(TRAITS[t.id] && TRAITS[t.id].temper)).concat([{ id, lv: 0, xp: 0, y: c.age, from: "temper" }]); }
+/* usual: temperaments that are common where the child grows up (systems/customs.js). They are twice as likely to be among the three */
+export function temperPick(from, usual) { const u = usual || [], l = TEMPERS.map((k) => [k, Math.random() ** (u.includes(k) ? 0.5 : 1)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]); return from && TEMPERS.includes(from) && roll(65) ? [from].concat(l.filter((x) => x !== from).slice(0, 2)).sort(() => Math.random() - 0.5) : l.slice(0, 3); }
+export function setTemper(c, id) { c.traits = (c.traits || []).filter((t) => !(TRAITS[t.id] && TRAITS[t.id].temper && t.from !== "second")).concat([{ id, lv: 0, xp: 0, y: c.age, from: "temper" }]); }
 export function giftCost(g, clan) { const great = greatOf(g.traits); const t = (g.traits || []).map((id) => (great && TRAITS[id].kind === "flaw" ? 0 : GREAT[id] || TRAITS[id].cost)); const a = Object.values(g.apt || {}).map((n) => APT[n][1]); const all = t.concat(a, relCost(g.rel, clan)); const back = all.filter((n) => n < 0).reduce((x, n) => x - n, 0); return { spent: all.filter((n) => n > 0).reduce((x, n) => x + n, 0) + clanCost(clan), back: Math.min(MAX_BACK, back), over: Math.max(0, back - MAX_BACK) }; }
 export const giftLeft = (g, clan, extra) => { const k = giftCost(g, clan); return BUDGET + (extra || 0) + k.back - k.spent; };
 /* why this one cannot be picked, or null */
@@ -226,7 +234,7 @@ onHeir("nature", (old, nc) => {
   const kid = (old.kids || []).find((k) => k.name === nc.name); const g = (kid && kid.gift) || childOf(old); const parent = temperOf(old); let B = old.bequest || {}; if (!Object.keys(B).length || !spendPoints(bequestCost(B), "heir:" + idOf(old))) B = {};
   nc.mode = old.mode; nc.apt = { ...g.apt }; nc.traits = g.traits.map((t) => ({ ...t }));
   nc.traits = nc.traits.filter((t) => TRAITS[t.id] && !TRAITS[t.id].temper && !TRAITS[t.id].broken);
-  nc.temperAsk = temperPick(parent);
+  nc.temperAsk = temperPick(parent, usualTempers(nc));
   if (B.clean) nc.traits = nc.traits.filter((t) => TRAITS[t.id].kind !== "flaw");
   bornWith(nc.traits.map((t) => t.id), !!B.clean).forEach((id) => { if (!nc.traits.some((t) => t.id === id)) nc.traits.push({ id, lv: 0, xp: 0, y: 0, from: "birth" }); });
   bestGifts(old).slice(0, B.whole || 0).reverse().forEach((t) => { nc.traits = nc.traits.filter((x) => x.id !== t.id && !clash([x.id], t.id)).concat([{ id: t.id, lv: t.lv, xp: 0, y: 0, from: "family" }]); });

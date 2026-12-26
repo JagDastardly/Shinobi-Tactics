@@ -1,0 +1,45 @@
+@water|leaves water on the field|needs water, or is stronger with it
+makes: Flood; Flood the Ground; Wave; Water Dome; Storm Cloud; Heavy Arm; Rain and Pipes
+uses: Freeze; Conduct; Join the Water; Water Sharks; Shark Form; Current; Charged Tiles; Walk on Water; Mist; Two at Once; Dehydrate; Thunderstorm
+@held|holds an enemy, or stops them for a turn|works best on somebody who cannot get away
+makes: Shadow Imitation; Sand Grip; Chakra Chains; Hounds; Sink; Honey Trap; Vine of the Clematis; Web Line; Freeze; Growing Wood; Tripwire; Drop Net; Plant the Spear; Aim at the Legs; House of Mirrors; Heavy Blood; Eye Contact; Red Haze
+uses: Crush; Shadow Hands; Agreed Signal; Flower of the Clematis; Lightning Strike; Tie Up; Build Up; Great Blast; Sixty-Four Palms; Delayed Charge; Clay Giant; Growing Fire; Fire Seal; Enclose
+@tile|makes a tile dangerous|moves an enemy, for example onto a dangerous tile
+makes: Set Alight; Lava; Tripwire; Prepared Seal; Hidden Nest; Honey Trap; Charged Tiles; Attach a Technique; Mud; Dance of the Seedling Fern; Exploding Bees; Crystal Field; Icy Ground; Shape the Ground
+uses: Push; Throw; Chakra Thread; Pull; Exploding Fist; Lightning Charge; Current; Shadow Imitation; False Tile; Long Arm; Mudslide; False Warning; Give Orders
+@sight|takes away the enemy's sight|lets you fight when nobody can see
+makes: Mist; Smoke Screen; Ash Cloud; Acid Mist; Snowfall; Storm Cloud; Hidden Mist; Sleeping Smoke; Lava Under Mist
+uses: Byakugan; Scent; Smell of Blood; Marking Insect; Shared Sight; Hidden Nest; Clear the Air; Ambush; Feel the Web; Drop In; Unseen; Mark a Target
+@blood|leaves an enemy bleeding|uses the blood of somebody who is wounded
+makes: Dance of the Willow; Dance of the Larch; Dance of the Camellia; Passing Cut; Twin Fangs; First Cut; Spinning Guard; Blade Arms; Family Guard; Giant Shuriken
+uses: Smell of Blood; Drain; Blood Dragon; Same Blood; Emergency Treatment; Triage; Take Over an Injury
+@fire|starts a fire|uses a fire that is already there
+makes: Set Alight; Growing Fire; Heat Orb; Lava; Fire Seal
+uses: Ash Cloud; Bake; Smoke Screen; Updraft; Draw Heat; Glass House; Evaporate; Clear the Air; Exploding Bees
+@mind|confuses somebody|works on somebody who is confused or under an illusion
+makes: Eye Contact; Red Haze; Worst Memory; Wrong Friend; Confuse the Mind; False Tile; Forget; Wide Illusion; Wrong Hand
+uses: Hidden Order; Illusion Inside an Illusion; Jar; Forget a Technique; Bluff; Leave a Clone; Offer Terms; Pretend to Fall
+@poison|makes or spreads poison|carries poison, or takes it away
+makes: Herb Garden; Poison and Antidote; Bees; Poisoned Blood; Breed a New Kind; Acid Mist
+uses: Hidden Weapons; Extract Poison; Traveling Medics; Take Over an Injury; Keep Cold; Village Remedy; Sharpen for a Friend
+@mate|brings a friend into the right place|needs a friend close by
+makes: Move a Teammate; Take Somebody Along; Lift a Teammate; Sand Platform; Reach a Friend; Mind Link; Your Turn Now; Gate; Send the Dog
+uses: From Both Sides; Pass to a Partner; Fight as Two; Team Attack; Combine; Hand Over; Trust; Side by Side; Wider Circle; Step in Front; Combat Pairs
+@prisoner|can bring you a prisoner|needs a prisoner
+makes: Tie Up; Bring an Enemy Home; Police Case; Gate Guard; Offer Terms; Cocoon; Jar
+uses: Question a Prisoner; Talk to a Prisoner; Run the Prison; Pay a Ransom; The Prison; Open the Cell; Exchange of Prisoners; Speak for Somebody
+@peace|brings people together|helps you on the council and between clans
+makes: Alliance; Mediator; Feast; Honey for Peace; End a Feud; Settle a Quarrel; Teach Other Clans; Open Door; One Family
+uses: Speak at the Council; Council Seat; Old Rivals; Speak for the Uncle; Clear the Name; Candidate for Kazekage; Seat of the Elders; The Closed Valley; Choose a Side
+@food|grows food or brings water to the fields|needs food, plants or a good harvest
+makes: Better Fields; Farm; Bring Water; Find Water; Move a River; Share the Harvest; Glass House; Water Supply
+uses: Feed the Village; Feast; Cook for the Squad; Herb Garden; Medicine from the Forest; Plant a Tree; Own Land; Stores for Bad Years
+@news|tells you something that others do not know|uses what you have found out
+makes: Listening Insects; Flower Shop; Messenger Sharks; Messenger; Read the File; Survey; Harbor Watch; Market Stall; Traveling Show; Notice a Lie; Undercover; Fasting; Talk to Animals
+uses: Mission Plan; Spread a Rumor; Known Weakness; Police Case; Clear the Name; Compare Notes; Choose the Battlefield; Famous Play; Call over a Distance; Planned Opening
+@pupil|finds or raises a pupil|needs a pupil or a relative who learns from you
+makes: Teach at the Academy; Take Somebody In; The Child in the Cage; Private Lessons; Lessons Between Clans; Test the Children; Protect a Bloodline; Adopt a Partner; Raised Together
+uses: Choose One Student; Exam Preparation; Difficult Pupil; Found a School; Pass On the Contract; Family Sword; Forbidden Scrolls; Teach the Family; Puppies; Bone Illness
+@made|makes something that lasts|needs something well made
+makes: Forge a Weapon; Forge Chakra Steel; Puppet Workshop; Weapon Workshop; Masterpiece; Sealed Technique; Crystal Cutter; Village Workshops
+uses: Lightning on the Blade; Family Sword; Hidden Weapons; Two Swords; Many Puppets; Repair; Fitted Equipment; Bomb on a Blade; Buy Abroad; Wire

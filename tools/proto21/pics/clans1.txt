@@ -1,0 +1,121 @@
+# Uchiha
+Sharingan = redeye 0 0 1
+Copy a Technique = redeye 0 -18 .62 | hand -18 18 .55 -.25 | hand:b 20 18 -.55 .25
+Learn by Watching = redeye 0 -20 .6 | book 0 16 .7
+Eye Contact = redeye -14 -12 .62 | shade 20 14 .62 | whirl:r 20 -2 .3
+Return an Illusion = redeye 0 -14 .7 | turn 6 18 .6
+Read Ahead = redeye 0 -16 .7 | run:j -18 20 .5 | run 14 20 .55
+Police Case = band:n 0 -12 .8 | scroll 0 18 .55
+Notice a Lie = face 0 0 .85 | redeye 20 20 .45
+Mirror and Sword = mirror -14 0 .85 | sword 20 0 .85
+Read the Stone = stone 0 4 .9 | redeye 0 -8 .5
+# Hyuga
+Byakugan = paleeye 0 0 1
+Gentle Fist = hand 0 4 .85 | orb:l 0 10 .5
+Sixty-Four Palms = dots 0 0 1.05 | hand -12 0 .55 -.3 | hand 12 0 -.55 .3
+Rotation = whirl:l 0 0 1.05 | stand 0 0 .6
+Wider Circle = halo:l 0 0 1.08 | stand 0 -2 .5 | stand:e -20 6 .42 | stand:e 20 6 .42
+Palm at a Distance = hand -18 0 .7 .1 | sound:l 16 0 .85
+Survey = paleeye 0 -20 .6 | map 0 16 .75
+The Branch Family's Seal = face 0 0 1 | no:c 0 -16 .3
+Floating Stones = halo:l 0 0 .95 | float:a 0 0 1.05
+Letter to the Moon = moon 14 -12 .75 | letter -8 14 .65 -.15
+# Senju
+Strong Life Force = heart 0 0 .85 | leaf 12 12 .55
+Give Life = hand 0 12 .7 | heart 0 -18 .5
+Share Chakra = hand -18 10 .6 .3 | orb:l 0 -16 .55 | hand 18 10 -.6 -.3
+Change Technique = flame -16 -12 .5 | drop 16 14 .5 | swap 0 0 .45 .8
+Follow with Another Release = drop -20 0 .55 | flame 18 0 .7 | arrow 0 24 .4
+Stay on Your Feet = stand 0 0 .85 | sprout 18 -20 .5 | arrow:y -20 0 .45 -1.57
+Teach Other Clans = scroll 0 -8 .65 | kid -20 18 .5 | kid:e 20 18 .5
+Alliance = fist -18 0 .55 | fist:p 18 0 -.55 | tree 0 -20 .45
+Growing Wood = tree 0 -4 .95 | shade 0 20 .4 | root 0 20 .6
+Plant a Forest = pine -20 6 .7 | pine 20 6 .7 | tree 0 0 .9
+# Uzumaki
+Vitality = heart 0 4 .85 | whirl:y 0 2 .4
+Protective Seal = shield:r 0 0 .95 | whirl:y 0 -2 .45
+Sealed Technique = scroll:r 0 0 .9 | flame 0 -2 .45
+Healing Bite = arm 0 2 .85 | lips -12 -8 .5 | heart 20 16 .4
+Chakra Chains = shade:j 0 2 .85 | chain:y 0 16 .8 -.785 | chain:y 0 2 .7 -.785
+Barrier of Chains = dome:y 0 -4 .95 | shade 0 0 .5 | chain:y 0 20 .85 -.785
+Stored Chakra = orb:l 0 0 .95 | gem:v 0 0 .5
+Carry a Tailed Beast = fox 0 -8 .9 | shade 0 18 .5
+Sense from Another City = tower 18 6 .65 | sound:r -10 0 .8
+Closed Heart = heart:g 0 0 .9 | lock 0 4 .45
+# Nara
+Shadow Imitation = shade -20 -8 .5 | long 0 14 .9 | shade 20 -14 .5
+Through a Friend's Shadow = shade -24 -6 .42 | shade:e 0 -6 .42 | shade 24 -6 .42 | long 0 22 .9
+Shadow Needles = spikes 0 -2 1 | pool:d 0 30 .8
+Agreed Signal = point -10 -14 .6 | strike:e 14 14 .6
+Flash Bomb = sun 0 -14 .6 | spikes:d 0 20 .75
+One Shadow = full 0 -8 .85 | pine:d -22 14 .65 | pine:d 22 14 .65 | shadow 0 16 .6
+Medicine from the Forest = deer 0 -6 .85 | bottle:e 18 18 .5
+Mission Plan = map 0 -6 .85 | sign2 18 14 .5 | no -14 -4 .25
+Shadow Hands = shade:j 0 8 .7 | hand:d -20 4 .6 .5 | hand:d 20 4 -.6 -.5
+Speak for the Uncle = shade -14 8 .7 | bubble 16 -14 .55
+# Akimichi
+Partial Expansion = fist 8 0 1 | stand:e -26 14 .45
+Human Boulder = rock:o 6 2 .8 | fast -26 0 .4
+Steer = orb:o 12 -8 .7 | turn -14 12 .65
+Full Expansion = shade:e 0 0 1.05 | stand -16 20 .4 | stand 16 20 .4
+Lift a Teammate = lift:e 0 10 .8 | sit 0 -22 .45
+Three Pills = pills 0 0 1
+Cook for the Squad = pot 0 0 .95
+Feast = bowl 0 10 .75 | bowl:e -18 -16 .4 | cup:o 18 -18 .5
+Slow Fire = shade:e 0 2 .85 | flame 0 8 .55
+Clean Wings = bird:p -10 0 .9 | bird:p 10 0 -.9 | stand:e 0 4 .65
+# Yamanaka
+Mind Transfer = shade 18 8 .65 | mind -16 -12 .55 | arrow 0 -18 .4 .5
+Confuse the Mind = mind 0 0 .95 | whirl:v 0 0 .55
+Look Around Inside = mind 0 -2 1 | eye 0 0 .5
+Mind Link = mind 0 -18 .5 | shade -20 14 .5 | shade:e 20 14 .5 | threads:p 0 0 .6
+Shared Sight = eye 0 -18 .6 | eye:e -16 14 .5 | eye:b 18 14 .5
+Call over a Distance = mind -18 10 .5 | sound:p 6 -4 .9
+Question a Prisoner = bars 0 0 .9 | mind 0 0 .55
+Flower Shop = flower -14 4 .7 | flower:y 16 -10 .55 | flower:l 14 18 .45
+Split Mind = mind 0 -18 .5 | arrow -16 6 .35 2.2 | arrow 16 6 .35 .9 | shade -20 24 .4 | shade 20 24 .4
+Stay Behind = shade:e 0 6 .85 | mind 0 -8 .45
+# Inuzuka
+Fight as Two = guard -16 0 .75 | dog 18 10 .6
+Beast Clone = face -16 -2 .7 | dog 18 0 .7
+Twin Fangs = twister:g 0 10 .85 | face -15 -14 .5 | dog 16 -14 .5
+Scent = dog -8 0 .8 | ripple:y 24 10 .4 .4
+Send the Dog = dog 10 0 .85 | fast -24 2 .5
+Two-Headed Wolf = wolf -15 -4 .75 -.15 | wolf:g 15 -4 .75 .15
+Puppies = dog:a -18 4 .55 | dog 4 -6 .6 | dog:t 22 12 .45
+Animal Doctor = paw 0 -4 .8 | medic 18 16 .45
+Call of the Pack = full 0 -10 .75 | wolf -18 12 .5 | wolf:g 0 16 .55 | wolf 18 12 .5
+Year in the Forest = pine -16 0 .85 | wolf 14 12 .65
+# Aburame
+Insect Swarm = shade:j 0 6 .7 | bugs 0 -2 1.05
+Marking Insect = beetle 0 0 .55 | aim 0 0 .95
+Hidden Nest = tile 0 10 .95 | beetle 0 2 .5 | bugs 0 -10 .5
+Insect Wall = wall:d 0 0 .95 | bugs 0 0 .85
+Insect Double = shade:d 6 2 .85 | bugs:j -8 -4 .9
+Breed a New Kind = bottle:e -14 4 .75 | beetle:m 18 4 .6
+Listening Insects = house 0 6 .85 | beetle 20 -20 .4
+Search for Traces = glass 0 0 .95 | beetle -4 -6 .4
+Poisonous Touch = hand:v 0 0 .85 | bugs 0 0 .7
+Take Off the Gloves = hand -14 0 .7 | hand:n 18 8 .6 .5
+# Sarutobi
+Ash Cloud = smoke:j 0 0 1 | sparks 2 8 .55
+Switch Release = flame -18 0 .55 | rock 18 6 .5 | swap 0 -20 .5
+Two at Once = drop -16 0 .7 | bolt 16 0 .75
+Monkey Partner = monkey 0 0 .95
+Monkey Staff = staff 0 0 1 | monkey 0 0 .55
+Five Nature Volley = flame 0 -22 .42 | drop 22 -6 .42 | rock 14 20 .4 | bolt -14 20 .42 | gust -22 -6 .42
+Teach at the Academy = book 0 12 .7 | kid:e 0 -18 .5
+Speak at the Council = hat -14 -8 .7 | bubble 16 12 .6
+King's Staff = staff:y 0 0 1 | monkey:u 0 -4 .55 | hat:y 0 -26 .3
+Live on the Mountain = mount 0 0 1 | monkey 14 16 .45
+# Hatake
+Quick Draw = sword 2 0 1 .7 | fast -14 14 .6 -.4
+Lightning on the Blade = sword 0 0 1 | bolt 14 -8 .6
+Cut a Technique = boom 6 0 .8 | sword 0 0 1.05 -.8
+Hounds = dog -20 8 .5 | dog:g 0 -8 .6 | dog:a 20 8 .5
+Cover the Retreat = dog:g -16 6 .65 | run 18 0 .7
+Lightning Strike = hand 0 8 .7 | bolt 0 -14 .7 | sparks:l 0 0 .9
+Your Squad First = stand:e -20 4 .6 | stand 0 -4 .7 | stand:e 20 4 .6 | heart 0 22 .3
+Family Sword = sword -8 0 .95 .2 | shade -24 16 .35 | kid 22 16 .42
+White Blade = halo:l 0 0 1.05 | sword 0 0 1
+Mend the Blade = sword -4 -4 .9 .5 | hammer 16 12 .6

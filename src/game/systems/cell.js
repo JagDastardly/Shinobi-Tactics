@@ -16,7 +16,8 @@ import { CLANS, VILLAGES } from "../data/villages.js";
 import { NAMED } from "../data/shinobi.js";
 import { TRAITS, TEMPERS } from "../data/gifts.js";
 import { NINDO } from "../data/nindo.js";
-import { CAUSES, IS_PER, NATURE, PER_IS, POSTS, TENSIONS } from "../data/cell.js";
+import { CAUSES, IS_PER, PER_IS, POSTS, TENSIONS, like, natureOf } from "../data/cell.js";
+import { fits } from "./nature.js";
 import { dice } from "../data/looks.js";
 import { NAMED_ID_OF } from "../world/pulse.js";
 
@@ -34,10 +35,12 @@ const matesOwn = (x, clan) => { const l = NATURE_OF[clan] || []; return l.length
 const CURVE = [[6, 14], [12, 30], [16, 40], [20, 48], [30, 57], [40, 62], [50, 61], [60, 55], [70, 46], [90, 34]];
 
 /* ---------- who they are ---------- */
+/* the second side of somebody, with dice of its own so that nobody becomes another person because of it. About one in three has only one side */
+function second(c, p) { const m = p.mind; if (m.also !== undefined) return m; const d = dice("also" + p.name + (c.birthYear || 0)), l = TEMPERS.filter((k) => fits(m.temper, k)); m.also = d.p(66) ? l[Math.floor(d.f() * l.length)] : null; return m; }
 export function mindOf(c, p) {
-  if (p.mind) return p.mind; const d = dice("mind" + p.name + (c.birthYear || 0)), one = (l) => l[Math.floor(d.f() * l.length)]; const last = String(p.name).split(" ").slice(1).pop(), clan = CLANS.some((x) => x.n === last && x.n !== "Civilian-born") ? last : "Civilian-born";
+  if (p.mind) return second(c, p); const d = dice("mind" + p.name + (c.birthYear || 0)), one = (l) => l[Math.floor(d.f() * l.length)]; const last = String(p.name).split(" ").slice(1).pop(), clan = CLANS.some((x) => x.n === last && x.n !== "Civilian-born") ? last : "Civilian-born";
   const t0 = one(TEMPERS), temper = PER_IS[p.per] || Object.keys(IS_PER).find((k) => IS_PER[k] === p.per) || t0; const x = d.f(); p.mind = { temper, way: one(Object.keys(NINDO)), tal: x > 0.96 ? 16 : Math.round((d.f() + d.f() + d.f() - 1.5) * 13), nature: matesOwn(d.f(), clan), role: p.k || roleOf(p.name), clan };
-  return p.mind;
+  return second(c, p);
 }
 /* a child and an old student are written down with other words */
 export const trustOf = (p) => (p.rel !== undefined ? p.rel || 0 : p.bond !== undefined ? p.bond : 68);
@@ -61,12 +64,12 @@ function rawStrength(c, p) {
 export const respectOf = (p) => feel(p).r;
 export const soreOf = (p) => feel(p).s;
 export function addRespect(p, n) { feel(p); p.f.r = cl(p.f.r + n); }
-export function warm(c, p, n) { const k = p.rel === undefined && p.bond !== undefined ? "bond" : "rel", t = trustOf(p); p[k] = cl(Math.round(t + (n > 0 ? n * NATURE[mindOf(c, p).temper].gain * (t > 60 ? Math.max(0.25, (105 - t) / 45) : 1) : n))); }
+export function warm(c, p, n) { const k = p.rel === undefined && p.bond !== undefined ? "bond" : "rel", t = trustOf(p); p[k] = cl(Math.round(t + (n > 0 ? n * natureOf(mindOf(c, p)).gain * (t > 60 ? Math.max(0.25, (105 - t) / 45) : 1) : n))); }
 /* a reason, said about one person: "they" is a man or a woman you know */
 export const said = (p, t) => { const f = (p.gender || p.g) === "f", w = f ? ["she", "her", "her"] : ["he", "him", "his"]; return p.gender || p.g ? t.replace(/\bthey were\b/g, w[0] + " was").replace(/\bthey\b/g, w[0]).replace(/\bthem\b/g, w[1]).replace(/\btheir\b/g, w[2]) : t; };
 /* something they will hold against you. It needs a reason: there is no way to add to it without one */
 export function wrong(c, p, k, mult) {
-  if (!p || p.alive === false || !CAUSES[k]) return; const w = CAUSES[k][1] * NATURE[mindOf(c, p).temper].sore * (mult || 1); feel(p); p.f.s = cl(p.f.s + w); p.causes = (p.causes || []).concat([{ k, y: c.year, w: Math.round(w) }]).slice(-8);
+  if (!p || p.alive === false || !CAUSES[k]) return; const w = CAUSES[k][1] * natureOf(mindOf(c, p)).sore * (mult || 1); feel(p); p.f.s = cl(p.f.s + w); p.causes = (p.causes || []).concat([{ k, y: c.year, w: Math.round(w) }]).slice(-8);
 }
 /* putting one of them right */
 export function mend(p, part) {
@@ -74,7 +77,7 @@ export function mend(p, part) {
 }
 /* what shows, and whether you can tell why */
 export function signOf(c, p) {
-  const s = soreOf(p), T = NATURE[mindOf(c, p).temper]; if (s < 14) return null; const eye = sensesOf(c).judged, top = (p.causes || []).slice().sort((a, b) => b.w - a.w)[0];
+  const s = soreOf(p), T = natureOf(mindOf(c, p)); if (s < 14) return null; const eye = sensesOf(c).judged, top = (p.causes || []).slice().sort((a, b) => b.w - a.w)[0];
   const t = s >= 62 ? "Does not look at you when you talk" : s >= 45 ? "Leaves the room soon after you come in" : s >= 28 ? "Has stopped making jokes around you" : "Quieter than usual"; const told = !!p.told || eye >= 34 || (T.warn >= 1 && s >= 20);
   return { s, t, why: told && top ? said(p, CAUSES[top.k][0]) : null, hint: !told && top ? (eye >= 20 ? "It is something you did. You are not sure what." : "You cannot tell why. Ask, or get better at reading people.") : null, hot: s >= 45 };
 }
@@ -87,7 +90,7 @@ export function willing(c, p) {
 export function heart(c, p) {
   const m = mindOf(c, p), s = soreOf(p), sc = trustOf(p) * 0.5 + respectOf(p) * 0.32 - s * 0.62; if (p.madeY === c.year && sc < 30) return { k: "slow", why: "Here because you insisted" };
   if (sc < 10) return { k: "no", sore: true, why: s >= 40 ? "Will not go anywhere with you at the moment" : respectOf(p) < 25 ? "Does not trust your judgement" : "Barely knows you" };
-  if (sc < 30) return { k: "slow", why: s >= 25 ? "Coming because it is the job" : respectOf(p) < 35 ? "Not sure you know what you are doing" : m.temper === "suspicious" ? "Watching you" : "Has not made up their mind about you" }; return { k: "yes", why: sc >= 62 ? "Would follow you anywhere" : sc >= 42 ? "Glad to come" : "Will come" };
+  if (sc < 30) return { k: "slow", why: s >= 25 ? "Coming because it is the job" : respectOf(p) < 35 ? "Not sure you know what you are doing" : like(m, ["suspicious"]) ? "Watching you" : "Has not made up their mind about you" }; return { k: "yes", why: sc >= 62 ? "Would follow you anywhere" : sc >= 42 ? "Glad to come" : "Will come" };
 }
 /* a sensei goes along while you are new to it */
 export const senseiComes = (c) => !!(c.sensei && c.sensei.alive !== false && c.rank === 2 && !c.rogue && c.cell && !c.cell.over && c.year - c.cell.since <= 1);
@@ -144,14 +147,14 @@ export const rankOfMate = (p) => p.rank || 2;
 onYear("the squad", (c, L) => {
   if (c.alive === false || c.watching || !c.team || !c.team.length) return; ensureCell(c); const all = cellOf(c), rk = c.cell.rk === undefined ? c.rank : c.cell.rk;
   all.concat(c.sensei && c.sensei.alive !== false ? [c.sensei] : []).forEach((p) => {
-    const m = mindOf(c, p), N = NATURE[m.temper]; feel(p); if (p !== c.sensei) career(c, L, p);
+    const m = mindOf(c, p), N = natureOf(m); feel(p); if (p !== c.sensei) career(c, L, p);
     /* respect goes towards what they see: how good you are, and how people speak of you */
     const see = cl(46 + (power(c) - strengthOf(c, p)) * 0.9 + ((c.rogue ? 20 : c.standing || 50) - 50) * 0.18 + (p.with ? 5 : 0)); p.f.r = cl(p.f.r + (see - p.f.r) * 0.14);
     /* and time takes some of the weight off everything */
     const go = (p.spaceY === c.year - 1 || p.spaceY === c.year ? 0.3 : p.warned ? 0.02 : 0.12) * N.fade; p.f.s = cl(p.f.s * (1 - go) - 0.6); (p.causes || []).forEach((x) => { x.w = Math.round(x.w * (1 - go)); }); p.causes = (p.causes || []).filter((x) => x.w >= 3); if (p.f.s < 10) p.told = null;
-    if (p.rel > 58) p.rel = cl(Math.round(p.rel - (p.rel - 58) * (m.temper === "loyal" ? 0.03 : 0.065))); /* trust has to be kept up */
+    if (p.rel > 58) p.rel = cl(Math.round(p.rel - (p.rel - 58) * (like(m, ["loyal"]) ? 0.03 : 0.065))); /* trust has to be kept up */
     if (p === c.sensei) return;
-    if (c.rank > rk && rk >= 2 && p.rank < c.rank) wrong(c, p, "passed", m.temper === "jealous" ? 1.6 : 0.6);
+    if (c.rank > rk && rk >= 2 && p.rank < c.rank) wrong(c, p, "passed", like(m, ["jealous"]) ? 1.6 : 0.6);
     const seen = p.seenRel !== undefined && p.rel <= p.seenRel; p.quiet = seen ? (p.quiet || 0) + 1 : 0; p.seenRel = p.rel; if (p.quiet >= 4 && !c.cell.over && !c.rogue) { wrong(c, p, "alone"); p.quiet = 0; }
     if (c.cell.over) p.free = roll(34 + (p.rel || 50) * 0.55);
   });
@@ -175,7 +178,7 @@ export function withClans(c) {
   (c.team || []).forEach((p) => { if (p.canon || p.mind || !roll(50)) return; const k = pick(l); if ((c.team || []).some((q) => q !== p && q.name.endsWith(" " + k)) || k === c.clan && roll(60)) return; p.name = String(p.name).split(" ")[0] + " " + k; });
 }
 export function newCell(c) { withClans(c); (c.team || []).forEach((p) => { const m = mindOf(c, p); if (!p.canon) p.per = IS_PER[m.temper]; }); c.cell = { since: c.year, until: c.year + rr(3, 5), over: null, tension: null }; ensureCell(c); }
-export const blurb = (c, p) => { const m = mindOf(c, p); return TRAITS[m.temper].n; };
+export const blurb = (c, p) => { const m = mindOf(c, p); return TRAITS[m.temper].n + (m.also ? " and " + TRAITS[m.also].n.toLowerCase() : ""); };
 onHeir("the squad", (old, nc) => { nc.cell = null; nc.pairs = []; if (nc.team && nc.team.length) newCell(nc); });
 /* somebody from your squad who has come far enough for the crowd to call their name when a seat is empty */
 export function risenMate(c, vid) { if (vid !== c.village || c.rogue) return null; const l = (c.team || []).concat(c.gone || []).filter((p) => p && p.alive !== false && !p.rogue && !p.shop && (p.rank || 2) >= 4 && strengthOf(c, p) >= 60); return l.length ? pick(l).name : null; }

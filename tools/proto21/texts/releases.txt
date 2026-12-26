@@ -1,0 +1,25 @@
+@Fire|Burns, spreads and makes smoke. Strong against Wind, weak against Water.
+1 F Set Alight :: Your fire techniques leave tiles that burn for three turns. Everybody who walks over one is hurt, including you.
+2 F Smoke Screen :: You put out your own fire and turn it into thick smoke. Nobody can see through it for a turn.
+3 Y Warm the Village :: In a hard winter you heat houses with your chakra, and you choose which families get the warmth. Nobody there falls ill, and they like you more.
+4 F Growing Fire :: You feed one fire technique for up to three turns. It gets larger every turn, and it goes out if you are hit.
+@Wind|Cuts, carries and blows away. Strong against Lightning, weak against Fire.
+1 F Clear the Air :: A gust pushes everybody in front of you back one tile and blows away mist, smoke, gas and insects. If somebody was hiding in there, everybody can see them.
+2 F Sharp Edge :: You cover a weapon with wind. It cuts through thrown weapons and wires, and it reaches one tile further.
+3 M With the Wind :: You sail, glide or send letters by wind. You can reach places that have no road, and you see an army from far away.
+4 F Lift Off :: You push the air under yourself and one teammate. For two turns you are above the field, where traps and fists cannot reach you. Thrown weapons and ninjutsu still can. This works once in a fight.
+@Lightning|Fast, precise and good against armor. Strong against Earth, weak against Wind.
+1 F Conduct :: Your lightning runs through water, wire and metal. It hits everybody who touches them within four tiles, including your friends.
+2 F Numb Hands :: An enemy you hit cannot make hand seals on their next turn. They can still move and fight with weapons.
+3 Y Restart :: With a small shock you make damaged machines, puppets and seals work again. You can use this in a workshop, or on old things that you find on missions.
+4 F Call Lightning :: You prepare for two turns and call real lightning from the sky onto one tile. It cannot be blocked, but everybody can see where it will strike. You need somebody who keeps the enemy there.
+@Earth|Slow, heavy and good for shaping the ground. Strong against Water, weak against Lightning.
+1 F Raise a Wall :: You raise a wall of earth on up to three tiles. It stops attacks from both sides until somebody breaks it. You can have one wall at a time.
+2 F Shape the Ground :: You raise or lower a tile by one level. People on higher ground hit better, and water runs into the lower tiles.
+3 Y Build :: You raise walls, roads or a house from the ground in a season. You can do it for the village, for your clan, or for people who lost their home.
+4 F Go Under :: You disappear into the ground, where nobody can hit you. On your next turn you come up next to an enemy within five tiles. You can do it again after two turns.
+@Water|Flexible, and it changes the field for everybody. Strong against Fire, weak against Earth.
+1 F Flood the Ground :: Your water techniques leave wet tiles behind. Fire does less damage there and lightning does more, and ice can only grow where it is wet.
+2 F Current :: You move the water that is already on the field. Everybody who stands in it, except you, is pushed two tiles in the direction you choose.
+3 Y Bring Water :: You find, clean and move water. You can end a dry year for a village, and decide which fields get it first.
+4 F Mist :: You use up the water on the field and turn it into mist for three turns. Nobody sees further than two tiles, except people who find enemies by smell, sound or chakra.

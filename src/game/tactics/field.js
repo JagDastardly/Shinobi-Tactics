@@ -28,7 +28,7 @@ export const skyMiss = (b, a, d) => { const w = skyOf(b); return w && w.far && d
 /* ---------- standing on water ---------- */
 export const WADE = 6;
 export function wade(b, u) {
-  const t = at(b, u.x, u.y); if (u.team !== "p" || !TERRAIN[t.k].deep || u.ghost || u.kind === "beast") return 0;
+  const t = at(b, u.x, u.y); if (u.team !== "p" || (u.steps || []).includes("Control:0") || !TERRAIN[t.k].deep || u.ghost || u.kind === "beast") return 0;
   if (u.ck >= WADE) { u.ck -= WADE; return 0; }
   u.ck = 0; pop(b, u, "SINKING"); note(b, (u.hero ? "You have" : u.name + " has") + " no chakra left to stand on the water with, and goes under.", "b"); return Math.max(4, Math.round(u.max * 0.07));
 }

@@ -99,8 +99,8 @@ func get(ctx context.Context, u string) (*http.Response, error) {
 	return res, nil
 }
 
-// the newest version that can be installed. tests: previews count as well. And what there is to say about this launcher itself, if it is too old
-func findRelease(ctx context.Context, tests bool) (*release, string, error) {
+// the newest version that can be installed. Versions marked as a test are for whoever makes the game, and nobody is told about them. And what there is to say about this launcher itself, if it is too old
+func findRelease(ctx context.Context) (*release, string, error) {
 	res, err := get(ctx, source+"updates.json")
 	if err != nil {
 		return nil, "", err
@@ -120,10 +120,10 @@ func findRelease(ctx context.Context, tests bool) (*release, string, error) {
 	var best *release
 	for _, r := range l.Versions {
 		sum := strings.ToLower(r.Sha256)
-		if (r.Test && !tests) || !verName.MatchString(r.V) || !inProject.MatchString(r.File) || strings.Contains(r.File, "..") || len(sum) != 64 || r.Size <= 0 || r.Size > maxZip || (best != nil && !newer(r.V, best.V)) {
+		if r.Test || !verName.MatchString(r.V) || !inProject.MatchString(r.File) || strings.Contains(r.File, "..") || len(sum) != 64 || r.Size <= 0 || r.Size > maxZip || (best != nil && !newer(r.V, best.V)) {
 			continue
 		}
-		best = &release{V: r.V, Name: r.Name, Notes: r.Notes, Test: r.Test, Size: r.Size, url: source + r.File, sum: sum}
+		best = &release{V: r.V, Name: r.Name, Notes: r.Notes, Size: r.Size, url: source + r.File, sum: sum}
 		if inProject.MatchString(r.Picture) && !strings.Contains(r.Picture, "..") {
 			best.pic, best.Pic = source+r.Picture, true
 		}

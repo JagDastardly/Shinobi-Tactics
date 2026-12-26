@@ -2,6 +2,7 @@
    GROUPS sorts the notes in changelog.js by their place in the list. DETAILS is written out in full where a version
    needs more than its notes: { version: [[heading, [[name, what, where or why], ...]], ...] } */
 export const GROUPS = {
+  "21.0": { why: "The villages were different on the map, but life in them was the same. Now you can tell where somebody comes from by how they look and what they care about, how you raise a child decides who it becomes, and what happens in the world has a reason that you can look up.", New: [0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18], Changed: [1, 4, 16, 17, 19, 20, 21, 22, 23] },
   "20.1": { why: "A game that is easier to start and to keep safe, and more time for the people in a life.", New: [0, 1, 2], Changed: [3, 4] },
   "20.0": { why: "When a life was over, little of it mattered to the next one. Now what you do with your clan and your family goes on after you.", New: [0, 1, 2, 5, 8, 9, 11, 14, 15, 16], Changed: [3, 4, 6, 7, 10, 12, 13, 17, 18], Fixed: [19, 20, 21, 22, 23, 24, 25, 26] },
   "19.1": { why: "People were getting strong too fast, and strength came from the wrong places. Now it comes from work, teachers and the family you belong to.", New: [3, 5, 6, 7, 8, 9, 11, 20, 22, 23], Changed: [0, 1, 2, 4, 10, 12, 13, 14, 15, 18, 19, 21, 24, 25, 27], Fixed: [16, 17, 26, 28, 29, 30] },

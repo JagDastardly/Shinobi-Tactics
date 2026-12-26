@@ -26,14 +26,15 @@ export function buildBoard(map, flip) {
 
 /* everywhere a unit can walk to: { "x,y": { x, y, c, from } }. Anybody trained can cross deep water */
 export function reach(b, u, budget) {
-  const max = budget === undefined ? (u.fx && u.fx.pin > 0 ? 0 : Math.max(2, u.move + strideOf(u) - (u.carry || u.load ? 1 : 0))) : budget; const out = { [u.x + "," + u.y]: { x: u.x, y: u.y, c: 0, from: null } }; const q = [out[u.x + "," + u.y]];
+  const K = u.steps || [], flow = K.includes("Hozuki:B1"), dry = K.includes("Control:0") || K.includes("Trapper:B2"), door = u.team === "e" && b.units.find((q) => q.hero && q.guard && !q.gone && !q.down && (q.steps || []).includes("Strength:B2"));
+  const max = budget === undefined ? (u.fx && u.fx.pin > 0 ? 0 : Math.max(2, u.move + strideOf(u) - ((u.carry && !K.includes("Strength:B1")) || u.load ? 1 : 0))) : budget; const out = { [u.x + "," + u.y]: { x: u.x, y: u.y, c: 0, from: null } }; const q = [out[u.x + "," + u.y]];
   while (q.length) {
     q.sort((a, c) => a.c - c.c); const n = q.shift(); const here = at(b, n.x, n.y);
     DIRS.forEach(([dx, dy]) => {
       const x = n.x + dx, y = n.y + dy, t = at(b, x, y); if (!stand(t)) return;
       if (t.h - here.h > u.jump || here.h - t.h > u.jump + 2) return;
-      const o = unitAt(b, x, y); if (o && alive(o) && o.team !== u.team) return;
-      const c = n.c + TERRAIN[t.k].c + (t.g && t.g.k === "earth" ? 1 : 0); if (c > max) return;
+      const o = unitAt(b, x, y); if (o && alive(o) && o.team !== u.team && !flow) return; if (t.fear > b.time && u.team === "e") return;
+      let c = n.c + (dry && (TERRAIN[t.k].wet || t.k === "m") ? 1 : TERRAIN[t.k].c) + (t.g && t.g.k === "earth" ? 1 : 0); if (c > max) return; if (door && Math.abs(door.x - x) + Math.abs(door.y - y) === 1) c = Math.max(c, max);
       const k = x + "," + y; if (out[k] && out[k].c <= c) return;
       out[k] = { x, y, c, from: n.x + "," + n.y }; q.push(out[k]);
     });

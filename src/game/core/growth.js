@@ -125,9 +125,9 @@ export function refuses(c, id) { if (c.canonId || POWERS[id].has(c)) return null
 export const worn = (c, id, odds) => Math.min(92, odds * (1 + (0.15 + 0.08 * grit(c)) * Math.min(4, (c.tries || {})[id] || 0)));
 export const tried = (c, id) => { c.tries = c.tries || {}; c.tries[id] = (c.tries[id] || 0) + 1; };
 const NO = {
-  full: { any: "It would not go in. There is no wall, and no pain, only the plain feeling of a full cup. Whatever you are already carrying is all you can carry.",
-    beast: "The seal closed and slid straight off you. There is no room left in there.", sage: "The stillness came, stood at the edge of you, and found somebody already living there.", curse: "The mark flared, found no purchase, and faded like a burn.", gates: "The Fourth Gate is there. You can feel the shape of it. Your body has nothing left to pay with." },
-  fate: { any: "Nothing answered. You waited until it was light, and then you went home.", eye: "The eyes stayed exactly as they were. Four people in history have had the others. You will not be the fifth.", six: "They are in you, and they are quiet, and that is all.", tree: "It came up as far as your knee, and flowered, and died." },
+  full: { any: "It did not work. Your body already carries as many great powers as it can, and there is no room for another one.",
+    beast: "The seal did not hold on you. Your body already carries as many great powers as it can.", sage: "You felt the natural energy, but your body could not take it in. It already carries as many great powers as it can.", curse: "The mark faded after a day. Your body already carries as many great powers as it can.", gates: "You could feel the Fourth Gate, but not open it. Your body already carries as many great powers as it can." },
+  fate: { any: "Nothing happened. You waited until morning and went home. You were not born for this power.", eye: "Your eyes stayed as they were. Only a few people in history were born for this power, and you are not one of them.", six: "The beasts are inside you, but they did not answer. You were not born for this power.", tree: "A tree grew up to your knee, flowered and died. You were not born for this power." },
 };
 /* ask before giving anybody a power. Says why not, once, and remembers */
 export function door(c, L, id, quiet) {

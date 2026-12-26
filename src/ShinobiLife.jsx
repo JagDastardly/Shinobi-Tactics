@@ -59,6 +59,10 @@ import * as CharacterS from "./game/screens/character.jsx";
 import * as WaysS from "./game/modals/ways.jsx";
 import * as TourS from "./game/ui/tour.jsx";
 import * as PartyS from "./game/modals/party.jsx";
+import * as TreesS from "./game/modals/trees.jsx";
+import * as DiscoverS from "./game/modals/discover.jsx";
+import * as ContractS from "./game/modals/contract.jsx";
+import * as CultureS from "./game/modals/culture.jsx";
 import * as SquadS from "./game/modals/squad.jsx";
 import * as FeudsS from "./game/modals/feuds.jsx";
 import * as MirrorS from "./game/modals/mirror.jsx";
@@ -94,6 +98,7 @@ import { after } from "./game/systems/nature.js";
 import { hasTime, spendTime } from "./game/core/time.js";
 import { YearCtx, tellTime } from "./game/ui/timebar.jsx";
 import { nudge } from "./game/ui/nudge.js";
+import { heard, listen, sound } from "./game/ui/sounds.js";
 import { HintPop, NudgeLayer } from "./game/ui/tips.jsx";
 import { luckyRange } from "./game/core/luck.js";
 import { sealsLeft } from "./game/core/seals.js";
@@ -101,6 +106,7 @@ import { inventModal } from "./game/modals/invent.jsx";
 import { ask, provide } from "./game/systems/registry.js";
 import { EVENTS } from "./game/data/events.js";
 import { bandOf, setHome } from "./game/ui/figures.js";
+import { world } from "./game/core/home.js";
 import { handModal } from "./game/modals/handover.jsx";
 
 
@@ -186,6 +192,8 @@ export default function ShinobiLife() {
   useEffect(() => { document.documentElement.style.setProperty("--zoom", textSize); document.body.style.zoom = textSize === "1" ? "" : textSize; }, [textSize]);
   const theme = applyTheme(themeId);
   useEffect(() => { document.body.classList.toggle("sl-motion-off", motion === "reduced"); }, [motion]);
+  /* sounds: a tap for everything that is pressed, and something of its own when the life itself changes */
+  useEffect(() => listen(document), []); const heardOf = useRef(null); useEffect(() => { const k = heard(heardOf.current, c); heardOf.current = c; if (k) sound(k); }, [c]);
   useEffect(() => { document.body.classList.toggle("sl-cinema", cinema === "max"); }, [cinema]);
   /* the save slot: every action writes the whole character back out, and losing your character
      (death screen's "start a brand new life") clears the slot the same way losing c does anything else */
@@ -909,6 +917,7 @@ export default function ShinobiLife() {
 
   /* ============================ RENDER ============================ */
   /* whose mark is on a headband when a picture does not say where somebody is from */
+  world(c || { cult: { vid: draft.village } }); /* what strangers look like */
   setHome(c ? bandOf(c) : eraOf({ era: draft.era }).hideVillages ? "blank" : draft.village);
   function Headband({ size = 40, slashed }) {
     const founded = c && c.founded;
@@ -1158,6 +1167,10 @@ export default function ShinobiLife() {
       {SavesS.savesModal(game)}
       {SceneS.sceneModal(game)}
       {WaysS.waysOverlay(game)}
+      {CultureS.cultureModal(game)}
+      {TreesS.treesModal(game)}
+      {ContractS.contractModal(game)}
+      {DiscoverS.discoverModal(game)}
       {SquadS.mateModal(game)}
       {PartyS.partyModal(game)}
       {PartyS.kitModal(game)}

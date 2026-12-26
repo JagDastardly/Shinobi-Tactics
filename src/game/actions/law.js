@@ -943,7 +943,7 @@ export function courtAct(game, kind, arg) {
         if (c.daimyo) c.daimyo[c.village] = { name: c.name };
         P(L, "The old daimyo died without an heir anyone could agree on, and the court had spent ten years getting used to you. You are Daimyo of the " + land + ".", "e");
         newsItem(c, c.name + " has been named Daimyo of the " + land + ", a shinobi in the feudal seat, which has not happened before in living memory.", "THE COURTS", true);
-        stageInvestiture(c, { title: "Daimyo of the " + land, seat: land, how: "named", line: "A shinobi in the feudal seat. Nobody at court is entirely comfortable." });
+        stageInvestiture(c, { title: "Daimyo of the " + land, seat: land, how: "named", line: "It is the first time that a shinobi rules there, and many at court are against it." });
       } else { c.court.favour = cl(c.court.favour - 12); P(L, "The court closed ranks. They chose a cousin nobody likes over a shinobi everybody fears.", "b"); }
     } else if (kind === "seize") {
       const odds = cl(power(c) * 0.5 + (c.rank >= 6 ? 15 : 0) - (c.court.favour * 0.1), 10, 88);
@@ -953,7 +953,7 @@ export function courtAct(game, kind, arg) {
         if (c.daimyo) c.daimyo[c.village] = { name: c.name };
         P(L, "You walked into the residence with the people who answer to you and walked out with the country. The guards stood aside.", "e");
         newsItem(c, "The Daimyo of the " + land + " has been replaced by " + c.name + ". The court is describing it as a transition.", "THE COURTS", true);
-        stageInvestiture(c, { title: "Daimyo of the " + land, seat: land, how: "seized", line: "Nobody has called it a coup out loud." });
+        stageInvestiture(c, { title: "Daimyo of the " + land, seat: land, how: "seized", line: "The seat was taken by force, and nobody at court has dared to say so." });
       } else { c.health = cl(c.health - rr(15, 35)); c.standing = cl(c.standing - 20); P(L, "The guard was better than you were told. You got out. Everyone knows what you tried.", "b"); }
     }
   });

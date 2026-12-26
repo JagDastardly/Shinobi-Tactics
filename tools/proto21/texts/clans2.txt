@@ -1,0 +1,225 @@
+@Yuki|Kirigakure|Secrecy, Endurance|Healer, Deceiver
+about: They combine water and wind into ice, which nobody outside the family can do. During the civil wars in the Land of Water, people with bloodlines were hunted, and many of the Yuki still hide what they are.
+with: A teammate with Water Release. Everything they flood, you can freeze.
+0 F Freeze :: You freeze water on the ground, or an enemy who is soaked. Everybody standing in it cannot move on their next turn.
+A Ice Mirrors
+1 F Mirror Step :: You set up two mirrors of ice on the field. You can step into one and come out of the other.
+2 F House of Mirrors :: You surround an enemy with mirrors for three turns. You can attack them from every side, and they only get out if they break a mirror.
+B Cold
+1 F Icy Ground :: You cover the tiles around you with ice. Enemies who walk on it slip and lose the rest of their movement.
+2 F Falling Temperature :: The field gets colder every turn. Enemies become slower and dodge worse, until somebody uses a fire technique.
+M F Snowfall :: Heavy snow falls on the whole field until the fight is over, or until somebody uses a strong fire technique. Your ice needs no water, and enemies cannot see further than two tiles.
+1 Y Hide Your Bloodline :: You can live under another family name. Nobody in the village knows what you are, unless they see you use ice.
+2 M Keep Cold :: You cool down somebody who is badly wounded or poisoned. Their condition does not get worse on the way to a hospital.
+
+@Hozuki|Kirigakure|Strength, Freedom|Blade, Scout
+about: They can turn their bodies into water. Many of them are good swordsmen, and one of them led Kirigakure as the Second Mizukage.
+with: The Hoshigaki, who bring the water in which you can disappear. Stay away from teammates who use lightning.
+0 F Water Body :: Your body turns to water where a weapon or a fist hits you, and you are not hurt. It works again after two turns, and lightning still hurts you.
+A Strength of Water
+1 F Water Shot :: You shoot a drop of water from your finger. It flies as fast as an arrow and hits an enemy up to five tiles away, even through a gap in cover.
+2 F Heavy Arm :: You fill an arm with water until it is as heavy as a rock. Your next hit throws the enemy back three tiles and soaks them.
+B Moving as Water
+1 F Flow Past :: You can move through tiles where enemies stand, and nothing can hold you, such as nets, chains or roots.
+2 F Join the Water :: You disappear into water on the field. On your next turn you come out of any other tile with water.
+M F Wave :: You turn into a wave that crosses the field. It carries everybody along and leaves water behind. You need one turn to take on your own shape again.
+1 M Slip Through :: You can enter a guarded house or leave a prison as water, under a door or through a grate. You can take nothing with you that is larger than a letter.
+2 Y Train with the Seven :: Once a year you train with one of the Seven Swordsmen of Kirigakure. You learn to use their kind of weapon, and one technique that belongs to it.
+
+@Hoshigaki|Kirigakure|Strength, Order|Fist, Summoner
+about: They look a little like sharks, are very strong, and fight best in water. The family has a contract with sharks.
+with: The Yuki, who can freeze the water you bring. A teammate with lightning is strong with you too, but you have to be out of the water first.
+0 F Flood :: You flood the tiles around you. You swim there at twice your normal speed, and everybody else is slowed down.
+A Sharks
+1 F Water Sharks :: Sharks made of water attack an enemy who stands in water. They bite and leave the enemy soaked.
+2 F Chakra-Eating Shark :: You send one large shark against an enemy's ninjutsu. It eats the technique, swims on and bites the person who used it. The more chakra the technique had cost, the harder it bites.
+B Hunting
+1 F Smell of Blood :: You smell an enemy who is bleeding. They cannot hide from you, and you move two tiles further when you go toward them.
+2 F Shark Form :: For two turns you look half like a shark. In water you move twice as far and hit twice as hard, and while you are under the surface, nobody can aim at you.
+M F Water Dome :: A dome of water covers the whole field for five turns. Everybody else has to swim, and from the fourth turn they lose health because they cannot breathe. People who breathe under water do not. If you are knocked out, it ends.
+1 Y Harbor Watch :: The family guards the harbor. Each year you decide which ship is searched, and you can find smuggled goods or refugees. If you live far from the sea, it is the road into the village.
+2 Y Messenger Sharks :: Sharks carry your letters and tell you what they have seen. You know about ships and armies near the coast before others do.
+
+@Terumi|Kirigakure|Order, Secrecy|Speaker, Smith
+about: They have two bloodlines, one for lava and one for acid mist. After the hunts in Kirigakure, members of this family spoke up for people with bloodlines.
+with: A teammate who sets traps. Your lava and your walls block most of the paths, and a wire across the last one catches whoever takes it.
+0 F Lava :: You spit lava onto two tiles. They stay hot for three turns, and everybody who walks over them is burned.
+A Lava
+1 F Rock Wall :: You let your lava cool down where it is. It turns into a wall that blocks the way and stops attacks.
+2 F Melt Armor :: Lava sticks to an enemy's armor and burns through it. Weapons that could not hurt them before can hurt them now.
+B Acid Mist
+1 F Acid Mist :: You breathe out a mist that stays for three turns. It damages the armor and weapons of everybody in it, including your friends.
+2 F Harmless to Friends :: You control how strong the acid is. Your teammates can walk through your mist without damage.
+M F Lava Under Mist :: You use lava and acid mist in the same turn. Enemies in the mist cannot see which tiles are hot.
+1 Y Protect a Bloodline :: Once a year you can take in somebody who is hunted because of their bloodline. They live in the village under your protection.
+2 Y Mediator :: Once a year you can suggest terms to two clans that are in conflict. If both accept, you can ask each of them for a favor later.
+
+@Kamizuru|Iwagakure|Duty, Endurance|Trapper, Scout
+about: They fight with bees. The clan was close to the First Tsuchikage, and lost much of its standing after it was beaten by the Aburame of Konohagakure.
+with: A teammate who forces enemies to move, because your bees sting with each step.
+0 F Bees :: Your bees follow an enemy for three turns. They sting each time the enemy moves, and the poison adds up.
+A Traps
+1 F Honey Trap :: You pour sticky honey over two tiles. The next person who steps there cannot leave on that turn.
+2 F Exploding Bees :: You tie small paper bombs to your bees and send them to a tile. You decide on which turn they explode.
+B Protection
+1 F Wax Shell :: You cover yourself or a teammate with hard wax. It absorbs the next hit, but it melts if fire touches it.
+2 F Inside the Swarm :: Until your next turn there are three swarms of bees on three tiles, and you are inside one of them. Enemies have to guess which one to attack.
+M F Queen Bee :: You call a queen the size of a dog. While she is on the field, your bees follow every enemy at once instead of only one.
+1 Y Honey and Wax :: The family sells honey, candles and a salve for burns. This brings in money every year and helps somebody in your squad who was burned.
+2 Y Old Rivals :: The defeat by the Aburame still divides the two clans. You can challenge them to a contest: if you win, people respect your clan more, and if you lose, less. Or you offer them peace, and they become friendlier.
+
+@Gansaku|Iwagakure|Craft, Strength|Artist, Smith
+about: They have a bloodline that turns chakra into explosions. Iwagakure has a unit for this, the Explosion Corps, and the family also builds roads and tunnels.
+with: The Doroki, or a teammate who sets traps. They keep enemies on the tiles where your charges lie.
+0 F Exploding Fist :: Your punch explodes when it lands. It breaks a guard and throws the enemy back two tiles.
+A Charges
+1 F Delayed Charge :: You put a charge on an enemy or a tile by touching it. It explodes at the start of your next turn.
+2 F Chain Reaction :: When one of your charges explodes, all others next to it explode as well.
+B Distance
+1 F Clay Bird :: You press a charge into clay and shape it into a small bird. It flies to a tile up to six away and explodes there.
+2 F Blast Step :: You set off an explosion under your feet, which throws you three tiles in any direction. Enemies next to you are pushed away.
+M F Great Blast :: You load the ground with chakra for two turns. Then everything within three tiles explodes, and your teammates have to be gone by then.
+1 Y Roads and Tunnels :: You blast a way through the mountains for the village. The new road brings trade, and in a war help arrives sooner.
+2 Y Join the Explosion Corps :: You can join the corps. It gives you paper bombs for free, and calls you first when there is a war.
+
+@Kanagi|Iwagakure|Endurance, Order|Smith, Fist
+about: They have a bloodline that turns their skin into steel. In Iwagakure they guard the gate and work as smiths.
+with: A slow teammate with strong techniques, who stands behind you while they prepare them.
+0 F Steel Skin :: You use a whole turn to change your skin to steel, and neither move nor attack in it. Until your next turn, weapons and fists do not hurt you. After that you have to wait for two turns before you can do it again.
+A Weapon
+1 F Blade Arms :: You sharpen your steel arms. You are never without a weapon, and enemies who hit you with their fists cut themselves.
+2 F Hammer Blow :: You hit an enemy with a steel fist. Their weapon or shield breaks, and if they have neither, they fall down.
+B Shield
+1 F Step in Front :: When somebody next to you is attacked, you can move in front of them and take the hit. Your skin turns to steel for this moment, even if you have just used it.
+2 F Immovable :: Nobody can push, pull or throw you. Teammates who stand directly behind you cannot be moved either.
+M F Walking Armor :: Your steel skin stays for three turns, and you can act during this time. You only move one tile a turn.
+1 Y Forge Chakra Steel :: You make a weapon out of your own steel. It does not break, and it can carry a chakra release.
+2 Y Gate Guard :: The family decides who enters the village. Once a year you stop somebody suspicious, and you let them in, arrest them or have them followed.
+
+@Doroki|Iwagakure|Order, Duty|Grower, Trapper
+about: They have no bloodline and have worked for generations on earth techniques that make mud. The family is respected for its fields, dams and defenses more than for its fights.
+with: Fire Release, which hardens your mud into walls, and the Gansaku, because enemies in mud cannot get away from their charges.
+0 F Mud :: You turn three tiles into mud. Everybody who walks through it is slowed down.
+A Sinking
+1 F Sink :: An enemy who stands in your mud sinks in up to the knees and cannot move on their next turn.
+2 F Move Underground :: You dive into the mud. On your next turn you come up from any other tile with mud.
+B Shaping
+1 F Mud Double :: A copy of you made of mud takes the next hit. The enemy's arm or weapon gets stuck in it for a turn.
+2 F Bake :: You harden mud into stone walls. A teammate's fire technique does the same without costing you chakra.
+M F Mudslide :: A river of mud crosses the field in one direction. It moves everybody three tiles, and leaves mud behind.
+1 Y Better Fields :: You improve the soil around the village. The harvest gets better, and in a bad year fewer people go hungry.
+2 Y Earthworks :: In a war you build ditches and dams around the village. The first attack on it does less damage.
+
+@Sabaku|Sunagakure|Duty, Endurance|Scout, Speaker
+about: The family of the Fourth and the Fifth Kazekage. They control sand or gold dust through magnetism, and a few have learned to use iron sand.
+with: A teammate with a slow, strong attack, because Sand Grip holds the enemy.
+0 F Sand Shield :: You always carry sand with you. It moves by itself and stops the first hit against you in every fight.
+A Attack
+1 F Sand Grip :: Your sand holds an enemy within three tiles by the legs. They cannot leave their tile, and they can still attack. It lasts for three turns, or until you use the sand for something else.
+2 F Crush :: You press together the sand that is holding an enemy. After one turn it breaks their armor. After two turns it breaks an arm, so that they hit less hard, or a leg, so that they move only one tile.
+B Support
+1 F Shield Others :: Your sand can protect a teammate up to three tiles away instead of you.
+2 F Sand Platform :: You and a teammate next to you fly on a cloud of sand to any free tile within eight. Water, mud and traps do not matter, and the cloud is gone when you land.
+M F Iron or Gold :: You choose one for your whole life. Iron sand goes through a guard. Gold dust is so heavy that somebody who is hit by it moves only one tile on their next turn.
+1 Y Candidate for Kazekage :: The village is used to being led by your family. As a Jonin you can be proposed as Kazekage, even if nobody on the council supports you yet.
+2 Y Protect the Village :: When Sunagakure is attacked, you can cover it with your sand. Fewer people are hurt, and you need months to recover.
+
+@Kazekari|Sunagakure|Craft, Duty|Smith, Artist
+about: They fight with puppets, which they build themselves and move with threads of chakra. Sunagakure's puppet corps is known everywhere, and so are the poisons it uses.
+with: Healer, whose poisons can be put on your needles, and Trapper, because you can pull people onto a wire.
+0 F Chakra Thread :: You fix a thread of chakra to a person or an object up to four tiles away and pull it to you.
+A Puppets
+1 F Puppet :: You bring a wooden puppet into the fight and move it with your threads. It attacks from its own tile, and you are not hurt when it is hit.
+2 F Hidden Weapons :: Before a mission you choose what is inside your puppet: poisoned needles, a smoke bomb or wire.
+B Threads
+1 F Move a Teammate :: You fix threads to a teammate and move them three tiles. This also works when they are held or stunned.
+2 F Puppet Armor :: You climb into your puppet. It takes all damage in your place until it breaks.
+M F Many Puppets :: You control all the puppets you have built at the same time, up to ten. They act on your turn, and you cannot use any other technique.
+1 Y Puppet Workshop :: Once a year you build a puppet, or work on one that you have. You make it tougher, let it hit harder, or add a hidden weapon. Your children inherit it with everything you have added.
+2 Y Poison and Antidote :: The puppet corps makes its own poisons. You learn one a year, and you can also make the antidote.
+
+@Akabane|Sunagakure|Endurance, Craft|Grower, Monk
+about: They have a bloodline that combines fire and wind into dry heat. It is rare, and in a war Sunagakure wants every member of the family at the front.
+with: A teammate who uses wind, because your Updraft lets their techniques reach twice as far. You are at your best against enemies who depend on water.
+0 F Heat Orb :: You create a ball of heat that follows an enemy for three turns. It burns them if they are next to it at the end of their turn.
+A Drought
+1 F Evaporate :: You dry up all water, mud and ice within three tiles. Until your next turn, water techniques that are aimed at you lose half of their strength.
+2 F Dehydrate :: An enemy whom you have burned twice is thirsty. They cannot use Water Release until they spend a turn drinking, from water on the field or from a friend.
+B Hot Air
+1 F Shimmering Air :: The hot air around you bends the light. Enemies see you one tile away from where you really stand, until their first attack goes through the picture.
+2 F Updraft :: Hot air rises from three tiles of your choice for two turns. A teammate's wind technique that passes over one of them reaches twice as far.
+M F Desert Sun :: For three turns the whole field is as hot as the desert at noon. Everybody loses chakra each turn, and you lose half as much as the others.
+1 Y Find Water :: You feel where there is water under the ground. Your squad never runs out of it in the desert, and once in your life you can find a new well for the village.
+2 Y Called to the Front :: When a war begins, the village asks for you. You can go, refuse, or demand something for your family first.
+
+@Hoki|Sunagakure|Compassion, Secrecy|Healer, Archivist
+new
+about: They are medics who can change parts of their own bodies. They also collect information for Sunagakure, and some of them later move to Konohagakure.
+with: Grower, whose herbs become your poisons and medicines.
+0 F Changeable Body :: Once in a fight you change your own body. You close a wound, or make one arm so long that you can reach an enemy three tiles away.
+A Medic
+1 F Take Over an Injury :: You take a teammate's poison or bleeding into your own body, where it does half as much damage.
+2 F Poisoned Blood :: You make a poison that does nothing to your own body. When an enemy bites, grabs or cuts you, they are poisoned.
+B Spy
+1 M Another Face :: You change your face and your voice for a mission. People who do not know you well will not recognize you.
+2 Y Traveling Medics :: Relatives of yours work as medics in other villages. Once a year you choose one of these villages, and they write to you about what is planned there.
+M Y Rebuild Your Body :: You spend a year changing your own body. You heal a permanent injury, or get back a skill that you have lost with age.
+1 Y Clinic :: Your family runs a clinic. If it also treats people from other villages, you hear more secrets, and your own village trusts you less. You can keep a secret, report it or sell it.
+2 Y Two Homes :: Part of the family lives in Konohagakure. In peacetime you can take work in both villages, and learn the shared trees that either of them teaches.
+
+@Yotsuki|Kumogakure|Strength, Community|Fist, Teacher
+about: They are strong, use lightning, and like to fight at close range. Kumogakure trains its best fighters in pairs, and this family has provided several of them.
+with: One permanent partner, because Pass to a Partner and From Both Sides need somebody who stays close to you.
+0 F Lightning Charge :: You run at an enemy with lightning around your shoulder and push them back two tiles. If they hit a wall or another person, they also lose their next turn.
+A Lightning Coat
+1 F Lightning Coat :: You cover your body with lightning, and it costs chakra every turn until you end it. You run through enemies, and whoever touches you is numb and cannot attack on their next turn.
+2 F Hit and Move :: While you wear the lightning coat, you can still move after an attack.
+B Partner
+1 F Pass to a Partner :: When you push an enemy next to a teammate, this teammate can hit them immediately.
+2 F From Both Sides :: You and a teammate stand on opposite sides of an enemy and run at them together. The enemy loses their next turn.
+M F Full Current :: Once in a fight you raise the lightning coat to its limit and take two turns in a row. Each of them costs you health.
+1 Y Partner for Life :: You choose one person as your partner, and you always begin a fight next to each other. Once in a fight, one of you gives up a turn so that the other can act twice.
+2 Y Adopt a Partner :: The clan does not only accept people who were born into it. Once in your life you can take a talented fighter into the family as your brother or sister.
+
+@Kurogane|Kumogakure|Knowledge, Strength|Scout, Archivist
+about: They combine lightning and water into beams of light, called Storm Release. Members of the family often work as bodyguards for the Raikage.
+with: A teammate who pushes or pulls enemies, because your charged tiles only matter if somebody steps on them.
+0 F Light Beam :: You fire a beam of light at an enemy up to six tiles away. It can bend once, so cover does not always help.
+A Beams
+1 F Split Beam :: Your beam splits and hits up to three enemies, each of them more weakly.
+2 F Charged Tiles :: The tiles that your beam crosses stay charged for two turns. Everybody who steps on them gets a shock.
+B Weather
+1 F Storm Cloud :: A dark cloud covers nine tiles for two turns. Nobody can see into it from outside. Everybody under it is soaked, and lightning hurts them more.
+2 F Catch Lightning :: You catch a lightning technique that is aimed at you or your squad, and send it on with your next beam to any enemy you can see.
+M F Thunderstorm :: A storm hangs over the field for three turns. Each turn lightning strikes one enemy, and it hits soaked ones first.
+1 Y Weather Forecast :: The family observes the weather. Once a year you can warn the village about a storm or a dry summer, and it prepares for it.
+2 Y Raikage's Bodyguard :: You accompany the Raikage to meetings with other villages. You hear what is discussed there, and you are present if there is an attack.
+
+@Kazama|Kumogakure|Freedom, Community|Scout, Trader
+about: They have a bloodline that makes them faster than the eye can follow, called Swift Release. In peacetime they carry messages.
+with: Healer. You reach the wounded faster than anybody else.
+0 F Passing Cut :: You run past an enemy and cut them on the way. You end up to three tiles behind them.
+A Attack
+1 F Afterimage :: You leave an image of yourself behind when you move. The first enemy who attacks you hits the image.
+2 F Again :: If your Passing Cut knocks an enemy out, you can use it a second time in the same turn.
+B Rescue
+1 F Take Somebody Along :: When you run, you can take a teammate with you and put them down next to you.
+2 F Pull Away :: Once a round, when a teammate within three tiles is attacked, you pull them out of the way.
+M F Top Speed :: For two turns you act twice. After that you are exhausted: on your next turn you can only guard.
+1 Y Courier :: You bring a letter to another country on the same day. In a war you can call for help before a battle has begun.
+2 Y Evacuation :: When the village is attacked, you bring people to safety, and fewer of them die. You can decide to get your own family first.
+
+@Vault Keepers|Kumogakure|Knowledge, Order|Sealer, Archivist
+invented
+about: Kumogakure owns old tools of great power and many scrolls that it won in wars. This family guards them and decides who may use them.
+with: A Yamanaka, or a teammate who reads reports. Your jar catches an enemy who answers when you call their name. A report tells you the name, and a Yamanaka can confuse them so that they answer.
+0 M Tool from the Vault :: You may take one of the village's tools on each mission: a fan, a rope or a jar. Using them costs far more chakra than a normal technique.
+A Tools
+1 F Fan :: You swing the fan and produce any of the five basic releases, even one you have never learned.
+2 F Rope :: You touch an enemy with the rope and put a curse on them until the fight is over. Whenever they use the same attack two turns in a row, they lose their next turn.
+B Capture
+1 F Jar :: You call an enemy by their name, which you have to know. If they are confused or badly hurt, they answer, and the jar pulls them in. They are out of the fight.
+2 F Lock an Item :: You put a seal on an enemy's weapon, scroll or puppet. They cannot use it until the fight is over.
+M F Two Tools :: You can use two of the tools in the same fight. If you run out of chakra, they take your health instead.
+1 Y Read a Scroll :: The vault holds techniques from other villages. You may study one a year, and you decide whether others in the village may learn it.
+2 Y Stolen Property :: Once a year you can follow the trail of a tool that was stolen long ago. If you find it, you bring it back or keep it secretly.

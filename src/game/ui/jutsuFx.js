@@ -5,6 +5,8 @@
    what it does where it lands. s is a size in pixels: about one tile on the board, about a hand's width in a duel. */
 import { cloud, dk, limb, lock, lt, mix, oval, path, rimOn, rnd, scissors, sheetOf, star, toothOver } from "./paper.js";
 import { FORMS_OF, formOf } from "./jutsuForms.js";
+import { icon, TREE } from "./stepIcon.js";
+import { sign, signOf } from "./stepSigns.js";
 import { LOOKS_OF } from "./jutsuLooks.js";
 import { MADE_OF } from "../data/natures.js";
 
@@ -83,16 +85,16 @@ export function stuffOf(nature) { if (BY_NATURE[nature]) return BY_NATURE[nature
 export const MATERIALS = { chakra: "Chakra", light: "Light", shadow: "Shadow", smoke: "Smoke", ink: "Ink", petals: "Petals", thread: "Thread", bone: "Bone", sand: "Sand", sound: "Sound", seal: "Paper seals", chain: "Chains", insect: "Insects", blade: "Steel", fist: "Force", mind: "Illusion", poison: "Poison" };
 /* what a technique is made of. The result is kept, because it is asked for on every frame */
 export function specOf(m) {
-  if (!m) return null; const H = m.made || m.blood ? null : LOOKS_OF[m.name], L = m.look || H || {}; const key = m.name + "|" + m.kind + "|" + (m.nature || "") + "|" + (m.tint || "") + "|" + (m.aim ? m.aim.a + (m.aim.dash ? "d" : "") : "") + "|" + (L.el || "") + (L.form || "") + (L.tint2 || "") + (L.size || "") + (m.eff || "") + (m.roles || []).join(); if (known[key]) return known[key]; if (Object.keys(known).length > 1500) Object.keys(known).forEach((q) => delete known[q]);
+  if (!m) return null; const H = m.made || m.blood ? null : LOOKS_OF[m.name], L = m.look || H || {}; const key = m.name + "|" + m.kind + "|" + (m.op || "") + "|" + (m.nature || "") + "|" + (m.tint || "") + "|" + (m.aim ? m.aim.a + (m.aim.dash ? "d" : "") : "") + "|" + (L.el || "") + (L.form || "") + (L.tint2 || "") + (L.size || "") + (m.eff || "") + (m.roles || []).join(); if (known[key]) return known[key]; if (Object.keys(known).length > 1500) Object.keys(known).forEach((q) => delete known[q]);
   let el = null; const nm = m.name || ""; const own = stuffOf(m.nature); const by = !m.made && BY_NAME.find(([re, e]) => re.test(nm) && (!own || e === "blaze" || (e === "sand" && m.nature === "Magnet Release")));
   const made = (L.el && STUFF[L.el] ? L.el : null) || (by && by[1]) || own || (m.house && BY_HOUSE[m.house]) || null;
   if (m.kind === "heal") el = "heal"; else if (m.kind === "buff" || m.kind === "guard") el = m.eff === "evade" ? "step" : m.eff === "def" || m.eff === "guard" || m.kind === "guard" ? "guard" : m.eff === "acc" ? "sight" : "aura";
   else { el = made || (m.kind === "gen" ? "mind" : m.kind === "wep" || m.kind === "ken" ? "blade" : m.kind === "tai" ? "fist" : (m.roles || []).includes("poison") ? "poison" : "chakra"); if (m.kind === "gen" && !L.el && !own && !["shadow", "blaze", "petals", "smoke", "light", "sound"].includes(el)) el = "mind"; if (m.kind === "tai" && !own && !L.el && !(by && by[1]) && m.house !== "Kaguya" && m.house !== "Hyuga") el = "fist"; }
-  const self = SELFISH.includes(el), mat = self && made && !SELFISH.includes(made) ? made : null; const c = m.tint || L.c || (made && STUFF[made].c) || STUFF[el].c; const a = m.aim; const sh = self ? "self" : a ? (a.dash ? "dash" : a.a) : null; const form = L.form === "none" ? null : L.form || (self || m.made ? null : formOf(nm)); const c2 = L.tint2 || L.c2 || lt(c, 0.45);
-  const s = { el, mat, c, cs: [c, c2, dk(c, 0.3)], form: FORMS_OF[form] ? form : null, sh, tint: m.made || m.blood ? m.tint || null : L.c || null, tier: m.tier || 2, big: (m.tier || 0) >= 5, k: L.size === "big" ? 1.28 : L.size === "small" ? 0.78 : 1, roles: m.roles || [], name: nm }; known[key] = s; return s;
+  const self = SELFISH.includes(el), mat = self && made && !SELFISH.includes(made) ? made : null; const mark = m.step && (self || el === "mind") ? signOf(m) : null, house = mark && TREE[m.step.split(":")[0]]; const c = m.tint || L.c || (house && lt(house, 0.3)) || (made && STUFF[made].c) || STUFF[el].c; const a = m.aim; const sh = self ? "self" : a ? (a.dash ? "dash" : a.a) : null; const form = L.form === "none" ? null : L.form || (self || m.made ? null : formOf(nm)); const c2 = L.tint2 || L.c2 || lt(c, 0.45);
+  const s = { el, mat, c, cs: [c, c2, dk(c, 0.3)], form: FORMS_OF[form] ? form : null, sh, tint: m.made || m.blood ? m.tint || null : L.c || null, tier: m.tier || 2, big: (m.tier || 0) >= 5, k: L.size === "big" ? 1.28 : L.size === "small" ? 0.78 : 1, roles: m.roles || [], name: nm, sign: mark, card: mark ? nm : null }; known[key] = s; return s;
 }
 /* two techniques that would look the same have the same one of these. tests/v19.cjs counts them */
-export const looksLike = (m) => { const s = specOf(m); return [s.el, s.mat, s.form, s.sh, s.tier >= 5 ? "big" : "", s.roles.slice(0, 2).join("+"), s.tint || ""].join(); };
+export const looksLike = (m) => { const s = specOf(m); return [s.el, s.mat, s.form, s.sh, s.tier >= 5 ? "big" : "", s.roles.slice(0, 2).join("+"), s.tint || "", s.card || ""].join(); };
 /* paper in the maker's own colours: everything the material is cut from is dyed towards them */
 const dye = (C, tint) => (tint ? { ...C, cut: (p, col, e) => C.cut(p, col[0] === "#" ? mix(col, tint, 0.62) : col, e) } : C);
 /* what it does, shown where it lands, on top of what it is made of */
@@ -108,7 +110,16 @@ export function paint(g, sp, from, to, p, s, o) {
   if (!sp || !to.length) return; const all = from ? to.concat([from]) : to, pad = s * (sp.big ? 2.9 : 2.4) * (sp.k || 1); const x0 = Math.min(...all.map((q) => q[0])) - pad, y0 = Math.min(...all.map((q) => q[1])) - pad, wide = Math.max(...all.map((q) => q[0])) + pad - x0, high = Math.max(...all.map((q) => q[1])) + pad - y0;
   const m = g.getTransform(), z = Math.min(Math.hypot(m.a, m.b) || 1, 1.75, 1700 / Math.max(wide, high)), W = Math.ceil(wide * z), H = Math.ceil(high * z); const top = sheetOf("fx", W, H), under = sheetOf("fxRim", W, H); [top.x, under.x].forEach((x) => { x.save(); x.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); }); rimOn(under.x, Math.max(0.8 / z, s * (sp.el === "thread" || sp.el === "light" || sp.el === "sound" ? 0.014 : 0.03)));
   moment(top.x, under.x, sp, from, to, p, s, o || {}); top.x.restore(); under.x.restore(); toothOver(top.x, W, H, 0.17);
-  g.save(); const a = g.globalAlpha; g.globalAlpha = a * 0.94; g.drawImage(under.c, 0, 0, W, H, x0, y0, wide, high); g.globalAlpha = a; g.drawImage(top.c, 0, 0, W, H, x0, y0, wide, high); g.restore();
+  g.save(); const a = g.globalAlpha; g.globalAlpha = a * 0.94; g.drawImage(under.c, 0, 0, W, H, x0, y0, wide, high); g.globalAlpha = a; g.drawImage(top.c, 0, 0, W, H, x0, y0, wide, high); g.restore(); if (sp.sign && !(o && o.bare)) card(g, sp, from, to, p, s, o || {});
+}
+/* a step that changes somebody has a sign on them that says how, and above it a strip of paper with its picture, its name and
+   what it does in a few words. The strip hangs over whoever did it if several people feel it */
+function card(g, sp, from, to, p, s, O) {
+  const q = O.still ? 0.6 : p, a = q > 0.9 ? Math.max(0, (1 - q) / 0.1) : Math.min(1, q * 9), f = to.length > 1 && from ? [from[0], from[1] + s * 0.4] : to[0], h = s * 1.3, z = s * 0.46, big = "700 " + z + "px 'Alegreya', Georgia, serif", small = (z * 0.82) + "px 'Alegreya', Georgia, serif";
+  g.save(); g.textAlign = "left"; g.textBaseline = "middle"; g.font = big; const n = g.measureText(sp.card).width; g.font = small; const w = Math.max(n, g.measureText(sp.sign.w).width) + h * 1.05 + s * 0.3, T = g.getTransform(), wide = g.canvas.width / (T.a || 1), left = -T.e / (T.a || 1);
+  const x = Math.max(left + 4, Math.min(left + wide - w - 4, f[0] - w / 2)), y = Math.max(-T.f / (T.d || 1) + 4, f[1] - s * 3.5 - (O.still ? 0 : ease(Math.min(1, q * 5)) * s * 0.3)); g.globalAlpha *= a;
+  g.fillStyle = "rgba(20,10,28,.35)"; g.fill(path(box(x + w / 2 + 2, y + h / 2 + 3, w / 2, h / 2, 0))); g.fillStyle = "#fbf1dc"; g.fill(path(box(x + w / 2, y + h / 2, w / 2, h / 2, 0))); g.fillStyle = sp.c; g.fill(path(box(x + h / 2, y + h / 2, h * 0.44, h * 0.42, 0))); g.drawImage(icon(sp.card, 120, { bare: true }), x + h * 0.04, y + h * 0.04, h * 0.92, h * 0.92);
+  g.fillStyle = "#2f1d1a"; g.font = big; g.fillText(sp.card, x + h * 1.08, y + h * 0.33); g.fillStyle = "#6d4b3a"; g.font = small; g.fillText(sp.sign.w, x + h * 1.08, y + h * 0.71); g.restore();
 }
 /* a form that has done what it came for tears into pieces, and the pieces shrink. Paper does not fade */
 const TORN = 5;
@@ -121,6 +132,7 @@ function moment(g, rim, sp, from, to, p, s, O) {
   const D = STUFF[sp.el] || STUFF.chakra, X = scissors(g, s * 1.6, { rough: 1, rim }), C = dye(X, sp.tint); const n = to.length, size = s * (sp.big ? 1.22 : 1) * (sp.k || 1), F = sp.form ? FORMS_OF[sp.form] : null, M = sp.mat ? STUFF[sp.mat] : null;
   /* the middle of what it covers: where a form goes to */
   const mid = to.reduce((a, q) => [a[0] + q[0] / n, a[1] + q[1] / n], [0, 0]); const fs = size * (n > 3 ? 1.35 : 1.05); const face = from ? Math.atan2(mid[1] - from[1], mid[0] - from[0]) : -0.2;
+  if (sp.sign) { to.forEach(([x, y]) => sign(C, sp.sign.k, x, y - s * 0.3, s * 1.2, O.still ? 0.6 : p, sp.c)); return; }
   if (O.still) { if (F) F.draw(X, mid[0], mid[1] - size * 0.3, fs, face, 0.4, sp.cs, 1); to.forEach(([x, y]) => D.hit(C, x, y + (F ? size * 0.5 : 0), size * (F ? 0.7 : 1), 0.45, 1, sp.c)); if (M) M.hit(C, to[0][0], to[0][1], size * 0.7, 0.5, 1, sp.c); return; }
   const flies = D.bolt && from && ["one", "dash", "line", null].includes(sp.sh); const far = flies ? to[n - 1] : null; const land = flies || (F && from) ? 0.42 : 0.16; const goes = F && !F.still && from;
   if (D.gather && from && p < 0.26) D.gather(C, from[0], from[1], size * 0.8, p / 0.26, 1); if (M && M.gather && p < 0.4) M.gather(C, to[0][0], to[0][1], size * 0.9, p / 0.4, 1);

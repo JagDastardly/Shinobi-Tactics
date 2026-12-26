@@ -54,6 +54,11 @@ export const TRAITS = {
   raisedhard: T("Raised Hard", "mixed", 0, "You were brought up strictly. You were training before sunrise at five, and you still are.", x3((m) => ({ pot: { tai: r(6 * m), str: r(6 * m), spd: r(4 * m) }, poise: r(4 * m), heal: -r(1 * m) })), { born: false, up: (y) => (y.wins > 2 ? 1 : 0), down: () => 0 }),
   raisedkind: T("Raised Gently", "mixed", 0, "You were brought up with kindness. You expect the best of people, and often get it.", x3((m) => ({ heal: r(2 * m), poise: r(5 * m), pot: { con: r(5 * m), cha: r(5 * m) }, atk: -r(3 * m) })), { born: false, up: (y) => (y.close ? 1 : 0), down: () => 0 }),
   raisedbook: T("Bookish Childhood", "mixed", 0, "You were brought up around books. You could read before you could catch a ball.", x3((m) => ({ study: 0.18 * m, pot: { int: r(8 * m), gen: r(4 * m), spd: -r(5 * m) } })), { born: false, up: (y) => (y.study > 0 ? 1 : 0), down: () => 0 }),
+  raisedtry: T("Raised by Trial and Error", "mixed", 0, "You were allowed to try things and to fail at them. You learn quickly, and you have some old injuries.", x3((m) => ({ learn: { all: 0.07 * m }, pot: { spd: r(4 * m) }, heal: -r(1 * m) })), { born: false, up: (y) => (y.hurt ? 1 : 0), down: () => 0 }),
+  raisedshow: T("Raised by Example", "mixed", 0, "You trained beside a parent and copied what they did. It is harder for you to find your own way.", x3((m) => ({ pot: { nin: r(4 * m), tai: r(4 * m), con: r(4 * m) }, poise: r(3 * m), study: -0.06 * m })), { born: false, up: (y) => (y.work > 2 ? 1 : 0), down: () => 0 }),
+  raisedbond: T("Raised in a Group", "mixed", 0, "You learned everything together with your brothers and sisters. People like you quickly, and you are used to having help.", x3((m) => ({ bond: r(12 * m), poise: r(4 * m), heal: r(1 * m), atk: -r(2 * m) })), { born: false, up: (y) => (y.close ? 1 : 0), down: () => 0 }),
+  raisedtest: T("Raised with Tests", "mixed", 0, "You had to pass a test before every new lesson. You check everything twice, and it takes you a while to trust people.", x3((m) => ({ learn: { all: 0.1 * m }, poise: r(3 * m), bond: -r(6 * m) })), { born: false, up: (y) => (y.study > 0 ? 1 : 0), down: () => 0 }),
+  raisedrace: T("Raised in Competition", "mixed", 0, "You were compared with your brothers and sisters every day. You fight harder than others, and you find it difficult to be a friend.", x3((m) => ({ atk: r(4 * m), pot: { tai: r(4 * m), nin: r(4 * m) }, bond: -r(9 * m) })), { born: false, up: (y) => (y.wins > 2 ? 1 : 0), down: () => 0 }),
   /* ---- earned: nobody is born with these ---- */
   enduring: T("Enduring", "gift", 0, "You were weak once and worked your way out of it. Very little wears you down now.", x3((m) => ({ hp: r(30 * m), pot: { str: r(8 * m) }, heal: r(2 * m) })), { born: false, up: (y) => (y.hurt ? 1 : 0), down: (y) => (y.idle ? 1 : 0) }),
   thrift: T("Efficient Chakra", "gift", 0, "You learned to manage on very little chakra. You still do not waste any.", x3((m) => ({ ck: r(24 * m), pot: { con: r(10 * m) } })), { born: false, up: (y) => (y.t("con") > 1.2 ? 1 : 0), down: (y) => (y.idle ? 1 : 0) }),
@@ -114,15 +119,15 @@ export const clanCost = (cl) => (!cl || cl.n === "Civilian-born" ? -3 : cl.celes
    because they belong to whoever works hardest, and the ones who opened them were never the lucky ones */
 export const POWERS = {
   blood: { n: "Bloodline", has: (c) => (c.eye && c.eye.t ? c.eye.t : c.kg) || null },
-  eye: { n: "The Sage's eye", need: 72, has: (c) => (c.eye && (c.eye.rinnegan ? "Rinnegan" : c.eye.tenseigan ? "Tenseigan" : null)) || null },
-  beast: { n: "Tailed beast", has: (c) => (c.beast ? c.beast.name : null) },
+  eye: { n: "The Sage's Eye", need: 72, has: (c) => (c.eye && (c.eye.rinnegan ? "Rinnegan" : c.eye.tenseigan ? "Tenseigan" : null)) || null },
+  beast: { n: "Tailed Beast", has: (c) => (c.beast ? c.beast.name : null) },
   sage: { n: "Sage Mode", need: 25, has: (c) => (c.sage ? c.sageType || "Sage Mode" : null) },
   six: { n: "The Six Paths", need: 85, has: (c) => (c.sixPaths ? "Six Paths" : null) },
   curse: { n: "Curse Mark", has: (c) => (c.curse ? (c.curse > 1 ? "Second state" : "First state") : null) },
   gates: { n: "The Eight Gates", has: (c) => ((c.gates || 0) >= 4 ? c.gates + " open" : null) },
   tota: { n: "Kekkei Tota", need: 45, has: (c) => c.tota || null },
-  far: { n: "A family's art", need: 0, has: (c) => { const l = Object.keys(c.far || {}); return l.length ? l.join(", ") : null; } },
-  palm: { n: "A mark on the palm", need: 30, has: (c) => (c.palm ? "Dark Release" : null) },
+  far: { n: "A Family's Art", need: 0, has: (c) => { const l = Object.keys(c.far || {}); return l.length ? l.join(", ") : null; } },
+  palm: { n: "A Mark on the Palm", need: 30, has: (c) => (c.palm ? "Dark Release" : null) },
   tree: { n: "The God Tree", need: 85, has: (c) => (c.fruit ? "Ate the fruit" : null) },
 };
 

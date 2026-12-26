@@ -927,14 +927,8 @@ export function hubModal(game) {
               <H col={G}>THE CITY</H>
               {cityEl(vid)}
               <H col={G}>RUMOURS</H>
-              {Object.keys(KNOW12).map((f) => (
-                <div key={f} className="mb-1.5 sl-know">
-                  <div className="flex justify-between items-baseline"><span style={{ fontFamily: SERIF, fontSize: 13 }} className="font-bold">{KNOW12[f].n}</span><span style={{ color: T.dim, fontSize: 12 }}>{K[f]}/8</span></div>
-                  <div style={{ color: T.soft, fontFamily: SERIF, fontSize: 12 }}>{K[f] ? KNOW12[f].steps[K[f] - 1] : "Nothing yet"}.{K[f] < 8 ? " Next: " + KNOW12[f].steps[K[f]].toLowerCase() + "." : " There is nothing left to learn."}</div>
-                  <Bar v={K[f] * 12.5} col={G} />
-                </div>
-              ))}
-              <div style={{ color: T.dim, fontFamily: SERIF, fontSize: 12 }} className="mb-1">Medicine at 3 or more heals you between years. Weapons against an enemy's weapons moves a war's momentum. Intelligence decides who steals from whom. All of it counts toward the village's influence.</div>
+              <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.5 }} className="mb-2">What this village has found out in medicine, sealing, weapons and five other fields has a page of its own.</div>
+              <button type="button" className="ch-b is-big mb-2" onClick={() => setModal("discover")} style={{ background: "transparent", color: T.text, border: "1px solid " + T.line }}>What the Villages Have Learned</button>
               {(K.log || []).slice().reverse().slice(0, 6).map((e, i) => <div key={i} style={{ color: T.soft, fontFamily: SERIF, fontSize: 12 }}><span style={{ color: T.dim, fontSize: 12 }}>{e.y}</span> {e.t}: {e.how === "developed" ? "developed here" + (e.why ? ", out of " + e.why: ""): e.how === "stolen" ? "stolen from " + vName2(e.from): e.how === "traded" ? "bought from " + vName2(e.from): "brought over by a defector from " + vName2(e.from)}.</div>)}
               <H col={G}>FAMILIES</H>
               <p style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">Not shinobi. The people the wars are fought over, and the streets they built.</p>

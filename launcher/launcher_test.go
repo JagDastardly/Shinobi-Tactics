@@ -219,8 +219,8 @@ func TestWhatIsOffered(t *testing.T) {
 	}
 	list := ""
 	pretend(t, func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, `{"versions":[`+list+`]}`) })
-	ask := func(tests bool) string {
-		r, _, err := findRelease(context.Background(), tests)
+	ask := func() string {
+		r, _, err := findRelease(context.Background())
 		must(t, err)
 		if r == nil {
 			return ""
@@ -228,12 +228,12 @@ func TestWhatIsOffered(t *testing.T) {
 		return r.V
 	}
 	list = entry("20.1", "") + "," + entry("21.0", "") + "," + entry("20.9", "") + "," + entry("22.0", `,"test":true`)
-	if ask(false) != "21.0" || ask(true) != "22.0" {
-		t.Error(ask(false), ask(true))
+	if ask() != "21.0" { // 22.0 is a test version
+		t.Error(ask())
 	}
 	for _, x := range []string{`{"v":"30.0","size":10,"sha256":"` + sum + `","file":"../x.zip"}`, `{"v":"30.0","size":10,"sha256":"` + sum + `","file":"https://evil.example/x.zip"}`, `{"v":"30.0","size":10,"file":"x.zip"}`, `{"v":"../..","size":10,"sha256":"` + sum + `","file":"x.zip"}`, `{"v":"30.0","size":0,"sha256":"` + sum + `","file":"x.zip"}`} {
 		list = x
-		if v := ask(true); v != "" {
+		if v := ask(); v != "" {
 			t.Error("offered", v, x)
 		}
 	}
@@ -337,7 +337,7 @@ func TestOldLauncherIsTold(t *testing.T) {
 	pretend(t, func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, list) })
 	for l, want := range map[string]string{`{"launcher":{"v":"99.0","why":"Safer."}}`: "Safer.", `{"launcher":{"v":"99.0","why":"` + strings.Repeat("x", 500) + `"}}`: "There is a newer launcher.", `{"launcher":{"v":"0.1","why":"x"}}`: "", `{}`: ""} {
 		list = l
-		if _, got, err := findRelease(context.Background(), false); err != nil || got != want {
+		if _, got, err := findRelease(context.Background()); err != nil || got != want {
 			t.Error(l[:20], got, err)
 		}
 	}

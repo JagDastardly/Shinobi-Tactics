@@ -2,9 +2,11 @@
    to whatever piece of coat it is laid on, so one pattern fits every coat. S: the scissors. top and foot: where
    the cloth starts and ends. small: too small to see the fine parts */
 import { limb, lock, mix, oval, rnd, smooth, star } from "./paper.js";
+import { signsOn } from "./figureWear.js";
 
 const E = { flat: 1, plain: 1 }; const X0 = -0.34, X1 = 0.36;
 const PATTERNS = {
+  signs: (S, c, a, b) => { S.strip([[X0, b - 0.028], [X1, b - 0.028]], 0.008, c, E); signsOn(S, -0.27, 0.28, b - 0.075, c, 0.062); S.strip([[X0, b - 0.122], [X1, b - 0.122]], 0.006, c, E); },
   hem: (S, c, a, b) => { S.strip([[X0, b - 0.05], [X1, b - 0.05]], 0.03, c, E); S.strip([[X0, b - 0.085], [X1, b - 0.085]], 0.008, c, E); },
   checks: (S, c, a, b) => { const q = 0.052; for (let y = a, j = 0; y < b + q; y += q, j++) for (let x = X0 + (j % 2) * q; x < X1; x += q * 2) S.cut([[x, y, 1], [x + q, y, 1], [x + q, y + q, 1], [x, y + q, 1]], c, { ...E, a: 0.8 }); },
   mist: (S, c, a, b) => { for (let y = a + 0.05, j = 0; y < b; y += 0.082, j++) for (let x = X0 + (j % 3) * 0.09; x < X1; x += 0.27) { const w = 0.13 + rnd(j, 3) * 0.05; [[0, 0, w], [0.035, 0.018, w * 0.72], [-0.024, 0.036, w * 0.5]].forEach(([p, q, l]) => S.strip([[x + p, y + q], [x + p + l, y + q]], 0.0095, c, E)); } },

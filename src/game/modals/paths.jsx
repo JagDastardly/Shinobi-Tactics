@@ -8,7 +8,7 @@ import { STAT_KEYS } from "../core/helpers.js";
 import { FATES, fateMode } from "../systems/destiny.js";
 import { whoLine } from "../core/know.js";
 import { MASTERS, WANTS, canSettle, findOdds, hasTeacher, leave, lesson, lessonsFor, seek, settle } from "../systems/teachers.js";
-import { PATHS, THEMES, askAround, bury, chanceOf, chanceWord, drop, faceTrial, follow, goes, left, kindOf, needPower, needWork, onRoad, ready, stepOf, strongEnough, trialOdds, tried, wayBlock, workOn } from "../systems/paths.js";
+import { PATHS, THEMES, askAround, bury, chanceOf, chanceWord, drop, faceTrial, follow, goes, left, kindOf, needPower, needWork, noRoom, onRoad, ready, stepOf, strongEnough, trialOdds, tried, wayBlock, workOn } from "../systems/paths.js";
 
 import { total, within } from "../systems/farArts.js";
 
@@ -36,7 +36,7 @@ export function Trails({ game }) {
     <Head t="YOUR PATH" x={id ? kindOf(id).n + " of work" : ""} />
     {!id && <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-2">Each path leads to a rare power. First you learn of it, then you train for years, then you face a trial. You can follow one path at a time.{rest.length ? " Choose one below." : ""}</p>}
     {id && <div className="pth-on" data-path={id} style={{ background: T.panel, border: "1px solid " + T.gold, color: T.text }}>
-      <h4 style={{ fontFamily: SERIF }}>{nameOf(c, id)}</h4><p style={{ color: T.soft }}>{D.d}</p><p style={{ color: T.dim }}><b>Cost: </b>{D.price}</p>
+      <h4 style={{ fontFamily: SERIF }}>{nameOf(c, id)}</h4><p style={{ color: T.soft }}>{D.d}</p><p style={{ color: T.dim }}><b>Cost: </b>{D.price}</p>{noRoom(c, id) && <p data-full="1" style={{ color: T.gold }}>You already carry as many great powers as your body can hold, so you cannot finish this path at the moment. You can keep working on it.</p>}
       <ol>{D.steps.map(([n], i) => { const at = stepOf(c, id), part = i < at ? 1 : i > at ? 0 : Math.min(1, ((t.w[id] || 0) / needWork(id)) * D.steps.length - at); return <li key={n} data-step={i} aria-current={i === at ? "step" : undefined} style={{ color: i <= at ? T.text : T.dim }}><span>{i > at ? "Unknown step" : n}</span><i style={{ background: T.line }}><u style={{ width: Math.round(part * 100) + "%", background: i < at ? T.good : T.gold }} /></i></li>; })}<li data-step="trial" aria-current={ready(c, id) ? "step" : undefined} style={{ color: ready(c, id) ? T.text : T.dim }}><span>{ready(c, id) ? D.trial.t : "The trial"}</span></li></ol>
       {!ready(c, id) && <div className="ar-acts"><button className="ar-b" data-do="path-work" disabled={!own} onClick={() => commit((x, L) => workOn(x, L))} style={own ? go : no}>{own ? "Work on it" : "No Training actions left"}</button><button className="ar-b" data-do="path-drop" onClick={() => commit((x) => drop(x))} style={plain}>Pause this path</button><span style={{ color: T.dim }}>The first session of a year counts for most.</span></div>}
       {ready(c, id) && <div className="pth-trial"><p style={{ color: T.soft, fontFamily: SERIF }}>{D.trial.d}</p>
