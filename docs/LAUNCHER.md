@@ -61,7 +61,7 @@ The launcher itself only has to be built again when one of its `.go` files or so
 
 ## Building it yourself
 
-The launcher in `download/` is 1.4. It was built from commit `8e007ed`, with version 20.1 of the game inside. The source on this page is newer, so it makes a different file.
+The launcher in `download/` is 1.6. It was built from commit `6e10bb9`, with version 21.1 of the game inside, and was tried on a Windows computer before it was put here. In that commit, `ST_V=1.6 node launcher/build.mjs` with Go 1.27.5 makes the same file.
 
 You need [Go](https://go.dev) and Node. `npm install`, then `npm run launcher`. The same source and the same version of Go make the same file, so you can compare its SHA-256 with the one in the repository, which was built with Go 1.27.5.
 
