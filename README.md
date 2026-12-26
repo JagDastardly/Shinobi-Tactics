@@ -19,7 +19,7 @@ There are two ways, and the game is the same in both.
 
 ### With the launcher
 
-The game is inside, so it works without the internet too.
+The game is inside, so it works without the internet too. Launcher 1.4 comes with version 20.1 and offers you 21.0 when you start it.
 
 ![The launcher: a wooden sign that says Play, somebody on a hill, a scroll with the latest update, and an owl](docs/screens/launcher-with-21.jpg)
 
@@ -61,13 +61,13 @@ What you do with your clan and your family goes on after you.
 
 | Your clan, and what it asks of you this year | Whom your children take after |
 |---|---|
-| ![The Clan tab of a Nara, with the decision of the year](docs/screens/clan.jpg) | ![A family tree with parents, a husband and three children](docs/screens/family-tree.jpg) |
+| ![The Clan tab of a Nara, with the decision of the year](docs/screens/clan-21.jpg) | ![A family tree with parents, a husband and three children](docs/screens/family-tree-21.jpg) |
 | **Choosing a clan** | **The end of a life** |
-| ![The clan step of the new character screen](docs/screens/choose-clan.jpg) | ![Who somebody was, their story, and what people say about them](docs/screens/end-of-life.jpg) |
+| ![The clan step of the new character screen](docs/screens/choose-clan-21.jpg) | ![Who somebody was, their story, and what people say about them](docs/screens/end-of-life-21.jpg) |
 
 ## What you do
 
-![A battle on the paper battlefield, with a squad and Susanoo](docs/screens/battle.jpg)
+![A battle in a village square, with two teammates](docs/screens/battle-21.jpg)
 
 - **Live a whole life.** Academy, exams, promotions, love, children, old age. Then go on as one of your children, before or after you die.
 - **Fight two ways.** A turn-based battlefield with height, facing and a squad, or a classic one-on-one duel.
@@ -80,9 +80,9 @@ What you do with your clan and your family goes on after you.
 
 | Your squad | Who goes with you |
 |---|---|
-| ![Teammates, with trust and respect](docs/screens/squad.jpg) | ![Choosing companions](docs/screens/party.jpg) |
+| ![Teammates, with trust and respect](docs/screens/squad-21.jpg) | ![Choosing companions](docs/screens/party-21.jpg) |
 | **Six ages to be born in** | **Your village** |
-| ![Choosing an age](docs/screens/ages.jpg) | ![Konohagakure under the Hokage Mountain](docs/screens/village.jpg) |
+| ![Choosing an age](docs/screens/ages-21.jpg) | ![Konohagakure under the Hokage Mountain](docs/screens/village-21.jpg) |
 
 ## Copy it, change it, share it
 

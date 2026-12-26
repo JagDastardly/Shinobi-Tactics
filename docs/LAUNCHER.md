@@ -36,6 +36,7 @@ The program is a small server that only the player's own computer can reach. It 
 - On Windows, system files are only taken from the folder of Windows, never from the folder in which the program lies (`harden`).
 - `go.mod` names the newest Go. An old number there switches old kinds of encryption back on. Build with the newest patch of Go, and build again when Go has fixed something in `net/http`, `archive/zip` or `crypto`.
 - The launcher never downloads or starts a program, not even a newer launcher. It says that there is one and opens this page.
+- Every new build is a file that no virus scanner has seen before, and scanners judge such files by how they look. Launcher 1.5 was taken down on December 26, 2026, because one of them reported it, although it contains nothing but the code on this page. So the launcher should be built as rarely as possible, and a new one should be sent to Microsoft for a check before it is put here.
 - It looks as harmless as it is: no other programs of Windows apart from `explorer.exe` and the browser, the game inside as ordinary files, and nothing stripped from the program. Virus scanners guess from such things.
 
 ## Publishing a new version
@@ -57,6 +58,8 @@ The launcher itself only has to be built again when something in `launcher/` cha
 `npm run icon` draws the icon again, from `icon()` in `launcher/ui/art.js`.
 
 ## Building it yourself
+
+The launcher in `download/` is 1.4. It was built from commit `8e007ed`, with version 20.1 of the game inside. The source on this page is newer, so it makes a different file.
 
 You need [Go](https://go.dev) and Node. `npm install`, then `npm run launcher`. The same source and the same version of Go make the same file, so you can compare its SHA-256 with the one in the repository, which was built with Go 1.27.5.
 
