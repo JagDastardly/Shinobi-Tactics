@@ -21,9 +21,9 @@ There are two ways, and the game is the same in both.
 
 The game is inside, so it works without the internet too.
 
-![The launcher: a wooden sign that says Play, three lives on a hill, a scroll with the latest update, and Falkor, a small white dog](docs/screens/launcher.jpg)
+![The launcher: a wooden sign that says Play, somebody on a hill, a scroll with the latest update, and an owl](docs/screens/launcher-with-21.jpg)
 
-- Falkor tells you when there is a new version. You read what is in it, and decide whether to update, to try it first with a copy of your lives, or to leave it.
+- The owl tells you when there is a new version. You read what is in it, and decide whether to update, to try it first with a copy of your lives, or to leave it.
 - Your lives are files in **Documents, Shinobi Tactics**, with the last ten copies of each. If you do not like an update, you can go back.
 - Windows may say that it does not know this program, because the project does not pay for a signature. **If your antivirus reports a virus, do not run it and do not make an exception.** Tell us, and play the game on its own instead. [SECURITY.md](SECURITY.md) says how to check that it is the real one, and what it can and cannot do. The code of the launcher is in [launcher/](launcher), and [docs/LAUNCHER.md](docs/LAUNCHER.md) says how to build it yourself and compare.
 

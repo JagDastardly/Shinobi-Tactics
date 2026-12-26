@@ -1,2 +1,2 @@
-163da675a6a3d6aaeaf25b5d5f3999ccc8b249e1593801db6e7b40de24586a9d  Shinobi-Tactics.exe
-Launcher 1.5, built with go1.27.5
+c6ba91ff17db52a150e5b5ea084cf1ca3c47dff883c452b1913129cf4621ad33  Shinobi-Tactics.exe
+Launcher 1.4, built with go1.27.5
