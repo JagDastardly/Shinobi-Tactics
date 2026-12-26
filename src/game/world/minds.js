@@ -27,11 +27,11 @@ import { isPlayerNamed } from "./court.js";
 
 /* ---- how strictly the world keeps to the record ---- */
 export const SIM_MODES = [
-  ["chronicle", "Chronicle", "The default. Canon happens when the histories say it did, and everything around it is alive."],
-  ["saga", "Saga", "The named cast is louder: more plans, more derailments, more hard questions, more civil strife."],
-  ["legend", "Legend", "Your deeds travel faster than the truth. Tales grow quicker and reputations swing harder."],
-  ["sandbox", "Sandbox", "Canon is where the world starts, not where it has to go. Anybody who never wore a Kage's hat can outlive their date, and a civil war can unseat a Kage."],
-  ["historical", "Historical", "Canon is strict. No wars from old scars, no Kage unseated, and the named cast keeps to the record."],
+  ["chronicle", "Chronicle", "The normal way. What happened in the series happens here too, in the same year. Everything else depends on the world and on you."],
+  ["saga", "Saga", "People from the series change their plans more often. Civil wars are more common, and your village asks you to decide something difficult more often."],
+  ["legend", "Legend", "People tell stories about what your family does, and those stories spread twice as fast and grow with every year."],
+  ["sandbox", "Sandbox", "The world begins like the series and may then go another way. People who died in the series can live, except for the Kage, and a civil war can remove a Kage from office."],
+  ["historical", "Historical", "The world stays as close to the series as possible. Old grudges do not start new wars, civil wars are rare, and people from the series seldom change their plans."],
 ];
 
 export const simMode = (c) => (c && c.simMode) || "chronicle";

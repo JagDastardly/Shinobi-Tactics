@@ -77,6 +77,7 @@ import "./turns.js";
 import "./ending.js";
 import "./farArts.js";
 import "./street.js";
+import "./makers.js";
 import "./perks.js"; /* last: it adds to what the others leave an heir */
 
 settle(INITIAL_SAVE); /* everything is loaded now */

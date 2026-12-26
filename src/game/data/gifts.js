@@ -112,7 +112,7 @@ export const GREAT = { prodigy: 10, host: 7 }, GREAT_FLAWS = 3, SERIOUS = ["frai
 export const greatOf = (list) => (list || []).find((id) => GREAT[id]) || null;
 /* what is still missing before this list may hold a Great Gift, or null */
 export function greatNeeds(list) { const fl = (list || []).filter((id) => TRAITS[id] && TRAITS[id].kind === "flaw"); if (fl.length < GREAT_FLAWS) return "Pick " + (GREAT_FLAWS - fl.length) + " more flaw" + (GREAT_FLAWS - fl.length === 1 ? "" : "s") + " first"; return fl.some((id) => SERIOUS.includes(id)) ? null : "One flaw has to be serious: " + SERIOUS.map((id) => TRAITS[id].n).join(", "); }
-export const clanCost = (cl) => (!cl || cl.n === "Civilian-born" ? -3 : cl.celestial ? 12 : cl.kg ? 2 : 0);
+export const clanCost = (cl) => (!cl || cl.n === "Civilian-born" ? -3 : cl.celestial ? 12 : (cl.kg ? 2 : 0) + (cl.made && cl.made.old > 2 ? 1 : 0));
 
 /* the special powers. A body can only carry so many. need: how high Destiny must be for it to open at all, higher for what
    is stronger. The number opens a door and promises nothing: the years and the trial are still to come. The Gates have none,

@@ -61,7 +61,7 @@ const BY_FOE = { bandit: ["street", "canyon", "forest", "gate", "ford"], thug: [
 const BY_CTX = { clanwar: ["compound"], proving: ["yard"], chunin: ["arena"], exam: ["arena"], war: ["trench", "bridge", "canyon", "snow"], field: ["trench", "bridge"], warfront: ["trench", "canyon"], coup: ["tower"], summit: ["snow", "tower"], waykage: ["tower"], waytop: ["arena", "shrine"], raid: ["street", "roofs", "tower", "gate"], anbu: ["roofs", "compound", "graves"], terror: ["roofs", "street", "festival"], hit: ["compound", "roofs", "shrine", "festival"], clanchallenge: ["compound", "shrine"], warden: ["compound"], vaultalert: ["compound", "tower"], akhunt: ["crater", "canyon", "desert"], madara: ["crater", "shrine", "canyon"], bench: ["compound"], trial: ["arena"], warpath: ["gate", "street", "roofs"], descent: ["gate", "street", "roofs"], remnant: ["shrine", "compound", "graves"] };
 /* these belong to one place */
 const FIXED = ["proving", "chunin", "exam", "coup", "summit", "waykage", "waytop"];
-const BY_LAND = { suna: "desert", kiri: "harbour", iwa: "canyon", kumo: "canyon", konoha: "forest", ame: "marsh", kusa: "marsh", yuki: "snow" };
+export const BY_LAND = { suna: "desert", kiri: "harbour", iwa: "canyon", kumo: "canyon", konoha: "forest", ame: "marsh", kusa: "marsh", yuki: "snow" };
 /* a Tailed Beast is met where it suits the beast: sand for Shukaku, water for the ones that live in it */
 const BY_BEAST = { 1: "drylake", 2: "wasted", 3: "dam", 4: "wasted", 5: "wasted", 6: "dam", 7: "fallen", 8: "dam", 9: "fallen" };
 /* 1 small, 2 as it always was, 3 between, 4 for whole squads, 5 for Tailed Beasts, armies and the most difficult missions */

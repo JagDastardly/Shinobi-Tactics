@@ -2,6 +2,7 @@
    Whoever you leave is exactly where you left them. */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ERA_SKIN, SERIF, T, UI } from "../core/theme.js";
+import { placeIn } from "../core/made.js";
 import { SLOTS, clearSave, downloadSave, livesList, loadSave } from "../core/save.js";
 import { downloadAll, launcher } from "../core/backup.js";
 import { useBring } from "../ui/bring.jsx";
@@ -17,19 +18,20 @@ import { NudgeLayer } from "../ui/tips.jsx";
 import { tourModal } from "../ui/tour.jsx";
 import { guideModal } from "../modals/ways.jsx";
 import { LongShort, Version, lookModal } from "../modals/system.jsx";
+import { makersModal } from "../modals/makers.jsx";
 import { CHANGELOG } from "../data/changelog.js";
 
 function Logo() { const ref = useRef(null); useLayoutEffect(() => { const z = 0.43 * Math.min(3, Math.max(1, window.devicePixelRatio || 1)), el = ref.current; el.width = Math.ceil(LOGO.w * z); el.height = Math.ceil(LOGO.h * z); const g = el.getContext("2d"); g.scale(z, z); logo(g); }, []); return <canvas ref={ref} className="tm-logo" aria-hidden />; }
 
 /* the paper stage each village has */
-const STAGE = { konoha: "leaf", suna: "sand", kiri: "mist", kumo: "snow", iwa: "stone", ame: "mist" };
+export const STAGE = { konoha: "leaf", suna: "sand", kiri: "mist", kumo: "snow", iwa: "stone", ame: "mist" };
 const nth = (n) => (n === 1 ? "" : n + (n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th") + " of the line");
 const ago = (at) => { if (!at) return ""; const d = Math.floor((Date.now() - at) / 864e5); return d < 1 ? "Played today" : d === 1 ? "Played yesterday" : d < 45 ? "Played " + d + " days ago" : ""; };
 
 function Life({ s, on, open, menu, setMenu, refresh }) {
   const [sure, setSure] = useState(false); const c = s.c; const look = useMemo(() => { try { return c && lookOfLife(c); } catch (e) { return null; } }, [c]);
   if (s.damaged) return <div className="tm-card is-bad"><div className="tm-t"><b>Life {s.n}</b><span>It could not be read. The damaged copy has been kept.</span></div><button className="tm-x" onClick={() => { clearSave(s.n); refresh(); }}>Clear this place</button></div>;
-  const dead = !s.alive; const place = s.rogue ? "No village" : vName2(s.village);
+  const dead = !s.alive; const place = s.rogue ? "No village" : (placeIn(s.c, s.village) || {}).name || vName2(s.village);
   return (
     <div className={"tm-card" + (on ? " is-on" : "") + (dead ? " is-dead" : "")} data-life={s.n}>
       <button className="tm-go" onClick={() => open(s.n)} aria-label={(dead ? "Look back on " : "Play ") + s.name}>
@@ -59,6 +61,7 @@ function Title({ game }) {
         <nav className="tm-nav" aria-label="Main menu">
           {last && <button className="tm-main" data-do="continue" onClick={() => open(last.n)}><b>Continue</b><span>{last.name}, {last.age}, {last.rank}</span></button>}
           <button className={last ? "tm-btn" : "tm-main"} data-do="new-life" disabled={!free} onClick={() => newLifeIn(free.n)}><b>New life</b><span>{free ? (last ? "The others stay as they are" : "One life, one year at a time") : "All " + SLOTS.length + " places are taken. Delete one first"}</span></button>
+          <button className="tm-btn" data-do="makers" onClick={() => setModal("makers")}><b>Your Worlds</b><span>Make clans, villages and worlds for new lives</span></button>
           <div className="tm-row">{L && <button data-do="launcher" onClick={() => { window.location.href = L.home; }}>{L.trial ? "Stop trying it" : "Back to the launcher"}</button>}<button data-do="options" onClick={() => setModal("look")}>Options</button><button data-do="bring" onClick={file.pick}>Bring in a file</button>{kept.length > 0 && <button data-do="all" onClick={downloadAll}>Save everything as a file</button>}<button data-do="notes" aria-expanded={notes} onClick={() => setNotes(!notes)}>Changelog</button></div>
           {file.view}
           {msg && <p role="status" className="tm-msg">{msg}</p>}
@@ -70,6 +73,6 @@ function Title({ game }) {
         </section>
       </main>
       <footer className="tm-foot">Version {PATCHES[0].v}. {L ? (L.trial ? "You are trying this version with a copy of your lives. Nothing you do here counts." : "Your lives are kept as files on this computer, in " + L.folder + ".") : "Everything is kept in this browser and nowhere else."}</footer>
-      {modal === "look" && lookModal(game)}{tourModal(game)}{guideModal(game)}
+      {modal === "look" && lookModal(game)}{makersModal(game)}{tourModal(game)}{guideModal(game)}
     </div>);
 }

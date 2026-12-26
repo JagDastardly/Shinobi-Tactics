@@ -14,7 +14,7 @@ const PEAK = (x, y, s, c) => <g key={"m" + x + y}><path d={d([[x - 13 * s, y], [
 const PINE = (x, y, s, c) => <g key={"p" + x + y}><path d={d([[x - 6 * s, y], [x, y - 11 * s], [x + 6 * s, y]])} fill={c} /><path d={d([[x - 4.6 * s, y - 6 * s], [x, y - 16 * s], [x + 4.6 * s, y - 6 * s]])} fill={c} /></g>;
 const DUNE = (x, y, s, c) => <path key={"d" + x + y} d={d(smooth([[x - 16 * s, y, 1], [x - 4 * s, y - 9 * s], [x + 3 * s, y - 6 * s], [x + 16 * s, y, 1]]))} fill={c} />;
 const CLOUD = (x, y, s, c) => <path key={"c" + x + y} d={d(cloud(x, y - 6 * s, 14 * s, 5.4 * s, 8, 0.28))} fill={c} />;
-const SIGN = { iwa: [PEAK, "#a5806a"], iron: [PEAK, "#8c9bb0"], kumo: [CLOUD, "#fdf8ea"], suna: [DUNE, "#d99c5a"], ame: [CLOUD, "#a9bccb"], konoha: [PINE, "#4d8a52"], kusa: [PINE, "#7aa651"], taki: [PINE, "#3f8a78"], yu: [CLOUD, "#fbeee0"], kiri: [CLOUD, "#dfeaec"], oto: [PEAK, "#8a7a9c"], uzu: [DUNE, "#6aa9bd"], wave: [DUNE, "#6aa9bd"] };
+export const SIGN = { iwa: [PEAK, "#a5806a"], iron: [PEAK, "#8c9bb0"], kumo: [CLOUD, "#fdf8ea"], suna: [DUNE, "#d99c5a"], ame: [CLOUD, "#a9bccb"], konoha: [PINE, "#4d8a52"], kusa: [PINE, "#7aa651"], taki: [PINE, "#3f8a78"], yu: [CLOUD, "#fbeee0"], kiri: [CLOUD, "#dfeaec"], oto: [PEAK, "#8a7a9c"], uzu: [DUNE, "#6aa9bd"], wave: [DUNE, "#6aa9bd"] };
 
 /* lands: [{ id, x, y, r, on }] */
 export function PaperWorld({ lands }) {

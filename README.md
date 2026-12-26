@@ -10,7 +10,7 @@
 
 There are two ways, and the game is the same in both.
 
-| | **[The launcher](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics.exe)** | **[The game on its own](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics-21.0.zip)** |
+| | **[The launcher](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics.exe)** | **[The game on its own](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics-21.1.zip)** |
 |---|---|---|
 | Runs on | Windows 10 and 11 | Anything with a browser |
 | To start | Open `Shinobi-Tactics.exe` | Unzip it and open `index.html` |
@@ -19,7 +19,7 @@ There are two ways, and the game is the same in both.
 
 ### With the launcher
 
-The game is inside, so it works without the internet too. Launcher 1.4 comes with version 20.1 and offers you 21.0 when you start it.
+The game is inside, so it works without the internet too. Launcher 1.4 comes with version 20.1 and offers you 21.1 when you start it.
 
 ![The launcher: a wooden sign that says Play, somebody on a hill, a scroll with the latest update, and an owl](docs/screens/launcher-with-21.jpg)
 
@@ -44,6 +44,10 @@ Every village has its own way of life now, and what happens in the world has a r
 - **Discoveries.** Villages work on questions that have more than one answer, so two worlds do not end up the same.
 - **Assassins, and attacks on your house.** There is always a sign first, and a decision.
 - **Strong enemies have a plan,** and ten new battlefields fit the size of the mission.
+
+**New in 21.1: Your Worlds.** On the main menu you can make clans, villages and whole worlds of your own, and begin a life in them.
+
+![The world editor: a map with two new villages, and a sentence that says what is different in this world](docs/screens/your-worlds.jpg)
 
 Lives from older versions still open, and everybody in them keeps their face. The full list is in the game, under **Changelog** on the main menu.
 

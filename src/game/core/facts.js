@@ -5,7 +5,7 @@
      placeOf(c)           a town or a road in your country, for something that happened outside the walls
    Kinds: job (pl, who, t, r) · hurt (pl, who) · kill (who) · death (who, how) · wed (who) · born (who) · rank (to) · broke (who) ·
    kept (who) · spared (who) · refused (what) · fed (who) · taught (who, what) · hostage (who, where) · rescue (who) · dog (who, what) */
-const PLACES = {
+export const PLACES = {
   konoha: ["Tanzaku", "Shukuba", "Otafuku", "the Naka river", "the southern post road", "Hikage pass", "the Tani border", "Degarashi harbor"],
   suna: ["the salt road", "Kagero wells", "the eastern dunes", "Tenchi bridge", "the glass flats", "Roran", "the canyon post", "Sasori springs"],
   kiri: ["Kasumi harbor", "the outer islands", "Nagi strait", "the lighthouse at Uzu", "Jiro island", "the mangrove road", "Moya village", "the northern reef"],

@@ -44,7 +44,9 @@ export const BEAST_STAGES = [
 
 
 /* the clans somebody from there can be born into. The Uzumaki of the whirlpools moved to the Leaf, and some of them stayed */
-export const clansIn = (vid, any) => CLANS.filter((x) => x.v === vid || (vid === "uzu" && x.n === "Uzumaki") || (any && x.v === "any"));
+/* clans that are gone in the world that is open (core/made.js). Nobody can be born into them */
+export const SHUT = new Set();
+export const clansIn = (vid, any) => CLANS.filter((x) => !SHUT.has(x.n) && (x.v === vid || (vid === "uzu" && x.n === "Uzumaki") || (any && x.v === "any")));
 /* s: how they fight, on the card. d: one fact about who they are, then what you do in a fight. No closing line that only sounds good.
    how: the same in two or three words. col: their colour.
    Their mark is drawn in ui/clanMarks.jsx, and their techniques come from data/who.js */

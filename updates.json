@@ -5,6 +5,16 @@
  },
  "versions": [
   {
+   "v": "21.1",
+   "name": "Clans and Cultures",
+   "test": false,
+   "size": 1767698,
+   "sha256": "3a4a9ea62e322c6c3b0609759bdb8beea707090da0a98cfe239e9450e6e4dc0e",
+   "file": "download/Shinobi-Tactics-21.1.zip",
+   "picture": "docs/screens/clans-and-cultures-wide.jpg",
+   "notes": "You can make clans, villages and whole worlds of your own now, and begin a life in them.\n\n## New\n\n- **Your Worlds,** a new page on the main menu.\n- **Clans of your own:** the name, the bloodline and what it can do, the skills, the releases, the mark and how old the clan is.\n- **Villages of your own:** the country, what the village cares about, its mark and what its leader is called. It has a Kage, goes to war and sends you on missions like every other village.\n- **Worlds of your own:** move clans to other villages, have clans destroyed before you are born, and change what a village cares about.\n\nThe world of the story is still there, and it is what you get if you choose nothing else. Your older lives stay as they are.\n\n## Fixed\n\n- The Clan page of a young clan says who leads it until you are thirty.\n"
+  },
+  {
    "v": "21.0",
    "name": "Clans and Cultures",
    "test": false,

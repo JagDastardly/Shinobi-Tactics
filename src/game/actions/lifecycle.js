@@ -7,7 +7,7 @@ import { fallen } from "../systems/cellScenes.js";
 import { cellOf } from "../systems/cell.js";
 import { ask, runHeirs, runYearly } from "../systems/registry.js";
 import { gradAge } from "../systems/gradlaw.js";
-import { BEASTS, VILLAGES } from "../data/villages.js";
+import { CLANS, BEASTS, VILLAGES } from "../data/villages.js";
 import { MOVES } from "../data/jutsu.js";
 import { ERAS, NAMED, NAMED_ERA, TT, eraIndex, eraOf, freshName, killNamed, newsItem, rankLabel } from "../data/shinobi.js";
 import { isWoman, mend, personLook, randomLook, lookFor } from "../data/looks.js";
@@ -40,7 +40,8 @@ import { rollExtraKG } from "../data/missions.js";
 import { rollDilemma } from "../life/dilemmas.js";
 import { daimyoTick, isPlayerNamed, rollTick, transmigrantTick } from "../world/court.js";
 import { assignSenseiSquad, clanLadderTick, studentProgressTick, studentTitleTick } from "../clans/ladder.js";
-import { kgMoves, registerClanKG } from "../clans/founding.js";
+import { KG_KINDS, kgMoves, registerClanKG } from "../clans/founding.js";
+import { adopt, worldFor } from "../core/made.js";
 import { TRAITS } from "../data/gifts.js";
 import { SAVE_STEP } from "../core/migrate.js";
 import { earlyYears } from "../systems/childhood.js";
@@ -60,6 +61,7 @@ export function begin(game) {
   if (draft.name.trim()) { ch.name = fullName(draft.name, ch.clan, draft.single); if (!ch.name.includes(" ")) ch.family = ch.clan !== "Civilian-born" ? ch.clan : String(((ch.parents || {}).f || {}).name || "").split(" ").pop() || null; }
   if (ch.clan === "Hyuga" && draft.house) ch.houseWish = draft.house;
   ch.combat = draft.combat || "grid"; ch.look = draft.look ? mend(draft.look) : null;
+  const made = draft.canon === "own" ? worldFor(draft.world) : null, own = (CLANS.find((x) => x.n === ch.clan) || {}).made || null; if (made) { ch.madeWorld = made; ch.extinct = made.gone.slice(); if (made.sim !== "chronicle") ch.simMode = made.sim; }
   const v = VILLAGES.find((x) => x.id === ch.village);
   const era = ERAS.find((e) => e.id === ch.era);
   const span = eraSpan(ch.era);
@@ -126,6 +128,7 @@ export function begin(game) {
     const roll0 = ch.clanMembers[ch.clan];
     if (roll0 && roll0.length) roll0[0].name = ch.clanHeads[ch.clan];
   }
+  if (own) { const K = KG_KINDS.find((k) => k.id === own.kind), pw = K.powers.find((x) => x.id === own.power) || K.powers[0]; adopt(ch, own, pw.cost, own.old > 2 ? 1 : 0); registerClanKG(ch); }
   ch.line = {};
   VILLAGES.forEach((v) => { if (villageExists(ch, v.id)) ch.line[v.id] = buildLine(ch, v.id); });
   advanceLines(ch, []);

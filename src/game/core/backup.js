@@ -26,6 +26,7 @@ const read = (v) => { try { return JSON.parse(v) || null; } catch (e) { return n
 /* two ledgers of the same family would count twice, so only lives the other one has not seen are added */
 const JOIN = {
   "shinobiLife.legacy.v1": (a, b) => { const fresh = (b.seen || []).filter((x) => !(a.seen || []).includes(x)); if (!fresh.length) return a; const both = (b.seen || []).length !== fresh.length; return { n: both ? Math.max(a.n || 0, b.n || 0) : (a.n || 0) + (b.n || 0), all: both ? Math.max(a.all || 0, b.all || 0) : (a.all || 0) + (b.all || 0), seen: union(a.seen, b.seen) }; },
+  "shinobiLife.makers.v1": (a, b) => Object.fromEntries(["clans", "villages", "worlds"].map((k) => { const l = Array.isArray(a[k]) ? a[k] : []; return [k, l.concat((Array.isArray(b[k]) ? b[k] : []).filter((x) => x && !l.some((y) => y && y.id === x.id)))]; })),
   "shinobiLife.openings.v1": (a, b) => ({ ...b, ...a }), "shinobiLife.wardrobe.v1": (a, b) => ({ ...b, ...a, got: union(a.got, b.got), fits: union(a.fits, b.fits) }),
 };
 export function addAll(b) {

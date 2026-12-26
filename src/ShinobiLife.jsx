@@ -107,6 +107,7 @@ import { ask, provide } from "./game/systems/registry.js";
 import { EVENTS } from "./game/data/events.js";
 import { bandOf, setHome } from "./game/ui/figures.js";
 import { world } from "./game/core/home.js";
+import { shelf, wear } from "./game/core/made.js";
 import { handModal } from "./game/modals/handover.jsx";
 
 
@@ -118,9 +119,11 @@ export default function ShinobiLife() {
     if (!INITIAL_SAVE || !INITIAL_SAVE.c || !inLife()) return "title";
     return INITIAL_SAVE.c.alive === false ? "dead" : "play";
   });
-  const [draft, setDraft] = useState({ name: "", gender: "m", village: "konoha", clan: "__random", era: "naruto", canon: "own", otsuEye: "byakugan", combat: "grid" });
+  const [draft, setDraft] = useState({ world: null, name: "", gender: "m", village: "konoha", clan: "__random", era: "naruto", canon: "own", otsuEye: "byakugan", combat: "grid" });
   const [preview, setPreview] = useState(null);
   const [c, setC] = useState(() => (INITIAL_SAVE ? INITIAL_SAVE.c : null));
+  /* the lists of the game fit the world of this life, or the one that is chosen for a new life */
+  if (c) wear(c.madeWorld || null); else { const made = draft.canon === "own" ? shelf() : null; wear(made ? made.worlds.find((w) => w.id === draft.world) || null : null, made ? made.clans : null); }
   const [log, setLog] = useState(() => (INITIAL_SAVE ? INITIAL_SAVE.log || [] : []));
   const [modal, setModal0] = useState(null);
   const [charTab, setCharTab] = useState("overview");

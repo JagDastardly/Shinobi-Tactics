@@ -18,7 +18,7 @@ const mist = (S, l, col) => l.forEach(([x, y, r]) => S.cut(cloud(x, y, r, r * 0.
 const row = (n, from, to, f) => { for (let i = 0; i < n; i++) f(from + (to - from) * (i / (n - 1)), i); };
 const water = (S, y0, cols) => cols.forEach((c, k) => { const y = y0 + k * 13; S.cut(smooth([[-30, H + 20, 1], [-30, y, 1], ...Array.from({ length: 17 }, (_, i) => [i * 56, y + (i % 2 ? -4 : 4)]), [W + 30, y, 1], [W + 30, H + 20, 1]]), c); });
 
-const LANDS = {
+export const LANDS = {
   konoha(x, S) { sky(x, ["#9fd0d8", "#e4eec4"]); S.cut(oval(700, 44, 22), "#fff1b8"); ridge(S, [92, 70, 88, 62, 84, 66], "#8fbf8a"); ridge(S, [112, 98, 116, 96, 112, 100], "#6fa56c"); row(13, 10, 890, (a, i) => tree(S, a, 146 + (i % 2) * 5, 78 + (i % 3) * 16, ["#5f9a55", "#76ac55", "#4f8a5a"][i % 3])); house(S, 170, 152, 40, 1, "#b0573f"); house(S, 455, 153, 46, 2, "#a84f3c"); house(S, 730, 152, 40, 1, "#8f5a48"); ridge(S, [152, 146, 153, 147, 152], "#4f8450"); },
   suna(x, S) { sky(x, ["#f2b45c", "#f9dc9a"]); S.cut(oval(640, 62, 40), "#f0803c"); S.cut(oval(640, 62, 30), "#f7a24a", { hold: 0.5 }); ridge(S, [110, 88, 112, 84, 108, 90], "#e8b765"); row(9, 40, 860, (a, i) => clay(S, a, 150, [22, 30, 18, 26][i % 4], ["#e3c08a", "#d9b27a"][i % 2])); ridge(S, [150, 142, 153, 144, 151], "#d99a4c"); },
   kiri(x, S) { sky(x, ["#8fabb8", "#c9dadd"]); S.cut(oval(230, 46, 22), "#eef4f0"); ridge(S, [108, 74, 104, 70, 106, 80], "#7f9fa8"); row(8, 30, 870, (a, i) => pine(S, a, 144 + (i % 2) * 4, 82 + (i % 3) * 16, "#41706e")); [160, 420, 660].forEach((a, i) => tower(S, a, 148, 34, 62 + i * 8, "#8a9ca2")); mist(S, [[200, 104, 150], [620, 112, 170]]); water(S, 143, ["#6f9cac", "#5a8a9e", "#48788f"]); mist(S, [[430, 146, 130]], "rgba(240,246,246,.55)"); },
@@ -35,7 +35,7 @@ const kept = {};
 export const hasLand = (vid) => !!LANDS[vid];
 /* ---------- places on a road (systems/contract.js) ----------
    The same six places look different in every country: sky, far hills, near hills, leaves, ground, road, and what the roofs are made of */
-const AIR = {
+export const AIR = {
   konoha: [["#9fd0d8", "#e4eec4"], "#8fbf8a", "#6fa56c", "#5f9a55", "#7fa860", "#c9a877", "#a84f3c"], kiri: [["#8fabb8", "#c9dadd"], "#7f9fa8", "#5f8890", "#41706e", "#6f8f86", "#a39a86", "#5f7078"], iwa: [["#dd9a78", "#f3cfa8"], "#d09470", "#b06a48", "#8f8a48", "#b87a54", "#d8b088", "#7a4a38"],
   suna: [["#f2b45c", "#f9dc9a"], "#e8b765", "#d9a050", "#9a9a4c", "#e0b060", "#f0d49a", "#c98a5c"], kumo: [["#6b6fae", "#cdb8da"], "#a59cc8", "#756da2", "#5f7a8a", "#6a6896", "#b8a8bc", "#4f5688"], ame: [["#5f7480", "#a9bcc0"], "#7d8f96", "#5f7278", "#4f6a62", "#5a6a68", "#8f9490", "#46545c"],
   taki: [["#a9d8d8", "#dff0dc"], "#8fb898", "#6f9a7c", "#4f8a5a", "#74a270", "#c4b58c", "#6a7a6a"], kusa: [["#cfe0a8", "#f2f0c8"], "#b9c678", "#9cae5c", "#7f9a48", "#a0b05c", "#d4c08c", "#8a7a4c"], yu: [["#f0b8a4", "#f8e2d0"], "#d9a59a", "#bf8478", "#c77f5c", "#b08a70", "#dcc0a4", "#8f4f4a"],

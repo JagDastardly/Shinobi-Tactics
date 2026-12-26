@@ -411,17 +411,59 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		a.game(w, r, part, rest)
 	case "store.js", "store":
 		a.keep(w, r, a.play, part, false)
+	case "own":
+		a.page(w, r, rest, "")
 	default:
-		if at == "" {
-			at = "index.html"
-		}
-		b, err := inside.ReadFile("web/" + at)
-		if err != nil {
-			http.NotFound(w, r)
-			return
-		}
-		serve(w, at, b)
+		a.page(w, r, at, a.look())
 	}
+}
+
+// A version of the game can bring a newer window along (window/ in its zip), so that this program can stay the same file for years. It is
+// pages like the game itself, and goes through the same checks. The window that is built into the program is there for the first start,
+// and for the day when a newer one does not open: web/start.js then asks for index.html?own
+const windowRules = 1 // what a window has to know about this file. Raise it when an answer in api() changes its meaning
+
+func (a *app) look() string {
+	a.mu.Lock()
+	trial := a.c.Trial
+	a.mu.Unlock()
+	for _, v := range a.versions() {
+		if v == trial || !newer(v, a.inside.V) {
+			continue
+		}
+		d := filepath.Join(a.p.version(v), "window")
+		b, err := os.ReadFile(filepath.Join(d, "window.json"))
+		var k struct{ Rules int }
+		if err != nil || json.Unmarshal(b, &k) != nil || k.Rules != windowRules {
+			continue
+		}
+		if s, err := os.Stat(filepath.Join(d, "window.js")); err == nil && s.Size() > 0 {
+			return d
+		}
+	}
+	return ""
+}
+
+func (a *app) page(w http.ResponseWriter, r *http.Request, at, from string) {
+	if at == "" {
+		at = "index.html"
+	}
+	var b []byte
+	err := os.ErrNotExist
+	if from != "" && (at == "window.js" || at == "window.css") {
+		b, err = os.ReadFile(filepath.Join(from, at))
+	}
+	if err != nil {
+		b, err = inside.ReadFile("web/" + at)
+	}
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	if at == "index.html" && r.URL.RawQuery == "own" {
+		b = []byte(strings.ReplaceAll(string(b), "\"window.", "\"own/window."))
+	}
+	serve(w, at, b)
 }
 
 var kinds = map[string]string{".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".webp": "image/webp"}

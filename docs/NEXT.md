@@ -31,7 +31,7 @@ Share of lines that are the same as on the day the file was first split: wars, t
 
 Most of the plan is in the game, and [V21.md](V21.md) says where. These parts are not. The rules and simulations for them are in `tools/proto21`.
 
-- **Clans, villages and worlds of your own** (makers.js, worlds.js). Villages move between 16 lands, and clans between villages. The world of the story stays the normal one, and it is the one that everything is balanced for. An event with names from the story needs a list of what has to be true, and a version without those names.
+- **More for Your Worlds.** Clans, villages and worlds of your own came with 21.1 (`core/made.js`, `systems/makers.js`, `modals/makers.jsx`). Still open: moving the villages of the story to other lands, and moving or destroying the eight clans that the story needs. For that, an event with names from the story needs a list of what has to be true, and a version without those names.
 - **Peoples** who are a little more than human: toad, cat, owl and deer. The drawing is here already (`ui/figureFolk.js`) and does nothing until a look has `folk`. The genes are in folk.js: each feature is a gene of its own with two places.
 - **Small clans** that are put together from six ways to fight and six ways to earn a living.
 - **Grades of a clan** (tide.js). Time raises them slowly, and everything that somebody in the clan does for the first time raises them faster.

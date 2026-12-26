@@ -20,6 +20,15 @@ export const ANBU_OPS = [
 
 /* ============================ CHANGELOG ============================ */
 export const CHANGELOG = [
+  { v: "21.1", n: "Clans and Cultures", items: [
+    "YOUR WORLDS, on the main menu. You can make clans, villages and whole worlds there, and choose them when you begin a new life. A life keeps the world it has begun in, and your children live in the same one.",
+    "CLANS OF YOUR OWN before a life begins. You choose the name, the bloodline and what it can do, two skills, the releases, the mark and how old the clan is. An old clan has a compound and a stronger bloodline, and costs more talent points. In any world, you can be born into it from anywhere.",
+    "VILLAGES OF YOUR OWN. You choose the name, what its leader is called, the country, how long it has existed, what it cares about and its mark. People there live like in one of the villages you know. The village is on the world map, has a Kage, goes to war and sends you on missions like every other.",
+    "WORLDS OF YOUR OWN. You can put up to four of your villages into one, move clans to other villages, have clans destroyed before you are born, and change what a village cares about. A few clans have to stay where they are, because the story needs them, and the page says which.",
+    "The world of the story is still there, and it is what you get if you choose nothing else.",
+    "YOUR SAVES: every life opens as it was, and stays in the world of the story. What you make under Your Worlds is part of the file that saves everything.",
+    "The Clan page of a young clan says who leads it until you are thirty. It used to say that you do.",
+  ] },
   { v: "21.0", n: "Clans and Cultures", items: [
     "EVERY VILLAGE HAS ITS OWN CULTURE. What the village cares about, how children grow up, what people wear and eat, and what is polite there. The creation screen shows it when you choose where you live, and the World page has it for all villages, under Life in the Villages.",
     "PEOPLE LOOK LIKE WHERE THEY LIVE. In a new life, strangers have the clothes, hair, skin and names that are common in their village. There are exceptions everywhere, because people move.",

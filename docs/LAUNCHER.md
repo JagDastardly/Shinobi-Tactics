@@ -27,6 +27,8 @@ The program is a small server that only the player's own computer can reach. It 
 
 **Copies** are in `Documents/Shinobi Tactics/Copies`: the last ten of every life, and one of everything before each update, before going back, and before a file is brought in.
 
+**The window comes with the game.** From launcher 1.6 on, the zip of a version has a folder `window/` with the launcher's window in it. The program uses the one from the newest version it has, so a change to the window, its texts or its pictures no longer needs a new program. If that window needs something the program cannot do (`rules` in `window.json`), or does not open within four seconds, the window inside the program opens. It goes through the same checks as the game and is a page like the game.
+
 **Safety.** For players this is in [SECURITY.md](../SECURITY.md). For whoever changes the launcher:
 
 - It only loads from this repository. A download is thrown away unless its size and its SHA-256 are the ones in `updates.json`.
@@ -36,7 +38,7 @@ The program is a small server that only the player's own computer can reach. It 
 - On Windows, system files are only taken from the folder of Windows, never from the folder in which the program lies (`harden`).
 - `go.mod` names the newest Go. An old number there switches old kinds of encryption back on. Build with the newest patch of Go, and build again when Go has fixed something in `net/http`, `archive/zip` or `crypto`.
 - The launcher never downloads or starts a program, not even a newer launcher. It says that there is one and opens this page.
-- Every new build is a file that no virus scanner has seen before, and scanners judge such files by how they look. Launcher 1.5 was taken down on December 26, 2026, because one of them reported it, although it contains nothing but the code on this page. So the launcher should be built as rarely as possible, and a new one should be sent to Microsoft for a check before it is put here.
+- Every new build is a file that no virus scanner has seen before, and scanners judge such files by how they look. Launcher 1.5 was taken down on December 26, 2026, because one of them reported it, although it contains nothing but the code on this page. So the launcher should be built as rarely as possible, and a new one is tried on a real Windows computer before it is put here.
 - It looks as harmless as it is: no other programs of Windows apart from `explorer.exe` and the browser, the game inside as ordinary files, and nothing stripped from the program. Virus scanners guess from such things.
 
 ## Publishing a new version
@@ -46,13 +48,13 @@ The program is a small server that only the player's own computer can reach. It 
 3. `npm run release`. It makes `download/Shinobi-Tactics-<version>.zip` and writes `updates.json`. With `-- --test`, no launcher tells anybody about it.
 4. Push. Launchers find it the next time they start, within a few minutes.
 
-The launcher itself only has to be built again when something in `launcher/` changes, or so that new players get the newest game at once.
+The launcher itself only has to be built again when one of its `.go` files or something in `launcher/web/` changes. New players of an older launcher get the game that is inside it, and are offered the newest one when they start it.
 
 ## Publishing a new launcher
 
 1. Raise `launcher.v` in `updates.json`, and say in `launcher.why` what is new, in one sentence.
 2. `npm run launcher`, then `npm test launcher`.
-3. Try the file on a real Windows computer with its antivirus on. If Windows reports it, do not publish it.
+3. Try the file on a real Windows computer with its antivirus on. If Windows reports it, do not publish it. Send it to Microsoft as a software developer (https://www.microsoft.com/wdsi/filesubmission) and wait for the answer, which can take a week or more. Microsoft does not check files in advance, only files that it has reported.
 4. Push. Launchers that are older show the sentence, with a link to this page.
 
 `npm run icon` draws the icon again, from `icon()` in `launcher/ui/art.js`.

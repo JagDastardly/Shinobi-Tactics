@@ -7,6 +7,7 @@ import { ask, knows } from "../systems/registry.js";
 import { UNLOCKS, lookFor, noteEarned, scarOn, wardrobe } from "../data/looks.js";
 import { CANON_TEMPER, CANON_WAY } from "../data/nindo.js";
 import { tidy } from "./text.js";
+import { mendWorld, within } from "./made.js";
 import { bornWith, graft, setTemper, temperOf, temperPick } from "../systems/nature.js";
 import { fit } from "./know.js";
 import { settleGenes } from "./kin.js";
@@ -88,6 +89,10 @@ function mendNumbers(c) {
 }
 
 export function migrate(save) {
+  if (save && save.c && save.c.madeWorld) { const w = mendWorld(save.c.madeWorld); if (w) save.c.madeWorld = w; else delete save.c.madeWorld; } /* a save can come from anybody */
+  return within(save && save.c, () => bring(save));
+}
+function bring(save) {
   if (!save || !save.c) return save;
   const c = save.c;
   shape(c); mendNumbers(c);

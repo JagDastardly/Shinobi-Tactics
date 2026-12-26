@@ -11,7 +11,7 @@ import { pick, randName } from "../core/helpers.js";
 import { gradeIdx } from "../core/grades.js";
 
 const PEOPLE = ["genin", "chunin", "hunter", "jonin", "guard", "missing", "akatsuki", "kage"];
-const BASIC = ["Fire", "Wind", "Lightning", "Earth", "Water"], LAND = { konoha: "Fire", suna: "Wind", kumo: "Lightning", iwa: "Earth", kiri: "Water" };
+const BASIC = ["Fire", "Wind", "Lightning", "Earth", "Water"]; export const LAND = { konoha: "Fire", suna: "Wind", kumo: "Lightning", iwa: "Earth", kiri: "Water" };
 /* what a family fights with: nature, what their blood does in a fight, and the grade it needs before it shows. 3 is B */
 const HOUSE = {
   Uchiha: { nature: "Fire", pool: "Sharingan", trait: "copy", at: 3 }, Hyuga: { pool: "Byakugan", trait: "points", at: 3 }, Nara: { trait: "shadow", at: 3 }, Yamanaka: { trait: "crows", at: 4 }, Aburame: { trait: "venom", at: 3 },
