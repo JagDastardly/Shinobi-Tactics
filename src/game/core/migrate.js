@@ -1,13 +1,16 @@
 /* Bringing an old save up to date.
    Add a step to STEPS when a new version needs something older saves do not have. Each step
    runs once per save, in order; a step that throws is skipped and tried again next time. */
+import { mendPractice } from "./practice.js";
 import { settleClan } from "../systems/clan.js";
 import { registerClanKG } from "../clans/founding.js";
 import { ask, knows } from "../systems/registry.js";
 import { UNLOCKS, lookFor, noteEarned, scarOn, wardrobe } from "../data/looks.js";
 import { CANON_TEMPER, CANON_WAY } from "../data/nindo.js";
 import { tidy } from "./text.js";
-import { mendWorld, within } from "./made.js";
+import { mendRisen, mendWorld, within } from "./made.js";
+import { BUILT, GROUND_OF, mendBuilt } from "../data/builds.js";
+import { mendMore } from "./genesMore.js";
 import { bornWith, graft, setTemper, temperOf, temperPick } from "../systems/nature.js";
 import { fit } from "./know.js";
 import { settleGenes } from "./kin.js";
@@ -17,6 +20,7 @@ const obj = (c, k, d) => { if (!c[k] || typeof c[k] !== "object") c[k] = d; };
 
 /* fields every screen assumes are there. Checked on every load, whatever the version */
 function shape(c) {
+  if (!c.hist) { c.hist = 1; c.noSnow = 1; } /* before 22 there was no Yukigakure, and a village does not appear in the past of a life that has begun */
   arr(c, "natures", "jutsu", "titles", "kids", "news", "dead", "roster", "perks", "bounties", "defeated", "destroyed", "lineage", "razed", "coalition", "warTitles", "broken", "extinct");
   /* children who were called after their parent's first name: "Goro Kanade" of the Yuki. Those nobody has played yet get the right name */
   if (c.name && !/\s/.test(c.name.trim()) && c.clan && c.clan !== "Civilian-born" && !c.family) { c.family = c.clan; const was = " " + c.name.trim(); c.kids.forEach((k) => { if (!k || !k.name || !k.name.endsWith(was)) return; const old = k.name, now = old.slice(0, -was.length) + " " + c.clan; k.name = now; (c.marks || []).forEach((m) => { if (m.n === old) m.n = now; }); (c.facts || []).forEach((f) => { if (f.who === old) f.who = now; }); if (c.mem && c.mem[old]) { c.mem[now] = c.mem[old]; delete c.mem[old]; } if (c.rule && c.rule.successor === old) c.rule.successor = now; }); }
@@ -90,12 +94,20 @@ function mendNumbers(c) {
 
 export function migrate(save) {
   if (save && save.c && save.c.madeWorld) { const w = mendWorld(save.c.madeWorld); if (w) save.c.madeWorld = w; else delete save.c.madeWorld; } /* a save can come from anybody */
+  if (save && save.c && save.c.risen) { const r = mendRisen(save.c.risen); if (r) save.c.risen = r; else delete save.c.risen; }
   return within(save && save.c, () => bring(save));
 }
+/* what a village of your own is built of, and the way of life it took over. Only words from the lists get through */
+function mendBuildings(c) {
+  [c.camp, c.founded].forEach((o) => { if (!o || typeof o !== "object") return; if (o.built) { const b = mendBuilt(o.built); if (b) o.built = b; else delete o.built; } ["like"].forEach((k) => { if (o[k] !== undefined && !(typeof o[k] === "string" && Object.prototype.hasOwnProperty.call(BUILT, o[k]))) delete o[k]; }); if (o.spot !== undefined && o.spot !== null && !(typeof o.spot === "string" && Object.prototype.hasOwnProperty.call(GROUND_OF, o.spot))) delete o.spot; });
+  if (c.sug && typeof c.sug !== "object") delete c.sug;
+}
+/* beards, gray hair, ears, eyes and Toad people in the genes of everybody who has some (core/genesMore.js) */
+function mendGenes(c) { const on = (p) => { if (p && p.genes && p.genes.x) { const x = mendMore(p.genes.x); if (x) p.genes.x = x; else delete p.genes.x; } }; on(c); [c.spouse, c.sibling, c.mate0, (c.parents || {}).m, (c.parents || {}).f].forEach(on); [c.kids, c.sibs, c.team].forEach((l) => (Array.isArray(l) ? l : []).forEach(on)); }
 function bring(save) {
   if (!save || !save.c) return save;
   const c = save.c;
-  shape(c); mendNumbers(c);
+  shape(c); mendNumbers(c); mendBuildings(c); mendGenes(c); mendPractice(c, c.load);
   for (let v = c.sv || 0; v < STEPS.length; v++) {
     try { STEPS[v](c, save.log); c.sv = v + 1; } catch (e) { console.warn("save step " + (v + 1) + " failed", e); break; }
   }

@@ -18,7 +18,7 @@ import { feudsOf } from "./feud.js";
 import { onHeir } from "./registry.js";
 
 /* which countries lie next to each other. iron is the Land of Iron, where the samurai live and no village rules */
-export const NEXT_TO = { konoha: ["suna", "kusa", "taki", "yu", "oto", "ame"], suna: ["konoha", "ame", "iwa", "kusa"], kiri: ["uzu", "konoha", "yu"], iwa: ["kusa", "taki", "ame", "suna"], kumo: ["yu", "oto", "iron", "taki"], ame: ["konoha", "iwa", "suna", "kusa"], taki: ["konoha", "iwa", "kusa", "iron"], kusa: ["konoha", "iwa", "ame", "taki"], yu: ["konoha", "kumo", "oto", "iron"], oto: ["konoha", "yu", "kumo", "iron"], uzu: ["konoha", "kiri"], iron: ["kumo", "taki", "oto", "yu"] };
+export const NEXT_TO = { konoha: ["suna", "kusa", "taki", "yu", "oto", "ame"], suna: ["konoha", "ame", "iwa", "kusa"], kiri: ["uzu", "konoha", "yu"], iwa: ["kusa", "taki", "ame", "suna"], kumo: ["yu", "oto", "iron", "taki", "yuki"], ame: ["konoha", "iwa", "suna", "kusa"], taki: ["konoha", "iwa", "kusa", "iron", "yuki"], yuki: ["kumo", "taki", "iron"], kusa: ["konoha", "iwa", "ame", "taki"], yu: ["konoha", "kumo", "oto", "iron"], oto: ["konoha", "yu", "kumo", "iron"], uzu: ["konoha", "kiri"], iron: ["kumo", "taki", "oto", "yu"] };
 export const landName = (v) => (v === "iron" ? "Land of Iron" : landOf(v));
 const IRON_CARES = ["Order", "Duty", "Craft"];
 const cares = (X) => (X.land === "iron" ? IRON_CARES : caresOf(X.c, X.land));

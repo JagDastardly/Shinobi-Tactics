@@ -1,4 +1,5 @@
 /* modals/training */
+import { Techniques } from "./techniques.jsx";
 import React from "react";
 import { SERIF, T } from "../core/theme.js";
 import { BEASTS, BEAST_STAGES, GREAT_VILLAGES, VILLAGES } from "../data/villages.js";
@@ -21,7 +22,7 @@ import { BENTS } from "../data/mangekyo.js";
 import { BYAKUGAN, stepOf } from "../systems/byakugan.js";
 import { eyePower, sidesOf } from "../systems/mangekyo.js";
 import { Modal, Row } from "../ui/pieces.jsx";
-import { gainWord, tired } from "../data/training.js";
+import { gainWord, tired, worked } from "../data/training.js";
 import { studyPace } from "../core/growth.js";
 import { grade } from "../core/grades.js";
 import { hasTime } from "../core/time.js";
@@ -39,17 +40,18 @@ export function trainModal(game) {
     const core = avail.filter((r) => !r.spec);
     const other = avail.filter((r) => r.spec && r.spec !== c.specialty);
     const sp = c.specialty ? SPECIALTIES.find((x) => x.id === c.specialty) : null;
-    const line = (r) => Object.keys(r.s).map((k) => gainWord(c, k, trainGain(c, r, k))).join(" · ") + (tired(c, r) < 1 ? " · less each time this year" : "");
+    const line = (r) => Object.keys(r.s).filter((k) => trainGain(c, r, k) > 0).map((k) => gainWord(c, k, trainGain(c, r, k))).join(" · ") + (worked(c) >= 2 ? " · very little now" : tired(c, r) < 1 ? " · less each time this year" : "");
     return (
       <Modal title={small(c) ? "PLAY" : "TRAINING"} accent={accent} onClose={() => setModal(null)}>
         <TimeLeft />
         <p style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-4">
           Each regimen takes one session. The closer a skill is to its limit, the less it moves.{trainMult(c, { s: {} }) > 1 ? " Gear bonus: +" + Math.round((trainMult(c, { s: {} }) - 1) * 100) + "%." : ""}
         </p>
+        {!small(c) && c.rank >= 1 && <Row label="Train a Technique" sub={worked(c) >= 2 ? "Your body has had enough for this year, so your skills hardly grow any more. A technique can still be practiced." : "Make a technique that you know stronger, or learn a new one."} right="Open" onClick={() => setModal("study")} tone={worked(c) >= 2 ? T.gold : null} />}
         {sp && mine.length > 0 && (
           <>
             <div style={{ color: accent, letterSpacing: ".2em", fontSize: 12 }} className="mb-1 font-bold">YOUR PATH · {sp.n.toUpperCase()}</div>
-            <div style={{ color: T.dim }} className="text-xs mb-2">Training on your own path is 70% more effective.</div>
+            <div style={{ color: T.dim }} className="text-xs mb-2">Your skills grow faster here than with anything else.</div>
             {mine.map((r) => <Row key={r.id} label={r.n} sub={r.d} right={line(r)} time="own" onClick={() => doTrain(r)} tone={accent} />)}
           </>
         )}
@@ -505,66 +507,4 @@ function ClanArts({ c, accent }) {
   return <details className="sp-later mb-3" data-clan-arts={c.clan}><summary style={{ color: accent }}>The arts of the {c.clan}: {list.filter(have).length} of {list.length} known</summary><div className="ld-grid" style={{ marginTop: 8 }}>{list.map((n) => { const t = (MOVES[n] || {}).tier || 2; return <div key={n} className="ld-row" data-art={n} style={{ background: "transparent", border: "1px dashed " + T.line, color: have(n) ? T.text : T.soft }}><b>{n}</b><span style={{ color: T.dim }}>{have(n) ? "Known" : t > top ? "Taught to a " + PLACE[t] + " of the house" : "Open to you below"}</span></div>; })}</div></details>;
 }
 
-export function studyModal(game) {
-  const { modal, c, availableJutsu, accent, setModal, studyPick } = game;
-  return (modal === "study" && (() => {
-    /* c.specialty holds the id ("gen"), not the display name — this was matching
-       against the wrong thing, so the filter never did anything */
-    const SPEC_KIND = { nin: ["nin"], tai: ["tai"], gen: ["gen"], med: ["heal"], sen: ["buff"],
-      sum: ["nin", "buff"], fuin: ["buff", "nin"], ken: ["ken", "wep", "tai"], pup: ["wep", "nin"], wep: ["wep", "ken", "tai"] };
-    const myKinds = SPEC_KIND[c.specialty] || null;
-    const all2 = availableJutsu(c).map((n) => ({ n, m: MOVES[n] || {} }));
-    /* a ninjutsu specialist is offered ninjutsu. support techniques stay for everybody. */
-    /* your path decides what the archive puts in front of you. support is always
-       available; everything else has to belong to the discipline you chose. */
-    const opts = (myKinds
-      ? all2.filter((o) => o.m.house || o.m.made || (WHO[o.n] && WHO[o.n].only) || myKinds.includes(o.m.kind) || (o.m.kind === "buff" && !myKinds.includes("wep")) || (o.m.tier || 0) >= 6)
-      : all2).slice(0, 40);
-    const cur = c.study;
-    const byTier = {};
-    opts.forEach((o) => { const t = o.m.tier || 2; (byTier[t] = byTier[t] || []).push(o); });
-    const effort = Math.round((6 + c.stats.int * 0.16 + c.stats.con * 0.20) * studyPace(c));
-    const RK = c.rank >= 4 ? 4 : c.rank >= 3 ? 3 : c.rank >= 2 ? 2 : 1;
-    return (
-      <Modal wide title="STUDY TECHNIQUES" accent={accent} onClose={() => setModal(null)}>
-        <TimeLeft />
-        {(c.rank >= 3 || c.rogue) && <Row label={(c.own || []).some((x) => !x.done) ? "Your own jutsu: " + c.own.find((x) => !x.done).m.name : "Create a jutsu"} sub={(c.own || []).some((x) => !x.done) ? "Not finished yet." : (c.own || []).length ? (c.own || []).length + " invented. Improve one, or begin another." : "Invent a technique nobody else has. How strong it is depends on you."} right="Open" onClick={() => setModal("invent")} />}
-        <ClanArts c={c} accent={accent} />
-        <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-3">
-          {c.specialty ? "You walk the " + ((SPECIALTIES.find((x) => x.id === c.specialty) || {}).n || c.specialty) + " path, so this is what the archive puts in front of you. " : ""}
-          Nobody learns a technique by deciding to. Pick what you are working on and put years into it: roughly {effort} of progress a year at your control and intellect, and the higher tiers need a great deal more than that.
-        </p>
-        {cur && MOVES[cur.name] && (() => {
-          const need = 18 + (MOVES[cur.name].tier || 2) * 16;
-          const pct = Math.min(99, Math.round((cur.put / need) * 100));
-          return (
-            <div style={{ ...glass(accent) }} className="p-3.5 mb-3">
-              <div style={{ color: accent, fontSize: 12, letterSpacing: ".22em" }} className="font-bold mb-1">STUDYING NOW</div>
-              <div style={{ fontFamily: SERIF, fontSize: 18 }} className="font-bold">{cur.name}</div>
-              <div style={{ height: 6, background: "rgba(0,0,0,.5)", borderRadius: 99, overflow: "hidden", marginTop: 8 }}>
-                <div className="sl-fill" style={{ width: pct + "%", height: "100%", background: "linear-gradient(90deg," + accent + "88," + accent + ")", borderRadius: 99 }} />
-              </div>
-              <div style={{ color: T.dim, fontSize: 12, marginTop: 5 }}>{pct}% · started {AH(cur.since)} · about {Math.max(1, Math.ceil((need - cur.put) / Math.max(1, effort)))} more year{Math.ceil((need - cur.put) / Math.max(1, effort)) === 1 ? "" : "s"} at this rate</div>
-              <Row label={"Keep working on " + cur.name} sub="Another year on the same technique." right="Continue" onClick={() => studyPick(cur.name)} time="own" tone={accent} />
-            </div>
-          );
-        })()}
-        {!opts.length && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">There is nothing left to study at your rank. Higher ranks open harder techniques, up to Jonin, and so does each new chakra nature.</div>}
-        {Object.keys(byTier).sort().map((t) => (
-          <div key={t} className="mb-3">
-            <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".22em" }} className="font-bold mb-1.5">
-              TIER {t} · {["", "academy work", "standard field technique", "jonin-level", "a technique people are known for", "the kind that ends fights", "almost nobody alive can do this"][t] || ""}
-            </div>
-            {byTier[t].map((o) => (
-              <Row key={o.n} label={o.n}
-                sub={(o.m.nature ? o.m.nature + " · " : "") + (o.m.kind === "buff" ? "support" : o.m.kind === "heal" ? "healing" : o.m.kind || "") + (o.m.cost ? " · " + o.m.cost + " chakra to use" : "") + " · about " + Math.max(1, Math.ceil((18 + (o.m.tier || 2) * 16) / Math.max(1, effort))) + " years"}
-                right={cur && cur.name === o.n ? "In progress" : "Begin"}
-                onClick={() => studyPick(o.n)} time="own"
-                tone={c.natures.includes(o.m.nature) ? accent : null} />
-            ))}
-          </div>
-        ))}
-      </Modal>
-    );
-  })());
-}
+export function studyModal(game) { return game.modal === "study" ? <Techniques game={{ ...game, TimeLeft: <TimeLeft /> }} arts={<ClanArts c={game.c} accent={game.accent} />} /> : null; }

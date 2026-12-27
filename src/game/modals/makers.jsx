@@ -1,11 +1,12 @@
 /* Your Worlds, on the main menu: make a clan, make a village, and set up a world. What is made here is kept by core/made.js, and can be chosen when
    a new life begins. A life that has begun keeps the world it began in, even if that world is changed or deleted here */
+import { BuildStyle } from "../ui/buildStyle.jsx";
 import React, { useState } from "react";
 import { FS, SERIF, T } from "../core/theme.js";
 import { CLANS, VILLAGES } from "../data/villages.js";
 import { VALUES } from "../data/customs.js";
 import { BLOOD_COLOURS } from "../data/blood.js";
-import { INSIDE, MODES, MOST, NEEDED, SIGNS, SPOTS, WHEN, carePlain, homeAtFirst, keep, mendClan, mendVillage, mendWorld, nameTaken, shelf, tellWorld } from "../core/made.js";
+import { INSIDE, MODES, MOST, NEEDED, SIGNS, SPOTS, lifeIn, WHEN, carePlain, homeAtFirst, keep, mendClan, mendVillage, mendWorld, nameTaken, shelf, tellWorld } from "../core/made.js";
 import { SIM_MODES } from "../world/minds.js";
 import { MAP_POS } from "../world/news.js";
 import { LandSign, PaperGrain, PaperWorld } from "../ui/paperMap.jsx";
@@ -14,6 +15,7 @@ import { ClanMark } from "../ui/clanMarks.jsx";
 import { Culture } from "../ui/culture.jsx";
 import { Crest } from "../ui/compoundArt.jsx";
 import { Modal } from "../ui/pieces.jsx";
+import { JOINED } from "../data/natures.js";
 import { ClanForm, NEW_CLAN } from "./clan.jsx";
 
 const TABS = [["clans", "Clans", "clan"], ["villages", "Villages", "village"], ["worlds", "Worlds", "world"]], CARES = Object.keys(VALUES), BASICS = ["Fire", "Wind", "Lightning", "Earth", "Water"];
@@ -33,12 +35,13 @@ function VillageForm({ d, put }) {
   return <>
     <div className="cp-seal" style={{ background: T.panel, border: "1px solid " + d.colour, borderRadius: 14 }}><Sign k={d.sign} col={d.colour} size={78} /><div><b style={{ fontFamily: SERIF, fontSize: 24, lineHeight: 1.1 }}>{d.name.trim() || "A village with no name yet"}</b><p style={{ color: T.soft, fontFamily: SERIF }}>In the {SPOTS[d.spot][0]}, led by the {d.kage.trim() || "Village Head"}. It cares about {d.cares.length ? d.cares.join(", ") : "nothing yet"}.</p></div></div>
     <Lab t="1. Name" s="The name of the village, and what its leader is called." /><div className="cp-names"><input value={d.name} maxLength={20} onChange={(e) => put({ name: e.target.value })} placeholder="Village, such as Tsukigakure" aria-label="Village name" style={inp()} /><input value={d.kage} maxLength={18} onChange={(e) => put({ kage: e.target.value })} placeholder="Leader, such as Tsukikage" aria-label="Name of its leader" style={inp()} /></div>
-    <Lab t="2. Country" s="Where there is room for another village." /><div className="cp-chips">{Object.entries(SPOTS).map(([k, [n]]) => <button key={k} data-spot={k} aria-pressed={d.spot === k} onClick={() => put({ spot: k })} style={box(d.spot === k, d.colour)}>{n}</button>)}</div>
+    <Lab t="2. Country" s="Where there is room for another village." /><div className="cp-chips">{Object.entries(SPOTS).map(([k, [n]]) => <button key={k} data-spot={k} aria-pressed={d.spot === k} onClick={() => { const now = lifeIn(k), was = lifeIn(d.spot), to = now || (was && d.like === was ? "konoha" : null); put({ spot: k, ...(to ? { like: to, cares: carePlain(to).slice() } : {}) }); }} style={box(d.spot === k, d.colour)}>{n}</button>)}</div>
     <Lab t="3. Founded" s="In a life that begins earlier, you grow up in the country before there is a village." /><div className="cp-chips">{Object.entries(WHEN).map(([k, [, n]]) => <button key={k} data-when={k} aria-pressed={d.when === k} onClick={() => put({ when: k })} style={box(d.when === k, d.colour)}>{n}</button>)}</div>
     <Lab t="4. Way of life" s="People live like in one of the known villages. Clothes, faces, first names, food, houses, manners and the festival come from there." /><div className="cp-chips">{base().map((v) => <button key={v.id} data-like={v.id} aria-pressed={d.like === v.id} onClick={() => put({ like: v.id, cares: carePlain(v.id).slice() })} style={box(d.like === v.id, d.colour)}><svg viewBox="-1.2 -1.2 2.4 2.4" width="18" height="18" aria-hidden><Mark band={v.id} color="currentColor" /></svg>{v.name}</button>)}</div>
-    <Lab t="5. Values" s="Choose three, the most important one first. This decides how children grow up there and which contracts the village takes." /><Cares v={d.cares} set={(cares) => put({ cares })} col={d.colour} k="own" />
-    <Lab t="6. Chakra release" s="A little more common there than elsewhere." /><div className="cp-chips">{BASICS.map((n) => <button key={n} data-bias={n} aria-pressed={d.bias === n} onClick={() => put({ bias: n })} style={box(d.bias === n, d.colour)}>{n}</button>)}</div>
-    <Lab t="7. Mark and color" s="The mark is on every headband of the village." /><div className="cp-crests">{Object.keys(SIGNS).map((k) => <button key={k} data-sign={k} aria-pressed={d.sign === k} aria-label={SIGNS[k][0]} title={SIGNS[k][0]} onClick={() => put({ sign: k })} style={box(d.sign === k, d.colour)}><Sign k={k} col={d.colour} size={40} /></button>)}</div>
+    <Lab t="5. Buildings" s={"People build like in " + (L ? L.name : "") + ", unless you choose something else."} /><BuildStyle like={d.like} name={L ? L.name : ""} spot={d.spot} built={d.built} put={(built) => put({ built })} accent={d.colour} flag={d.colour} />
+    <Lab t="6. Values" s="Choose three, the most important one first. This decides how children grow up there and which contracts the village takes." /><Cares v={d.cares} set={(cares) => put({ cares })} col={d.colour} k="own" />
+    <Lab t="7. Chakra release" s="A little more common there than elsewhere." /><div className="cp-chips">{BASICS.map((n) => <button key={n} data-bias={n} aria-pressed={d.bias === n} onClick={() => put({ bias: n })} style={box(d.bias === n, d.colour)}>{n}</button>)}</div>
+    <Lab t="8. Mark and color" s="The mark is on every headband of the village." /><div className="cp-crests">{Object.keys(SIGNS).map((k) => <button key={k} data-sign={k} aria-pressed={d.sign === k} aria-label={SIGNS[k][0]} title={SIGNS[k][0]} onClick={() => put({ sign: k })} style={box(d.sign === k, d.colour)}><Sign k={k} col={d.colour} size={40} /></button>)}</div>
     <div className="lk-dots" role="radiogroup" aria-label="Color" style={{ marginTop: 10 }}>{BLOOD_COLOURS.map((h, i) => <button key={h} role="radio" aria-checked={d.colour === h} aria-label={"Color " + (i + 1)} onClick={() => put({ colour: h })} style={{ background: h, boxShadow: d.colour === h ? "0 0 0 2px " + T.bg + ", 0 0 0 4px " + T.text : "none" }} />)}</div>
     <Lab t={"Life in " + (L ? L.name : "")} s="What your village takes over." /><Culture vid={d.like} name={L ? L.name : ""} accent={d.colour} short />
   </>;
@@ -79,7 +82,7 @@ function Makers({ game }) {
       {!d ? <div className="cp-grid" data-list={tab}>{l.map((x) => <button key={x.id} data-open={x.id} onClick={() => open(x)} style={{ ...box(false), flexDirection: "row", alignItems: "center", gap: 12 }}>{tab === "clans" ? <Crest id={x.crest} col={x.colour} size={44} /> : tab === "villages" ? <Sign k={x.sign} col={x.colour} size={40} /> : null}<span><b style={{ fontFamily: SERIF, fontSize: 17 }}>{tab === "clans" ? "The " + x.name : nm(x)}</b><br /><span style={{ color: T.soft }}>{tab === "clans" ? x.blood : tab === "villages" ? SPOTS[x.spot][0] : tellWorld(x)}</span></span></button>)}
         {l.length < MOST[tab] ? <button data-do="make" onClick={() => open(FRESH[tab](s))} style={{ ...box(false), borderStyle: "dashed", alignItems: "center", justifyContent: "center", minHeight: 74 }}><b style={{ color: T.gold }}>+ New {one}</b></button> : <p style={{ color: T.dim }}>There is room for {MOST[tab]}. Delete one to make another.</p>}</div>
         : <div data-making={tab}>
-          {tab === "clans" && <><ClanForm d={d} put={put} basics={BASICS} own /><Lab t="7. Age" /><div className="cp-grid">{OLD.map(([k, n, t]) => <button key={k} data-old={k} aria-pressed={d.old === k} onClick={() => put({ old: k })} style={box(d.old === k, d.colour)}><b>{n}</b><span style={{ color: T.soft }}>{t}</span></button>)}</div></>}
+          {tab === "clans" && <><ClanForm d={d} put={put} basics={BASICS} special={JOINED} own /><Lab t="7. Age" /><div className="cp-grid">{OLD.map(([k, n, t]) => <button key={k} data-old={k} aria-pressed={d.old === k} onClick={() => put({ old: k })} style={box(d.old === k, d.colour)}><b>{n}</b><span style={{ color: T.soft }}>{t}</span></button>)}</div></>}
           {tab === "villages" && <VillageForm d={d} put={put} />}{tab === "worlds" && <WorldForm d={d} put={put} villages={s.villages} />}
           <div className="mk-bar" style={{ background: T.bg, borderTop: "1px solid " + T.line }}><button className="tc-go" data-do="save" disabled={!!no} onClick={save} style={{ background: no ? T.panel2 : T.gold, color: no ? T.dim : "#1b130a" }}>{no || "Save the " + one}</button>{d.id && <button data-do="drop" onClick={drop} className="mk-small" style={{ color: T.bad }}>{sure ? "Yes, delete it" : "Delete it"}</button>}{msg && <p role="status" style={{ color: T.good, margin: 0 }}>{msg}</p>}</div>
         </div>}

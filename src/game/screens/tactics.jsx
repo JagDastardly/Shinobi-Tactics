@@ -57,7 +57,7 @@ function Card({ u, b, c, sub, plan, onLook, me }) {
   );
 }
 /* beside the pointer, over anybody on the field: how they are, what is on them, and what you can tell */
-function PointerCard({ u, b, c, at: p }) {
+function PointerCard({ u, b, c, at: p, aiming }) {
   const box = useRef(null); const [pos, setPos] = useState(null); const k = known(b.p, u, c, b), list = statusOf(u);
   useLayoutEffect(() => { const r = box.current && box.current.getBoundingClientRect(); if (!r) return; const W = window.innerWidth, H = window.innerHeight; setPos({ x: p.x + 20 + r.width > W - 8 ? p.x - r.width - 20 : p.x + 20, y: Math.max(8, Math.min(p.y + 14, H - r.height - 8)) }); }, [p.x, p.y, u.id, list.length]);
   const rows = u.team === "e" ? k.rows.filter((r) => !["Health", "Composure"].includes(r[0])).slice(0, 6) : [];
@@ -65,7 +65,7 @@ function PointerCard({ u, b, c, at: p }) {
     <div ref={box} className="pc" role="tooltip" data-pointer={u.id} style={{ left: pos ? pos.x : -999, top: pos ? pos.y : 0, visibility: pos ? "visible" : "hidden", background: T.panel2, border: "1px solid " + T.line, borderTop: "3px solid " + teamCol(u), color: T.text }}>
       <div className="pc-h"><b style={{ fontFamily: SERIF }}>{u.name}</b><span style={{ color: T.soft }}>{(k.rows.find((r) => r[0] === "Health") || [])[1]}</span></div><Bar v={Math.max(0, u.hp)} max={u.max} col={u.team === "p" ? T.good : T.blood} h={6} />
       {rows.length > 0 && <Rows rows={rows} />}<Effects list={list} empty="Nothing is on them." />
-      {u.team === "e" && <p className="pc-f" style={{ color: k.lv < 2 ? T.gold : T.dim }}>{k.lv < 2 ? LEVELS[k.lv] : "Press to see more."}</p>}
+      {u.team === "e" && <p className="pc-f" style={{ color: k.lv < 2 ? T.gold : T.dim }}>{k.lv < 2 ? LEVELS[k.lv] + " " : ""}{aiming ? "Click to aim at them. Right-click to see everything you know." : "Click to see everything you know about them."}</p>}
     </div>);
 }
 
@@ -92,8 +92,8 @@ export function Tactics({ game }) {
   }, [bt, c]);
   const why = (m) => {
     if (bt.acted) return "you have acted"; if ((m.cost || 0) > u.ck) return "low chakra"; if (!u.hero) return null;
-    const r = ULT_RULES[m.name]; const no = blocked(bt, u, m); if (no) return no.toLowerCase(); const kd = ["ken", "wep"].includes(m.kind) ? "tai" : m.kind; if (bt.rules && (bt.rules.ban || []).includes(kd)) return "not in this trial"; if (!r) return null;
-    if (r.once && (u.used[m.name] || 0) >= r.once) return "spent"; if (r.cd && u.cool[m.name] > 0) return u.cool[m.name] + " turn" + (u.cool[m.name] === 1 ? "" : "s"); if (r.needsForm && !r.needsForm.includes(u.form)) return "needs form"; return null;
+    if (m.cornered && u.hp > u.max / 2) return "only when hurt"; const r = m.rule || ULT_RULES[m.name]; const no = blocked(bt, u, m); if (no) return no.toLowerCase(); const kd = ["ken", "wep"].includes(m.kind) ? "tai" : m.kind; if (bt.rules && (bt.rules.ban || []).includes(kd)) return "not in this trial"; if (!r) return null;
+    if (r.once && (u.used[m.name] || 0) >= r.once + (m.more || 0)) return "spent"; if (r.cd && u.cool[m.name] > 0) return u.cool[m.name] + " turn" + (u.cool[m.name] === 1 ? "" : "s"); if (r.needsForm && !r.needsForm.includes(u.form)) return "needs form"; return null;
   };
 
   /* ---------- what is lit ---------- */
@@ -141,6 +141,7 @@ export function Tactics({ game }) {
     if (!q) return; setHover(q); const o = unitAt(bt, q.x, q.y);
     if (mine && A) { if (!lit.range[key(q.x, q.y)]) { if (!aim) reset(); else setAim(null); return; } if (aim && aim.x === q.x && aim.y === q.y) fire(q); else setAim(q); return; }
     if (mine && walkable && walkable[key(q.x, q.y)] && !(o && o !== u)) { run((b, w) => { G.walk(b, w, q.x, q.y); }); setLook(null); return; }
+    if (o && !o.gone && o.team === "e") { setPtr(null); see(o); return; }
     setLook(o && !o.gone && look !== o.id ? o.id : null);
   };
   const undo = () => run((b, w) => { w.x = b.home.x; w.y = b.home.y; w.face = b.home.face; b.moved = false; });
@@ -160,14 +161,14 @@ export function Tactics({ game }) {
   const mouse = {
     onPointerDown: (ev) => { drag.current = { x: ev.clientX, y: ev.clientY, p: pan || { x: 0, y: 0 }, far: false }; },
     onPointerMove: (ev) => { const d = drag.current; if (d && zoom > 1 && (d.far || Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 9)) { d.far = true; setPan({ x: d.p.x + ev.clientX - d.x, y: d.p.y + ev.clientY - d.y }); return; } if (ev.pointerType !== "touch" && !d) { setPtr({ x: ev.clientX, y: ev.clientY }); const q = board.current.pick(...pt(ev)); setHover((h) => (h && q && h.x === q.x && h.y === q.y ? h : q)); } },
-    onPointerUp: (ev) => { const d = drag.current; drag.current = null; if (d && !d.far) tap(board.current.pick(...pt(ev))); }, onPointerLeave: () => { drag.current = null; setPtr(null); if (!small) setHover(null); }, onPointerCancel: () => { drag.current = null; },
+    onPointerUp: (ev) => { const d = drag.current; drag.current = null; if (!d || d.far) return; const q = board.current.pick(...pt(ev)); if (ev.button === 2) { const o = q && unitAt(bt, q.x, q.y); if (o && !o.gone) { setPtr(null); see(o); } return; } tap(q); }, onContextMenu: (ev) => { ev.preventDefault(); }, onPointerLeave: () => { drag.current = null; setPtr(null); if (!small) setHover(null); }, onPointerCancel: () => { drag.current = null; },
   };
 
   /* ---------- the pieces ---------- */
   const order = useMemo(() => G.queue(G.openGrid(bt), small ? 7 : 10), [bt]);
   const seen = (look && bt.units.find((q) => q.id === look)) || (hover && !pick && unitAt(bt, hover.x, hover.y) !== u ? unitAt(bt, hover.x, hover.y) : null);
   const see = (q) => game.look({ u: q.id });
-  const plan = useMemo(() => { if (!seen || seen.team !== "e" || !alive(seen) || bt.over) return null; const lv = readLevel({ ...bt, p: bt.p, e: seen, intent: null }); if (lv < 2) return lv ? "they are looking for an opening. A sharper eye would see where." : "you cannot read this one at all."; const b = G.openGrid(bt); const w = G.unit(b, seen.id); if (w.weaving) return "they finish " + w.weaving.move.name + "."; const p = think(b, w, null, true); if (!p || !p.act) return "they would come closer."; if (p.act.k) return p.act.k === "guard" ? "they would close up and wait." : "they would fight off the illusion."; const d = unitAt(b, p.act.x, p.act.y); return p.act.m.name + (d && d !== w ? ", at " + (d.hero ? "you" : d.name) : "") + "."; }, [bt, seen && seen.id]);
+  const plan = useMemo(() => { if (!seen || seen.team !== "e" || !alive(seen) || bt.over) return null; const lv = readLevel({ ...bt, p: bt.p, e: seen, intent: null }); if (lv < 2) return lv ? "they are looking for an opening. A sharper eye would see where." : "you cannot read this one at all."; const b = G.openGrid(bt); const w = G.unit(b, seen.id); if (w.weaving) return "they finish " + w.weaving.move.name + "."; const p = think(b, w, null, true); const why = p && p.why ? ", " + p.why : ""; if (!p || !p.act) return (p && p.kind === "back" ? "they would step back" : "they would come closer") + why + "."; if (p.act.k) return p.act.k === "guard" ? "they would close up and wait." : "they would fight off the illusion."; const d = unitAt(b, p.act.x, p.act.y); return p.act.m.name + (d && d !== w ? ", at " + (d.hero ? "you" : d.name) : "") + why + "."; }, [bt, seen && seen.id]);
   const btn = (k, label, sub, on, off, hint, col, cls) => <button key={k} className={"bt-act " + (cls || "")} data-do={k} disabled={off} onClick={on} data-hint={hint} style={{ background: T.panel2, border: "1px solid " + (off ? T.line : (col || T.line) + "99"), color: off ? T.dim : T.text }}>{label}{sub && <span style={{ color: off ? T.dim : THEME.light ? T.soft : col || T.soft }}>{sub}</span>}</button>;
   const skillBtn = (m) => { const no = why(m), a = aimOf(m, u), col = m.nature ? NC[m.nature] || T.gold : null; const words = [isBig(m) ? "takes time" : null].concat(m.kind === "gen" ? ["illusion"] : [], (m.roles || rolesOf(m)).slice(0, 3).map((r) => ROLES[r].t)).filter(Boolean); const sn = u.hero && seenOf({ recent: u.recent || [] }, m); return (
     <div key={m.name} className="bt-skill" data-skill={MOVES[m.base || m.name] ? m.base || m.name : undefined} data-move={MOVES[m.base || m.name] ? JSON.stringify(m) : undefined} data-hint={MOVES[m.base || m.name] ? undefined : m.name + "|" + (m.thrown ? "Thrown steel. Little damage, and it reaches." : m.aid ? "Patch somebody up, or get them back on their feet." : "Whatever is in your hands. No chakra.")}><button className={"bt-skill-b" + (no ? " is-off" : "")} aria-disabled={!!no} aria-pressed={!!(pick && pick.m && pick.m.name === m.name)} onClick={() => { if (!no) choose({ m }); }} style={{ background: pick && pick.m && pick.m.name === m.name ? accent + "30" : T.panel, color: no ? T.dim : T.text, border: "1px solid " + (pick && pick.m && pick.m.name === m.name ? accent : no ? T.line : col ? col + "77" : T.line), borderLeft: "3px solid " + (no ? T.line : col || accent) }}>
@@ -206,7 +207,7 @@ export function Tactics({ game }) {
         {canLift(bt, u).map((q) => btn("lift", "Pick up " + q.name.split(" ")[0], "carry them", () => plain("lift", q.id), bt.acted, "Pick them up|You move one tile less, and cannot use anything that takes time. " + (q.hero ? "While somebody has you, your last breaths stop counting down." : "If you withdraw, they come with you."), T.gold))}
         {u.carry && btn("drop", "Put them down", "costs nothing", () => plain("drop"), false, "Put them down|On the nearest free tile.")}
         {canBind(bt, u).slice(0, 2).map((q) => btn("bind-" + q.id, "Tie up " + q.name.split(" ")[0], bindOdds(u, q) + "%", () => plain("bind", q.id), bt.acted, "Tie them up|Out of the fight, and alive. Bounties and missions pay more for that. It is easier when they are badly hurt, or their composure is broken.", T.good))}
-        {u.hero && btn("flee", "Withdraw", u.x === 0 || u.y === 0 || u.x === bt.w - 1 || u.y === bt.h - 1 ? "you are at the edge" : "better at an edge", flee, bt.acted, "Withdraw|Get off the board. At the edge it nearly always works.")}
+        {u.hero && btn("flee", "Withdraw", u.x === 0 || u.y === 0 || u.x === bt.w - 1 || u.y === bt.h - 1 ? "you are at the edge" : "better at an edge", flee, bt.acted, "Withdraw|You leave the fight and lose it, but you are not hurt any more. At the edge it nearly always works.")}
         {u.hero && canYield(bt) && btn("surrender", "Surrender", "ends the fight", surrender, false, "Surrender|Put your hands up. The fight ends, you are not killed, and it costs you money and standing. Some opponents will not accept it.")}
       </div>
       <div className="tc-tabs" role="tablist">{[["", "Best"]].concat(cats.map((q) => [q.k, q.n]), forms.length ? [["form", "Transform"]] : [], items.length && !(bt.rules && (bt.rules.ban || []).includes("item")) ? [["item", "Items"]] : []).map(([k, n]) => <button key={k} role="tab" data-tab={k || "best"} aria-selected={(tab || "") === k} onClick={() => setTab(k || null)} style={{ color: (tab || "") === k ? T.text : T.soft, background: (tab || "") === k ? accent + "2e" : "transparent", border: "1px solid " + ((tab || "") === k ? accent : T.line) }}>{n}</button>)}</div>
@@ -229,7 +230,7 @@ export function Tactics({ game }) {
     <div className="fixed inset-0 z-50 bt-root tc-root" style={{ background: T.bg }}>
       <FaceOff game={game} />
       <div className={"tc-board" + (bt.over ? " is-over" : "")}>
-        {ptr && hover && !modal && !bt.over && (() => { const q = unitAt(bt, hover.x, hover.y); return q && !q.gone ? <PointerCard u={q} b={bt} c={c} at={ptr} /> : null; })()}
+        {ptr && hover && !modal && !bt.over && (() => { const q = unitAt(bt, hover.x, hover.y); return q && !q.gone ? <PointerCard u={q} b={bt} c={c} at={ptr} aiming={mine && !!A} /> : null; })()}
         <canvas ref={cv} className="tc-canvas" role="img" aria-label={"The battlefield: " + mapById(bt.map).n + ". " + bt.units.filter((q) => !q.gone).map((q) => q.name + " at " + (q.x + 1) + ", " + (q.y + 1) + ", " + Math.max(0, q.hp) + " health").join(". ")} {...mouse} />
         <div className="tc-top">
           <div className="tc-title"><b style={{ fontFamily: SERIF }}>{mapById(bt.map).n}</b><span>Turn {Math.max(1, bt.turn)}{bt.rules && bt.rules.turns ? " of " + (bt.rules.turns + 3) : ""} · {bt.quest ? questText(bt) : bt.goal === "leader" ? "bring down " + bt.e.name : bt.units.filter((q) => q.team === "e").length > 1 ? "defeat everybody" : "defeat " + bt.e.name}{skyOf(bt) && <> · <span className="tc-sky" tabIndex={0} data-hint={skyOf(bt).n + "|" + skyOf(bt).d}>{skyOf(bt).n.toLowerCase()}</span></>}</span></div>

@@ -226,7 +226,7 @@ export function beginWar(c, L, forcedEnemy, great, withMe) {
   const canon = greatWarAt(c.year);
   if (def.fixed && !targets.length) {
     buildWar(c, L, {
-      name: canon ? "The " + ORDINALS[canon.no - 1] + " Great Ninja War" : ERA.war,
+      name: canon ? "The " + ORDINALS[canon.no - 1] + " Great Ninja War" : ERA.id === "naruto" && c.year < 995 ? "The War against " + def.enemyName : ERA.war,
       great: true, champs: def.champs, blurb: def.blurb,
       withMe: (def.withMe || []).filter((k) => k !== c.village && villageExists(c, k)),
       foes: [{

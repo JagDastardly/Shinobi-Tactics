@@ -66,4 +66,4 @@ export function cultureLook(seed, o) {
   if (l.legs === "guards" && ["boots", "tall"].includes(l.feet)) l.feet = "sandals"; if (l.coat !== "none") l.over = "none"; if (l.mask !== "none" && l.beard !== "none") l.beard = "stubble"; Object.assign(l, layerColours(l, r)); if (o.rank >= 3 && D.vest && r.p(75)) Object.assign(l, { coat: "none", under: "none" }, D.vest);
   if (l.hat === "hood" && ["cat"].includes(l.mask)) l.mask = "none"; if (l.mark === "shade" && ["wide", "large", "round", "open", "lashes"].includes(l.eyes)) l.eyes = "tired"; l.band = o.vid; const out = { ...mend(l), band: MARKED[o.vid] || o.vid }; return o.civil ? unbound(out) : out;
 }
-const MARKED = { yuki: "blank" };
+const MARKED = {};

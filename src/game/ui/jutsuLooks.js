@@ -129,6 +129,7 @@ Cell Activation|light|-|#f0c86a
 Delicate Illness Extraction|water|-|#8fb0e0
 Chakra Transfusion|chakra|-|#7fb8ea
 Yang Touch|light|-|#e6c877
+Face of Youth|smoke|-|#f3c6b8
 Creation Rebirth|ink|-|#b08ae0
 Strength of a Hundred Seal|seal|-|#b08ae0
 Poison Extraction|poison|-|#8e5fb0

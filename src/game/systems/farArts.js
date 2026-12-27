@@ -36,7 +36,7 @@ const UP = { typhoon: { nin: 4, cha: 3 }, tempest: { nin: 5, cha: 3 }, glass: { 
 const KIND = { yinyang: ["legend", 60], meteor: ["rare", 54], tempest: ["rare", 52], wound: ["hard", 38], twin: ["hard", 44] }, STAT = { typhoon: "cha", tempest: "nin", glass: "con", meteor: "cha", yinyang: "gen", smoke: "con", ketsu: "gen", wild: "con", wound: "gen", twin: "con" };
 Object.entries(FAR).forEach(([id, F]) => {
   const [k, pw] = KIND[id] || ["hard", 48]; PATHS[id] = F;
-  ROADS[id] = { k, pw, power: "far", look: 0.3, stern: id === "yinyang" ? 15 : k === "rare" ? -14 : 8, step: 5, goes: 3, from: id === "wound" ? 10 : 16, ask: STAT[id], near: () => 6,
+  ROADS[id] = { k, pw, power: "far", look: 0.3, stern: id === "yinyang" ? 21 : k === "rare" ? -10 : 11, step: 5, goes: 3, from: id === "wound" ? 10 : 16, ask: STAT[id], near: () => 6,
     can: (c) => !(c.far || {})[nameOf(id)] && !c.canonId && (before(c, id) || met(c, id).every(Boolean)), has: (c) => !!(c.far || {})[nameOf(id)], head: (c) => (before(c, id) ? 0.2 : 0),
     grant: (c, L) => {
       c.far = { ...(c.far || {}), [nameOf(id)]: c.year }; c.farKin = { ...(c.farKin || {}), [id]: (c.farKin || {})[id] || c.year }; if (F.nat && !(c.natures || []).includes(F.nat)) c.natures = (c.natures || []).concat([F.nat]);

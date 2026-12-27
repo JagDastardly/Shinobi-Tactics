@@ -3,7 +3,7 @@
      note(c, k, data)     writes one down: { k: kind, y: year, a: your age, ...data }
      seen(c, k, years)    the ones of a kind, newest first, no older than so many years
      placeOf(c)           a town or a road in your country, for something that happened outside the walls
-   Kinds: job (pl, who, t, r) · hurt (pl, who) · kill (who) · death (who, how) · wed (who) · born (who) · rank (to) · broke (who) ·
+   Kinds: job (pl, who, t, r) · jobs (pl, n, to) · hurt (pl, who) · kill (who, first, n) · death (who, how) · wed (who) · born (who) · rank (to) · broke (who) ·
    kept (who) · spared (who) · refused (what) · fed (who) · taught (who, what) · hostage (who, where) · rescue (who) · dog (who, what) */
 export const PLACES = {
   konoha: ["Tanzaku", "Shukuba", "Otafuku", "the Naka river", "the southern post road", "Hikage pass", "the Tani border", "Degarashi harbor"],
@@ -17,9 +17,24 @@ const KEEP = 170;
 const BIG = ["kill", "death", "wed", "born", "rank", "broke", "hostage", "rescue"];
 const draw = (l) => l[Math.floor(Math.random() * l.length)];
 export const placeOf = (c) => draw(PLACES[c.village] || PLACES.konoha);
+/* A long life has hundreds of missions and fights. They are kept in few lines: the people you killed in one year are one entry with a
+   number (n), and missions that are older than ten years are one entry for each place (k: "jobs"). Before 22 they pushed out weddings and
+   childhood, because the oldest entry went first when there was no room left */
+const sameYear = (F, y) => F.find((x) => x.k === "kill" && x.y === y && !x.first);
+export function fold(c) {
+  const F = c.facts || [], out = [], year = {}, road = {};
+  F.forEach((x) => {
+    if (x.k === "kill" && !x.first && x.y < c.year) { const q = year[x.y]; if (q) { q.n = (q.n || 1) + (x.n || 1); return; } out.push((year[x.y] = x)); return; }
+    if ((x.k === "job" && x.pl && c.year - x.y > 10) || x.k === "jobs") { const q = road[x.pl]; if (q) { q.n += x.n || 1; q.to = Math.max(q.to, x.to || x.y); return; } out.push((road[x.pl] = { k: "jobs", y: x.y, a: x.a, pl: x.pl, n: x.n || 1, to: x.to || x.y })); return; }
+    out.push(x);
+  });
+  c.facts = out; return out;
+}
 export function note(c, k, data) {
-  const F = (c.facts = c.facts || []); F.push({ k, y: c.year, a: c.age, ...(data || {}) });
-  if (F.length > KEEP) { const i = F.findIndex((x) => !BIG.includes(x.k)); F.splice(i >= 0 ? i : 0, 1); } return F[F.length - 1];
+  let F = (c.facts = c.facts || []); const e = { k, y: c.year, a: c.age, ...(data || {}) };
+  if (k === "kill" && !e.first) { const q = sameYear(F, c.year); if (q) { q.n = (q.n || 1) + 1; return q; } }
+  F.push(e); if (F.length > KEEP) F = fold(c);
+  if (F.length > KEEP) { let i = F.findIndex((x) => !BIG.includes(x.k)); if (i < 0) i = F.findIndex((x) => x.k === "kill" && !x.first); F.splice(i >= 0 ? i : 0, 1); } return e;
 }
 export const seen = (c, k, years) => (c.facts || []).filter((x) => x.k === k && (years === undefined || c.year - x.y <= years)).reverse();
 export const lastOf = (c, k, years) => seen(c, k, years)[0] || null;

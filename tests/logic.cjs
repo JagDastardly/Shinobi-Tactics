@@ -34,13 +34,14 @@ const BAD = /undefined|NaN|\[object|\bnull\b|\bthe the\b|  |\b[Aa] [aeiou][a-z]{
   /* ---------- scenes: every scene, both genders, every choice ---------- */
   const problems = []; let n = 0; const lines = new Set();
   Object.keys(g.Sc.SCENES).forEach((k) => { for (const gender of ['m', 'f']) for (let v = 0; v < 24; v++) { for (let i = 0; i < 5; i++) {
-    const c = life({ gender, age: k.startsWith('child:') ? 8 : 24, rank: k.startsWith('child:') ? 1 : 3 }); const L = []; const s = { k, y: c.year };
+    const c = life({ gender, age: k.startsWith('child:') ? 8 : 24, rank: k.startsWith('child:') ? 1 : 3 }); const L = []; const s = { k, y: c.year }; if (k === 'street:room') c.spouse = null;
     if (/^arc:|^old:/.test(k)) { const p = c.team[v % 2]; const [, a, st] = k.split(':'); p.arc = { k: a, step: Number(st) || 0, next: 0, f: { vid: 'suna', ...(v & 2 ? { signed: 1, open: 1, clear: 1, pass: 1, free: 1, lent: 1 } : {}), ...(v & 4 ? { lied: 1, sold: 1, trained: 1 } : {}) } }; s.name = p.name; if (k === 'old:squad' || k === 'old:foe') { p.f = { r: 40, s: 40 };  c.gone = [Object.assign(c.team.splice(v % 2, 1)[0], { leftY: c.year - 9, rogue: !!(v & 2) })]; } }
     else if (k.startsWith('rival:')) { s.name = c.rival.name; c.rival.rel = v & 2 ? 70 : 20; } else if (k.startsWith('sp:')) s.name = c.spouse.name;
     else if (k.startsWith('kid:')) { s.name = c.kids[0].name; c.kids[0].path = v & 2 ? 'civilian' : 'shinobi'; c.kids[0].lean = v & 4 ? 'own' : 'duty'; c.kids[0].gender = v & 1 ? 'f' : 'm'; }
     else if (/^(kidway|killer):/.test(k)) { Object.assign(s, { name: c.kids[0].name, by: 'Hyuga', how: v, dead: 'Mika Subject', since: c.year - 3 }); c.kids[0].gender = v & 1 ? 'f' : 'm'; c.kids[0].age = 9; c.teach = [null, 'hard', 'safe', 'race'][v % 4]; c.ryo = v & 2 ? 90000 : 0; }
     else if (k === 'contract:seen') Object.assign(s, { n: 'Goro Abe', name: 'Goro Abe' });
     else if (k.startsWith('night:')) { const f = { n: 'Hyuga', kind: v & 1 ? 'feud' : 'rivalry', since: c.year - 9, why: v & 2 ? 'a broken betrothal' : '' }; Object.assign(s, { by: 'Hyuga', f }, k === 'night:two' ? { two: 'Uchiha', g: { n: 'Uchiha', kind: 'rivalry', since: c.year - 20 } } : {}); c.ryo = v & 2 ? 90000 : 0; }
+    else if (k.startsWith('reg:')) { const g = v & 1 ? 'f' : 'm'; Object.assign(c, { village: 'kiri', age: k === 'reg:last' ? 11 : 14, rank: k === 'reg:last' ? 1 : 2, reg: { y: c.year - 2, place: 12, list: [{ n: 'Kenta Oda', g, f: 0, a: 14, s: 30 }], owe: v & 2 ? 2 : 0, marks: v & 4 ? [{ y: c.year - 1, by: 'Kenta Oda', at: 'arm' }] : [], w: { hunt: 4, blade: 4, guard: 4, rule: 4, med: 4 } } }); if (k === 'reg:last') c.reg = null; Object.assign(s, { pn: k === 'reg:office' ? c.team[0].name : 'Kenta Oda', g, s: 28, above: v & 1, w: ['hunt', 'blade', 'guard', 'rule', 'med'][v % 5] }); }
     else if (/^(custom|feast):/.test(k)) Object.assign(s, { pn: 'Kenta Oda', g: v & 1 ? 'f' : 'm', per: 'loyal' });
     else if (k.startsWith('child:')) { c.child = { t: {}, seen: [], friend: { name: 'Yuki Abe', gender: 'f', rel: 60, alive: true } }; Object.assign(s, { pn: 'Kenta Oda', fn: 'Kenta', g: 'm', per: 'loyal' }); if (k === 'child:promise') s.name = 'Yuki Abe'; }
     else if (k.startsWith('heir:')) { c.letter = { from: 'A Parent', t: 'Go home.', y: 960 }; c.heirlooms = [{ k: 'coat', n: 'a coat', from: 'A Parent' }]; }
@@ -67,6 +68,7 @@ const BAD = /undefined|NaN|\[object|\bnull\b|\bthe the\b|  |\b[Aa] [aeiou][a-z]{
     if (k === 'paper:day') { c.age = 8; c.inborn = [['Fire'], ['Wind', 'Water'], ['Earth', 'Fire', 'Lightning'], ['Fire', 'Wind', 'Lightning', 'Earth', 'Water']][v % 4]; c.natures = c.inborn.slice(); }
     if (k === 'keep:oath') { c.clan = 'Nara'; c.team[0].name = 'Ren Akimichi'; c.team[1].name = 'Aiko Yamanaka'; }
     c.scenes = [s];
+    if (k === 'snow:coal') { c.homeland = 'yuki'; c.village = 'yuki'; c.noSnow = undefined; c.snowEnd = undefined; }
     try { if (g.Sc.SCENES[k].ok && !g.Sc.SCENES[k].ok(c, s)) { problems.push([k, i, 'was never shown']); continue; } const d = g.Sc.SCENES[k], p = g.Sc.personOf(c, s.name); const list = g.Sc.val(d.a, c, s, p); if (i >= list.length) continue;
       const shown = [g.Sc.val(d.head, c, s, p), g.Sc.val(d.t, c, s, p), g.Sc.val(d.d, c, s, p), g.Sc.val(list[i].t, c, s, p), g.Sc.val(list[i].s, c, s, p) || ''];
       g.Sc.answerScene(c, L, s, i); n += 1; if (!L.length) problems.push([k, i, 'says nothing']);

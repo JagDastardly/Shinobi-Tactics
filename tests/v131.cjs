@@ -42,11 +42,11 @@ const { open } = require('./lib/harness.cjs');
   T('X4 one place is open at a time, across the full width', (await page.$$('.v13-place.is-open')).length === 1 && !!(await page.$('.v13-place.is-open[data-place="train"]')));
 
   /* ---------- the streets ---------- */
-  if (!(await cardBtn('streets', '^See who is about$'))) { await cardBtn('streets', '^(Walk through|The whole street)$'); await wait(300); await clear(); await dest('Explore'); await cardBtn('streets', '^See who is about$'); }
+  if (!(await cardBtn('streets', '^See who is about$'))) { await cardBtn('streets', '^Take a walk$'); await wait(300); await clear(); await dest('Explore'); await cardBtn('streets', '^See who is about$'); }
   await wait(250);
   await cardBtn('streets', 'Stop by$'); await wait(300);
   sv = await save();
-  T('X5 stopping by somebody happens on the street card', (sv.c.folk.list || []).some((f) => f.seen === sv.c.year) && /Seen this year/.test(await card('streets')), (await card('streets')).slice(0, 200));
+  T('X5 stopping by somebody happens on the street card', (sv.c.folk.list || []).some((f) => f.seen === sv.c.year) && /Seen this year/i.test(await card('streets')), (await card('streets')).slice(0, 200));
 
   /* ---------- your people, on Character ---------- */
   await inject("const c=s.c; c.actions=4; c.dilemma=null; c.team=[{ name: 'Kaito Mori', alive: true, rel: 30, per: 'the quiet one' }, { name: 'Emi Sato', alive: true, rel: 64, per: 'the loud one' }];");
@@ -132,7 +132,7 @@ const { open } = require('./lib/harness.cjs');
   await inject("const c=s.c; c.dilemma=null; c.actions=4; c.rank=4; c.rankName='Jonin'; const ap=(c.folk.list||[]).find((f) => f.role==='apprentice'); ap.req='teach'; ap.rank=0; ap.age=11; ap.bond=40; ap.root=null;");
   await dest('Explore');
   await cardBtn('streets', '^See who is about$'); await wait(250);
-  const helped = await cardBtn('streets', '^Help .*teach them a technique');
+  const helped = await cardBtn('streets', '^Help .*show (him|her) a technique');
   await wait(300);
   sv = await save();
   const ap = sv.c.folk.list.find((f) => f.role === 'apprentice');
@@ -141,7 +141,7 @@ const { open } = require('./lib/harness.cjs');
   await inject("const c=s.c; c.dilemma=null; const ap=c.folk.list.find((f) => f.role==='apprentice'); ap.age=12; ap.rank=0;");
   await ageOnce(); await settle();
   sv = await save();
-  const grad = (sv.c.chron || []).find((x) => x.cause === (aroot && aroot.id) && /taught them/.test(x.txt));
+  const grad = (sv.c.chron || []).find((x) => x.cause === (aroot && aroot.id) && /taught (him|her)/.test(x.txt));
   T('A2 when they graduate, the record ties it to you', !!grad, grad && grad.txt);
 
   /* ---------- a world something else started half-built ---------- */

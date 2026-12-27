@@ -5,6 +5,7 @@
      chanceOf(c, q, i)      the chance on the button. It is the chance that is rolled
      answerCase(c, q, i)    → the next state. q.fight is set when it has come to blows, q.end when it is over
      endCase(c, L, q)       pays, writes it down, and remembers who asked for it */
+import { scrollFrom } from "./practice.js";
 import { CASES } from "../data/cases.js";
 import { STORIES } from "../data/lore.js";
 import { eraOf, freshName } from "../data/shinobi.js";
@@ -56,7 +57,7 @@ const client = (c, q, how) => { if (!q.by) return; c.clients = (c.clients || [])
 export function endCase(c, L, q) {
   const x = caseOf(q), k = pick(q.used || ["int"]), how = q.end; const pay = Math.round(rr(PAY[x.r][0], PAY[x.r][1]) * landPayMult(c) * (how === "good" ? 1 : how === "mixed" ? 0.7 : 0.25) / 100) * 100;
   c.jobNow = { t: x.t, r: x.r, pl: q.pl }; c.missions += 1; c.ryo += pay; c.stats[k] = cl(c.stats[k] + (how === "bad" ? 1 : rr(1, 3))); c.standing = cl(c.standing + (how === "good" ? STAND[x.r] : how === "mixed" ? Math.ceil(STAND[x.r] / 2) : -2)); if (q.hurt) c.health = cl(c.health - q.hurt, 3); if (how === "good" && x.r !== "D") c.solved = (c.solved || 0) + 1;
-  done(c, x.id); client(c, q, how); P(L, x.t + ". " + endText(c, q) + " +" + money(pay), how === "good" ? "e" : how === "mixed" ? "g" : "b"); freed(c, L, q, how);
+  done(c, x.id); client(c, q, how); P(L, x.t + ". " + endText(c, q) + " +" + money(pay), how === "good" ? "e" : how === "mixed" ? "g" : "b"); if (how === "good") scrollFrom(c, L, x.r, x.t); freed(c, L, q, how);
 }
 /* it came to a fight, and the fight decided it */
 export const fightFor = (c, q) => { const x = caseOf(q); return [q.fight, { type: "mission", key: x.r === "D" ? "C" : x.r, story: { t: x.t, i: "", e: q.fight, pay: PAY[x.r] }, caseQ: { ...q, end: null }, aim: x.id + ":" + (q.step - 1) }, 0, q.lines[q.lines.length - 1].t]; };

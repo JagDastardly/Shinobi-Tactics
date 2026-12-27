@@ -197,7 +197,7 @@ scenes({
     ],
   },
   "arc:best:1": {
-    head: " said, and went back to training alone.", t: (c, s, p) => F(p) + " comes back different",
+    head: "YOUR TEAM", t: (c, s, p) => F(p) + " comes back different",
     d: (c, s, p) => F(p) + " took a posting nobody wanted, in the mountains, and has come back with a scar through one eyebrow and a way of standing that you do not recognise. “I found somebody to teach me,” " + they(p) + " says. “I would like you to see it, before I use it on you.”",
     a: [
       { t: "Ask to be taught it too", e: (c, L, s, p) => { bond(p, 12); c.stats.spd = cl(c.stats.spd + 3); c.stats.tai = cl(c.stats.tai + 2); go(c, p, 2, 4, { shared: true }); P(L, F(p) + " looked at you as if you had given " + them(p) + " something, and then taught you until your arms would not lift.", "g"); } },

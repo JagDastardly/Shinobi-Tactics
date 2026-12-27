@@ -74,7 +74,7 @@ export function deckActions(game) {
         : "Somebody decides what happens to them",
       onClick: () => benchAct("open"), disabled: c.actions < 1,
       badge: c.bench && c.bench.incoming ? "!" : (c.bench && c.bench.seat && (c.bench.docket || []).filter((x) => !x.done).length) || null },
-    (c.rank >= 3 || c.daimyoSeat) && { id: "court", grp: "do", icon: "rule", tone: T.gold, label: c.daimyoSeat ? "The " + c.daimyoSeat.land : "The Court", sub: c.daimyoSeat ? "You rule the country \u00b7 unrest " + (c.daimyoSeat.unrest || 20) : "Favour " + ((c.court && c.court.favour) || 0) + " \u00b7 the seat above the village", onClick: () => setModal("court"), disabled: c.actions < 1, badge: c.daimyoSeat ? "DAIMYO" : null },
+    (c.rank >= 3 || c.daimyoSeat) && { id: "court", grp: "do", icon: "rule", tone: T.gold, label: c.daimyoSeat ? "The " + c.daimyoSeat.land : "The Court", sub: c.daimyoSeat ? "You rule the country \u00b7 unrest " + (c.daimyoSeat.unrest || 20) : "Talk to the people around the daimyo, and ask for help.", onClick: () => setModal("court"), badge: c.daimyoSeat ? "DAIMYO" : null },
     { id: "villageroll", grp: "know", icon: "path", label: "The Village Roll", sub: "Who holds which rank, and who is strongest", onClick: () => setModal("villageroll") },
     { id: "records", grp: "know", icon: "records", label: "Kage and Ages", sub: "Kage lines, eras, the world", onClick: () => setModal("records") },
     { id: "bounty", need: "duty", grp: "do", icon: "bounty", label: "Bounty Board", sub: (ORGS[c.era] ? ORGS[c.era].n + " and " : "") + "missing-nin", onClick: () => setModal("bounty"), disabled: c.rank < 2 },

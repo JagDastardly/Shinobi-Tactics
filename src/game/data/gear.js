@@ -6,7 +6,7 @@ export const STAT_SHORT = { atk: "attack", nin: "ninjutsu", gen: "genjutsu", def
 export const GEAR_PERKS = {
   serrated: "Physical hits may open a wound.", venom: "Physical hits may poison.", edge: "Everything hits harder while they are bleeding.", keen: "More critical hits.",
   weight: "Your hits cost them more composure.", thirst: "Physical hits give you back 5 chakra.", riposte: "Guard against a physical attack and you answer it.", wall: "Your guard takes two thirds instead of half.",
-  ward: "You start every fight behind a shield.", calm: "Landing a hit steadies you.", breath: "Focus gives 10 more chakra.", quick: "Your first item each turn is free.", last: "Once a fight, a blow that would kill you leaves you at 1 HP.",
+  ward: "You start every fight behind a shield.", calm: "Landing a hit steadies you.", breath: "Focus gives 10 more chakra.", quick: "Your first item each turn is free.", carry: "You can bring one more technique to a fight.", last: "Once a fight, a blow that would kill you leaves you at 1 HP.",
 };
 const G = (id, n, slot, cost, rank, v, perk, d) => ({ id, n, slot, cost, rank, v, perk: perk || null, d, kind: "gear" });
 export const GEAR = [
@@ -42,6 +42,7 @@ export const GEAR = [
   G("clawset", "Climbing Claws", "hands", 72000, 3, { atk: 8 }, "serrated", "Sold for climbing."),
   G("puppetrings", "String-puller's Rings", "hands", 96000, 4, { nin: 9, read: 8 }, "quick", "Ten of them. You wear six."),
   G("bell", "Two Small Bells", "charm", 12000, 1, { read: 5, poise: 4 }, null, "You have never let anybody take them."),
+  G("scrollcase", "Scroll Case", "charm", 60000, 3, { nin: 2 }, "carry", "Your notes about one more technique, always at hand."),
   G("beads", "Prayer Beads", "charm", 28000, 2, { poise: 12 }, null, "One is a different colour. Nobody remembers why."),
   G("necklace", "Crystal Necklace", "charm", 130000, 4, { ck: 25, hp: 15 }, null, "They say it is cursed. It is only sad."),
   G("photograph", "Squad Photograph", "charm", 6000, 1, { poise: 7 }, null, "Four people squinting. You keep it dry."),

@@ -16,7 +16,8 @@ import { SUMMONS } from "../data/lore.js";
 import { P, STAT_KEYS, cl, learn, money, pick, power, roll, rr, trainNature } from "../core/helpers.js";
 import { FORBIDDEN } from "../battle/forms.js";
 import { BEAST_ACTS, SCROLL_PRICE, scrollList, scrollTag } from "../powers/arts.js";
-import { studyPace } from "../core/growth.js";
+import { choose, studyNeed, upgrade } from "../core/practice.js";
+import { aim, drill, readScroll, sellScroll, studyOn } from "../systems/practice.js";
 import { gainWord, ready } from "../data/training.js";
 import { lucky, unlucky } from "../core/luck.js";
 import { owes } from "../systems/beaten.js";
@@ -37,11 +38,12 @@ export function doTrain(game, reg) {
     Object.entries(reg.s).forEach(([k]) => {
       const g = trainGain(c, reg, k) * (breakthrough ? 2 : 1);
       c.stats[k] = cl(c.stats[k] + g);
-      parts.push(gainWord(c, k, g));
+      if (g > 0) parts.push(gainWord(c, k, g));
     });
     c.yr.reg = c.yr.reg || {}; c.yr.reg[reg.id] = (c.yr.reg[reg.id] || 0) + 1;
     c.health = cl(c.health - (reg.risky ? rr(1, 4) : rr(0, 1)));
     const onPath = reg.spec && reg.spec === c.specialty;
+    if (!parts.length) { P(L, reg.n + ": you were too tired to learn anything from it. Practicing a technique would still work.", "n"); return; }
     P(L, reg.n + ": " + parts.join(", ") + (breakthrough ? ". You had a breakthrough, and it counts twice." : onPath ? " This is what you are best at, so it goes faster." : ""), breakthrough ? "e" : "g");
     if (reg.risky && unlucky(c, 8)) { const d = rr(5, 12); c.health = cl(c.health - d); P(L, "You trained with a live blade and were wounded. −" + d + " health.", "b"); }
   });
@@ -166,40 +168,26 @@ export function buyScroll(game, name) {
 
 export function availableJutsu(game, c) { return open(c, { ready: true }).map((x) => x[0]); }
 
-/* you choose what you are working on, and it takes as long as it takes */
-export function studyPick(game, name) {
-  const { studyPick, commit, spend, setModal } = game;
+/* what you work on. Choosing costs nothing, because a little of it happens every year by itself. A Training action goes much further */
+export function studyPick(game, name, only) {
+  const { commit, spend, setModal } = game; if (!MOVES[name]) return;
+  if (only) { commit((c) => aim(c, name)); return; }
   commit((c, L) => {
-    if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; }
-    const mv = MOVES[name];
-    if (!mv) return;
-    const tier = mv.tier || 2;
-    if (!c.study || c.study.name !== name) c.study = { name, put: 0, since: c.year };
-    /* your predecessor's notes are worth more than any tutor in the village */
-    const inArchive = !!(c.legacy && (c.legacy.jutsu || []).includes(name));
-    const effort = Math.round((6 + c.stats.int * 0.16 + c.stats.con * 0.20
-      + (c.specialty && mv.kind === c.specialty ? 5 : 0)
-      + (c.natures.includes(mv.nature) ? 5 : 0)) * (inArchive ? 1.9 : (c.shown || {})[name] ? 1.25 : 1) * studyPace(c)); c.yr = c.yr || {}; c.yr.study = (c.yr.study || 0) + 1;
-    c.study.put += effort;
-    const need = 18 + tier * 16;
-    if (c.study.put >= need) {
-      const nm = c.study.name;
-      c.study = null; if (c.shown) delete c.shown[nm];
-      learn(c, L, nm, inArchive
-        ? "You had " + c.legacy.from + "'s own notes on it, in their own hand, and it came in half the time. " + nm + " is yours."
-        : "It took " + Math.max(1, c.year - (c.study ? c.study.since : c.year)) + " and it is yours: " + nm + ".");
-      c.stats.int = cl(c.stats.int + 1);
-    } else {
-      const pct = Math.round((c.study.put / need) * 100);
-      P(L, pick([
-        "You have practiced " + name + " for a year. You know the seals, but the technique still does not work.",
-        "You are closer to " + name + " than you were, but it does not work reliably yet.",
-        name + " is beginning to work. You are " + pct + "% of the way there.",
-      ]) + (inArchive ? " " + c.legacy.from + " left notes on this one, and they are the only reason it is going this fast." : ""), "n");
-      if (tier >= 4 && unlucky(c, 18)) { const d = rr(3, 9); c.health = cl(c.health - d); P(L, "The technique went wrong while you were practicing. −" + d + " health.", "b"); }
-    }
+    if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; } c.yr = c.yr || {}; c.yr.study = (c.yr.study || 0) + 1; const tier = MOVES[name].tier || 2;
+    if (studyOn(c, L, name, 1)) return; P(L, "You worked on " + name + ", and are " + Math.min(99, Math.round((c.study.put / studyNeed(name)) * 100)) + "% of the way there.", "n");
+    if (tier >= 4 && unlucky(c, 18)) { const d = rr(3, 9); c.health = cl(c.health - d); P(L, "The technique went wrong while you were practicing. −" + d + " health.", "b"); }
   });
-  setModal(null);
+  setModal("study");
+}
+/* one Training action on a technique that you know, the one that is practiced every year, an upgrade, and scrolls (systems/practice.js) */
+export function artDo(game, kind, a, b) {
+  const { commit, spend } = game;
+  commit((c, L) => {
+    if (kind === "drill") { if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; } c.yr = c.yr || {}; c.yr.work = (c.yr.work || 0) + 1; drill(c, L, a); }
+    if (kind === "focus") c.focus = c.focus === a ? null : a;
+    if (kind === "up" && choose(c, a, b)) P(L, "You changed " + a + ": " + upgrade(b).n + ". " + upgrade(b).d, "e");
+    if (kind === "read") readScroll(c, L, a); if (kind === "sell") sellScroll(c, L, a);
+  });
 }
 
 /* ---------- the great shinobi wars ---------- */

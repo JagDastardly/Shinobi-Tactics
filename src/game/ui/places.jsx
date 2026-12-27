@@ -5,6 +5,8 @@ import { sheets } from "./stage.js";
 import { dk, limb, lock, lt, oval, scissors, smooth } from "./paper.js";
 import { boxy, cliff, house, lantern, pine, tower, wood } from "./placeParts.js";
 import { ERA_SKY, ERAS } from "./eras.js";
+import { drawLand, drawTown } from "./town.js";
+import { drawRoom } from "./rooms.js";
 
 const FRONT = {
   /* somewhere to try a technique: a stretch of packed earth */
@@ -35,7 +37,7 @@ const FRONT = {
 };
 Object.assign(FRONT, ERAS);
 const SKY = { ...ERA_SKY, border: "stone", market: "dusk", underworld: "ash", village: "night", hideout: "night", closed: "ash", land: "leaf" };
-export const HOME = { konoha: "day", suna: "sand", kiri: "mist", kumo: "snow", iwa: "stone", ame: "mist" };
+export const HOME = { konoha: "day", suna: "sand", kiri: "mist", kumo: "snow", iwa: "stone", ame: "mist", yuki: "snow" };
 export const homeSky = (c) => (c.rogue || c.missing ? "night" : HOME[c.village] || HOME[c.hv] || "day");
 /* place: one of FRONT. sky: which hills are behind it */
 /* each village builds its own way: tiles, walls, and what stands in the middle */
@@ -46,5 +48,14 @@ export function PlacePicture({ place, sky, faces, className, style }) {
     const cv = ref.current; if (!cv) return undefined; let last = ""; const go = () => { const w = cv.clientWidth, h = cv.clientHeight; if (w < 8 || h < 8) return; const z = Math.min(1.5, window.devicePixelRatio || 1), key = [w, h, sky, place].join(); if (key === last) return; last = key; cv.width = Math.round(w * z); cv.height = Math.round(h * z); const g = cv.getContext("2d"); g.setTransform(z, 0, 0, z, 0, 0); const S = sheets(w, h, sky || SKY[place] || "day", z); S.list.forEach((q) => g.drawImage(q, -S.pad, 0, w + S.pad * 2, h)); if (FRONT[place]) FRONT[place](scissors(g, Math.max(h, 170)), w, h, BUILD[sky] || BUILD.day, sky, g, men.current); };
     go(); if (typeof ResizeObserver === "undefined") return undefined; const R = new ResizeObserver(go); R.observe(cv); return () => R.disconnect();
   }, [place, sky, who]);
+  return <canvas ref={ref} className={className} aria-hidden style={{ display: "block", width: "100%", height: "100%", ...(style || {}) }} />;
+}
+/* a village, or a room in it, as core/building.js describes it. room: 1 for the inside, land: 1 for the country alone. faces: the mountain over Konohagakure */
+export function TownPicture({ built, room, land, faces, className, style }) {
+  const ref = useRef(null), men = useRef(null), key = JSON.stringify([built, room ? 1 : land ? 2 : 0, faces || 0]); men.current = [built, faces];
+  useEffect(() => {
+    const cv = ref.current; if (!cv) return undefined; let last = ""; const go = () => { const w = cv.clientWidth, h = cv.clientHeight; if (w < 8 || h < 8) return; const z = Math.min(1.5, window.devicePixelRatio || 1), k = w + "," + h; if (k === last) return; last = k; cv.width = Math.round(w * z); cv.height = Math.round(h * z); const g = cv.getContext("2d"); g.setTransform(z, 0, 0, z, 0, 0); (room ? drawRoom : land ? drawLand : drawTown)(g, w, h, { ...men.current[0], faces: men.current[1] || [] }); };
+    go(); if (typeof ResizeObserver === "undefined") return undefined; const R = new ResizeObserver(go); R.observe(cv); return () => R.disconnect();
+  }, [key]); // eslint-disable-line
   return <canvas ref={ref} className={className} aria-hidden style={{ display: "block", width: "100%", height: "100%", ...(style || {}) }} />;
 }

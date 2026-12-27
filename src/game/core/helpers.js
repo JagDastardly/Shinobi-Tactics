@@ -44,7 +44,9 @@ export const givenName = (g, avoid) => {
   return pick(pool.length ? pool : g === "f" ? F_NAMES : M_NAMES);
 };
 
-export const takenGiven = (c) => [c.name.split(" ")[0]].concat((c.kids || []).map((k) => k.name.split(" ")[0])).concat(c.spouse ? [c.spouse.name.split(" ")[0]] : []);
+/* everybody whose name would be confusing a second time: the street, the slate at the harbor, the two who serve under you, and whoever has left */
+const around = (c) => [].concat((c.folk || {}).list || [], ((c.reg || {}).list || []).map((x) => ({ name: x.n })), (c.cmd || {}).team || [], c.gone || [], c.sensei || [], c.sibling || [], c.crush || [], c.students || [], Object.values((c.court || {}).folk || {}));
+export const takenGiven = (c) => [c.name.split(" ")[0]].concat(around(c).map((p) => String((p || {}).name || "").split(" ")[0])).concat((c.kids || []).map((k) => k.name.split(" ")[0])).concat(c.spouse ? [c.spouse.name.split(" ")[0]] : []);
 
 /* the name of somebody new who is going to be close to you: nobody else around you is called that */
 export const newName = (c, g, also) => { const no = takenGiven(c).concat((also || []).concat(c.team || [], c.child && c.child.friend ? [c.child.friend] : [], c.child && c.child.foe ? [c.child.foe] : [], c.rival ? [c.rival] : []).map((p) => String(p.name || "").split(" ")[0])); let n = randName(g); for (let i = 0; i < 12 && no.includes(n.split(" ")[0]); i++) n = randName(g); return n; };
@@ -109,7 +111,7 @@ export const maxCK = (c) => Math.round(45 + c.stats.cha * 1.4 + c.stats.con * 0.
 
 
 export function newChar(name, gender, vid, clanName, eraId, otsuEye) {
-  const v = VILLAGES.find((x) => x.id === vid), cult = { v: 1, vid }; world({ cult }); /* who lives here, from the first name on */
+  const v = VILLAGES.find((x) => x.id === vid), cult = { v: 1, vid }; world({ cult, art: 2 }); /* who lives here, from the first name on */
   let clan;
   if (clanName === "__random") {
     const pool = clansIn(vid);
@@ -162,7 +164,7 @@ export function newChar(name, gender, vid, clanName, eraId, otsuEye) {
     name: name || bornName(gender, clan.n), gender, village: vid, cult, land: v.land, clan: clan.n, kg, eye, beast, era: eraId || "naruto",
     age: 0, rank: 0, rankName: (ERAS.find((e) => e.id === (eraId || "naruto")).ranks || RANKS)[0], specialty: null, natures: [], summon: null, sage: false, sageType: null,
     sixPaths: false, gates: 0, curse: 0, stats, health: 100, standing: 50, infamy: 0, ryo: rr(4000, 12000),
-    jutsu: otsuBonusJutsu.slice(), otsu: otsuChakra, eyePaths: otsuEyePaths,
+    jutsu: otsuBonusJutsu.slice(), jl: {}, otsu: otsuChakra, eyePaths: otsuEyePaths,
     titles: [], missions: 0, sMissions: 0, kills: 0, wins: 0, beastsSealed: [],
     dutyLog: {}, scouted: 0, summit: null, summitOpen: null, bench: null, booked: [],
     rogue: false, bingo: null, akatsuki: false, partner: null,
@@ -172,7 +174,7 @@ export function newChar(name, gender, vid, clanName, eraId, otsuEye) {
     actions: 4, examCooldown: 0, chuninYears: 0, joninYears: 0, warYears: 0,
     gear: { weapon: null, armor: null }, perks: [], items: {}, guardBattles: 0,
     cheats: { god: false, infActions: false, oneShot: false },
-    coalition: [], founded: null, pending: null, alive: true, cause: null, gradFails: 0,
+    art: 2, hist: 2, homeland: vid, coalition: [], founded: null, pending: null, alive: true, cause: null, gradFails: 0,
     war: null, warTitles: [], defeated: [], pendingAmbush: null, mastery: {}, raid: null, destroyed: [], lineage: [], spoils: null,
     kages: {},
     rule: { built: [], allies: [], apprentice: null, successor: null },

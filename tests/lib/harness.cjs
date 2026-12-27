@@ -166,7 +166,7 @@ function helpers(page, browser, errs, opt) {
         const v = document.querySelector('.vs-wrap'); if (v) { v.click(); return; }
         const r = document.querySelector('.cx-root'); if (!r) return;
         const bs = [...r.querySelectorAll('button')].filter((b) => !b.disabled);
-        const pick = bs.find((b) => /^(Go in|Stay|Step into|Step back|Take the vest|Go home|Take it from them|Drive it off|Use it as bait)/.test(b.innerText.trim())) || bs[Math.floor(Math.random() * Math.max(1, bs.length - 1))];
+        const pick = bs.find((b) => /^(Go in|Go on to|The three parts|Fight in the matches|Stay|Step into|Step back|Take the vest|Go home|Take it from them|Drive it off|Use it as bait)/.test(b.innerText.trim())) || bs[Math.floor(Math.random() * Math.max(1, bs.length - 1))];
         if (pick) pick.click();
       });
       await wait(140);

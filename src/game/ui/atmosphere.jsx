@@ -677,9 +677,9 @@ export function atmosphere(game) {
       .v13-place.is-open { grid-column: 1 / -1; }
       .v13-irows { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 7px; margin-top: 12px; }
       .v13-irows.is-tight { grid-template-columns: minmax(0, 1fr); gap: 6px; margin-top: 10px; }
-      .v13-irow { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid; border-radius: 10px; padding: 8px 11px; background: rgba(255,255,255,.025); transition: background .14s ease, transform .14s ease; }
+      .v13-irow { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; text-align: left; border: 1px solid; border-radius: 10px; padding: 8px 11px; background: rgba(255,255,255,.025); transition: background .14s ease, transform .14s ease; }
       .v13-irow:not(:disabled):hover { background: rgba(255,255,255,.06); transform: translateY(-1px); }
-      .v13-irow-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+      .v13-irow-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 165px; }
       .v13-irow-l { font-size: 13px; font-weight: 700; line-height: 1.3; }
       .v13-irow-s { font-size: 12px; line-height: 1.35; }
       .v13-irow-r { font-size: 12px; font-weight: 800; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
@@ -758,7 +758,7 @@ export function atmosphere(game) {
       .rd-return .v13-btn { margin-top: 4px; }
       @media (max-width: 1000px) { .rd-head, .rd-way { grid-template-columns: minmax(0, 1fr); } }
       @media (max-width: 720px) { .rd-poster { grid-template-columns: minmax(0, 1fr); padding: 20px; } .rd-seal, .rd-band { display: none; } .rd-paths { grid-template-columns: minmax(0, 1fr); } .rd-wanted { font-size: 36px; } }
-      .v13-toast-wrap { position: fixed; left: 0; right: 0; top: 74px; z-index: 66; display: flex; justify-content: center; padding: 0 16px; pointer-events: none; }
+      .v13-toast-wrap { position: fixed; left: 0; right: 0; bottom: 22px; z-index: 66; display: flex; justify-content: flex-end; padding: 0 22px; pointer-events: none; }
       .v13-toast { position: relative; width: 100%; max-width: 460px; border: 1px solid; border-radius: 14px; padding: 11px 16px 12px 20px; overflow: hidden; }
       .v13-toast-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
       .v13-toast-k { font-size: 12px; letter-spacing: .3em; font-weight: 800; }

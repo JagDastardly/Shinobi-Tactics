@@ -8,6 +8,8 @@ export const MADE_OF = {
   "Ice Release": ["Water", "Wind"], "Lava Release": ["Earth", "Fire"], "Magnet Release": ["Wind", "Earth"], "Explosion Release": ["Earth", "Lightning"], "Storm Release": ["Water", "Lightning"],
   "Boil Release": ["Fire", "Water"], "Scorch Release": ["Fire", "Wind"], "Wood Release": ["Earth", "Water"], "Dust Release": ["Earth", "Wind", "Fire"], "Crystal Release": ["Earth"], "Swift Release": ["Wind", "Lightning"], "Steel Release": ["Earth", "Lightning"], "Mud Release": ["Water", "Earth"], "Typhoon Release": ["Wind"], "Tempest Release": ["Wind", "Water", "Lightning"], "Glass Release": ["Fire", "Earth", "Water"], "Meteor Release": ["Fire", "Earth", "Lightning"], "Blaze Release": ["Fire", "Lightning"],
 };
+/* the special releases of the world, without those that somebody makes later */
+export const JOINED = Object.keys(MADE_OF);
 export const partsOf = (n) => MADE_OF[n] || (BEATS[n] ? [n] : []);
 /* natures that a player made: a bloodline of their own, or two releases worked into one technique. They count as what they
    are made of, everywhere: what beats them, the ground they leave, what they set off */

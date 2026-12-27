@@ -1,5 +1,6 @@
 /* Two fighters and the arithmetic between them. No React, no save file, no screen: the same
    functions run the fight, the labels, the balance simulation and the tests. */
+import { chakraFor } from "../core/youth.js";
 import { ask } from "../systems/registry.js";
 import "../core/helpers.js"; /* load order: keep this line first */
 import { habitSet } from "./passives.js";
@@ -34,7 +35,7 @@ export const SPEC_COMBAT = {
 export function playerFighter(c) {
   const s = c.stats;
   const spec = SPEC_COMBAT[c.specialty] || { tai: 1, nin: 1, gen: 1 };
-  const VF = ask("villageFx", c) || {}, max = maxHP(c), ck = Math.round(maxCK(c) * (1 + Math.min(25, VF.ck || 0) / 100)), gp = gearPerks(c), H = habitSet(c); Object.entries(H.gp).forEach(([k, v]) => { gp[k] = (gp[k] || 0) + v; });
+  const VF = ask("villageFx", c) || {}, max = maxHP(c), ck = Math.round(maxCK(c) * (1 + Math.min(25, VF.ck || 0) / 100) * chakraFor(c)), gp = gearPerks(c), H = habitSet(c); Object.entries(H.gp).forEach(([k, v]) => { gp[k] = (gp[k] || 0) + v; });
   /* you bring the body you have. Hurt going in means less to spend */
   const hp = Math.max(1, Math.round(max * cl(0.52 + (c.health === undefined ? 100 : c.health) * 0.0055, 0.5, 1)));
   const eye = !!(c.eye && c.eye.t);
@@ -141,7 +142,9 @@ export function calcDmg(a, d, kind, pow, nature, pierce, luck) {
   base *= natMult(nature, d.nature, d.natures) * (kind === "nin" ? inHand(a.hand, nature) : 1);
   base *= rangeMult(kind, a.range || "mid");
   /* Ninjutsu used to fall behind the blade and the fist from thirty on. Measured with several seeds: npm run balance */
-  if (kind === "nin" && a.side === "p") base *= 1 + 0.22 * cl(((a.nin || 0) - 84) / 14, 0, 1);
+  if (kind === "nin" && a.side === "p") base *= 1 + 0.1 * cl(((a.nin || 0) - 45) / 30, 0, 1) + 0.13 * cl(((a.nin || 0) - 84) / 14, 0, 1);
+  /* and the fist and the blade were ahead of everything else in the hands of a grown fighter */
+  if (["tai", "ken", "wep"].includes(kind) && a.side === "p") base *= 1 - 0.11 * cl(((a.atk || 0) - 88) / 16, 0, 1); if (kind === "gen" && a.side === "p") base *= 0.91 + 0.18 * cl(((a.gen || 0) - 92) / 14, 0, 1);
   /* momentum: the one pressing the fight hits harder */
   base *= 1 + Math.max(-0.18, Math.min(0.28, (a.momentum || 0) * 0.04));
   const fm = a.form && FORMS[a.form] ? FORMS[a.form] : null;

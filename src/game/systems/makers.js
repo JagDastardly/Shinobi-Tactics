@@ -21,4 +21,4 @@ import { onHeir } from "./registry.js";
 
 tables(PLACES, LAND, BY_LAND, AIR, LANDS, SIGN, HOME, VILLAGE_ART, VSHORT, LAND_POP, INST_SEED, KNOW_SEED, VILLAGE_JUTSU, FEAST, YOUNG, STORY);
 neighbors(NEXT_TO); mapOf(MAP_POS); seatsOf(KAGE_LINE);
-onHeir("the world that somebody made", (old, nc) => { if (old.madeWorld) nc.madeWorld = old.madeWorld; if (old.simMode && !nc.simMode) nc.simMode = old.simMode; });
+onHeir("the world that somebody made", (old, nc) => { if (old.madeWorld) nc.madeWorld = old.madeWorld; if (old.risen) nc.risen = JSON.parse(JSON.stringify(old.risen)); if (old.simMode && !nc.simMode) nc.simMode = old.simMode; });

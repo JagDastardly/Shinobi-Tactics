@@ -131,6 +131,7 @@ export const VILLAGE_JUTSU = {
   taki: { name: "Hero's Water Surge", tier: 6, kind: "buff", pow: 0, cost: 40, eff: "atk", d: "The village's own secret, drunk once, and it takes years off you for an hour of being unstoppable." },
   kusa: { name: "Grass Style: Devouring Field", tier: 6, kind: "nin", pow: 128, cost: 44, eff: "burn", d: "The ground opens and closes and there is nothing left to bury." },
   yu: { name: "Boiling Spring Eruption", tier: 6, kind: "nin", pow: 126, cost: 42, eff: "burn", d: "Everything under the country is hot and under pressure, and you know where the seams are." },
+  yuki: { name: "Ice Style: White Pass", tier: 6, kind: "nin", pow: 130, cost: 44, eff: "stun", d: "You close the road through the mountains with ice and snow, and everybody who is on it stands still." },
   oto: { name: "Sound Style: Shattering Frequency", tier: 6, kind: "nin", pow: 130, cost: 44, eff: "stun", d: "A pitch that takes the fluid in the inner ear apart. They stand up and fall over and stand up." },
 };
 

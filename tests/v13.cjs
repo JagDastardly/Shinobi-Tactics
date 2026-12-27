@@ -54,12 +54,12 @@ const { open } = require('./lib/harness.cjs');
   T('N13 Advance says where it goes and what will resolve', new RegExp('Advance to ' + (y0 + 1) + ' AH').test(adv) && /When the year turns:/.test(notes), { adv, notes });
   await page.evaluate(() => document.querySelector('.v13-adv-big').click()); await wait(900); await clear();
   sv = await save(); m = await home();
-  T('N14 the year turns and the Year in review appears on Home', sv.c.year === y0 + 1 && new RegExp('LAST YEAR · ' + (y0 + 1) + ' AH').test(m), { y0, y: sv.c.year, m: m.slice(0, 260) });
+  T('N14 the year turns and the Year in review appears on Home', sv.c.year === y0 + 1 && new RegExp('NEW IN ' + (y0 + 1) + ' AH').test(m), { y0, y: sv.c.year, m: m.slice(0, 260) });
   await page.evaluate(() => { const b = document.querySelector('button[aria-label="Dismiss the year in review"]'); if (b) b.click(); }); await wait(200);
-  T('N15 the review can be dismissed', !/LAST YEAR/.test(await home()));
+  T('N15 the review can be dismissed', !/NEW IN/.test(await home()));
   await dest('Explore');
   await page.evaluate(() => { const b = [...document.querySelectorAll('.v13-adv')][0]; if (b) b.click(); }); await wait(900); await clear();
-  T('N16 advancing from any destination goes Home for the review', /LAST YEAR/.test(await home()) && !!(await page.$('.v13-hero')));
+  T('N16 advancing from any destination goes Home for the review', /NEW IN/.test(await home()) && !!(await page.$('.v13-hero')));
 
   /* ---------- the stages of a life put different things first ---------- */
   const stage = async (js) => { await inject('const c=s.c; c.dilemma=null; c.eyeAwake=null; c.scene=null; c.war=null; c.field=null; c.patrol=null; c.hit=null; c.raid=null; c.canonRun=null; c.broadcast=null; c.akatsuki=null; c.rogue=false; c.anbu=null; c.iron=null; c.actions=4; c.examCooldown=0; c.folk=null; if (c.world) c.world.disasters=[]; ' + js); await dest('Home'); };
@@ -70,7 +70,7 @@ const { open } = require('./lib/harness.cjs');
   T('S2 their Explore has the Academy and no mission desk or border', pl.includes('academy') && !pl.includes('desk') && !pl.includes('border'), pl);
   await stage("c.rank=2; c.rankName='Genin'; c.age=13; c.examCooldown=1;");
   m = await chapterTxt(); let hm = await home();
-  T('S3 a genin: a mission is waiting, and the suggestions are about the work', /A MISSION IS WAITING/.test(m) && /Take a mission/.test(m) && /OTHER ACTIVITIES/.test(hm), m);
+  T('S3 a genin: a mission is waiting, and the suggestions are about the work', /A MISSION IS WAITING/.test(m) && /Take a mission/.test(m) && /Suggested Actions/i.test(hm), m);
   await dest('Explore'); pl = await places();
   T('S4 a genin explores the mission desk and the border, not the tribunal', pl[0] === 'desk' && pl.includes('border') && !pl.includes('tribunal'), pl);
   await stage("c.rank=4; c.rankName='Jonin'; c.age=30;");
@@ -110,7 +110,7 @@ const { open } = require('./lib/harness.cjs');
   /* ---------- a spent year points at the one thing left ---------- */
   await stage("c.rank=2; c.rankName='Genin'; c.age=14; c.actions=0; c.examCooldown=1; c.cheats.infActions=false;");
   m = await chapterTxt(); hm = await home();
-  const sugL = await page.evaluate(() => [...document.querySelectorAll('.v13-sug')].map((b) => b.innerText.split('\n')[0]));
+  const sugL = await page.evaluate(() => [...document.querySelectorAll('[data-sug] h3')].map((b) => b.innerText));
   T('Y1 with no actions left, the next chapter is advancing the year, and nothing that costs an action is suggested', /THE YEAR IS SPENT/.test(m) && /Advance to/.test(m) && /no actions left this year/.test(m) && !sugL.some((x) => /^(Train|Missions|Study jutsu|Walk the border)$/.test(x)), { m, sugL });
 
   /* ---------- a fight, from Explore, through the real mission flow ---------- */

@@ -32,7 +32,7 @@ import { isPlayerNamed } from "../world/court.js";
    Times, the same prices and the same families as everything else.
    Once you have opened it, your side of the war runs month by month.
    ============================================================ */
-export const VSHORT = { konoha: "Leaf", suna: "Sand", kiri: "Mist", kumo: "Cloud", iwa: "Stone", ame: "Rain", taki: "Waterfall", kusa: "Grass", oto: "Sound", uzu: "Whirlpool", yu: "Hot Water" };
+export const VSHORT = { konoha: "Leaf", suna: "Sand", kiri: "Mist", kumo: "Cloud", iwa: "Stone", ame: "Rain", taki: "Waterfall", kusa: "Grass", oto: "Sound", uzu: "Whirlpool", yu: "Hot Water", yuki: "Snow" };
 
 /* before the villages there are only clans: the War Room speaks of clans, war bands and clan lands */
 export const preVillage = (c) => !!c && !c.founded && (!!eraOf(c).hideVillages || !villageExists(c, c.village));

@@ -1,4 +1,5 @@
 /* modals/law */
+import { Court } from "./court.jsx";
 import React from "react";
 import { SERIF, T } from "../core/theme.js";
 import { VILLAGES } from "../data/villages.js";
@@ -1342,47 +1343,7 @@ export function courtModal(game) {
         </Modal>
       );
     }
-    const canClaim = (ct.favour || 0) >= 55;
-    const canSeize = power(c) >= 70;
-    return (
-      <Modal wide title={("THE COURT OF THE " + land).toUpperCase()} accent={T.gold} onClose={() => setModal(null)}>
-        <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-3">
-          {dm ? dm.name + " rules the " + land + " and has never thrown a kunai in their life. " : "The " + land + " is ruled from a residence three days' ride from here. "}
-          The daimyo signs your village's budget, and the fastest way for a shinobi to matter at that level is to be in the room when the decisions are made.
-        </p>
-        <div style={{ ...glass(T.gold) }} className="p-3.5 mb-3">
-          <div className="flex justify-between items-baseline">
-            <div style={{ color: T.gold, fontSize: 12, letterSpacing: ".22em" }} className="font-bold">FAVOUR AT COURT</div>
-            <b style={{ color: T.gold, fontVariantNumeric: "tabular-nums" }}>{ct.favour || 0}</b>
-          </div>
-          <div style={{ height: 5, background: "rgba(0,0,0,.5)", borderRadius: 99, overflow: "hidden", marginTop: 7 }}>
-            <div className="sl-fill" style={{ width: cl(ct.favour || 0) + "%", height: "100%", background: "linear-gradient(90deg," + T.gold + "88," + T.gold + ")", borderRadius: 99 }} />
-          </div>
-          <div style={{ color: T.dim, fontSize: 12, marginTop: 6 }}>
-            {ct.post ? "You hold a post: " + (COURT_POSTS.find((x) => x.id === ct.post) || {}).n + "." : "You hold no post at court."}
-            {ct.married ? " You have married into the ruling house." : ""}
-            {" "}Fifty-five favour and they will consider you for the seat itself.
-          </div>
-        </div>
-        {!ct.post && (
-          <>
-            <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-2">TAKE A POST</div>
-            {COURT_POSTS.map((p2) => (
-              <Row key={p2.id} label={p2.n} sub={p2.d + " Requires " + rankLabel(c, p2.need.rank || 0) + (p2.need.int ? ", Intellect at " + grade(p2.need.int) : "") + (p2.need.standing ? ", standing " + p2.need.standing : "") + "."}
-                right="Apply" onClick={() => courtAct("post", p2.id)} disabled={c.actions < 1} />
-            ))}
-          </>
-        )}
-        <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mt-4 mb-2">WORKING THE COURT</div>
-        <Row label="Spend a season at court" sub="Be useful in ways nobody writes down. It is slow and it is how everyone who ever got there did it." right="+favour" onClick={() => courtAct("serve")} disabled={c.actions < 1} />
-        {!ct.married && !c.spouse && <Row label="Marry into the ruling house" sub="A cousin of the daimyo, arranged by four people who are not you. Worth twenty-five favour and a permanent seat at the table." right="Match" onClick={() => courtAct("marry")} disabled={c.actions < 1} tone={T.gold} />}
-        <div style={{ color: T.gold, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mt-4 mb-2">THE SEAT ITSELF</div>
-        <Row label="Put yourself forward for the seat" sub={canClaim ? "The court has spent years getting used to you. When the seat next falls open, they might not look past you." : "You need fifty-five favour before anyone at court would say your name in that sentence. You have " + (ct.favour || 0) + "."}
-          right={canClaim ? "Claim" : "Locked"} onClick={() => courtAct("claim")} disabled={!canClaim || c.actions < 1} tone={canClaim ? T.gold : null} />
-        <Row label="Take the country by force" sub={canSeize ? "Walk into the residence with people who answer to you. The court will call it a transition because the alternative is saying what it was." : "Requires power A. You are at " + grade(pw) + "."}
-          right={canSeize ? "+30 infamy" : "Locked"} onClick={() => courtAct("seize")} disabled={!canSeize || c.actions < 1} tone={canSeize ? T.blood : null} />
-      </Modal>
-    );
+    void dm; void pw; return <Court game={game} land={land} />;
   })());
 }
 

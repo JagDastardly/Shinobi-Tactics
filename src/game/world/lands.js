@@ -17,7 +17,7 @@ import { there } from "./incidents.js";
    things cost, what has run out, who has fled and where they went. None of it
    is a strategy layer. It is the part of the world that pays for everything
    the shinobi do, and it shows up in the prices, the paper and the Chronicle. */
-export const LAND_POP = { konoha: 420, suna: 190, kiri: 260, kumo: 300, iwa: 280, uzu: 60, ame: 110, taki: 70, kusa: 90, yu: 80, oto: 50 };
+export const LAND_POP = { konoha: 420, suna: 190, kiri: 260, kumo: 300, iwa: 280, uzu: 60, ame: 110, taki: 70, kusa: 90, yu: 80, yuki: 70, oto: 50 };
 
 export const SHORTAGES = ["rice", "steel", "medicine", "salt", "paper", "lamp oil", "horses"];
 

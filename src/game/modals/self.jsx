@@ -9,8 +9,8 @@ import { DEEDS, LV, rarityOf } from "../systems/nature.js";
 import { ON, glass } from "../ui/art.jsx";
 import { Gr, GradeBar } from "../ui/grade.jsx";
 
-const LINES = { nin: "It went off differently. Everybody in the yard turned round.", tai: "You hit the post the way you always do, and it was not there any more.", gen: "For a moment they were somewhere else, and you had not even lifted a hand.", cha: "You went to the bottom of it, as you always do, and the bottom was not there.", con: "It stopped being something you did, and became something you have.", spd: "You were already there. It took you a second to notice.", str: "The rock moved. You had only been leaning on it.", int: "It all fits. It always did. You can see the whole board." };
-export function breakThrough(game, k) { game.commit((c, L) => { const r = breakWall(c, k); if (r) P(L, LINES[k] + " " + STAT_KEYS.find((x) => x[0] === k)[1] + " is " + r.to + " now.", "e"); }); }
+const LINES = { nin: "You tried a technique that had always failed, and this time it worked.", tai: "You hit the training post harder than you ever had, and it broke.", gen: "You put an illusion on somebody who had always seen through yours.", cha: "You used all of your chakra, and found that there was more.", con: "You walked up a wall without thinking about your feet.", spd: "You caught something that you had always been too slow for.", str: "You moved a rock that nobody in your street can move alone.", int: "You understood something that you had read ten times before." };
+export function breakThrough(game, k) { game.commit((c, L) => { const r = breakWall(c, k); if (r) P(L, LINES[k] + " " + STAT_KEYS.find((x) => x[0] === k)[1] + " can grow to " + r.to + " now.", "e"); }); }
 export const readyWalls = (c) => STAT_KEYS.filter(([k]) => atWall(c, k) && !tooYoung(c, k) && wallCost(c, k) <= ((c.bt || {}).n || 0)).length;
 
 /* a trait in one word, with its colour, a mark for anybody who cannot tell the colours apart, and how strong it is */
@@ -62,7 +62,7 @@ export function rankLine(c) {
 function Guides({ c }) {
   const g = guides(c), all = Math.min(1, guidance(c)), none = !c.clan || c.clan === "Civilian-born", tips = [];
   if (!g.some(([n]) => c.sensei && n === c.sensei.name) && c.sensei && c.sensei.alive !== false) tips.push("get closer to " + c.sensei.name); if (!c.master) tips.push("find a master"); if (c.myClan) tips.push("build up your clan"); else if (!none) tips.push("rise in the clan"); else if (c.age >= 18) tips.push("found a clan, or marry into one");
-  return <div className="self-stat" data-guides={Math.round(all * 100)} style={{ border: "1px solid " + T.line, background: T.panel }}><div className="flex justify-between items-baseline"><b style={{ fontSize: 14 }}>Teachers and clan</b><span style={{ color: T.gold, fontSize: 13 }}>{all >= 0.85 ? "The best there is" : all >= 0.5 ? "Well taught" : all >= 0.2 ? "Some help" : "On your own"}</span></div>
+  return <div className="self-stat" data-guides={Math.round(all * 100)} style={{ border: "1px solid " + T.line, background: T.panel }}><div className="flex justify-between items-baseline"><b style={{ fontSize: 14 }}>Teachers and clan</b><span style={{ color: T.gold, fontSize: 13 }}>{all >= 0.85 ? "The best there is" : all >= 0.5 ? "Well taught" : all >= 0.2 ? "Some help" : g.length ? "Very little help" : "On your own"}</span></div>
     <span style={{ display: "block", height: 6, borderRadius: 9, background: T.line, overflow: "hidden", margin: "6px 0" }}><i style={{ display: "block", height: "100%", width: Math.round(all * 100) + "%", background: T.gold }} /></span>
     <span style={{ color: T.soft, fontSize: 13 }}>{g.length ? "Every skill grows faster because of " + g.map((x) => x[0]).join(", ").replace(/^The /, "the ").replace(/, The /g, ", the ") + "." : "Nobody is teaching you, so everything grows slowly."}{tips.length && all < 0.85 ? " To grow faster: " + tips.join(", ") + "." : ""}</span></div>;
 }

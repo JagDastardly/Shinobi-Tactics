@@ -10,6 +10,7 @@ import { choosePlan, planHit, planMult, planTurn, shaken } from "./plans.js";
 import { lvlOf } from "../world/calendar.js";
 import { personFor } from "../combat/foes.js";
 import { faceFor } from "../ui/figures.js";
+import { opensEye } from "../ui/eyeArt.js";
 import { ageOfMate } from "../systems/cell.js";
 import { allyOf, comingOf } from "../systems/party.js";
 
@@ -77,7 +78,7 @@ export const COMPANIONS = [
 export const companions = (c, ctx) => { const l = COMPANIONS.map((f) => f(c, ctx || {}) || []), hired = l[1]; const rest = l[0].slice(0, 3 - hired.length).concat(hired, l.slice(2).flat()); return rest.slice(0, 3); };
 /* who stands with the leader, by who the leader is */
 const FOLLOW = { bandit: ["thug", "bandit"], thug: ["bandit"], genin: ["genin"], chunin: ["genin", "chunin"], hunter: ["chunin"], puppet: ["puppet"], swordsman: ["chunin", "genin"], missing: ["bandit", "chunin"], akatsuki: ["missing"], jonin: ["chunin"], guard: ["chunin"], samurai: ["samurai"], beast: ["beast"], kage: ["guard", "jonin"] };
-const ALONE = ["proving", "chunin", "exam", "coup", "waytop", "waykage", "clanchallenge", "bench", "trial", "warden", "madara"];
+const ALONE = ["proving", "register", "chunin", "exam", "coup", "waytop", "waykage", "clanchallenge", "bench", "trial", "warden", "madara"];
 
 /* what somebody is called goes with how strong they are: an S beside a Kage is no Genin */
 const titleFor = (k, lv) => ENEMIES[["genin", "chunin", "jonin"].includes(k) ? (lv >= 62 ? "jonin" : lv >= 44 ? "chunin" : "genin") : k].name;
@@ -140,7 +141,7 @@ export function float(b, u, text, kind) { b.seq += 1; b.fx.push({ n: b.seq, id: 
 const REACH = { mark: 5, pressure: 3, bluff: 6, sleep: 2, readall: 99, coldall: 99, current: 99 };
 const feels = (b, u, m, op, x, y) => { const far = REACH[m.op], l = far ? b.units.filter((d) => d.team !== u.team && alive(d) && !d.gone && dist(d, u) <= far) : m.op === "courage" ? b.units.filter((d) => d.team === u.team && alive(d) && !d.gone) : []; return l.length ? l.slice(0, 8).map((d) => [d.x, d.y]) : [op.tile || m.aim && m.aim.a !== "self" ? [x, y] : [u.x, u.y]]; };
 /* mv: the technique, so that the screen can draw what it is made of */
-export function flash(b, tiles, col, kind, from, m) { b.seq += 1; b.fx.push({ n: b.seq, tiles, col, kind, from, ...(m ? { mv: { name: m.name, kind: m.kind, nature: m.nature || null, tier: m.tier || 2, eff: m.eff || null, roles: m.roles || rolesOf(m), tint: m.tint, made: m.made, look: m.look, house: m.house, step: m.step, op: m.op, aim: { a: kind === "wall" ? "one" : kind, dash: !!(m.aim && m.aim.dash) } } } : {}) }); }
+export function flash(b, tiles, col, kind, from, m) { b.seq += 1; b.fx.push({ n: b.seq, tiles, col, kind, from, ...(m ? { mv: { name: m.name, lv: m.lv || 0, ups: m.ups, kind: m.kind, nature: m.nature || null, tier: m.tier || 2, eff: m.eff || null, roles: m.roles || rolesOf(m), tint: m.tint, made: m.made, look: m.look, house: m.house, step: m.step, op: m.op, aim: { a: kind === "wall" ? "one" : kind, dash: !!(m.aim && m.aim.dash) } } } : {}) }); }
 export const colourOf = (m) => (m.nature ? NC[m.nature] || "#e2b24a" : m.kind === "gen" ? "#b47fe0" : m.kind === "heal" ? "#6fcf97" : ["tai", "ken", "wep"].includes(m.kind) ? "#f0e6cf" : "#e2b24a");
 
 /* ---------- the ground, tile by tile ---------- */
@@ -227,7 +228,7 @@ export function judge(b) {
   if (q === "lost") { b.over = true; b.win = false; b.active = null; b.how = "lost"; say(b, b.quest.name + " went down. The mission has failed.", "b"); return true; }
   if (q === "won") { b.over = true; b.win = true; b.active = null; b.how = b.quest.k; team(b, "e").forEach((u) => { u.gone = true; u.left = true; }); say(b, (b.quest.aim || {}).end || QUESTS[b.quest.k].end, "e"); return true; }
   if (!team(b, "e").length || (b.goal === "leader" && (boss.gone || boss.bound))) { b.over = true; b.win = true; b.active = null; if (team(b, "e").length) { say(b, "With " + boss.name + " down, the rest of them look at each other, and go.", "g"); team(b, "e").forEach((u) => { u.gone = true; }); } if (boss.bound) say(b, boss.name + " is coming with you.", "g"); if (b.quest) { const t = QUESTS[b.quest.k].left(b); if (t) say(b, t, "e"); } say(b, "The fight is over. You have won.", "e"); return true; }
-  if (h.down && !team(b, "p").some((u) => !u.ghost && u.kind !== "civil")) { b.over = true; b.win = false; b.active = null; say(b, "You are down, and nobody on your side is standing.", "b"); return true; }
+  if (h.down && !team(b, "p").some((u) => !u.ghost && u.kind !== "civil")) { b.over = true; b.win = false; b.active = null; say(b, "You are down, and nobody who can fight is left on your side.", "b"); return true; }
   return false;
 }
 
@@ -246,7 +247,10 @@ export function perform(b, u, m, x, y, o) {
   if (u.weaving && !m.free && knows(u, "Control:A2") && u.weaving.paid) { u.ck = Math.min(u.ckMax, u.ck + u.weaving.paid); float(b, u, "+" + u.weaving.paid + " CHAKRA", "word"); }
   if (u.team === "p") { priceOf(b, u, m, E.cost === undefined ? m.cost || 0 : E.cost, true); u.ck -= cost; } u.paid = m.kind === "buff" ? 0 : cost; if (aimOf(m, u).r) facing(u, x, y); if (m.wait) { const w = WAITS(u, m); if (w) u.wait = w; }
   if (!m.free) { if (u.two > 0) u.two -= 1; b.acted = !(u.two > 0); } u.weaving = u.weaving && m.free ? u.weaving : null; b.casts = b.casts.filter((c) => c.kind || c.u !== u.id);
-  if (me) { const r = ULT_RULES[m.name]; if (r) { u.used[m.name] = (u.used[m.name] || 0) + 1; if (r.cd) u.cool[m.name] = r.cd + 1; } }
+  /* eyes that rested are open from the first technique that needs them. An illusion needs a Sharingan as well, if somebody has one */
+  if (!u.awake && (u.lookAwake || (/ Uchiha$/.test(u.name || "") && !u.lookData)) && (opensEye(m, u.eyeMoves) || (m.kind === "gen" && !(u.eyeMoves || []).length))) { u.awake = true; const w = ((u.lookAwake || {}).eyeKind || {}).k; if (u.hero) say(b, w === "own" ? "You open the eyes of your clan." : "You open your Sharingan.", "e"); }
+  if (me) { const k = m.base || m.name; b.cast = { ...(b.cast || {}), [k]: ((b.cast || {})[k] || 0) + 1 }; } /* practice, see systems/practice.js */
+  if (me) { const r = m.rule || ULT_RULES[m.name]; if (r) { u.used[m.name] = (u.used[m.name] || 0) + 1; if (r.cd) u.cool[m.name] = r.cd + 1 - (m.soon || 0); } }
   if ((isBig(m) || m.big) && !swift && !E.kill && ["nin", "gen"].includes(m.kind)) { u.weaving = { move: m, acc: E.acc, paid: cost }; b.casts.push({ u: u.id, m, x, y, acc: E.acc, left: CAST_TICKS }); say(b, u.name + " begins " + m.name + ". The ground under it is already humming.", u.team === "p" ? "e" : "b"); float(b, u, "WEAVING", "word"); return null; }
   if (me) { const v = view(b, u, b.e); pay(v, m); v.log.forEach((l) => b.log.push(l)); stash(b, v); }
   release(b, u, m, x, y, E); return null;

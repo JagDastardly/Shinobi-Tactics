@@ -1,4 +1,5 @@
 /* modals/people */
+import { eveningBlock, guests } from "../systems/evenings.js";
 import { NAMED_ID_BY_NAME } from "../data/shinobi.js";
 import { fitMates, whyNot } from "../actions/people.js";
 import React from "react";
@@ -38,6 +39,8 @@ export function peopleModal(game) {
   const { modal, accent, setModal, c, folkUi, socialize, look } = game;
   return (modal === "people" && (
     <Modal title="PEOPLE YOU KNOW" accent={accent} onClose={() => setModal(null)}>
+      <Row label="Everybody, living and dead" sub="Look at anybody whom you know or have heard of, and go on to whoever belongs to them." right="Open" onClick={() => look({ all: 1 })} />
+      {c.age >= 6 && <Row time="people" label="Invite Everybody" sub={"One evening for all of the people who are close to you" + (guests(c).length > 1 ? ": " + guests(c).slice(0, 4).map((x) => x.n.split(" ")[0]).join(", ") + (guests(c).length > 4 ? " and " + (guests(c).length - 4) + " more" : "") : "") + "."} right={eveningBlock(c) || "1 People action"} disabled={!!eveningBlock(c)} onClick={() => socialize("evening")} />}
       <div className="lk-people">{[{ k: "you", n: c.name, l: lookOfLife(c) }].concat(c.spouse && c.spouse.alive !== false ? [{ n: c.spouse.name, l: faceFor(c, c.spouse), p: c.spouse, title: "Your " + (c.gender === "f" ? "husband" : "wife") }] : [], (c.kids || []).filter((k) => !k.dead).map((k) => ({ n: k.name, l: { ...faceFor(c, k), ...(k.age < 12 ? { hat: "none", carry: "none" } : {}) }, p: k, title: "Your child, " + k.age })), (c.team || []).filter((t) => t.alive).map((t) => ({ n: t.name, l: faceFor(c, t), p: t, who: "mate" })), c.sensei && c.sensei.alive ? [{ n: c.sensei.name, l: faceFor(c, c.sensei), p: c.sensei, title: "Your " + TT(c, "sensei") }] : [], c.rival ? [{ n: c.rival.name, l: faceFor(c, c.rival), p: c.rival, title: "Your rival" }] : []).slice(0, 10).map((q, i) => { const id = q.p && NAMED_ID_BY_NAME[q.p.name]; const pic = <><Figure look={q.l} w={58} h={88} /><span className="lk-n">{q.n.split(" ")[0]}</span></>; return q.p ? <button key={i} data-person={q.n} onClick={() => look({ p: { ...q.p, look: q.l }, id, who: q.who, title: q.title })} aria-label={"About " + q.n} data-hint={"Inspect|Look properly at " + q.n + "."}>{pic}</button> : <figure key={i}>{pic}</figure>; })}</div>
       <Row label={c.rogue ? "The people you left behind" : "Walk through " + folkVillageName(c)}
         sub={c.rogue ? "After dark, if you are quick and nobody sees you." : (c.folk ? c.folk.list.filter((f) => folkReq(f)).length + " of them could use your help. " : "") + "The people who live there: the cook, the teacher, the smith, the old soldier and the rest."}
@@ -558,57 +561,6 @@ export function studentsModal(game) {
             <Row label="Teach one of them what you know" sub="Pick your best and hand them something of yours. They keep it for good." right="+10 to 18" onClick={() => studentAct("pass")} disabled={c.actions < 1 || !live.length} tone={T.gold} />
           </>
         )}
-      </Modal>
-    );
-  })());
-}
-
-export function folkModal(game) {
-  const { modal, c, accent, setModal, folkUi } = game;
-  return (modal === "folk" && (() => {
-    const F = c.folk;
-    const tier = fameTier(c);
-    const Vn = folkVillageName(c);
-    const statName = (k) => (STAT_KEYS.find((x) => x[0] === k) || [k, k])[1];
-    const bondWord = (b) => (b >= 80 ? "like family" : b >= 60 ? "close" : b >= 35 ? "friendly" : b >= 15 ? "knows you" : "barely knows you");
-    return (
-      <Modal wide title={c.rogue ? "THE PEOPLE YOU LEFT" : Vn.toUpperCase()} accent={accent} onClose={() => setModal(null)}>
-        <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-3">
-          {c.rogue
-            ? "You cannot walk these streets in daylight any more. You can still see people after dark if you are quick, and if nobody recognises you."
-            : "In the street you are " + FAME_WORD[tier] + ". Stopping by costs nothing, once a year each. Helping with what they ask takes an action."}
-        </p>
-        {!F && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">Nobody here knows you yet.</div>}
-        {F && F.list.map((f) => {
-          const R2 = FOLK_ROLES[f.role];
-          const r = c.rogue ? null : folkReq(f);
-          const seen = f.seen === c.year;
-          const up = f.bond >= R2.perk;
-          return (
-            <div key={f.id} style={{ background: T.panel2, border: "1px solid " + (up ? T.gold + "66" : T.line), borderRadius: 12 }} className="p-3 mb-2 sl-folk">
-              <div className="flex justify-between items-start gap-2">
-                <div className="min-w-0">
-                  <div className="font-bold text-sm">{f.name} <span style={{ color: T.dim, fontWeight: 500 }}>{"·"} {R2.s}{f.role === "apprentice" && f.rank ? " (" + ["", "genin", "chunin", "jonin"][f.rank] + ")" : ""} {"·"} {f.age}</span></div>
-                  <div style={{ color: T.dim, fontFamily: SERIF, fontSize: 12 }}>{cap(preVillage(c) ? R2.pre : R2.n)}.</div>
-                </div>
-                <button onClick={() => folkUi("visit", f.id)} disabled={seen}
-                  style={{ flexShrink: 0, background: seen ? "transparent" : accent + "22", border: "1px solid " + (seen ? T.line : accent), color: seen ? T.dim : accent, borderRadius: 99, fontSize: 12 }}
-                  className="px-3 py-1 font-bold sl-folk-visit">{seen ? "Seen this year" : c.rogue ? "Visit after dark" : "Stop by"}</button>
-              </div>
-              <div className="flex items-center gap-2 mt-2">
-                <div style={{ flex: 1 }}><Bar v={f.bond} max={100} col={up ? T.gold : accent} h={5} /></div>
-                <span style={{ color: up ? T.gold : T.dim, fontSize: 12 }}>{bondWord(f.bond)}</span>
-              </div>
-              <div style={{ color: up ? T.gold : T.dim, fontSize: 12 }} className="mt-1">{up ? "✓ " + R2.pd : "At " + R2.perk + ": " + R2.pd}</div>
-              {r && (
-                <div className="mt-2">
-                  <Row label={r.n} sub={r.d + (r.stat ? " " + statName(r.stat) + " " + grade(c.stats[r.stat]) + ", about " + Math.round(patrolOdds(c, r.stat, r.dc)) + "%." : r.fight ? " A fight." : "")}
-                    right="Help" onClick={() => folkUi("help", f.id)} disabled={c.actions < 1} tone={r.min >= 3 ? T.gold : accent} />
-                </div>
-              )}
-            </div>
-          );
-        })}
       </Modal>
     );
   })());

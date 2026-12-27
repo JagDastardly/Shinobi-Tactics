@@ -4,7 +4,7 @@
      readAll(text)     what is in a file, or null: { lives: [...], keys, at, app }
      replaceAll(b)     the file instead of what is here. Either all of it is written or nothing changes
      addAll(b)         the lives go to free places, and the rest is joined with what is here: nobody loses anything
-   The launcher (launcher/) reads the same file. */
+   The launcher (launcher/) reads the same file, and the file that it keeps for points, clothes and options can be brought in as well. */
 import { SAVE_KEY, SLOTS, putInSlot, readSaveText } from "./save.js";
 import { PATCHES } from "../data/patches.js";
 
@@ -14,7 +14,10 @@ export function everything() { const out = {}; keys().forEach((k) => { out[k] = 
 /* what is in a slot, in the few words a list needs */
 const brief = (raw, n) => { const s = readSaveText(raw); return s ? { n, name: s.c.name, age: s.c.age, year: s.c.year, alive: s.c.alive !== false, s } : null; };
 export function readAll(text) {
-  let b; try { b = JSON.parse(text); } catch (e) { return null; } if (!b || b.game !== "shinobi-tactics" || b.kind !== "all" || !b.keys || typeof b.keys !== "object") return null;
+  let b; try { b = JSON.parse(text); } catch (e) { return null; }
+  /* the launcher's own file "Points, clothes and options.json" is only the keys, without anything around them */
+  if (b && !b.game && !b.c && typeof b === "object" && !Array.isArray(b) && Object.keys(b).length && Object.keys(b).every((k) => k.startsWith(PRE) && typeof b[k] === "string")) b = { game: "shinobi-tactics", kind: "all", keys: b };
+  if (!b || b.game !== "shinobi-tactics" || b.kind !== "all" || !b.keys || typeof b.keys !== "object") return null;
   const good = {}; Object.keys(b.keys).forEach((k) => { if (k.startsWith(PRE) && typeof b.keys[k] === "string") good[k] = b.keys[k]; }); if (!Object.keys(good).length) return null;
   return { keys: good, at: b.at || "", app: String(b.app || ""), lives: SLOTS.map((n) => (good[slotKey(n)] ? brief(good[slotKey(n)], n) : null)).filter(Boolean) };
 }

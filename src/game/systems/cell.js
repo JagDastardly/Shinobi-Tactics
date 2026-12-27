@@ -9,6 +9,7 @@
      c.cell   { since, until, tension: { k, a, b, step, next }, over: { y, why } }
      c.pairs  [{ who, n, y }]                            techniques made by two people
    What happens because of all this is systems/cellScenes.js. The limits it keeps to are measured by tools/squads.mjs. */
+import { NAME_MAX } from "../core/text.js";
 import { lvlOf } from "../world/calendar.js";
 import { aheadOf, mostAt } from "../core/grown.js";
 import { P, cl, pick, power, roll, rr } from "../core/helpers.js";
@@ -130,7 +131,7 @@ function calm(c, p, n) { const t = c.cell && c.cell.tension; if (t && (t.a === p
 /* ---------- a technique two people made ---------- */
 export const pairBlock = (c, p) => ((c.pairs || []).some((x) => x.who === p.name) ? "You have one already" : (p.rel || 0) < 72 ? "Needs their trust at 72" : respectOf(p) < 55 ? "Needs their respect at 55" : (p.with || 0) < 5 ? "Fight beside each other a few more times first" : c.rank < 3 ? "You are both too new for it" : null);
 export function makePair(c, L, name, n) {
-  const p = cellOf(c).find((x) => x.name === name); if (!p || pairBlock(c, p) || !hasTime(c, "own")) return false; const nm = String(n || "").trim().slice(0, 32) || PAIR_NAMES[mindOf(c, p).role][0];
+  const p = cellOf(c).find((x) => x.name === name); if (!p || pairBlock(c, p) || !hasTime(c, "own")) return false; const nm = String(n || "").trim().slice(0, NAME_MAX) || PAIR_NAMES[mindOf(c, p).role][0];
   c.pairs = (c.pairs || []).concat([{ who: p.name, n: nm, y: c.year, k: mindOf(c, p).role }]); warm(c, p, 6); addRespect(p, 4); P(L, "You and " + F(p) + " worked on it together for most of a year. You call it " + nm + ".", "e"); return true;
 }
 export const PAIR_NAMES = { blade: ["Two Blades", "The Closing Gate"], medic: ["Hands and Heart", "Second Breath"], caster: ["Twin Seals", "Weather for Two"], scout: ["Flush and Strike", "The Long Way Round"] };

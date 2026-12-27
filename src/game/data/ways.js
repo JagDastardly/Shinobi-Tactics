@@ -92,6 +92,7 @@ export const TURNS = {
   "custom:kumo": [t("climb", 1, "you chose the best fighter of your class as your partner"), t("squad", 1, "you chose your best friend as your partner, and lost"), t("climb", 1, "you asked to fight alone against two others")],
   "custom:ame": [t("mercy", 2, "you brought food to an injured soldier in a pipe"), t("duty", 1, "you told an adult about an injured soldier in a pipe"), t("learn", 1, "you asked an injured soldier about the world outside")],
   "custom:taki": [t("defy", 1, "you showed the secret way into the village to a friend"), t("hidden", 1, "you kept the secret way into the village to yourself"), t("honest", 1, "you told a friend that you could not show them the secret way")],
+  "custom:yuki": [t("mercy", 1, "you gave your dry socks to a child in the snow"), t("endure", 1, "you kept a child warm behind a wall of snow until morning"), null],
   "custom:oto": [t("climb", 1, "you let a man from the laboratory make you stronger"), t("honest", 1, "you asked a man from the laboratory what had happened to the last child"), t("defy", 1, "you said no to a man from the laboratory")],
   "feast:kiri": [t("endure", 1, "you put a light on the water for your own dead"), t("defy", 2, "you put a light on the water for a man whom the village had executed"), t("mercy", 1, "you gave the last light to a child who had come alone")],
   "feast:suna": [t("defy", 1, "you had the puppets make fun of the council"), null, null],

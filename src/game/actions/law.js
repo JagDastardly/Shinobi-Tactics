@@ -1,4 +1,5 @@
 /* actions/law */
+import { challengeQuick, cover, duelBlock, help, inform, nearOf, onSlate, setSlate, signs } from "../systems/register.js";
 import { ask } from "../systems/registry.js";
 import { VILLAGES } from "../data/villages.js";
 import { NAMED, freshName, killNamed, newsItem } from "../data/shinobi.js";
@@ -15,9 +16,10 @@ import { chron, echo } from "../world/chronicle.js";
 import { addTitle, handOverSeat, kageOrdinal, kageWordFor } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { homeName, vName2 } from "../world/incidents.js";
-import { P, cl, learn, money, pick, power, roll, rr } from "../core/helpers.js";
+import { P, cl, learn, money, pick, power, randName, roll, rr } from "../core/helpers.js";
 import { bookName } from "../powers/arts.js";
 import { COURT_POSTS } from "../world/court.js";
+import { askBlock, claimBlock, ensureCourt, leavePost, petition, rulerOf, season, talk } from "../systems/daimyoCourt.js";
 
 /* ---------- walking into the Kage Summit ---------- */
 export function summitAct(game, kind, arg) {
@@ -897,67 +899,69 @@ export function kageCrisis(game, c, L, cs, what) {
 }
 
 
+/* the slate of Kirigakure (systems/register.js) */
+export function regAct(game, kind, arg) {
+  const { c, commit, startBattle, setModal } = game; if (kind === "slate") { commit((c2, L) => setSlate(c2, L, arg)); return; } if (!onSlate(c)) return;
+  if (kind === "fight") { const x = nearOf(c).find((q) => q.n === arg.n); if (!x || duelBlock(c, arg.t)) return; if (arg.t === "hit") { commit((c2, L) => challengeQuick(c2, L, x.n, "hit")); return; } if (arg.t === "death" && !signs(c, x)) return; setModal(null); startBattle("chunin", { type: "register", who: x, terms: arg.t, lvl: x.s, vid: "kiri", rules: { solo: true } }, 0, x.n + " has read the paper, " + (arg.t === "death" ? "and has signed it as you have. " : "and nods. ") + "The registrar steps back.", { name: x.n, title: "Place " + x.place + " on the slate" }); return; }
+  commit((c2, L) => { if (kind === "quick") challengeQuick(c2, L, arg.n, arg.t); else if (kind === "help") help(c2, L); else if (kind === "tell") inform(c2, L, arg); else if (kind === "cover") cover(c2, L, arg); });
+}
 export function courtAct(game, kind, arg) {
-  const { courtAct, commit, spend, V, stageInvestiture, setModal } = game;
+  const { c, commit, spend, V, stageInvestiture, setModal } = game;
+  if (kind === "look") { if (!c.court || !c.court.folk || c.court.at !== c.village || c.court.dm !== rulerOf(c)) commit((c2, L) => { ensureCourt(c2, L); }); return; }
+  if (kind === "talk") { commit((c2, L) => { spend(c2, "people"); talk(c2, L, arg); }); return; }
+  if (kind === "leave") { commit((c2, L) => leavePost(c2, L)); return; }
+  if (kind === "ask") { if (askBlock(c, arg)) return; commit((c2, L) => { spend(c2); petition(c2, L, arg); }); return; }
+  if (kind === "claim" && claimBlock(c)) return;
   commit((c, L) => {
     spend(c);
     const land = V ? V.land : c.land;
-    if (!c.court) c.court = { favour: 0, post: null, years: 0 };
+    ensureCourt(c, L);
     const dm = c.daimyo && c.daimyo[c.village] ? c.daimyo[c.village] : null;
     if (kind === "post") {
       const p2 = COURT_POSTS.find((x) => x.id === arg);
       if (!p2) return;
       const okRank = c.rank >= (p2.need.rank || 0);
       const okStat = (!p2.need.int || c.stats.int >= p2.need.int) && (!p2.need.standing || c.standing >= p2.need.standing);
-      if (!okRank || !okStat) { P(L, "You applied to the court. They looked at your file, saw what is in it, and said no.", "b"); return; }
+      if (!okRank || !okStat) { P(L, "You applied for a post at court, and were refused because you do not have the rank or the learning for it yet.", "b"); return; }
       if (roll(cl(30 + c.standing * 0.4 + c.stats.int * 0.25, 8, 88))) {
         c.court.post = p2.id; c.court.favour = cl(c.court.favour + p2.favour);
         addTitle(c, p2.n);
         P(L, "You have been given a post at court: " + p2.n + ". " + p2.d, "e");
         newsItem(c, c.name + " has been appointed " + p2.n + " to the Daimyo of the " + land + ".", "THE COURTS");
       } else P(L, "You applied for the post at court, and it went to somebody whose family the court already knew.", "b");
-    } else if (kind === "serve") {
-      const g = rr(5, 11) + Math.round(c.stats.int / 22) + (c.court.post ? 4 : 0);
-      c.court.favour = cl(c.court.favour + g);
-      c.court.years = (c.court.years || 0) + 1;
-      c.ryo += rr(20000, 70000);
-      P(L, pick([
-        "A season at court. You said little, remembered everything, and were seen agreeing with the right people.",
-        "You settled a dispute between two merchant houses without either of them losing face. The daimyo heard about it.",
-        "You spent the year being useful in ways nobody writes down. Favour at court is " + c.court.favour + ".",
-      ]), "g");
+    } else if (kind === "serve") { season(c, L);
     } else if (kind === "marry") {
       if (roll(cl(18 + c.court.favour * 0.5 + c.standing * 0.2, 4, 80))) {
         c.court.married = true; c.court.favour = cl(c.court.favour + 25);
-        const nm = freshName(c, null);
-        c.spouse = { name: nm, rel: rr(50, 75) };
-        P(L, "You have married into the court. " + nm + " is a cousin of the daimyo and the arrangement was made by four people who were not you.", "e");
+        const sg = c.gender === "f" ? "m" : "f", nm = randName(sg);
+        c.spouse = { name: nm, rel: rr(50, 75), gender: sg, alive: true, age: Math.max(18, c.age + rr(-4, 4)) };
+        P(L, "You have married into the court. " + nm + " is a cousin of the daimyo, and both families have agreed to it.", "e");
         newsItem(c, c.name + " has married into the ruling house of the " + land + ".", "NOTICES", true);
-      } else P(L, "The match was declined. Politely, in writing, by somebody's secretary.", "b");
+      } else P(L, "The family of the daimyo has declined the match in a polite letter.", "b");
     } else if (kind === "claim") {
-      const odds = cl(c.court.favour * 0.55 + c.standing * 0.2 + (c.court.married ? 20 : 0) + (c.rank >= 6 ? 12 : 0) - 15, 2, 82);
+      const heir = c.court.folk.h, odds = cl(c.court.favour * 0.45 + heir.trust * 0.2 + c.standing * 0.2 + (c.court.married ? 20 : 0) + (c.rank >= 6 ? 12 : 0) - 15, 2, 82);
       if (roll(odds)) {
         c.daimyoSeat = { land, vid: c.village, since: c.year, tax: 0, unrest: 20, years: 0, how: "named" };
         addTitle(c, "Daimyo of the " + land);
         c.standing = 100;
         if (c.daimyo) c.daimyo[c.village] = { name: c.name };
-        P(L, "The old daimyo died without an heir anyone could agree on, and the court had spent ten years getting used to you. You are Daimyo of the " + land + ".", "e");
+        P(L, (dm ? dm.name : "The daimyo") + " gave up the seat. " + heir.name + ", the heir, " + (heir.trust >= 55 ? "asked the court to choose you instead" : "had too few friends at court") + ", and you are Daimyo of the " + land + " now.", "e");
         newsItem(c, c.name + " has been named Daimyo of the " + land + ", a shinobi in the feudal seat, which has not happened before in living memory.", "THE COURTS", true);
         stageInvestiture(c, { title: "Daimyo of the " + land, seat: land, how: "named", line: "It is the first time that a shinobi rules there, and many at court are against it." });
-      } else { c.court.favour = cl(c.court.favour - 12); P(L, "The court closed ranks. They chose a cousin nobody likes over a shinobi everybody fears.", "b"); }
+      } else { c.court.favour = cl(c.court.favour - 12); P(L, "You put yourself forward for the seat, and the court refused. " + (heir.trust < 55 ? heir.name + ", the heir, spoke against you." : "Most of them do not want a shinobi to rule."), "b"); }
     } else if (kind === "seize") {
       const odds = cl(power(c) * 0.5 + (c.rank >= 6 ? 15 : 0) - (c.court.favour * 0.1), 10, 88);
       if (roll(odds)) {
         c.daimyoSeat = { land, vid: c.village, since: c.year, tax: 1, unrest: 55, years: 0, how: "seized" };
         addTitle(c, "Daimyo of the " + land); c.infamy = cl(c.infamy + 30);
         if (c.daimyo) c.daimyo[c.village] = { name: c.name };
-        P(L, "You walked into the residence with the people who answer to you and walked out with the country. The guards stood aside.", "e");
+        P(L, "You walked into the residence with people who follow you, and the guards did not fight for the daimyo. You rule the " + land + " now.", "e");
         newsItem(c, "The Daimyo of the " + land + " has been replaced by " + c.name + ". The court is describing it as a transition.", "THE COURTS", true);
         stageInvestiture(c, { title: "Daimyo of the " + land, seat: land, how: "seized", line: "The seat was taken by force, and nobody at court has dared to say so." });
-      } else { c.health = cl(c.health - rr(15, 35)); c.standing = cl(c.standing - 20); P(L, "The guard was better than you were told. You got out. Everyone knows what you tried.", "b"); }
+      } else { c.health = cl(c.health - rr(15, 35)); c.standing = cl(c.standing - 20); P(L, "You tried to take the residence, and the guards fought you off. You were hurt and got away, and everybody knows about it.", "b"); }
     }
   });
-  setModal(null);
+  if (kind !== "post") setModal(null);
 }
 
 export function daimyoAct(game, kind, arg) {

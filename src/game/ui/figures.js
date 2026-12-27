@@ -2,24 +2,26 @@
    thumb-high on the board and as tall as the screen in the mirror. data/looks.js says who has what, paper.js
    does the cutting, figureHair.js and figureFace.js do the head, and this file dresses the rest.
    One unit is somebody's whole height. Feet at 0, the top of the skull at -1. */
+import { BORN_YEAR, DEATH_YEAR } from "../world/calendar.js";
 import { clanEyes, eyesOf } from "./eyeArt.js";
 import { EYE_POWERS, OLD_POWERS } from "../data/mangekyo.js";
 import { barber } from "./figureHair.js";
 import { engrave, faceOf, hoodOf } from "./figureFace.js";
 import { overOf, signsOn, stripes, waistOf } from "./figureWear.js";
-import { dk, limb, lock, lt, oval, rnd, scissors, smooth } from "./paper.js";
+import { dk, limb, lock, lt, mix, oval, rnd, scissors, smooth } from "./paper.js";
 import { cloth } from "./figureCloth.js";
 import { folkOf } from "./figureFolk.js";
-import { homeNow } from "../core/home.js";
+import { artNow, homeNow, yearNow } from "../core/home.js";
 import { DRESS } from "../data/cultures.js";
 import { bent, underHair } from "./figureBand.js";
 import { BANDS, RAINCOAT, STANCE, unbound, shave, agedLook, isWoman, layersOf, lookFor, mend, personLook, spouseLook } from "../data/looks.js";
+import { hiddenAge, shownAge, yearsOf } from "../core/youth.js";
 import { AGES } from "../data/ages.js";
 import { falkorAge } from "../data/worn.js";
 import { SIZE, drawFalkor } from "./falkor.js";
 import { MARKS } from "../data/marks.js";
 import { VILLAGE_FOUNDED } from "../data/founded.js";
-import { kidLook, relativeLook } from "../core/kin.js";
+import { kidLook, relativeLook, sibAge } from "../core/kin.js";
 
 /* which mark somebody from there wears: a key of data/marks.js. Nothing is on the plate before the village exists */
 export const bandOf = (c, vid) => { const v = vid === undefined || vid === null ? c.village : vid; return v === c.village && c.founded ? "own" : MARKS[v] && (c.year || 0) >= VILLAGE_FOUNDED[v] ? v : "blank"; };
@@ -34,35 +36,39 @@ const memo = {}; const own = new WeakMap();
    boardPieces.js), so it must never start again: it once did, and people flashed as whoever had been cut out before them */
 const names = new WeakMap(), ids = new Map(); export const numberOf = (L) => { let n = names.get(L); if (!n) { const s = JSON.stringify(L); n = ids.get(s); if (!n) ids.set(s, (n = ids.size + 1)); names.set(L, n); } return n; };
 /* a unit on the board, or anybody with a name */
-export function lookOf(u) { let l = own.get(u); if (!l) { l = lookUp(u); own.set(u, l); } return l; }
+export function lookOf(u) { let l = own.get(u); if (!l || l.woke !== !!u.awake) { l = { ...lookUp(u), woke: !!u.awake }; own.set(u, l); } return l; }
 /* what a cut-out is kept under. Everything that changes the picture has to be in here */
 export const labelOf = (u, f, pose, r) => ["u", numberOf(lookOf(u)), f.up ? 1 : 0, f.right ? 1 : 0, pose, u.form || "", u.team, u.kind === "clone" ? "c" : "", u.look === "beastRaw" ? "b" : "", r].join();
 const AKA = new Set("akatsuki itachi kisame deidara sasori hidan kakuzu pain pein nagato konan zetsu tobi yahiko".split(" "));
-function lookUp(u) {
-  const k = [u.id || "", u.name, u.look || "", u.form || "", u.team || "", u.kind || "", u.boss ? 1 : 0, u.lvl || 0].join("|") + (u.lookData ? JSON.stringify(u.lookData) : "") + (u.young ? "y" : "") + (u.band || "") + (u.cut ? "x" : "") + "@" + (homeNow() || ""); if (memo[k]) return memo[k];
+/* how old somebody from the histories is this year. Whoever has died stays as old as they were */
+const ageThen = (id, y) => { const b = BORN_YEAR[id], e = DEATH_YEAR[id]; if (b === undefined || !y) return 0; const a = Math.min(y, e === undefined ? y : e) - b; return a > 0 && a < 110 ? a : 0; };
+function lookUp(u0) {
+  /* the same person with open eyes, once they have used them */
+  const u = u0.awake && u0.lookAwake ? { ...u0, lookData: u0.lookAwake } : u0;
+  const k = [u.id || "", u.name, u.look || "", u.form || "", u.team || "", u.kind || "", u.boss ? 1 : 0, u.lvl || 0].join("|") + (u.lookData ? JSON.stringify(u.lookData) : "") + (u.young ? "y" : "") + (u.band || "") + (u.cut ? "x" : "") + (u.awake ? "!" : "") + "@" + (homeNow() || "") + artNow() + (BORN_YEAR[u.look] !== undefined ? yearNow() : ""); if (memo[k]) return memo[k];
   const body = u.look === "beast" || u.kind === "beast" || u.look === "beastRaw" ? "beast" : u.look === "puppet" || u.kind === "puppet" ? "puppet" : "ninja"; let l = u.lookData ? { ...mend(u.lookData), band: u.lookData.band || u.band } : personLook(u.name, { rank: u.lvl >= 58 ? 4 : 2, civil: u.kind === "civil", vid: u.band });
   if (!u.lookData && u.team === "e" && !(homeNow() && DRESS[u.band] && !["bandit", "thug", "samurai", "classmate"].includes(u.look))) { /* somebody from another village wears what is worn there */ const F = FOES[(u.name || "").length % FOES.length]; l = { ...l, topC: F[0], legsC: F[1], overC: shade(F[0], -0.38), overT: shade(F[1], 0.18), underC: "#a9a096", coatC: shade(F[0], -0.3), bandC: "#5a2420" }; if (u.look === "samurai") l = { ...l, under: "none", over: "none", top: "armour", topC: "#7d322c", hat: "none", mask: "none", carry: "hip", helm: true, legs: "wide" }; if (["bandit", "thug"].includes(u.look)) l = { ...l, hat: ["none", "straw", "beanie"][(u.name || "").length % 3], top: l.top === "vest" ? "open" : l.top }; if (u.look === "classmate") l = { ...l, under: "none", over: "none", top: "tee", height: "short", coat: "none" }; if (u.look === "classmate" || u.kind === "civil") l = unbound(l); if (u.boss && u.lvl >= 85 && l.coat === "none") l = { ...l, coat: ["cloak", "haori", "high", "cape"][(u.name || "").length % 4] }; }
   if (!u.lookData) l = u.band && !["bandit", "thug"].includes(u.look) ? { ...l, band: u.band, slash: !!u.cut } : unbound(l); /* no village, no headband */
   if (!u.lookData && AKA.has(u.look)) l = { ...l, ...RAINCOAT };
   /* people from the histories are the age they were */
-  const years = AGES[u.look]; if (years && !u.lookData) l = { ...shave(agedLook(l, years), { gender: isWoman(u.name) ? "f" : "m", age: years }), kid: years < 8 ? 2 : years < 13 ? 1 : 0 };
+  const known = (u.look !== "tsunade" && ageThen(u.look, yearNow())) || AGES[u.look], years = known || (!u.lookData && body === "ninja" && u.kind !== "civil" && !["bandit", "thug", "classmate", "genin"].includes(u.look) ? yearsOf(u, yearNow(), AGES).shows : 0); if (years && !u.lookData && !(u.look && u.look === "me")) l = { ...shave(agedLook(l, years), { gender: isWoman(u.name) ? "f" : "m", age: years }), kid: years < 8 ? 2 : years < 13 ? 1 : 0 };
   if (body === "puppet") l = { ...l, skin: "#c9ad7c", hairF: "bald", hairB: "none", hat: "hood", coat: "cloak", mask: "none", eyes: "dot", mouth: "flat", beard: "none" };
   if (u.form && eyesOf({}, true, u.form)) l = { ...l, eyeKind: eyesOf({}, true, u.form) };
   if (u.young || ["classmate", "genin"].includes(u.look)) l = shave(l, { gender: "m", age: 12 });
-  if (l.eyeKind === undefined) l = { ...l, eyeKind: clanEyes(u.name, u.lvl || 0) };
+  if (l.eyeKind === undefined) l = { ...l, eyeKind: ((e) => (e && ["sharingan", "mangekyo"].includes(e.k) && !u.awake ? null : e))(clanEyes(u.name, u.lvl || 0)) };
   return (memo[k] = { ...l, body, big: u.boss && u.lvl >= 85 });
 }
 /* what the giant or the beast would look like on them: ui/worn.js */
 const wearing = (c) => { const e = c.eye || {}, p = e.mangekyo ? EYE_POWERS.concat(OLD_POWERS).find((q) => q.id === e.power) : null; return { ...(e.glow ? { glow: e.glow } : {}), ...(p && p.arm ? { arm: p.arm } : {}), ...(e.eternal || (e.mangekyo && (c.jutsu || []).includes("Perfect Susanoo")) ? { whole: 1 } : {}), ...(c.beast && c.beast.id ? { host: c.beast.id } : {}) }; };
-export const lookOfLife = (c, fight, form) => { const bare = c.rank < 2 && !c.rogue; const l0 = shave(lookFor(c), c); return { ...agedLook(l0, c.age, l0.dye), band: bandOf(c), slash: !!c.rogue && !c.founded && l0.scratch !== "no", ...(bare ? (({ hat, neck, tie }) => ({ hat, neck, tie }))(unbound(l0)) : {}), kid: c.age < 13 ? (c.age < 8 ? 2 : 1) : 0, eyeKind: eyesOf(c, fight, form), ...wearing(c), ...(c.falkor ? { petAge: falkorAge(c) } : {}), ...(!c.falkor || fight ? { pet: "none" } : {}), stance: STANCE[((c.traits || []).find((x) => STANCE[x.id]) || {}).id] || null }; };
+export const lookOfLife = (c, fight, form) => { const bare = c.rank < 2 && !c.rogue; const l0 = shave(lookFor(c), c); return { ...agedLook(l0, shownAge(c), l0.dye, true), band: bandOf(c), slash: !!c.rogue && !c.founded && l0.scratch !== "no", ...(bare ? (({ hat, neck, tie }) => ({ hat, neck, tie }))(unbound(l0)) : {}), ...((c.reg || {}).marks || []).some((m) => m.at === "arm") ? { cross: 1 } : {}, kid: c.age < 13 ? (c.age < 8 ? 2 : 1) : 0, eyeKind: eyesOf(c, fight, form), ...wearing(c), ...(c.falkor ? { petAge: falkorAge(c) } : {}), ...(!c.falkor || fight ? { pet: "none" } : {}), stance: STANCE[((c.traits || []).find((x) => STANCE[x.id]) || {}).id] || null }; };
 /* anybody a moment can be about, with the face you have seen before */
 /* a child gets the headband on the day they graduate, and not before */
 const elder = (c, p) => p === c.sensei || p === c.spouse || Object.values(c.parents || {}).includes(p) || (typeof p.age === "number" && p.age > (c.age || 0) + 5);
 const bandless = (c, p) => p.path === "civilian" || (!p.grad && ((c.kids || []).includes(p) || (typeof p.age === "number" && p.age < 12)) && !(p.path === "shinobi" && p.age >= 13)) || (c.rank < 2 && !c.rogue && c.age < 16 && !elder(c, p) && !p.grad);
 export const faceFor = (c, p) => { const l = faceOnly(c, p); return { ...(bandless(c, p) ? unbound(l) : l), band: from(c, p), slash: !!(p && p.rogue) }; };
-const faceOnly = (c, p) => { if (p === c.spouse) return agedLook(spouseLook(c), c.age); if ((c.kids || []).includes(p)) return { ...kidLook(c, p), kid: p.age < 8 ? 2 : p.age < 13 ? 1 : 0 }; if (p.mind || (c.team || []).includes(p)) return mateLook(c, p); const own = [(c.parents || {}).m, (c.parents || {}).f, c.sibling].find((q) => q && (q === p || q.name === p.name)), kin = own ? relativeLook(c, own) : null; const l = kin ? (own === c.sibling ? kin : agedLook(kin, (c.age || 0) + 26)) : p.look ? mend(p.look) : personLook(p.name, { gender: p.gender || p.g, vid: p.vid || p.fromVid }); return c.age < 13 && p !== c.sensei ? { ...l, kid: c.age < 8 ? 2 : 1 } : l; };
+const faceOnly = (c, p) => { if (p === c.spouse) return agedLook(spouseLook(c), c.age); if ((c.kids || []).includes(p)) return { ...agedLook(shave(kidLook(c, p), { gender: p.gender, age: p.age }), p.age), kid: p.age < 8 ? 2 : p.age < 13 ? 1 : 0 }; if (p.mind || (c.team || []).includes(p)) return mateLook(c, p); const own = [(c.parents || {}).m, (c.parents || {}).f, c.sibling].find((q) => q && (q === p || q.name === p.name)), kin = own ? relativeLook(c, own) : null; const l = kin ? (own === c.sibling ? agedLook(kin, sibAge(c, own) || c.age) : agedLook(kin, (c.age || 0) + 26)) : p.look ? mend(p.look) : personLook(p.name, { gender: p.gender || p.g, vid: p.vid || p.fromVid }); return c.age < 13 && p !== c.sensei ? { ...l, kid: c.age < 8 ? 2 : 1 } : l; };
 /* a teammate: the face they have always had, your age, and their own way of standing */
-export const mateLook = (c, p) => { const l = shave(p.look ? mend(p.look) : personLook(p.name, { gender: p.gender || p.g, vid: p.vid || p.fromVid }), { gender: p.gender || p.g, age: p === c.sensei ? c.age + 15 : p.age || c.age }); const y = p === c.sensei ? 40 : p.age || (p.teacher && p.year ? c.year - p.year + 17 : c.age); return { ...agedLook(l, y), kid: y < 8 ? 2 : y < 13 ? 1 : 0, band: from(c, p), slash: !!p.rogue, stance: STANCE[(p.mind || {}).temper] || null }; };
+export const mateLook = (c, p) => { const l = shave(p.look ? mend(p.look) : personLook(p.name, { gender: p.gender || p.g, vid: p.vid || p.fromVid }), { gender: p.gender || p.g, age: p === c.sensei ? c.age + 15 : p.age || c.age }); const y0 = p === c.sensei ? 40 : p.age || (p.teacher && p.year ? c.year - p.year + 17 : c.age), y = hiddenAge({ name: p.name, age: y0, clan: p.clan, spec: p.spec, temper: (p.mind || {}).temper, lvl: p.lvl }) || y0; return { ...agedLook(l, y), kid: y < 8 ? 2 : y < 13 ? 1 : 0, band: from(c, p), slash: !!p.rogue, stance: STANCE[(p.mind || {}).temper] || null }; };
 
 /* how somebody is put together: head, legs, shoulders, hips, limbs, how far apart they stand */
 const FRAME = [{ hd: 0.256, leg: 0.4, sw: 0.108, hw: 0.078, lw: 0.063, st: 0.066, neck: 0.012 }, { hd: 0.3, leg: 0.35, sw: 0.108, hw: 0.082, lw: 0.066, st: 0.06, neck: 0.008 }, { hd: 0.335, leg: 0.31, sw: 0.106, hw: 0.086, lw: 0.07, st: 0.058, neck: 0.004 }];
@@ -88,7 +94,7 @@ function dress(g, u, L, f, P, trim) {
   const K = L.kid || 0, B = FRAME[K], [, hk] = TALL[L.height] || TALL.mid, W = (WIDE[L.build] || 1) * (K ? 0.96 : 1), big = L.build === "big"; const up = !!f.up, wood = L.body === "puppet"; const hd = B.hd * hk;
   const S = scissors(g, u, { unit: u }); const cut = S.cut, t = P.t || 0; const lw = B.lw * (W > 1 ? 1 + (W - 1) * 0.7 : W), sw = B.sw * W, hw = B.hw * (big ? 1.42 : W), sh = -1 + hd + B.neck, hip = -B.leg, mid = (sh + hip) / 2, st = B.st * (big ? 1.25 : 1), d = lw / 0.05;
   const sk = L.skin, skd = dk(sk, 0.15), top = L.topC, tr = L.trimC, leg = L.legsC, co = ["medic", "kage"].includes(L.coat) ? "#f2e9d5" : L.coatC, nc = L.neckC, bandage = "#e9dfc6"; const lean = P.lunge || 0; const lx = lean * 0.05; const lay = layersOf(L);
-  const hx = 0.012 + lx * 1.2, hy = -1 + hd / 2; const H = (p) => p.map(([a, b, c]) => [hx + a * hd, hy + b * hd, c]); const R = { S, L, H, hd, up, P, kid: K, trim: trim || L.neckC, sway: Math.sin(t * 1.6) * 0.03 - lean * 0.12 }; R.roof = ["cap", "hood", "beanie", "straw", "kage"].includes(L.hat) || L.helm;
+  const hx = 0.012 + lx * 1.2, hy = -1 + hd / 2; const H = (p) => p.map(([a, b, c]) => [hx + a * hd, hy + b * hd, c]); const R = { S, L, H, hd, up, P, kid: K, trim: trim || L.neckC, sway: Math.sin(t * 1.6) * 0.03 - lean * 0.12 }; R.roof = ["cap", "hood", "beanie", "straw", "kage", "court"].includes(L.hat) || (L.fin && L.hat === "back") || L.helm;
   const F = (p, c, e) => cut(p, c, e), I = (p, c, e) => cut(p, c, { flat: 1, ...(e || {}) }), bar = (p, w, c, e) => S.strip(p, w, c, { plain: 1, ...(e || {}) }), near = (e) => ({ hold: 0.5, ...(e || {}) }); const X = (p) => p.map(([a, b, c]) => [a + lx * Math.max(0, Math.min(1, (hip - b) / (hip - sh))), b, c]);
   const crease = (p, w, c) => { if (S.fine) bar(p, [w * 0.2, w, w * 0.2], c); };
 
@@ -151,6 +157,7 @@ const tag = (x, y, a, k = 1) => { const w = 0.05 * k, h = 0.0205 * k, d = 0.005 
     if (coatArm) sleeve("", 0.94, co, co, nc); else lay.forEach((y, j) => { let q = reach[j]; if (y.over && q >= 1 && under(j) >= 0.8) q = 0.83; if (!(q > 0) || reach.slice(j + 1).some((v, n) => v >= q && !(lay[j + 1 + n].over && q >= 0.8))) return; sleeve(y.k, q, y.k === "vest" ? y.t : y.k === "mesh" ? "#474b57" : y.k === "armour" ? "#383240" : y.c, y.c, y.t); });
     guardsOn(); const plates = lay.findIndex((y) => y.k === "armour"); if (L.hands === "band") { const p = on(0.3); F(limb([[p[0] - lw * 0.62, p[1] - 0.003], [p[0] + lw * 0.62, p[1] + 0.005]], [0.032, 0.032]), L.handC || nc, near()); } if (!coatArm && plates >= 0 && !reach.slice(plates + 1).some((v) => v > 0)) [0, 1, 2].forEach((j) => F(smooth([[a[0] - lw * 0.82, a[1] - 0.04 + j * 0.033, 1], [a[0] + lw * 0.82, a[1] - 0.04 + j * 0.033, 1], [a[0] + lw * 0.92, a[1] + 0.004 + j * 0.033, 1], [a[0] - lw * 0.92, a[1] + 0.004 + j * 0.033, 1]]), j % 2 ? dk(lay[plates].c, 0.12) : lay[plates].c, near()));
     if (L.tie === "arm" && i) { const p = on(0.24), a1 = Math.atan2(e[1] - a[1], e[0] - a[0]) - Math.PI / 2, w = lw * (coatArm ? 1.0 : 0.84), c1 = Math.cos(a1), s1 = Math.sin(a1); F(limb([[p[0] - w * c1, p[1] - w * s1], [p[0] + w * c1, p[1] + w * s1]], [0.04, 0.04]), L.bandC, near()); if (!up) tag(p[0], p[1], a1); }
+    if (L.cross && i && ["none", "fingerless", "band", undefined].includes(L.hands) && !coatArm && !reach.some((v) => v > 0.62)) { const p = on(0.76), q = lw * 0.33, sc = dk(mix(sk, "#a8443c", 0.5), 0.08); [1, -1].forEach((m) => F(limb([[p[0] - q, p[1] - q * m], [p[0] + q, p[1] + q * m]], [0.008, 0.016, 0.008]), sc, near({ flat: 1 }))); }
     const hc = ["gloves", "plated"].includes(L.hands) ? (L.handC || "#35303d") : wood ? "#c4a672" : sk; const hp = oval(h[0], h[1] + (h[1] > e[1] ? lw * 0.2 : -lw * 0.14), lw * 0.44, lw * 0.5); F(hp, hc, near()); if (L.hands === "fingerless") F(oval(h[0], h[1] + (h[1] > e[1] ? lw * 0.06 : 0), lw * 0.46, lw * 0.32), (L.handC || "#35303d"), { flat: 1 }); if (L.hands === "plated") F([[h[0] - lw * 0.36, h[1] - lw * 0.18, 1], [h[0] + lw * 0.36, h[1] - lw * 0.18, 1], [h[0] + lw * 0.32, h[1] + lw * 0.34, 1], [h[0] - lw * 0.32, h[1] + lw * 0.34, 1]], "#bcc3cc", near()); if (wood) { pin(a[0], a[1]); pin(e[0], e[1]); }
   }
 
@@ -247,7 +254,7 @@ const tag = (x, y, a, k = 1) => { const w = 0.05 * k, h = 0.0205 * k, d = 0.005 
   /* something without sleeves over the top goes over both shoulders, unless a hand is in front of it */
   const cut0 = !sleeved && !armsUnder && L.over && ["vest", "waist", "armour", "straps", "scrolls", "tied", "strapvest", "woven", "shoulder"].includes(L.over) && !(seal || cross || lean || P.carrying || (A && !["wave", "fist", "open"].includes(A)));
   arm(0, sleeved); if (cut0) arm(1); body(); waistOf({ F, L, hw, hip, up }); if (L.tie === "waist") { F(limb([[-hw * 1.03, hip - 0.036], [0, hip - 0.026], [hw * 1.03, hip - 0.036]], [0.036, 0.038, 0.036]), L.bandC, near()); if (!up) tag(0.004, hip - 0.027, 0, 1.08); } if (!up) carryFront(); if (armsUnder && !free) arm(1); if (cut0) coat(false); else if (!sleeved && !armsUnder && !up) { arm(1); coat(false); } else { coat(false); if (sleeved || !armsUnder || free) arm(1, sleeved); } neck(); if (!up) burden();
-  if (up) { brush(); tail(); } fc.skull(); if (!up && hr.over) hr.back(); fc.face(); hr.front(); fc.lobes(); fc.brow(); if (up) hr.back(); if (R.fk) { R.hoodC = hoodOf(L); R.fk.top(); } fc.hat(); if (R.fk) R.fk.over(); if (underHair(L.hat)) hr.temples(); if (up) { carryBack(); burden(); }
+  if (up) { brush(); tail(); } fc.skull(); if (!up && hr.over && !L.fin) hr.back(); fc.face(); if (!up && hr.over && L.fin) hr.back(); hr.front(); fc.lobes(); fc.brow(); if (up) hr.back(); if (R.fk) { R.hoodC = hoodOf(L); R.fk.top(); } fc.hat(); if (R.fk) R.fk.over(); if (underHair(L.hat)) hr.temples(); if (up) { carryBack(); burden(); }
   if (wood) { [[-0.18, 0.24], [0.28, 0.24]].forEach(([a, b]) => S.strip(H([[a, b], [a, b + 0.24]]), 0.02 * hd, "#8a6a3c", { plain: 1 })); }
   if (P.bound) [mid - 0.03, mid + 0.012, mid + 0.054].forEach((y, i) => F(limb([[-sw * 1.42, y + 0.012], [0, y - 0.006], [sw * 1.42, y + 0.012]], [0.022, 0.024, 0.022]), i % 2 ? "#cfa968" : "#dcb878", near()));
 }

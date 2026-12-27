@@ -333,7 +333,8 @@ LIST.trim().split("\n").forEach((l) => {
 /* a few that were already in the game and belong to a house */
 [["Nara", "Shadow Possession Jutsu", 3], ["Nara", "Shadow Possession", 3], ["Yamanaka", "Mind Body Switch Jutsu", 3], ["Akimichi", "Butterfly Bullet Bombing", 3], ["Inuzuka", "Fang Passing Fang", 3], ["Yotsuki", "Lariat", 4], ["Uchiha", "Uchiha Flame Formation", 5]].forEach(([h, n, t]) => { if (!MOVES[n]) return; MOVES[n].house = h; if (n !== "Shadow Possession") { JUTSU[h].push([n, t]); CLAN_ARTS[h].push(n); } });
 /* two that nearly won an even fight on their own */
-["Fire Style: Great Fire Destruction", "Uchiha Flame Formation"].forEach((n) => { const m = MOVES[n]; if (m) m.pow = Math.round(m.pow * 0.95); });
+["Fire Style: Great Fire Destruction", "Uchiha Flame Formation", "Phoenix Descending"].forEach((n) => { const m = MOVES[n]; if (m) m.pow = Math.round(m.pow * 0.95); });
+MOVES["Fire Style: Great Fire Destruction"].pow = Math.round(MOVES["Fire Style: Great Fire Destruction"].pow * 0.97);
 
 /* ---- the new releases ---- */
 ["Swift Release", "Steel Release", "Crystal Release", "Mud Release", "Blaze Release", "Dark Release", "Typhoon Release", "Tempest Release", "Glass Release", "Meteor Release", "Yin-Yang Release"].forEach((n) => { if (!ADVANCED.includes(n)) ADVANCED.push(n); });

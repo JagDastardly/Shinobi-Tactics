@@ -6,7 +6,7 @@
      c.lateNats  what they learned afterwards, by years of work. It is never quite as strong, and children do not get it
      c.natures   everything they can use, combined releases included. The rest of the game reads only this one
    Numbers: node tools/births.mjs */
-import { MADE_OF, NATURES, NATURE_OF, partsOf, releaseOf } from "../data/natures.js";
+import { JOINED, MADE_OF, NATURES, NATURE_OF, partsOf, releaseOf } from "../data/natures.js";
 import { VILLAGES } from "../data/villages.js";
 
 export const basic = (l) => [...new Set((l || []).filter((n) => NATURES.includes(n)))];
@@ -26,7 +26,10 @@ export function howMany(r, o = {}) {
 /* what a clan passes on. A bloodline that joins two releases comes with both of them */
 export const bloodParts = (kg) => (MADE_OF[kg] ? basic(partsOf(kg)) : []);
 const ownBlood = (c) => { const kg = (c.myClan || {}).kg; return kg && c.kg === kg.name ? kg : null; };
-export const joins = (kg) => (kg && kg.kind === "release" && (kg.stage || 0) >= 1 ? releaseOf(kg.nats) : null);
+/* the special release that a clan of your own passes on: one that somebody gave to the blood (kg.rel), or the one that its releases have joined into */
+export const joins = (kg) => (kg ? (kg.kind === "release" && (kg.stage || 0) >= 1 && (kg.nats || []).length > partsOf(kg.rel).length && releaseOf(kg.nats)) || (JOINED.includes(kg.rel) ? kg.rel : null) : null);
+/* the special releases that somebody has and could pass on to a clan */
+export const canPass = (c) => (c.natures || []).filter((n) => JOINED.includes(n));
 
 const weigh = (who) => { const v = VILLAGES.find((x) => x.id === who.village) || {}, clan = NATURE_OF[who.clan] || [], half = NATURE_OF[who.half] || [], parents = who.family ? basic(who.family) : []; return (x) => 1 + (x === v.bias ? 2 : 0) + (clan[0] === x ? 9 : clan.includes(x) ? 5 : 0) + (half.includes(x) ? 3 : 0) + (parents[0] === x ? 6 : parents.includes(x) ? 4 : 0); };
 /* who: { clan, half, village, kg, own: the blood of a clan of your own, family: what the parents were born with }, want: what was
@@ -59,7 +62,7 @@ function birthOf(c, k) {
 /* the day of the chakra paper: what was there all the time can be used from now on */
 export function showBirth(c) {
   settleBirth(c); const got = []; const add = (n) => { if (n && !c.natures.includes(n)) { c.natures.push(n); got.push(n); } }; c.natures = c.natures || []; c.inborn.forEach(add);
-  if (MADE_OF[c.kg] && !(c.myClan && c.kg === c.myClan.kg.name)) add(c.kg); const own = ownBlood(c); if (own) add(joins(own)); return got;
+  if (MADE_OF[c.kg] && !(c.myClan && c.kg === c.myClan.kg.name)) add(c.kg); const own = ownBlood(c); if (own) { if (JOINED.includes(own.rel)) { partsOf(own.rel).forEach((n) => { if (!c.inborn.includes(n)) c.inborn.push(n); add(n); }); add(own.rel); } add(joins(own)); } return got;
 }
 const DOES = { Fire: "burned", Wind: "split in two", Lightning: "crumpled", Earth: "crumbled to dust", Water: "went wet" };
 const PART = { Fire: "burned at one corner", Wind: "split down the middle", Lightning: "crumpled", Earth: "crumbled at the top", Water: "went wet at the bottom" };

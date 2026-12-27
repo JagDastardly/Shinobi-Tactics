@@ -16,35 +16,49 @@ export const REGIMENS = [
   { id: "medit", n: "Meditation", d: "Sit until the chakra settles.", s: { cha: 4, con: 3 }, min: 0 },
   { id: "study", n: "Archive Study", d: "Tactics, anatomy, seal theory.", s: { int: 5, gen: 2 }, min: 0 },
   { id: "weights", n: "Weighted Laps", d: "Ankle weights, five hundred laps.", s: { spd: 5, str: 5 }, min: 0 },
-  { id: "forge", n: "Forge and Anvil Work", d: "A season swinging a smith's hammer. Nothing builds a back like it.", s: { str: 7, tai: 3 }, min: 0 },
+  { id: "forge", n: "Forge and Anvil Work", d: "A season swinging a smith's hammer. Nothing builds a back like it.", s: { str: 7, con: 2 }, min: 0 },
   { id: "boulder", n: "Boulder Hauling", d: "Carry it up the ridge. Carry it back down. Again.", s: { str: 6, cha: 3, con: 2 }, min: 1 },
-  { id: "climb", n: "Cliff Ascent", d: "No ropes, no chakra, wet rock.", s: { str: 4, spd: 4, tai: 3 }, min: 1 },
-  { id: "range", n: "Shuriken Range", d: "Moving targets. Then blindfolded.", s: { spd: 3, con: 3, tai: 2 }, min: 0 },
+  { id: "climb", n: "Cliff Ascent", d: "No ropes, no chakra, wet rock.", s: { str: 4, spd: 4, cha: 2 }, min: 1 },
+  { id: "range", n: "Shuriken Range", d: "Moving targets. Then blindfolded.", s: { spd: 4, con: 3 }, min: 0 },
+  { id: "handseals", n: "Hand Seal Drills", d: "The twelve seals in every order, until you no longer think about it.", s: { nin: 5, con: 3 }, min: 1 },
+  { id: "release", n: "Release Practice", d: "Shape your chakra into fire, water or whatever it is, small first and then large.", s: { nin: 6, cha: 4 }, min: 2 },
+  { id: "seethrough", n: "Seeing Through Illusions", d: "Somebody puts you under a weak genjutsu, and you find the way out.", s: { gen: 5, int: 3 }, min: 1 },
   { id: "nature", n: "Nature Transformation", d: "Learn a chakra release that you were not born with. It can take years.", s: { nin: 4, cha: 3 }, min: 2, nature: true },
   { id: "tree", n: "Tree Climbing", d: "Chakra to the soles. No hands.", s: { con: 5, cha: 2 }, min: 0 },
   { id: "water", n: "Water Walking", d: "Constant output, constant adjustment.", s: { con: 4, cha: 3, int: 2 }, min: 2 },
-  { id: "fall", n: "Waterfall Endurance", d: "Stand under it until you stop shaking.", s: { str: 6, cha: 4, tai: 3 }, min: 2 },
-  { id: "spar", n: "Spar with Your Squad", d: "Nothing beats a real opponent.", s: { tai: 3, spd: 3, nin: 2, gen: 2 }, min: 2, team: true },
+  { id: "fall", n: "Waterfall Endurance", d: "Stand under it until you stop shaking.", s: { str: 5, cha: 5 }, min: 2 },
+  { id: "spar", n: "Spar with Your Squad", d: "Nothing beats a real opponent.", s: { tai: 3, spd: 3, nin: 3, gen: 2 }, min: 2, team: true },
   /* specialty — huge on your own path, near worthless off it */
   { id: "mold", n: "Chakra Molding", d: "Push nature chakra through a leaf until it cuts.", s: { nin: 5, cha: 3 }, min: 1, spec: "nin" },
   { id: "clones", n: "Shadow Clone Mass Training", d: "A thousand of you training at once, and a thousand memories at sunset.", s: { nin: 8, cha: 5, con: 3 }, min: 3, spec: "nin" },
+  { id: "elements", n: "Element Drills", d: "Your release against a target, against the wind, and against the next one.", s: { nin: 7, cha: 4, con: 2 }, min: 2, spec: "nin" },
+  { id: "basics", n: "Basic Forms", d: "Stance, step and strike, slowly and then fast. Everybody learns them.", s: { tai: 5, str: 2 }, min: 0 },
   { id: "kata", n: "Kata Drills", d: "The same strike, ten thousand times.", s: { tai: 5, spd: 2 }, min: 0, spec: "tai" },
-  { id: "laps", n: "Five Hundred Laps on Your Hands", d: "And if you fail, a thousand push-ups. No excuses, no shortcuts.", s: { tai: 8, spd: 5, str: 4 }, min: 2, spec: "tai" },
+  { id: "laps", n: "Five Hundred Laps on Your Hands", d: "And if you fail, a thousand push-ups. No excuses, no shortcuts.", s: { tai: 7, spd: 4, str: 2 }, min: 2, spec: "tai" },
+  { id: "weightfight", n: "Fighting with Weights", d: "A fight with weights on your arms and legs, and then the same fight without them.", s: { tai: 8, spd: 5, str: 3 }, min: 3, spec: "tai" },
   { id: "illusion", n: "Illusion Drills", d: "Break out, then cast it back.", s: { gen: 5, int: 3 }, min: 1, spec: "gen" },
+  { id: "layers", n: "Layered Illusions", d: "One illusion inside another, so that whoever breaks the first one thinks that it is over.", s: { gen: 7, int: 4, con: 2 }, min: 2, spec: "gen" },
   { id: "mirror", n: "Mirror Duel", d: "Fight your own genjutsu until you cannot tell which side you are standing on.", s: { gen: 8, int: 5, con: 3 }, min: 3, spec: "gen" },
   { id: "surgery", n: "Surgery Drills", d: "Chakra scalpel, live tissue, no margin for error.", s: { con: 6, int: 4 }, min: 1, spec: "med" },
+  { id: "ward", n: "A Year on the Ward", d: "Real patients, and a teacher who only looks at the result.", s: { con: 7, int: 4, cha: 2 }, min: 2, spec: "med" },
   { id: "revive", n: "Fish Revival Training", d: "Bring it back. Then do it again with something bigger.", s: { con: 8, int: 5, cha: 3 }, min: 3, spec: "med" },
   { id: "blind", n: "Blind Sensing", d: "Blindfolded in a forest full of moving chakra signatures.", s: { int: 6, con: 4, cha: 2 }, min: 1, spec: "sen" },
+  { id: "crowd", n: "One in a Crowd", d: "Find one person in a full market with your eyes closed.", s: { int: 7, con: 4, cha: 2 }, min: 2, spec: "sen" },
   { id: "reach", n: "Long-Range Sweep", d: "Hold a sensing field over a whole valley until your head aches.", s: { int: 8, cha: 5, con: 3 }, min: 3, spec: "sen" },
   { id: "commune", n: "Contract Communion", d: "Days at the summoning grounds learning their language.", s: { cha: 6, nin: 4, con: 2 }, min: 1, spec: "sum" },
+  { id: "together", n: "Fighting Side by Side", d: "You and your summon learn to move without a word.", s: { cha: 7, nin: 4, con: 2 }, min: 2, spec: "sum" },
   { id: "reverse", n: "Reverse Summoning", d: "Let them pull you to their world and survive the welcome.", s: { cha: 8, nin: 5, con: 3 }, min: 3, spec: "sum" },
   { id: "calli", n: "Seal Calligraphy", d: "One wrong stroke and the array takes your hand off.", s: { int: 6, con: 5 }, min: 1, spec: "fuin" },
+  { id: "tags", n: "Tags Under Pressure", d: "Write a seal that works while somebody throws things at you.", s: { int: 7, con: 4, cha: 2 }, min: 2, spec: "fuin" },
   { id: "array", n: "Barrier Array Practice", d: "Eight seals, one breath, no second attempt.", s: { int: 8, con: 6, cha: 3 }, min: 3, spec: "fuin" },
   { id: "iaido", n: "Iaido Drills", d: "Draw, cut, sheathe. Under one second.", s: { spd: 5, tai: 4 }, min: 1, spec: "ken" },
+  { id: "cutting", n: "Cutting Practice", d: "Straw, bamboo and then falling leaves.", s: { spd: 7, tai: 4, str: 2 }, min: 2, spec: "ken" },
   { id: "duel", n: "Live Blade Duels", d: "Sharp steel, no padding. Real risk, real progress.", s: { tai: 8, spd: 6, nin: 2 }, min: 3, spec: "ken", risky: true },
   { id: "rig", n: "Puppet Rigging", d: "Ten fingers, a hundred threads, one mistake.", s: { con: 6, int: 4, nin: 3 }, min: 1, spec: "pup" },
+  { id: "two", n: "Two Puppets at Once", d: "One attacks and one protects you, and both are your hands.", s: { con: 7, int: 4, nin: 2 }, min: 2, spec: "pup" },
   { id: "ten", n: "Ten-Puppet Control", d: "One on each finger, all moving differently, all at once.", s: { con: 8, int: 5, nin: 4 }, min: 3, spec: "pup" },
   { id: "scrolls", n: "Scroll Sealing Drills", d: "Draw steel out of a scroll mid-air and hit something with it.", s: { spd: 5, con: 4, str: 3 }, min: 1, spec: "wep" },
+  { id: "draw", n: "Quick Change", d: "From one weapon to the next without a pause.", s: { spd: 7, con: 4, str: 2 }, min: 2, spec: "wep" },
   { id: "rain", n: "Steel Rain Practice", d: "Two scrolls, a hundred blades, every one on target.", s: { spd: 8, con: 5, tai: 4 }, min: 3, spec: "wep" },
 ];
 /* the ones open to this person this year */
@@ -62,7 +76,9 @@ export function trainMult(c, reg) {
 }
 
 /* the same thing four times in one year is not four times as good */
-export const tired = (c, reg) => [1, 0.7, 0.4, 0.25][Math.min(3, ((c.yr && c.yr.reg) || {})[reg.id] || 0)];
+/* and a grown body has had enough after two trainings in a year. Techniques can still be practiced then (core/practice.js), and that is what the rest of the time is for */
+export const worked = (c) => (c.rank >= 2 ? Object.values((c.yr && c.yr.reg) || {}).reduce((a, n) => a + n, 0) : 0), WORN = 0.25;
+export const tired = (c, reg) => [1, 0.7, 0.4, 0.25][Math.min(3, ((c.yr && c.yr.reg) || {})[reg.id] || 0)] * (worked(c) >= 2 ? WORN : 1);
 /* what a gain comes to for this person, in arrows. A wall says so */
 export function gainWord(c, k, g) { const n = { nin: "Ninjutsu", tai: "Taijutsu", gen: "Genjutsu", cha: "Chakra", con: "Control", spd: "Speed", str: "Strength", int: "Intellect" }[k]; if (tooYoung(c, k)) return n + " as good as it can be at " + c.age; if (atWall(c, k)) return n + " at a wall"; const r = g * paceOf(c, k); return n + " " + (r >= 4.5 ? "↑↑↑" : r >= 2 ? "↑↑" : "↑"); }
 /* a technique asks for a certain grade in what it uses: C for tier 3, B for 4, A for 5, S for 6 */
@@ -72,7 +88,7 @@ export const ready = (c, n) => { const w = wants(n); return !w || (c.stats[w[0]]
 
 export function trainGain(c, reg, k) {
   const iron = c.perks.includes("iron") && (k === "str" || k === "tai") ? 1.35 : 1;
-  return Math.max(1, Math.round(reg.s[k] * trainMult(c, reg) * iron * tired(c, reg) * (1 - c.stats[k] / 150)));
+  return Math.max(worked(c) >= 2 ? 0 : 1, Math.round(reg.s[k] * trainMult(c, reg) * iron * tired(c, reg) * (1 - c.stats[k] / 150)));
 }
 
 

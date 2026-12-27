@@ -3,7 +3,7 @@ const { open } = require('./lib/harness.cjs');
 (async () => {
   const g = await open({ ui: 'life' }); const { page, T, wait, save, inject, dest, press, inBattle, bodyTxt, ovTxt } = g;
   const calm = "c.traits=[];c.dilemma=null;c.scenes=[];c.sceneOut=null;c.moment=null;c.killFlash=null;c.war=null;c.broadcast=null;c.pending=null;c.eyeAwake=null;c.cheats={god:false,infActions:false,oneShot:false};";
-  const J = "['Shadow Clone Jutsu','Fire Style: Fireball Jutsu','Rasengan','Leaf Whirlwind','Hell Viewing Illusion','Mystical Palm Jutsu','Substitution Jutsu','Almighty Push','Lightning Style: Lightning Blade','Water Style: Water Dragon Bullet','Lightning Style: Kirin','Earth Style: Mud Wall']";
+  const J = "['Shadow Clone Jutsu','Fire Style: Fireball Jutsu','Rasengan','Leaf Whirlwind','Hell Viewing Illusion','Mystical Palm Jutsu','Substitution Jutsu','Almighty Push','Lightning Style: Lightning Blade','Water Style: Water Dragon Bullet','Lightning Style: Kirin','Earth Style: Mud Wall','Water Style: Water Prison','Whirlwind Heel Drop','Dancing Leaf Shadow','Fire Style: Phoenix Flower','Iron Fist Combination']";
   const vis = (s) => page.locator(s).first().isVisible().catch(() => false); const back = async () => { await page.evaluate(() => { const b = [...document.querySelectorAll('.sl-modal-sheet button')].find((x) => /Back/.test(x.innerText)); if (b) b.click(); }); await wait(250); };
   const tap = async (t) => { await page.evaluate((t) => { const b = [...document.querySelectorAll('button')].filter((x) => x.innerText.trim() === t && x.offsetParent !== null && !x.disabled).pop(); if (b) b.click(); }, t); await wait(300); };
   const skip = async () => { for (let i = 0; i < 4 && await vis('.vs-wrap'); i++) { await page.evaluate(() => { const v = document.querySelector('.vs-wrap'); if (v) v.click(); }); await wait(250); } };
@@ -14,7 +14,7 @@ const { open } = require('./lib/harness.cjs');
   await dest('Explore'); await page.evaluate(() => { const b = document.querySelector('[data-place-line="proving"]'); if (b) b.click(); }); await wait(150); await tap('Practice or take a trial'); T('V1 the Proving Ground opens', /PRACTICE BATTLES/.test(await ovTxt()) && /TRIALS 0\/24/.test(await ovTxt()));
   await tap('Battle Techniques'); const n1 = await page.locator('[data-load=in]').count(); const first = await page.locator('[data-load=in]').first().getAttribute('data-skill'); const spare = await page.locator('[data-load=out]').first().getAttribute('data-skill');
   await page.click('[data-load=in]'); await page.locator('[data-load=out]').first().click(); await wait(250); const c1 = (await save()).c;
-  T('V2 as many are carried as a Jonin can hold, and one can be swapped for another', n1 === 11 && c1.load.length === 11 && c1.load.includes(spare) && !c1.load.includes(first), { n1, first, spare, load: c1.load }); await back();
+  T('V2 as many are carried as a Jonin can hold, and one can be swapped for another', n1 >= 11 && c1.load.length === n1 && c1.load.includes(spare) && !c1.load.includes(first), { n1, first, spare, load: c1.load }); await back();
 
   /* ---------- armoury ---------- */
   await dest('Explore'); await g.place('market'); await tap('Armoury'); await press('^Workbench'); await wait(200); const b0 = (await save()).c; await page.click('[data-recipe="make:food"] button'); await wait(250); const b1 = (await save()).c;

@@ -1,8 +1,9 @@
 /* A scene on screen: the choice, then what came of it */
+import { SceneView } from "../ui/sceneView.jsx";
 import React from "react";
 import { SERIF, T } from "../core/theme.js";
 import { AH } from "../world/calendar.js";
-import { SCENES, answerScene, currentScene, personOf, val } from "../systems/scenes.js";
+import { sceneOf, answerScene, currentScene, personOf, val } from "../systems/scenes.js";
 import { relState } from "../life/starts.js";
 import { glass } from "../ui/art.jsx";
 import { Option, Row, useDialog } from "../ui/pieces.jsx";
@@ -16,9 +17,9 @@ export function Moment({ label, children }) { const ref = useDialog(null); retur
 export function sceneModal(game) {
   const { c, accent, commit, bt, quest, yearFlash } = game;
   if (!c || c.alive === false || bt || quest || c.dilemma || c.scene || c.investiture || c.eyeAwake || c.chunin || c.raid || c.hit || yearFlash != null) return null;
-  const shell = (kids) => (
+  const shell = (kids, wide) => (
     <Moment label="A moment"><div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sl-scene" style={{ background: T.bg + "ee" }}>
-      <div style={{ ...glass(accent), maxWidth: 580, width: "100%", maxHeight: "92dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise" >{kids}</div>
+      <div style={{ ...glass(accent), maxWidth: wide ? 860 : 580, width: "100%", maxHeight: "94dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise" >{kids}</div>
     </div></Moment>
   );
   if (c.sceneOut) {
@@ -32,10 +33,11 @@ export function sceneModal(game) {
   }
   const s = currentScene(c);
   if (!s) return null;
-  const d = SCENES[s.k]; const p = personOf(c, s.name);
+  const d = sceneOf(s.k); const p = personOf(c, s.name);
   const bond = p && (p.rel !== undefined ? p.rel : p.bond);
   return shell(
     <>
+      {d.scene && <div className="mb-3"><SceneView c={c} scene={val(d.scene, c, s, p)} host={c.village} team={d.team ? d.team(c) : (c.team || []).filter((t) => t.alive !== false).slice(0, 2)} rivals={{ v: c.village, names: s.pn ? [{ n: s.pn, g: s.g }] : [] }} seed={(s.y || 0) + String(s.k).length} label={val(d.t, c, s, p)} /></div>}
       <div className="flex items-center gap-3 mb-3">
         {p && <span aria-hidden className="sc-face" style={{ border: "1px solid " + accent }}><Figure look={faceFor(c, p)} w={64} h={70} crop="bust" still /></span>}
         <div className="min-w-0">
@@ -51,6 +53,6 @@ export function sceneModal(game) {
         const can = o.can == null || !!val(o.can, c, s, p);
         return <Option key={i} note={optionNote(c, o)} label={val(o.t, c, s, p)} sub={val(o.s, c, s, p)} disabled={!can} onClick={() => (o.breaks ? game.guard(o.breaks, go) : go())} />;
       })}
-    </>
+    </>, !!d.scene
   );
 }

@@ -6,6 +6,8 @@
 /* words that start with a vowel letter and a consonant sound */
 const SOUNDS_HARD = /^(one|once|uni|use|usa|usu|uti|eu|ewe|ur[aeiou])/i;
 
+/* how long the name of a technique can be. "Lightning Release: Heavenly Prison of a Thousand Birds" has 54 letters */
+export const NAME_MAX = 60;
 export function tidy(txt) {
   if (typeof txt !== "string") return txt;
   return txt

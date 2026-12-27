@@ -21,7 +21,7 @@ const CAT_ICON = { nin: "jutsu", tai: "train", gen: "powers", sup: "rule", med: 
 
 /* why a skill cannot be used right now, or null */
 function blockedBy(m, bt) {
-  const r = ULT_RULES[m.name];
+  const r = m.rule || ULT_RULES[m.name];
   if (r) {
     if (r.once && ((bt.used || {})[m.name] || 0) >= r.once) return "spent";
     const cd = (bt.cool || {})[m.name] || 0;

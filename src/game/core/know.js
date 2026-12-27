@@ -36,6 +36,8 @@ export function open(c, o = {}) {
   take("general", cap); (c.natures || []).forEach((n) => take(n, cap));
   if (c.rogue || c.akatsuki) take("rogue", cap); /* nobody teaches these inside a village */
   const sp = c.specialty && SPECIALTIES.find((x) => x.id === c.specialty); if (sp) take(sp.pool, cap);
+  /* the easier half of what the other paths teach is open to everybody who has the skills for it */
+  if (c.rank >= 2) SPECIALTIES.forEach((x) => { if (x !== sp) take(x.pool, Math.max(2, cap - 1)); });
   /* what runs in the blood goes one step further than what the village teaches, for a jonin who has the house behind them */
   const far = Math.max(cap, c.rank >= 4 || c.rogue ? Math.min(5, houseTier(c)) : 0); if (c.eye) take(c.eye.t, far); if (c.kg && JUTSU[c.kg]) take(c.kg, c.myClan && c.kg === c.myClan.kg.name ? cap : far);
   if ((c.houseArts || []).length) take("the family", c.age < 8 ? 0 : Math.max(cap, 3) + (c.rank >= 4 ? 1 : 0)); /* what somebody before you invented */

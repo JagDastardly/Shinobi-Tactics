@@ -90,9 +90,9 @@ export const isPlayerNamed = (c, id) => !!id && playerNamedId(c) === id;
 /* above every hidden village sits a daimyo who signs its budget and never trains a day.
    the shinobi world runs on their money, and almost nobody in it can reach the seat. */
 export const COURT_POSTS = [
-  { id: "guard", n: "Captain of the Guard", d: "The daimyo's own protection detail. You are in the room for everything.", need: { rank: 4, standing: 55 }, favour: 12 },
-  { id: "envoy", n: "Court Envoy", d: "Carry the daimyo's word between countries. Tedious, and you learn who owes what to whom.", need: { rank: 3, int: 60 }, favour: 9 },
-  { id: "advisor", n: "Military Advisor", d: "The court has no idea how shinobi work. You explain it, slowly, for years.", need: { rank: 5, int: 75 }, favour: 16 },
+  { id: "guard", n: "Captain of the Guard", d: "You lead the guards who protect the daimyo, and decide who gets close.", need: { rank: 4, standing: 55 }, favour: 12 },
+  { id: "envoy", n: "Court Envoy", d: "You travel to other countries and speak there for the daimyo.", need: { rank: 3, int: 60 }, favour: 9 },
+  { id: "advisor", n: "Military Advisor", d: "You explain to the court how shinobi work, and what they can and cannot do.", need: { rank: 5, int: 75 }, favour: 16 },
 ];
 
 export const DAIMYO_ACTS = [

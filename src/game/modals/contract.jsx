@@ -68,7 +68,7 @@ function Run({ game, onAway }) {
   else if (M.meet) { const E = M.meet, f = Math.round(100 * (guard ? 1 - E.p : E.p)); body = <>
     <h3 style={HEAD}>{guard ? "The Attack" : "Your Attack"}</h3>
     <p style={TEXT}>You chose {S[E.mine].n}, and they chose {theirPlans(M)[E.theirs].n}. {fightFor(M)[3]}</p>
-    <div className="ct-ops"><Choice k="meet-fight" title="Fight them yourself" d={"You and your students fight them now. " + ({ 1: "Your plan gives you an advantage at the beginning.", 0: "Neither side has an advantage at the beginning.", "-1": "They have an advantage at the beginning." })[fightFor(M)[2]]} accent={accent} act={() => startBattle(...fightFor(M, (s) => studentLook(c, s)))} />
+    <div className="ct-ops"><Choice k="meet-fight" title="Fight them yourself" d={((c.students || []).some((s) => s.alive !== false) ? "You and your students fight them now. " : "You fight them now. ") + ({ 1: "Your plan gives you an advantage at the beginning.", 0: "Neither side has an advantage at the beginning.", "-1": "They have an advantage at the beginning." })[fightFor(M)[2]]} accent={accent} act={() => startBattle(...fightFor(M, (s) => studentLook(c, s)))} />
       <Choice k="meet-leave" title={"Leave it to " + F({ name: E.lead }) + " and the plan"} d={"It works in " + f + " of 100 cases."} accent={accent} act={() => act((x) => { const m = x.contractRun; settle(m, m.meet, Math.random() < m.meet.p); meetRoad(x); })} /></div></>; }
   else { const P0 = placeAt(M, M.day), good = Object.keys(P0.good).filter((k) => P0.good[k] > 0), why = mine && lead >= 0 ? reasons(M, mine, lead) : null; body = <>
     <h3 style={HEAD}>Evening before Day {M.day + 1}: {P0.n}</h3>

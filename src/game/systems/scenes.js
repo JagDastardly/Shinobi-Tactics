@@ -11,6 +11,9 @@ import { ask } from "./registry.js";
 
 export const SCENES = {};
 export function scenes(defs) { Object.assign(SCENES, defs); }
+/* scenes that are not written down one by one: (key) => a scene, or null */
+const SOURCES = []; export const sceneSource = (f) => SOURCES.push(f);
+export const sceneOf = (k) => { if (SCENES[k]) return SCENES[k]; for (const f of SOURCES) { const d = f(k); if (d) return d; } return null; };
 
 export const val = (x, ...a) => (typeof x === "function" ? x(...a) : x);
 
@@ -24,20 +27,20 @@ const living = (p) => !!p && p.alive !== false && !p.dead;
 
 /* two a year at most: a life is not an inbox */
 export function queueScene(c, k, data) {
-  if (!SCENES[k]) return false;
+  if (!sceneOf(k)) return false;
   c.scenes = c.scenes || [];
   if (c.scenes.length >= 2 || c.scenes.some((s) => s.k === k && s.name === (data || {}).name)) return false;
   c.scenes.push({ k, y: c.year, ...(data || {}) });
   return true;
 }
 
-const ok = (c, s) => { const d = SCENES[s.k]; return !!d && (!d.ok || d.ok(c, s)) && (d.who === false || living(personOf(c, s.name))); };
+const ok = (c, s) => { const d = sceneOf(s.k); return !!d && (!d.ok || d.ok(c, s)) && (d.who === false || living(personOf(c, s.name))); };
 
 /* the scene to show now, skipping any whose person is gone */
 export function currentScene(c) { return (c.scenes || []).find((s) => ok(c, s)) || null; }
 
 export function answerScene(c, L, s, i) {
-  const d = SCENES[s.k];
+  const d = sceneOf(s.k);
   const at = c.scenes.findIndex((x) => x.k === s.k && x.name === s.name && x.y === s.y);
   const mine = at >= 0 ? c.scenes.splice(at, 1)[0] : s;
   c.scenes = c.scenes.filter((x) => ok(c, x));

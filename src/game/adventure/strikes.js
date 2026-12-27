@@ -37,11 +37,12 @@ export const STRIKE_TEAMS = {
    at Kannabi Bridge): once the later file's era has arrived, the earlier one is the same person, not a second target */
 export const STRIKE_SAME = {};
 
-Object.keys(NAMED).forEach((id) => { (STRIKE_SAME[NAMED[id].name] = STRIKE_SAME[NAMED[id].name] || []).push(id); });
+/* filled when it is first asked for: whoever loads this file before the people exist would find nothing */
+const sameName = () => { if (!Object.keys(STRIKE_SAME).length) Object.keys(NAMED).forEach((id) => { (STRIKE_SAME[NAMED[id].name] = STRIKE_SAME[NAMED[id].name] || []).push(id); }); return STRIKE_SAME; };
 
 export function strikeSuperseded(c, id) {
   const e = eraIndex(c); const mine = NAMED_ERA[id] === undefined ? -1 : NAMED_ERA[id];
-  return (STRIKE_SAME[NAMED[id].name] || []).some((x) => x !== id && !STRIKE_NOT.includes(x) && NAMED_ERA[x] !== undefined && NAMED_ERA[x] <= e && NAMED_ERA[x] > mine);
+  return (sameName()[NAMED[id].name] || []).some((x) => x !== id && !STRIKE_NOT.includes(x) && NAMED_ERA[x] !== undefined && NAMED_ERA[x] <= e && NAMED_ERA[x] > mine);
 }
 
 export function strikeAlive(c, id) {

@@ -9,6 +9,7 @@ import { canSign, techSlots } from "../core/slots.js";
 import { habitsOf } from "./passives.js";
 import { NEVER_IN_FIGHT, ULT_RULES } from "../battle/forms.js";
 import { fit } from "../core/know.js";
+import { leveled } from "../core/practice.js";
 
 export const fightable = (c) => [...new Set(c.jutsu || [])].filter((n) => MOVES[n] && !NEVER_IN_FIGHT.includes(n) && fit(c, n) > 0);
 const group = (m) => (["tai", "ken", "wep"].includes(m.kind) ? "tai" : m.kind);
@@ -34,6 +35,7 @@ export const sigOf = (c) => (c.sig && canSign(c) && TWISTS[c.sig.t] && signable(
 /* a technique as this person does it */
 export function yours(c, n) {
   const m = { ...MOVES[n] }, s = sigOf(c), f = fit(c, n); if (f < 1) { m.weak = f; if (m.pow) m.pow = Math.round(m.pow * f); }
+  Object.assign(m, leveled(c, m));
   if (m.kind === "nin" && habitsOf(c).includes("nin_short")) m.cost = Math.round((m.cost || 0) * 0.9);
   if (s && s.j === n) { const t = TWISTS[s.t]; m.base = n; m.roles = rolesOf(m).concat(t.role && !rolesOf(m).includes(t.role) ? [t.role] : []); if (t.f) t.f(m); m.name = s.n || n; m.mine = true; }
   return m;

@@ -5,14 +5,14 @@ import { CALLING_FX } from "../core/growth.js";
 import { GROW, WAYS } from "../data/blood.js";
 import { PLOT, ROOMS, archOf, atHome, bornHouse, costOf, houseSum, houseWord, levelOf, levels, worksOf } from "../data/house.js";
 import { MIXES } from "../data/realm.js";
-import { NATURE_OF } from "../data/natures.js";
+import { JOINED, NATURE_OF, partsOf } from "../data/natures.js";
 import { CLANS } from "../data/villages.js";
 import { KG_KINDS, kgMoves, kgStageName, registerClanKG } from "../clans/founding.js";
 import { chron } from "../world/chronicle.js";
 import { clanAt } from "../clans/realm.js";
 import { bornClan, clanRankIdx } from "../clans/ladder.js";
 import { GEAR_BONUS, onHeir, onYear } from "./registry.js";
-import { basic, joins, spouseNats } from "../core/affinity.js";
+import { basic, canPass, joins, spouseNats } from "../core/affinity.js";
 
 void GEAR_BONUS; void CALLING_FX;
 /* ---- land ---- */
@@ -47,7 +47,10 @@ export const releasesOf = (c) => ((c.myClan || {}).kg || {}).nats || [];
 export function relSlots(c) { const kg = (c.myClan || {}).kg; if (!kg) return 0; const st = kg.stage || 0, last = (KG_KINDS.find((k) => k.id === kg.kind) || KG_KINDS[0]).stages.length - 1; return 1 + (st >= 1 ? 1 : 0) + (st >= last && levelOf(c, "shrine") >= 3 ? 1 : 0); }
 export const relFrom = (c) => { const have = releasesOf(c), s = c.spouse; return basic((c.inborn || []).concat(c.natures || [], s ? s.nats || spouseNats(s, c.village) : [], NATURE_OF[(c.kin || {}).half] || [])).filter((n) => !have.includes(n)); };
 export const relNext = (c) => (releasesOf(c).length < relSlots(c) ? null : releasesOf(c).length === 1 ? "A second release needs the blood to grow once" : releasesOf(c).length === 2 ? "A third release needs the blood to be complete, and the shrine at level 3" : "Three is as many as a clan can pass on");
+/* the special releases that still fit into the blood. A clan can pass on one of them, and what it is made of has to fit as well */
+export const joinFrom = (c) => { const kg = (c.myClan || {}).kg; return !kg || joins(kg) ? [] : canPass(c).filter((n) => new Set(releasesOf(c).concat(partsOf(n))).size <= 3); };
 export function addRelease(c, L, n) {
+  if (JOINED.includes(n)) { const kg = (c.myClan || {}).kg; if (!joinFrom(c).includes(n)) return false; kg.rel = n; kg.nats = [...new Set((kg.nats || []).concat(partsOf(n)))]; registerClanKG(c); P(L, n + " runs in the blood of the " + c.myClan.name + " now. Children who are born from today on will have it, and so will your heir.", "e"); chron(c, { cat: "people", line: c.name, txt: c.name + " passes " + n + " on to the " + c.myClan.name + "." }); return true; }
   const kg = (c.myClan || {}).kg; if (!kg || relNext(c) || !relFrom(c).includes(n)) return false; const before = joins(kg), first = !(kg.nats || []).length; kg.nats = (kg.nats || []).concat([n]); registerClanKG(c); const now = joins(kg);
   P(L, n + " Release runs in the blood of the " + c.myClan.name + " now" + (first ? "" : ", together with " + kg.nats.slice(0, -1).join(" and ")) + ". " + (first ? "Your children will be born with it." : "Most of the children will be born with " + (kg.nats.length === 2 ? "both" : "all three") + "."), "e"); if (now && now !== before) gotJoined(c, L, now); return true;
 }

@@ -18,7 +18,7 @@ const NONE = "Civilian-born";
 export const mineOf = (c) => (c.clan && c.clan !== NONE && !(CLANS.find((x) => x.n === c.clan) || {}).celestial ? c.clan : null);
 export const homeOf = (n) => (CLANS.find((x) => x.n === n) || {}).v || { Shimura: "konoha", Kurama: "konoha", Fuma: "yu", Hagoromo: "any", Chinoike: "any" }[n] || "any";
 /* where history would have them */
-export function course(c, n) { const row = (FORTUNE[n] || [[850, 50]]).filter(([y]) => y <= c.year); let at = row.length ? row[row.length - 1] : [850, 50]; if (((c.realm || {}).saved || []).includes(n) && DOOM[n] && c.year >= DOOM[n].y) at = (FORTUNE[n] || []).filter(([y]) => y < DOOM[n].y).pop() || at; return at; }
+export function course(c, n) { if ((DOOM[n] || {}).at && homeOf(n) !== DOOM[n].at) return FORTUNE[n][0]; /* what the table says about them happened in another village */ const row = (FORTUNE[n] || [[850, 50]]).filter(([y]) => y <= c.year); let at = row.length ? row[row.length - 1] : [850, 50]; if (((c.realm || {}).saved || []).includes(n) && DOOM[n] && c.year >= DOOM[n].y) at = (FORTUNE[n] || []).filter(([y]) => y < DOOM[n].y).pop() || at; return at; }
 /* how strong the clan is that somebody is born into. 0 for nobody's child */
 provide("clanPower", (c) => { const n = c.clan; if (!n || n === "Civilian-born") return 0; if (c.myClan && c.myClan.name === n) return ourStrength(c); const k = c.realm && c.realm.k[n]; return k ? k.p : FORTUNE[n] ? course(c, n)[1] : 0; });
 export const ourStrength = (c) => cl(Math.round(14 + levels(c) * 2 + Math.min(20, ((c.myClan || {}).members || []).filter((m) => m.alive).length) * 0.9 + (c.standing || 0) * 0.12 + Math.min(4, (c.myClan || {}).heirs || 0) * 3), 4, 100);
@@ -120,7 +120,7 @@ onYear("the clans", (c, L) => {
   if (me && bornClan(c) && c.age >= 16 && !c.rogue && R.k[me]) c.ryo += Math.round(R.k[me].p * (c.clanHeadIsYou ? 420 : 110));
   const mates = me ? others(c).filter((n) => homeOf(n) === c.village && R.k[n].op >= 45).length : 0; if (mates && c.standing < 85) c.standing = cl(c.standing + Math.min(2, mates));
   /* what history has in store */
-  Object.keys(DOOM).forEach((n) => { const D = DOOM[n], k = R.k[n]; if (!k || clanGone(c, n) || (R.saved || []).includes(n)) return;
+  Object.keys(DOOM).forEach((n) => { const D = DOOM[n], k = R.k[n]; if (!k || clanGone(c, n) || (R.saved || []).includes(n)) return; if (D.at && homeOf(n) !== D.at) return; /* it happened to them because of where they lived */
     if (c.year >= D.y - 6 && c.year < D.y && !R.warned.includes(n)) { R.warned.push(n); newsItem(c, D.warn, "THE VILLAGES", true); if (n === c.clan) P(L, "Something is coming for the " + n + ". You can hear it in how carefully people say good morning. If the clan stood better than it does, or had better friends, it might not come.", "b"); if (n === c.clan && D.fall) ask("clanWarned", c, n); }
     /* the question waits until it is answered, for whoever grew up or came into the house after the warning */
     if (n === c.clan && D.fall && R.warned.includes(n) && c.year < D.y && !(c.clanNight || {}).plan && !(c.scenes || []).some((s) => s.k === "clan:warned")) ask("clanWarned", c, n);

@@ -1,6 +1,8 @@
 /* The Character page. Who you are stays at the top; everything else about you is behind one of six names.
    The tabs are built from the same pieces the windows use (ui/pieces.jsx, InTab), so nothing exists twice.
    To add something: put it in the tab where somebody who knew its name would look for it first. */
+import { eveningBlock, guests } from "../systems/evenings.js";
+import { waiting } from "../core/practice.js";
 import React, { useState } from "react";
 import { SERIF, T, inkOf } from "../core/theme.js";
 import { STAT_KEYS, maxCK, maxHP, money, power } from "../core/helpers.js";
@@ -26,7 +28,6 @@ import { lookOfLife } from "../ui/figures.js";
 import { Figure } from "../ui/look.jsx";
 import { Releases } from "../ui/natures.jsx";
 import { ON, glass } from "../ui/art.jsx";
-import { STEPS } from "../data/trees.js";
 import { InTab, Modal } from "../ui/pieces.jsx";
 import { StatWeb } from "../ui/web.jsx";
 import { Senses } from "../modals/inspect.jsx";
@@ -55,7 +56,7 @@ function Parts({ list, name, at }) {
 /* ---------- who you are, whichever tab is open ---------- */
 function Top({ game, placeName }) {
   const { c, accent, setModal } = game; const pw = power(c); const W = c.nindo && NINDO[c.nindo.id];
-  const nums = [["Power", grade(pw), inkOf(GRADE_COL[gradeIdx(pw)]), "power"], ["Health", c.health, c.health > 60 ? T.good : c.health > 30 ? T.gold : T.bad, "health"], [c.rogue ? "Infamy" : "Standing", c.rogue ? c.infamy : c.standing, c.rogue ? T.blood : T.gold, c.rogue ? "infamy" : "standing"], ["Battle HP", maxHP(c), T.text, "hp"], ["Chakra", maxCK(c), T.ck, "chakra"], ["Ryo", money(c.ryo), T.gold, "ryo"]];
+  const nums = [["Power", grade(pw), inkOf(GRADE_COL[gradeIdx(pw)]), "power"], ["Health", c.health, c.health > 60 ? T.good : c.health > 30 ? T.gold : T.bad, "health"], [c.rogue ? "Infamy" : "Standing", Math.round((c.rogue ? c.infamy : c.standing) || 0), c.rogue ? T.blood : T.gold, c.rogue ? "infamy" : "standing"], ["Battle HP", maxHP(c), T.text, "hp"], ["Chakra", maxCK(c), T.ck, "chakra"], ["Ryo", money(c.ryo), T.gold, "ryo"]];
   return (
     <section className="v13-card ch-top" style={{ ...glass(accent) }}>
       <button className="lk-you-fig" onClick={() => setModal("mirror")} aria-label="Appearance"><Figure look={lookOfLife(c)} w={112} h={168} scene="dusk" /><span className="ch-mir" style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line }}>Appearance</span></button>
@@ -83,9 +84,10 @@ function Overview({ game }) {
 }
 
 /* ---------- Skills ---------- */
+const toChoose = (c) => (c.jutsu || []).filter((n) => waiting(c, n)).length;
 function SkillsTab({ game }) {
   const { c, setModal, studyJutsu } = game; const own = hasTime(c, "own");
-  return <Card wide><div className="ch-acts"><B main l={own ? "Train" : "No Training actions left"} on={() => setModal("train")} dis={c.age < 4} why="From four years old." k="train" /><B l={c.study ? "Study: " + c.study.name : "Study a technique"} on={studyJutsu} dis={c.rank < 1} why="The Academy starts at six." k="study" /><B l={c.tree && c.tree.on ? "Practice: " + STEPS[c.tree.on].n : "Your Trees"} on={() => setModal("trees")} dis={c.age < 6} why="From six years old." k="trees" /></div>
+  return <Card wide><div className="ch-acts"><B main l={own ? "Train" : "No Training actions left"} on={() => setModal("train")} dis={c.age < 4} why="From four years old." k="train" /><B l={toChoose(c) ? "Techniques (" + toChoose(c) + " to choose)" : "Techniques"} on={studyJutsu} dis={c.rank < 1} why="The Academy starts at six." k="study" /><B main={(c.sp || {}).n > 0} l={"Your Trees" + ((c.sp || {}).n > 0 ? " (" + c.sp.n + (c.sp.n === 1 ? " point)" : " points)") : "")} on={() => setModal("trees")} dis={c.age < 6} why="From six years old." k="trees" /></div>
     <Parts name="Skills" list={[["skills", "Skills and Limits", () => <Skills game={game} />], ["senses", "Senses", () => <><p className="ch-note" style={{ color: T.soft }}>How well you read people. The better these are, the more you can tell about an opponent.</p><Senses s={sensesOf(c)} /></>], ["natures", "Chakra Releases", () => <Releases c={c} onAim={(n) => game.commit((x) => { x.relAim = n; })} />], c.age >= 12 && ["mast", "Masteries", () => <Masteries game={game} />]]} />
   </Card>;
 }
@@ -96,7 +98,7 @@ function CombatTab({ game }) {
   return <Card wide><Parts name="Combat" list={[
     ["tech", "Battle Techniques", () => <Inline>{loadoutModal({ ...game, modal: "loadout" })}</Inline>],
     ["habits", "Habits and Signature", () => <><Habits game={game} /><Signature game={game} /></>],
-    ["gear", "Equipment", () => <>{SLOTS.map(([s, n]) => <KV key={s} k={n} v={c.gear[s] ? c.gear[s].n : "None"} col={c.gear[s] ? T.text : T.dim} />)}<KV k="Items" v={itemCount} /><div className="ch-acts"><B main l="Armoury" on={() => setModal("armoury")} k="armoury" /><B l="Shop" on={() => setModal("shop")} k="shop" /></div></>],
+    ["gear", "Equipment", () => <>{SLOTS.map(([s, n]) => <KV key={s} k={n} v={c.gear[s] ? c.gear[s].n : "None"} col={c.gear[s] ? T.text : T.dim} />)}<KV k="Items" v={itemCount} /><div className="ch-acts"><B main l="Your Things" on={() => setModal("things")} k="things" /><B l="Armoury" on={() => setModal("armoury")} k="armoury" /><B l="Shop" on={() => setModal("shop")} k="shop" /></div></>],
   ]} /></Card>;
 }
 
@@ -134,8 +136,11 @@ function Bonds({ game }) {
   return <div className="v13-grid2">
     <Card t="Family" right={c.age >= 15 ? <B l="Open" on={() => setModal("family")} k="family" /> : null}><HandRow game={game} /><Elders game={game} />{f.length ? list(f) : <p className="ch-note" style={{ color: T.soft }}>Your parents are {c.parents.f.name} and {c.parents.m.name}.</p>}</Card>
     <Card t="Squad and friends"><SquadCard game={game} />{o.length ? list(o) : c.rank < 2 && !c.rogue ? <p className="ch-note" style={{ color: T.soft }}>You are given a squad when you become a Genin.</p> : null}</Card>
+    {(c.reports || []).length > 0 && c.sensei && <Card t="Your Sensei's Reports"><p className="ch-note" style={{ color: T.soft }}>{c.rank === 2 ? c.sensei.name + " writes one line every year. The judges of the Chunin Exams read them." : "What " + c.sensei.name + " wrote about you when you were a Genin."}</p>{c.reports.map((r) => <KV key={r.y} k={r.y + " AH"} v={<>{r.t} <span style={{ color: T.soft }}>({r.n})</span></>} />)}</Card>}
+    {((c.cmd || {}).done || []).length > 0 && <Card t="Your Commands"><p className="ch-note" style={{ color: T.soft }}>You led {c.cmd.team[0].name} and {c.cmd.team[1].name}. {c.rank === 3 ? "Whoever decides about new Jonin reads your reports." : "These are the reports that you wrote."}</p>{c.cmd.done.map((r) => <KV key={r.y} k={r.y + " AH"} v={<>{r.id} <span style={{ color: r.ok ? T.good : T.soft }}>({r.ok ? "went well" : "went wrong"}{{ true: ", and you wrote what happened", shared: r.ok ? ", and you gave them the credit" : ", and you wrote about all three of you", mine: ", and you wrote about yourself", hidden: ", and you left the mistake out", found: ", and they found out that you had left it out" }[r.how] || ""})</span></>} />)}</Card>}
+    {c.age >= 6 && guests(c).length > 1 && <Card t="Everybody at One Table" right={<B l={c.evening === c.year ? "Done This Year" : "Invite Them"} dis={!!eveningBlock(c) || !hasTime(c, "people")} on={() => game.socialize("evening")} k="evening" />}><p className="ch-note" style={{ color: T.soft }}>Once a year, one People action is enough for {guests(c).length > 2 ? "all " + guests(c).length + " people" : "both people"} who are close to you.</p></Card>}
     <Card t="Close Bonds" term="bond">{known.map(([l, v]) => <KV key={l} k={l} v={v} />)}<p className="ch-note" style={{ color: T.soft }}>{n === 0 ? "Nobody is close enough yet to make a difference." : (n === 1 ? "One person is" : n + " people are") + " close enough that training comes easier, and you are steadier in a fight."}</p></Card>
-    <Card t="More"><div className="ch-acts"><B l="People You Know" on={() => setModal("people")} k="people" /><B l="Lineage" on={() => { setChronTab("line"); setModal("chronicle"); }} k="line" /><B l="Trust and Grudges" on={() => { setHub("people"); setModal("hub"); }} k="trust" /><B l="Family Feuds" on={() => { setModal("feuds"); }} k="feuds" /></div></Card>
+    <Card t="More"><div className="ch-acts"><B l="People You Know" on={() => setModal("people")} k="people" /><B l="Everybody, Living and Dead" on={() => game.look({ all: 1 })} k="everybody" /><B l="Lineage" on={() => { setChronTab("line"); setModal("chronicle"); }} k="line" /><B l="Trust and Grudges" on={() => { setHub("people"); setModal("hub"); }} k="trust" /><B l="Family Feuds" on={() => { setModal("feuds"); }} k="feuds" /></div></Card>
   </div>;
 }
 

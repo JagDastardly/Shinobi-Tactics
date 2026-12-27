@@ -8,7 +8,7 @@ export const NEWS_CATS = ["WAR", "OBITUARIES", "THE BEASTS", "THE VILLAGES", "BI
 export const CAT_COL = { WAR: "#c0392b", OBITUARIES: "#8d95a4", "THE BEASTS": "#b47fe0", "THE VILLAGES": "#63b972", "BINGO BOOK": "#dCA84a", "THE COURTS": "#4a8fd6", "THE MARKETS": "#4fa892", "THE ROAD": "#b8794a", NOTICES: "#c07d92", HISTORY: "#c9a45c" };
 
 /* the Times, in sections: every desk files under one of these */
-export const MAP_POS = { iwa: [250, 150], kusa: [395, 165], oto: [485, 235], taki: [625, 215], kumo: [800, 150], suna: [195, 395], ame: [360, 305], konoha: [530, 380], yu: [705, 315], kiri: [860, 455], uzu: [690, 485], iron: [330, 58], wave: [610, 540] };
+export const MAP_POS = { iwa: [250, 150], kusa: [395, 165], oto: [485, 235], taki: [625, 215], kumo: [800, 150], suna: [195, 395], ame: [360, 305], konoha: [530, 380], yu: [705, 315], yuki: [655, 70], kiri: [860, 455], uzu: [690, 485], iron: [330, 58], wave: [610, 540] };
 
 export const MAP_MODES = [["political", "Political", "Villages, and the ones that are gone."], ["population", "Population", "How many people live in each land."], ["prosperity", "Prosperity", "Green is doing well; red is not."], ["war", "War", "Every war being fought, and every battlefield."], ["refugees", "Refugees", "Who is fleeing where."], ["orgs", "Organisations", "Where each organisation is based, sized by strength."], ["history", "Historical", "Towns that were camps, battlefields that became memorials, ruins and graves."], ["kage", "Kage", "Who sits in each seat."], ["fugitives", "Fugitives", "Where the Bingo Book last saw each name."], ["influence", "Influence", "Soft power: how far each village reaches without an army."]];
 

@@ -63,7 +63,7 @@ const { open } = require('./lib/harness.cjs');
   const stages = new Set();
   await g.chuninThrough(stages);
   const ex = await save();
-  T('N13 the exams survive a reload and play to the end', /hosting this year/.test(brief) && ['paper', 'forest'].every((x) => stages.has(x)) && !ex.c.chunin && ex.c.examCooldown === 1, { stages: [...stages], rank: ex.c.rank, titles: ex.c.titles });
+  T('N13 the exams survive a reload and play to the end', /The examiner believes that/.test(brief) && ['part', 'told', 'offer'].every((x) => stages.has(x)) && !ex.c.chunin && ex.c.examCooldown === 1, { stages: [...stages], rank: ex.c.rank, titles: ex.c.titles });
 
   /* ---------- lives and saves ---------- */
   await clear(); await inject("const c=s.c;" + calm); await press('^More$'); await wait(200); await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'More' || x.getAttribute('aria-label') === 'More' || /everything/i.test(x.getAttribute('aria-label') || '')); if (b && !document.querySelector('.sl-more-group')) b.click(); }); await wait(200);

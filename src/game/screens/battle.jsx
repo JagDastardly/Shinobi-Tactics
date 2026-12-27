@@ -11,6 +11,7 @@ import { intentText } from "../combat/foe.js";
 import { Bar, Chip, EraArt, ON, glass } from "../ui/art.jsx";
 import { SealQTEPanel } from "../ui/pieces.jsx";
 import { lookOf, lookOfLife } from "../ui/figures.js";
+import { canRest } from "../ui/eyeArt.js";
 import { Face, Figure } from "../ui/look.jsx";
 import { BattleMenu } from "./battleMenu.jsx";
 import { Tactics } from "./tactics.jsx";
@@ -88,7 +89,7 @@ export function FaceOff({ game }) {
             <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 16px" }}>
               <div className="vs-tier" style={{ color: tierCol, fontSize: FS(12, 12), letterSpacing: ".5em", fontWeight: 800, textAlign: "center" }}>{tierLabel}</div>
               <div className="flex items-end justify-center gap-3 sm:gap-6 mt-4" style={{ width: "100%", maxWidth: nineOf(bt.e) ? 820 : 640 }}>
-                <div className="vs-name-p" style={{ flex: 1, textAlign: "right", minWidth: 0 }}><div style={{ display: "flex", justifyContent: "flex-end" }}><Figure look={lookOfLife(c, true)} w={small ? 104 : 150} h={small ? 156 : 224} /></div>
+                <div className="vs-name-p" style={{ flex: 1, textAlign: "right", minWidth: 0 }}><div style={{ display: "flex", justifyContent: "flex-end" }}><Figure look={lookOfLife({ ...c, look: { ...(c.look || {}), eyesOn: undefined } }, !canRest(c))} w={small ? 104 : 150} h={small ? 156 : 224} /></div>
                   <div style={{ fontFamily: SERIF, fontSize: FS(19, 28), fontWeight: 700, color: "#f4f2ea", lineHeight: 1.1, textShadow: "0 2px 18px rgba(0,0,0,.7)" }} className="truncate">{c.name}</div>
                   <div style={{ color: T.dim, fontSize: FS(12, 12), marginTop: 2 }}>{c.rankName}</div>
                 </div>
@@ -163,7 +164,7 @@ export function battleScreen(game) {
       <div className={"bt-stage" + (bt.over ? " is-over" : "")}>
         <div className="bt-fighters">
           <FxStage shows={bt.shows} />
-          <Fighter side="p" lv={4} onLook={() => game.look({ u: "hero" })} f={bt.p} name={c.name} title={c.rankName} col={accent} hpCol={T.good} fx={{ shake: bt.shakeP, flash: bt.flashP, crit: bt.critP, pop: bt.popP, word: bt.wordP }} cinema={bt.cinemaOn} mark={<Face look={lookOfLife(c, true, bt.p.form)} size={44} />} extra={[...(c.reanimated || []).filter((id) => NAMED[id]).map((id) => [NAMED[id].name, T.epic])]} />
+          <Fighter side="p" lv={4} onLook={() => game.look({ u: "hero" })} f={bt.p} name={c.name} title={c.rankName} col={accent} hpCol={T.good} fx={{ shake: bt.shakeP, flash: bt.flashP, crit: bt.critP, pop: bt.popP, word: bt.wordP }} cinema={bt.cinemaOn} mark={<Face look={lookOfLife({ ...c, look: { ...(c.look || {}), eyesOn: undefined } }, !canRest(c) || !!bt.p.awake, bt.p.form)} size={44} />} extra={[...(c.reanimated || []).filter((id) => NAMED[id]).map((id) => [NAMED[id].name, T.epic])]} />
           <div className="bt-mid" style={{ color: T.dim }}>
             <b style={{ color: accent, fontFamily: SERIF }}>Turn {bt.turn}{bt.rules && bt.rules.turns ? " of " + bt.rules.turns : ""}</b>
             <span>{RANGE_LABEL[bt.p.range] || "Mid range"}</span>

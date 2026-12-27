@@ -1,4 +1,4 @@
-/* The Chunin Exams on screen */
+/* The Chunin Exams on screen, for an exam that began before Update 22. Since then: exam.jsx */
 import React from "react";
 import { SERIF, T } from "../core/theme.js";
 import { vName2 } from "../world/incidents.js";
@@ -6,10 +6,12 @@ import { FOREST, PAPER, PAPER_ACTS, PASS_MARK, ROUND, chuninFight, closeChunin, 
 import { val } from "../systems/scenes.js";
 import { Bar, ON, glass } from "../ui/art.jsx";
 import { Row } from "../ui/pieces.jsx";
+import { Bracket, examModal } from "./exam.jsx";
 
 export function chuninModal(game) {
   const { c, accent, commit, bt, startBattle, finishExam } = game;
   if (!c || !c.chunin || bt || c.alive === false) return null;
+  if (c.chunin.v === 2) return examModal(game);
   const E = c.chunin;
   const part = ["brief", "paper", "tenth"].includes(E.stage) ? 0 : E.stage === "forest" ? 1 : E.stage === "result" ? 3 : 2;
   const act = (fn) => () => commit((c2, L) => fn(c2, L));
@@ -75,13 +77,3 @@ export function chuninModal(game) {
 
 /* deals the first card of the forest, once, as a saved change */
 function Deal({ game }) { const { commit } = game; React.useEffect(() => { commit((c2) => { if (c2.chunin && !c2.chunin.card) { const left = Object.keys(FOREST).filter((k) => !c2.chunin.seen.includes(k)); const k = left[Math.floor(Math.random() * left.length)]; c2.chunin.card = k; c2.chunin.seen.push(k); } }); }, []); return null; }
-
-function Bracket({ E, me }) {
-  const now = E.stage === "result" ? [] : E.alive;
-  return (
-    <div className="cx-br mb-4" style={{ fontSize: 13 }}>
-      {(E.line || []).map((x, i) => <div key={i} style={{ color: x.me ? T.text : T.dim }}><span style={{ color: T.dim, fontSize: 12 }}>{ROUND[x.r]}</span><span><b style={{ color: x.w === me ? T.good : undefined }}>{x.w}</b> beat {x.l}</span></div>)}
-      {now.map((x, i) => (i % 2 ? null : <div key={"n" + i} style={{ color: x.me || now[i + 1].me ? T.text : T.soft }}><span style={{ color: T.dim, fontSize: 12 }}>{ROUND[E.round]}</span><span>{x.name} and {now[i + 1].name}</span></div>))}
-    </div>
-  );
-}

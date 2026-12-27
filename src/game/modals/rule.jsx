@@ -1,4 +1,5 @@
 /* modals/rule */
+import { slateHangs } from "../systems/register.js";
 import { lvlOf } from "../world/calendar.js";
 import React from "react";
 import { GRAD_MAX, GRAD_MIN, ageWord, gradAge, gradLine, gradVote, signGradLaw } from "../systems/gradlaw.js";
@@ -166,10 +167,14 @@ export function careerModal(game) { return game.modal === "path" ? <Modal wide t
 
 /* who you belong to: staying, moving, leaving, coming back, starting your own */
 export function allegianceModal(game) {
-  const { modal, accent, setModal, c, isLeader, emigrate, seekPardon, defect, recruitClan, pw, vName, setVName, vLand, setVLand, foundVillage, canFound } = game;
+  const { modal, accent, setModal, c, isLeader, emigrate, seekPardon, defect } = game;
   return (modal === "allegiance" && (
     <Modal wide title="ALLEGIANCE" accent={accent} onClose={() => setModal(null)}>
       <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-3">{c.rogue ? "You belong to nobody. Here is how that could change." : c.founded ? "You answer to nobody but the people inside your own walls." : "Which village you serve, and every way of changing that."}</p>
+      {!c.founded && c.rank >= 2 && <>
+        <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-2">A VILLAGE OF YOUR OWN</div>
+        <Row label="A New Village" sub={c.camp ? "Your camp is in " + (/^Land/.test(c.camp.land) ? "the " : "") + c.camp.land + ". " + Object.values(c.camp.w).reduce((a, n) => a + n, 0) + " of 9 parts are built." : c.coalition.length ? "With you: the " + c.coalition.join(", the ") + "." : "Gather clans, build a camp, and found a village when it is ready."} right={c.coalition.length + " of 3 clans"} onClick={() => setModal("newhome")} />
+      </>}
       {!c.rogue && !c.founded && !isLeader(c) && (
         <>
           <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-1 font-bold">MOVE TO ANOTHER VILLAGE</div>
@@ -183,32 +188,6 @@ export function allegianceModal(game) {
       {c.rogue && <Row label="Seek a pardon" sub={pardonWord(pardonOdds(c)) + (roadBest(c).f > 0 ? " The further down a road home you are, the better your odds." : " Long odds at " + c.infamy + " infamy.")} onClick={seekPardon} />}
       {!c.rogue && !c.founded && c.rank >= 2 && <div style={{ color: T.blood, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-1 font-bold">DEFECT</div>}
       {!c.rogue && !c.founded && c.rank >= 2 && <Row label={eraOf(c).hideVillages ? "Walk out on the clan" : "Defect from the village"} sub={eraOf(c).hideVillages ? "Take your name off the roll and go. Clanless, hunted, and worth something dead." : "Slash your headband. You become a missing-nin: hunted, with no rank, no squad and no pay."} right={eraOf(c).hideVillages ? "Ronin" : "Rogue"} onClick={defect} tone={T.blood + "66"} />}
-      {!c.founded && c.rank >= 2 && <>
-        <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-2">FOUND YOUR OWN VILLAGE</div>
-        <Row label="Gather a clan to your banner" sub={c.coalition.length ? "With you: " + c.coalition.join(", ") : "Three clans, or nobody takes you seriously"} right={c.coalition.length + "/3"} onClick={recruitClan} disabled={c.age < 16} />
-        <div style={{ background: T.panel, border: "1px solid " + T.line, borderRadius: 8 }} className="p-3">
-          <div className="text-sm font-semibold mb-1">Break ground</div>
-          <div style={{ color: T.dim }} className="text-xs mb-3">Needs 3 clans, power A, {money(200000)}, age 18. You have {c.coalition.length} clans, power {grade(pw)}, {money(c.ryo)}.</div>
-          <input value={vName} onChange={(e) => setVName(e.target.value)} placeholder="Village name (e.g. Tsuki)" style={{ background: T.ink, border: "1px solid " + T.line, color: T.text, borderRadius: 8 }} className="w-full px-3 py-2 text-sm outline-none mb-2" />
-          <input value={vLand} onChange={(e) => setVLand(e.target.value)} placeholder="Land (e.g. Iron, Rivers, Ash)" style={{ background: T.ink, border: "1px solid " + T.line, color: T.text, borderRadius: 8 }} className="w-full px-3 py-2 text-sm outline-none mb-2" />
-          {vName.trim() && (() => {
-            const raw = vName.trim().replace(/gakure$/i, "").replace(/kage$/i, "").replace(/[^A-Za-z'\- ]/g, "").trim();
-            const b = raw ? raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase() : "Kage";
-            const ld = vLand.trim() ? (/^land/i.test(vLand.trim()) ? vLand.trim() : "Land of " + vLand.trim()) : "an unclaimed valley";
-            return (
-              <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 8 }} className="p-2.5 mb-2">
-                <div style={{ fontFamily: SERIF, fontSize: 13 }}>
-                  <b>{b}gakure</b>, {ld}
-                </div>
-                <div style={{ color: T.gold, fontSize: 12 }} className="mt-0.5">
-                  You: First {b}kage · your heir: Second {b}kage · then Third, Fourth, and on
-                </div>
-              </div>
-            );
-          })()}
-          <button onClick={foundVillage} disabled={!canFound || !vName.trim()} style={{ background: canFound && vName.trim() ? T.gold : T.panel2, color: canFound && vName.trim() ? "#0b0d11" : T.dim, border: "1px solid " + T.line, borderRadius: 8 }} className="w-full py-2.5 font-bold text-sm">Found the village and take the hat</button>
-        </div>
-      </>}
       {c.founded && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">You are {c.rankName} of {c.founded.name}, {c.founded.land}. There is no rank above this one.</div>}
       {c.founded && <p style={{ color: T.dim, fontFamily: SERIF }}>You founded {c.founded.name}, in {c.founded.land}.</p>}
       {c.rank < 2 && !c.rogue && <p style={{ color: T.dim, fontFamily: SERIF }}>There is nothing for you to decide here until you are a Genin.</p>}
@@ -380,6 +359,7 @@ export function ruleModal(game) {
         </div>
 
         <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mb-2 font-bold">GOVERNING</div>
+        {c.village === "kiri" && !eraOf(c).hideVillages && (slateHangs(c) || c.slate === 0 || c.year >= 992) && <Row label={slateHangs(c) ? "Take Down the Slate of the Genin" : "Hang Up the Slate of the Genin"} sub={slateHangs(c) ? "Every Genin gets a teacher, and nobody is marked any more. The old families will not like it." : "Every Genin gets a number at the harbor again, and has to earn a teacher."} onClick={() => game.regAct("slate", !slateHangs(c))} />}
         {!eraOf(c).hideVillages && <Row label={"Host " + TT(c, "exam")} sub="Every village sends genin. Every daimyo sends money." right="+¥80k to 200k" onClick={() => rule("exams")} />}
         {eraOf(c).hideVillages && <Row label="Muster the clan for the season" sub="Count the fighters, arm them, and decide which lord is worth answering this year." right="+¥40k to 90k" onClick={() => rule("exams")} />}
         <Row label={eraOf(c).hideVillages ? "Sell your fighters to a daimyo" : "Assign your best squads"} sub={eraOf(c).hideVillages ? "A lord in another country is paying well and asking nothing." : "Put your elite on the high-paying contracts and take a cut."} right="+¥60k to 160k" onClick={() => rule("assign")} />

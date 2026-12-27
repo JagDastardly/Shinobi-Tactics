@@ -13,11 +13,14 @@ import { BeastPicture, nineOf } from "../ui/fxStage.jsx";
 import { Bar, Chip } from "../ui/art.jsx";
 import { NatureTag } from "../ui/natures.jsx";
 import { Modal } from "../ui/pieces.jsx";
+import { personModal } from "./person.jsx";
 import { SENSES } from "../data/senses.js";
 import { grade } from "../core/grades.js";
 import { LEVELS, insight, known, statusOf } from "../combat/insight.js";
 import { dossier } from "../world/court.js";
 import { arcWant } from "../systems/arcs.js";
+import { about, hiddenAge } from "../core/youth.js";
+import { sensesOf } from "../combat/senses.js";
 import { relState } from "../life/starts.js";
 import { vName2 } from "../world/incidents.js";
 import { powersOf } from "../core/growth.js";
@@ -42,7 +45,7 @@ export function Known({ rows }) {
 }
 const said = (m) => (m.w + m.l === 1 ? "You have fought once, in " + m.y + ". " + (m.w ? "You won." : "You did not win.") : "You have fought " + (m.w + m.l) + " times, the last in " + m.y + ". You won " + (m.w || "none") + (m.w ? " of them." : "."));
 export function inspectModal(game) {
-  const { modal, setModal, inspect, c, bt, accent, fileBody } = game; if (modal !== "inspect" || !inspect || !c) return null;
+  const { modal, setModal, inspect, c, bt, accent, fileBody } = game; if (modal !== "inspect" || !inspect || !c) return null; if (!inspect.u && (inspect.n || inspect.all || inspect.p)) return personModal(game);
   const u = inspect.u ? (bt && ((bt.units || []).find((q) => q.id === inspect.u) || (inspect.u === "boss" ? bt.e : inspect.u === "hero" ? bt.p : null))) : null; const P = inspect.p; if (!u && !P && !inspect.id) return null;
   const key = inspect.id || (u && NAMED[u.key] ? u.key : null); const mine = u && (u.hero || u.side === "p" && !u.id); const foe = u && !mine && u.team !== "p" && (u.side === "e" || u.team === "e"); const lv = u ? insight(bt.p, u, c, bt) : 4; const k = u ? known(bt.p, u, c, bt) : null;
   const file = key ? (() => { try { return dossier(c, key); } catch (e) { return null; } })() : null; const met = key && (c.met || {})[key]; const name = u ? u.name : P ? P.name : file ? file.name : "";
@@ -60,6 +63,9 @@ export function inspectModal(game) {
         {foe && <p className="in-p" data-insight={lv} style={{ color: T.gold }}>{LEVELS[lv]}{k.hidden.length ? " You cannot make out " + listed(k.hidden) + "." : ""}</p>}</>}
       {mine && u.sen && <><Lab>SENSES</Lab><Senses s={u.sen} /></>}
       {mine && powersOf(c).length > 0 && <p className="in-p" style={{ color: T.soft }}><b style={{ color: T.text }}>Carries </b>{powersOf(c).map((x) => x[1]).join(", ")}.</p>}
+      {(() => { /* your own people: whoever is close tells you, and whoever feels chakra well knows it anyway */
+        const q = mate || P; if (!q || !q.name) return null; const real = q === c.sensei ? 40 : q.age || c.age, as = hiddenAge({ name: q.name, age: real, clan: q.clan, spec: q.spec, temper: (q.mind || {}).temper, lvl: q.lvl }); if (!as) return null; const S = sensesOf(c), feel = S.felt >= 34 || S.seen >= 30, told = (q.rel || 0) >= 75;
+        return <p className="in-p" data-youth={feel || told ? 1 : 0} style={{ color: T.soft }}><b style={{ color: T.text }}>Looks </b>{about(as)}{feel ? ", but is " + about(real) + ". You can feel the technique that hides it." : told ? ", but is " + about(real) + ". " + q.name.split(" ")[0] + " has told you, and hides it from everybody else." : "."}</p>; })()}
       {(met || mate || P) && <><Lab>BETWEEN YOU</Lab>{met && <p className="in-p" style={{ color: T.soft }}>{said(met)}{(met.saw || []).length ? " They used " + met.saw.join(", ") + "." : ""}</p>}
         {(mate || P) && <p className="in-p" style={{ color: T.soft }}>{(mate || P).per ? "People call them " + (mate || P).per + ". " : ""}{typeof (mate || P).rel === "number" ? relState((mate || P).rel).n + ". " + relState((mate || P).rel).d + ". " : ""}{arcWant(mate || P) ? "They want " + arcWant(mate || P) + "." : ""}{(inspect.lines || []).join(" ")}</p>}</>}
       {file && <><Lab>THEIR FILE</Lab>{fileBody(file)}</>}

@@ -11,7 +11,7 @@ import { CANON_HOSTS, vName2 } from "./incidents.js";
 import { ORDINALS } from "./village.js";
 import { P, cl, pick, randName, roll, rr } from "../core/helpers.js";
 import { isPlayerNamed } from "./court.js";
-import { VILLAGE_FELL, VILLAGE_FOUNDED } from "../data/founded.js";
+import { VILLAGE_FELL, VILLAGE_FOUNDED, VILLAGE_SAVED, snowStands } from "../data/founded.js";
 
 
 /* ---------------- NOBODY LIVES FOREVER ----------------
@@ -185,7 +185,7 @@ export const HISTORIC = [
   { y: 983, t: "The Nine-Tails has come over the wall at Konohagakure. The village is burning and the Kage's office is not answering.", c: "THE BEASTS", big: true },
   { y: 985, t: "A criminal organisation calling itself Akatsuki has been identified operating across three countries.", c: "BINGO BOOK", big: true },
   { y: 1000, t: "The Fourth Great Ninja War has begun. All five nations have signed a single alliance for the first time in history.", c: "WAR", big: true },
-  { y: 1000, t: "The Fourth Great Ninja War is over after two days. Kaguya Otsutsuki has been sealed.", c: "WAR", big: true },
+  { y: 1000, t: "On the second day of the Fourth Great Ninja War, Kaguya Otsutsuki has been sealed. The armies are still in the field.", c: "WAR", big: true },
   { y: 1001, t: "The five nations have made their wartime alliance permanent. Nobody alive remembers a peace like this.", c: "THE COURTS", big: true },
 ];
 
@@ -202,7 +202,7 @@ export const eraSpan = (id) => TIMELINE.find((t) => t.id === id);
 export { VILLAGE_FOUNDED };
 
 /* a village that history destroyed has no Kage and fights no wars, unless you live there, or somebody saved or rebuilt it */
-const fell = (c, vid) => !!VILLAGE_FELL[vid] && (c.year || 0) > VILLAGE_FELL[vid] && c.village !== vid && !(c.opened || {}).Uzumaki && !((c.realm || {}).saved || []).includes("Uzumaki");
+const fell = (c, vid) => (vid === "yuki" ? !snowStands(c) : !!VILLAGE_FELL[vid] && (c.year || 0) > VILLAGE_FELL[vid] && c.village !== vid && !(c.opened || {}).Uzumaki && !((c.realm || {}).saved || []).includes(VILLAGE_SAVED[vid]));
 export const villageExists = (c, vid) => (c.year || 0) >= (VILLAGE_FOUNDED[vid] || 890) && !fell(c, vid);
 
 
@@ -223,6 +223,7 @@ export const KAGE_LINE = {
   kiri: [{ id: "byakuren", term: 30, dies: true }, { id: "gengetsu", term: 28, dies: true }, { id: "thirdMizukage", term: 24, dies: true }, { id: "yagura", term: 18, dies: true }, { id: "mei", term: 20 }, { id: "chojuro", term: 30 }],
   ame: [{ id: "hanzo", term: 80 }, { id: "pain", term: 26 }, { id: "konan", term: 14 }, G(24)],
   taki: [G(26), G(28), G(30), G(26)], kusa: [G(27), G(29), G(31), G(25)],
+  yuki: [G(24), G(27), G(22), G(28)],
   yu: [G(25), G(30), G(28), G(28)], uzu: [G(28), G(30), G(26)], oto: [{ id: "orochimaru", term: 40 }, G(24)],
 };
 
@@ -343,10 +344,12 @@ export const PRE_OFFICE = {
   orochimaru: "The Snake Sannin",
 };
 
+/* titles that somebody only earns later. Until that year they are called by what they are now */
+const NOT_YET = { sakura: [998, "Genin of Team Seven"], shizune: [997, "Tsunade's student"], itachi: [991, "Prodigy of the Uchiha"], sasuke: [991, "Second son of the Uchiha head"], temari: [994, "The Kazekage's daughter"], hinata: [995, "Daughter of the Hyuga head"] };
 /* the title a name should carry in this timeline, at this moment */
 export function namedTitle(c, id) {
   const n = NAMED[id];
-  if (!n) return "";
+  if (!n) return ""; const early = NOT_YET[id]; if (early && c && c.year && c.year < early[0]) return early[1];
   const st = officeState(c, id);
   if (st === 0) {
     const o = KAGE_OFFICE[id];

@@ -143,7 +143,7 @@ export function poiseOf(a, m, roles, crit) {
 }
 
 /* for the screen: what was just done, and by whom. ui/fxStage.jsx draws the last few */
-export function show(b, side, m, miss) { b.showN = (b.showN || 0) + 1; b.shows = (b.shows || []).concat([{ n: b.showN, side, miss: !!miss, m: { name: m.name, kind: m.kind, nature: m.nature || null, tier: m.tier || 2, eff: m.eff || null, roles: m.roles || rolesOf(m), tint: m.tint, made: m.made, look: m.look, house: m.house, aim: m.aim ? { a: m.aim.a, dash: m.aim.dash } : null } }]).slice(-4); }
+export function show(b, side, m, miss) { b.showN = (b.showN || 0) + 1; b.shows = (b.shows || []).concat([{ n: b.showN, side, miss: !!miss, m: { name: m.name, lv: m.lv || 0, ups: m.ups, kind: m.kind, nature: m.nature || null, tier: m.tier || 2, eff: m.eff || null, roles: m.roles || rolesOf(m), tint: m.tint, made: m.made, look: m.look, house: m.house, aim: m.aim ? { a: m.aim.a, dash: m.aim.dash } : null } }]).slice(-4); }
 
 export function hit(b, a, m, o) { const r = strikeAt(b, a, m, o); if (a.side) show(b, a.side, m, r && r.miss); return r; }
 function strikeAt(b, a, m, o) {

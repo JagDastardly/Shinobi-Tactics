@@ -2,6 +2,7 @@
 import { lvlOf } from "../world/calendar.js";
 import { ON } from "../ui/art.jsx";
 import React, { useState } from "react";
+import { NAME_MAX } from "../core/text.js";
 import { SERIF, T } from "../core/theme.js";
 import { MOVES } from "../data/jutsu.js";
 import { NAMED, rankLabel } from "../data/shinobi.js";
@@ -50,7 +51,7 @@ export function Signature({ game }) {
   const { c, commit } = game; const s = sigOf(c); const can = (c.jutsu || []).filter(signable).sort((a, b) => (MOVES[b].pow || 0) - (MOVES[a].pow || 0)); const [j, setJ] = useState(s ? s.j : ""), [t, setT] = useState(s ? s.t : ""), [n, setN] = useState(s ? s.n || "" : ""); const [open, setOpen] = useState(false);
   if (!canSign(c)) return <><Head t="SIGNATURE TECHNIQUE" col={T.gold} /><Note>A Jonin can take one technique they know and make it theirs: change what it does, and give it a name.</Note></>;
   const m = s && yours(c, s.j); const wait = s && c.year - (s.y || 0) < 3 ? 3 - (c.year - s.y) : 0;
-  const keep = () => { const name = n.trim().slice(0, 34); commit((x, L) => { x.sig = { j, t, n: name && name !== j && !MOVES[name] ? name : "", y: x.year }; P(L, name && name !== j ? "You have stopped calling it " + j + ". It is " + name + " now, and nobody else does it that way." : "You have made " + j + " your own.", "e"); }); setOpen(false); };
+  const keep = () => { const name = n.trim().slice(0, NAME_MAX); commit((x, L) => { x.sig = { j, t, n: name && name !== j && !MOVES[name] ? name : "", y: x.year }; P(L, name && name !== j ? "You have stopped calling it " + j + ". It is " + name + " now, and nobody else does it that way." : "You have made " + j + " your own.", "e"); }); setOpen(false); };
   return <>
     <Head t="SIGNATURE TECHNIQUE" col={T.gold} />
     {s && !open ? <div className="ld-row" data-sig={s.t} style={{ background: T.gold + "18", border: "1px solid " + T.gold, color: T.text }}><b>{m.name}</b><span style={{ color: T.soft }}>{s.n ? "From " + s.j + ". " : ""}{TWISTS[s.t].n}: {TWISTS[s.t].d.charAt(0).toLowerCase() + TWISTS[s.t].d.slice(1)} {m.pow} power, {m.cost} chakra.</span></div> : null}
@@ -60,7 +61,7 @@ export function Signature({ game }) {
     {open && <div className="sp-sign" style={{ border: "1px solid " + T.line, background: T.panel }}>
       <label>Technique<select value={j} onChange={(e) => setJ(e.target.value)} data-sig-j style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line }}><option value="">Choose one</option>{can.map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
       <div className="ld-grid">{Object.entries(TWISTS).map(([k, w]) => <button key={k} className="ld-row" data-twist={k} aria-pressed={t === k} onClick={() => setT(k)} style={{ background: t === k ? T.gold + "22" : T.panel2, border: "1px solid " + (t === k ? T.gold : T.line), color: T.text }}><b>{w.n}</b><span style={{ color: T.soft }}>{w.d}</span></button>)}</div>
-      <label>What you call it, if you want to<input value={n} maxLength={34} onChange={(e) => setN(e.target.value)} placeholder={j || "Its own name"} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line }} /></label>
+      <label>What you call it, if you want to<input value={n} maxLength={NAME_MAX} onChange={(e) => setN(e.target.value)} placeholder={j || "Its own name"} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line }} /></label>
       <div className="ar-acts"><button className="ar-b" data-do="sign-go" disabled={!j || !t} onClick={keep} style={{ background: j && t ? T.gold : T.panel2, color: j && t ? ON() : T.dim, border: "1px solid " + (j && t ? T.gold : T.line) }}>Make it yours</button><button className="ar-b" onClick={() => setOpen(false)} style={{ background: "transparent", border: "1px solid " + T.line, color: T.soft }}>Not now</button></div>
     </div>}
   </>;

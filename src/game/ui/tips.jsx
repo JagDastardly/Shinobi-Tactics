@@ -36,7 +36,7 @@ export function HintPop({ c, modal, dest, bt, busy }) {
 export function NudgeLayer() {
   const [t, setT] = useState(null); const id = useRef(null);
   useEffect(() => { const h = (e) => { setT(e.detail); clearTimeout(id.current); id.current = setTimeout(() => setT(null), 4200); }; window.addEventListener(NUDGE, h); return () => { window.removeEventListener(NUDGE, h); clearTimeout(id.current); }; }, []);
-  return <div className="ng-w" role="status" aria-live="polite">{t && <div className="ng" onClick={() => setT(null)} style={{ background: THEME.light ? T.ink : "#14161c", color: T.text, border: "1px solid " + T.gold }}>{t}</div>}</div>;
+  return <div className="ng-w" role="status" aria-live="polite">{t && <div className="ng" style={{ background: THEME.light ? T.ink : "#14161c", color: T.text, border: "1px solid " + T.gold }}>{t}</div>}</div>;
 }
 
 const Switch = ({ on, n, d, set, id }) => <button className="ts" role="switch" aria-checked={on} data-switch={id} onClick={() => set(!on)} style={{ background: T.panel, border: "1px solid " + (on ? T.gold : T.line), color: T.text }}><span><b>{n}</b><span style={{ color: T.soft }}>{d}</span></span><i style={{ background: on ? T.gold : T.panel2, borderColor: on ? T.gold : T.line }}><em style={{ background: on ? (THEME.light ? "#f6f0e0" : "#1a1208") : T.dim }} /></i></button>;

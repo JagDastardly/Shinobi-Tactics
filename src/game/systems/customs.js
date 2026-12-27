@@ -8,7 +8,7 @@ import { eraOf } from "../data/shinobi.js";
 import { onYear } from "./registry.js";
 import { bond, F } from "./arcs.js";
 import { make } from "./childhood.js";
-import { queueScene, scenes } from "./scenes.js";
+import { queueScene, scenes, sceneSource } from "./scenes.js";
 
 const st = (c, k, n) => { c.stats[k] = cl(c.stats[k] + n); };
 /* what you do as a child adds up to the child you were: systems/childhood.js */
@@ -51,6 +51,10 @@ const YOUNG = {
     { t: "Show the way", s: "You may find a friend. If anybody finds out, your family pays a fine.", e: (c, L, s) => { kid(c, "kind"); kid(c, "bold"); const f = friend(c, s, 80), caught = roll(35); if (caught) { like(c, -8); pay(c, -1500); } P(L, "You showed " + s.pn + " the secret way through the waterfall. " + (caught ? "A guard saw you, and your family had to pay a fine." : f ? He(s) + " came to see you every week after that, and you have been friends ever since." : "Nobody found out."), caught ? "b" : "g"); } },
     { t: "Say that you do not know it", s: "You keep the secret, and it is a lie.", e: (c, L, s) => { kid(c, "sharp"); kid(c, "quiet"); st(c, "gen", 1); P(L, s.pn + " asked you for the way through the waterfall, and you said that nobody had shown it to you yet.", "n"); } },
     { t: "Say that it is secret, and meet outside instead", s: "You keep the secret and tell the truth.", e: (c, L, s) => { kid(c, "quiet", 2); like(c, 2); const f = friend(c, s, 64); P(L, "You told " + s.pn + " that the way through the waterfall is secret. " + (f ? "You met at the farm to play after that, and became friends." : "You met at the farm to play instead."), "g"); } }] },
+  yuki: { age: 8, t: "The Poles in the Snow", d: (c, s) => "You are eight, and today you walk to the next village along the poles in the snow, as every child does. Halfway there " + s.pn + " is sitting at a pole and says that " + he(s) + " cannot feel " + his(s) + " feet.", a: [
+    { t: "Give " + "your dry socks and walk on together", s: "You may find a friend. You get cold.", e: (c, L, s) => { kid(c, "kind", 2); c.health = cl(c.health - 4); const f = friend(c, s, 80); P(L, "You gave " + s.pn + " your dry socks, and the two of you walked the rest of the way together. " + (f ? He(s) + " has been your friend since that day." : He(s) + " brought the socks back, washed and with a new heel."), "g"); } },
+    { t: "Build a wall of snow, and light a fire behind it", s: "Intellect decides whether the wood burns.", e: (c, L, s) => { kid(c, "sharp"); const ok = roll(45 + (c.stats.int || 0)); if (ok) { st(c, "int", 1); like(c, 3); } else c.health = cl(c.health - 6); P(L, ok ? "You built a wall of snow and lit a fire behind it. An hour later " + s.pn + " could walk again, and the adults told everybody how you had done it." : "The wood was wet and did not burn. You and " + s.pn + " waited behind the wall of snow until the adults found you, and you had a cough for weeks.", ok ? "g" : "n"); } },
+    { t: "Run ahead and get an adult", s: "You are fast, and " + "the other child is alone for a while.", e: (c, L, s) => { kid(c, "bold"); st(c, "spd", 1); like(c, 2); P(L, "You ran to the next village and came back with a man and a sled. " + s.pn + " had been alone for half an hour, and was very glad to see you.", "g"); } }] },
   kusa: { age: 9, t: "Two Merchants", d: () => "At the market you hear two merchants from different countries whispering. One of them is going to sell the other rice that has been wet, and is laughing about it with his servant.", a: [
     { t: "Tell the village guard", s: "The village thinks well of you.", e: (c, L) => { kid(c, "sharp"); like(c, 5); P(L, "You told the guard that a merchant was going to sell spoiled rice. He was sent away, and the guard remembered your name.", "g"); } },
     { t: "Warn the one who is buying", s: "He may thank you for it.", e: (c, L) => { kid(c, "kind", 2); pay(c, 2500); P(L, "You warned a merchant that the rice he wanted to buy was spoiled. He gave you a silver coin and bowed to you as if you were an adult.", "g"); } },
@@ -100,6 +104,10 @@ const FEAST = {
     { t: "Promise to train every day", s: "You have to do it.", e: (c, L) => { st(c, "tai", 1); st(c, "spd", 1); c.health = cl(c.health - 3); P(L, "At the Water Offering you promised to train every morning before sunrise for a year, and you did.", "g"); } },
     { t: "Promise to look after somebody", s: "You get closer to that person.", e: (c, L) => { const p = close(c)[0]; if (p) bond(p, 9); like(c, 2); P(L, p ? "At the Water Offering you promised to look after " + p.name + ", in front of everybody." : "At the Water Offering you promised to visit the old people of your street every week.", "g"); } },
     { t: "Promise nothing", s: "People ask you why.", e: (c, L) => { like(c, -3); st(c, "int", 1); P(L, "At the Water Offering you said that you had nothing to promise this year. People asked you about it for a week.", "n"); } }] },
+  yuki: { t: "Sled Night", d: () => "It is the longest night of the year. Families are pulling sleds with lights through the streets, and one of the sleds has lost a runner in front of your house.", a: [
+    { t: "Repair the sled", s: "You learn something, and your hands get cold.", e: (c, L) => { st(c, "int", 1); st(c, "con", 1); c.health = cl(c.health - 2); like(c, 3); P(L, "On Sled Night you repaired a sled with a piece of your own fence. The family pulled it past your house twice.", "g"); } },
+    { t: "Carry the lights yourself, with a friend", s: "You get closer to somebody.", e: (c, L) => { const p = close(c)[0]; if (p) bond(p, 8); like(c, 2); P(L, p ? "On Sled Night you and " + p.name + " carried the lights of a broken sled to the end of the street." : "On Sled Night you carried the lights of a broken sled to the end of the street, and the family invited you in.", "g"); } },
+    { t: "Invite the family in, and heat the stove", s: "It costs you some coal, and people remember it.", e: (c, L) => { pay(c, -1500); like(c, 6); c.health = cl(c.health + 4); P(L, "On Sled Night a family of seven sat around your stove until the sled was repaired. The grandmother left you her recipe for black tea.", "g"); } }] },
   kusa: { t: "The Tea Exchange", d: () => "At the Tea Exchange every family in Kusagakure invites guests from a neighboring country. You may choose yours.", a: [
     { t: "Invite a merchant", s: "It may be good for your purse.", e: (c, L) => { const n = rr(3, 9) * 1000; pay(c, n); P(L, "At the Tea Exchange you invited a merchant from the Land of Earth, and you sold him a carpet from your own hall.", "g"); } },
     { t: "Invite an officer", s: "You can learn something from him, if you ask well.", e: (c, L) => { const ok = roll(25 + c.stats.int * 0.6); if (ok) { like(c, 7); st(c, "int", 1); } P(L, ok ? "At the Tea Exchange you invited an officer. After the fourth cup he told you which road his troops will use, and you told the village." : "At the Tea Exchange you invited an officer. He praised the tea and told you nothing.", ok ? "g" : "n"); } },
@@ -119,6 +127,9 @@ const FEAST = {
 };
 const TEXT = (D, head, k) => ({ who: false, head, t: D.t, d: D.d, a: D.a.map((x) => ({ t: x.t, s: x.s, e: (c, L, s) => x.e(c, L, s, k) })) });
 Object.entries(YOUNG).forEach(([k, D]) => scenes({ ["custom:" + k]: TEXT(D, "GROWING UP", k) })); Object.entries(FEAST).forEach(([k, D]) => scenes({ ["feast:" + k]: TEXT(D, "FESTIVAL", k) }));
+
+/* a village that somebody has made, or that has been founded during this life, has the customs of the village it lives like. Its scenes are put together when they are needed */
+sceneSource((k) => { const [kind, id] = String(k).split(":"), D = kind === "custom" ? YOUNG[id] : kind === "feast" ? FEAST[id] : null; return D ? TEXT(D, kind === "custom" ? "GROWING UP" : "FESTIVAL", id) : null; });
 
 /* whether the customs of this village are yours: it exists, and you are not on the run */
 const here = (c) => cultured(c) && CULTURE[c.village] && !c.rogue && !c.founded && !eraOf(c).hideVillages;

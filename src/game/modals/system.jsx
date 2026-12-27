@@ -155,7 +155,7 @@ export function ownerModal(game) {
 
       <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mb-2">WORLD</div>
       <div className="grid grid-cols-2 gap-2">
-        <Btn onClick={() => cheat((c, L) => { c.coalition = WANDERING.slice(0, 3); c.ryo += 300000; P(L, "Three clans stand with you and the treasury is full. Break ground under Allegiance.", "e"); })}>Prep own village</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.coalition = WANDERING.slice(0, 3); c.ryo += 300000; c.camp = { spot: "tea", land: "Land of Tea", y: c.year, w: { wall: 3, homes: 3, school: 3 } }; P(L, "Three clans are with you, and their camp is finished. You can found a village under Allegiance.", "e"); })}>Prep own village</Btn>
         <Btn onClick={() => cheat((c, L) => { c.age = Math.max(0, c.age - 5); P(L, "Five years given back.", "e"); })}>Age −5 years</Btn>
         <Btn onClick={() => cheat((c, L) => { const rg = pick(AKATSUKI_RINGS); const pp = AKATSUKI_RINGS.map((r) => r.who).filter((w) => w && NAMED[w] && !isDead(c, w)); const pr = pp.length ? pick(pp) : null; c.akatsuki = { ring: rg.ring, ringName: rg.n, since: c.year, partner: pr ? NAMED[pr].name : randName(roll(50) ? "m" : "f"), partnerId: pr, jobs: 0, sealed: 0 }; c.infamy = 100; c.bingo = "S"; if (!c.titles.includes("Wore the ring " + rg.ring)) addTitle(c, "Wore the ring " + rg.ring); P(L, "A ring (" + rg.ring + "), a cloak, and a partner named " + c.akatsuki.partner + ".", "e"); })}>Join Akatsuki</Btn>
         <Btn onClick={() => cheat((c, L) => { c.kills = 0; c.infamy = 0; c.bingo = null; c.rogue = false; c.standing = 100; P(L, "Record wiped clean.", "e"); })}>Wipe criminal record</Btn>
@@ -356,13 +356,15 @@ export function moreModal(game) {
         E("c7", "Lasting Injuries", (c.injuries || []).length ? c.injuries.length + " to look at" : "None at the moment", () => setModal("body"), { x: "body and work health wounds hospital treat" }),
         E("c8", "Titles and Record", "Missions, battles, titles and epithets", () => setModal("record"), { x: "profile" }),
         E("c9", "Appearance", "Hair, clothes and unlocks", () => setModal("mirror"), { x: "mirror looks cosmetics headband mask" }),
+        E("c9b", "Your Things", "Everything that you own, on one page", () => setModal("things"), { x: "inventory items bag scrolls heirlooms materials equipment" }),
         E("c10", "Armoury", "Worn, bag, workbench, materials", () => setModal("armoury"), { x: "gear equipment" }),
       ]],
       ["FAMILY AND PEOPLE", [
+        E("f0", "Everybody, Living and Dead", "Look at anybody, and go from one person to the next", () => game.look({ all: 1 }), { x: "everybody people dead npc character sheet connections" }),
         E("f1", "People You Know", "Everyone, and how close you are", () => setModal("people"), { x: "friends squad teammates sensei rival" }),
         c.rank >= 2 || c.rogue ? E("party", "Who Goes With You", "Choose who fights beside you, and their techniques", () => setModal("party:home"), { x: "squad team companions allies loadout mission party" }) : null,
         c.age >= 6 ? E("f2", "Family", "Marriage, children, the house", () => setModal("family"), { x: "spouse kids match" }) : null,
-        c.age >= 6 ? E("trees", "Your Trees", "Steps you can learn from your clan and in the eight skills", () => setModal("trees"), { x: "skill tree practice learn abilities" }) : null,
+        c.age >= 6 ? E("trees", "Your Trees", ((c.sp || {}).n ? c.sp.n + " skill points to spend. " : "") + "Your clan, the eight skills, releases and professions", () => setModal("trees"), { x: "skill tree points talents perks learn abilities steps" }) : null,
         E("f3", "Lineage", "Your family across the generations", () => { setChronTab("line"); setModal("chronicle"); }, { x: "your line ancestors family tree" }),
         E("f4", "Deeds of the Age", "What your family has done", () => { setChronTab("deeds"); setModal("chronicle"); }, { x: "achievements" }),
         E("hub:people", "Trust", "Who trusts you, and who does not", () => { setHub("people"); setModal("hub"); }, { x: "relationships" }),
@@ -371,6 +373,7 @@ export function moreModal(game) {
       ]],
       ["WHAT YOU CAN DO", [c.war ? E("warroom", c.war.name, "Your part in it, and the War Room", () => (warLeadOf(c) || c.rank < 2 ? openWarRoom() : setModal("war")), { tone: T.blood }) : null].concat(acts.filter((a) => a.grp !== "know" && !["path", "powers", "allegiance", "hostile", "armoury"].includes(a.id)).map(fromA)).concat([
         E("scrolls", "Scroll Shop", "Buy the technique you want", () => setModal("scrolls"), { x: "scroll broker" }),
+        adult && !c.founded ? E("newhome", "A New Village", "Gather clans, build a camp, found a village", () => setModal("newhome"), { x: "found own village settle land snow camp clans" }) : null,
         adult ? E("allegiance", "Allegiance", "Move, defect, be pardoned, found a village", () => setModal("allegiance"), { x: "ninja path emigrate leave country rogue pardon defect" }) : null,
         adult ? E("hostile", "Hostile Operations", "Strikes, invasions, coups", () => setModal("hostile"), { x: "ninja path strike assassinate terror raze march betrayal", tone: T.blood }) : null,
         c.broadcast && !c.broadcast.answered ? E("broadcast", "Happening now: " + c.broadcast.targetName, "Being broadcast live", () => setModal("broadcast"), { tone: T.blood }) : null,

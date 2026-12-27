@@ -1,7 +1,8 @@
-/* Learning the steps of a tree (data/trees.js). You choose one step and practice it a little every year, whatever else you do. It needs good years: one for an easy
-   step (grade D), two for a second step (C), four for a mastery (B). Then you try it for the first time. If that works you have it for life, and if not, you need one
-   more good year. An action for yourself makes a good year likelier.
-     c.tree   { have: { id: year }, on: id or null, good, tries, hard: year in which you worked on it, did: { id: year } for the yearly ones }
+/* Learning the steps of a tree (data/trees.js). Every step costs skill points, and those come from everything that you do (systems/points.js). A step is learned at once.
+   Whoever cannot pay for it yet can save for it, and learns it on the day the points are there. What helps makes a step cheaper: somebody who can show it to you, a village
+   that knows a lot about it, and being very good at the skill already. Nothing about it is left to chance.
+     c.tree   { have: { id: year }, on: the step that somebody saves for, or null, did: { id: year } for the yearly ones }
+     costOf(c, id)    { n: points, base, why: [[-1, "reason"]] }          learnStep(c, L, id)   pay and learn
      gradeOfClan(c)   how far a clan has come: it follows the age, and the clans of the story are a step ahead */
 import { P, cl, learn, money, pick, power, roll, rr } from "../core/helpers.js";
 import { spendTime, hasTime, timeOf } from "../core/time.js";
@@ -10,54 +11,67 @@ import { NEEDS_EYE, TREES, STEPS, STAT_OF, before, quietly } from "../data/trees
 import { chron } from "../world/chronicle.js";
 import { F, bond } from "./arcs.js";
 import { isLike, teachable } from "./nature.js";
+import { ageFor, earlyOf } from "../core/early.js";
+import { pointsOf } from "./points.js";
 import { ask, onHeir, onYear, provide } from "./registry.js";
 
-export const treeOf = (c) => c.tree || (c.tree = { have: {}, on: null, good: 0, tries: 0, did: {} });
+export const treeOf = (c) => c.tree || (c.tree = { have: {}, on: null, did: {} });
 export const has = (c, id) => !!(c.tree && c.tree.have[id] !== undefined);
 export const known = (c) => Object.keys((c.tree || {}).have || {});
 /* the trees that somebody can learn from: their clan's, and the eight skills */
 export const treesFor = (c) => Object.values(TREES).filter((t) => (t.k === "release" ? (c.natures || []).includes(t.n) : !t.clan) || t.n === c.clan || known(c).some((id) => STEPS[id].tree === t.n));
 const GRADES = ["D", "C", "B", "A", "S"], AGE = [[1001, 4], [974, 3], [927, 2], [890, 1]];
 export const gradeOfClan = (c) => { const y = AGE.find(([a]) => c.year >= a), n = Math.min(4, (y ? y[1] : 0) + 1); return GRADES[n]; };
-const at = (g) => GRADES.indexOf(g), GOOD = { D: 1, C: 2, B: 4 };
-export const goodNeeded = (id) => GOOD[STEPS[id].g];
+const at = (g) => GRADES.indexOf(g), PRICE = { D: 3, C: 5, B: 8 }, LEAST = { D: 1, C: 3, B: 5 };
 /* rank, or age for people who never take an exam */
-const RANK = { D: [2, 12, "Genin, or 12 years old"], C: [3, 25, "Chunin, or 25 years old"], B: [4, 35, "Jonin, or 35 years old"] };
+const RANK = { D: [2, "Genin"], C: [3, "Chunin"], B: [4, "Jonin"] };
 const styleDone = (c, t) => ["A", "B", "C", "L"].some((s) => has(c, t + ":" + s + "1") && has(c, t + ":" + s + "2"));
+/* a mastery takes years with a style, however many points somebody has. Seven for most people, four for a genius, two for a talent of a generation. Returns how many are left */
+export function yearsLeft(c, t) { const H = treeOf(c).have, l = ["A", "B", "C", "L"].filter((s) => has(c, t + ":" + s + "1") && has(c, t + ":" + s + "2")).map((s) => Math.max(H[t + ":" + s + "1"] || 0, H[t + ":" + s + "2"] || 0)), g = (c.traits || []).map((x) => x.id || x), need = g.includes("prodigy") ? 2 : g.includes("genius") ? 4 : 7; return l.length ? Math.max(0, Math.min(...l) + need - c.year) : need; }
 /* why a step cannot be practiced now, or null */
 export function lockOf(c, id) {
   const s = STEPS[id], T = TREES[s.tree], r = RANK[s.g]; if (has(c, id)) return null; if (T.clan && T.n !== c.clan) return "Only for the " + T.n;
   const b = before(id); if (b === null) { if (!styleDone(c, s.tree)) return "Finish one style first"; } else { const m = b.find((x) => !has(c, x)); if (m) return "First: " + STEPS[m].n; }
   if (T.k === "release" && !(c.natures || []).includes(T.n)) return "Needs " + T.n + " Release"; if (s.tree === "Summoner" && !c.summon) return "Needs a contract with an animal";
   if (NEEDS_EYE[id] && !(c.eye && ["Sharingan", "Rinnegan"].includes(c.eye.t))) return "Needs a Sharingan";
-  if (c.rank < r[0] && c.age < r[1]) return "Needs " + r[2]; if (T.clan && at(gradeOfClan(c)) < at(s.g)) return "Your clan has not come this far yet";
+  if (c.rank < r[0] && c.age < ageFor(c, s.g)) return "Needs " + r[1] + ", or " + ageFor(c, s.g) + " years of age"; if (T.clan && at(gradeOfClan(c)) < at(s.g)) return "Your clan has not come this far yet";
+  if (b === null) { const n = yearsLeft(c, s.tree); if (n) return "Go on with your style for " + n + (n === 1 ? " more year" : " more years"); }
   if (s.p[0] === "L" && !heard(c, s.tree)) return "Hardly anybody knows about this. Ask your relatives"; return null;
 }
 /* a lost style: somebody in the family has to talk about it. It becomes likelier with every year that you are close to them */
 export const heard = (c, t) => !!(c.tree && c.tree.rumor && c.tree.rumor[t]);
-/* how likely a good year is, and why */
-export function odds(c, id) {
-  const s = STEPS[id], T = treeOf(c), k = STAT_OF[s.tree], n = c.stats[k] || 0, why = []; let p = { D: 62, C: 50, B: 36 }[s.g];
-  const add = (v, t) => { p += v; why.push([t, v]); }; if (n >= 60) add(12, "you are very good at " + WORD[k]); else if (n >= 35) add(6, "you are good at " + WORD[k]); else if (n < 18) add(-12, "you are not good at " + WORD[k] + " yet");
-  if (T.hard === c.year) add(22, "you work on it this year"); if (teacher(c, id)) add(10, teacher(c, id) + " can show you"); if (T.tries > 0) add(8, "you know what went wrong the last time"); { const V = ask("villageFx", c) || {}, v = (V.all || 0) + (V[s.tree] || 0); if (v) add(Math.min(18, v), "people in your village know a lot about it"); } if (c.health < 45) add(-15, "you are not well"); if (c.age > 60) add(-10, "of your age"); if (isLike(c, "patient")) add(4, "you are patient"); if (isLike(c, "curious")) add(4, "you are curious");
-  return { p: Math.round(cl(p, 8, 95)), why };
+/* what a step costs, and what makes it cheaper */
+export function costOf(c, id) {
+  const s = STEPS[id], k = STAT_OF[s.tree], why = [], base = PRICE[s.g], V = ask("villageFx", c) || {}, who = teacher(c, id);
+  if (who) why.push([-1, who + " can show you"]); if (((V.all || 0) + (V[s.tree] || 0)) >= 8) why.push([-1, "people in your village know a lot about it"]); if ((c.stats[k] || 0) >= 55) why.push([-1, "you are very good at " + WORD[k]]);
+  /* whoever begins everything pays for it. The tree of the clan is never one too many */
+  if (s.p === "0" && !TREES[s.tree].clan) { const begun = new Set(known(c).map((x) => STEPS[x].tree).filter((t) => !TREES[t].clan)).size, more = Math.floor(begun / 3); if (more) why.push([more, "you have begun " + begun + " other trees already"]); }
+  /* what somebody began when they were young is what they go on with: a style that is finished makes the rest of its tree cheaper from 18 on, and a new beginning costs more after 25 */
+  if (s.p !== "0" && c.age >= 18 && styleDone(c, s.tree)) why.push([-1, "you have finished a style of it"]); if (s.p === "0" && c.age > 25 && !TREES[s.tree].clan) why.push([1, "you begin it late"]);
+  return { n: Math.max(LEAST[s.g], base + why.reduce((a, [n]) => a + n, 0)), base, why };
 }
+export const pointsLeft = (c) => (c.sp || {}).n || 0;
+export const canPay = (c, id) => !has(c, id) && !lockOf(c, id) && pointsLeft(c) >= costOf(c, id).n;
+/* every step that could be learned right now */
+export const readyNow = (c) => treesFor(c).flatMap((t) => t.steps).filter((s) => canPay(c, s.id));
 const WORD = { nin: "ninjutsu", tai: "taijutsu", gen: "genjutsu", cha: "holding much chakra", con: "chakra control", spd: "being fast", str: "being strong", int: "thinking things through" };
 const live = (p) => p && p.alive !== false && !p.dead;
 function teacher(c, id) { const s = STEPS[id], t = TREES[s.tree]; if ((c.taughtSteps || []).includes(id)) return "a parent"; if (t.clan) return c.age < 40 && c.clan === t.n ? "a relative" : null; return live(c.sensei) && c.rank < 4 ? F(c.sensei) : null; }
-export const tryOdds = (c, id) => Math.round(cl(70 + (c.stats[STAT_OF[STEPS[id].tree]] || 0) * 0.2 + (treeOf(c).tries || 0) * 8 - { D: 0, C: 4, B: 10 }[STEPS[id].g], 50, 95));
-export function choose(c, L, id) { const T = treeOf(c); if (id && lockOf(c, id)) return false; if (T.on === id) return false; T.half = T.half || {}; if (T.on && T.good) T.half[T.on] = T.good; T.on = id; T.good = id ? T.half[id] || 0 : 0; T.tries = 0; if (id) P(L, "You have begun to practice " + STEPS[id].n + ". You will do it every year, next to everything else.", "n"); return true; }
-export function workHard(c, L) { const T = treeOf(c); if (!T.on || T.hard === c.year || !hasTime(c, "own") || !spendTime(c, "own")) return false; T.hard = c.year; P(L, "You spend much of this year on " + STEPS[T.on].n + ".", "n"); return true; }
+export function choose(c, L, id) { const T = treeOf(c); if (id && (lockOf(c, id) || has(c, id))) return false; if (T.on === id) return false; if (id && canPay(c, id)) return learnStep(c, L, id); T.on = id; if (id) P(L, "You are saving skill points for " + STEPS[id].n + ". You will learn it as soon as you have " + costOf(c, id).n + ".", "n"); return true; }
+export function learnStep(c, L, id) { if (!canPay(c, id)) return false; pointsOf(c).n -= costOf(c, id).n; gain(c, L, id); return true; }
+/* points have come in: whoever saves for something gets it now. True if that said everything there is to say */
+provide("spentAtOnce", (c, L) => { const on = (c.tree || {}).on; return !!on && canPay(c, on) && learnStep(c, L, on); });
+/* the steps that suit somebody best, for the top of the page: what they can pay for first, then what is closest. The clan, the best skills and the profession count most */
+export function bestFor(c, n) {
+  const top = Object.keys(c.stats).sort((a, b) => c.stats[b] - c.stats[a]).slice(0, 3), left = pointsLeft(c);
+  return treesFor(c).flatMap((t) => t.steps.map((s) => [t, s])).filter(([, s]) => !has(c, s.id) && !lockOf(c, s.id)).map(([t, s]) => { const p = costOf(c, s.id).n; return { s, p, w: (t.clan ? 9 : 0) + Math.max(0, 6 - top.indexOf(STAT_OF[t.n]) * 2) * (top.includes(STAT_OF[t.n]) ? 1 : 0) + (t.k === "release" ? 3 : 0) + (t.k === "skill" ? 2 : 0) + t.steps.filter((q) => has(c, q.id)).length * 1.6 + (p <= left ? 3 : 0) - p * 0.5 + (s.p === "M" ? 7 : 0) }; }).sort((a, b) => b.w - a.w || (a.s.id < b.s.id ? -1 : 1)).reduce((l, x) => (l.length < (n || 3) && !l.some((q) => q.s.tree === x.s.tree) ? l.concat([x]) : l), []);
+}
 /* you have it now. Whatever is done in a fight becomes a technique that you can bring along */
-export function gain(c, L, id, quiet) { const T = treeOf(c), s = STEPS[id]; if (T.have[id] !== undefined) return; T.have[id] = c.year; if (T.on === id) { T.on = null; T.good = 0; T.tries = 0; } if (T.half) delete T.half[id]; if (s.how && !quietly(s) && !c.jutsu.includes(s.n)) c.jutsu.push(s.n); if (!quiet) { P(L, "You have learned " + s.n + ". " + s.d, "e"); if (s.p === "M" || s.p === "N") chron(c, { cat: "people", line: c.name, big: true, txt: c.name + " masters " + s.n + (TREES[s.tree].clan ? ", the strongest technique of the " + s.tree : "") + "." }); } }
+export function gain(c, L, id, quiet) { const T = treeOf(c), s = STEPS[id]; if (T.have[id] !== undefined) return; T.have[id] = c.year; if (T.on === id) T.on = null; if (s.how && !quietly(s) && !c.jutsu.includes(s.n)) c.jutsu.push(s.n); if (!quiet) { P(L, "You have learned " + s.n + ". " + s.d, "e"); if (s.p === "M" || s.p === "N") chron(c, { cat: "people", line: c.name, big: true, txt: c.name + " masters " + s.n + (TREES[s.tree].clan ? ", the strongest technique of the " + s.tree : "") + "." }); } }
 
 onYear("trees", (c, L) => {
-  if (c.watching || c.alive === false) return; if (!c.treeAsk && (c.rank >= 2 || c.age >= 12)) { c.treeAsk = 1; if (!known(c).length && !(c.tree && c.tree.on)) P(L, "You are old enough to practice " + (TREES[c.clan] ? "what your clan teaches, and " : "") + "the first steps of the eight skills. You find them under Skills, Your Trees.", "e"); } const T = c.tree; if (!T) return; T.half = T.half || {};
-  const id = T.on; if (id) {
-    const s = STEPS[id], was = T.hard; if (T.hard === c.year - 1) T.hard = c.year; const o = odds(c, id); T.hard = was;
-    if (T.good < goodNeeded(id)) { if (roll(o.p)) { T.good += 1; const left = goodNeeded(id) - T.good; if (left > 0) P(L, "Practicing " + s.n + " went well this year. " + (left === 1 ? "One more year like this, and you can try it." : left + " more years like this, and you can try it."), "g"); } else P(L, pick(["You practiced " + s.n + " this year, and got no further.", "You hardly found the time to practice " + s.n + " this year.", "You practiced " + s.n + ", but you kept making the same mistake."]), "n"); }
-    if (T.on && T.good >= goodNeeded(id)) { if (roll(tryOdds(c, id))) gain(c, L, id); else { T.tries = (T.tries || 0) + 1; T.good -= 1; P(L, "You tried " + s.n + " for the first time, and it did not work. You know now what the mistake was, and need one more good year.", "b"); } }
-  }
+  if (c.watching || c.alive === false) return; if (!c.treeAsk && c.age >= 6 && (c.rank >= 2 || c.age >= ageFor(c, "D")) && pointsLeft(c) >= 1) { c.treeAsk = 1; const e = earlyOf(c), young = c.age < 12 && c.rank < 2; P(L, (young ? "You are only " + c.age + ", and ready to learn what others begin with at twelve, because " + e.why.slice(0, 2).join(" and ") + ". " : "You are ready to choose what you want to become. ") + "You have " + pointsLeft(c) + " skill point" + (pointsLeft(c) === 1 ? "" : "s") + ". Spend them under Character, Skills, Your Trees.", "e"); }
+  const T = c.tree; if (!T) return; if (T.on && lockOf(c, T.on)) T.on = null; if (T.on && canPay(c, T.on)) learnStep(c, L, T.on);
   Object.values(TREES).filter((t) => t.clan && t.n === c.clan && has(c, t.n + ":0") && !heard(c, t.n) && c.age >= 20).forEach((t) => { if (roll(c.rank >= 4 ? 7 : 3.5)) { T.rumor = { ...(T.rumor || {}), [t.n]: c.year }; P(L, RUMOR[t.n] + " You can look for it in the tree of your clan.", "e"); } });
 });
 const RUMOR = {

@@ -19,6 +19,10 @@ const row = (k, a, b, y, d, h, e) => k.I(arc(a, b, y, d, e).concat(arc(a, b, y +
 const lips = (k, c, w) => { const { x, y } = k, q = w || 0.082, hi = lum(c) < 0.3 ? 0.16 : 0.12; k.C(smooth([[x - q, y, 1], [x - q * 0.45, y - 0.03], [x - 0.004, y - 0.017], [x + q * 0.45, y - 0.032], [x + q, y - 0.005, 1], [x + q * 0.4, y + 0.004], [x - q * 0.4, y + 0.006]]), dk(c, 0.1), { hold: 0.25 }); k.C(smooth([[x - q * 0.9, y + 0.002, 1], [x, y + 0.008], [x + q * 0.9, y - 0.003, 1], [x + q * 0.46, y + 0.044], [x - q * 0.46, y + 0.046]]), c, { hold: 0.25 }); k.I(oval(x + 0.006, y + 0.027, q * 0.34, 0.008), lt(c, hi), { plain: 1 }); k.bar(arc(x - q, x + q, y + 0.002, 0.006, 0.006), [0.005, 0.012, 0.012, 0.005], dk(c, 0.45)); };
 
 const M = {
+  /* since 22, handed out by data/faces.js */
+  fullm: (k) => { lips(k, mix(k.sk, dk(k.sk, 0.4), 0.34), 0.07); },
+  soft: (k) => { lips(k, mix(k.sk, lum(k.sk) < 0.3 ? "#a8404e" : "#c65a68", 0.62), 0.062); },
+  firm: (k) => { k.bar(arc(k.x - 0.088, k.x + 0.094, k.y, -0.004, 0.012), [0.006, 0.02, 0.024, 0.024, 0.024, 0.018, 0.006], k.lip); k.bar(arc(k.x - 0.04, k.x + 0.046, k.y + 0.05, 0.012, 0, 5), [0.004, 0.017, 0.021, 0.017, 0.004], dk(k.sk, 0.17)); },
   flat: (k) => { k.bar(arc(k.x - 0.08, k.x + 0.085, k.y, 0.006, 0.006), TAPER, k.lip); under(k, 0.03, k.y + 0.05); },
   wide: (k) => { k.bar(arc(k.x - 0.118, k.x + 0.122, k.y, 0.01, 0.004), TAPER, k.lip); under(k, 0.045, k.y + 0.052); },
   small: (k) => { k.bar(arc(k.x - 0.045, k.x + 0.047, k.y, 0.008, 0), [0.008, 0.026, 0.026, 0.008], k.lip); under(k, 0.02, k.y + 0.044); },

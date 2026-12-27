@@ -6,6 +6,7 @@ import { rolesOf } from "../data/skillRoles.js";
 import { joinList } from "../war/greatwars.js";
 import { SPEC_COMBAT } from "./core.js";
 import { act as foeActs, plan } from "./foe.js";
+import { opensEye } from "../ui/eyeArt.js";
 import { call, findAlly, together, turn as allyActs } from "./ally.js";
 import { cleanse } from "./effects.js";
 import { breakFree, down, effectTick, fadeGround, hit, hurt, rattle, say, setGround, settle, show } from "./rules.js";
@@ -76,7 +77,7 @@ export function tick(b, f) {
   if (f.momentum < 0) f.momentum = Math.min(0, f.momentum + 0.35);
 }
 
-const finish = (b, who) => { b.over = true; b.win = who === "e"; say(b, who === "e" ? b.e.name + " goes down. The dust hangs in the air a moment longer, then nothing." : "You cannot stand. The last thing you see is the sky.", who === "e" ? "e" : "b"); return true; };
+const finish = (b, who) => { b.over = true; b.win = who === "e"; say(b, who === "e" ? b.e.name + " goes down. The dust hangs in the air a moment longer, then nothing." : "You cannot get up any more, and lose consciousness.", who === "e" ? "e" : "b"); return true; };
 const check = (b) => { const w = down(b); return w ? finish(b, w) : false; };
 
 /* everything after your own move */
@@ -102,9 +103,11 @@ export function answer(b, env) {
 }
 
 /* why a technique cannot be used just now, or null */
+export const rulesOf = (m) => m.rule || ULT_RULES[m.name] || null;
 export function limitOf(b, m) {
-  const r = ULT_RULES[m.name]; if (!r) return null;
-  if (r.once && (b.used[m.name] || 0) >= r.once) return "You have already spent that technique in this fight.";
+  if (m.cornered && b.p.hp > b.p.max / 2) return m.name + " only works when you are below half of your health.";
+  const r = rulesOf(m); if (!r) return null;
+  if (r.once && (b.used[m.name] || 0) >= r.once + (m.more || 0)) return "You have already spent that technique in this fight.";
   if (r.cd && (b.cool[m.name] || 0) > 0) return m.name + " is still cooling. " + b.cool[m.name] + " more.";
   if (r.needsForm && !r.needsForm.includes(b.p.form)) return m.name + " needs " + joinList(r.needsForm.map((f) => (FORMS[f] || {}).n || f)) + ".";
   return null;
@@ -142,11 +145,12 @@ export function step(b, a, env) {
 
   /* ---------- a technique ---------- */
   if (!m) return false;
-  const rule = ULT_RULES[m.name]; const stop = limitOf(b, m); if (stop) return no(stop);
+  const rule = rulesOf(m); const stop = limitOf(b, m); if (stop) return no(stop);
   const cost = a.cost === undefined ? m.cost || 0 : a.cost;
   if (cost > p.ck) return no("Not enough chakra: " + cost + " needed.");
   p.ck -= cost;
-  if (rule) { b.used[m.name] = (b.used[m.name] || 0) + 1; if (rule.cd) b.cool[m.name] = rule.cd + 1; /* this turn does not count */ }
+  if (!p.awake && p.lookAwake && (opensEye(m, p.eyeMoves) || (m.kind === "gen" && !(p.eyeMoves || []).length))) p.awake = true;
+  if (rule) { b.used[m.name] = (b.used[m.name] || 0) + 1; if (rule.cd) b.cool[m.name] = rule.cd + 1 - (m.soon || 0); /* this turn does not count */ }
   if (isBig(m) && !E.oneShot) { p.weaving = { move: m, acc: a.acc, paid: cost }; say(b, "You begin " + m.name + ". It needs another turn, and they can see you doing it.", "e"); answer(b, E); return true; }
   pay(b, m);
   if (m.kind === "buff") { show(b, "p", m); applyBuff(b, p, m.eff || "atk"); setGround(b, m.eff === "def" && /earth|mud|rock/i.test(m.name) ? "earth" : /mist/i.test(m.name) ? "mist" : null); answer(b, E); return true; }
@@ -164,6 +168,7 @@ export function step(b, a, env) {
 
 export const remember = (b, m) => { b.recent = (b.recent || []).concat(m.name).slice(-4); };
 export function pay(b, m) {
+  if (b.p && b.p.side === "p") { const k = m.base || m.name; b.p.cast = { ...(b.p.cast || {}), [k]: ((b.p.cast || {})[k] || 0) + 1 }; } /* what you did in this fight is practice (systems/practice.js) */
   const p = b.p; const x = (ULT_RULES[m.name] || {}).cost2 || {};
   if (x.hp) { p.hp -= x.hp; say(b, "It takes " + x.hp + " out of you to fire.", "b"); }
   if (x.blind) { b.eyeCost = (b.eyeCost || 0) + x.blind; say(b, "Your vision tunnels.", "b"); }

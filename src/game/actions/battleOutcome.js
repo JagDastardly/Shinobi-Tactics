@@ -4,6 +4,7 @@ import { ask } from "../systems/registry.js";
 import { hidden } from "../data/looks.js";
 import { questSaid } from "../tactics/field.js";
 import { spoils } from "../systems/spoils.js";
+import { challenged } from "../systems/register.js";
 import { provingDone, stairFoe, stairLevel } from "../systems/proving.js";
 import { chuninFought } from "../systems/exams.js";
 import { BEASTS, VILLAGES } from "../data/villages.js";
@@ -36,6 +37,7 @@ import { CANON_MISSIONS } from "../data/missions.js";
 import { door } from "../core/growth.js";
 import { raidDone } from "../clans/realm.js";
 import { battleNote } from "../systems/nature.js";
+import { fromFight, scrollFrom } from "../systems/practice.js";
 import { lucky, unlucky } from "../core/luck.js";
 import { act as doAffair } from "../systems/affairs.js";
 import { holds } from "../systems/nindo.js";
@@ -61,7 +63,7 @@ export function finishBattle(game) {
     return;
   }
   commit((c, L) => {
-    const kills0 = c.kills || 0; battleNote(c, b); fought(c, L, b, ctx); ask("keepUsed", c, L, b.mode === "grid" ? (b.units.find((u) => u.hero) || {}).used || {} : b.used || {}, b); if (b.shielded) { const q = circle(c).map((m) => m.p).find((x) => x.name === b.shielded); if (q) fallen(c, L, q, ctx.story ? ctx.story.t : "a fight that was yours", "lost"); }
+    const kills0 = c.kills || 0; battleNote(c, b); fromFight(c, L, b); fought(c, L, b, ctx); ask("keepUsed", c, L, b.mode === "grid" ? (b.units.find((u) => u.hero) || {}).used || {} : b.used || {}, b); if (b.shielded) { const q = circle(c).map((m) => m.p).find((x) => x.name === b.shielded); if (q) fallen(c, L, q, ctx.story ? ctx.story.t : "a fight that was yours", "lost"); }
     if (c.guardBattles > 0 && (b.mode === "grid" ? (b.units || []).some((u) => u.name === "Your hired sword" || u.n === "Your hired sword") : b.ally && b.ally.n === "Your hired sword")) c.guardBattles -= 1; /* he is paid for the fights he was in */
     /* on the board there is more than one way for it to end */
     const alive1 = b.win && b.mode === "grid" && b.e && b.e.bound, away = b.win && b.how && b.e && b.e.left;
@@ -86,6 +88,7 @@ export function finishBattle(game) {
           ]), "BINGO BOOK");
         }
         P(L, ctx.story.t + (alive1 ? ": done. " + b.e.name + " is your prisoner. +" : questSaid(b) ? ": done. " + questSaid(b) + ". +" : ": done. " + b.e.name + " was beaten, and nobody else is attacking. +") + money(pay), "g");
+        if (ctx.type === "mission") scrollFrom(c, L, ctx.key, ctx.story.t);
         if (ctx.beastId) {
           const bd = BEASTS.find((x) => x.id === ctx.beastId);
           c.infamy = cl(c.infamy + 10);
@@ -878,8 +881,12 @@ export function finishBattle(game) {
         if (c.health <= 0) die(c, L, "was killed on patrol along " + p.where);
       }
     }
+    if (ctx.type === "register" && c.reg) {
+      spend(c, "own"); const x = ctx.who, live = b.win || ctx.terms !== "death" || roll(45); if (!b.win) c.health = cl(c.health - rr(12, 24), live ? 5 : 0);
+      if (live) challenged(c, L, x, ctx.terms, !!b.win); else die(c, L, "was killed by " + x.n + " at the harbor of Kirigakure, in a fight that both had signed");
+    }
     if (ctx.type === "folk") {
-      spend(c);
+      spend(c, "people");
       const f = c.folk && c.folk.list.find((x) => x.id === ctx.fid);
       const r = folkReq(f);
       if (f && r && r.id === ctx.req) {

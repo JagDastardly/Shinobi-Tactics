@@ -4,6 +4,7 @@ import { TT, eraOf, newsItem, rankLabel } from "../data/shinobi.js";
 import { vName2 } from "../world/incidents.js";
 import { P, cl, makeTeam, roll } from "../core/helpers.js";
 import { schooled } from "../systems/nature.js";
+import { ask, provide } from "../systems/registry.js";
 
 export function attemptStep(game) {
   const { attemptStep, quest, startBattle, c, setLog, commit, finishExam, setQuest } = game;
@@ -18,22 +19,24 @@ export function attemptStep(game) {
   else setQuest({ ...q, step: q.step + 1, passes });
 }
 
+/* the headband, and the people that come with it */
+export function graduate(c, L) {
+  c.rank = 2; c.rankName = rankLabel(c, 2);
+  P(L, TT(c, "gradPass"), "e");
+  newsItem(c, c.name + " has graduated " + TT(c, "school") + " and been placed with a squad in " + vName2(c.village) + ".", "THE VILLAGES");
+  if (c.squadLocked) P(L, "You were already placed. " + (c.squad ? c.squad.name : "Your cell") + " under " + (c.sensei ? c.sensei.name : "your sensei") + ".", "e"); else if (!ask("placeGenin", c, L)) makeTeam(c, L);
+  if (c.look && c.look.hat === "none" && c.look.neck !== "band") c.look = { ...c.look, hat: "band" }; /* it can be taken off again under Appearance */
+  childhoodEnds(c, L); schooled(c, L);
+  c.pending = "specialty";
+}
+provide("graduate", graduate);
 export function finishExam(game, c, L, kind, passes, total) {
   const { finishExam, setQuest, examNeed, spend } = game;
   setQuest(null);
   const need = examNeed(total || 3);
   if (kind === "academy") {
     spend(c);
-    if (passes >= need) {
-      c.rank = 2; c.rankName = rankLabel(c, 2);
-      P(L, TT(c, "gradPass"), "e");
-      newsItem(c, c.name + " has graduated " + TT(c, "school") + " and been placed with a squad in " + vName2(c.village) + ".", "THE VILLAGES");
-      if (!c.squadLocked) makeTeam(c, L);
-      else P(L, "You were already placed. " + (c.squad ? c.squad.name : "Your cell") + " under " + (c.sensei ? c.sensei.name : "your sensei") + ".", "e");
-      if (c.look && c.look.hat === "none" && c.look.neck !== "band") c.look = { ...c.look, hat: "band" }; /* it can be taken off again under Appearance */
-      childhoodEnds(c, L); schooled(c, L);
-      c.pending = "specialty";
-    } else { c.gradFails += 1; c.gradTry = c.year; c.stats.con = cl(c.stats.con + 3); P(L, eraOf(c).hideVillages ? "They carried you back. Another year before they let you near the line again." : "You passed " + passes + " of " + (total || 3) + ". Not enough. Another year in " + TT(c, "school") + ".", "b"); }
+    if (passes >= need) { if (!ask("lastExam", c, L)) graduate(c, L); } else { c.gradFails += 1; c.gradTry = c.year; c.stats.con = cl(c.stats.con + 3); P(L, eraOf(c).hideVillages ? "They carried you back. Another year before they let you near the line again." : "You passed " + passes + " of " + (total || 3) + ". Not enough. Another year in " + TT(c, "school") + ".", "b"); }
   } else {
     spend(c); c.examCooldown = 1;
     if (passes >= need) {

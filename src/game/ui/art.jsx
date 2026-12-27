@@ -2,7 +2,8 @@
 import "../clans/founding.js"; /* load order: keep this line first */
 import { ERA_SKY } from "./eras.js";
 import { carvedOf } from "./mountain.js";
-import { HOME, PlacePicture } from "./places.jsx";
+import { PlacePicture, TownPicture } from "./places.jsx";
+import { builtOf } from "../core/building.js";
 import React from "react";
 import { T, THEME } from "../core/theme.js";
 import { MARKS, markPath } from "../data/marks.js";
@@ -92,12 +93,13 @@ export const VILLAGE_ART = {
   kusa:   { sky: ["#16230e", "#060a04"], sun: "#8fcf5a", far: "#101c0a", near: "#080f05", motif: "dunes", veg: "grass" },
   oto:    { sky: ["#1c1226", "#07040c"], sun: "#b083e0", far: "#12091c", near: "#08050e", motif: "towers" },
   uzu:    { sky: ["#2a1210", "#0a0403"], sun: "#e07850", far: "#1a0c0a", near: "#0c0504", motif: "mist" },
+  yuki:   { sky: ["#1c2a38", "#060a10"], sun: "#cfe0ee", far: "#121c28", near: "#070b11", motif: "peaks" },
   yu:     { sky: ["#241420", "#08040a"], sun: "#e0a0c0", far: "#180d16", near: "#0a060a", motif: "peaks" },
 };
 
 /* a village seen from the road in: the same paper as everything else. c: whose life it is, so that the mountain over
    Konohagakure has the right faces on it */
-export function VillageArt({ vid, height = 190, c }) { return <div style={{ height, width: "100%" }}><PlacePicture place={vid === "konoha" ? "leaf" : "town"} faces={vid === "konoha" ? carvedOf(c) : undefined} sky={HOME[vid] || "day"} /></div>; }
+export function VillageArt({ vid, height = 190, c }) { const built = builtOf(c, vid); return <div style={{ height, width: "100%" }}><TownPicture built={built} faces={built.middle === "faces" ? carvedOf(c) : undefined} /></div>; }
 
 
 export function Icon({ name, size = 18, color = "currentColor", w = 1.6, style }) {

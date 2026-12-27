@@ -87,14 +87,14 @@ export function useDialog(onClose) {
   return ref;
 }
 export function Modal(p) { return React.useContext(InTab) ? <div className="in-tab">{p.children}</div> : <Sheet {...p} />; }
-function Sheet({ title, accent, onClose, children, wide }) {
+function Sheet({ title, accent, onClose, children, wide, huge }) {
   const key = accent || SKIN.key, ref = useDialog(onClose);
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 sl-in"
       style={{ background: THEME.light ? "rgba(90,74,44,.55)" : "rgba(3,4,7,.82)", backdropFilter: "blur(4px)", overscrollBehavior: "contain" }} onClick={onClose}>
       <div onClick={(e) => e.stopPropagation()} ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined}
         style={{
-          outline: "none", background: "linear-gradient(180deg," + T.panel + " 0%," + T.ink + " 34%," + T.ink + " 100%)",
+          outline: "none", ...(huge ? { maxWidth: 1190 } : {}), background: "linear-gradient(180deg," + T.panel + " 0%," + T.ink + " 34%," + T.ink + " 100%)",
           border: "1px solid " + T.line, maxHeight: "calc(min(88dvh, 900px) / var(--zoom, 1))",
           boxShadow: "0 -1px 0 " + key + "55 inset, 0 24px 60px rgba(0,0,0,.6), 0 0 90px " + SKIN.glow,
         }}

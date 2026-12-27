@@ -1,4 +1,5 @@
 /* actions/people */
+import { evening } from "../systems/evenings.js";
 import { lift, studentAge } from "../core/grown.js";
 import { line } from "../systems/lines.js";
 import { cannotTeach, teachKid, upOf } from "../systems/raising.js";
@@ -8,7 +9,7 @@ import { hasTime } from "../core/time.js";
 import { kidTime } from "../systems/childhood.js";
 import { ageWord, gradAge } from "../systems/gradlaw.js";
 import { settle } from "../systems/matches.js";
-import { childOf } from "../systems/nature.js";
+import { childOf, teachable } from "../systems/nature.js";
 import { clanAt, like, mineOf } from "../clans/realm.js";
 import { clanRelOf, setClanRel } from "../world/chronicle.js";
 import { homeAct, kidBlock, kidMend, spouseSetup } from "../systems/family.js";
@@ -20,6 +21,9 @@ import { liveClans } from "../world/village.js";
 import { P, STAT_KEYS, cl, familyName, givenName, learn, pick, power, randName, roll, rr, takenGiven } from "../core/helpers.js";
 import { fameTier, folkVillageName } from "../life/folk.js";
 import { grade } from "../core/grades.js";
+import { loadOf } from "../combat/loadout.js";
+import { withSquad } from "../systems/practice.js";
+import { show } from "../systems/shown.js";
 import { lucky, unlucky } from "../core/luck.js";
 import { WHO } from "../data/who.js";
 import { likeness, settleGenes } from "../core/kin.js";
@@ -126,12 +130,14 @@ export function socialize(game, kind, idx) {
   commit((c, L) => {
     if (/^squad/.test(kind) && !fitMates(c).length) { P(L, "Nobody on your squad can come this year.", "n"); return; }
     spend(c, "people");
+    if (kind === "evening") { evening(c, L); return; }
     if (kind === "kid:time") { kidTime(c, L, idx); return; }
     if (kind === "spar") { const t = c.team[idx]; t.rel = cl(t.rel + rr(4, 12)); if (learns(c, "mate" + idx)) { const k = pick(["tai", "spd", "nin"]); c.stats[k] = cl(c.stats[k] + rr(1, 3)); P(L, "You sparred " + t.name + " to a standstill. Both of you got better.", "g"); } else P(L, "You sparred with " + t.name + " again, and sat on the training ground until it was dark. You know their moves by now, but it was a good day.", "g"); }
     if (kind === "squadtrain") {
       const alive = fitMates(c);
       if (!alive.length) { P(L, "There is nobody left to train with.", "b"); return; }
       alive.forEach((t) => { t.rel = cl(t.rel + rr(3, 8)); });
+      withSquad(c, L, loadOf(c), alive, show, teachable);
       if (!learns(c, "squad")) { P(L, "You trained with " + joinList(alive.map((t) => t.name)) + " again and went to eat together afterwards. Nobody learned anything new this time, but you get on better.", "g"); return; }
       ["tai", "spd", "nin", "con"].forEach((k) => { c.stats[k] = cl(c.stats[k] + rr(1, 3)); });
       P(L, pick([
@@ -194,11 +200,11 @@ export function socialize(game, kind, idx) {
       u.last = c.year; kid.trained = (kid.trained || 0) + 1; teachKid(c, kid, rr(3, 6) + Math.round(power(c) / 30));
       P(L, line(c, "teach", { n: kid.name.split(" ")[0], k: kid, g: grade(kid.pw) }), "g");
     }
-    if (kind === "rival") { c.rival.rel = cl(c.rival.rel + rr(5, 15)); if (learns(c, "rival")) { c.stats.tai = cl(c.stats.tai + rr(1, 3)); P(L, "You and " + c.rival.name + " fought to a draw again. Both of you improved.", "g"); } else P(L, "You and " + c.rival.name + " fought once more this year. It was a draw, and neither of you was surprised.", "g"); }
+    if (kind === "rival") { c.rival.rel = cl(c.rival.rel + rr(5, 15)); if (learns(c, "rival")) { { const k = pick(["tai", "nin", "spd"]); c.stats[k] = cl(c.stats[k] + rr(1, 3)); } P(L, "You and " + c.rival.name + " fought to a draw again. Both of you improved.", "g"); } else P(L, "You and " + c.rival.name + " fought once more this year. It was a draw, and neither of you was surprised.", "g"); }
     if (kind === "home") homeAct(c, L, idx);
     if (kind === "mend") kidMend(c, L, idx);
     if (kind === "sibling" && !learns(c, "sib")) { P(L, "You spent another day with " + c.sibling.name.split(" ")[0] + ". Most of it went on talking and not on training.", "g"); return; }
     if (kind === "sibling") { const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(1, 3)); P(L, line(c, "sib", { b: c.sibling.name.split(" ")[0], w: c.sibling.g === "f" ? "sister" : "brother", k: STAT_KEYS.find((q) => q[0] === k)[1] }), "g"); }
   });
-  if (game.modal !== "mate") setModal(null);
+  if (!["mate", "study"].includes(game.modal)) setModal(null);
 }

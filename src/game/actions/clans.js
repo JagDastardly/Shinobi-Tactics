@@ -6,7 +6,6 @@ import { joinList } from "../war/greatwars.js";
 import { vName2 } from "../world/incidents.js";
 import { buildClanMembers, isCelestialClan, liveClans } from "../world/village.js";
 import { ANBU_MASKS } from "../data/changelog.js";
-import { WANDERING } from "../data/lore.js";
 import { P, cl, givenName, learn, pick, power, roll, rr, money } from "../core/helpers.js";
 import { bornClan } from "../clans/ladder.js";
 import { KG_KINDS, kgMoves, registerClanKG } from "../clans/founding.js";
@@ -14,6 +13,8 @@ import { RAID, courtAct, declare, endWar, proposeLaw, raidBlock, repair, sue, te
 import { askAround, court } from "../systems/matches.js";
 import { lesson, together } from "../systems/raising.js";
 import { favour } from "../systems/favours.js";
+import { canPass } from "../core/affinity.js";
+import { partsOf } from "../data/natures.js";
 import { FOUND_COST, addRelease, build, buyLand, callingBlock, canFound, growBlood } from "../systems/clan.js";
 import { door } from "../core/growth.js";
 import { HUNT, SIEGE_FIGHT, giveIn, huntFightBlock, ruin, siegeBlock, startHunt, stopHunt } from "../systems/ruin.js";
@@ -69,7 +70,7 @@ export function joinAnbu(game) {
       addTitle(c, TT(c, "anbuName") + ": " + mask);
       P(L, "A porcelain " + mask.toLowerCase() + " mask was left on your pillow with no note, and a single name written under it that is not yours: " + alias + ". You are " + mask + " of Squad " + c.anbu.squad + " now, and the name your parents gave you does not get used on duty.", "e");
       if (prodigy) { P(L, "You are " + c.age + ". Nobody that young has been taken in living memory, and the older operatives have noticed.", "e"); newsItem(c, "An operative younger than any on record has been sworn into " + TT(c, "anbuName") + "."); }
-    } else P(L, TT(c, "anbuName") + " watched you for a year and passed. No explanation given.", "b");
+    } else { c.anbuTry = c.year; P(L, "You left a note where " + TT(c, "anbuName") + " would find it. The answer came after a week: not this time. You can try again next year, and it helps to be stronger and to have a better standing.", "b"); }
   });
   setModal(null);
 }
@@ -89,7 +90,7 @@ export function foundClan(game, d) {
     const good = (d.good || []).filter((k, i, a) => k && a.indexOf(k) === i).slice(0, 2); if (good.length < 2) [kind.stat, "con", "cha"].forEach((k) => { if (good.length < 2 && !good.includes(k)) good.push(k); });
     c.myClan = {
       name: clanName, founded: c.year, land: c.founded ? c.founded.land : c.land, good, crest: d.crest || "moon",
-      kg: { name: abil, kind: kind.id, power: power.id, colour: d.colour || kind.colour, stage: 0, cost: power.cost, ways: [], iris: d.iris || "petal", nats: (d.nats || []).filter((n) => (c.natures || []).includes(n)).slice(0, 1), look: d.look || null },
+      kg: { name: abil, kind: kind.id, power: power.id, colour: d.colour || kind.colour, stage: 0, cost: power.cost, ways: [], iris: d.iris || "petal", ...(canPass(c).includes(d.rel) ? { nats: partsOf(d.rel).slice(), rel: d.rel } : { nats: (d.nats || []).filter((n) => (c.natures || []).includes(n)).slice(0, 1) }), look: d.look || null },
       members: buildClanMembers(clanName).map((m, i) => (i === 0 ? { ...m, name: c.name, role: "Clan Head" } : m)),
       heirs: 0,
     };
@@ -104,7 +105,7 @@ export function foundClan(game, d) {
     learn(c, L, first.name, "The bloodline answered. You can do " + first.name + " and nobody else alive can.");
     addTitle(c, "Founder of the " + clanName);
     c.standing = cl(c.standing + 12);
-    P(L, "You founded the " + clanName + ". What runs in you now: " + abil + ": " + power.n + ", and it is yours to pass on. Your children will have what you had to build.", "e");
+    P(L, "You founded the " + clanName + ". What runs in you now: " + abil + ": " + power.n + ", and it is yours to pass on. " + (c.myClan.kg.rel ? "Your children will be born with " + c.myClan.kg.rel + " as well." : "Your children will have what you had to build."), "e");
     newsItem(c, "A bloodline nobody has recorded before has appeared in " + (c.founded ? c.founded.name : vName2(c.village)) + ". " + c.name + " is calling it " + abil + ", and calling the house the " + clanName + ".", "THE VILLAGES", true);
   });
   setModal("myclan");
@@ -224,15 +225,3 @@ export function clanAct(game, kind, arg) {
   });
 }
 
-export function recruitClan(game) {
-  const { recruitClan, commit, spend, setModal } = game;
-  commit((c, L) => {
-    spend(c);
-    const avail = WANDERING.filter((x) => !c.coalition.includes(x));
-    if (!avail.length) { P(L, "Every clan you know of has already answered."); return; }
-    const clan = pick(avail);
-    if (roll(cl(35 + power(c) * 0.5 + c.stats.int * 0.3 - c.coalition.length * 6 + (c.ryo > 300000 ? 12 : 0), 5, 92))) { c.coalition.push(clan); c.ryo = Math.max(0, c.ryo - 40000); P(L, "The " + clan + " clan agreed to stand with you. " + c.coalition.length + " of 3.", "e"); }
-    else P(L, "The " + clan + " clan heard you out and refused. Old grudges run deep.", "b");
-  });
-  setModal(null);
-}

@@ -1,6 +1,7 @@
 /* Your squad: the card on the Character page, one teammate in full, and the line on the mission board that says who is
    coming. What it all means is systems/cell.js. */
 import React, { useState } from "react";
+import { NAME_MAX } from "../core/text.js";
 import { SERIF, T } from "../core/theme.js";
 import { grade } from "../core/grades.js";
 import { TT, rankLabel } from "../data/shinobi.js";
@@ -65,7 +66,7 @@ function Mate({ game }) {
       <Row label={f + "'s techniques"} sub={kitOf(c, p).join(", ")} right="Change" onClick={() => setModal("kit:mate")} />
       {(() => { const w = willing(c, p); return w.k === "no" && w.sore && c.cell && !c.cell.over ? <Row label={"Insist that " + f + " comes"} sub="They come this year, and hang back. They will hold it against you." onClick={() => squadDo("made", p.name)} tone={T.blood} /> : null; })()}
       {pr ? <div className="sq-sign" style={{ border: "1px solid " + T.gold, background: T.panel }}><b style={{ color: T.gold }}>{pr.n}</b><span style={{ color: T.soft }}>The technique you made together, in {pr.y}. In a duel, it is your joint technique. On the field, {f} joins in by themselves once a fight, when you hit somebody they can reach.</span></div>
-        : naming ? <div className="sq-sign" style={{ border: "1px solid " + T.gold, background: T.panel }}><label style={{ color: T.soft }}>What will you call it?<input value={nm} maxLength={32} data-pair-name onChange={(e) => setNm(e.target.value)} placeholder={PAIR_NAMES[m.role][0]} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line }} /></label><Row label="Work it out together" right="1 Training" disabled={!hasTime(c, "own")} onClick={() => { squadDo("pair", p.name, nm); setNaming(false); }} tone={T.gold} /></div>
+        : naming ? <div className="sq-sign" style={{ border: "1px solid " + T.gold, background: T.panel }}><label style={{ color: T.soft }}>What will you call it?<input value={nm} maxLength={NAME_MAX} data-pair-name onChange={(e) => setNm(e.target.value)} placeholder={PAIR_NAMES[m.role][0]} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line }} /></label><Row label="Work it out together" right="1 Training" disabled={!hasTime(c, "own")} onClick={() => { squadDo("pair", p.name, nm); setNaming(false); }} tone={T.gold} /></div>
           : <Row label="Make a technique together" sub={pb || "It is named by you, and only works with " + f + "."} disabled={!!pb} onClick={() => setNaming(true)} tone={T.gold} />}</>}
     {(p.causes || []).length > 0 && s && s.why && <><div className="ch-sub" style={{ color: T.dim }}>What is between you</div>{p.causes.slice().sort((a, b) => b.w - a.w).map((x, j) => <p key={j} className="ch-note" style={{ color: T.soft }}>{x.y}. {said(p, CAUSES[x.k][0])}.</p>)}</>}
     <div className="ch-acts"><button className="ch-b" onClick={() => look({ p, who: sen ? "Your " + TT(c, "sensei") : "Your teammate", back: "mate" })} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>History together</button></div>

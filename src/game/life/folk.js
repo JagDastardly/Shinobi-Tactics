@@ -8,7 +8,11 @@ import { chron, echo } from "../world/chronicle.js";
 import { myClanWord, preVillage } from "../war/warroom.js";
 import { addTitle } from "../world/kagelines.js";
 import { vName2 } from "../world/incidents.js";
+import { atWarWith } from "../world/lands.js";
 import { P, cl, pick, power, roll, rr } from "../core/helpers.js";
+import { ASK, MEET, PLACES, SAY } from "../data/street.js";
+import { isWoman } from "../data/looks.js";
+import { tableOf } from "../systems/evenings.js";
 import { patrolOdds } from "../adventure/patrol.js";
 
 /* ============================ THE VILLAGE ============================ */
@@ -18,17 +22,19 @@ import { patrolOdds } from "../adventure/patrol.js";
    and the way they talk to you changes as you go from a face at the Academy to a name
    the whole country knows. */
 export const FOLK_ROLES = {
-  cook: { s: "Noodle cook", n: "runs the noodle stall by the gate", pre: "keeps the cookfire for the war band", perk: 60, pd: "Feeds you whenever you come by: +6 health every year" },
-  teacher: { s: "Academy teacher", n: "teaches at the Academy", pre: "teaches the clan children their first seals", perk: 60, pd: "Sends the promising ones your way: your children and students grow faster" },
-  smith: { s: "Weaponsmith", n: "forges blades in the market quarter", pre: "keeps the clan forge", perk: 60, pd: "Forged you a blade made for your hand: +4 Taijutsu and +2 Speed, once" },
-  veteran: { s: "Old soldier", n: "fought in the last war and sits outside the Kage's office most days", pre: "is the oldest fighter still alive in the clan", perk: 50, pd: "Taught you to read a battlefield: better scout reads in Field Command" },
-  medic: { s: "Medic", n: "works the wards at the hospital", pre: "is the clan's healer", perk: 60, pd: "Patches you up between missions: +8 health every year" },
-  merchant: { s: "Merchant", n: "trades at the market", pre: "trades with the river towns for the clan", perk: 60, pd: "Cut you into the trade: ryo every year" },
-  guard: { s: "Gate guard", n: "stands the main gate", pre: "keeps the watch on the compound wall", perk: 50, pd: "Speaks up for you at the Kage's office: +2 standing every year" },
-  elder: { s: "Old neighbour", n: "feeds every stray cat in the village and knows everybody's business", pre: "keeps the shrine and knows everybody's business", perk: 50, pd: "Hears everything and tells you: +1 Intellect every year" },
-  apprentice: { s: "Your apprentice", n: "an Academy kid who has decided you are their hero", pre: "a clan child who follows you to the training yard", perk: 50, pd: "Stands with you in a war once they wear a headband: a lieutenant in Field Command" },
+  cook: { s: "Noodle cook", n: "runs the noodle stall by the gate", pre: "keeps the cookfire for the war band", perk: 60, pd: "{He} cooks for you whenever you come by: +6 health every year." },
+  teacher: { s: "Academy teacher", n: "teaches at the Academy", pre: "teaches the clan children their first seals", perk: 60, pd: "If you have children or students, {he} looks after them, and they grow faster." },
+  smith: { s: "Weaponsmith", n: "forges blades in the market quarter", pre: "keeps the clan forge", perk: 60, pd: "{He} makes a blade for your hand: +4 Taijutsu and +2 Speed, once." },
+  veteran: { s: "Old soldier", n: "fought in the last war and sits outside the Kage's office most days", pre: "is the oldest fighter still alive in the clan", perk: 50, pd: "{He} teaches you to read a battlefield. You learn more about the enemy in Field Command." },
+  medic: { s: "Medic", n: "works the wards at the hospital", pre: "is the clan's healer", perk: 60, pd: "{He} takes care of you between missions: +8 health every year." },
+  merchant: { s: "Merchant", n: "trades at the market", pre: "trades with the river towns for the clan", perk: 60, pd: "{He} gives you a part of what the stall earns, every year." },
+  guard: { s: "Gate guard", n: "stands the main gate", pre: "keeps the watch on the compound wall", perk: 50, pd: "{He} speaks for you at the Kage's office: +2 standing every year." },
+  elder: { s: "Old neighbour", n: "feeds every stray cat in the village and knows everybody's business", pre: "keeps the shrine and knows everybody's business", perk: 50, pd: "{He} hears everything and tells you about it: +1 Intellect every year." },
+  apprentice: { s: "Your apprentice", n: "an Academy kid who has decided you are their hero", pre: "a clan child who follows you to the training yard", perk: 50, pd: "{He} stands with you in a war once {he} has a headband, as a lieutenant in Field Command." },
 };
 
+/* what somebody is called. A child of twelve has no apprentice, but there may be a smaller one who follows them */
+export const folkCalled = (c, f) => (f.role === "apprentice" && c.age < 16 ? "Child who follows you" : FOLK_ROLES[f.role].s) + (f.role === "apprentice" && f.rank ? ", " + ["", "Genin", "Chunin", "Jonin"][f.rank] : "");
 export const FOLK_ORDER = ["cook", "teacher", "smith", "veteran", "medic", "merchant", "guard", "elder", "apprentice"];
 
 export const FAME_WORD = ["a face from the Academy", "a shinobi people know", "somebody people stop to look at", "a living legend"];
@@ -42,64 +48,10 @@ export function fameTier(c) {
   return 0;
 }
 
-/* what they say when you stop by, by how famous you have become */
-export const FOLK_SAY = {
-  cook: ["Waves you to a stool and asks whether you are eating properly. You are not.", "Slides you an extra egg and wants to hear about the mission.", "Has your order going before you sit down. Two customers ask if that is really you.", "There is a framed picture of you behind the counter now. They pretend not to know how it got there."],
-  teacher: ["Remembers which seal you always got wrong and tells you so.", "Asks you to stop by the class sometime. They want the children to meet a real one.", "Says half the class wants to be you. The other half wants to beat you.", "Admits they tell the children about you as a warning against giving up. Then as an example."],
-  smith: ["Looks at your kunai, sighs, and sharpens it without being asked.", "Wants to know what you are fighting so they know what to make.", "Has a blade on the wall they say is not for sale. They keep glancing at you.", "Says they have customers from four countries asking for 'what that one uses'."],
-  veteran: ["Tells you the same story about the bridge. You let them.", "Asks what the front looks like these days, and listens to the answer.", "Stands up when you arrive, which they do not do for anybody.", "Says they have seen three people like you in their life, and two of them are on the monument."],
-  medic: ["Checks the bandage you did yourself and redoes it properly.", "Has a bed with your name on it, they say, and not as a joke.", "Tells you which of your scars they stitched. It is most of them.", "Says the hospital runs on what people like you send back. Then sends you away to rest."],
-  merchant: ["Tries to sell you something you do not need, warmly.", "Gives you the price they give friends, and tells you that is what it is.", "Says business is good when you are seen in the market.", "Has your name on a sign now. They insist it was the customers' idea."],
-  guard: ["Waves you through the gate with a yawn.", "Asks how the mission went, and actually waits for the answer.", "Straightens up when you pass. Then grins.", "Says the gate is the safest place in the country while you are inside it."],
-  elder: ["Tells you which neighbour is feuding with which, in detail.", "Has heard what you did, and has opinions about it.", "Says the whole street talks about you. They are most of the street.", "Tells everybody you were always going to be somebody. They told you the opposite at the time."],
-  apprentice: ["Follows you around asking how to throw a kunai properly.", "Shows you a technique they have been practising. It is nearly right.", "Has started dressing like you. Badly.", "Introduces you to their friends like they discovered you."],
-};
-
-/* things they will ask you for. min is how famous you need to be before they would ask */
-export const FOLK_REQ = {
-  cook: [
-    { id: "rush", min: 0, n: "Help out on festival night", d: "Three hundred bowls and one pair of hands.", stat: "spd", dc: 30, bond: 14, hp: 6, gain: { spd: 1 }, ok: "You ran bowls until midnight and they fed you until you could not stand.", no: "You dropped a tray of twelve bowls. They laughed about it for a week, warmly." },
-    { id: "racket", min: 1, n: "Some men have been leaning on the stall for money", d: "They come round at closing time.", fight: "thug", ftitle: "Protection racketeer", bond: 20, stand: 3, ok: "They will not be back. You are not allowed to pay for anything for a month.", no: "They ran off when the guard came. They will be back." },
-    { id: "bowl", min: 3, n: "Let them name a bowl after you", d: "Your face on a sign over the counter, and you eat the first one in public.", bond: 15, stand: 4, ok: "There is a queue down the street. It is a very good bowl.", news: "The noodle stall by the gate of {V} has named its biggest bowl after {name}. There is a queue." },
-  ],
-  teacher: [
-    { id: "lecture", min: 1, n: "Talk to the graduating class", d: "Twenty eleven-year-olds who think they know what the job is.", stat: "int", dc: 30, bond: 14, stand: 2, gain: { int: 1 }, ok: "They asked a hundred questions and three of them were good ones.", no: "They spent the whole hour asking how many people you have fought. You did not answer well." },
-    { id: "demo", min: 2, n: "Show the class a real technique", d: "In the yard, slowly, so they can see the seals.", stat: "nin", dc: 50, bond: 16, gain: { nin: 1 }, ok: "Nobody in that class will forget it.", no: "It went off bigger than you meant. The yard needs a new fence.", news: "Students at the Academy in {V} watched {name} demonstrate a technique in the yard this week. Applications to the Academy are up." },
-    { id: "speech", min: 3, n: "Give the graduation address", d: "The whole village comes to this one.", bond: 18, stand: 6, ok: "You kept it short. They will be quoting it for years.", news: "{name} gave this year's graduation address at the Academy in {V}. Several graduates have asked for the speech in writing." },
-  ],
-  smith: [
-    { id: "test", min: 0, n: "Test a new blade against you", d: "They want to know if it breaks before it ships.", stat: "tai", dc: 35, bond: 12, gain: { tai: 1 }, ok: "It held. They wrote down everything you said about the balance.", no: "It broke on the third exchange. They were delighted to find out now." },
-    { id: "ore", min: 1, n: "Bring back chakra metal from the old mine", d: "Something has moved into the mine.", fight: "beast", ftitle: "Mine crawler", fname: "Thing in the Mine", bond: 18, gain: { tai: 1 }, ok: "They held the ore up to the light for a long time without saying anything.", no: "You came back without the ore and with a limp." },
-  ],
-  veteran: [
-    { id: "story", min: 0, n: "Sit and hear about the war", d: "The real one, not the one in the books.", bond: 12, gain: { int: 2 }, ok: "It was not the version in the books. You understand some things better now." },
-    { id: "grave", min: 1, n: "Walk them out to an old friend's grave", d: "It is a long walk and their knee is bad.", stat: "str", dc: 35, bond: 18, gain: { str: 1 }, ok: "They talked to the grave for an hour. You kept watch and said nothing.", no: "You had to carry them the last mile. They did not mind, and neither did you." },
-    { id: "drill", min: 2, n: "Run the young chunin through a drill with them", d: "They have the plan; you have the reputation.", stat: "int", dc: 45, bond: 15, stand: 3, ok: "The chunin will never move like that again without thinking of you two.", no: "It was chaos. The old soldier said it was exactly like the real thing." },
-  ],
-  medic: [
-    { id: "ward", min: 0, n: "Help on the wards for a week", d: "Chakra for the healers who have run out.", stat: "con", dc: 35, bond: 14, stand: 2, gain: { con: 2 }, ok: "You slept for a day afterwards. Nobody you sat with got worse.", no: "You ran out before they did. They sent you home to rest." },
-    { id: "herb", min: 1, n: "Fetch a herb that only grows on the cliffs", d: "It only grows where it is hard to get to.", stat: "spd", dc: 35, bond: 14, hp: 8, ok: "You came back with a basket of it. Half the hospital came out to see.", no: "You found three stems. They said it was enough, kindly." },
-  ],
-  merchant: [
-    { id: "haggle", min: 0, n: "Help close a deal with the river traders", d: "They do better when a shinobi is in the room.", stat: "int", dc: 35, bond: 12, ryo: [5000, 15000], ok: "You did not say a word. The price dropped by a third anyway.", no: "The traders were not impressed. The deal closed at the old price." },
-    { id: "escort", min: 1, n: "Escort a caravan to the coast", d: "Bandits on the second day, every time.", fight: "bandit", ftitle: "Road bandit", bond: 16, ryo: [15000, 40000], ok: "The caravan got through. Your share was generous.", no: "They took one cart. The merchant said it was cheaper than losing all of them." },
-    { id: "hall", min: 3, n: "Open the new market hall", d: "Cut the ribbon. Everybody will be there.", bond: 15, stand: 4, ok: "The market hall is open and there is a carving of you over the door that you did not ask for.", news: "The new market hall in {V} was opened by {name}. Traders from three countries came for the day." },
-  ],
-  guard: [
-    { id: "shift", min: 0, n: "Cover their night shift", d: "Their kid is sick.", bond: 16, gain: { cha: 1 }, ok: "A long quiet night on the gate. They brought you breakfast." },
-    { id: "spar", min: 0, n: "Spar with them at shift change", d: "They want to know how far behind you they are.", fight: "chunin", spar: true, bond: 14, ok: "They lost, and asked for a rematch next year.", no: "They won, and will be telling people about it for the rest of their life." },
-    { id: "wall", min: 2, n: "Something came over the wall last night", d: "They saw it, and nobody believes them.", fight: "hunter", ftitle: "Intruder on the wall", bond: 18, stand: 5, ok: "They were right. Now everyone believes them.", no: "It got away. At least now people believe them.", news: "An intruder was stopped on the wall of {V} by {name} before the alarm had finished sounding." },
-  ],
-  elder: [
-    { id: "cat", min: 0, n: "Find the cat. Again.", d: "It is called Mochi and it does not want to be found.", stat: "spd", dc: 30, bond: 15, ok: "You found Mochi on the Kage's office roof. Mochi scratched you. Worth it.", no: "Mochi came home on their own three days later, looking smug." },
-    { id: "shrine", min: 0, n: "Help clean the old shrine", d: "Nobody else remembers what it is for.", bond: 12, gain: { int: 1 }, ok: "They told you what it is for. It is a better story than you expected." },
-  ],
-  apprentice: [
-    { id: "teach", min: 0, n: "Teach them a technique", d: "They have been doing the hand signs wrong for a month.", bond: 15, mentor: 1, ok: "They got it on the fortieth try, and would not stop doing it." },
-    { id: "throw", min: 0, n: "Watch them practise their throwing", d: "Eight out of ten, they say. It is four.", stat: "tai", dc: 25, bond: 12, mentor: 1, ok: "It is six out of ten now. They are insufferable about it.", no: "One of them went into the river. You both pretended it did not happen." },
-    { id: "exam", min: 0, need: (c, f) => f.rank === 1, n: "Come and watch their chunin exam", d: "They will not say they want you there. They do.", bond: 18, mentor: 2, ok: "They looked up at the stands before every match to check you were still there." },
-  ],
-};
+export const FOLK_SAY = SAY, FOLK_REQ = ASK;
+/* the words of data/street.js for one person */
+export const isHer = (f) => (f.g || (isWoman(f.name) ? "f" : "m")) === "f";
+export const folkText = (c, f, t) => { const h = isHer(f), w = { he: h ? "she" : "he", him: h ? "her" : "him", his: h ? "her" : "his", himself: h ? "herself" : "himself" }; return String(t || "").replace(/\{(he|him|his|himself)\}/g, (_, k) => w[k]).replace(/\{(He|Him|His)\}/g, (_, k) => { const x = w[k.toLowerCase()]; return x.charAt(0).toUpperCase() + x.slice(1); }); };
 
 export const folkReq = (f) => (f && f.req ? (FOLK_REQ[f.role] || []).find((r) => r.id === f.req) : null);
 
@@ -152,13 +104,13 @@ export function folkVisit(c, L, id) {
   if (c.rogue) {
     if (!roll(patrolOdds(c, "spd", 45))) { c.infamy = cl(c.infamy + 2); P(L, "Somebody in the street where " + f.name + " lives recognized you. You got away before the guard came, but you did not see " + f.name + ".", "b"); return; }
     f.bond = cl(f.bond + rr(2, 5));
-    P(L, "You visited " + f.name + " after dark for a few minutes. They did not ask where you had been.", "n");
+    P(L, "You visited " + f.name + " after dark for a few minutes. Nobody asked where you had been.", "n");
     return;
   }
   const add = rr(3, 7) + tier;
   f.bond = cl(f.bond + add);
   const line = FOLK_SAY[f.role][Math.min(tier, FOLK_SAY[f.role].length - 1)];
-  P(L, f.name + " (" + FOLK_ROLES[f.role].s.toLowerCase() + "): " + line, "n");
+  F.said = { id: f.id, y: c.year, t: folkText(c, f, line) }; P(L, "You stopped by at " + f.name + "'s. " + F.said.t, "n");
   if (f.role === "cook" && roll(30)) c.health = cl(c.health + 3);
   if (!f.req && roll(35)) f.req = folkReqFor(c, f);
   folkPerkCheck(c, L, f);
@@ -168,7 +120,7 @@ export function folkPerkCheck(c, L, f) {
   const R2 = FOLK_ROLES[f.role];
   if (f.perked || f.bond < R2.perk) return;
   f.perked = true;
-  P(L, f.name + " would do anything for you now. " + R2.pd + ".", "e");
+  P(L, f.name + " would do a lot for you now. " + folkText(c, f, R2.pd), "e");
   if (f.role === "smith") { c.stats.tai = cl(c.stats.tai + 4); c.stats.spd = cl(c.stats.spd + 2); }
 }
 
@@ -190,7 +142,7 @@ export function folkDone(c, L, id, ok) {
     F.helped = (F.helped || 0) + 1;
     if (F.helped === 10) { addTitle(c, "Everybody's Shinobi"); newsItem(c, "Ask anybody in " + V + " who to go to when something goes wrong, and you will hear the same name: " + c.name + ".", "THE VILLAGES"); }
   }
-  P(L, f.name + ": " + (ok ? r.ok : r.no || r.ok), ok ? "g" : "n");
+  F.said = { id: f.id, y: c.year, t: folkText(c, f, ok ? r.ok : r.no || r.ok) }; P(L, "You helped " + f.name + ". " + F.said.t, ok ? "g" : "n");
   folkPerkCheck(c, L, f);
 }
 
@@ -210,9 +162,9 @@ export function folkTick(c, L) {
       else if (f.rank === 2 && f.age >= 19 && roll(14 + (f.mentor || 0) * 4)) f.rank = 3;
       if (f.rank > was) {
         const word = ["", preVillage(c) ? "fought in their first battle" : "graduated from the Academy", "made chunin", "made jonin"][f.rank];
-        P(L, f.name + (c.age < 16 ? ", a child from your street, " : ", the child who used to follow you around, ") + word + ". They came to tell you first.", "e");
-        if (f.bond >= 40) newsItem(c, f.name + " " + word + " in " + V + " this year. They credit " + c.name + ", who they have been following around since they were eight.", "THE VILLAGES");
-        if (f.root) chron(c, { cat: "villages", cause: f.root, txt: f.name + " " + word + " in " + V + ". " + c.name + " taught them." });
+        P(L, f.name + (c.age < 16 ? ", a child from your street, " : ", the child who used to follow you around, ") + word + ". You were the first to hear about it.", "e");
+        if (f.bond >= 40) newsItem(c, f.name + " " + word + " in " + V + " this year. " + c.name + " had taught " + (isHer(f) ? "her" : "him") + ".", "THE VILLAGES");
+        if (f.root) chron(c, { cat: "villages", cause: f.root, txt: f.name + " " + word + " in " + V + ". " + c.name + " taught " + (isHer(f) ? "her" : "him") + "." });
         if (f.root && f.rank === 3) echo(c, "apprenticeCell", 6, { root: f.root, name: c.name, ap: f.name });
         if (f.rank >= 1 && f.bond >= FOLK_ROLES.apprentice.perk) P(L, f.name + " will fight on your side if there is a war.", "n");
       }
@@ -242,3 +194,18 @@ export function folkTick(c, L) {
     echo(c, "festival", 10, { root, name: c.name, V });
   }
 }
+
+/* ---------- walking through ---------- */
+/* what happens on the way: once a year in each place, and it stays the same until it is answered. None of them comes twice before all have been there */
+const TRUE = { war: (c) => !!c.war || atWarWith(c, c.village).length > 0, grown: (c) => c.age >= 14, cold: (c) => ["yuki", "iron", "kumo", "taki"].includes(c.village), power: (c, n) => power(c) >= +n };
+const fits = (c, m) => !m.when || (() => { const [k, n] = m.when.split(" "); return TRUE[k](c, n); })();
+export function meetAt(c, at) {
+  const F = c.folk; if (!F || c.rogue || preVillage(c) || c.age < 6) return null; F.met = F.met || {}; const now = (F.now || {})[at]; if (now && now.y === c.year) return now.done ? null : MEET.find((m) => m.id === now.id) || null;
+  const l = MEET.filter((m) => m.at === at && fits(c, m)), least = Math.min(...l.map((m) => F.met[m.id] || 0)), q = l.filter((m) => (F.met[m.id] || 0) === least); if (!q.length) return null; const m = q[(c.year * 7 + (c.birthYear || 0) + at.length) % q.length]; F.now = { ...(F.now || {}), [at]: { y: c.year, id: m.id } }; return m;
+}
+export const meetText = (c, t) => String(t).replace(/\{(cook|merchant|smith|guard|veteran|teacher|medic|elder|apprentice)\}/g, (_, r) => String((c.folk.list.find((f) => f.role === r) || {}).name || "somebody").split(" ")[0]).replace(/\{food\}/g, tableOf(c)[1]).replace(/\{V\}/g, folkVillageName(c));
+export function meetAnswer(c, L, at, i) {
+  const m = meetAt(c, at); if (!m || !m.a[i]) return false; const a = m.a[i], F = c.folk; F.met = { ...(F.met || {}), [m.id]: (F.met || {})[m.id] ? F.met[m.id] + 1 : 1 }; F.now[at] = { y: c.year, id: m.id, done: 1, t: meetText(c, a.t), r: meetText(c, a.r) };
+  a.fx.forEach(([k, x, n]) => { if (k === "bond") folkBond(c, x, +n); else if (k === "like") c.standing = cl((c.standing || 0) + +x); else if (k === "hp") c.health = cl((c.health || 0) + +x, 5); else if (k === "money") c.ryo = Math.max(0, (c.ryo || 0) + +x * 1000); else if (c.stats[k] !== undefined) c.stats[k] = cl(c.stats[k] + +x); }); P(L, meetText(c, a.r), "n"); F.list.forEach((f) => { if (f.alive !== false) folkPerkCheck(c, L, f); }); return true;
+}
+export const PLACE_IDS = Object.keys(PLACES);

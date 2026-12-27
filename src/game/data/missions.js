@@ -35,7 +35,7 @@ ROGUE_MOVES_2.forEach((m) => {
 export const CANON_MISSIONS = [
   { id: "waves", rank: "C", era: ["naruto"], from: 995, to: 1000, t: "Escort to the Land of Waves",
     brief: "A bridge builder called Tazuna hired a C-rank escort and lied about what was waiting. Gato has bought two missing-nin out of the Mist and the bridge is the only thing keeping the country fed.",
-    beats: ["Two Demon Brothers come out of a puddle on a road that has not seen rain in a week.", "A jonin with no eyebrows and a sword the size of a door is standing on the water.", "A boy in a mask is faster than anyone you have ever fought and does not want to kill you."],
+    beats: ["Two Demon Brothers come out of a puddle on a road that has not seen rain in a week.", "A boy in a mask is faster than anybody you have ever fought, and does not want to kill you.", "A man with a sword as long as a door is standing on the water next to the bridge."],
     villain: "zabuza", second: "haku", pay: [90000, 180000],
     close: "Zabuza went down on the bridge with a kunai in his teeth and Gato's men ran. The villagers finished the bridge themselves and named it after nobody in particular." },
   { id: "chunin", rank: "B", era: ["naruto"], from: 996, to: 1000, t: "The Exams, and what came through the wall",

@@ -42,18 +42,18 @@ export const orgEraOK = (c) => {
 
 /* the world does not have a name until somebody survives to give it one */
 export const INCIDENT_DESCS = {
-  hidan: "one who took a wound and laughed about it", kakuzu: "one who did not seem to be only one person",
-  itachi: "one who did not raise his voice", kisame: "one carrying something wrapped that moved",
-  deidara: "one who dropped something from above and called it art", sasori: "one who never came out of the shell",
-  pain: "one with rings through the face", konan: "one the paper followed",
-  obito: "one who could not be touched", delta: "one whose eyes were not eyes", koji: "one nobody could place",
+  hidan: "somebody who took a wound and laughed about it", kakuzu: "somebody who did not seem to be only one person",
+  itachi: "somebody who did not raise his voice", kisame: "somebody with something on the back that moved",
+  deidara: "somebody who dropped something from above and called it art", sasori: "somebody who never came out of the shell",
+  pain: "somebody with metal rods in the face", konan: "somebody with sheets of paper around her",
+  obito: "somebody who could not be touched", delta: "somebody whose eyes were not eyes", koji: "somebody nobody could place",
 };
 
 export const incidentNames = (c, inc) => {
   if (!inc) return "";
   const known = inc.named || c.year >= 1000 || (c.akatsuki && inc.org === "the Akatsuki");
   if (known) return joinList(inc.ids.map((id) => namedName(c, id)));
-  return joinList(inc.ids.map((id) => INCIDENT_DESCS[id] || "one nobody got a look at"));
+  return joinList(inc.ids.map((id) => INCIDENT_DESCS[id] || "somebody whom nobody saw clearly"));
 };
 
 export function makeIncident(c) {

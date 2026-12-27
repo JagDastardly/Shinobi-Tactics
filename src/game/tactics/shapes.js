@@ -21,6 +21,7 @@ const BURST = /bomb|ball|explo|detonat|rain|meteor|swamp|prison|shuriken|tags|fo
 const memo = {};
 export function aimOf(m, u) {
   const sen = u && u.spec === "med" && m.kind === "heal" ? 1 : 0;
+  if (m.lv && m.aim && !m.thrown) return sen ? { ...m.aim, r: m.aim.r + sen } : m.aim; /* changed by whoever practiced it (core/practice.js) */
   const k = m.name + "|" + m.kind + "|" + (m.tier || 0) + (m.big ? "!" : ""); let a = memo[k];
   if (!a) {
     const t = m.tier || (m.big ? 5 : 3); const n = m.name;

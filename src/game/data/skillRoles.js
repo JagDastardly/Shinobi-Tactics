@@ -20,7 +20,7 @@ export const ROLES = {
   fear:   { t: "shakes them", d: "They hit a quarter softer for two turns." },
   seal:   { t: "seals chakra", d: "Their ninjutsu and genjutsu are a third weaker for two turns." },
   finish: { t: "finishes", d: "Half as strong again against somebody below a third of their health." },
-  first:  { t: "strong opener", d: "Much stronger if their composure has not been touched yet." },
+  first:  { t: "hits hardest at the beginning", d: "Much stronger if their composure has not been touched yet." },
   ward:   { t: "shields you", d: "Leaves you with a shield that soaks up some of the next damage." },
   echo:   { t: "strikes again", d: "Something you left behind hits them again next turn." },
   call:   { t: "calls an ally", d: "Something comes to fight beside you, if nobody is there already." },

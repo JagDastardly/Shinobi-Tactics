@@ -272,7 +272,7 @@ export function fileBody(game, f) {
               {[["PEOPLE SAY", f.death.pub], ["OFFICIALLY", f.death.off], ["ACTUALLY", f.death.act], ["LATER", f.death.later || "Too soon to say."]].map(([h2, t2]) => <div key={h2}><div style={{ color: T.dim, fontSize: 12, letterSpacing: ".16em" }} className="font-bold">{h2}</div><div style={{ color: T.soft, fontFamily: SERIF, fontSize: 12 }}>{t2}</div></div>)}
             </div>
           )}
-          {!(f.record || []).length && <div style={{ color: T.dim, fontFamily: SERIF, fontSize: 12 }}>The Chronicle does not mention them yet.</div>}
+          {!(f.record || []).length && <div style={{ color: T.dim, fontFamily: SERIF, fontSize: 12 }}>Nothing about them has happened during your life that the Chronicle would mention.</div>}
           {(f.record || []).map((x) => <div key={x.id} style={{ fontFamily: SERIF, fontSize: 12, color: T.soft }} className="mb-1"><span style={{ color: T.dim, fontSize: 12 }}>{x.y} AH</span> {x.txt}</div>)}
         </>
       )}

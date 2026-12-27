@@ -11,6 +11,10 @@ import { COUNCIL_STANCE, DECREES, councilLoyalty, initVillage, makeCouncil } fro
 import { P, cl, money, pick, power, randName, roll, rr } from "../core/helpers.js";
 import { isPlayerNamed } from "../world/court.js";
 import { grade } from "../core/grades.js";
+import { livesAs } from "../core/building.js";
+import { mendBuilt } from "../data/builds.js";
+import { moveHome } from "../core/home.js";
+import { canFoundVillage } from "../systems/newHomes.js";
 
 export function council(game, kind, arg) {
   const { council, commit, spend, setModal } = game;
@@ -366,23 +370,23 @@ export function promote(game, target) {
 }
 
 export function foundVillage(game) {
-  const { foundVillage, vName, commit, spend, vLand, stageInvestiture, setModal, setVName, setVLand } = game;
+  const { commit, spend, stageInvestiture, setModal, vName, setVName, pw } = game;
   if (!vName.trim()) return;
   commit((c, L) => {
-    spend(c);
+    if (!canFoundVillage(c, pw)) return; spend(c);
     const raw = vName.trim().replace(/gakure$/i, "").replace(/kage$/i, "").replace(/[^A-Za-z'\- ]/g, "").trim();
     const base = raw ? raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase() : "Kage";
     const nm = base + "gakure";
     const kageWord = base + "kage";
-    const land = vLand.trim() ? (/^land/i.test(vLand.trim()) ? vLand.trim() : "Land of " + vLand.trim()) : "an unclaimed valley";
+    const land = (/^Land/.test(c.camp.land) ? "the " : "") + c.camp.land, life = c.camp.like || (livesAs(c, c.camp.spot)[0] || {}).v || null, spot = c.camp.spot || null, built = mendBuilt(c.camp.built);
     const title = "First " + kageWord;
-    c.founded = { name: nm, land, title, kageWord }; c.rank = 6; c.rankName = title; c.standing = 100; c.rogue = false; c.bingo = null;
+    c.founded = { name: nm, land, title, kageWord, y: c.year, clans: c.coalition.slice(), ...(life ? { like: life } : {}), ...(spot ? { spot } : {}), ...(built ? { built } : {}) }; c.camp = null; if (life) moveHome(c, life); c.rank = 6; c.rankName = title; c.standing = 100; c.rogue = false; c.bingo = null;
     stageInvestiture(c, { title, seat: nm, how: "founded", line: "The village was founded this year." });
     if (c.anbu) { const cd2 = c.anbu.code; addTitle(c, TT(c, "anbuName") + " (retired)"); c.anbu = null; P(L, "You left the ANBU before the village was founded. Your ANBU name was " + cd2 + ". The founder of a village cannot be in the ANBU.", "n"); }
     initVillage(c, nm, kageWord);
-    addTitle(c, title, "Village Founder"); c.ryo = Math.max(0, c.ryo - 200000);
-    P(L, "You have founded a village in " + land + ", with a wall, an Academy and a mission desk. Your face will be the first one on its cliff.", "e");
+    addTitle(c, title, "Village Founder");
+    P(L, "You have founded a village in " + land + ", together with the " + c.coalition.join(", the ") + ". The first children have begun at its Academy.", "e");
     P(L, nm + " has been founded. The clans who followed you signed the charter and made you " + title + ".", "e");
   });
-  setModal(null); setVName(""); setVLand("");
+  setModal(null); setVName("");
 }

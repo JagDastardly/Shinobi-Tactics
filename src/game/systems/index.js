@@ -78,6 +78,17 @@ import "./ending.js";
 import "./farArts.js";
 import "./street.js";
 import "./makers.js";
+import "./newHomes.js";
+import "./snowfall.js";
+import "./geninYears.js";
+import "./register.js";
+import "./evenings.js";
+import "./commands.js";
+import "./daimyoCourt.js";
+import "./practice.js";
+import { everybody } from "./people.js";
+import { setEverybody } from "./pasts.js";
+setEverybody(everybody);
 import "./perks.js"; /* last: it adds to what the others leave an heir */
 
 settle(INITIAL_SAVE); /* everything is loaded now */

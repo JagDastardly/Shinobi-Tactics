@@ -3,6 +3,7 @@
    people who live there, and it also moves what the village cares about a little.
      c.disc   { y, V: { [village]: { q: [8 numbers], p: [8 numbers], got: { [answer]: { y, how, by } } } }, work: { f, i }, workY, no, log }
      fxHere(c)   everything that your village has found out, as numbers. fxHere(c).heal and so on */
+import { VILLAGE_FELL, VILLAGE_FOUNDED } from "../data/founded.js";
 import { ANSWER, FIELDS, LAWS, YEARS } from "../data/discoveries.js";
 import { caresOf, move, styleOf } from "../core/ethos.js";
 import { P, cl, power, roll } from "../core/helpers.js";
@@ -19,7 +20,7 @@ void styleOf;
 
 /* what the story does. These are likely, and nothing is certain */
 const ALL = ["Healing Palm", "Village Hospital", "Medic in Every Squad", "Storage Scrolls", "Barrier Around the Village", "Sealed in a Person", "Smiths for Everybody", "Uniform Vests", "Chakra Blades", "Ninja Tools for Everybody", "Messenger Birds", "Spies Under False Names", "Sensor Teams", "The Academy", "One of Each Kind", "Promotion by Judges", "Walled Villages", "Defenses First", "Hot Water and Light", "A Modern City", "Caravans with Guards", "Railway", "Hand Seals for Everybody", "Second Release", "Passes at the Gate"];
-export const STORY = { konoha: ["A Union of Villages", "Replaced Limbs", "Marked Places", "Natural Energy", "Homes First"], kiri: ["Survival Tests", "Watched Streets", "Seals on the Skin", "Fast Ships", "Promotion by Combat"], iwa: ["Paper Bombs", "Old Ways", "Defenses First", "One Release, Mastered"], suna: ["A Union of Villages", "Puppets", "Antidote for Every Poison", "Poisoned Weapons", "Water Works", "Sealed in an Object"], kumo: ["Training Grounds", "Two Squads per Mission", "Rivals Together", "Files on Everybody", "An Agreement with the Beast"], ame: ["Watched Streets", "Closed Borders", "Light Armor"], oto: ["Stronger Bodies", "Copied Bloodlines"], uzu: ["Protective Charms", "Locked Techniques"], taki: ["Secret Seals"], kusa: ["Bought Information"], yu: ["Guests of a Family"] };
+export const STORY = { konoha: ["A Union of Villages", "Replaced Limbs", "Marked Places", "Natural Energy", "Homes First"], kiri: ["Survival Tests", "Watched Streets", "Seals on the Skin", "Fast Ships", "Promotion by Combat"], iwa: ["Paper Bombs", "Old Ways", "Defenses First", "One Release, Mastered"], suna: ["A Union of Villages", "Puppets", "Antidote for Every Poison", "Poisoned Weapons", "Water Works", "Sealed in an Object"], kumo: ["Training Grounds", "Two Squads per Mission", "Rivals Together", "Files on Everybody", "An Agreement with the Beast"], ame: ["Watched Streets", "Closed Borders", "Light Armor"], oto: ["Stronger Bodies", "Copied Bloodlines"], uzu: ["Protective Charms", "Locked Techniques"], taki: ["Secret Seals"], kusa: ["Bought Information"], yu: ["Guests of a Family"], yuki: ["Light Armor", "Water Works"] };
 /* answers that cannot be in one village together */
 const NOT = [["Closed Borders", "Shared Money"], ["Closed Borders", "Open Embassies"], ["Closed Borders", "Open Gates"], ["Closed Borders", "Exchange"], ["Hidden Camps", "House Seals"], ["Free Trade", "A Protected Old Town"], ["Old Ways", "Ninja Tools for Everybody"], ["Old Ways", "Chakra Batteries"], ["Tools Only for Emergencies", "Chakra Batteries"], ["Theory of Chakra", "Secret Seals"], ["Open Archives", "Only the Leader Knows"], ["Quiet Chakra", "Measured Chakra"], ["A Gift", "Measured Chakra"], ["The Seal of the Dead", "Stored Memories"]];
 export const blockedBy = (S, n) => { const p = NOT.find((x) => x.includes(n) && S.got[x[0] === n ? x[1] : x[0]]); return p ? (p[0] === n ? p[1] : p[0]) : null; };
@@ -58,7 +59,7 @@ function learn(c, L, vid, S, f, i, how) {
 export function begin(c) {
   /* everything up to the year in which this life begins */
   const D = (c.disc = { y: c.year, V: {}, work: null, no: 0, log: [] }), BORN = { oto: 985 }; VILLAGES.forEach((v) => { D.V[v.id] = seat(); });
-  for (let y = 860; y < c.year; y++) VILLAGES.forEach((v) => { const S = D.V[v.id]; if (BORN[v.id] > y || (v.id === "uzu" && y > 946)) return; FIELDS.forEach((_, f) => { const n = pace(y, S, f, 1); if (!n) return; S.p[f] += n * (0.6 + Math.random() * 0.8); if (S.p[f] >= 1) { const W = weights(caresOf(null, v.id), v.id, S, f, Object.values(D.V)), a = FIELDS[f].q[S.q[f]].a[draw(W)]; S.got[a.n] = { y, how: "time" }; S.q[f] += 1; S.p[f] = 0; } }); });
+  for (let y = 860; y < c.year; y++) VILLAGES.forEach((v) => { const S = D.V[v.id]; if (BORN[v.id] > y || (VILLAGE_FELL[v.id] && y > VILLAGE_FELL[v.id]) || (v.id === "yuki" && y < VILLAGE_FOUNDED.yuki)) return; FIELDS.forEach((_, f) => { const n = pace(y, S, f, 1); if (!n) return; S.p[f] += n * (0.6 + Math.random() * 0.8); if (S.p[f] >= 1) { const W = weights(caresOf(null, v.id), v.id, S, f, Object.values(D.V)), a = FIELDS[f].q[S.q[f]].a[draw(W)]; S.got[a.n] = { y, how: "time" }; S.q[f] += 1; S.p[f] = 0; } }); });
 }
 const lives = (c, vid) => vid === c.village || villageExists(c, vid);
 onYear("discoveries", (c, L) => {

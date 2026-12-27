@@ -86,7 +86,7 @@ export function dossierPart(game) {
       {/* vitals rail */}
       <div className="flex items-center gap-2 sm:gap-3 mt-1.5 flex-wrap sl-fs-sm">
         {[["HEALTH", c.health, c.health > 60 ? T.good : c.health > 30 ? T.gold : T.bad],
-          [c.rogue ? "INFAMY" : "STANDING", c.rogue ? c.infamy : c.standing, c.rogue ? T.blood : T.gold]].map(([l, v2, col]) => (
+          [c.rogue ? "INFAMY" : "STANDING", Math.round((c.rogue ? c.infamy : c.standing) || 0), c.rogue ? T.blood : T.gold]].map(([l, v2, col]) => (
           <div key={l} className="flex items-center gap-2" style={{ flex: "1 1 130px", minWidth: 118 }}>
             <span style={{ color: T.dim, fontSize: 12, letterSpacing: ".16em", width: 52 }}>{l}</span>
             <div style={{ flex: 1, height: 6, background: "rgba(0,0,0,.5)", borderRadius: 99, overflow: "hidden", border: "1px solid rgba(255,255,255,.05)" }}>

@@ -135,7 +135,10 @@ function settleRing(c, E, iWon) {
 }
 function out(E, txt) { E.stage = "result"; E.failed = true; say(E, txt, "b"); }
 
-export const verdict = (E) => !E.failed && E.score >= PASS_MARK;
+/* the exams of Update 22 have judges instead of a mark: systems/chuninExam.js puts its rule in here */
+let judges = null; export const judgedBy = (f) => { judges = f; };
+export const verdict = (E) => (E.v === 2 && judges ? judges(E).up : !E.failed && E.score >= PASS_MARK);
+export const openRing = (c, E) => ring(c, E);
 /* what the rest of the year hears about it. finishExam does the promotion itself */
 export function closeChunin(c, L) {
   const E = c.chunin; const pass = verdict(E);
@@ -145,7 +148,7 @@ export function closeChunin(c, L) {
   if (pass && !won && E.lost) P(L, "You lost to " + E.lost + ", but they promoted you anyway, because of how you had fought.", "e");
   if (!pass && E.wins >= 2) P(L, "You won your matches, but they did not promote you. The report says that you make bad decisions.", "b");
   if ((E.kind || 0) >= 4) { addTitle(c, "The One Who Stopped"); c.standing = cl(c.standing + 4); }
-  E.mates.concat(c.rival ? [{ name: c.rival.name }] : []).forEach((m) => { const p = (c.team || []).find((t) => t.name === m.name) || (c.rival && c.rival.name === m.name ? c.rival : null); if (p && !p.chunin && !E.failed && roll(E.champ === p.name ? 90 : 40)) { p.chunin = true; P(L, p.name + " made chunin.", "g"); } });
+  E.mates.concat(c.rival ? [{ name: c.rival.name }] : []).forEach((m) => { const p = (c.team || []).find((t) => t.name === m.name) || (c.rival && c.rival.name === m.name ? c.rival : null); if (p && !p.chunin && !((p.rank || 0) >= 3) && !E.failed && roll(E.champ === p.name ? 90 : 40)) { p.chunin = true; if (p.rank) p.rank = Math.max(3, p.rank); P(L, p.name + " has passed as well, and is a Chunin now.", "g"); } });
   c.chunin = null;
   return pass;
 }

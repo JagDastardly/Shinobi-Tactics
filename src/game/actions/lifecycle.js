@@ -1,4 +1,5 @@
 /* Being born, ageing a year, dying, and the next generation */
+import { mendPractice, pointsAt } from "../core/practice.js";
 import { heirAim, heirRank } from "../systems/nature.js";
 import { lift } from "../core/grown.js";
 import { usualTempers, world } from "../core/home.js";
@@ -6,10 +7,11 @@ import { releaseOf } from "../data/natures.js";
 import { fallen } from "../systems/cellScenes.js";
 import { cellOf } from "../systems/cell.js";
 import { ask, runHeirs, runYearly } from "../systems/registry.js";
-import { gradAge } from "../systems/gradlaw.js";
+import { gradEarly, ownGradAge } from "../systems/gradlaw.js";
 import { CLANS, BEASTS, VILLAGES } from "../data/villages.js";
 import { MOVES } from "../data/jutsu.js";
 import { ERAS, NAMED, NAMED_ERA, TT, eraIndex, eraOf, freshName, killNamed, newsItem, rankLabel } from "../data/shinobi.js";
+import { lastShown, yearOver } from "../core/suggest.js";
 import { isWoman, mend, personLook, randomLook, lookFor } from "../data/looks.js";
 import { isDead, namedVillage, rollBounties } from "../world/named.js";
 import { AH, TIMELINE, lvlOf } from "../world/calendar.js";
@@ -48,7 +50,7 @@ import { earlyYears } from "../systems/childhood.js";
 import { temperPick } from "../systems/nature.js";
 import { door } from "../core/growth.js";
 import { begun } from "../systems/nature.js";
-import { newYear } from "../core/time.js";
+import { newYear, timeOf } from "../core/time.js";
 import { RETIREMENTS } from "../life/wholelife.js";
 import { kidBirth, showBirth } from "../core/affinity.js";
 import { isOpen, openStart } from "../systems/openings.js";
@@ -86,7 +88,7 @@ export function begin(game) {
     if (CS.natures) { ch.natures = []; CS.natures.forEach((n) => { if (!ch.natures.includes(n)) ch.natures.push(n); }); }
     /* what the stories say they can do, by the age the stories say it: Genin at twelve, everybody else at twenty */
     ch.becomes = { to: { ...CS.stats }, by: CS.role === "kage" ? 20 : 12 };
-    (CS.jutsu || []).forEach((j) => { if (!ch.jutsu.includes(j)) ch.jutsu.push(j); });
+    (CS.jutsu || []).forEach((j) => { if (!ch.jutsu.includes(j)) ch.jutsu.push(j); }); if (ch.age >= 10) { ch.jl = null; mendPractice(ch, ch.jutsu); }
     if (CS.id === "madara") {
       /* born on the year the histories have him, with the brother they have, and his whole life ahead on the calendar */
       ch.birthYear = 858; ch.year = 858; ch.era = eraAtYear(858);
@@ -198,7 +200,7 @@ export function ageUp(game) {
   let yearL = null;
   commit((c, L) => {
     yearL = L;
-    c.yr = c.yr || {}; c.yr.left = c.actions; c.age += 1; newYear(c);
+    c.yr = c.yr || {}; c.yr.left = c.actions; c.yr.leftOwn = timeOf(c).own; c.yr.leftPeople = timeOf(c).people; c.age += 1; newYear(c);
     /* a canon seat you were always going to inherit */
     if (c.pendingSeat && (c.birthYear || 0) + c.age === c.pendingSeat.atYear - 1 && !c.pendingSeat.warned) {
       c.pendingSeat.warned = true;
@@ -278,6 +280,8 @@ export function ageUp(game) {
       }
     });
 
+    c.sug = yearOver(c.sug, lastShown());
+    { const l = lookFor(c), g = l.grows; /* years show, and nothing is done to somebody's face without a word */ if (g && g.y === c.age && c.gender !== "f") P(L, "Your beard has grown in this year. You can shave it off under Appearance.", "n"); if (g && g.g === c.age && !l.dye) P(L, "Your hair is beginning to turn gray. You can dye it under Appearance.", "n"); }
     if (c.age === 6 && c.rank === 0 && !c.rogue) { c.rank = 1; c.rankName = rankLabel(c, 1); P(L, eraOf(c).hideVillages ? "You started training in " + TT(c, "school") + " with the rest of the clan children." : "You enrolled in " + TT(c, "school") + " in " + V.name + ".", "g"); }
     if (c.age === 8 && c.natures.length === 0) { const n = L.length; assignNature(c, L); if (ask("paperDay", c)) L.length = n; /* the window says it */ }
 
@@ -351,7 +355,7 @@ export function ageUp(game) {
     folkTick(c, L);
     milestoneTick(c, L);
     runYearly(c, L); /* systems/index.js */
-    if (c.age >= gradAge(c) && c.rank === 1 && (c.age - gradAge(c)) % 5 === 0) P(L, TT(c, "grad").charAt(0).toUpperCase() + TT(c, "grad").slice(1) + " is being held this year. Enter it under Career.", "e");
+    if (c.age >= ownGradAge(c) && c.rank === 1 && (c.age - ownGradAge(c)) % 5 === 0) P(L, TT(c, "grad").charAt(0).toUpperCase() + TT(c, "grad").slice(1) + " is being held this year. " + (gradEarly(c) ? gradEarly(c) + " " : "") + "Enter it under Career.", "e");
     if (!c.dilemma && roll(26)) {
       const d = rollDilemma(c);
       if (d) { c.dilemma = d.id; c.seenDilemmas = (c.seenDilemmas || []).concat([d.id]); }
@@ -570,7 +574,7 @@ export function nextGeneration(game, forcedName, kidIdx, live) {
     const nm = forcedName || (kid ? kid.name : heirName(old));
     const gender = kid ? kid.gender : roll(50) ? "m" : "f";
     const nc = newChar(nm, gender, old.village, kid || !old.clan ? old.clan : old.clan, old.era);
-    nc.cult = old.cult ? { ...old.cult } : null; world(nc); /* a family that began before the cultures keeps the faces it has */
+    nc.cult = old.cult ? { ...old.cult } : null; nc.art = old.art || 1; nc.hist = old.hist; nc.noSnow = old.noSnow; nc.snowEnd = old.snowEnd; nc.homeland = old.homeland || old.village; world(nc); /* a family that began before the cultures keeps the faces it has */
     nc.combat = old.combat; nc.sv = SAVE_STEP; nc.bornAsk = 1; nc.fam = { ...(old.fam || {}) }; nc.look = heirLook(old, kid, nm, gender);
     nc.age = kid && kid.age > 12 ? kid.age : rr(13, 17);
     /* the world does not restart because you did. the heir is born into the year you died in. */
@@ -674,7 +678,7 @@ export function nextGeneration(game, forcedName, kidIdx, live) {
     /* the four they were taught at the knee: the best of what is teachable */
     const handed = teachable.slice().sort((a2, b2) => worth(b2) - worth(a2)).slice(0, 4);
     handed.forEach((n) => { if (!nc.jutsu.includes(n)) nc.jutsu.push(n); });
-    nc.legacy.handed = handed;
+    nc.legacy.handed = handed; nc.jl = {}; handed.forEach((n) => { nc.jl[n] = { p: pointsAt(n, 2), u: [] }; }); /* taught at home, so more than a beginning */
     /* a technique that has now crossed two deaths */
     if (old.legacy && old.legacy.from && handed.some((n) => (old.legacy.jutsu || []).includes(n))) deed(nc, null, "longshadow", old.legacy.from);
     nc.war = old.war ? clone(old.war) : null;

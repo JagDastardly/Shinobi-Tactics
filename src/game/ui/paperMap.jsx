@@ -14,7 +14,7 @@ const PEAK = (x, y, s, c) => <g key={"m" + x + y}><path d={d([[x - 13 * s, y], [
 const PINE = (x, y, s, c) => <g key={"p" + x + y}><path d={d([[x - 6 * s, y], [x, y - 11 * s], [x + 6 * s, y]])} fill={c} /><path d={d([[x - 4.6 * s, y - 6 * s], [x, y - 16 * s], [x + 4.6 * s, y - 6 * s]])} fill={c} /></g>;
 const DUNE = (x, y, s, c) => <path key={"d" + x + y} d={d(smooth([[x - 16 * s, y, 1], [x - 4 * s, y - 9 * s], [x + 3 * s, y - 6 * s], [x + 16 * s, y, 1]]))} fill={c} />;
 const CLOUD = (x, y, s, c) => <path key={"c" + x + y} d={d(cloud(x, y - 6 * s, 14 * s, 5.4 * s, 8, 0.28))} fill={c} />;
-export const SIGN = { iwa: [PEAK, "#a5806a"], iron: [PEAK, "#8c9bb0"], kumo: [CLOUD, "#fdf8ea"], suna: [DUNE, "#d99c5a"], ame: [CLOUD, "#a9bccb"], konoha: [PINE, "#4d8a52"], kusa: [PINE, "#7aa651"], taki: [PINE, "#3f8a78"], yu: [CLOUD, "#fbeee0"], kiri: [CLOUD, "#dfeaec"], oto: [PEAK, "#8a7a9c"], uzu: [DUNE, "#6aa9bd"], wave: [DUNE, "#6aa9bd"] };
+export const SIGN = { iwa: [PEAK, "#a5806a"], iron: [PEAK, "#8c9bb0"], kumo: [CLOUD, "#fdf8ea"], suna: [DUNE, "#d99c5a"], ame: [CLOUD, "#a9bccb"], konoha: [PINE, "#4d8a52"], kusa: [PINE, "#7aa651"], taki: [PINE, "#3f8a78"], yu: [CLOUD, "#fbeee0"], kiri: [CLOUD, "#dfeaec"], oto: [PEAK, "#8a7a9c"], yuki: [PEAK, "#dfe8ee"], uzu: [DUNE, "#6aa9bd"], wave: [DUNE, "#6aa9bd"] };
 
 /* lands: [{ id, x, y, r, on }] */
 export function PaperWorld({ lands }) {
@@ -36,7 +36,7 @@ export function PaperWorld({ lands }) {
   );
 }
 const WILD = [[PEAK, 232, 262, 1, "#a5806a"], [PEAK, 252, 270, 0.8, "#94705e"], [PEAK, 288, 252, 0.7, "#a5806a"], [PINE, 442, 350, 1.1, "#4d8a52"], [PINE, 456, 356, 0.9, "#5d9a58"], [PINE, 470, 348, 1, "#4d8a52"], [PINE, 612, 330, 1.1, "#4d8a52"], [PINE, 626, 338, 0.9, "#5d9a58"], [PINE, 598, 340, 0.9, "#437c4a"], [PEAK, 722, 226, 0.9, "#8c7f96"], [PEAK, 742, 234, 0.7, "#7d7188"], [DUNE, 272, 352, 0.9, "#d9a870"], [DUNE, 258, 330, 0.7, "#e2b680"], [PINE, 556, 288, 0.8, "#5d9a58"], [PINE, 568, 294, 0.9, "#4d8a52"]];
-const ROADS = [["iwa", "kusa"], ["iwa", "suna"], ["iwa", "iron"], ["iron", "kusa"], ["kusa", "oto"], ["kusa", "ame"], ["suna", "ame"], ["ame", "konoha"], ["oto", "konoha"], ["oto", "taki"], ["taki", "konoha"], ["taki", "kumo"], ["taki", "yu"], ["konoha", "yu"], ["kumo", "yu"]];
+const ROADS = [["iwa", "kusa"], ["iwa", "suna"], ["iwa", "iron"], ["iron", "kusa"], ["kusa", "oto"], ["kusa", "ame"], ["suna", "ame"], ["ame", "konoha"], ["oto", "konoha"], ["oto", "taki"], ["taki", "konoha"], ["taki", "kumo"], ["taki", "yu"], ["konoha", "yu"], ["kumo", "yu"], ["yuki", "kumo"], ["yuki", "taki"]];
 export function LandSign({ id, x, y, r }) { const S = SIGN[id]; if (!S) return null; const [fn, c] = S, k = Math.min(1.15, r / 50); return <g filter="url(#pwTop)" style={{ pointerEvents: "none" }}>{fn(x - 10 * k, y - r * 0.4, k * 0.85, c)}{fn(x + 9 * k, y - r * 0.33, k * 0.66, c)}</g>; }
 /* the grain of the paper, over all of it */
 export const PaperGrain = () => <rect x="0" y="0" width="1000" height="600" filter="url(#pwGrain)" opacity=".16" style={{ pointerEvents: "none", mixBlendMode: "multiply" }} />;

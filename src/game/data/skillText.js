@@ -233,6 +233,7 @@ Chakra Scalpel|The surgeon's blade of chakra, used to mend.
 Poison Extraction|You draw the poison out in water.
 Delicate Illness Extraction|Poison drawn out a drop at a time.
 Strength of a Hundred Seal|Years of stored chakra, spent on staying alive.
+Face of Youth|People take you for somebody younger, and misjudge what you can do. You can keep it up all year under Appearance.
 Creation Rebirth|Every cell remade at once. It costs years.
 Cell Activation|You wake the body's own healing.
 Chakra Transfusion|Your chakra, poured in where it is needed.

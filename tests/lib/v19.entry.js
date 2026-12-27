@@ -20,7 +20,7 @@ export * as Se2 from "./game/systems/sealing.js";
 export * as Lo from "./game/systems/losing.js";
 export * as St from "./game/systems/strength.js";
 export * as De from "./game/systems/destiny.js";
-export { SCENES, answerScene, currentScene, val } from "./game/systems/scenes.js";
+export { SCENES, sceneOf, answerScene, currentScene, val } from "./game/systems/scenes.js";
 
 export { FORBIDDEN } from "./game/battle/forms.js";
 export { WHO } from "./game/data/who.js";

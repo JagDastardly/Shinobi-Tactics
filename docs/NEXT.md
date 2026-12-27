@@ -7,9 +7,9 @@ Rules for what belongs in the game are in [PHILOSOPHY.md](PHILOSOPHY.md).
 | 20. Will of Fire (released) | What one life leaves for the next: a system for each of the eight main clans, goals over several lives, playing on as your heir, better writing, strong clans that are hunted, a life with no clan |
 | Launcher, and 20.1 (released) | A program for Windows that starts the game, keeps lives as files and finds updates. Everything as one file. One more action a year for people |
 | 21. Clans and Cultures (released) | Every village has its own culture and can change. Trees for every clan, skill, release and profession, eight ways of teaching children, contracts with two sides, events on the road that have a cause, discoveries, enemies with a plan, larger battlefields |
-| 22. The Hidden Village | Politics: the council as people, influence, laws and votes, becoming Kage and ruling, the money of a village, tribunal and prison. See below |
-| 23. The Five Great Nations | Treaties, what each nation wants, exams held together |
-| 24. The Mission Desk | People who give missions, small factions, missions that go partly right, careers, border, market and smith |
+| 22. Earning Your Place (22.0 released, see [V22.md](V22.md)) | In three parts. 22.0 The team: your Jonin takes the team on missions, evenings on the road, Chunin Exams that differ by host, century and examiner, the first commands and reports of a Chunin. 22.1 The house: money with a use at every age, a treasury for every village, building that takes years in place of a limit per life, the clan manor with rooms and furniture, changing the clan, clients, the market. 22.2 The work: promotion, Special Jonin, posts, squads for adults, the house of merchants |
+| 23. The Hidden Village | Politics: the council as people, influence, laws and votes, becoming Kage and ruling, the treasury of a village, tribunal and prison, small factions, trees for villages. See below |
+| 24. The Five Great Nations | Treaties, what each nation wants, treaties that decide who comes to an exam, wars, the daimyo's court |
 | 25. Battle Formation | How fights are won: other goals on a field, buildings to defend, enemy squads that work together. Fighting in three dimensions: see below |
 | 26. What It Costs (suggested) | Tailed beasts, special eyes and other rare powers: living with one, being hunted for it, giving it up |
 | 27. The first great dangers (suggested) | See below. They need nations that can work together, a village that decides, large fields, and rare powers that cost something |
@@ -21,11 +21,26 @@ Share of lines that are the same as on the day the file was first split: wars, t
 
 | Update | Takes |
 |---|---|
-| 22 | Tribunal and prison, institutions, being Kage, the village page, the Chronicle |
-| 23 | War room, great wars, the daimyo's court, clan wars |
-| 24 | Missions, border, market and smith |
+| 22 | The Chunin Exams, the sensei, mission desk and duties, jobs, border, market and smith, the compound, squads |
+| 23 | Tribunal and prison, institutions, being Kage, the village page, the Chronicle |
+| 24 | War room, great wars, the daimyo's court, clan wars |
 | 26 | Eyes and tailed beasts |
 | 28 | Exile, the underworld, organisations, travel |
+
+
+## 22: one language for character, money and things
+
+From the economy and trait review. Six leanings (Courage, Kindness, Trust, Thrift, Curiosity, Patience) are shared by temperaments, villages, childhood, answers, prices, relatives, craftsmen and examiners. A button says in a word whether an answer is like you and why. The number stays hidden. Old lives need no change: the 12 temperaments get their leanings from a table.
+
+Rules for the economy: every price has a cause that can be read; everything bought or made can turn up again; every material has a second use outside battle; no purchase is only a number; price and worth fit together (prices move, strength does not); a year can still end with one press and interrupts twice at most.
+
+Everything belongs to one loop: something happens, it changes who you are, people find out, they act on it, and something remains. A new system replaces an old one or gives something to at least two others. If it does neither, it is left out.
+
+**Pasts and memory.** One record of a life in place of three (facts, marks, Chronicle). Several pasts follow from it. Who knows what is worked out from how large a thing was, how long ago, how well known you are and how clever the other person is (`core/known.js`, tested, not connected yet).
+
+**Genin years are a frame that every village fills:** whom you are given, how you are measured, who teaches you, which custom stays with you, and how you can get out. Konohagakure and Kirigakure come first. In Kirigakure nobody gives you a team. A public slate ranks every Genin, you can challenge those who stand close to you, a fight to the death needs both signatures, whoever loses is marked with an X by custom, and a teacher takes you only when there is a reason. It is cruel through rules, fear and choices. There is always more than one way through it, and nothing gory is shown.
+
+Seventeen topics have two or three playable designs. The maintainer chooses before anything is built.
 
 ## Planned for 21, and still open
 
@@ -35,11 +50,11 @@ Most of the plan is in the game, and [V21.md](V21.md) says where. These parts ar
 - **Peoples** who are a little more than human: toad, cat, owl and deer. The drawing is here already (`ui/figureFolk.js`) and does nothing until a look has `folk`. The genes are in folk.js: each feature is a gene of its own with two places.
 - **Small clans** that are put together from six ways to fight and six ways to earn a living.
 - **Grades of a clan** (tide.js). Time raises them slowly, and everything that somebody in the clan does for the first time raises them faster.
-- **Trees for the villages.** They belong to the laws and customs of 22.
+- **Trees for the villages.** They belong to the laws and customs of 23.
 - **The second styles of Trader, Smith and Grower,** which need the economy.
 - **All techniques written anew, and reactions between them.** They belong to the large update of combat.
 
-## Planned for 22: politics that change what a village is
+## Planned for 23: politics that change what a village is
 
 `core/ethos.js` (new in 21) keeps what every village cares about in numbers: where it began, plus its clans, plus what has moved. Contracts, temperaments of children and the page Life in the Villages read it. So far only decrees of a Kage, the hard questions of the council and the way contracts end can move it.
 
@@ -49,7 +64,7 @@ Most of the plan is in the game, and [V21.md](V21.md) says where. These parts ar
 
 ## For the next round of planning: people who give missions, and small factions
 
-Asked for by the maintainer while 21 was being built. To be placed when the roadmap is planned again (it fits The Mission Desk).
+Asked for by the maintainer while 21 was being built. To be placed when the roadmap is planned again (the people in 22, the factions in 23).
 
 - **People who give missions.** Every contract comes from somebody with a name, a reason, money and a memory. They age, get richer or poorer, fall out with somebody, retire and die, and somebody else takes over. How you ended the last contract decides whether they come back, what they offer and whom they tell about you.
 - **Small factions.** Guilds, merchants' houses, temples, gangs, families of smiths, a circle of officers. A handful of people with one goal, one rule that they do not break, friends and enemies. They grow and disappear by what happens in the country, and by what you do for them or against them.
@@ -99,7 +114,7 @@ Everybody has two of everything and hands on one of the two (core/genes.js, core
 - People from the histories are unlocked. You play the events of their life, and can keep to what happened or change it, with branches and several endings.
 - Playing one unlocks things for other lives: gear, stories, hidden techniques.
 
-It needs the mission goals of The Mission Desk.
+It needs the clients of 22 and the goals of 25.
 
 ## To talk about first: desktop and phone
 
@@ -112,10 +127,25 @@ The game is made for a desktop screen, and that stays the first goal. On a phone
 
 Until then: every page is designed at 1240 points and wider, and checked at 390 only for being cut off or impossible to press.
 
+## Exams, hunters and scenes (ground for 22, nothing is connected yet)
+
+- `core/lean.js`: the six leanings of temperaments and values. `core/examMaker.js` puts an exam together from `data/examParts.js` (twelve values, 36 parts, a rule and a judge each) and `data/examClans.js` (a post for every clan). It looks at what a village cares about today and knows no village by name, so changed and made villages work. New parts: `deal(text)`.
+- The spread by temperament is too wide (19 to 72 in 100 promoted if somebody answers like themselves). The preparation with the sensei has to bring it closer together.
+- `data/hunters.js` and `ui/hunterMask.js`: masks and three kinds of clothes for hunter-nin of twelve villages. They come with posts in 22.2. Only Kirigakure's are described in the source.
+- `ui/sceneMaker.js`: large pictures from country, place, time, weather, things and people. `data/examScenes.js` has one line for every part of an exam. Missions, camps, hunts and the council should use it as well. People, places and things can be exchanged freely.
+- Everything generated has a cause that is already in this life, and picture and text come from the same facts. Names of tabs, scenes and parts say what is behind them.
+- Faces: women and men take theirs from the same list today. Directions for new parts, eyes that show a dojutsu as a whole circle, twelve haircuts and colors for the Toad people are a prototype on another branch. Nothing is decided.
+- Genetics: `core/genesMore.js` adds beards, ears, dojutsu of a founded clan and Toad people beside the old genes, in the same way (two of everything). `data/forms.js: finish()` runs after `express()` and is not inherited. `tests/genlines.cjs` follows families over five generations.
+- Seals on the eyes: `data/eyeSeals.js`. Any clan with a dojutsu can work toward one, as a project of the family (22.1). What others do about it comes with 23. The Hyuga follow the same rules, and `eyesIn` in `systems/graft.js` has to ask them, because today a sealed pair can be taken from a body.
+- Suggestions on the main page (22.0): `data/wishes.js` has one line for everything that can be suggested, `core/suggest.js` chooses three, `systems/suggestFacts.js` reads a life. The pointer of the tutorial (`ui/tour.jsx`) shows the way. Every new feature adds its line.
+- Time: a year covers 80 to 100 percent of what asks for it. One more action a year that can be used for training breaks the limits of `tools/growth.mjs` (grade A for 40 in 100 instead of 3). New features share time with what exists: an exam preparation is a training, a post replaces a mission.
+- Makers later: how houses are built, a landmark, and a sign of the clan that appears in scenes.
+- Every release: all suites, random clicks, old saves, pictures of every page, every new piece on every people, and one group of jutsu gets a better look.
+
 ## Decided about missions and maps
 
 - In 20, the goal of a fight belongs to its mission. Before, one of four was picked at random.
-- Destroying things waits for The Mission Desk: only people can be attacked today, so objects need health and somebody who guards them.
+- Destroying things waits for 25: only people can be attacked today, so objects need health and somebody who guards them.
 - Fields of other sizes came in 20. Getting through to the far edge brings one enemy less on a large field, because the way is longer.
 - Defending a building waits for 25.
 

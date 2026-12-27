@@ -1,7 +1,7 @@
 /* The creation screen: the picture behind it, the steps on top, one step at a time, and the bar at the bottom. What a step looks like is
    in create/, one file each, and the talents are in gifts.jsx. Every step can be left as it is */
 import React from "react";
-import { randomLook } from "../data/looks.js";
+import { freshLook } from "../core/home.js";
 import { Studio } from "./creator.jsx";
 import { HintLayer } from "../ui/hints.jsx";
 import { NewStyles } from "../ui/styles.jsx";
@@ -23,7 +23,7 @@ export function introScreen(game) {
   const LAST = STEPS.length - 1, okay = giftsOk(draft), ORDER = canon ? [0, LAST] : STEPS.map((x, i) => i); /* somebody from the story has made most of these choices already */
   /* what a step changes. Starting skills are rolled again, unless this has nothing to do with them */
   const set = (p, keep) => { setDraft((d) => ({ ...d, ...p })); if (!keep) setPreview(null); };
-  const goFace = () => { if (!draft.look) setDraft({ ...draft, look: randomLook(draft.name.trim() || "face" + Math.random(), { clan: draft.clan, gender: draft.gender }) }); setSetupStep(5); };
+  const goFace = () => { if (!draft.look) setDraft({ ...draft, look: freshLook(draft.name.trim() || "face" + Math.random(), { vid: draft.village, clan: draft.clan, gender: draft.gender }) }); setSetupStep(5); };
   const goTo = (i) => { window.scrollTo(0, 0); return i === 5 ? goFace() : i > 4 && !okay && !canon ? setSetupStep(4) : setSetupStep(i); };
   const next = () => goTo(ORDER[ORDER.indexOf(step) + 1] || LAST), stuck = step === 4 && !okay, [, ask, why] = STEPS[step];
   const soFar = [canon ? cs.n : null, dEra.n, dEra.hideVillages ? dV.land : dV.name, draft.clan === "__random" ? null : draft.clan === "Civilian-born" ? "No clan" : draft.clan, canon ? null : fullName(draft.name, draft.clan, draft.single)].filter(Boolean).join(", ");
@@ -75,7 +75,7 @@ export function introScreen(game) {
           {step === 2 && <Home draft={draft} set={set} accent={dSkin.key} />}
           {step === 3 && <Clan draft={draft} set={set} accent={dSkin.key} options={clanOptions} />}
           {step === 4 && <div className="in-rise"><Gifts draft={draft} setDraft={setDraft} accent={dSkin.key} canon={canon} /></div>}
-          {step === 5 && draft.look && <div className="in-rise" style={{ color: T.text, ...glass(dSkin.key), padding: 14 }}><Studio look={draft.look} onChange={(look) => setDraft((d) => ({ ...d, look }))} accent={dSkin.key} clan={draft.clan} firstEye={draft.otsuEye || "byakugan"} gender={draft.gender} still={motion === "reduced"} /></div>}
+          {step === 5 && draft.look && <div className="in-rise" style={{ color: T.text, ...glass(dSkin.key), padding: 14 }}><Studio art={2} vid={draft.village} look={draft.look} onChange={(look) => setDraft((d) => ({ ...d, look }))} accent={dSkin.key} clan={draft.clan} firstEye={draft.otsuEye || "byakugan"} gender={draft.gender} still={motion === "reduced"} /></div>}
           {step === LAST && <Ready draft={draft} set={set} accent={dSkin.key} goTo={goTo} game={game} okay={okay} />}
         </div>
 

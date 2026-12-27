@@ -18,6 +18,8 @@ import * as Grid from "../tactics/battle.js";
 import { mapFor } from "../tactics/maps.js";
 import { pickQuest } from "../tactics/field.js";
 import { faceFor, lookOfLife } from "../ui/figures.js";
+import { canRest } from "../ui/eyeArt.js";
+import { kgMoves } from "../clans/founding.js";
 import { holds } from "../systems/nindo.js";
 import { PERFECTS, filled, practise, quality, remembers, stepOf } from "../core/seals.js";
 
@@ -25,7 +27,7 @@ export const EASE = { easy: ["Gentle", 0.86, "Opponents are weaker. For when you
 
 /* fights somebody goes into meaning to kill. Every other win is as many dead as the person who won it wants */
 const DEADLY = ["anbu", "hit", "raid", "remnant", "terror", "atrocity", "coup", "waytop", "waykage", "warpath", "akaorder", "akhunt", "descent", "clearname"];
-export const deadly = (cx) => DEADLY.includes(cx.type) || (cx.type === "named" && !!cx.mean) || (cx.type === "feud" && cx.act === "strike") || (cx.type === "war" && !!(cx.decap || cx.kagevkage || cx.headDuel));
+export const deadly = (cx) => DEADLY.includes(cx.type) || (cx.type === "named" && !!cx.mean) || (cx.type === "register" && cx.terms === "death") || (cx.type === "feud" && cx.act === "strike") || (cx.type === "war" && !!(cx.decap || cx.kagevkage || cx.headDuel));
 
 const LOWEST = { C: 0.84, B: 0.84, A: 0.91, S: 0.95 };
 export const sentTo = (lvl, pw, key) => Math.max(LOWEST[key] || 1, 1 - (Math.max(0, lvl - 4 - pw) / lvl) * 0.75);
@@ -65,7 +67,8 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   /* what is on their headband, and whether they have put a scratch through it */
   { const h = homeOf(c, enemyKey, cx, near, e.name); e.band = h.band; e.cut = h.cut; }
   const p = playerFighter(c);
-  p.lookData = lookOfLife(c, true);
+  /* ordinary eyes until the first technique that needs more than that (tactics/battle.js and combat/fight.js set awake) */
+  { const rests = canRest(c); p.lookData = lookOfLife({ ...c, look: { ...(c.look || {}), eyesOn: undefined } }, !rests); if (rests) { p.lookAwake = lookOfLife(c, true); p.eyeMoves = c.myClan && c.clan === c.myClan.name && c.myClan.kg ? kgMoves(c.myClan.kg).map((m) => m.name) : []; } }
   if (cx.type === "proving") p.hp = p.max;
   if (carry) { p.hp = Math.min(p.max, Math.round(carry.hp + p.max * 0.33)); p.ck = Math.min(p.ckMax, Math.round(carry.ck + p.ckMax * 0.5)); }
   const close = ["anbu", "terror", "raid"].includes(cx.type);

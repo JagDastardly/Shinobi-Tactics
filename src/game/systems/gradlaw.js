@@ -10,6 +10,7 @@ import { atWarWith } from "../world/lands.js";
 import { instOf } from "../world/institutions.js";
 import { chron } from "../world/chronicle.js";
 import { remember } from "../world/memory.js";
+import { earlyOf } from "../core/early.js";
 import { onYear } from "./registry.js";
 
 export const GRAD_MIN = 6, GRAD_MAX = 16, GRAD_USUAL = 12;
@@ -38,8 +39,11 @@ export function gradAge(c, vid) {
   if (eraOf(c).hideVillages) return c.war || greatWarAt(c.year) ? 9 : 11;
   return gradLaw(c, vid).age;
 }
+/* what the law says, and the exception that every village makes for somebody who is far ahead of the others. In Kirigakure nobody was let in earlier while the last exam was fought */
+export function ownGradAge(c) { const g = gradAge(c), n = c.village === "kiri" && c.year < 965 ? 0 : earlyOf(c).n; return n >= 3 ? Math.min(g, Math.max(7, g - (n - 1))) : g; }
+export const gradEarly = (c) => (ownGradAge(c) < gradAge(c) ? "The Academy makes an exception for you, because " + earlyOf(c).why.slice(0, 3).join(", ").replace(/, ([^,]*)$/, " and $1") + "." : "");
 /* the Chunin Exams follow it: two years a genin, or twelve, whichever comes first */
-export const chuninAge = (c) => Math.min(12, gradAge(c) + 2);
+export const chuninAge = (c) => Math.min(12, ownGradAge(c) + 2);
 
 export function gradLine(c, vid) {
   const v = vid || c.village; const g = gradLaw(c, v);

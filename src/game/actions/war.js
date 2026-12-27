@@ -10,7 +10,7 @@ import { buildClanMembers } from "../world/village.js";
 import { P, cl, money, pick, roll, rr } from "../core/helpers.js";
 import { fieldOrder, fieldStart } from "../war/field.js";
 import { patrolEnc, patrolOdds, patrolPick, patrolStart } from "../adventure/patrol.js";
-import { FOLK_ROLES, folkDone, folkEnsure, folkReq, folkVisit } from "../life/folk.js";
+import { FOLK_ROLES, folkDone, folkEnsure, folkReq, folkVisit, folkText, meetAnswer } from "../life/folk.js";
 import { push } from "../clans/realm.js";
 import { ask } from "../systems/registry.js";
 import { wonOver } from "../systems/ruin.js";
@@ -293,21 +293,22 @@ export function patrolUi(game, kind, arg) {
 }
 
 /* ---------- the village ---------- */
-export function folkUi(game, kind, id) {
+export function folkUi(game, kind, id, arg) {
   const { folkUi, commit, setModal, c, startBattle, spend } = game;
   if (kind === "open") { commit((c2, L) => { folkEnsure(c2, L); }); setModal("folk"); return; }
   if (kind === "visit") { commit((c2, L) => { folkVisit(c2, L, id); }); return; }
+  if (kind === "meet") { commit((c2, L) => { meetAnswer(c2, L, id, arg); }); return; }
   if (kind === "help") {
     const f = c.folk && c.folk.list.find((x) => x.id === id); const r = folkReq(f);
     if (!f || !r || c.rogue) return;
     if (r.fight) {
-      startBattle(r.fight, { type: "folk", fid: id, req: r.id }, 0, f.name + " asked you for help. " + r.d,
+      startBattle(r.fight, { type: "folk", fid: id, req: r.id }, 0, f.name + " asked you for help. " + folkText(c, f, r.d),
         { name: r.spar ? f.name : r.fname, title: r.spar ? FOLK_ROLES[f.role].s : r.ftitle });
       setModal(null); return;
     }
     commit((c2, L) => {
       const f2 = c2.folk && c2.folk.list.find((x) => x.id === id); const r2 = folkReq(f2); if (!r2) return;
-      spend(c2);
+      spend(c2, "people");
       folkDone(c2, L, id, r2.stat ? roll(patrolOdds(c2, r2.stat, r2.dc)) : true);
     });
   }

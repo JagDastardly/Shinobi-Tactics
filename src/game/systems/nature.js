@@ -124,7 +124,7 @@ onYear("nature", (c, L) => {
   c.yr = { at: snap(c), t: {} };
 });
 /* what somebody of this rank could be taught, and is ready for */
-export function teachable(c, tier) { const out = []; ["general", ...(c.natures || [])].concat(c.specialty ? [(SPECIALTIES.find((s) => s.id === c.specialty) || {}).pool] : [], c.kg ? [c.kg] : [], c.eye ? [c.eye.t] : []).forEach((p) => (JUTSU[p] || []).forEach(([n, t]) => { if (t <= tier && MOVES[n] && (MOVES[n].tier || 2) < 6 && fit(c, n) && !c.jutsu.includes(n) && ready(c, n) && !out.includes(n)) out.push(n); })); return out; }
+export function teachable(c, tier) { const out = []; ["general", ...(c.natures || [])].concat(c.specialty ? [(SPECIALTIES.find((s) => s.id === c.specialty) || {}).pool] : [], c.kg ? [c.kg] : [], c.clan === "Senju" ? ["Senju Healing"] : [], c.eye ? [c.eye.t] : []).forEach((p) => (JUTSU[p] || []).forEach(([n, t]) => { if (t <= tier && MOVES[n] && (MOVES[n].tier || 2) < 6 && fit(c, n) && !c.jutsu.includes(n) && ready(c, n) && !out.includes(n)) out.push(n); })); return out; }
 /* what every Academy sends you out with */
 export function schooled(c, L) { ["Substitution Jutsu", "Clone Jutsu", "Leaf Whirlwind"].forEach((n) => { if (MOVES[n] && !c.jutsu.includes(n)) c.jutsu.push(n); }); if (!(c.natures || []).length) assignNature(c, L); const own = teachable(c, 1).concat(teachable(c, 2)).filter((n) => (c.natures || []).some((k) => (JUTSU[k] || []).some((q) => q[0] === n))); if (own.length) c.jutsu.push(own[0]); P(L, "You came out of it with " + c.jutsu.length + " techniques you can do half asleep.", "g"); }
 

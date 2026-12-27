@@ -32,8 +32,8 @@ import * as TitleS from "./game/screens/title.jsx";
 import { INITIAL_PREFS, INITIAL_SAVE, clearSave, inLife, setInLife, slotNow, onSaveTrouble, useSlot, writePrefs, writeSave } from "./game/core/save.js";
 import { tidy } from "./game/core/text.js";
 import "./game/systems/index.js";
-import { chuninAge, gradAge } from "./game/systems/gradlaw.js";
-import { beginChunin } from "./game/systems/exams.js";
+import { chuninAge, ownGradAge } from "./game/systems/gradlaw.js";
+import { beginExam } from "./game/systems/chuninExam.js";
 import * as SceneS from "./game/modals/scene.jsx";
 import * as ChuninS from "./game/modals/chunin.jsx";
 import { HintLayer } from "./game/ui/hints.jsx";
@@ -50,6 +50,9 @@ import * as LawA from "./game/actions/law.js";
 import * as WorldA from "./game/actions/world.jsx";
 import * as MissionsA from "./game/actions/missions.js";
 import { ITEMS } from "./game/data/items.js";
+import { commandShare } from "./game/systems/commands.js";
+import * as RegisterS from "./game/modals/register.jsx";
+import * as ThingsS from "./game/modals/things.jsx";
 import * as ArmouryS from "./game/modals/armoury.jsx";
 import * as ProvingS from "./game/modals/proving.jsx";
 import * as InspectS from "./game/modals/inspect.jsx";
@@ -58,6 +61,7 @@ import * as LoadoutS from "./game/modals/loadout.jsx";
 import * as CharacterS from "./game/screens/character.jsx";
 import * as WaysS from "./game/modals/ways.jsx";
 import * as TourS from "./game/ui/tour.jsx";
+import * as LeadS from "./game/ui/suggested.jsx";
 import * as PartyS from "./game/modals/party.jsx";
 import * as TreesS from "./game/modals/trees.jsx";
 import * as DiscoverS from "./game/modals/discover.jsx";
@@ -85,11 +89,13 @@ import * as MissionsS from "./game/modals/missions.jsx";
 import * as LawS from "./game/modals/law.jsx";
 import * as SystemS from "./game/modals/system.jsx";
 import * as RogueS from "./game/modals/rogue.jsx";
+import * as WalkS from "./game/modals/walk.jsx";
 import * as PeopleS from "./game/modals/people.jsx";
 import * as RealmS from "./game/modals/realm.jsx";
 import * as FamilyS from "./game/modals/family.jsx";
 import * as ClanS from "./game/modals/clan.jsx";
 import * as RuleS from "./game/modals/rule.jsx";
+import { newHomeModal } from "./game/modals/newhome.jsx";
 import * as WarS from "./game/modals/war.jsx";
 import * as WorldS from "./game/modals/world.jsx";
 import { softGains } from "./game/core/grades.js";
@@ -107,7 +113,8 @@ import { ask, provide } from "./game/systems/registry.js";
 import { EVENTS } from "./game/data/events.js";
 import { bandOf, setHome } from "./game/ui/figures.js";
 import { world } from "./game/core/home.js";
-import { shelf, wear } from "./game/core/made.js";
+import { shelf, wear, worldOf } from "./game/core/made.js";
+import { eraSpan } from "./game/world/kagelines.js";
 import { handModal } from "./game/modals/handover.jsx";
 
 
@@ -123,7 +130,7 @@ export default function ShinobiLife() {
   const [preview, setPreview] = useState(null);
   const [c, setC] = useState(() => (INITIAL_SAVE ? INITIAL_SAVE.c : null));
   /* the lists of the game fit the world of this life, or the one that is chosen for a new life */
-  if (c) wear(c.madeWorld || null); else { const made = draft.canon === "own" ? shelf() : null; wear(made ? made.worlds.find((w) => w.id === draft.world) || null : null, made ? made.clans : null); }
+  if (c) wear(worldOf(c)); else { const made = draft.canon === "own" ? shelf() : null; wear(worldOf({ madeWorld: made ? made.worlds.find((w) => w.id === draft.world) || null : null, year: eraSpan(draft.era).from - 12 }), made ? made.clans : null); }
   const [log, setLog] = useState(() => (INITIAL_SAVE ? INITIAL_SAVE.log || [] : []));
   const [modal, setModal0] = useState(null);
   const [charTab, setCharTab] = useState("overview");
@@ -211,7 +218,7 @@ export default function ShinobiLife() {
   const [btNat, setBtNat] = useState(null);
   /* who the inspect window is about, and where it goes back to */
   const [inspect, setInspect] = useState(null);
-  const look = (o) => { setInspect({ ...o, back: modal === "inspect" ? null : modal }); setModal("inspect"); };
+  const look = (o) => { setInspect({ ...o, back: modal === "inspect" ? (inspect || {}).back || null : modal }); setModal("inspect"); };
   const [saveTrouble, setSaveTrouble] = useState(null);
   useEffect(() => onSaveTrouble(setSaveTrouble), []);
   /* leave this life where it is and open another, or start one in an empty slot */
@@ -280,7 +287,6 @@ export default function ShinobiLife() {
   const [sealQTE, setSealQTE] = useState(null);
   const sealQTETimer = useRef(null);
   const [vName, setVName] = useState("");
-  const [vLand, setVLand] = useState("");
   const [taps, setTaps] = useState(0);
   const [owner, setOwner] = useState(false);
   const feedRef = useRef(null);
@@ -468,7 +474,7 @@ export default function ShinobiLife() {
     const nc = clone(base);
     const L = [];
     /* everything happens to a copy, so an action that breaks halfway leaves the life untouched */
-    try { fn(nc, L); if (nc.alive !== false) { after(base, nc, L); bountyTick(nc, L, false); } else ask("note", base, nc); }
+    try { fn(nc, L); if (nc.alive !== false) { after(base, nc, L); ask("points", nc, L); bountyTick(nc, L, false); } else ask("note", base, nc); }
     catch (err) { console.error("action failed", err); setSaveTrouble({ k: "act", t: "That did not work, and nothing was changed. The game is fine to carry on with." }); return; }
     cRef.current = nc;
     setC(nc);
@@ -501,6 +507,7 @@ export default function ShinobiLife() {
   function buyScroll(...a) { return TrainingA.buyScroll(game, ...a); }
   function availableJutsu(...a) { return TrainingA.availableJutsu(game, ...a); }
   function studyPick(...a) { return TrainingA.studyPick(game, ...a); }
+  function artDo(...a) { return TrainingA.artDo(game, ...a); }
   function studyJutsu() { setModal("study"); }
 
 
@@ -682,6 +689,7 @@ export default function ShinobiLife() {
     if (i > 0) r.rank = ROLL_RANKS[i - 1];
   }
   function kageCrisis(...a) { return LawA.kageCrisis(game, ...a); }
+  function regAct(...a) { return LawA.regAct(game, ...a); }
   function courtAct(...a) { return LawA.courtAct(game, ...a); }
   function daimyoAct(...a) { return LawA.daimyoAct(game, ...a); }
   function leaveAnbu(...a) { return VillageA.leaveAnbu(game, ...a); }
@@ -729,7 +737,7 @@ export default function ShinobiLife() {
   const isLeader = (cc) => (cc.rank >= 6 || !!cc.founded) && !cc.retired;
   function chooseEpithet(...a) { return VillageA.chooseEpithet(game, ...a); }
   /* the same figure the promotion roll uses, so the panel can show it honestly */
-  const joninOdds = (cc) => cl(26 + (power(cc) - 52) * 1.9 + cc.standing * 0.22 + (cc.jutsu.length - 10) * 0.6, 6, 88);
+  const joninOdds = (cc) => cl(26 + (power(cc) - 52) * 1.9 + cc.standing * 0.22 + (cc.jutsu.length - 10) * 0.6 + commandShare(cc), 6, 88);
   /* an ANBU operative doesn't have to announce it — most of the time the hat just
      needs a new head by morning. the rest of the time the kage wakes up first. */
   const shadowKillOdds = (cc) => cl(58 + (power(cc) - 70) * 0.8 + ((cc.stats.spd || 0) + (cc.stats.gen || 0) - 40) * 0.25, 20, 85);
@@ -880,14 +888,13 @@ export default function ShinobiLife() {
   const CLAN_PROVE = { kind: "chunin", steps: [{ n: "Hold the flank", d: "The clan head is watching this one. Nobody has said so out loud.", battle: "genin" }, { n: "Break their line", d: "Do it in front of the whole war band and the judgement makes itself.", battle: "chunin" }] };
   const examFor = (kind) => (eraOf(c).hideVillages ? (kind === "academy" ? CLAN_FIRST : CLAN_PROVE) : kind === "academy" ? ACADEMY : CHUNIN);
   const examNeed = (n) => (n <= 2 ? n : 2);
-  function openExam(kind) { if (kind === "chunin" && !eraOf(c).hideVillages) { setModal(null); commit((c2) => beginChunin(c2)); return; } setQuest({ type: "exam", ...examFor(kind), step: 0, passes: 0 }); setModal(null); }
+  function openExam(kind) { if (kind === "chunin" && !eraOf(c).hideVillages) { setModal(null); commit((c2) => beginExam(c2)); return; } setQuest({ type: "exam", ...examFor(kind), step: 0, passes: 0 }); setModal(null); }
   function attemptStep(...a) { return ExamsA.attemptStep(game, ...a); }
   function finishExam(...a) { return ExamsA.finishExam(game, ...a); }
   function promote(...a) { return VillageA.promote(game, ...a); }
   function defect(...a) { guard("village", () => RogueA.defect(game, ...a)); }
   function emigrate(...a) { guard("village", () => RogueA.emigrate(game, ...a)); }
   function seekPardon(...a) { return RogueA.seekPardon(game, ...a); }
-  function recruitClan(...a) { return ClansA.recruitClan(game, ...a); }
   function foundVillage(...a) { return VillageA.foundVillage(game, ...a); }
   function enterSeal(...a) { return PowersA.enterSeal(game, ...a); }
   function akHunt(...a) { return PowersA.akHunt(game, ...a); }
@@ -943,7 +950,7 @@ export default function ShinobiLife() {
     begin, preview, 
     draft, setC, setLog, setScreen, setModal, setArrival, setArrivalLeaving, ageUp, c, setYearFlash, commit, 
     stageInvestiture, V, isLeader, endWar, EVENTS, die, cRef, setReview, ui, setDest, doTrain, spend, doDuty, 
-    buy, availableJutsu, buyScroll, scrollTab, studyPick, settle, answerBroadcast, startBattle, warAct, 
+    buy, availableJutsu, buyScroll, scrollTab, studyPick, artDo, settle, answerBroadcast, startBattle, warAct, 
     kageJutsu, learnForbidden, beastAct, council, resolveSpoils, stepDown, heirName, nextGeneration, 
     setWatchOut, reclaimSeat, joinAnbu, foundClan, landAct, clanDo, clanRaid, familyDo, bornClanAct, clanAct, CLAN_DOCTRINES, 
     studentAct, atrocity, ATROCITIES, summitAct, akaPol, lifeUi, v12Act, v11Act, goTo, affair, setAffair, affairDo, feudDo, partyDo, squadDo, mate, setMate, setEventId, openIron, 
@@ -951,14 +958,14 @@ export default function ShinobiLife() {
     cityEl, accent, prisonersEl, softEl, fileBody, setFileTab, fileTab, fightFront, akatsukiAct, vaultAct, 
     setAmnestyFor, indictAct, indict, INDICT_CHARGES, setIndict, bookAct, ironAct, setIronStance, 
     setIronCase, setIronTab, setIronProv, ironCase, ironStance, ironProv, benchAct, setBenchRiders, 
-    setBenchCase, freshBench, benchCase, benchRiders, removeFromRoll, kageCrisis, demoteOnRoll, courtAct, 
+    setBenchCase, freshBench, benchCase, benchRiders, removeFromRoll, kageCrisis, demoteOnRoll, courtAct, regAct, 
     daimyoAct, leaveAnbu, anbuPromote, reanimPool, reanimate, terrorStrike, razeVillage, chooseEpithet, rule, 
     shadowKillOdds, buildList, pursue, startRaid, fieldUi, patrolUi, folkUi, startCanonMission, canonBeat, 
     startMission, setQuest, cinema, setBt, otsuAct, ritual, enterForm, playerMoves, 
     sealsNeeded, orderAlly, startProving, armTab, setArmTab, reanimUpkeep, openSealQTE, bt, sealQTE, evadeCost, 
     setSealQTE, answerSealQTE, sealQTETimer, guard, wayAsk, answerWay, surrender, takeWay, charTab, setCharTab, textSize, setTextSize, startAge, setStartAge, longNotes, setLongNotes, tourAsk, setTourAsk, act, setTsukuFx, ITEM_DEF, flee, finishBattle, 
     killedBy, finishExam, attemptStep, quest, examNeed, promote, joninOdds, defect, emigrate, seekPardon, 
-    recruitClan, foundVillage, vName, vLand, setVName, setVLand, enterSeal, akHunt, madaraChoose, 
+    foundVillage, vName, setVName, enterSeal, akHunt, madaraChoose, 
     madaraSleep, openGate, eyeAction, socialize, setupStep, chakraCanvas, dropSheet, engineOn, setSetupStep, 
     setDraft, setPreview, clanOptions, rollPreview, Headband, skin, watchOut, namedHeir, setWatchSkip, 
     motion, watchTheWorld, watchSkip, setWatchAll, watchAll, playRelative, studyJutsu, bgMode, theme, 
@@ -991,13 +998,13 @@ export default function ShinobiLife() {
   const ATMOS = AtmosphereS.atmosphere(game);
   const pw = power(c);
   Object.assign(game, { pw });
-  const canAcademy = c.rank === 1 && c.age >= gradAge(c) && c.gradTry !== c.year;
+  const canAcademy = c.rank === 1 && c.age >= ownGradAge(c) && c.gradTry !== c.year;
   Object.assign(game, { canAcademy });
   const canExam = c.rank === 2 && c.age >= chuninAge(c) && c.examCooldown === 0 && !c.rogue && !c.founded;
   Object.assign(game, { canExam });
   const canJonin = c.rank === 3 && c.chuninYears >= 1 && !c.rogue && !c.founded;
   Object.assign(game, { canJonin });
-  const canAnbu = !c.anbu && !c.rogue && !c.founded && !eraOf(c).hideVillages && c.rank >= 2 && (c.age >= 11 && (pw >= 36 || c.rank >= 4));
+  const canAnbu = !c.anbu && c.anbuTry !== c.year && !c.rogue && !c.founded && !eraOf(c).hideVillages && c.rank >= 2 && (c.age >= 11 && (pw >= 36 || c.rank >= 4));
   Object.assign(game, { canAnbu });
   const anbuCapt = c.anbu && !c.anbu.captain && c.anbu.missions >= 3 && pw >= 48;
   Object.assign(game, { anbuCapt });
@@ -1007,8 +1014,6 @@ export default function ShinobiLife() {
   Object.assign(game, { canElite });
   const canKage = c.rank >= 4 && c.age >= 22 && c.standing >= 65 && !c.rogue && c.rank < 6 && !c.founded;
   Object.assign(game, { canKage });
-  const canFound = !c.founded && c.age >= 18 && pw >= 60 && c.coalition.length >= 3 && c.ryo >= 200000;
-  Object.assign(game, { canFound });
   const hasPowers = c.beast || c.eye || c.summon || c.curse || c.specialty === "tai" || c.gates > 0 || pw >= 70;
   Object.assign(game, { hasPowers });
   const recent = ownLog(log).filter((e) => e.age >= c.age - 1);
@@ -1179,7 +1184,9 @@ export default function ShinobiLife() {
       {PartyS.kitModal(game)}
       {FeudsS.feudsModal(game)}
       <TourS.Tour game={game} />
+      <LeadS.Lead game={game} />
       {TourS.tourModal(game)}
+      {LeadS.timeModal(game)}
       {ChuninS.chuninModal(game)}
       {chakraCanvas}
         {dropSheet}
@@ -1257,6 +1264,8 @@ export default function ShinobiLife() {
       {SystemS.shopModal(game)}
 
       {ArmouryS.armouryModal(game)}
+      {ThingsS.thingsModal(game)}
+      {RegisterS.registerModal(game)}
 
       {ProvingS.provingModal(game)}
 
@@ -1277,6 +1286,7 @@ export default function ShinobiLife() {
       {PeopleS.peopleModal(game)}
 
       {RuleS.allegianceModal(game)}
+      {newHomeModal(game)}
       {RuleS.hostileModal(game)}
       {CharacterS.charModal(game)}
       {CharacterS.recordModal(game)}
@@ -1392,7 +1402,7 @@ export default function ShinobiLife() {
 
       {MissionsS.patrolModal(game)}
 
-      {PeopleS.folkModal(game)}
+      {WalkS.folkModal(game)}
 
       {/* ---------- MORE: every screen in the game, in one organised place ---------- */}
       {SystemS.moreModal(game)}

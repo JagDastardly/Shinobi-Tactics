@@ -1,12 +1,14 @@
 /* The V13 interface: Home, Explore, Character, World, Chronicle */
+import { onSlate } from "../systems/register.js";
 import { offerOf, targetById } from "../systems/contract.js";
 import React from "react";
 import { describe } from "../data/looks.js";
 import { lookOfLife } from "../ui/figures.js";
 import { Face, Figure } from "../ui/look.jsx";
-import { PlacePicture, homeSky } from "../ui/places.jsx";
+import { PlacePicture, TownPicture, homeSky } from "../ui/places.jsx";
+import { builtOf } from "../core/building.js";
 
-import { gradAge, gradLine } from "../systems/gradlaw.js";
+import { gradEarly, gradLine, ownGradAge } from "../systems/gradlaw.js";
 
 import { T, THEME } from "../core/theme.js";
 import { CharacterPage } from "./character.jsx";
@@ -30,13 +32,13 @@ import { foeSummary, liveFoes, lowerName } from "../war/greatwars.js";
 import { vName2 } from "../world/incidents.js";
 import { CHANGELOG } from "../data/changelog.js";
 
-import { STAT_KEYS, money, ownLog } from "../core/helpers.js";
+import { P, STAT_KEYS, money, ownLog } from "../core/helpers.js";
 
 import { WAYS, natureLine, wayReady } from "../powers/eyes.js";
 import { madaraNext } from "../story/madara.js";
 import { canJoinAkatsuki } from "../powers/arts.js";
 import { patrolOdds } from "../adventure/patrol.js";
-import { FOLK_ROLES, folkReq, folkVillageName } from "../life/folk.js";
+import { folkCalled, FOLK_ROLES, folkReq, folkText, folkVillageName } from "../life/folk.js";
 import { CANON_MISSIONS, RANK_MIN, missionOpen } from "../data/missions.js";
 import { bornClan } from "../clans/ladder.js";
 import { EraArt, Icon, ON, VillageArt, glass } from "../ui/art.jsx";
@@ -49,6 +51,7 @@ import { boardLine } from "../data/lore.js";
 import { dangerLine } from "../actions/battle.js";
 import { hasTime } from "../core/time.js";
 import { TimeBar } from "../ui/timebar.jsx";
+import { Suggested } from "../ui/suggested.jsx";
 
 /* what a line in the log is about, for whoever reads it later */
 const Of = ({ e }) => (e.of ? <span style={{ color: T.dim }}>{e.of}. You chose “{String(e.did || "").replace(/^“|”$|[.]$/g, "").replace(/[.]$/, "")}”. </span> : null);
@@ -101,7 +104,7 @@ export function lifeScreen(game) {
       if (c.raid) return mk({ kick: "THE ASSAULT", tone: T.blood, title: "The assault on " + vName2(c.raid.vid), text: "Stage " + (c.raid.stage + 1) + " of 3. They know you are inside the walls.", go: { l: "Push forward", on: () => setModal("raid") } });
       if (c.canonRun) return mk({ kick: "A MISSION BY NAME", title: (CANON_MISSIONS.find((m) => m.id === c.canonRun.id) || {}).t || "Your mission", text: "The Kage's office gave you this one by name, and it is not finished.", go: { l: "Continue", on: () => setModal("canonmission") } });
       if (canAcademy) return mk({ kick: pre ? "YOUR FIRST BATTLE" : "GRADUATION", title: pre ? "The war band is a fighter short" : "The graduation exam", text: pre ? "You are the right size to carry a blade now. The clan is waiting to see what you do with it." : "You are old enough. Pass and you get a forehead protector, a squad and a sensei.", go: { l: pre ? "Go to the line" : "Take the exam", on: () => openExam("academy") }, alt: [{ l: "Train first", on: () => setModal("train"), dis: c.actions < 1, k: "train" }] });
-      if (canExam) return mk({ kick: pre ? "THE CLAN HEAD'S JUDGEMENT" : "THE CHUNIN EXAMS", title: pre ? "Prove yourself in front of the war band" : "The Chunin Exams are open", text: pre ? "Hold the flank and break their line, with the clan head watching." : "The written test, the forest, and the finals with the whole village watching.", go: { l: "Enter", on: () => openExam("chunin") }, alt: [{ l: "Train first", on: () => setModal("train"), dis: c.actions < 1, k: "train" }] });
+      if (canExam) return mk({ kick: pre ? "THE CLAN HEAD'S JUDGEMENT" : "THE CHUNIN EXAMS", title: pre ? "Prove yourself in front of the war band" : "The Chunin Exams are open", text: pre ? "Hold the flank and break their line, with the clan head watching." : "There are three parts, and the judges write down what they think of you. Whoever wants to can fight in the matches as well.", go: { l: "Enter", on: () => openExam("chunin") }, alt: [{ l: "Train first", on: () => setModal("train"), dis: c.actions < 1, k: "train" }] });
       const mN = c.madara && c.canonId === "madara" && c.madara.phase !== "over" ? madaraNext(c) : null;
       if (mN && mN.fight && mN.y <= c.year) return mk({ kick: "THE MOON'S EYE PLAN", tone: T.blood, title: mN.n, text: "The next chapter of Madara's life is here.", go: { l: "Open it", on: () => setModal("madara") } });
       if (c.war) {
@@ -117,12 +120,12 @@ export function lifeScreen(game) {
       if (canJoinAkatsuki(c)) return mk({ kick: "THEY ARE WATCHING", tone: T.blood, title: "The Akatsuki have noticed you", text: "Ten rings, ten fingers. Somebody could be standing in your room within the year.", go: { l: "The Organisation", on: () => setModal("akatsuki"), k: "akatsuki" } });
       if (folkAsks.length) {
         const f = folkAsks[0]; const r = folkReq(f);
-        return mk({ kick: "SOMEBODY NEEDS YOU", title: f.name + ": " + r.n.charAt(0).toLowerCase() + r.n.slice(1), text: r.d + (folkAsks.length > 1 ? " " + (folkAsks.length - 1) + " more of your people are asking for help too." : ""), go: { l: "Walk through " + folkVillageName(c), on: () => folkUi("open"), k: "streets" } });
+        return mk({ kick: "SOMEBODY NEEDS YOU", title: f.name + ": " + folkText(c, f, r.n).replace(/^./, (x) => x.toLowerCase()), text: folkText(c, f, r.d) + (folkAsks.length > 1 ? " " + (folkAsks.length - 1) + " more of your people are asking for help too." : ""), go: { l: "Walk through " + folkVillageName(c), on: () => folkUi("open"), k: "streets" } });
       }
       /* nothing urgent: the chapter for where you are in life */
       const D = {
         child: { kick: "GROWING UP", title: "Growing up in " + placeName, text: c.age < 4 ? "You are too small to do much yet. Each year brings one moment, and what you do in it says something about you. At four, you start to have time of your own." : "You have a little time of your own now: some for play, some for people. The Academy starts at six.", go: c.age < 4 ? { l: "Advance to " + AH(c.year + 1), on: () => ageUp(), k: "advance" } : { l: hasTime(c, "own") ? "Play" : "Your family", on: () => (hasTime(c, "own") ? setModal("train") : setModal("char:bonds")), dis: c.actions < 1, k: "train" } },
-        academy: { kick: pre ? "THE TRAINING YARD" : "THE ACADEMY", title: pre ? "The training yard" : "Life at the Academy", text: "Seals, kunai, clones." + (c.age < gradAge(c) ? " Graduation is in " + (gradAge(c) - c.age) + " year" + (gradAge(c) - c.age === 1 ? "" : "s") + ", unless the law changes." : ""), go: { l: "Train", on: () => setModal("train"), dis: c.actions < 1, k: "train" } },
+        academy: { kick: pre ? "THE TRAINING YARD" : "THE ACADEMY", title: pre ? "The training yard" : "Life at the Academy", text: "Seals, kunai, clones." + (c.age < ownGradAge(c) ? " Graduation is in " + (ownGradAge(c) - c.age) + " year" + (ownGradAge(c) - c.age === 1 ? "" : "s") + ", unless the law changes." : "") + (gradEarly(c) ? " " + gradEarly(c) : ""), go: { l: "Train", on: () => setModal("train"), dis: c.actions < 1, k: "train" } },
         genin: { kick: "A MISSION IS WAITING", title: pre ? "The war band rides out" : "The mission desk", text: pre ? "Raids, escorts, and the fights the clan is paid for." : "D-ranks, C-ranks, and the odd one that turns into something else. Your squad is waiting.", go: actOf("mission", "Take a mission") },
         chunin: { kick: "TRUSTED NOW", title: pre ? "The clan trusts you with others" : "Missions, and the border", text: pre ? "You lead raids now, and walk the edge of the clan lands." : "Chunin lead missions and walk the line. The Kage's office is writing your name down for both.", go: actOf("mission", "Take a mission"), alt: [{ l: "Border patrol", on: () => patrolUi("start"), dis: c.actions < 1, k: "border" }] },
         jonin: { kick: "THE VILLAGE LEANS ON YOU", title: pre ? "A captain's year" : "A jonin's year", text: "A-ranks and S-ranks, a cell of your own to raise, and the duties nobody else will take.", go: actOf("mission", "Take a mission") },
@@ -142,33 +145,8 @@ export function lifeScreen(game) {
       chapter.text = (chapter.text ? chapter.text + " " : "") + "You have no actions left this year.";
       chapter.go = { l: "Advance to " + AH(c.year + 1), on: () => ageUp(), k: "advance" };
     }
-    /* ---------- up to three suggestions, for where you are in life ---------- */
-    const fromAct = (id, icon) => { const a = A(id); return a ? { k: id, l: a.label, s: a.sub, icon: icon || a.icon, on: a.onClick, dis: !!a.disabled || !!(a.need && !hasTime(c, a.need)) } : null; };
-    const SUG_DEF = {
-      people: () => ({ k: "people", l: "Your people", s: "Family, friends and teammates", icon: "people", on: () => setModal("char:bonds") }),
-      train: () => fromAct("train"),
-      jutsu: () => fromAct("jutsu"),
-      streets: () => c.age >= 6 ? { k: "streets", l: c.rogue ? "The people you left" : "Walk through " + folkVillageName(c), s: folkAsks.length ? folkAsks.length + " of them could use your help" : "The people who live there", icon: "people", on: () => folkUi("open") } : null,
-      mission: () => fromAct("mission"),
-      border: () => !c.rogue && c.rank >= 2 ? { k: "border", l: "Border patrol", s: "Three stops along the line", icon: "war", on: () => patrolUi("start"), dis: c.actions < 1 } : null,
-      students: () => fromAct("students"),
-      anbu: () => c.anbu ? { k: "anbu", l: "Black ops", s: "The file with no number", icon: "bingo", on: () => setModal("anbu"), dis: c.actions < 1 } : null,
-      rule: () => fromAct("rule"),
-      iron: () => c.iron ? { k: "iron", l: "The Iron Scales", s: "Your court at Tetsu", icon: "rule", on: () => openIron() } : null,
-      strike: () => c.rogue || c.akatsuki ? { k: "strike", l: "Strike at someone", s: "A person, their people, or a group", icon: "war", on: openStrike, dis: c.actions < 1 } : null,
-      bounty: () => fromAct("bounty"),
-      akatsuki: () => fromAct("akatsuki"),
-      life: () => ({ k: "life", l: "Your career", s: "Profession and retirement", icon: "profile", on: () => setModal("path") }),
-    };
-    const SUG = {
-      child: ["people", "train", "streets"], academy: ["train", "jutsu", "people"], genin: ["mission", "train", "people"],
-      chunin: ["mission", "border", "train"], jonin: ["mission", "students", "border"], anbu: ["anbu", "mission", "train"],
-      kage: ["rule", "people", "streets"], arbiter: ["iron", "train", "people"], rogue: ["mission", "strike", "bounty"],
-      akatsuki: ["akatsuki", "strike", "mission"], retired: ["life", "people", "streets"],
-    }[stage] || ["train", "people", "streets"];
+    /* what the card above already offers is not suggested again */
     const taken = [chapter.go && chapter.go.k].concat((chapter.alt || []).map((x) => x.k)).filter(Boolean);
-    const sugs = SUG.concat(["train", "people", "streets", "jutsu"]).filter((k, i, a) => a.indexOf(k) === i)
-      .map((k) => SUG_DEF[k] && SUG_DEF[k]()).filter((s) => s && !s.dis && !taken.includes(s.k)).slice(0, 3);
     const pend = situ.filter((a) => a.k !== chapter.from).slice(0, 4);
     const recentImp = ownLog(log).filter((e) => e.k === "e" || e.k === "b" || e.k === "g").slice(-4).reverse();
     const rv = review && review.age === c.age ? review : null;
@@ -219,21 +197,22 @@ export function lifeScreen(game) {
         rows: c.folk ? () => {
           const out = [];
           c.folk.list.filter((f) => f.alive !== false).slice().sort((a, b) => (folkReq(b) && !c.rogue ? 1 : 0) - (folkReq(a) && !c.rogue ? 1 : 0)).forEach((f) => {
-            const R2 = FOLK_ROLES[f.role]; const r = c.rogue ? null : folkReq(f); const seen = f.seen === c.year;
-            out.push({ k: "v-" + f.id, l: f.name, s: R2.s + (f.role === "apprentice" && f.rank ? " (" + ["", "genin", "chunin", "jonin"][f.rank] + ")" : "") + " · " + bondWord(f.bond), r: seen ? "Seen this year" : c.rogue ? "After dark" : "Stop by", on: () => folkUi("visit", f.id), dis: seen });
-            if (r) out.push({ k: "h-" + f.id, l: "Help " + f.name.split(" ")[0] + ": " + r.n.charAt(0).toLowerCase() + r.n.slice(1), s: r.d + (r.stat ? " About " + Math.round(patrolOdds(c, r.stat, r.dc)) + "%." : r.fight ? " A fight." : ""), cost: "duty", r: "Help", on: () => folkUi("help", f.id), dis: c.actions < 1, tone: r.min >= 3 ? T.gold : accent });
+            const r = c.rogue ? null : folkReq(f); const seen = f.seen === c.year;
+            out.push({ k: "v-" + f.id, l: f.name, s: folkCalled(c, f) + " · " + bondWord(f.bond), r: seen ? "Seen this year" : c.rogue ? "After dark" : "Stop by", on: () => folkUi("visit", f.id), dis: seen });
+            if (r) out.push({ k: "h-" + f.id, l: "Help " + f.name.split(" ")[0] + ": " + folkText(c, f, r.n).replace(/^./, (x) => x.toLowerCase()), s: folkText(c, f, r.d) + (r.stat ? " About " + Math.round(patrolOdds(c, r.stat, r.dc)) + "%." : r.fight ? " A fight." : ""), cost: "people", r: "Help", on: () => folkUi("help", f.id), dis: c.actions < 1, tone: r.min >= 3 ? T.gold : accent });
           });
           return out;
         } : null,
-        acts: [{ l: c.folk ? "The whole street" : c.rogue ? "Visit after dark" : "Walk through", on: () => folkUi("open") }] }),
+        acts: [{ l: c.rogue ? "Visit after dark" : "Take a walk", on: () => folkUi("open") }] }),
       P2({ k: "market", n: c.rogue ? "The Black Market" : "The Market", icon: "shop", show: true, d: "Equipment, medicine, tutors and technique scrolls.", acts: [{ l: "Shop", on: () => setModal("shop") }, { l: "Armoury", on: () => setModal("armoury") }, { l: "Scroll Shop", on: () => setModal("scrolls") }] }),
       P2({ k: "proving", n: "Practice Battles", icon: "train", show: c.age >= 6, d: "Practice for free, take a trial, or start up the stair. " + (c.prove && c.prove.best ? "Your best is step " + c.prove.best + "." : ""), acts: [{ l: "Practice or take a trial", on: () => setModal("proving") }, { l: "Battle Techniques", on: () => setModal("loadout") }] }),
       P2({ k: "tower", n: leader ? (pre ? "The Clan Hall" : "The Kage's Office") : pre ? "The Clan Elders" : "The Kage's Office", icon: "rule", show: !c.rogue && (leader || c.rank >= 2), d: leader ? "The seat, the council and the treasury." : "Promotion, the ANBU, and the rank above yours.", acts: leader ? [actOf("rule")] : [{ l: "Rank and promotion", on: () => setModal("path") }] }),
-      P2({ k: "anbu", n: TT(c, "anbuName"), icon: "bingo", show: !!c.anbu || canAnbu, d: c.anbu ? "You are " + c.anbu.code + ". The file is on the desk." : "They do not advertise. They are watching you anyway.", acts: [c.anbu ? { l: "Open the file", on: () => setModal("anbu") } : { l: "Answer them", on: () => joinAnbu(), dis: c.actions < 1 }] }),
+      P2({ k: "anbu", n: TT(c, "anbuName"), icon: "bingo", show: !!c.anbu || canAnbu, d: c.anbu ? "You are " + c.anbu.code + ". The file is on the desk." : "They do not advertise. They are watching you anyway.", acts: [c.anbu ? { l: "Open the file", on: () => setModal("anbu") } : { l: "Answer them", on: () => joinAnbu(), dis: c.actions < 1 }, ...(c.anbu ? [] : [{ l: "Not this year", on: () => game.commit((x, L2) => { x.anbuTry = x.year; P(L2, "You did not answer " + TT(x, "anbuName") + ". They may ask again next year.", "n"); }) }])] }),
       P2({ k: "clan", n: A("myclan") ? A("myclan").label : "Your Clan", icon: "clans", show: !!A("myclan") && (c.myClan || bornClan(c) || c.rank >= 2 || c.house), d: A("myclan") ? A("myclan").sub : "", acts: [actOf("myclan", c.myClan || bornClan(c) ? "Clan and compound" : c.house ? "Your land" : "Buy land")] }),
       P2({ k: "realm", n: "Clan Relations", icon: "clans", show: c.age >= 6, d: A("realm") ? A("realm").sub + "." : "", acts: [actOf("realm", "How the clans stand")] }),
       P2({ k: "students", n: c.studentSquad || "Your Cell", icon: "people", show: !!A("students"), d: A("students") ? A("students").sub : "", acts: [actOf("students", c.students ? "Train them" : "Take students")] }),
       P2({ k: "tribunal", n: "The Tribunal", icon: "rule", show: !!A("bench"), d: A("bench") ? A("bench").sub : "", acts: [actOf("bench", "Cases to hear")] }),
+      P2({ k: "register", n: "The Register", icon: "path", show: onSlate(c), d: onSlate(c) ? "You stand in place " + c.reg.place + " of 36 on the slate at the harbor." : "", acts: [{ l: "Read the slate", on: () => setModal("register") }] }),
       P2({ k: "court", n: c.daimyoSeat ? "The " + c.daimyoSeat.land : "The Daimyo's Court", icon: "rule", show: !!A("court"), d: A("court") ? A("court").sub : "", acts: [actOf("court", "Visit the court")] }),
       P2({ k: "bounty", n: c.rogue ? "The Bounty Stations" : "The Bounty Station", icon: "bounty", show: !!A("bounty") && (c.rank >= 2 || c.rogue), d: "Bounties posted for missing-nin" + (ORGS[c.era] ? ", and for " + lowerName(ORGS[c.era].n) : "") + ".", openL: (c.bounties || []).length ? "Open bounties (" + c.bounties.length + ")" : null,
         rows: (c.bounties || []).length ? () => c.bounties.map((b, i) => ({ k: "b-" + i, l: b.name + " · " + b.rank + "-rank", s: "Formerly of " + b.from + " · level " + grade(b.lvl) + (b.lvl > pw + 15 ? " · well above you" : ""), r: money(b.pay), on: () => huntBounty(i), tone: b.lvl > pw + 15 ? T.blood : null })) : null,
@@ -250,7 +229,7 @@ export function lifeScreen(game) {
       child: ["train", "academy", "streets", "market", "clan", "realm", "beyond"],
       academy: ["academy", "train", "streets", "market", "clan", "realm", "beyond"],
       kage: ["tower", "desk", "streets", "border", "train", "market", "clan", "realm", "court", "tribunal", "students", "bounty", "beyond", "hostile"],
-    }[stage] || ["desk", "train", "border", "streets", "market", "tower", "students", "anbu", "clan", "realm", "tribunal", "court", "bounty", "beyond", "hostile"];
+    }[stage] || ["desk", "register", "train", "border", "streets", "market", "tower", "students", "anbu", "clan", "realm", "tribunal", "court", "bounty", "beyond", "hostile"];
     const shown = places.filter((p) => p.show && !(c.age < 6 && c.rank < 1 && !["train", "streets", "beyond"].includes(p.k))).sort((a, b) => (ORDER.indexOf(a.k) + 1 || 99) - (ORDER.indexOf(b.k) + 1 || 99));
 
     /* ---------- shared pieces ---------- */
@@ -345,12 +324,12 @@ export function lifeScreen(game) {
         </header>
 
         <main className="v13-main">
-          {["home", "explore", "character", "world"].includes(dest) && c.alive !== false && !bt && <TimeBar c={c} />}
+          {["home", "explore", "character", "world"].includes(dest) && c.alive !== false && !bt && <TimeBar c={c} onPick={(k) => setModal("time:" + k)} onTrees={() => setModal("trees")} />}
           {/* ================= HOME ================= */}
           {dest === "home" && (
             <div className="v13-home sl-in">
               <section className="v13-hero" aria-label="Your shinobi">
-                <div className="v13-hero-img"><PlacePicture place="room" sky={homeSky(c)} faces={c.village === "konoha" && homeSky(c) === "day" ? carvedOf(c) : undefined} /></div>
+                <div className="v13-hero-img">{c.rogue || c.missing ? <PlacePicture place="room" sky={homeSky(c)} /> : <TownPicture room built={builtOf(c)} faces={c.village === "konoha" && !c.founded ? carvedOf(c) : undefined} />}</div>
                 <div className="v13-hero-veil" /><Figure className="v13-hero-you" look={lookOfLife(c)} w={200} h={300} left />
                 <div className="v13-hero-in">
                   <div className="v13-kick" style={{ color: "#f0c27a" }}>YEAR {c.year} AH {"·"} AGE {c.age} {"·"} {chap.n.toUpperCase()}</div>
@@ -368,7 +347,7 @@ export function lifeScreen(game) {
                   {rv && (
                     <section className="v13-review" style={{ ...glass(T.gold) }}>
                       <div className="flex items-start justify-between gap-2">
-                        {kick("LAST YEAR · " + rv.year + " AH", T.gold)}
+                        {kick("NEW IN " + rv.year + " AH", T.gold)}
                         <button onClick={() => setReview(null)} aria-label="Dismiss the year in review" style={{ color: T.dim, fontSize: 16, lineHeight: 1 }} className="px-1">{"×"}</button>
                       </div>
                       {!rv.items.length && !rv.world.length && !(rv.because || []).length && <p className="v13-p" style={{ color: T.soft }}>A quiet year. You are {rv.age}, and nothing in it will make the histories.</p>}
@@ -398,20 +377,7 @@ export function lifeScreen(game) {
                       {(chapter.alt || []).map((b, i) => <Btn13 key={i} b={b} tone={chapter.tone} />)}
                     </div>
                   </section>
-                  {sugs.length > 0 && (
-                    <Sect t="OTHER ACTIVITIES">
-                      <div className="v13-sugs">
-                        {sugs.map((s) => (
-                          <button key={s.k} onClick={(e) => { if (!s.dis) { ripple(e); s.on(); } }} disabled={!!s.dis} className="v13-sug"
-                            style={{ ...glass(), opacity: s.dis ? .5 : 1 }}>
-                            <Icon name={s.icon || "records"} size={18} color={s.dis ? T.dim : accent} />
-                            <span className="v13-sug-l" style={{ color: T.text }}>{s.l}</span>
-                            <span className="v13-sug-s" style={{ color: T.dim }}>{s.s}</span>
-                          </button>
-                        ))}
-                      </div>
-                    </Sect>
-                  )}
+                  <Suggested game={game} skip={taken} o={{ exam: canExam && !pre && !taken.includes("exam") && chapter.kick !== "THE CHUNIN EXAMS" ? "Chunin Exams" : null, leader, pre, students: A("students") && !A("students").disabled ? (c.students ? 2 : 1) : 0, folk: folkAsks.length ? folkAsks[0].name : null, home: V && V.name }} />
                   <section className="v13-advance" style={{ ...glass(accent) }}>
                     <button onClick={(e) => { ripple(e); ageUp(); }} disabled={!!bt} className="v13-adv-big"
                       data-spent={c.actions < 1 ? 1 : 0} style={c.actions < 1 ? { background: "linear-gradient(140deg," + accent + " 0%," + skin.key2 + " 100%)", color: ON(), border: "1px solid " + accent, boxShadow: "0 10px 30px " + skin.glow } : { background: "transparent", color: T.text, border: "1px solid " + accent + "88" }}>
@@ -468,7 +434,7 @@ export function lifeScreen(game) {
           {dest === "explore" && !c.rogue && (
             <div className="sl-in">
               <section className="v13-banner">
-                <div className="v13-banner-art">{hasVillage && !c.rogue ? <VillageArt vid={c.village} c={c} height="100%" /> : <EraArt era={c.era} height="100%" />}</div>
+                <div className="v13-banner-art">{!c.rogue ? <VillageArt vid={c.village} c={c} height="100%" /> : <EraArt era={c.era} height="100%" />}</div>
                 <div className="v13-banner-veil" />
                 <div className="v13-banner-in">
                   <div className="v13-kick" style={{ color: "#f0c27a" }}>EXPLORE</div>
@@ -478,7 +444,7 @@ export function lifeScreen(game) {
               </section>
               {(() => {
                 /* the three that fit this year are open. Everything else is one line each, by what it is for, and opens where it stands */
-                const lead = shown.slice(0, 3), rest = shown.slice(3); const GROUPS = [["In the village", ["academy", "streets", "market", "tower", "court", "tribunal", "students", "anbu"]], ["Your clan", ["clan", "realm"]], ["Fighting", ["train", "desk", "border", "proving", "bounty", "summit", "hostile"]], ["Further away", ["beyond"]]];
+                const lead = shown.slice(0, 3), rest = shown.slice(3); const GROUPS = [["In the village", ["academy", "register", "streets", "market", "tower", "court", "tribunal", "students", "anbu"]], ["Your clan", ["clan", "realm"]], ["Fighting", ["train", "desk", "border", "proving", "bounty", "summit", "hostile"]], ["Further away", ["beyond"]]];
                 const card = (p) => {
                   const btns = (p.acts || []).filter(Boolean);
                   const can = !!(p.rows && p.openL);
@@ -550,7 +516,7 @@ export function lifeScreen(game) {
                 note: "No backup, no extraction, no questions.", acts: [{ l: "Everything on offer", on: () => setModal("mission"), dis: no }] },
               { k: "village", n: "Old Village (Night)", art: "village", icon: "people",
                 fact: c.folk ? c.folk.list.filter((f) => f.alive !== false && f.bond >= 35).length + " of them still ask about you" : "Nobody you know is awake",
-                rows: P_("streets").rows || null, note: "After dark, in " + HV + ", for a few minutes at a time.", acts: [{ l: c.folk ? "The whole street" : "Go after dark", on: () => folkUi("open") }] },
+                rows: P_("streets").rows || null, note: "After dark, in " + HV + ", for a few minutes at a time.", acts: [{ l: "Go after dark", on: () => folkUi("open") }] },
               { k: "clan", n: A("myclan") && c.clan !== "Civilian-born" ? "The " + c.clan : "Land of Your Own", art: "land", icon: "clans", fact: c.clanWar ? "At war with the " + c.clanWar.foe : c.house && Object.keys(c.house.hurt || {}).length ? "Part of it is still a ruin" : c.house ? "Somewhere with your name on it" : "Nowhere is yours yet", note: "Land does not care who is looking for you.",
                 acts: [{ l: c.house && bornClan(c) ? "The compound" : "Go there", on: () => setModal(c.house && bornClan(c) ? "compound" : "myclan") }, { l: "Clan Relations", on: () => setModal("realm") }] },
               A("summitraid") ? { k: "summit", n: "The Kage Summit", art: "border", icon: "war", fact: A("summitraid").sub, acts: [actOf("summitraid", "Attack the summit")] } : null,

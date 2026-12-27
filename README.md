@@ -4,11 +4,11 @@
 
 > **This is an unofficial fan project.** I do not own Naruto or anything that belongs to it, and this project is not affiliated with or endorsed by the people who do. It is free, it earns nothing, and it is made for fun. Please read the [disclaimer](DISCLAIMER.md), and support the official releases.
 
-![Shinobi Tactics, Update 21: Clans and Cultures. People from six lands stand in front of their country, with the marks of their clans above them](docs/screens/clans-and-cultures.jpg)
+![Shinobi Tactics, Update 22: Earning Your Place. A teacher and three Genin in winter clothes stand in front of Yukigakure in the evening](docs/screens/earning-your-place.jpg)
 
 ## Play
 
-**[Download the game](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics-21.1.zip)**, unzip it, and open `index.html` in a browser. There is nothing to install, and it works without the internet.
+**[Download the game](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics-22.0.zip)**, unzip it, and open `index.html` in a browser. There is nothing to install, and it works without the internet.
 
 The green **Code** button and **Download ZIP** work as well, and give you the source code too. Your lives are saved in that browser and nowhere else, so press **Save everything as a file** in the main menu now and then.
 
@@ -20,7 +20,28 @@ The launcher is not available at the moment. On December 26, 2026, an antivirus 
 - **Your lives are safe.** They are files in **Documents, Shinobi Tactics, Lives**, and deleting the launcher does not touch them.
 - **To go on without it,** download the game above, press **Bring in a file** in the main menu, and choose `Life 1.json`, then `Life 2.json` and so on. Keep the file `Points, clothes and options.json`. The game cannot read that one on its own yet, but the next launcher can.
 
-## New in Update 21: Clans and Cultures
+## New in Update 22: Earning Your Place
+
+What you practice grows with you now, and where you live and whom you know decides more.
+
+- **Techniques have levels.** They become stronger, cost less and look different, and you choose how they change. New ones are learned faster, and also come from scrolls.
+- **Skill points for the trees.** Missions, exams, training and time with people earn them. All trees are on a wheel around you, and every tree is a scroll. A gifted child with a family behind it can begin at six.
+- **The Land of Snow.** Yukigakure exists in the Founding Era, and you can be born there.
+- **New villages.** Clans that have lost their home found one, and so can you, in stages.
+- **Your years as a Genin,** Chunin Exams that come from whoever holds them, and your first commands as a Chunin.
+- **Kirigakure in its hard years,** with a slate at the harbor on which every Genin has a place.
+- **A walk through your village,** the daimyo's court, and a page for everybody you know, living and dead.
+- **More time in every year,** and suggestions for whoever does not know what to do next.
+
+| Everything you can learn | The tree of a clan |
+|---|---|
+| ![A wheel with three rings. A Genin stands in the middle, around them are their clan, their release, their village, the skills and the professions](docs/screens/wheel.jpg) | ![The scroll of the Nara, with a first step, two styles, a mastery, and what the first step costs](docs/screens/scroll.jpg) |
+| **A walk through Konohagakure** | **The Register of Kirigakure** |
+| ![The market below the carved mountain, with a cook, a merchant and a smith](docs/screens/walk.jpg) | ![Four people at the harbor, and a slate with thirty-six names](docs/screens/register.jpg) |
+
+Lives from older versions still open, and everybody in them keeps their face. The full list is in the game, under **Changelog** on the main menu.
+
+### From Update 21: Clans and Cultures
 
 Every village has its own way of life now, and what happens in the world has a reason that you can look up.
 
@@ -38,15 +59,11 @@ Every village has its own way of life now, and what happens in the world has a r
 
 ![The world editor: a map with two new villages, and a sentence that says what is different in this world](docs/screens/your-worlds.jpg)
 
-Lives from older versions still open, and everybody in them keeps their face. The full list is in the game, under **Changelog** on the main menu.
-
 | Life in a village | A contract on the road |
 |---|---|
 | ![Seven people from Konohagakure in front of its forest, and what the village cares about](docs/screens/culture.jpg) | ![The second day of a journey: a shrine on a hill, three students, and a wedding on the road](docs/screens/contract.jpg) |
-| **The tree of a clan** | **What the villages have learned** |
-| ![The scroll with the steps of the Nara](docs/screens/trees.jpg) | ![Eight fields, and what Konohagakure has found out in medicine](docs/screens/discoveries.jpg) |
-
-![A large battlefield between rice terraces. A shield and a strip of paper show that somebody is protected](docs/screens/terraces.jpg)
+| **What the villages have learned** | **A large battlefield** |
+| ![Eight fields, and what Konohagakure has found out in medicine](docs/screens/discoveries.jpg) | ![A battle between rice terraces. A shield and a strip of paper show that somebody is protected](docs/screens/terraces.jpg) |
 
 ### From Update 20: Will of Fire
 

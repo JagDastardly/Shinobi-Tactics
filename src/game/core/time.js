@@ -2,16 +2,17 @@
    People is family, friends, squads and students. Spare goes to whoever asks first.
    Duty eats into everything when it runs out, the way it does. People can have your own time. Training can only
    ever have its own and the spare: that is what stops a year of nothing else. */
-export const TIME = { duty: ["Duty", "Missions, war, office and the law. When these run out, it uses the others."], own: ["Training", "Training and study. Only Training and Spare actions can go on them."], people: ["People", "Family, friends, your squad and your students. They can use your Training actions too."], any: ["Spare", "For anything at all."] };
+export const TIME = { duty: ["Duty", "Missions, war, office and the law. When these run out, it uses the others."], own: ["Training", "Training and study. Only Training and Spare actions can go on them."], people: ["People", "Family, friends, your squad, your students and the people in your village. They can use your Training actions too."], any: ["Spare", "For anything at all."] };
 const ORDER = { duty: ["duty", "any", "own", "people"], own: ["own", "any"], people: ["people", "any", "own", "duty"] };
 /* how a year divides, from who you are. Nothing before four: there is nothing yet that a year could go on.
    Whatever is given here must have something to spend it on at that age. tests/years.cjs checks */
 export function shareOf(c) {
   const home = (c.spouse && c.spouse.alive !== false ? 1 : 0) + ((c.kids || []).some((k) => !k.dead && k.age < 16) ? 1 : 0); const lead = c.rank >= 6 && !c.retired || c.founded || (c.iron && c.iron.seated);
-  if (c.age < 4) return { duty: 0, own: 0, people: 0, any: 0 }; if (c.age < 6) return { duty: 0, own: 1, people: 1, any: 0 }; if (c.rank < 2 && c.age < 16) return { duty: 0, own: 3, people: 1, any: 0 };
-  if (lead) return { duty: 4, own: 1, people: 2 + Math.min(1, home), any: 1 }; if (c.rogue) return { duty: 2, own: 2, people: 1 + Math.min(1, home), any: 1 };
-  if (c.retired || c.age >= 65) return { duty: 1, own: 2, people: 3, any: 1 };
-  return { duty: c.rank >= 5 ? 3 : 2, own: 1, people: (c.rank >= 4 ? 3 : 2) + (home > 1 ? 1 : 0), any: 1 };
+  if (c.age < 4) return { duty: 0, own: 0, people: 0, any: 0 }; if (c.age < 6) return { duty: 0, own: 1, people: 1, any: 0 }; if (c.rank < 2 && c.age < 16) return { duty: 0, own: 3, people: 2, any: 0 };
+  if (lead) return { duty: 4, own: 1, people: 3 + Math.min(1, home), any: 2 }; if (c.rogue) return { duty: 2, own: 2, people: 2 + Math.min(1, home), any: 2 };
+  if (c.retired || c.age >= 65) return { duty: 1, own: 2, people: 4, any: 1 };
+  /* players of 21 were always one action short of what they had wanted to do: people have more time for each other, and two actions go wherever they are needed */
+  return { duty: c.rank >= 5 ? 3 : 2, own: 2, people: (c.rank >= 4 ? 4 : 3) + (home > 1 ? 1 : 0), any: 2 };
 }
 const sum = (t) => t.duty + t.own + t.people + t.any;
 /* more time than the year gives everybody: (c) => { kind: n } or null. systems/masteries.js adds to it */
@@ -23,4 +24,4 @@ export function timeOf(c) {
   const t = { duty: 0, own: 0, people: 0, any: 0, ...(c.time || {}) }; let d = Math.max(0, c.actions || 0) - sum(t); if (d > 0) t.any += d; for (const k of ["duty", "people", "own", "any"]) { if (d >= 0) break; const n = Math.min(t[k], -d); t[k] -= n; d += n; } return t;
 }
 export const hasTime = (c, kind) => !!(c.cheats && c.cheats.infActions) || ORDER[kind].some((k) => timeOf(c)[k] > 0);
-export function spendTime(c, kind) { const t = timeOf(c), k = ORDER[kind || "duty"].find((q) => t[q] > 0); if (k) t[k] -= 1; c.time = t; c.actions = k ? sum(t) : (c.actions || 0) - (kind === "own" ? 0 : 1); return !!k; }
+export function spendTime(c, kind) { const t = timeOf(c), k = ORDER[kind || "duty"].find((q) => t[q] > 0); if (k) { t[k] -= 1; c.did = { ...(c.did || {}), [kind || "duty"]: ((c.did || {})[kind || "duty"] || 0) + 1 }; } c.time = t; c.actions = k ? sum(t) : (c.actions || 0) - (kind === "own" ? 0 : 1); return !!k; }
