@@ -6,15 +6,15 @@ If you find a way to harm players with the game or the launcher, please do not w
 
 ## Getting the real one
 
-Download the launcher from this repository and nowhere else. Its fingerprint (SHA-256) is in [download/SHA256.txt](download/SHA256.txt). To compare on Windows, open PowerShell in the folder with the file:
+Download the game from this repository and nowhere else.
 
-```
-Get-FileHash Shinobi-Tactics.exe
-```
+There is no launcher to download at the moment. Version 1.6 was reported by an antivirus program on December 26, 2026, and was taken down on the same day. It was built again from its source, and the result was the same file down to the last byte, so nobody had changed it. It returns when it has a signature that Windows can check. **If somebody offers you a file called `Shinobi-Tactics.exe` until then, it is not from this page. Do not open it.**
 
-The launcher does not have the kind of signature that Windows checks, because those cost money, so Windows cannot say who made it. The source is in [launcher/](launcher), and building it with the same version of Go gives the same file: [docs/LAUNCHER.md](docs/LAUNCHER.md).
+The source of the launcher is in [launcher/](launcher), and [docs/LAUNCHER.md](docs/LAUNCHER.md) says how it is built.
 
 ## What the launcher can and cannot do
+
+This is for people who have one already.
 
 - It needs no administrator rights, installs nothing and does not start with Windows. To remove it, delete the file, and the folder `Shinobi Tactics` in `%LOCALAPPDATA%`. Your lives are in `Documents\Shinobi Tactics`.
 - It loads from this repository only, over an encrypted connection. A download is thrown away unless its size and fingerprint are the ones in [updates.json](updates.json).

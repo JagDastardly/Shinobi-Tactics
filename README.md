@@ -8,28 +8,17 @@
 
 ## Play
 
-There are two ways, and the game is the same in both.
+**[Download the game](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics-21.1.zip)**, unzip it, and open `index.html` in a browser. There is nothing to install, and it works without the internet.
 
-| | **[The launcher](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics.exe)** | **[The game on its own](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics-21.1.zip)** |
-|---|---|---|
-| Runs on | Windows 10 and 11 | Anything with a browser |
-| To start | Open `Shinobi-Tactics.exe` | Unzip it and open `index.html` |
-| New versions | It finds them and asks you first | You download them here |
-| Your lives | Files in your Documents, with copies | In that browser |
+The green **Code** button and **Download ZIP** work as well, and give you the source code too. Your lives are saved in that browser and nowhere else, so press **Save everything as a file** in the main menu now and then.
 
-### With the launcher
+### The launcher for Windows
 
-The game is inside, so it works without the internet too. Launcher 1.6 comes with version 21.1, and offers you newer versions when you start it.
+The launcher is not available at the moment. On December 26, 2026, an antivirus program reported version 1.6 as a virus, so it was taken down. The file that was here is, down to the last byte, the one that the source code in [launcher/](launcher) makes. It comes back when it has a signature that Windows can check.
 
-![The launcher: a wooden sign that says Play, somebody on a hill, a scroll with the latest update, and Falkor, a small white dog](docs/screens/launcher-with-falkor.jpg)
-
-- Falkor tells you when there is a new version. You read what is in it, and decide whether to update, to try it first with a copy of your lives, or to leave it.
-- Your lives are files in **Documents, Shinobi Tactics**, with the last ten copies of each. If you do not like an update, you can go back.
-- Windows may say that it does not know this program, because the project does not pay for a signature. **If your antivirus reports a virus, do not run it and do not make an exception.** Tell us, and play the game on its own instead. [SECURITY.md](SECURITY.md) says how to check that it is the real one, and what it can and cannot do. The code of the launcher is in [launcher/](launcher), and [docs/LAUNCHER.md](docs/LAUNCHER.md) says how to build it yourself and compare.
-
-### On its own
-
-Download the zip, unzip it, and open `index.html` in a browser. There is nothing to install. The green **Code** button and **Download ZIP** work as before, and give you the source code as well. Your lives are saved in that browser and nowhere else, so press **Save everything as a file** in the main menu now and then. The launcher can read that file as well.
+- **If your antivirus reports it, delete the launcher** and do not make an exception.
+- **Your lives are safe.** They are files in **Documents, Shinobi Tactics, Lives**, and deleting the launcher does not touch them.
+- **To go on without it,** download the game above, press **Bring in a file** in the main menu, and choose `Life 1.json`, then `Life 2.json` and so on. Keep the file `Points, clothes and options.json`. The game cannot read that one on its own yet, but the next launcher can.
 
 ## New in Update 21: Clans and Cultures
 

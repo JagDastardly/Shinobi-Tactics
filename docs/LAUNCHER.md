@@ -1,6 +1,8 @@
 # The launcher
 
-One program, `download/Shinobi-Tactics.exe`, that starts the game, keeps lives as files and finds new versions. It is in `launcher/`, written in Go with nothing but Go's own library.
+> There is no launcher to download at the moment. Version 1.6 was reported by an antivirus program on December 26, 2026, and was taken down. The next one is published only with a signature.
+
+One program, `Shinobi-Tactics.exe`, that starts the game, keeps lives as files and finds new versions. It is in `launcher/`, written in Go with nothing but Go's own library.
 
 ## How it works
 
@@ -38,7 +40,7 @@ The program is a small server that only the player's own computer can reach. It 
 - On Windows, system files are only taken from the folder of Windows, never from the folder in which the program lies (`harden`).
 - `go.mod` names the newest Go. An old number there switches old kinds of encryption back on. Build with the newest patch of Go, and build again when Go has fixed something in `net/http`, `archive/zip` or `crypto`.
 - The launcher never downloads or starts a program, not even a newer launcher. It says that there is one and opens this page.
-- Every new build is a file that no virus scanner has seen before, and scanners judge such files by how they look. Launcher 1.5 was taken down on December 26, 2026, because one of them reported it, although it contains nothing but the code on this page. So the launcher should be built as rarely as possible, and a new one is tried on a real Windows computer before it is put here.
+- Every new build is a file that no virus scanner has seen before, and scanners judge such files by how they look. Launcher 1.5 and 1.6 were taken down on December 26, 2026, because they were reported, although they contain nothing but the code in this repository. So the launcher should be built as rarely as possible, and a new one is tried on a real Windows computer before it is put here.
 - It looks as harmless as it is: no other programs of Windows apart from `explorer.exe` and the browser, the game inside as ordinary files, and nothing stripped from the program. Virus scanners guess from such things.
 
 ## Publishing a new version
@@ -54,16 +56,17 @@ The launcher itself only has to be built again when one of its `.go` files or so
 
 1. Raise `launcher.v` in `updates.json`, and say in `launcher.why` what is new, in one sentence.
 2. `npm run launcher`, then `npm test launcher`.
-3. Try the file on a real Windows computer with its antivirus on. If Windows reports it, do not publish it. Send it to Microsoft as a software developer (https://www.microsoft.com/wdsi/filesubmission) and wait for the answer, which can take a week or more. Microsoft does not check files in advance, only files that it has reported.
-4. Push. Launchers that are older show the sentence, with a link to this page.
+3. Sign the file, and write its SHA-256 into `download/SHA256.txt` after that, because signing changes the file.
+4. Try the signed file on a real Windows computer with its antivirus on. If Windows reports it, do not publish it. Send it to Microsoft as a software developer (https://www.microsoft.com/wdsi/filesubmission) and wait for the answer, which can take a week or more. Microsoft does not check files in advance, only files that it has reported.
+5. Push, and put the launcher back into [README.md](../README.md) and [SECURITY.md](../SECURITY.md). Launchers that are older show the sentence, with a link to this page.
 
 `npm run icon` draws the icon again, from `icon()` in `launcher/ui/art.js`.
 
 ## Building it yourself
 
-The launcher in `download/` is 1.6. It was built from commit `6e10bb9`, with version 21.1 of the game inside, and was tried on a Windows computer before it was put here. In that commit, `ST_V=1.6 node launcher/build.mjs` with Go 1.27.5 makes the same file.
+Launcher 1.6 was built from commit `6e10bb9`, with version 21.1 of the game inside. In that commit, `ST_V=1.6 node launcher/build.mjs` with Go 1.27.5 makes the same file. Its SHA-256 is `e59e7dc6fe0ebb0ee99566b3460928593bc27e35dbfd010eb36ad7f5385eb512`.
 
-You need [Go](https://go.dev) and Node. `npm install`, then `npm run launcher`. The same source and the same version of Go make the same file, so you can compare its SHA-256 with the one in the repository, which was built with Go 1.27.5.
+You need [Go](https://go.dev) and Node. `npm install`, then `npm run launcher`. The same source and the same version of Go make the same file, so you can compare its SHA-256 with that of a published one, as long as neither has a signature.
 
 ## Tests
 
