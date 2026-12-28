@@ -1,11 +1,12 @@
-/* Temperament: the choice at four, and what it opens afterwards. The twelve are in data/gifts.js.
+/* Temperament: the choice at four, and what it opens afterward. The twelve are in data/gifts.js.
    A choice with temper: "<id>" is only there for somebody like that, and one with way: "<id>" only for somebody who holds
    that Ninja Way. modals/scene.jsx says which it was. To add a moment: a scene below, and its key in MOMENTS. */
 import { P, cl, pick, roll } from "../core/helpers.js";
 import { TEMPERS, TRAITS } from "../data/gifts.js";
 import { onYear } from "./registry.js";
+import { free } from "../core/leads.js";
 import { queueScene, scenes } from "./scenes.js";
-import { fits, isLike, setTemper, temperOf, temperPick } from "./nature.js";
+import { fits, isLike, secondOf, setTemper, temperOf, temperPick } from "./nature.js";
 import { usualTempers } from "../core/home.js";
 import { remember } from "../world/memory.js";
 import { holds } from "./nindo.js";
@@ -32,29 +33,29 @@ scenes({
       { t: "Leave it where it is", e: (c, L) => { P(L, "You left the purse where it was, and only moved it out of the way of the carts.", "n"); } },
       { t: "Keep it", temper: "greedy", s: "¥18,000", e: (c, L) => { c.ryo += 18000; P(L, "You kept the purse. There was ¥18,000 in it.", "g"); } },
       { t: "Wait, and see who comes back for it", temper: "patient", s: "It may take all day.", e: (c, L) => { st(c, "int", 2); c.standing = cl(c.standing + 5); P(L, "You waited, and a girl of nine came back along the road, looking for it. It was all the money that her family had. She will never forget you.", "e"); } }] },
-  "tm:door": { who: false, head: "IN THE TOWER", t: "A door that is usually locked", d: "The door to the closed part of the archive is not locked today. A lamp is burning inside, and nobody is there.",
+  "tm:door": { who: false, kage: false, head: "IN THE TOWER", t: "A door that is usually locked", d: "The door to the closed part of the archive is not locked today. A lamp is burning inside, and nobody is there.",
     a: [{ t: "Close it, and go and tell somebody", e: (c, L) => { c.standing = cl(c.standing + 2); P(L, "You closed the door and told the archivist, who thanked you twice.", "n"); } },
       { t: "Go in", temper: "curious", s: "Two years of somebody else's notes.", e: (c, L) => { st(c, "int", 3); st(c, "con", 1); if (c.study) c.study.put = (c.study.put || 0) + 14; P(L, "You went in and read for an hour. Somebody had already solved the problem that you have been working on since the spring.", "e"); } },
-      { t: "Copy what you can", way: "knowledge", s: "They would not like it.", e: (c, L) => { st(c, "nin", 3); st(c, "int", 2); c.standing = cl(c.standing - 3); P(L, "You copied eleven pages, and you have been using them ever since.", "e"); } },
+      { t: "Copy what you can", way: "knowledge", s: "{He} would not like it.", e: (c, L) => { st(c, "nin", 3); st(c, "int", 2); c.standing = cl(c.standing - 3); P(L, "You copied eleven pages, and you have been using them ever since.", "e"); } },
       { t: "Look at the hinges first", temper: "suspicious", s: "Something is off.", e: (c, L) => { st(c, "gen", 2); c.standing = cl(c.standing + 7); P(L, "The hinges had been oiled that same day. You hid nearby, and at midnight a thief came for one of the scrolls. The ANBU would like to know how you knew.", "e"); } }] },
   "tm:fight": { who: false, head: "OUTSIDE THE TAVERN", t: "Two men are beating up a clerk", d: "Two big men have a clerk up against a wall. Everybody in the street is pretending not to see it.",
     a: [{ t: "Fetch the watch", e: (c, L) => { P(L, "You called the guard, but when they came it was already over, and the clerk had been hurt.", "n"); } },
       { t: "Step in", s: "Health −6", e: (c, L) => { c.health = cl(c.health - 6); c.standing = cl(c.standing + 4); st(c, "tai", 1); P(L, "You stepped in. You were hit once, and they were hit more often than that, and left.", "g"); } },
       { t: "Say what they are, out loud, by name", temper: "blunt", e: (c, L) => { talk(c); c.standing = cl(c.standing + 6); P(L, "You know the mother of one of them, and you said aloud what she would think of him. The whole street was looking by then, and they left.", "e"); } },
       { t: "Buy all three of them a drink", temper: "charming", e: (c, L) => { talk(c); c.standing = cl(c.standing + 4); c.ryo = Math.max(0, c.ryo - 900); P(L, "You bought all three of them a drink. It turned out that they were quarreling about a small debt. By the second round they were playing cards together.", "e"); } },
-      { t: "Hit the big one with the bench", temper: "reckless", s: "Health −12", e: (c, L) => { c.health = cl(c.health - 12); st(c, "str", 2); st(c, "tai", 2); P(L, "You hit the bigger one with a bench, and it broke. You are not allowed in the tavern until the spring.", "g"); } }] },
-  "tm:prisoner": { who: false, head: "THE CELL UNDER THE GATE", t: "A prisoner asks for water", d: "He killed a man whom you knew. He asks as if he does not expect to get any.",
+      { t: "Hit the big one with the bench", temper: "reckless", s: "Health −12", e: (c, L) => { c.health = cl(c.health - 12); st(c, "str", 2); st(c, "tai", 2); P(L, "You hit the bigger one with a bench, and it broke. You are not allowed in the tavern until spring.", "g"); } }] },
+  "tm:prisoner": { who: false, head: "THE CELL UNDER THE GATE", t: "A prisoner asks for water", d: "He killed a man you knew. He asks as if he does not expect to get any.",
     a: [{ t: "Bring it", e: (c, L) => { c.health = cl(c.health + 2); P(L, "You brought him the water. He drank all of it and thanked you.", "n"); } },
       { t: "Walk on", e: (c, L) => { P(L, "You walked on. He did not ask again, and you thought about it for a week.", "n"); } },
       { t: "Bring it, and sit down", temper: "merciful", s: "He may talk.", e: (c, L) => { talk(c); st(c, "int", 2); c.standing = cl(c.standing + 5); P(L, "You brought him the water and sat down. He talked about his brother until it was dark, and in the end he told you who had paid him for the murder.", "e"); } },
       { t: "Tell him what he took from people", temper: "gentle", s: "Without raising your voice.", e: (c, L) => { talk(c); c.health = cl(c.health + 4); P(L, "You told him who the dead man had been, and what his family is like. The next day he confessed to everything.", "e"); } },
       { t: "Ask who he learned it from", way: "strength", e: (c, L) => { st(c, "tai", 2); st(c, "nin", 2); P(L, "You asked him who had taught him to fight. He laughed and showed you how one of his counters works, and you can use it now.", "g"); } }] },
   "tm:beaten": { who: false, head: "THE TRAINING GROUND", t: "Somebody younger has just beaten your time", d: "They were a lot faster than you were, and they are looking for somebody to tell. You are the only other person there.",
-    a: [{ t: "Tell them well done", e: (c, L) => { c.standing = cl(c.standing + 2); P(L, "You told them that they had done well. They turned red and ran home to tell somebody.", "g"); } },
+    a: [{ t: "Tell {him} well done", e: (c, L) => { c.standing = cl(c.standing + 2); P(L, "You told them that they had done well. They turned red and ran home to tell somebody.", "g"); } },
       { t: "Run it again until it is yours", temper: "jealous", s: "Health −5", e: (c, L) => { c.health = cl(c.health - 5); st(c, "spd", 4); P(L, "You ran until it was dark and fell twice, but the record is yours again. You have not told anybody.", "e"); } },
       { t: "Do it again tomorrow. And the day after", temper: "stubborn", e: (c, L) => { st(c, "spd", 2); st(c, "str", 2); P(L, "You ran every day until the end of the month, and by then you were much faster than both of the old times.", "e"); } },
-      { t: "Ask them to show you how", way: "wrong", e: (c, L) => { st(c, "spd", 3); c.standing = cl(c.standing + 2); P(L, "They showed you what they do differently. You have been putting your left foot down wrong for years.", "e"); } }] },
-  "tm:wall": { who: false, head: "ON WATCH", t: "Four hours until dawn", d: "There is probably nobody out there. The other guard went to make tea and has been gone for a long time.",
+      { t: "Ask {him} to show you how", way: "wrong", e: (c, L) => { st(c, "spd", 3); c.standing = cl(c.standing + 2); P(L, "They showed you what they do differently. You have been putting your left foot down wrong for years.", "e"); } }] },
+  "tm:wall": { who: false, kage: false, head: "ON WATCH", t: "Four hours until dawn", d: "There is probably nobody out there. The other guard went to make tea and has been gone for a long time.",
     a: [{ t: "Stay where you are", e: (c, L) => { st(c, "int", 1); P(L, "You stayed at your post. The other guard came back with cold tea, and nothing happened all night.", "n"); } },
       { t: "Walk the whole wall by yourself", way: "village", s: "Health −3", e: (c, L) => { c.health = cl(c.health - 3); c.standing = cl(c.standing + 8); P(L, "You walked the whole wall alone. On the north side you caught somebody who was cutting through the wire.", "e"); } },
       { t: "Go and look for him", temper: "loyal", e: (c, L) => { c.standing = cl(c.standing + 5); st(c, "spd", 1); P(L, "You went to look for the other guard and found him at the bottom of the stairs with a broken leg. He had been shouting, but nobody had heard him.", "e"); } },
@@ -67,9 +68,9 @@ scenes({
 scenes({
   "tm:kin": { head: "SOMETHING SMALL", t: (c, s, p) => F(p) + " has forgotten your birthday", d: (c, s, p) => "It was yesterday. " + F(p) + " has just remembered it, and is ashamed.",
     a: [{ t: "Say that it does not matter", e: (c, L, s, p) => { p.rel = cl(p.rel + 2); P(L, "You said that it does not matter. Both of you know that it did, a little.", "n"); } },
-      { t: "Laugh until they do", temper: "charming", e: (c, L, s, p) => { p.rel = cl(p.rel + 9); P(L, F(p) + " laughed as well in the end, and bought you dinner. " + F(p) + " has remembered every one of your birthdays since then.", "g"); } },
+      { t: "Laugh until {he} does", temper: "charming", e: (c, L, s, p) => { p.rel = cl(p.rel + 9); P(L, F(p) + " laughed as well in the end, and bought you dinner. " + F(p) + " has remembered every one of your birthdays since then.", "g"); } },
       { t: "Say that it did matter", temper: "blunt", e: (c, L, s, p) => { p.rel = cl(p.rel + 7); remember(c, p.name, "You told me when I had hurt you", 5); P(L, "“All right,” said " + F(p) + " after a while. “Tell me the next time as well.”", "g"); } },
-      { t: "Tell them when theirs is, to the hour", temper: "loyal", e: (c, L, s, p) => { p.rel = cl(p.rel + 8); P(L, F(p) + " had not known that you remember it, and was close to tears.", "g"); } }] },
+      { t: "Tell {him} when {his} is, to the hour", temper: "loyal", e: (c, L, s, p) => { p.rel = cl(p.rel + 8); P(L, F(p) + " had not known that you remember it, and was close to tears.", "g"); } }] },
 });
 const MOMENTS = ["tm:purse", "tm:door", "tm:fight", "tm:prisoner", "tm:beaten", "tm:wall", "tm:cards"];
 
@@ -77,13 +78,13 @@ onYear("temperament", (c) => {
   if (c.watching || c.alive === false || c.canonId === "madara") return;
   if (c.age >= 4 && !temperOf(c)) askTemper(c); else if (c.age >= SECOND && !c.temperTwo && !(c.temperAsk || []).length && !c.canonId) { c.temperTwo = 1; c.temperAsk = secondPick(c); }
   if (c.age < 13 || c.rank < 2 || !roll(9)) return;
-  const seen = (c.moments = c.moments || []), left = MOMENTS.filter((k) => !seen.includes(k) && !(c.rogue && ["tm:door", "tm:prisoner", "tm:wall"].includes(k)));
+  const seen = (c.moments = c.moments || []), left = MOMENTS.filter((k) => !seen.includes(k) && !(c.rogue && ["tm:door", "tm:prisoner", "tm:wall"].includes(k)) && !(free(c) && ["tm:door", "tm:wall"].includes(k)));
   const near = [].concat(c.team || [], c.spouse || []).filter((p) => p && p.alive !== false && p.rel >= 55);
   if (near.length && !seen.includes("tm:kin") && roll(30)) { if (queueScene(c, "tm:kin", { name: pick(near).name })) seen.push("tm:kin"); return; }
   if (left.length) { const k = pick(left); if (queueScene(c, k)) seen.push(k); }
 });
 /* a choice that belongs to somebody else is left out; one that is yours says why it is there */
 /* what a choice says about itself on screen: why it is there, or what it would cost you */
-export const optionNote = (c, o) => (o.breaks && holds(c, o.breaks) ? { k: "break", t: "This breaks your Ninja Way" } : o.temper ? { k: "you", t: TRAITS[o.temper].n + " opened this choice" } : o.way ? { k: "you", t: "Your Ninja Way opened this choice" } : null);
+export const optionNote = (c, o) => (o.breaks && holds(c, o.breaks) ? { k: "break", t: "This breaks your Ninja Way" } : o.temper ? { k: "you", t: temperOf(c) === o.temper || secondOf(c) === o.temper ? TRAITS[o.temper].n + " opened this choice" : "The person you have become opened this choice: " + TRAITS[o.temper].n } : o.way ? { k: "you", t: "Your Ninja Way opened this choice" } : null);
 export const suits = (c, o) => (!o.temper || isLike(c, o.temper)) && (!o.way || holds(c, o.way)) && (!o.when || !!o.when(c));
 

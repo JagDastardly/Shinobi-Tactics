@@ -61,9 +61,10 @@ export function sound(k, o) {
 
 /* what a change was. a: before, b: after */
 const size = (x) => (Array.isArray(x) ? x.length : x && typeof x === "object" ? Object.keys(x).length : 0);
+const finished = (l) => (l || []).filter((x) => x && x.done).length; /* techniques of their own that are finished */
 const steps = (m) => Object.values(m || {}).reduce((s, x) => s + ((x && x.lv) || 0), 0);
 export function heard(a, b) {
-  if (!a || !b || a.name !== b.name || a.year - a.age !== b.year - b.age) return null; if (b.alive === false && a.alive !== false) return "loss"; if ((b.rank || 0) > (a.rank || 0)) return "rank"; if (steps(b.mast) > steps(a.mast) || size(b.crafts) > size(a.crafts)) return "master";
+  if (!a || !b || a.name !== b.name || a.year - a.age !== b.year - b.age) return null; if (b.alive === false && a.alive !== false) return "loss"; if ((b.rank || 0) > (a.rank || 0)) return "rank"; if (steps(b.mast) > steps(a.mast) || finished(b.own) > finished(a.own)) return "master";
   if (size(b.tree) > size(a.tree) || size(b.jutsu) > size(a.jutsu)) return "learn"; if ((b.year || 0) > (a.year || 0)) return "year"; if ((b.ryo || 0) < (a.ryo || 0)) return "buy"; if ((b.ryo || 0) > (a.ryo || 0)) return "gain"; return null;
 }
 

@@ -4,11 +4,11 @@
 
 > **This is an unofficial fan project.** I do not own Naruto or anything that belongs to it, and this project is not affiliated with or endorsed by the people who do. It is free, it earns nothing, and it is made for fun. Please read the [disclaimer](DISCLAIMER.md), and support the official releases.
 
-![Shinobi Tactics, Update 22: Earning Your Place. A teacher and three Genin in winter clothes stand in front of Yukigakure in the evening](docs/screens/earning-your-place.jpg)
+![Shinobi Tactics, Update 23: The Cleansed Meridians. Somebody meditates on a rock above the clouds, and six channels of light leave the body](docs/screens/the-cleansed-meridians.jpg)
 
 ## Play
 
-**[Download the game](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics-22.0.zip)**, unzip it, and open `index.html` in a browser. There is nothing to install, and it works without the internet.
+**[Download the game](https://github.com/JagDastardly/Shinobi-Tactics/raw/main/download/Shinobi-Tactics-23.0.zip)**, unzip it, and open `index.html` in a browser. There is nothing to install, and it works without the internet.
 
 The green **Code** button and **Download ZIP** work as well, and give you the source code too. Your lives are saved in that browser and nowhere else, so press **Save everything as a file** in the main menu now and then.
 
@@ -20,7 +20,37 @@ The launcher is not available at the moment. On December 26, 2026, an antivirus 
 - **Your lives are safe.** They are files in **Documents, Shinobi Tactics, Lives**, and deleting the launcher does not touch them.
 - **To go on without it,** download the game above, press **Bring in a file** in the main menu, and choose `Life 1.json`, then `Life 2.json` and so on. Keep the file `Points, clothes and options.json`. The game cannot read that one on its own yet, but the next launcher can.
 
-## New in Update 22: Earning Your Place
+## New in Update 23: The Cleansed Meridians
+
+Everything in the game works together now. What happens to you begins with something that has happened before, and people remember it.
+
+- **Rivals and nemeses.** A classmate wants to be better than you. Somebody who has escaped from you comes back, and knows how you fight.
+- **Your classmates** grow up beside you. They are promoted, get married, quarrel or leave the village, and there is always a reason for it.
+- **People with a past.** Your family, your teacher and your neighbors have friends, old loves, enemies and stories from before you were born. You find out about them by being close to people and by asking.
+- **Goals that come out of these stories.** Look for whoever hurt your brother, prove that somebody was innocent, or bring two people together again.
+- **The Inner Mind.** You can work on your own character for years, and become less cruel, more patient or more open. A sudden change of heart is rare, and comes from mercy or from a terrible loss.
+- **Students are people.** They learn from what you do, and go on living when they are grown.
+- **Wars have reasons, missions have two sides,** and the Bingo Book has real missing-nin in it.
+- **A life as Kage** is different from every other life. Nobody gives you orders anymore, and you decide what nobody else can decide.
+- **Clans of your own** with much more depth, which you can make while you create a character.
+- **People live in their own time,** and people from the story can be left out of a life.
+- **Pictures above decisions and missions** show the country, the weather, and whoever is really there: your companions, an animal of your family, and somebody who keeps their distance.
+- **Work has people in it.** Professions, secret orders for ANBU and the contracts of a missing-nin are about somebody, and ask you for a decision.
+- **The main page shows the way.** The next goal is the next rank and what it needs, and suggested actions take you to the very thing with one press.
+- **Report something** at any time with F8. The game adds a picture and what is going on.
+- **More than two thousand texts** are written again. A result says first what has happened, and then what it means for you.
+
+| The people around somebody | The Inner Mind |
+|---|---|
+| ![The page of a person: a face in the middle, and lines to friends, family and an enemy](docs/screens/ties.jpg) | ![Somebody meditates, and six channels show what kind of person they are](docs/screens/mind.jpg) |
+| **Your students** | **The Bingo Book** |
+| ![Three students, what each of them wants, and how far they are](docs/screens/students.jpg) | ![A page about a missing-nin: what is known about them, and what they have done](docs/screens/bingo.jpg) |
+| **On a mission** | **The end of a life** |
+| ![A mission: two companions, a cart and the teacher of a dead boy at a border post in the desert, above three answers](docs/screens/mission.jpg) | ![Six people stand around a stone with flowers. Below them is the story of the life](docs/screens/who-came.jpg) |
+
+Lives from older versions still open, and everybody in them keeps their face. The full list is in the game, under **Changelog** on the main menu.
+
+### From Update 22: Earning Your Place
 
 What you practice grows with you now, and where you live and whom you know decides more.
 
@@ -38,8 +68,6 @@ What you practice grows with you now, and where you live and whom you know decid
 | ![A wheel with three rings. A Genin stands in the middle, around them are their clan, their release, their village, the skills and the professions](docs/screens/wheel.jpg) | ![The scroll of the Nara, with a first step, two styles, a mastery, and what the first step costs](docs/screens/scroll.jpg) |
 | **A walk through Konohagakure** | **The Register of Kirigakure** |
 | ![The market below the carved mountain, with a cook, a merchant and a smith](docs/screens/walk.jpg) | ![Four people at the harbor, and a slate with thirty-six names](docs/screens/register.jpg) |
-
-Lives from older versions still open, and everybody in them keeps their face. The full list is in the game, under **Changelog** on the main menu.
 
 ### From Update 21: Clans and Cultures
 
@@ -93,6 +121,10 @@ What you do with your clan and your family goes on after you.
 | ![Teammates, with trust and respect](docs/screens/squad-21.jpg) | ![Choosing companions](docs/screens/party-21.jpg) |
 | **Six ages to be born in** | **Your village** |
 | ![Choosing an age](docs/screens/ages-21.jpg) | ![Konohagakure under the Hokage Mountain](docs/screens/village-21.jpg) |
+
+## Found something?
+
+Press **F8** in the game, or the small tab on the left edge. It works over every window and in the middle of a fight. The game adds the version, a picture and what is going on, and you choose where the report goes: into a chat, into a file, or to GitHub. You do not need an account for the first two. [What happens with a report](docs/FEEDBACK.md).
 
 ## Copy it, change it, share it
 

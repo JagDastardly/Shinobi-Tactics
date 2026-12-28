@@ -1,6 +1,6 @@
 /* Peoples who are a little more than human, and how it is handed on. Every part is a gene of its own with two places, one from each parent, like
    everything else in core/genes.js. So a child can have the ears and not the tail, and something can come back from a grandmother.
-     genes.fo = { ears: [a, b], tail: [a, b], skin: [a, b], eyes: [a, b], crest: [a, b], tone: [a, b] }   a and b: the name of a people, a colour for tone, or 0
+     genes.fo = { ears: [a, b], tail: [a, b], skin: [a, b], eyes: [a, b], crest: [a, b], tone: [a, b] }   a and b: the name of a people, a color for tone, or 0
    show: how often one copy is enough to be seen. Two copies always show */
 import { mixHex } from "../../src/game/data/looks.js";
 export const PARTS = ["ears", "tail", "skin", "eyes", "crest", "tone"], show = { ears: 60, tail: 40, skin: 55, eyes: 70, crest: 45, tone: 60 };

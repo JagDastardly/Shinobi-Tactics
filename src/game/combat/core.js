@@ -1,16 +1,17 @@
 /* Two fighters and the arithmetic between them. No React, no save file, no screen: the same
    functions run the fight, the labels, the balance simulation and the tests. */
+import { tenderIn } from "../core/beastBlood.js";
 import { chakraFor } from "../core/youth.js";
 import { ask } from "../systems/registry.js";
 import "../core/helpers.js"; /* load order: keep this line first */
 import { habitSet } from "./passives.js";
-import { natMult } from "../data/natures.js";
+import { natMult, partsOf } from "../data/natures.js";
 import { ERA_ENEMY_TITLE } from "../world/kagelines.js";
 import { sensesOf } from "./senses.js";
 import { luckOf } from "../core/luck.js";
 import { cl, gearPerks, gearVal, maxCK, maxHP, randName } from "../core/helpers.js";
 import { FORMS } from "../battle/forms.js";
-import { armourLeft } from "./effects.js";
+import { armorLeft } from "./effects.js";
 import { STYLES, STYLE_BY_KEY, TRAITS_OF } from "../data/fighters.js";
 import { fxOf } from "../core/growth.js";
 import { handOf, inHand } from "../core/affinity.js";
@@ -18,7 +19,7 @@ import { handOf, inHand } from "../core/affinity.js";
 export const RANGE_LABEL = { close: "Close range", mid: "Mid range", far: "Long range" };
 const NOFX = () => ({ evade: 0, atk: 0, def: 0, stun: 0, burn: 0, acc: 0, sage: 0, baryon: 0, held: 0, bleed: 0, bleedN: 0, poison: 0, blind: 0, fear: 0, seal: 0, pin: 0, open: 0 });
 
-/* what a speciality is worth in a fight: how hard you hit with each thing, and the one thing only you can do */
+/* what a specialty is worth in a fight: how hard you hit with each thing, and the one thing only you can do */
 export const SPEC_COMBAT = {
   nin:  { tai: 0.85, nin: 1.29, gen: 0.9,  label: "ninjutsu specialist", p: "What you weave lands harder, and an interruption gives you all of the chakra back." },
   tai:  { tai: 1.30, nin: 0.80, gen: 0.75, label: "taijutsu specialist", p: "Up close, everything you land costs them half as much composure again." },
@@ -29,7 +30,7 @@ export const SPEC_COMBAT = {
   fuin: { tai: 0.85, nin: 1.15, gen: 1.05, label: "fuinjutsu master", p: "You start behind a shield, and your seals hold a turn longer." },
   ken:  { tai: 1.22, nin: 0.90, gen: 0.80, label: "kenjutsu specialist", p: "Guard against a physical attack and you answer it." },
   pup:  { tai: 0.95, nin: 1.10, gen: 0.95, label: "puppet master", p: "You never fight alone. A puppet stands with you when nobody else does." },
-  wep:  { tai: 1.21, nin: 0.95, gen: 0.85, label: "weapons specialist", p: "Your first item each turn is free, and thrown tools do half as much again." },
+  wep:  { tai: 1.21, nin: 0.95, gen: 0.85, label: "weapons specialist", p: "Your first item each turn is free, and thrown tools do one and a half times the damage." },
 };
 
 export function playerFighter(c) {
@@ -52,13 +53,15 @@ export function playerFighter(c) {
     shield: Math.round((max * Math.min(12, VF.shield || 0)) / 100) + (c.specialty === "fuin" ? Math.round(max * 0.14) : 0) + (gp.ward ? Math.round(max * 0.08 * gp.ward) : 0),
     gp, pas: H.on, fx: NOFX(), form: null, formLeft: 0, weak: 0, weaving: null, guard: false,
     manual: c.perks.includes("manual"), range: "mid", momentum: 0,
-    steps: ask("stepsKnown", c) || [], puppetLv: ask("puppetLevel", c) || 0, boned: c.kg === "Shikotsumyaku", swift: VF.first || 0,
+    frail: c.myClan && c.clan === c.myClan.name && c.myClan.kg && c.myClan.kg.cost === "weak" ? c.myClan.kg.weakTo || "Lightning" : null, tender: tenderIn(c), steps: ask("stepsKnown", c) || [], puppetLv: ask("puppetLevel", c) || 0, boned: c.kg === "Shikotsumyaku", swift: VF.first || 0,
     /* from traits: stronger reactions, effects that last longer, or that do not last on you, and one more breath */
     counters: (c.counters || []).slice(), react: gearVal(c, "react"), long: gearVal(c, "long"), tough: gearVal(c, "tough"), second: gearVal(c, "second"),
   };
 }
 
 /* a pattern to go with the moves a template has, so that nobody runs out of things to do */
+/* somebody who is not from this world throws no paper bombs */
+const BEYOND = ["kaguya", "momoshiki", "kinshiki", "urashiki", "isshiki", "jigen"];
 const STYLE_EXTRA = {
   brawler: [["Shoulder Charge", 1.0, "tai", ["rattle"]], ["Uppercut", 0.95, "tai", ["snap", "wind"]]],
   caster: [["Chakra Burst", 0.9, "nin", ["push"]], ["Paper Bomb", 0.7, "nin", ["tag"]]],
@@ -104,17 +107,17 @@ export function enemyFighter(tpl, scale, weakened, forced, preVillage, key) {
     atk, nin: atk, gen: Math.round(atk * 0.8), def: Math.round(l * 0.4),
     eva: Math.round(tpl.spd * 0.4), spd: tpl.spd || 20, nature: tpl.nature,
     moves: tpl.moves.map((m) => [m[0], Math.round(atk * m[1]), m[2]]),
-    style, styleName: STYLES[style].n, traits: (TRAITS_OF[key] || []).slice(), kit: tpl.moves.concat(tpl.lvl >= 30 ? STYLE_EXTRA[style] : STYLE_EXTRA[style].slice(0, 1)).map(mk),
-    poise: 0, poiseMax: Math.round(44 + l * 0.62), steady: 0, shield: 0, phase: 1, gp: {},
+    style, styleName: STYLES[style].n, traits: (TRAITS_OF[key] || []).slice(), kit: tpl.moves.concat((tpl.lvl >= 30 ? STYLE_EXTRA[style] : STYLE_EXTRA[style].slice(0, 1)).map((m) => (m[0] === "Paper Bomb" && BEYOND.includes(key) ? ["Crushing Weight", 0.7, "nin", ["pin"]] : m))).map(mk),
+    poise: 0, poiseMax: Math.round(44 + l * 0.62), steady: 0, shield: 0, phase: 1, gp: {}, ...(tpl.tender ? { tender: tpl.tender } : {}),
     fx: NOFX(), form: null, formLeft: 0, weak: 0, weaving: null, guard: false,
     range: "mid", momentum: 0,
   };
 }
 
 
-/* colour + glow for whatever nature is standing across from you — used to tint the pre-fight
+/* color + glow for whatever nature is standing across from you — used to tint the pre-fight
    face-off and the ambient frame around a fight worth remembering. unmatched natures fall back
-   to blood red rather than grey, so nothing renders as a colourless nobody. */
+   to blood red rather than gray, so nothing renders as a colorless nobody. */
 export const NATURE_FX = {
   Fire: "#e2683f", "Lava Release": "#e2683f", "Scorch Release": "#e2683f", "Explosion Release": "#e2b24a",
   Water: "#4f97c9", "Storm Release": "#4f97c9", "Boil Release": "#7fb8c9",
@@ -139,6 +142,8 @@ export function calcDmg(a, d, kind, pow, nature, pierce, luck) {
   /* a small technique only lets a little of you through. Without this the cheapest one always won */
   const reach = a.side === "p" ? cl(0.5 + pow / 115, 0.62, 1.3) : 1;
   let base = (pow * 0.52 + stat * 0.72 * reach) * (0.86 + (luck === undefined ? Math.random() : luck) * 0.28);
+  if (d.frail && nature && partsOf(nature).includes(d.frail)) base *= 1.35; /* the price of some bloodlines */
+  if (d.tender && nature && partsOf(nature).includes(d.tender[0])) base *= d.tender[1]; /* the blood of an animal */
   base *= natMult(nature, d.nature, d.natures) * (kind === "nin" ? inHand(a.hand, nature) : 1);
   base *= rangeMult(kind, a.range || "mid");
   /* Ninjutsu used to fall behind the blade and the fist from thirty on. Measured with several seeds: npm run balance */
@@ -156,13 +161,13 @@ export function calcDmg(a, d, kind, pow, nature, pierce, luck) {
   if (a.manual) base *= 1.18;
   if (kind === "gen") {
     base *= 1.12;
-    base *= 100 / (152 + (d.gen || 0) * 0.46); /* most people have some defence against this, and nobody has much */
+    base *= 100 / (152 + (d.gen || 0) * 0.46); /* most people have some defense against this, and nobody has much */
     base *= 1 + (d.fx.held || 0) * 0.07;
     if (d.doujutsu) base *= 0.50;
     return Math.max(2, Math.round(base));
   }
-  const armour = d.def * armourLeft(d) * (1 + (d.fx.def || 0) * 0.58) * (pierce ? 0.88 : 2.25);
-  base *= 100 / (100 + armour);
+  const armor = d.def * armorLeft(d) * (1 + (d.fx.def || 0) * 0.58) * (pierce ? 0.88 : 2.25);
+  base *= 100 / (100 + armor);
   return Math.max(3, Math.round(base));
 }
 

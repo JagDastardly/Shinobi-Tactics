@@ -20,7 +20,7 @@ The Genin Who Did Not Sleep|On the third night {b} falls asleep on guard. Nothin
 -Wake {b}, and talk about it in the morning|trust 1,bold 1|int|It was a short talk. The mother of {b} is ill, and {b} had not wanted to tell you. You changed the plan for the watches.|It became a long talk with a loud end. {b} did what was asked, and did not say another word until you were home.
 -Make both of them stand guard together|wait 1,kind -1|con|They were angry with you, and then they talked all night. They have been friends since then.|They argued all night, and everybody in the valley knew where your camp was.
 =land forest|night|cloth 300 250 110|a 330 225,me 470,b 690 215|fire 560 404 30
-The Wrong Man|You have caught the thief whom you were sent for. {a} says that it is his brother: the ears are different from those in the picture.
+The Wrong Man|You have caught the thief you were sent for. {a} says that it is his brother: the ears are different from those in the picture.
 -Believe {a}, and let him go|trust 2,kind 1|int|You found the right one in the next village, with the bag still on his back. {a} has been your eyes ever since.|It was the right one, and his ears had been drawn badly. The client paid half.
 -Take him along, and let the office decide|wait 1,trust -1|int|It was the brother. He got an apology and dinner, and told the office where the other one was hiding.|It was the brother. He sat in a cell for nine days, and the other one was over the border.
 -Ask him something that only the thief can know|wonder 2|gen|He did not know what had been in the bag. You let him go, and he showed you the way.|He gave the right answer because he had guessed it. You brought home an innocent man, and had to walk back with him.
@@ -32,13 +32,13 @@ Rain on the Pass|A storm is coming, the wagon is stuck, and the merchant offers 
 =land gorge|day|wagon 640 402 130|b 230 225,a 330,me 460,old 830 240 <||rain
 An Order You Do Not Like|The letter says that you are to burn the bridge behind you. There is a family with a cart on the other side.
 -Wait until they are across|kind 2,bold 1|con|They needed an hour. You burned the bridge behind them, and the enemy arrived when it was gone.|They needed an hour. So did the enemy, and you had to fight on the bridge before you could burn it.
--Burn it, and show them the ford|wait 1,trust 1|int|{a} ran down to the ford and stood in the water until the last child was across.|The ford was deeper than on the map. They turned round, and nobody knows where they went.
+-Burn it, and show them the ford|wait 1,trust 1|int|{a} ran down to the ford and stood in the water until the last child was across.|The ford was deeper than on the map. They turned around, and nobody knows where they went.
 -Ask the office whether it has to be this bridge|wonder 1,trust 1|int|The answer came by bird within an hour: any bridge would do. You burned the old one that nobody used.|The answer came by bird the next day. By then the enemy was across.
 =land river|evening||me 370,a 250,b 480,old2 790 240 <|wagon 890 402 110
 The One Who Is Better|{a} is faster than you, and all three of you have noticed it. Today there is a rooftop to cross, and only one can go.
 -Send {a}|trust 2|int|{a} was over and back before you had counted to sixty. In the report of the village it says that you know your people.|{a} slipped on the last tile, and hung there until you had climbed up. Nobody was hurt, and everybody had heard it.
 -Go yourself|bold 1,trust -1|spd|You did it well, and {a} watched where you put your feet.|You did it too slowly. The window was closed when you got there, and {a} said nothing on the way home.
--Let them find a way without the roof|wonder 2,wait 1|int|{b} asked the cook for the key. It was the shortest mission of the year.|They found a cellar, and in the cellar there was a dog. You came home with torn trousers and without the papers.
+-Let them find a way without the roof|wonder 2,wait 1|int|{b} asked the cook for the key. It was the shortest mission of the year.|They found a cellar, and in the cellar there was a dog. You came home with torn pants and without the papers.
 =land village|night||me 340,a 460,b 580|light 760 300 9
 `;
 const ask = (t) => Object.fromEntries(t.split(",").map((x) => { const [k, n] = x.trim().split(" "); return [k, +n]; }));

@@ -3,7 +3,7 @@
      kill     they are dead. Whoever loved them may come for you
      take     to the Vault, if you can hold them that long
      teach    the technique they are known for: a beginning, that you then have to study (shown.js)
-     press    what they know, and then the road. The organisation goes quiet for a while
+     press    what they know, and then the road. The organization goes quiet for a while
      letgo    they walk away owing you, and people like that remember */
 import { fit } from "../core/know.js";
 import { canShow, show, sigOf } from "./shown.js";
@@ -39,7 +39,7 @@ export function beatenEnd(c, L, x, how) {
     if (roll(holdOdds(c, x))) {
       vaultAdmit(c, L, { name: n.name, named: x.id, from: namedVillage(x.id), rank: namedRank(c, x.id), pw: lvlOf(c, x.id), age: namedAge(c, x.id), crime: aka ? "membership of the Akatsuki" : "taken in the field" });
       const pay = rr(200000, 700000); c.ryo += pay; if (aka) quiet(c, rr(2, 4)); if (!c.rogue) c.standing = cl(c.standing + 10);
-      P(L, "It took nine seals and two nights without sleep. " + nm + " is a prisoner in Tetsu now. It took nine seals and two nights without sleep to get them there. +" + money(pay), "e");
+      P(L, nm + " is a prisoner in Tetsu now. It took nine seals and two nights without sleep to get them there. +" + money(pay), "e");
       newsItem(c, n.name + " has been taken alive by " + c.name + " and is on the road to Tetsu under seal.", "THE COURTS", true); return;
     }
     const d = rr(6, 14); c.health = Math.max(1, cl(c.health - d)); P(L, nm + " broke free on the way to the prison and attacked you. −" + d + " health.", "b"); remember(c, n.name, "You tried to put me in the Vault", -4); return;
@@ -51,7 +51,7 @@ export function beatenEnd(c, L, x, how) {
   if (how === "press") {
     if (roll(talkOdds(c, x))) { if (aka) quiet(c, rr(3, 6)); c.stats.int = cl(c.stats.int + 2); if (!c.rogue) c.standing = cl(c.standing + 7); P(L, nm + " told you about two safe houses and gave you a name, so you let them go, as you had promised." + (aka ? " Both houses were given up by the end of the week." : ""), "g"); }
     else P(L, nm + " told you a story about a warehouse, and it was a lie.", "n");
-    remember(c, n.name, "You asked, and you let me go", 1); return;
+    remember(c, n.name, "You asked me questions after the fight, and then you let me go", 1); return;
   }
   c.mercy = (c.mercy || 0) + 1; c.spared = (c.spared || []).filter((s) => s.id !== x.id).concat([{ id: x.id, y: c.year }]).slice(-20); remember(c, n.name, "You let me walk away", 5);
   if (n.sig && canShow(c, n.sig) && fit(c, n.sig) && roll(25)) show(c, L, n.sig, n.name, nm + " showed you how it begins, and left.");

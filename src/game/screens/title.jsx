@@ -1,7 +1,10 @@
 /* The front of the game: every life you have going, each standing on its own small stage, and the way to a new one.
    Whoever you leave is exactly where you left them. */
+import { askReport } from "../core/now.js";
+import { useLost } from "../ui/canvases.js";
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ERA_SKIN, SERIF, T, UI } from "../core/theme.js";
+import { useSure } from "../ui/pieces.jsx";
+import { ERA_SKIN, T, UI } from "../core/theme.js";
 import { placeIn } from "../core/made.js";
 import { SLOTS, clearSave, downloadSave, livesList, loadSave } from "../core/save.js";
 import { downloadAll, launcher } from "../core/backup.js";
@@ -21,7 +24,7 @@ import { LongShort, Version, lookModal } from "../modals/system.jsx";
 import { makersModal } from "../modals/makers.jsx";
 import { CHANGELOG } from "../data/changelog.js";
 
-function Logo() { const ref = useRef(null); useLayoutEffect(() => { const z = 0.43 * Math.min(3, Math.max(1, window.devicePixelRatio || 1)), el = ref.current; el.width = Math.ceil(LOGO.w * z); el.height = Math.ceil(LOGO.h * z); const g = el.getContext("2d"); g.scale(z, z); logo(g); }, []); return <canvas ref={ref} className="tm-logo" aria-hidden />; }
+function Logo() { const ref = useRef(null), lost = useLost(); useLayoutEffect(() => { const z = 0.43 * Math.min(3, Math.max(1, window.devicePixelRatio || 1)), el = ref.current; el.width = Math.ceil(LOGO.w * z); el.height = Math.ceil(LOGO.h * z); const g = el.getContext("2d"); g.scale(z, z); logo(g); }, [lost]); return <canvas ref={ref} className="tm-logo" aria-hidden />; }
 
 /* the paper stage each village has */
 export const STAGE = { konoha: "leaf", suna: "sand", kiri: "mist", kumo: "snow", iwa: "stone", ame: "mist" };
@@ -29,7 +32,7 @@ const nth = (n) => (n === 1 ? "" : n + (n % 10 === 2 && n !== 12 ? "nd" : n % 10
 const ago = (at) => { if (!at) return ""; const d = Math.floor((Date.now() - at) / 864e5); return d < 1 ? "Played today" : d === 1 ? "Played yesterday" : d < 45 ? "Played " + d + " days ago" : ""; };
 
 function Life({ s, on, open, menu, setMenu, refresh }) {
-  const [sure, setSure] = useState(false); const c = s.c; const look = useMemo(() => { try { return c && lookOfLife(c); } catch (e) { return null; } }, [c]);
+  const [sure, press] = useSure(); const c = s.c; const look = useMemo(() => { try { return c && lookOfLife(c); } catch (e) { return null; } }, [c]);
   if (s.damaged) return <div className="tm-card is-bad"><div className="tm-t"><b>Life {s.n}</b><span>It could not be read. The damaged copy has been kept.</span></div><button className="tm-x" onClick={() => { clearSave(s.n); refresh(); }}>Clear this place</button></div>;
   const dead = !s.alive; const place = s.rogue ? "No village" : (placeIn(s.c, s.village) || {}).name || vName2(s.village);
   return (
@@ -38,8 +41,8 @@ function Life({ s, on, open, menu, setMenu, refresh }) {
         <span className="tm-pic">{look && <Figure look={look} scene={dead ? "ash" : s.rogue ? "night" : STAGE[s.village] || "dusk"} w={256} h={176} />}</span>
         <span className="tm-t"><b>{s.name}</b><span>{dead ? "Died at " + s.age : s.rank + ", " + s.age}</span><span>{place}, {s.year} AH</span><span className="tm-dim">{[nth(s.gens), ago(s.at)].filter(Boolean).join(". ")}</span></span>
       </button>
-      <button className="tm-dots" aria-label={"More for " + s.name} aria-expanded={menu} onClick={() => { setMenu(menu ? null : s.n); setSure(false); }}>⋯</button>
-      {menu && <div className="tm-menu"><button data-do="copy" onClick={() => { const v = loadSave(s.n); if (v) downloadSave(v.c, v.log); setMenu(null); }}>Save a copy as a file</button><button data-do="delete" className={sure ? "is-sure" : ""} onClick={() => { if (!sure) { setSure(true); return; } clearSave(s.n); setMenu(null); refresh(true, s.n); }}>{sure ? "Yes, delete " + s.name + " for good" : "Delete this life"}</button></div>}
+      <button className="tm-dots" aria-label={"More for " + s.name} aria-expanded={menu} onClick={() => { setMenu(menu ? null : s.n); }}>⋯</button>
+      {menu && <div className="tm-menu"><button data-do="copy" onClick={() => { const v = loadSave(s.n); if (v) downloadSave(v.c, v.log); setMenu(null); }}>Save a copy as a file</button><button data-do="delete" className={sure ? "is-sure" : ""} onClick={press("delete", () => { clearSave(s.n); setMenu(null); refresh(true, s.n); })}>{sure ? "Yes, delete " + s.name + " for good" : "Delete this life"}</button></div>}
     </div>);
 }
 
@@ -62,7 +65,7 @@ function Title({ game }) {
           {last && <button className="tm-main" data-do="continue" onClick={() => open(last.n)}><b>Continue</b><span>{last.name}, {last.age}, {last.rank}</span></button>}
           <button className={last ? "tm-btn" : "tm-main"} data-do="new-life" disabled={!free} onClick={() => newLifeIn(free.n)}><b>New life</b><span>{free ? (last ? "The others stay as they are" : "One life, one year at a time") : "All " + SLOTS.length + " places are taken. Delete one first"}</span></button>
           <button className="tm-btn" data-do="makers" onClick={() => setModal("makers")}><b>Your Worlds</b><span>Make clans, villages and worlds for new lives</span></button>
-          <div className="tm-row">{L && <button data-do="launcher" onClick={() => { window.location.href = L.home; }}>{L.trial ? "Stop trying it" : "Back to the launcher"}</button>}<button data-do="options" onClick={() => setModal("look")}>Options</button><button data-do="bring" onClick={file.pick}>Bring in a file</button>{kept.length > 0 && <button data-do="all" onClick={downloadAll}>Save everything as a file</button>}<button data-do="notes" aria-expanded={notes} onClick={() => setNotes(!notes)}>Changelog</button></div>
+          <div className="tm-row">{L && <button data-do="launcher" onClick={() => { window.location.href = L.home; }}>{L.trial ? "Stop trying it" : "Back to the launcher"}</button>}<button data-do="options" onClick={() => setModal("look")}>Options</button><button data-do="title-report" onClick={() => askReport()}>Report something</button><button data-do="bring" onClick={file.pick}>Bring in a file</button>{kept.length > 0 && <button data-do="all" onClick={downloadAll}>Save everything as a file</button>}<button data-do="notes" aria-expanded={notes} onClick={() => setNotes(!notes)}>Changelog</button></div>
           {file.view}
           {msg && <p role="status" className="tm-msg">{msg}</p>}
           {notes && <div className="fn-w"><LongShort game={game} />{CHANGELOG.slice(0, PATCHES.length).map((v, i) => <Version key={v.v} v={v} long={game.longNotes} first={i === 0} accent={T.gold} />)}</div>}

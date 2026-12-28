@@ -35,7 +35,7 @@ export const TRAITS = {
   flash:   { n: "Already Moved", d: "Starts with a dodge ready, and gets another every fourth turn." },
   crows:   { n: "It Started Before You Noticed", d: "You begin the fight one layer deep in an illusion." },
   shadow:  { n: "Watch Your Shadow", d: "Pins you every third turn unless you are at close range." },
-  plated:  { n: "Lightning Armour", d: "Their composure is very hard to shake." },
+  plated:  { n: "Lightning Armor", d: "Their composure is very hard to shake." },
   absorb:  { n: "Eats Ninjutsu", d: "Every third ninjutsu heals them. Use fists, or an illusion." },
   denial:  { n: "Decides It Did Not Happen", d: "The first death does not count." },
   beast:   { n: "Something Sealed Inside", d: "At half health it comes out. Stronger, and healing." },
@@ -53,6 +53,6 @@ export const TRAITS_OF = {
   killerb: ["beast"], yugito: ["beast"], fu: ["beast"], jin: ["beast"], beastRaw: ["beast", "plated"], kushina: ["points"], mito: ["points"], neji: ["points"], hinata: ["points"], hanabi: ["points"], himawari: ["points"], sakumo: ["parry"], yugao: ["parry"], mirai: ["parry"], karui: ["parry"], samurai: ["parry"], swordsman: ["mist"], hiruzen: ["natures"], kage: ["natures"], mu: ["through", "dust"], onoki: ["dust"], kurotsuchi: ["dust"], kimimaro: ["regen", "parry"], warden: ["points", "plated"], puppet: ["venom"], akatsuki: ["clay"], tenten: ["parry"], anko: ["venom"], pakura: ["natures"], mei: ["natures"], temari: ["flash"],
 };
 export const PHASE_LINE = {
-  brawler: "wipes their mouth, and laughs. “Good. Again.”", caster: "stops playing, and the air pressure drops.", trickster: "is in three places, and none of them are smiling now.", guardian: "sets their feet. The ground cracks round them.",
-  duelist: "changes grip. You have not seen this stance before.", berserker: "is bleeding badly, and has stopped caring.", illusionist: "closes their eyes. Yours start to hurt.", tactician: "says your name, and tells you what you are going to do next.",
+  brawler: "wipes the blood away, laughs, and fights harder now.", caster: "stops holding back, and every technique gets stronger.", trickster: "stops playing with you, and fights harder now.", guardian: "takes a firm stand, and fights harder now.",
+  duelist: "changes grip, and fights harder and in a new way.", berserker: "is bleeding badly, and fights harder because of it.", illusionist: "closes both eyes, and every illusion gets stronger.", tactician: "has understood how you fight, and is harder to beat now.",
 };

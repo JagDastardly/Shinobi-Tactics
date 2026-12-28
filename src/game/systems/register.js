@@ -12,8 +12,9 @@ import { eraOf, newsItem } from "../data/shinobi.js";
 import { bond } from "./arcs.js";
 import { ask, onYear, provide } from "./registry.js";
 import { queueScene, scenes } from "./scenes.js";
+import { firstName } from "../core/text.js";
 
-const F = (n) => String(n || "").split(" ")[0], he = (g) => (g === "f" ? "she" : "he"), him = (g) => (g === "f" ? "her" : "him"), his = (g) => (g === "f" ? "her" : "his"), He = (g) => (g === "f" ? "She" : "He");
+const F = (n) => firstName(n || ""), he = (g) => (g === "f" ? "she" : "he"), him = (g) => (g === "f" ? "her" : "him"), his = (g) => (g === "f" ? "her" : "his"), He = (g) => (g === "f" ? "She" : "He");
 const ALWAYS = ["Hozuki", "Hoshigaki", "Terumi"], TAKEN = ["Yuki", "Kaguya"];
 /* the slate hangs at the harbor in this year. A Mizukage can take it down earlier, or hang it up again */
 export const slateHangs = (c) => c.slate === 1 || (c.slate !== 0 && c.year >= FROM && c.year < UNTIL);
@@ -46,7 +47,7 @@ export const signs = (c, x) => x.f === 2 || x.s > power(c) + 2;
 export const duelBlock = (c, t) => (!onSlate(c) ? "You are not on the slate" : c.reg.duel === c.year ? "Once a year" : (c.health || 0) < 40 ? "You are hurt" : t === "death" && c.age < 13 ? "The registrar does not let you sign before you are thirteen" : null);
 export function challenged(c, L, x, t, win, life) {
   const r = c.reg; r.duel = c.year; const was = r.place, at = slateOf(c).find((q) => q.n === x.n), up = at && at.place < was ? Math.max(3, was - at.place) : 3;
-  if (win) { r.wins += 1; want(c, "blade", 2); const d = move(c, up); P(L, "You challenged " + x.n + ", " + (t === "hit" ? "and hit " + him(x.g) + " first." : "and " + he(x.g) + (t === "death" ? " could not get up any more." : " yielded.")) + " " + moved(d), "g"); queueScene(c, t === "death" ? "reg:life" : "reg:won", { pn: x.n, g: x.g, t }); }
+  if (win) { r.wins += 1; want(c, "blade", 2); const d = move(c, up); P(L, "You challenged " + x.n + ", " + (t === "hit" ? "and hit " + him(x.g) + " first." : "and " + he(x.g) + (t === "death" ? " could not get up anymore." : " yielded.")) + " " + moved(d), "g"); queueScene(c, t === "death" ? "reg:life" : "reg:won", { pn: x.n, g: x.g, t }); }
   else { const d = move(c, -3); P(L, "You challenged " + x.n + ", and " + (t === "hit" ? he(x.g) + " hit you first." : t === "death" ? he(x.g) + " had won, and let you live." : "you had to yield.") + " " + moved(d), "b"); if (t !== "hit" || roll(45)) queueScene(c, "reg:lost", { pn: x.n, g: x.g, t }); }
   void life;
 }
@@ -62,7 +63,7 @@ export function help(c, L) {
 export const tellBlock = (c) => (!onSlate(c) ? "You are not on the slate" : c.reg.told === c.year ? "Once a year" : null);
 export function inform(c, L, n) {
   const r = c.reg, x = nearOf(c).find((q) => q.n === n); if (!x || tellBlock(c)) return false; r.told = c.year; r.list = r.list.filter((q) => q.n !== n); r.list.push(newcomer(c, r.list)); const d = move(c, 5); want(c, "rule", 3); want(c, "med", -2); const had = r.owe; r.owe = 0; (c.team || []).forEach((t) => bond(t, -12));
-  P(L, "You told the office what " + x.n + " says about the Mizukage at night. The bunk of " + F(x.n) + " was empty the next morning, and " + he(x.g) + " did not come back. " + moved(d) + (had ? " The people who owed you something do not know you any more." : ""), "b"); note(c, "told", { who: x.n, big: 1 }); return true;
+  P(L, "You told the office what " + x.n + " says about the Mizukage at night. The bunk of " + F(x.n) + " was empty the next morning, and " + he(x.g) + " did not come back. " + moved(d) + (had ? " The people who owed you something do not know you anymore." : ""), "b"); note(c, "told", { who: x.n, big: 1 }); return true;
 }
 /* ---- marks ---- */
 export const WHERE = { arm: "on your forearm", neck: "on your neck", face: "on your cheek" };
@@ -72,9 +73,9 @@ export function cover(c, L, on) { const m = c.reg.marks, l = { ...(c.look || {})
 const spare = (c) => { c.reg.owe -= 1; };
 scenes({
   "reg:last": { who: false, ok: (c) => c.village === "kiri" && c.rank < 2, head: "THE ACADEMY", t: "The Last Exam", scene: PICS.school,
-    d: (c, s) => "Everybody in your class has been told to stand opposite the person whom they know best. For you it is " + s.pn + ". The examiner says that only one of each pair will graduate, and closes the gate.",
+    d: (c, s) => "Everybody in your class has been told to stand opposite the person they know best. For you it is " + s.pn + ". The examiner says that only one of each pair will graduate, and closes the gate.",
     a: (c, s) => { const o = Math.round(cl(48 + (power(c) - 14) * 2, 25, 85)), i = Math.round(cl(34 + (c.stats.int || 0) * 1.1, 20, 85)), w = Math.round(cl(30 + (c.stats.con || 0) * 0.8, 20, 75)); return [
-      { t: "Fight " + F(s.pn), s: o + "% that you win. One of you will not leave the yard, and it will not be you: if you lose, " + F(s.pn) + " stops.", e: (c2, L) => { if (roll(o)) { note(c2, "kill", { who: s.pn, first: true, by: [] }); c2.kills = (c2.kills || 0) + 1; P(L, "You fought " + s.pn + " until " + he(s.g) + " did not get up any more. The examiner wrote down your name. You had shared a desk for five years.", "b"); ask("graduate", c2, L); } else { c2.gradFails = (c2.gradFails || 0) + 1; c2.gradTry = c2.year; c2.health = cl(c2.health - 25, 5); P(L, s.pn + " had you on the ground, and stopped. The examiner let neither of you graduate. You are in the Academy for another year, and " + F(s.pn) + " was sent to the mines.", "b"); } } },
+      { t: "Fight " + F(s.pn), s: o + "% that you win. One of you will not leave the yard, and it will not be you: if you lose, " + F(s.pn) + " stops.", e: (c2, L) => { if (roll(o)) { note(c2, "kill", { who: s.pn, first: true, by: [] }); c2.kills = (c2.kills || 0) + 1; P(L, "You fought " + s.pn + " until " + he(s.g) + " did not get up anymore. The examiner wrote down your name. You had shared a desk for five years.", "b"); ask("graduate", c2, L); } else { c2.gradFails = (c2.gradFails || 0) + 1; c2.gradTry = c2.year; c2.health = cl(c2.health - 25, 5); P(L, s.pn + " had you on the ground, and stopped. The examiner let neither of you graduate. You are in the Academy for another year, and " + F(s.pn) + " was sent to the mines.", "b"); } } },
       { t: "Make it look real, and hide " + F(s.pn), s: i + "% that nobody notices.", e: (c2, L) => { if (roll(i)) { note(c2, "rescue", { who: s.pn, shut: 1 }); c2.hidden = { n: s.pn, y: c2.year }; P(L, "You and " + s.pn + " had practiced it: a loud blow, a fall into the water, and a long breath. The examiner wrote down your name. " + F(s.pn) + " swam under the pier until dark, and left the island on a fishing boat.", "g"); ask("graduate", c2, L); } else { c2.health = cl(c2.health - 15, 5); c2.standing = cl((c2.standing || 0) - 10); c2.gradFails = (c2.gradFails || 0) + 1; c2.gradTry = c2.year; P(L, "The examiner saw that " + s.pn + " was still breathing. Both of you were locked up for a month. You are in the Academy for another year.", "b"); } } },
       { t: "Sit down, and ask the others to do the same", s: w + "% that enough of them do it.", e: (c2, L) => { if (roll(w)) { note(c2, "refused", { t: "the last exam", by: [s.pn] }); c2.standing = cl((c2.standing || 0) - 6); P(L, "You sat down, then " + F(s.pn) + " did, and then half of the class. The examiners talked for an hour. In the end they handed out the headbands and said that nobody would speak about it.", "g"); ask("graduate", c2, L); } else { c2.standing = cl((c2.standing || 0) - 12); c2.gradFails = (c2.gradFails || 0) + 1; c2.gradTry = c2.year; P(L, "Only you and " + F(s.pn) + " sat down. The others fought, and you both watched it. You are in the Academy for another year.", "b"); } } },
     ]; } },
@@ -84,7 +85,7 @@ scenes({
       { t: "Accept", s: o + "% that you win.", e: (c2, L) => answer(c2, L, x, "yield", roll(o)) },
       { t: "Accept, but only until somebody is hit", s: q + "% that you are faster. Less is won by it.", e: (c2, L) => answer(c2, L, x, "hit", roll(q)) },
       { t: "Refuse", s: "You fall three places, and nobody touches you.", e: (c2, L) => { const d = move(c2, -3); want(c2, "guard", 2); P(L, "You gave the paper back without a name on it. " + s.pn + " laughed, and some of the others did not. " + moved(d), "n"); } },
-      ...(c.reg.owe > 0 ? [{ t: "Ask somebody who owes you something", s: "One of the people whom you helped in secret.", e: (c2, L) => { spare(c2); want(c2, "hunt", 2); P(L, "On the morning of the fight " + F(s.pn) + " had to unload a ship at the other end of the island. Nobody could say who had changed the list. You kept your place.", "g"); } }] : []),
+      ...(c.reg.owe > 0 ? [{ t: "Ask somebody who owes you something", s: "One of the people you helped in secret.", e: (c2, L) => { spare(c2); want(c2, "hunt", 2); P(L, "On the morning of the fight " + F(s.pn) + " had to unload a ship at the other end of the island. Nobody could say who had changed the list. You kept your place.", "g"); } }] : []),
     ]; } },
   "reg:lost": { who: false, ok: onSlate, head: "THE REGISTER", t: "The Mark", scene: PICS.mark,
     d: (c, s) => "Whoever loses gets a cross. It is not a law, but the registrar waits for it. " + s.pn + " has the knife.",
@@ -118,7 +119,7 @@ scenes({
     d: (c, s) => "The registrar asks whether you have heard what " + s.pn + " says about the Mizukage at night. " + F(s.pn) + " sleeps in the bunk next to yours.",
     a: (c, s) => [
       { t: "Say that you sleep well and hear nothing", s: "The registrar writes something down.", e: (c2, L) => { want(c2, "guard", 1); want(c2, "hunt", 1); const p = c2.team.find((t) => t.name === s.pn); if (p) bond(p, 8); const d = move(c2, -1); P(L, "You said that you slept well. " + moved(d) + " " + F(s.pn) + " had listened behind the door, and gave you half of the bread that evening.", "g"); } },
-      { t: "Warn " + F(s.pn) + " afterwards", s: "If the office finds out, you both pay for it.", e: (c2, L) => { const p = c2.team.find((t) => t.name === s.pn); if (p) bond(p, 14); want(c2, "med", 2); if (roll(20)) { const d = move(c2, -4); P(L, "You warned " + F(s.pn) + ", and somebody had followed you. " + moved(d) + " " + F(s.pn) + " only talks about the weather now.", "n"); } else P(L, "You warned " + F(s.pn) + " in the noise of the smithy. Since then the two of you only talk about the weather, and mean something else.", "g"); } },
+      { t: "Warn " + F(s.pn) + " afterward", s: "If the office finds out, you both pay for it.", e: (c2, L) => { const p = c2.team.find((t) => t.name === s.pn); if (p) bond(p, 14); want(c2, "med", 2); if (roll(20)) { const d = move(c2, -4); P(L, "You warned " + F(s.pn) + ", and somebody had followed you. " + moved(d) + " " + F(s.pn) + " only talks about the weather now.", "n"); } else P(L, "You warned " + F(s.pn) + " in the noise of the smithy. Since then the two of you have only talked about the weather, and have meant something else.", "g"); } },
       { t: "Say what you have heard", s: "You rise four places. " + F(s.pn) + " is questioned.", e: (c2, L) => { const d = move(c2, 4), p = c2.team.find((t) => t.name === s.pn); if (p) bond(p, -35); want(c2, "rule", 3); note(c2, "told", { who: s.pn, big: 1 }); P(L, "You told the registrar what you had heard. " + moved(d) + " " + F(s.pn) + " came back after nine days, and has not said a word to you since.", "b"); } },
     ] },
   "reg:sign": { who: false, ok: onSlate, head: "KIRIGAKURE", t: "Somebody Is Watching", scene: (c, s) => PICS[{ hunt: "watch", blade: "teacher", guard: "teacher" }[s.w] || "alone"], d: (c, s) => TEACHERS[s.w].sign,
@@ -133,18 +134,18 @@ scenes({
       { t: "Say that you go on alone", s: "Nobody will ask again this year.", e: (c2, L) => { c2.reg.w[s.w] = 0; c2.stats.con = cl(c2.stats.con + 2); P(L, "You bowed and said no. " + F(s.pn) + " was not angry. “You know where the pier is.”", "n"); } },
     ] },
   "reg:alone": { who: false, ok: (c) => !!c.reg && c.village === "kiri", head: "KIRIGAKURE", t: "Without a Teacher", scene: PICS.slate,
-    d: () => "You are sixteen, and nobody has taken you as a student. The registrar has drawn a line under your name. It means that nobody will ask any more.",
+    d: () => "You are sixteen, and nobody has taken you as a student. The registrar has drawn a line under your name. It means that nobody will ask anymore.",
     a: () => [
       { t: "Write “taught by nobody” next to your name", s: "It is meant as an insult, and some people wear it with pride.", e: (c2, L) => { c2.stats.con = cl(c2.stats.con + 3); c2.stats.tai = cl(c2.stats.tai + 2); c2.reg.alone = 1; P(L, "You took the chalk and wrote it yourself. The next morning somebody had drawn a small wave beside it, which means respect among sailors.", "g"); } },
       { t: "Ask the people who owe you something to teach you", s: "Everybody knows one thing well.", can: true, e: (c2, L) => { const n = Math.min(4, 1 + c2.reg.owe); c2.reg.owe = 0; c2.stats.nin = cl(c2.stats.nin + n); c2.stats.int = cl(c2.stats.int + n); P(L, n > 1 ? "A cook, a sailor and two Genin each taught you the one thing that they knew best. It took a winter, and no teacher in the village knows that it happened." : "Nobody owed you much. A cook taught you how to hold a knife properly, and that was more than you had known.", "g"); } },
     ] },
-  "reg:end": { who: false, ok: (c) => c.village === "kiri" && !c.rogue, head: "KIRIGAKURE", t: "The Slate Comes Down", scene: PICS.slate,
+  "reg:end": { who: false, once: true, ok: (c) => c.village === "kiri" && !c.rogue, head: "KIRIGAKURE", t: "The Slate Comes Down", scene: PICS.slate,
     d: (c) => "The slate has been taken off its hooks. " + (c.slate === 0 ? "It was the order of the Mizukage." : "The Fifth Mizukage has said that no child of this village will be a number again.") + " Some people cover their marks today, and some stand there and look at the empty wall.",
     a: (c) => [
-      { t: "Help to carry it into the sea", s: "Many hands are needed.", e: (c2, L) => { c2.standing = cl((c2.standing || 0) + 5); P(L, "Eleven people carried it down the steps. It sank faster than anybody had thought. Afterwards nobody wanted to be the first one to leave.", "g"); } },
+      { t: "Help to carry it into the sea", s: "Many hands are needed.", e: (c2, L) => { c2.standing = cl((c2.standing || 0) + 5); P(L, "Eleven people carried it down the steps. It sank faster than anybody had thought. Afterward nobody wanted to be the first one to leave.", "g"); } },
       { t: "Keep a piece of it", s: "So that nobody can say it never existed.", e: (c2, L) => { c2.keepsSlate = c2.year; c2.stats.int = cl(c2.stats.int + 1); P(L, "You broke off a corner with half a name on it. It lies in your drawer, and your children will ask what it is.", "n"); } },
       { t: "Say that the village was stronger with it", s: "You are not the only one who thinks so.", e: (c2, L) => { c2.standing = cl((c2.standing || 0) - 3); c2.stats.con = cl(c2.stats.con + 1); P(L, "You said it aloud. Three people nodded, and a woman with a cross on her cheek looked at you until you went home.", "n"); } },
-      ...((c.reg || {}).marks || []).length ? [{ t: "Take the bandage off", s: "You do not hide your mark any more.", e: (c2, L) => { cover(c2, [], false); c2.stats.con = cl(c2.stats.con + 2); P(L, "You took the bandage off and dropped it into the harbor. Somebody next to you did the same.", "g"); } }] : [],
+      ...((c.reg || {}).marks || []).length ? [{ t: "Take the bandage off", s: "You do not hide your mark anymore.", e: (c2, L) => { cover(c2, [], false); c2.stats.con = cl(c2.stats.con + 2); P(L, "You took the bandage off and dropped it into the harbor. Somebody next to you did the same.", "g"); } }] : [],
     ] },
 });
 /* somebody else has challenged you, and this is how it ended */
@@ -166,7 +167,7 @@ function yearOn(c, L) {
   for (let i = 0; i < 9; i++) { const j = rr(0, r.list.length - 2), a = r.list[j], b = r.list[j + 1]; if (b.s >= a.s - 4) { r.list[j] = b; r.list[j + 1] = a; } }
   const done = Math.max(0, (c.missions || 0) - r.jobs), rose = move(c, Math.min(6, done * 2) - (done ? 0 : 3)); r.jobs = c.missions || 0; if (r.duel !== c.year - 1 && r.told !== c.year - 1 && r.duel !== c.year && r.told !== c.year) want(c, "hunt", (c.stats.int || 0) >= 35 ? 2 : 1);
   if (out.length > 1 && r.place > 4) move(c, 2); const b = bandOf(r.place); if (b.pay) c.ryo += b.pay; if (b.health) c.health = cl(c.health + b.health, 5);
-  P(L, "You stand in place " + r.place + " of " + SIZE + " on the slate. " + (done ? "The office counted " + done + (done === 1 ? " mission" : " missions") + " of yours." : "You have finished no mission this year, and that costs places.") + " " + b.d, b.health < 0 ? "b" : "n"); void rose;
+  P(L, "You are in place " + r.place + " of " + SIZE + " on the slate. " + (done ? "The office counted " + done + (done === 1 ? " mission" : " missions") + " of yours." : "You have finished no mission this year, and that costs places.") + " " + b.d, b.health < 0 ? "b" : "n"); void rose;
   const [k0, n] = watching(c), k = r.sign && roll(60) ? k0 : pick(Object.entries(r.w).filter(([, m]) => m >= Math.max(2, n - 2)).map(([q]) => q).concat([k0])), g = k === "guard" ? "f" : roll(50) ? "m" : "f";
   if (!r.teacher && c.age >= 16 && !r.alone && !(r.sign && n >= 4 && c.year > r.sign && c.age === 16 && roll(75))) { if (ahead(c, "reg:alone", {})) r.alone = 1; return; }
   if (!r.teacher && r.sign && n >= 4 && c.year > r.sign && roll(68)) { ahead(c, "reg:teacher", { w: k, pn: newName(c, g), g }); } else if (!r.teacher && !r.sign && n >= 2) { if (ahead(c, "reg:sign", { w: k })) r.sign = c.year; }
@@ -174,10 +175,10 @@ function yearOn(c, L) {
   if (!r.lunch && c.year > r.y && roll(60)) { r.lunch = 1; queueScene(c, "reg:lunch", {}); return; }
   const m = (c.team || []).filter((t) => t.alive !== false); if (!r.office && m.length && roll(30)) { r.office = 1; queueScene(c, "reg:office", { pn: pick(m).name }); }
 }
-export const setSlate = (c, L, on) => { c.slate = on ? 1 : 0; if (c.vil) c.vil.morale = cl((c.vil.morale || 50) + (on ? -8 : 8)); newsItem(c, "The Mizukage has " + (on ? "had the slate of the Genin hung up at the harbor again." : "had the slate of the Genin taken down. Every Genin of Kirigakure gets a teacher from now on."), "THE VILLAGES", true); P(L, on ? "You had the slate hung up again. The families that have always been here were pleased. The others took a different way to the harbor." : "You had the slate taken down. Some of the old Jonin said nothing at the meeting, and came to your office alone afterwards to shake your hand.", on ? "n" : "g"); if (!on) queueScene(c, "reg:end", {}); };
+export const setSlate = (c, L, on) => { c.slate = on ? 1 : 0; if (c.vil) c.vil.morale = cl((c.vil.morale || 50) + (on ? -8 : 8)); newsItem(c, "The Mizukage has " + (on ? "had the slate of the Genin hung up at the harbor again." : "had the slate of the Genin taken down. Every Genin of Kirigakure gets a teacher from now on."), "THE VILLAGES", true); P(L, on ? "You had the slate at the harbor hung up again. Every Genin has a place on it, and has to fight for a better one. The old families are pleased, and the other ones are not." : "You had the slate at the harbor taken down. The Genin do not have to fight for a place anymore, and each of them gets a teacher. Some of the old Jonin thanked you for it when nobody else was there.", on ? "n" : "g"); if (!on) queueScene(c, "reg:end", {}); };
 onYear("the Register", (c, L) => {
   if (c.alive === false) return; if (c.village === "kiri" && c.year === FROM && c.age >= 5 && !eraOf(c).hideVillages) P(L, "The last exam of the Academy has ended for good. A boy who was not even a student walked into the yard and killed the whole class. Nobody has fought there since. From this year on every Genin has a place on a slate instead.", "b");
-  if (c.reg && !c.reg.done && (c.rank !== 2 || c.village !== "kiri" || c.rogue || !slateHangs(c))) { c.reg.done = c.year; c.reg.list = []; if (c.village === "kiri" && slateHangs(c)) P(L, "Your name has been wiped off the slate, because you are not a Genin any more. Your last place was " + c.reg.place + ".", "n"); }
+  if (c.reg && !c.reg.done && (c.rank !== 2 || c.village !== "kiri" || c.rogue || !slateHangs(c))) { c.reg.done = c.year; c.reg.list = []; if (c.village === "kiri" && slateHangs(c)) P(L, "Your name has been wiped off the slate, because you are not a Genin anymore. Your last place was " + c.reg.place + ".", "n"); }
   if (c.village === "kiri" && c.year === UNTIL && c.slate !== 1 && c.slate !== 0 && c.age >= 10) queueScene(c, "reg:end", {});
   if (onSlate(c)) yearOn(c, L);
 });

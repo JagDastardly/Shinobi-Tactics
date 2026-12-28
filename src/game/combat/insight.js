@@ -10,6 +10,7 @@ import { EFFECTS, FX_KEYS } from "./effects.js";
 import { partsOf } from "../data/natures.js";
 import { FACTS } from "../data/senses.js";
 import { overall, readAll } from "./senses.js";
+import { firstName } from "../core/text.js";
 
 /* [name, what it does, does it help whoever has it]. n: how long is left */
 const FX = {
@@ -54,7 +55,7 @@ const HOW = { seen: (E) => "with your " + (E || "eyes"), felt: () => "by feeling
    Pass the battle as well, where there is one: distance, weather and the people beside you all count */
 export function known(p, e, c, b) {
   const mine = ours(p, e), R = mine ? ALL : readAll(p, e, c, b), lv = mine ? 4 : overall(R), L = (f) => R[f].lv; const rows = []; const eye = (p.sen || {}).eye;
-  const add = (k, v, f) => v && rows.push([k, v, mine || !f || !R[f].by ? "" : R[f].who ? R[f].who.split(" ")[0] + " calls it out" : HOW[R[f].by](eye)]); const h = Math.max(0, e.hp) / Math.max(1, e.max);
+  const add = (k, v, f) => v && rows.push([k, v, mine || !f || !R[f].by ? "" : R[f].who ? firstName(R[f].who) + " calls it out" : HOW[R[f].by](eye)]); const h = Math.max(0, e.hp) / Math.max(1, e.max);
   add("Health", L("health") >= 1 ? Math.max(0, e.hp) + " of " + e.max : word(h), L("health") ? "health" : null); if (mine) add("Chakra", (e.ck || 0) + " of " + (e.ckMax || 0));
   if (L("composure") >= 1) add("Composure", L("composure") >= 2 ? Math.max(0, Math.round(e.poiseMax - e.poise)) + " of " + e.poiseMax : e.poise > e.poiseMax * 0.6 ? "Nearly gone" : e.poise > e.poiseMax * 0.3 ? "Slipping" : "Holding", "composure");
   const shown = e.shown || [], rel = releases(e), sure = mine || L("release") >= 2; const nat = e.nature && partsOf(e.nature).length ? e.nature : null;
@@ -65,7 +66,7 @@ export function known(p, e, c, b) {
   if (!mine && c && (!e.kind || ["ninja", "boss", "medic", "blade", "caster", "scout"].includes(e.kind)) && !["beast", "beastRaw", "puppet"].includes(e.look)) { const Y = yearsOf(e, c.year, AGES), felt = ["felt", "seen"].includes(R.reserve.by) && L("reserve") >= 3; if (Y.shows < Y.real - 7 && felt) add("Age", "Looks " + about(Y.shows) + ", but is " + about(Y.real) + ". A technique hides it", "reserve"); else add("Age", "Looks " + about(Y.shows), null); }
   if (!mine && e.plan && e.read) add("Plan", PLANS[e.plan].n + ". " + PLANS[e.plan].beat, "style");
   if (!mine && L("style") >= 2 && e.style && STYLES[e.style]) add("Fights like", STYLES[e.style].n, "style");
-  const K = kinds(e); if (L("skill") >= 3) { K.forEach(([k, n]) => add(k, grade(n), "skill")); add("Defence", grade(Math.min(100, Math.round((e.def || 0) * 2.4))), "skill"); add("Quickness", grade(Math.min(100, Math.round((e.spd || 20) * 1.4))), "skill"); } else if (L("skill") === 2) add("Strongest with", K[0][0].toLowerCase(), "skill");
+  const K = kinds(e); if (L("skill") >= 3) { K.forEach(([k, n]) => add(k, grade(n), "skill")); add("Defense", grade(Math.min(100, Math.round((e.def || 0) * 2.4))), "skill"); add("Quickness", grade(Math.min(100, Math.round((e.spd || 20) * 1.4))), "skill"); } else if (L("skill") === 2) add("Strongest with", K[0][0].toLowerCase(), "skill");
   const traits = !mine && L("trait") >= 2 ? (e.traits || []).slice(0, L("trait") >= 3 ? 9 : 1).filter((k) => TRAITS[k]).map((k) => TRAITS[k]) : []; const kit = (e.kit || []).filter((m) => m && m.name && m.name !== "Strike"); const moves = mine || L("moves") >= 3 ? kit.slice(0, L("moves") >= 4 ? 12 : Math.ceil(kit.length / 2)).map((m) => m.name) : [];
   const hidden = mine ? [] : Object.keys(FACTS).filter((f) => L(f) < (["style", "trait", "skill"].includes(f) ? 2 : f === "moves" ? 3 : 1) && !(f === "release" && shown.length) && !(f === "release" && !nat) && !(f === "trait" && !(e.traits || []).length)).map((f) => FACTS[f].n);
   return { lv, rows, traits, hidden, facts: R, style: !mine && L("style") >= 2 ? STYLES[e.style] : null, moves: [...new Set(moves)], shown: shown.filter((n) => !moves.includes(n)), more: !mine && lv < 4 };

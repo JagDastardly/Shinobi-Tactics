@@ -12,6 +12,7 @@ import { ADVANCED, JUTSU, MOVES, NC } from "./jutsu.js";
 import { EXTRA_KG } from "./missions.js";
 import { SKILL_TEXT } from "./skillText.js";
 import { CLAN_ARTS, WHO } from "./who.js";
+import { BEASTS } from "./beasts.js";
 import { fit } from "../core/know.js";
 import { EYE_LIST } from "./mangekyo.js";
 import { LOOKS_OF } from "../ui/jutsuLooks.js";
@@ -25,7 +26,7 @@ Fire Style: Wall of Embers|Fire|3|buff|0|16|def|-|self|A wall of burning coals b
 # Wind
 Wind Style: Air Cushion|Wind|2|buff|0|9|evade|-|self|A pocket of air that takes the hit and moves you out of the way.
 Wind Style: Pulling Vortex|Wind|4|nin|70|30|-|pull,rattle,wind|burst5|A small storm that drags people into the middle of it.
-Wind Style: Howling Cut|Wind|5|nin|87|38|-|flurry,bleed,wind|line5|Three blades of wind, one behind the other. You hear it afterwards.
+Wind Style: Howling Cut|Wind|5|nin|87|38|-|flurry,bleed,wind|line5|Three blades of wind, one behind the other. You hear it afterward.
 # Lightning
 Lightning Style: Grounding Step|Lightning|2|buff|0|9|evade|-|self|A step taken at the speed of the current in your legs.
 Lightning Style: Chain Current|Lightning|3|nin|55|24|-|flurry,numb|burst5|It jumps from one of them to the next.
@@ -38,14 +39,14 @@ Earth Style: Rolling Landslide|Earth|4|nin|74|31|-|push,rattle,sunder|cone4|The 
 Water Style: Soothing Rain|Water|3|heal|38|18|-|-|one2|Rain that closes wounds where it lands.
 # Boil Release
 Boil Style: Steam Burst Step|Boil Release|3|buff|0|13|evade|-|self|Steam out of your own skin, hard enough to throw you clear.
-Boil Style: Scalding Breath|Boil Release|4|nin|-|31|-|push,sunder,soak|cone3|A breath of steam that softens armour and what is under it.
+Boil Style: Scalding Breath|Boil Release|4|nin|-|31|-|push,sunder,soak|cone3|A breath of steam that softens armor and what is under it.
 Boil Style: Dissolving Cloud|Boil Release|5|nin|-|38|-|poison,sunder|burst5|Acid mist. It does not care whose side anybody is on.
 # Swift Release
 Swift Style: First Step|Swift Release|3|buff|0|12|evade|-|self|You were there, and then you were here.
 Swift Style: Passing Cut|Swift Release|3|nin|-|23|-|first,bleed,quick|dash5|You go past them. They notice the cut later.
 Swift Style: Afterimage|Swift Release|4|nin|-|30|-|echo,quick|dash4|The one they block is not you, and it hits them anyway.
 # Magnet Release
-Magnet Style: Sand Shell|Magnet Release|3|buff|0|15|def|-|self|Metal sand that closes round you like a hand.
+Magnet Style: Sand Shell|Magnet Release|3|buff|0|15|def|-|self|Metal sand that closes around you like a hand.
 Magnet Style: Magnetised Blades|Magnet Release|4|nin|-|31|-|flurry,mark|one5|One blade touches them, and every other blade wants to.
 Magnet Style: Crushing Pull|Magnet Release|5|nin|-|38|-|pull,crack,mark|one5|Everything metal near them arrives at once, and so do they.
 # Steel Release
@@ -57,7 +58,7 @@ Dust Style: Narrow Beam|Dust Release|4|nin|-|34|-|snap,sunder|line5|A thread of 
 Dust Style: Unmaking Ward|Dust Release|4|buff|0|24|def|-|self|A thin cube around you. What comes in stops being there.
 # Crystal Release
 Crystal Style: Crystal Mirror|Crystal Release|4|buff|0|18|def|-|self|A wall of clear crystal grown out of the air in front of you.
-Crystal Style: Growing Field|Crystal Release|4|nin|-|31|-|pin,thorn|burst5|Crystal comes up through the ground and round their ankles.
+Crystal Style: Growing Field|Crystal Release|4|nin|-|31|-|pin,thorn|burst5|Crystal comes up through the ground and around their ankles.
 # Scorch Release
 Scorch Style: Heat Shimmer|Scorch Release|3|buff|0|13|evade|-|self|The air bends, and you are a step to the left of where you look.
 Scorch Style: Drying Orbs|Scorch Release|3|nin|-|24|-|echo,burn|one5|Small suns that follow somebody until they fall over.
@@ -88,7 +89,7 @@ Dark Style: Give It Back|Dark Release|4|nin|-|28|-|rattle,leech|line5|What went 
 Dark Style: Empty the Well|Dark Release|5|nin|-|36|-|seal,leech|burst5|Everybody near it feels the chakra go out of them.
 # Uzumaki
 Spiral Current|Water|2|nin|46|17|-|push,rattle|one4|A twist of water off the end of your hand.
-Chain Snare|-|3|nin|64|24|-|pin,drain|one5|A chakra chain round the wrist, and then round the rest.
+Chain Snare|-|3|nin|64|24|-|pin,drain|one5|A chakra chain around the wrist, and then around the rest.
 Uzumaki Vitality|-|3|heal|44|18|-|-|self|Your family simply gets up again.
 Sealing Cage|-|4|nin|82|30|-|seal,crack|burst5|Four chains, a square, and a seal closing over the top.
 Whirlpool Barrier|-|4|buff|0|18|def|-|self|A turning wall of written seals.
@@ -136,7 +137,7 @@ Poison Senbon|-|2|wep|43|13|-|poison|one5|Needles too thin to see until you coun
 Hidden Compartment|-|3|nin|58|22|-|echo,bleed|one4|The puppet's chest opens. It is not empty.
 Nightshade Smoke|-|4|nin|74|28|-|poison,blind|burst5|Purple, sweet, and very hard to stop breathing.
 Puppet Shell|-|4|buff|0|17|def|-|self|You close the lid from the inside.
-Theatre of Knives|-|5|wep|92|32|-|flurry,poison|burst5|Ten puppets take a bow, and every joint is a blade.
+Theater of Knives|-|5|wep|92|32|-|flurry,poison|burst5|Ten puppets take a bow, and every joint is a blade.
 # Yotsuki
 Thunder Fist|Lightning|2|tai|47|15|-|snap,numb|one2|A short punch and a long noise.
 Lightning Skin|Lightning|3|buff|0|15|def|-|self|A coat of lightning over the muscle.
@@ -154,9 +155,9 @@ Venom Thread|-|3|nin|62|23|-|poison,pin|one5|A thread that stings before it hold
 Spider's Reading|-|3|buff|0|10|acc|-|self|You feel every step through the web.
 Earth Spider|Earth|4|nin|74|29|-|call,pin|one5|It comes out of the ground, and it is hungry for chakra.
 Thousand Threads|-|5|nin|96|37|-|drain,pin,sunder|burst5|The whole web, pulled tight at once.
-House Barrier|-|4|buff|0|18|def|-|self|The old barrier of the house, the one round the scroll.
+House Barrier|-|4|buff|0|18|def|-|self|The old barrier of the house, the one around the scroll.
 # Hozuki
-Drowning Grip|Water|4|nin|76|30|-|pin,soak|one3|Your arm turns to water round their head.
+Drowning Grip|Water|4|nin|76|30|-|pin,soak|one3|Your arm turns to water around their head.
 Rising Flood Body|Water|5|nin|91|37|-|push,crack,soak|burst4|You are the wave.
 # Hoshigaki
 Rough Skin|-|2|buff|0|10|def|-|self|Your skin turns rough enough to take the edge off a blade.
@@ -191,7 +192,7 @@ Phoenix Descending|Fire|4|nin|77|31|-|flurry,burn|burst5|It comes down out of th
 Hundred-Year Seed|Wood Release|3|nin|-|24|-|pin,leech|one5|You threw it at them an hour ago. It has been growing.
 Quiet Hand of the Forest|-|5|heal|78|36|-|-|one3|Everybody who has ever been buried under those trees gives a little.
 # Sarutobi
-Pipe Smoke Dragon|Fire|4|nin|78|30|-|blind,rattle,burn|line5|It curls out of the bowl of a pipe, looks round, and goes.
+Pipe Smoke Dragon|Fire|4|nin|78|30|-|blind,rattle,burn|line5|It curls out of the bowl of a pipe, looks around, and goes.
 Teacher's Eye|-|3|buff|0|10|acc|-|self|You have marked this exact mistake a thousand times.
 # Hatake
 Scarecrow Step|-|3|buff|0|11|evade|-|self|They were watching a coat on a stick.
@@ -199,7 +200,7 @@ Silver Tooth|Lightning|3|wep|60|20|-|first,snap|dash3|It is a short sword, and b
 # Sabaku
 Gourd Fist|Magnet Release|3|nin|-|23|-|push,mark|one4|A hand made of iron sand comes out of the gourd, and it is in a mood.
 Quicksand Lullaby|Magnet Release|4|nin|-|31|-|pin,drain,mark|burst5|It is quite comfortable, until about the waist.
-Eye of Sand|Magnet Release|2|buff|0|9|acc|-|self|It floats over the wall and has a look round for you.
+Eye of Sand|Magnet Release|2|buff|0|9|acc|-|self|It floats over the wall and takes a look around for you.
 Cradle of Sand|Magnet Release|4|buff|0|18|def|-|self|The sand gets up before you do. It always has.
 Desert Funeral March|Magnet Release|5|nin|-|38|-|pin,finish,mark|burst5|The dune comes up behind them, and then it kneels.
 # Yuki
@@ -234,17 +235,17 @@ Nine Beam Loom|Storm Release|5|nin|-|38|-|pin,flurry,numb|burst5|Nine threads of
 Signed in Clay|Explosion Release|4|nin|-|30|-|tag,mark|one5|A thumbprint on their back. It will go off when you are ready.
 Kiln Fist|Explosion Release|4|tai|78|28|-|crack,rattle|dash2|Your glove is made of clay. It is a new glove every time.
 Clay Sparrows|Explosion Release|3|nin|-|23|-|tag,flurry|burst5|They land on people. They seem very pleased about it.
-Smother the Fuse|Explosion Release|3|buff|0|14|def|-|self|A wall of clay goes off outwards, towards them.
+Smother the Fuse|Explosion Release|3|buff|0|14|def|-|self|A wall of clay goes off outwards, toward them.
 Last Masterpiece|Explosion Release|5|nin|-|38|-|crack,rattle,tag|burst5|You would have liked them to look at it for longer.
 # Akabane
-Mirage Road|Scorch Release|4|gen|70|28|-|blind,fear|cone4|They can see water. They are walking towards it.
+Mirage Road|Scorch Release|4|gen|70|28|-|blind,fear|cone4|They can see water. They are walking toward it.
 Bleached Bones|Scorch Release|4|nin|-|31|-|leech,sunder,burn|one5|It takes the water first, and then the strength.
 Noon|Scorch Release|2|nin|44|16|-|blind,burn|cone3|It is midday, suddenly, and only for them.
 Salt Skin|Scorch Release|3|buff|0|14|def|-|self|Nothing wet reaches you. It gives up on the way.
 Red Feather Sun|Scorch Release|5|nin|-|38|-|flurry,finish,burn|burst5|It has wings. You did not know that suns had wings.
 # Kanagi
 Swallowed Sword|Steel Release|3|nin|-|24|-|first,bleed|dash3|It was in your arm the whole time.
-Rust|Steel Release|4|nin|-|30|-|sunder,drain|one4|You touch their armour, and it is a hundred years older.
+Rust|Steel Release|4|nin|-|30|-|sunder,drain|one4|You touch their armor, and it is a hundred years older.
 Anvil Stance|Steel Release|3|buff|0|14|def|-|self|You put both feet down. That is all, and it is enough.
 Ring of the Hammer|Steel Release|4|tai|78|27|-|rattle,sunder|dash2|It is the sound that does it. The fist is only on the way.
 Thousand Nail Hail|Steel Release|5|nin|-|38|-|flurry,bleed,sunder|cone4|You clap once, and everything you are made of goes that way.
@@ -259,7 +260,7 @@ Prism|Crystal Release|4|nin|-|30|-|snap,blind|line6|One beam goes in, and seven 
 Garden Under Glass|Crystal Release|4|heal|46|23|-|-|one2|It closes over the wound like ice over a pond. Leave it until spring.
 Rose Glass|Crystal Release|3|nin|-|24|-|bleed,pin|one5|It opens where the light touches them.
 Clear Coat|Crystal Release|3|buff|0|14|def|-|self|You can see right through it. They cannot get through it.
-Cathedral|Crystal Release|5|nin|-|38|-|pin,ward,thorn|burst5|It grows up round everybody, and only you know the way out.
+Cathedral|Crystal Release|5|nin|-|38|-|pin,ward,thorn|burst5|It grows up around everybody, and only you know the way out.
 # Typhoon Release
 Typhoon Style: Standing Gale|Typhoon Release|3|buff|0|14|evade|-|self|Wind that blows around you in a circle. Whatever is thrown at you lands somewhere else.
 Typhoon Style: Loose Tiles|Typhoon Release|3|nin|-|24|-|flurry,bleed|cone3|Everything that is not nailed down flies in one direction.
@@ -278,7 +279,7 @@ Glass Style: Shattering Hall|Glass Release|5|nin|-|38|-|bleed,sunder|burst5|A ro
 Meteor Style: Glowing Stones|Meteor Release|3|nin|-|25|-|crack,burn|burst5|A handful of burning stones that fall one after another.
 Meteor Style: Crater Wall|Meteor Release|3|buff|0|15|def|-|self|You bring one down in front of you and stand behind the edge of the hole.
 Meteor Style: Fallen Iron|Meteor Release|4|nin|-|32|-|crack,sunder|one5|One heavy stone from very high up.
-Meteor Style: New Lake|Meteor Release|5|nin|-|40|-|crack,rattle,burn|burst6|What is left afterwards fills with rain.
+Meteor Style: New Lake|Meteor Release|5|nin|-|40|-|crack,rattle,burn|burst6|What is left afterward fills with rain.
 # Yin-Yang Release
 Yin-Yang Style: Borrowed Shape|Yin-Yang Release|3|buff|0|15|def|-|self|You draw a shield in the air, and for a moment it is one.
 Yin-Yang Style: Paper Swallows|Yin-Yang Release|3|nin|-|24|-|flurry,bleed|one5|A handful of paper birds that are real for as long as they need to be.
@@ -294,8 +295,8 @@ Red Dream|-|4|gen|76|30|-|fear,numb|burst5|Everybody who looks into your eyes se
 Dragon of the Red Springs|-|5|nin|95|38|-|leech,rattle|line6|A dragon made of blood. Some of it is yours, and you get that back.
 # Nature's Body
 Grown Arm|-|3|tai|58|20|-|crack,push|dash3|One arm grows to three times its size and hits them.
-Hide of the Mountain|-|4|buff|0|22|def|-|self|Your skin turns grey and as thick as bark.
-Rage, on a Leash|-|5|tai|96|35|-|crack,rattle,sunder|dash5|Jets of chakra push you forward. You know exactly whom you are going to hit.
+Hide of the Mountain|-|4|buff|0|22|def|-|self|Your skin turns gray and as thick as bark.
+Rage, on a Leash|-|5|tai|96|35|-|crack,rattle,sunder|dash5|Jets of chakra push you forward. You know exactly who you are going to hit.
 # Real Illusions
 The Cut That Was Not There|-|3|gen|58|22|-|bleed|one5|They see a blade, and then they find the cut.
 House on Fire|-|4|gen|76|30|-|fear,rattle|burst5|They stand in a burning house. The burns are still there when the house is gone.
@@ -310,6 +311,30 @@ Bog Lantern|Mud Release|4|gen|70|28|-|blind,pin|burst5|They follow a small light
 Mud Hog Charge|Mud Release|3|nin|-|24|-|push,crack,soak|line5|It is mostly shoulders.
 Settle|Mud Release|3|buff|0|14|def|-|self|You sink to the waist, and nobody can move you.
 The Hill Lies Down|Mud Release|5|nin|-|38|-|crack,pin,soak|burst5|It was tired, and they were in the way.
+# Toad Blood
+Tongue Catch|-|2|tai|41|14|-|pull,pin|one4|Your tongue is four meters long. It wraps around an arm and pulls.
+Deep Croak|-|3|gen|52|21|-|rattle,fear|cone3|A croak so low that they feel it in the stomach and lose their balance.
+Mouthful of Oil|-|4|nin|70|28|-|oil,blind|cone3|You spit toad oil at all of them. It gets into their eyes, and any flame will set it on fire.
+# Snake Blood
+Venom Bite|-|2|tai|40|14|-|poison|one1|Your teeth are hollow. The poison begins to work within a few breaths.
+Shed Skin|-|3|heal|46|19|-|-|self|You slip out of your own skin, and the wounds stay behind on it.
+Stare of the Snake|-|4|gen|64|28|-|pin,fear|one5|You look at somebody without blinking, and their legs stop obeying them.
+# Cat Blood
+Claws Out|-|2|tai|43|14|-|flurry,bleed|one1|Your nails grow into claws, and you strike before they have seen them.
+Land on Your Feet|-|3|buff|0|11|evade|-|self|Whichever way they throw you, you turn in the air and come down where they cannot reach you.
+Blue Cat Fire|-|4|nin|74|29|-|burn,fear|burst5|Blue flames gather around your tail, and one turn of your body throws them.
+# Owl Blood
+Without a Sound|-|2|buff|0|9|evade|-|self|Your steps make no noise, and they turn to the wrong side.
+Night Cry|-|3|gen|54|21|-|snap,fear|cone3|You scream like an owl beside their ear. Whoever was forming seals has to begin again.
+Storm of Feathers|-|4|nin|74|28|-|flurry,bleed|burst5|You make feathers hard with chakra and throw a whole handful of them.
+# Deer Blood
+Ears Up|-|2|buff|0|9|evade|-|self|You hear the blow before it comes, and you are already moving.
+Antler Charge|-|3|tai|62|20|-|push,crack|dash4|You lower your head and run at them.
+Rest of the Forest|-|4|heal|60|25|-|-|one2|You stand still, take natural energy from the ground, and close a wound with it.
+# Salamander Blood
+Slippery Skin|-|2|buff|0|9|evade|-|self|Their hands slide off you, and you are out of reach before they try again.
+Grow It Back|-|3|heal|50|20|-|-|self|Your body replaces what it has lost while the fight goes on.
+Salamander's Breath|-|4|nin|72|29|-|poison,blind|burst5|You breathe out violet gas. Whoever takes it in gets weaker with every step.
 `;
 
 const RELEASE = / Release$/;
@@ -333,15 +358,15 @@ LIST.trim().split("\n").forEach((l) => {
 /* a few that were already in the game and belong to a house */
 [["Nara", "Shadow Possession Jutsu", 3], ["Nara", "Shadow Possession", 3], ["Yamanaka", "Mind Body Switch Jutsu", 3], ["Akimichi", "Butterfly Bullet Bombing", 3], ["Inuzuka", "Fang Passing Fang", 3], ["Yotsuki", "Lariat", 4], ["Uchiha", "Uchiha Flame Formation", 5]].forEach(([h, n, t]) => { if (!MOVES[n]) return; MOVES[n].house = h; if (n !== "Shadow Possession") { JUTSU[h].push([n, t]); CLAN_ARTS[h].push(n); } });
 /* two that nearly won an even fight on their own */
-["Fire Style: Great Fire Destruction", "Uchiha Flame Formation", "Phoenix Descending"].forEach((n) => { const m = MOVES[n]; if (m) m.pow = Math.round(m.pow * 0.95); });
-MOVES["Fire Style: Great Fire Destruction"].pow = Math.round(MOVES["Fire Style: Great Fire Destruction"].pow * 0.97);
+["Fire Style: Great Fire Destruction", "Uchiha Flame Formation", "Phoenix Descending"].forEach((n) => { const m = MOVES[n]; if (m) m.pow = Math.round(m.pow * 0.9); });
+MOVES["Fire Style: Great Fire Destruction"].pow = Math.round(MOVES["Fire Style: Great Fire Destruction"].pow * 0.91);
 
 /* ---- the new releases ---- */
 ["Swift Release", "Steel Release", "Crystal Release", "Mud Release", "Blaze Release", "Dark Release", "Typhoon Release", "Tempest Release", "Glass Release", "Meteor Release", "Yin-Yang Release"].forEach((n) => { if (!ADVANCED.includes(n)) ADVANCED.push(n); });
 Object.assign(NC, { "Mud Release": "#8d6a45", "Blaze Release": "#6b4a86", "Dark Release": "#5a5568", "Swift Release": "#a9d8d0", "Steel Release": "#9aa6b2", "Crystal Release": "#e38fb8", "Yin Release": "#6a5f8f", "Yang Release": "#e6c877", "Typhoon Release": "#5fb39a", "Tempest Release": "#6f8fc9", "Glass Release": "#b9dcd8", "Meteor Release": "#c9633a", "Yin-Yang Release": "#b8a6cf", "Smoke Body": "#9b95a3", Ketsuryugan: "#b5302c", "Nature's Body": "#8f7a5a", "Real Illusions": "#8a5f9f", "Shared Body": "#c98f6a" });
 const KG = (n, v, d, j) => { if (!EXTRA_KG.some((k) => k.n === n)) EXTRA_KG.push({ n, v, d, nat: n, j }); };
-KG("Mud Release", "iwa", "Water and earth, and neither of them clean. People laugh until they are in it to the neck.", [["Mud Style: Clinging Mire", 3], ["Mud Style: Mudslide", 4], ["Mud Style: Sinking Grave", 5]]);
-KG("Dark Release", "any", "There is a mark on your palm. It is hungry, and it is not particular.", [["Dark Style: Open Hand", 3], ["Dark Style: Give It Back", 4], ["Dark Style: Empty the Well", 5]]);
+KG("Mud Release", "iwa", "Made of water and earth. People laugh about it until they are up to their neck in mud.", [["Mud Style: Clinging Mire", 3], ["Mud Style: Mudslide", 4], ["Mud Style: Sinking Grave", 5]]);
+KG("Dark Release", "any", "A mark on your palm swallows the chakra of other people, and you can use it yourself.", [["Dark Style: Open Hand", 3], ["Dark Style: Give It Back", 4], ["Dark Style: Empty the Well", 5]]);
 EXTRA_KG.forEach((k) => { if (["Steel Release", "Swift Release"].includes(k.n)) k.nat = k.n; if (k.n === "Ranton Chains") { k.n = "Sealing Chains"; JUTSU[k.n] = JUTSU["Ranton Chains"]; NC[k.n] = NC["Ranton Chains"]; Object.values(MOVES).forEach((m) => { if (m.nature === "Ranton Chains") m.nature = null; }); } });
 
 /* ---- what the lists got wrong ---- */
@@ -374,7 +399,7 @@ Object.assign(WHO, {
   "Hydrification Jutsu": { only: true, kg: "Hydrification" }, "Water Gun Jutsu": { only: true, kg: "Hydrification" }, "Drowning Grip": { only: true, kg: "Hydrification" }, "Rising Flood Body": { only: true, kg: "Hydrification" },
   "Adamantine Sealing Chains": { only: true, kg: "Sealing Chains", house: "Uzumaki" }, "Chakra Chain Bind": { only: true, kg: "Sealing Chains", house: "Uzumaki" }, "Adamantine Chains": { only: true, kg: "Sealing Chains", house: "Uzumaki" },
   "Monkey Staff": { soft: 0.8, house: "Sarutobi" }, "Five Nature Volley": { soft: 0.75, house: "Sarutobi" }, "Ash Burst": { soft: 0.85, house: "Sarutobi" }, "White Cut": { soft: 0.85, house: "Hatake" }, "Lightning Draw": { soft: 0.8, house: "Hatake" }, "White Storm": { soft: 0.75, house: "Hatake" }, "Hound Call": { soft: 0.8, house: "Hatake" },
-  "Poison Senbon": { soft: 0.9, house: "Kazekari" }, "Hidden Compartment": { soft: 0.85, house: "Kazekari" }, "Nightshade Smoke": { soft: 0.8, house: "Kazekari" }, "Theatre of Knives": { soft: 0.75, house: "Kazekari" }, Lariat: { soft: 0.85, house: "Yotsuki" }, "Thunder Fist": { soft: 0.9, house: "Yotsuki" }, "Spiral Current": { soft: 0.9, house: "Uzumaki" }, "Senju Palm": { soft: 0.8, house: "Senju" }, "Thunder Shoulder": { soft: 0.85, house: "Yotsuki" }, "Falling Thunder Drop": { soft: 0.75, house: "Yotsuki" }, "Lightning Skin": { soft: 0.8, house: "Yotsuki" }, "Blazing Shuriken": { soft: 0.85, house: "Uchiha" },
+  "Poison Senbon": { soft: 0.9, house: "Kazekari" }, "Hidden Compartment": { soft: 0.85, house: "Kazekari" }, "Nightshade Smoke": { soft: 0.8, house: "Kazekari" }, "Theater of Knives": { soft: 0.75, house: "Kazekari" }, Lariat: { soft: 0.85, house: "Yotsuki" }, "Thunder Fist": { soft: 0.9, house: "Yotsuki" }, "Spiral Current": { soft: 0.9, house: "Uzumaki" }, "Senju Palm": { soft: 0.8, house: "Senju" }, "Thunder Shoulder": { soft: 0.85, house: "Yotsuki" }, "Falling Thunder Drop": { soft: 0.75, house: "Yotsuki" }, "Lightning Skin": { soft: 0.8, house: "Yotsuki" }, "Blazing Shuriken": { soft: 0.85, house: "Uchiha" },
 });
 ["Dance of the Camellia", "Dance of the Larch", "Dance of the Seedling Fern", "Dance of the Willow", "Ten-Finger Drilling Bullets"].forEach((n) => { WHO[n] = { only: true, kg: "Shikotsumyaku" }; });
 Object.entries(CLAN_ARTS).forEach(([h, l]) => l.forEach((n) => { if (!WHO[n]) WHO[n] = { only: true, house: h }; }));
@@ -385,6 +410,8 @@ EYE_LIST.trim().split("\n").forEach((l) => {
   const a = shape === "self" ? null : aim(shape); if (a) MOVES[name].aim = { ...a, ...(kind === "heal" ? { on: "friend" } : {}) }; SKILL_TEXT[name] = text; WHO[name] = EYE("Sharingan"); LOOKS_OF[name] = { el, form: form === "-" ? "none" : form, c: col, c2: col2 }; ULT_RULES[name] = { once: +once, cost2: { blind: +blind } };
 });
 ["Smoke Body", "Ketsuryugan", "Nature's Body", "Real Illusions", "Shared Body"].forEach((p) => (JUTSU[p] || []).forEach(([n]) => { WHO[n] = { only: true, far: p }; }));
+/* what comes from an animal in the family: data/beasts.js */
+Object.entries(BEASTS).forEach(([k, B]) => { if (!B.pool) return; NC[B.pool] = Object.values(B.colors)[0].skin || Object.values(B.colors)[0].hair; (JUTSU[B.pool] || []).forEach(([n]) => { WHO[n] = { only: true, beast: k }; }); });
 Object.values(MOVES).forEach((m) => { if (!WHO[m.name] && RELEASE.test(m.nature || "")) WHO[m.name] = { only: true, nature: m.nature }; });
 /* from here on nobody can be handed a technique their blood cannot do */
-GATE.fit = fit;
+GATE.fit = fit; GATE.eye = (n) => !!(WHO[n] || {}).eye;

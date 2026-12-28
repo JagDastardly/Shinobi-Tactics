@@ -16,6 +16,7 @@ import { Face, Figure } from "../ui/look.jsx";
 import { BattleMenu } from "./battleMenu.jsx";
 import { Tactics } from "./tactics.jsx";
 import { BeastFace, BeastPicture, FxStage, nineOf } from "../ui/fxStage.jsx";
+import { firstName } from "../core/text.js";
 
 
 /* one side of the fight: who, how hurt, how much is left, and what is on them */
@@ -58,7 +59,7 @@ function Intent({ bt }) {
   const col = INTENT_COL()[i.icon] || T.gold;
   return (
     <div className="bt-intent" key={bt.turn} data-lv={i.lv} style={{ background: T.panel, border: "1px solid " + col + "66", borderLeft: "4px solid " + col }} tabIndex={0} data-hint={"What they are about to do|" + ["You cannot read this one.", "You can tell what kind of thing is coming, and no more. Intellect, a dojutsu, sensing or good eyes would show you which technique.", "You can tell which technique is coming. A little better and you would know how hard.", "You read them completely."][i.lv]}>
-      <span style={{ color: T.dim }}>{bt.e.name.split(" ")[0]} next</span><b style={{ color: T.text }}>{i.head}</b><i style={{ color: T.soft }}>{i.sub}</i>
+      <span style={{ color: T.dim }}>{firstName(bt.e.name)} next</span><b style={{ color: T.text }}>{i.head}</b><i style={{ color: T.soft }}>{i.sub}</i>
     </div>
   );
 }
@@ -129,7 +130,7 @@ export function Result({ game }) {
                 className={(big ? "vs-clash " : "") + "font-bold mb-2 " + (big ? "text-4xl" : "text-2xl")}>{bt.win ? "VICTORY" : bt.fled ? "WITHDREW" : "DEFEAT"}</div>
               {big && (
                 <div style={{ color: T.dim, fontFamily: SERIF, fontSize: FS(12, 13.5), position: "relative", marginBottom: 8 }}>
-                  {(bt.win ? "You beat " : bt.fled ? "You got away from " : "You lost to ") + bt.e.name + (bt.turn > 1 ? " in " + bt.turn + " turns" : "") + ". " + (bt.win ? "You have " + Math.max(1, Math.round(bt.p.hp)) + " of " + bt.p.max + " health left." : bt.fled ? "" : bt.e.name.split(" ")[0] + " had " + Math.max(1, Math.round((bt.e.hp / bt.e.max) * 100)) + "% health left.")}
+                  {(bt.win ? "You beat " : bt.fled ? "You got away from " : "You lost to ") + bt.e.name + (bt.turn > 1 ? " in " + bt.turn + " turns" : "") + ". " + (bt.win ? "You have " + Math.max(1, Math.round(bt.p.hp)) + " of " + bt.p.max + " health left." : bt.fled ? "" : firstName(bt.e.name) + " had " + Math.max(1, Math.round((bt.e.hp / bt.e.max) * 100)) + "% health left.")}
                 </div>
               )}
               <button onClick={finishBattle} style={{ background: accent, color: ON(), borderRadius: 10, position: "relative" }} className="w-full py-3 font-bold">Continue</button>
@@ -167,7 +168,7 @@ export function battleScreen(game) {
           <Fighter side="p" lv={4} onLook={() => game.look({ u: "hero" })} f={bt.p} name={c.name} title={c.rankName} col={accent} hpCol={T.good} fx={{ shake: bt.shakeP, flash: bt.flashP, crit: bt.critP, pop: bt.popP, word: bt.wordP }} cinema={bt.cinemaOn} mark={<Face look={lookOfLife({ ...c, look: { ...(c.look || {}), eyesOn: undefined } }, !canRest(c) || !!bt.p.awake, bt.p.form)} size={44} />} extra={[...(c.reanimated || []).filter((id) => NAMED[id]).map((id) => [NAMED[id].name, T.epic])]} />
           <div className="bt-mid" style={{ color: T.dim }}>
             <b style={{ color: accent, fontFamily: SERIF }}>Turn {bt.turn}{bt.rules && bt.rules.turns ? " of " + bt.rules.turns : ""}</b>
-            <span>{RANGE_LABEL[bt.p.range] || "Mid range"}</span>
+            <span>{RANGE_LABEL[bt.p.range] || "Mid range"}</span><button type="button" className="bt-help" data-do="fighthelp" onClick={() => game.setModal("fighthelp")} style={{ color: T.soft, borderColor: T.line }}>How it works</button>
             {bt.field && <span className="bt-ground" tabIndex={0} data-hint={GROUND[bt.field.k].n + "|" + GROUND[bt.field.k].d + (bt.field.left > 20 ? "" : " It fades in " + bt.field.left + " turn" + (bt.field.left === 1 ? "" : "s") + ".")} style={{ color: THEME.light ? T.text : GROUND[bt.field.k].col, borderColor: GROUND[bt.field.k].col }}>{GROUND[bt.field.k].n}{bt.field.left > 20 ? "" : " · " + bt.field.left}</span>}
           </div>
           <Fighter side="e" f={bt.e} name={bt.e.name} title={bt.e.title} col={T.blood} hpCol={T.blood} fx={{ shake: bt.shake, flash: bt.flash, crit: bt.crit, pop: bt.pop, word: bt.word }} cinema={bt.cinemaOn} mark={nineOf(bt.e) ? <BeastFace id={nineOf(bt.e)} size={52} /> : <Face look={lookOf(bt.e.look ? bt.e : { ...bt.e, team: "e", look: bt.e.key })} size={44} />} lv={eye.lv} onLook={() => game.look({ u: "boss" })} extra={(knowsNature(bt.p, bt.e, c, bt) && partsOf(bt.e.nature).length ? [[bt.e.nature.replace(" Release", "") + (weakTo(bt.e.nature).length ? ", weak to " + weakTo(bt.e.nature).join(" and ") : ""), natureFx(bt.e.nature), bt.e.nature + "|" + matchLine(bt.e.nature)]] : []).concat(eye.style ? [[eye.style.n, T.soft, eye.style.n + "|" + eye.style.d]] : [], eye.traits.map((t) => [t.n, T.blood, t.n + "|" + t.d]), bt.e.doujutsu && eye.lv >= 1 ? [["Sees through illusions", T.blood, "Dojutsu|Illusions do half as much, and seldom last."]] : [], eye.lv < 2 ? [["Hard to read", T.dim, "Hard to read|" + LEVELS[eye.lv] + " Intellect, a sensor's training and the right eyes all tell you more."]] : [])} />

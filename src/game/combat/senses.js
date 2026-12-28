@@ -19,10 +19,12 @@ export function sensesOf(c) {
     seen = E.see + v("con") * E.grow + (born.seen || 0) + (sensor ? 10 : 0) + Math.min(6, (c.missions || 0) / 10);
     if (kind === "Sharingan") seen += Math.min(3, c.eye.lv || 0) * 6 + (c.eye.mangekyo ? 10 : 0) + (c.eye.eternal ? 6 : 0) - (c.eye.blind || 0) * 0.35;
   }
+  /* a bloodline of your own that asks for sight (data/blood.js) takes a little of it each time it grows (systems/clan.js) */
+  const worn = Math.min(3, c.eyeStrain || 0); if (E) seen -= worn * 7;
   const blood = my && my.kind === "sensory" ? 18 + (my.stage || 0) * 8 : 0;
   const felt = v("con") * 0.24 + v("cha") * 0.06 + (sensor ? 46 + v("int") * 0.1 : 0) + (born.felt || 0) + blood + (c.sage ? 8 : 0);
   /* half of it is a good head, and the other half is how many fights you have come out of */
-  const judged = v("int") * 0.46 + (born.judged || 0) + (sensor ? 12 : 0) + Math.min(12, Math.sqrt(c.wins || 0) * 1.9) + Math.min(4, Math.max(0, (c.age || 0) - 16) * 0.3) + gearVal(c, "read");
+  const judged = v("int") * 0.46 + (born.judged || 0) + (sensor ? 12 : 0) + Math.min(12, Math.sqrt(c.wins || 0) * 1.9) + Math.min(4, Math.max(0, (c.age || 0) - 16) * 0.3) + gearVal(c, "read") - worn * 6;
   const known = v("int") * 0.24 + Math.min(8, (c.rank || 0) * 2);
   return { seen: Math.round(seen), felt: Math.round(felt), judged: Math.round(judged), known: Math.round(known), eye: kind, range: E ? Math.round(E.range + v("con") * 0.06 + (born.seen ? 1 : 0)) : 0, sensor: sensor || blood > 0 || felt >= 34, sensorSpec: sensor };
 }

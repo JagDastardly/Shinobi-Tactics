@@ -3,14 +3,14 @@
 const { open } = require('./lib/harness.cjs');
 (async () => {
   const g = await open({ ui: 'life' });
-  const { page, T, wait, save, inject, dest, press, clear, inBattle, bodyTxt, ovTxt } = g;
+  const { oldJobs, page, T, wait, save, inject, dest, press, clear, inBattle, bodyTxt, ovTxt } = g;
   const calm = "c.dilemma=null; c.scenes=[]; c.sceneOut=null; c.moment=null; c.killFlash=null; c.war=null; c.broadcast=null; c.pending=null; c.eyeAwake=null;";
   const visible = (sel) => page.locator(sel).first().isVisible().catch(() => false);
   await g.newLife({ cheats: false, name: 'Menu' });
 
-  /* ---------- battle: categories, labels, favourites ---------- */
+  /* ---------- battle: categories, labels, favorites ---------- */
   await inject("const c=s.c;" + calm + "c.age=24;c.birthYear=c.year-24;c.rank=4;c.rankName='Jonin';c.health=100;c.actions=4;c.items={pill:2};c.natures=['Fire'];Object.keys(c.stats).forEach(k=>c.stats[k]=70);c.jutsu=['Shadow Clone Jutsu','Fire Style: Fireball Jutsu','Rasengan','Leaf Whirlwind','Hell Viewing Illusion','Mystical Palm Jutsu','Almighty Push','Toad Sage Mode'];");
-  const fight = async () => { await dest('Explore'); await press('^See the board'); await wait(300); await press('^C-rank mission'); await wait(700); for (let i = 0; i < 12 && !(await inBattle()); i++) { await page.evaluate(() => { const v = document.querySelector('.vs-wrap'); if (v) { v.click(); return; } const o = [...document.querySelectorAll('.fixed.inset-0.z-50 button')].find((b) => !b.disabled && b.getAttribute('aria-label') !== 'Back'); if (o) o.click(); }); await wait(300); } };
+  const fight = async () => { await dest('Explore'); await press('^See the board'); await wait(300); await oldJobs(true); await press('^C-rank mission'); await wait(300); await oldJobs(false); await wait(400); for (let i = 0; i < 12 && !(await inBattle()); i++) { await page.evaluate(() => { const v = document.querySelector('.vs-wrap'); if (v) { v.click(); return; } const o = [...document.querySelectorAll('.fixed.inset-0.z-50 button')].find((b) => !b.disabled && b.getAttribute('aria-label') !== 'Back'); if (o) o.click(); }); await wait(300); } };
   await fight();
   const cats = await page.evaluate(() => [...document.querySelectorAll('.bt-cat')].map((b) => b.dataset.cat));
   T('N1 the battle menu offers categories, not one long list', (await inBattle()) && ['nin', 'tai', 'gen', 'sup', 'med', 'move', 'item'].every((k) => cats.includes(k)), cats);
@@ -21,7 +21,7 @@ const { open } = require('./lib/harness.cjs');
   const tip = await page.locator('.sl-tip').innerText().catch(() => '');
   T('N3 hovering says what it does, against this enemy', /fear most/.test(tip) && /damage to/.test(tip) && /to land|slip/.test(tip) && /three layers/.test(tip) && /quarter softer/.test(tip) && /10 chakra/.test(tip), tip);
   await page.click('.bt-star'); await page.click('.bt-back'); await wait(150);
-  T('N4 a starred skill moves to the quick row', (await page.locator('.bt-menu').innerText()).includes('QUICK SKILLS') && (await save()).c.fav.includes('Hell Viewing Illusion'));
+  T('N4 a starred skill moves to the quick row', (await page.locator('.bt-menu').innerText()).toUpperCase().includes('QUICK SKILLS') && (await save()).c.fav.includes('Hell Viewing Illusion'));
   await page.click('[data-cat=move]'); await page.click('[data-skill="Keep distance"] button'); await wait(300);
   T('N5 movement works from its own menu', /Long range|Close range|Mid range|VICTORY|DEFEAT/.test(await bodyTxt()));
   /* cooldowns count down */
@@ -42,8 +42,8 @@ const { open } = require('./lib/harness.cjs');
 
   /* ---------- scenes ---------- */
   await inject("const c=s.c;" + calm + "c.team=[{name:'Aiko Mori',gender:'f',per:'quiet',rel:60,alive:true,arc:{k:'vest',step:0,next:0,f:{}}},{name:'Ren Sato',gender:'m',per:'loyal',rel:50,alive:true}];c.scenes=[{k:'arc:vest:0',name:'Aiko Mori',y:c.year}];");
-  T('N8 a teammate comes to you with what they want', /Aiko wants to be a jonin/.test(await ovTxt()));
-  await press('^Every morning'); await wait(250);
+  T('N8 a teammate comes to you with what they want', /Aiko wants to be a Jonin/.test(await ovTxt()));
+  await press('^Train with her every morning'); await wait(250);
   const after = await ovTxt(); T('N9 the choice shows what came of it, and is remembered', /every morning for five months/.test(after) && (await save()).c.team[0].arc.f.trained === true && (await save()).c.mem['Aiko Mori'].length > 0);
   await press('^Continue$'); await wait(200); T('N10 and then lets you go', !(await visible('.sl-scene')));
 

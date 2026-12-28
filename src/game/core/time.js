@@ -2,8 +2,8 @@
    People is family, friends, squads and students. Spare goes to whoever asks first.
    Duty eats into everything when it runs out, the way it does. People can have your own time. Training can only
    ever have its own and the spare: that is what stops a year of nothing else. */
-export const TIME = { duty: ["Duty", "Missions, war, office and the law. When these run out, it uses the others."], own: ["Training", "Training and study. Only Training and Spare actions can go on them."], people: ["People", "Family, friends, your squad, your students and the people in your village. They can use your Training actions too."], any: ["Spare", "For anything at all."] };
-const ORDER = { duty: ["duty", "any", "own", "people"], own: ["own", "any"], people: ["people", "any", "own", "duty"] };
+export const TIME = { duty: ["Duty", "Missions, war, office and the law. When these run out, it uses the others."], own: ["Training", "Training and study. They use your Training actions first, and then the Spare ones."], people: ["People", "Family, friends, your squad, your students and the people in your village. They can use your Training actions too."], any: ["Spare", "Can be used for anything. They are taken when the actions of one kind have run out."] };
+const ORDER = { duty: ["duty", "any", "own", "people"], own: ["own", "any"], people: ["people", "any", "own", "duty"], any: ["any", "duty", "own", "people"] };
 /* how a year divides, from who you are. Nothing before four: there is nothing yet that a year could go on.
    Whatever is given here must have something to spend it on at that age. tests/years.cjs checks */
 export function shareOf(c) {
@@ -23,5 +23,7 @@ export function newYear(c) { c.time = shareOf(c); const b = bonusOf(c); Object.k
 export function timeOf(c) {
   const t = { duty: 0, own: 0, people: 0, any: 0, ...(c.time || {}) }; let d = Math.max(0, c.actions || 0) - sum(t); if (d > 0) t.any += d; for (const k of ["duty", "people", "own", "any"]) { if (d >= 0) break; const n = Math.min(t[k], -d); t[k] -= n; d += n; } return t;
 }
+/* which action it would take now, in words: Duty comes first for a mission, and Spare or another kind when there is none left */
+export const costWord = (c, kind) => { const k = ORDER[kind || "duty"].find((q) => timeOf(c)[q] > 0); return k ? "1 " + TIME[k][0] + " action" : "No actions left"; };
 export const hasTime = (c, kind) => !!(c.cheats && c.cheats.infActions) || ORDER[kind].some((k) => timeOf(c)[k] > 0);
 export function spendTime(c, kind) { const t = timeOf(c), k = ORDER[kind || "duty"].find((q) => t[q] > 0); if (k) { t[k] -= 1; c.did = { ...(c.did || {}), [kind || "duty"]: ((c.did || {})[kind || "duty"] || 0) + 1 }; } c.time = t; c.actions = k ? sum(t) : (c.actions || 0) - (kind === "own" ? 0 : 1); return !!k; }

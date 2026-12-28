@@ -1,5 +1,5 @@
 /* What a finished life left in the records, for the end screen (screens/farewell.jsx). The story itself is told by ending.js; this is
-   everything round it:
+   everything around it:
      motion(c)      what they did that others wrote down, and what followed from it
      family(c)      who outlived them, and whom they buried
      alsoThen(c)    the years that the story has no room for
@@ -10,8 +10,9 @@ import { FAMILY_TAGS, lifeRecord } from "../world/chronicle.js";
 import { PROJECTS, ROOMS } from "../data/house.js";
 import { TELL, near, older } from "./lookback.js";
 import { money } from "../core/helpers.js";
+import { firstName } from "../core/text.js";
 
-const F = (n) => String(n || "").split(" ")[0], gone = (p) => !p || p.dead || p.alive === false, up = (t) => t.charAt(0).toUpperCase() + t.slice(1), list = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const F = (n) => firstName(n || ""), gone = (p) => !p || p.dead || p.alive === false, up = (t) => t.charAt(0).toUpperCase() + t.slice(1), list = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
 /* lines the Chronicle keeps for itself: a prize, a wound, a wedding that the story tells already */
 const SMALL = /^A deed of the age|Negotiations continue| meet, at \d|: [a-z -]+, \d+\.$|\bmarr(y|ies|ied)\b|\bis born\b|\bwas born\b|tomoe|has been raised to|makes (genin|chunin|jonin)/i;
 /* the Chronicle notes why as well; here the reason stands right above */
@@ -52,4 +53,5 @@ export function built(c) {
   const h = c.house || {}, o = [], rooms = [...new Set((h.log || []).filter((x) => x.by === c.name && ROOMS[x.id]).map((x) => ROOMS[x.id].n.replace(/^The /, "").toLowerCase()))]; if (rooms.length) o.push("At home you built the " + list(rooms) + ".");
   Object.entries(c.built || {}).forEach(([id, n]) => { const D = PROJECTS[id], d = ((h.proj || {}).done || {})[id]; if (D) o.push(up(D.n) + (d ? (d.by === c.name ? ", which you finished." : ", which the family finished.") : ", which is not finished. " + Math.round((n / D.need) * 100) + "% of it is your work.")); }); return o;
 }
-export const firstName = F;
+/* asked for by the pages that show the record */
+export { firstName };

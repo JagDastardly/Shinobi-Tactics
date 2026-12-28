@@ -8,7 +8,7 @@ import { P, cl, money, power, roll } from "../core/helpers.js";
 import { VILLAGE_FELL, VILLAGE_SAVED, snowStands } from "../data/founded.js";
 import { newsItem, rankLabel } from "../data/shinobi.js";
 import { chron } from "../world/chronicle.js";
-import { refresh } from "../core/made.js";
+import { ownPast, refresh } from "../core/made.js";
 import { moveHome } from "../core/home.js";
 import { push, realm } from "../clans/realm.js";
 import { note } from "../core/facts.js";
@@ -25,7 +25,7 @@ export function merge(c, L, how) {
   if (mine) { c.village = "kiri"; c.land = "Land of Water"; c.movedY = c.year; if (c.rank > 4) { c.rank = 4; c.rankName = rankLabel(c, 4); } c.standing = cl(Math.min(c.standing || 0, 45)); if (c.vil) c.vil = null; moveHome(c, "kiri"); }
   refresh(c); tell(c, t, mine); note(c, "snowgone", {}); if (mine) P(L, t + " You and your family live in Kirigakure now. People there call you the ones from the snow.", "b"); else if (c.homeland === "yuki") P(L, t + " It was the village that your family comes from.", "b");
 }
-const asked = (c, L, ok, good, bad) => { const S = (c.snow = c.snow || { bad: 0 }); if (ok) { S.good = (S.good || 0) + 1; P(L, good, "g"); if (S.good >= 2 || c.year >= END) saved(c, L, "Yukigakure has got through the war. Its stores of coal are full, and it stays where it is.", true); return; } S.bad += 1; P(L, bad + (S.bad < BAD ? " " + (S.bad === 1 ? "The people moved closer together, and got through this winter." : "The council says that the village cannot get through a third winter like this one.") : ""), "b"); if (S.bad >= BAD) { if (c.rank >= 6 && c.village === "yuki") { if (c.world && c.world.stability) c.world.stability.yuki = cl((c.world.stability.yuki || 50) - 25); S.bad = BAD - 1; } else merge(c, L); } };
+const asked = (c, L, ok, good, bad) => { const S = (c.snow = c.snow || { bad: 0 }); if (ok) { S.good = (S.good || 0) + 1; P(L, good, "g"); if (S.good >= 2 || c.year >= END) saved(c, L, "Yukigakure has made it through the war. Its stores of coal are full, and it stays where it is.", true); return; } S.bad += 1; P(L, bad + (S.bad < BAD ? " " + (S.bad === 1 ? "The people moved closer together, and got through this winter." : "The council says that the village cannot get through a third winter like this one.") : ""), "b"); if (S.bad >= BAD) { if (c.rank >= 6 && c.village === "yuki") { if (c.world && c.world.stability) c.world.stability.yuki = cl((c.world.stability.yuki || 50) - 25); S.bad = BAD - 1; } else merge(c, L); } };
 const here = (c) => c.village === "yuki";
 scenes({
   "snow:coal": { who: false, ok: (c) => ofSnow(c) && !c.snowEnd && snowStands(c), head: "YUKIGAKURE", t: "The Coal for the Winter",
@@ -38,9 +38,9 @@ scenes({
     ]; } },
 });
 onYear("Yukigakure in the war", (c, L) => {
-  if (c.watching || c.alive === false || c.noSnow || c.snowEnd || c.year < 957) return;
-  if (ofSnow(c)) { if (c.year > END + 12) { saved(c, L, "Yukigakure has got through the war and the years after it.", true); return; } if (c.age >= 6 && (c.snow || {}).y !== c.year && queueScene(c, "snow:coal", {})) c.snow = { bad: 0, ...(c.snow || {}), y: c.year }; return; }
+  if (c.watching || c.alive === false || c.noSnow || c.snowEnd || ownPast(c) || c.year < 957) return;
+  if (ofSnow(c)) { if (c.year > END + 12) { saved(c, L, "Yukigakure has made it through the war and the years after it.", true); return; } if (c.age >= 6 && (c.snow || {}).y !== c.year && queueScene(c, "snow:coal", {})) c.snow = { bad: 0, ...(c.snow || {}), y: c.year }; return; }
   if (c.year === 957) { newsItem(c, "Two of the three coal mines in the Land of Snow are empty. Yukigakure has asked its neighbors for help.", "THE VILLAGES"); return; }
   if (c.year < END) return; if (c.year > END) { c.snowEnd = "merged"; return; } /* it happened before this life could know about it */
-  const ally = ((c.rule || {}).allies || []).includes("yuki") || ((c.pacts || {}).yuki || 0) > c.year; if (ally && roll(70)) saved(c, L, "Yukigakure has got through the war, because its allies sent coal over the mountains.", c.rank >= 6); else merge(c, L);
+  const ally = ((c.rule || {}).allies || []).includes("yuki") || ((c.pacts || {}).yuki || 0) > c.year; if (ally && roll(70)) saved(c, L, "Yukigakure has made it through the war, because its allies sent coal over the mountains.", c.rank >= 6); else merge(c, L);
 });

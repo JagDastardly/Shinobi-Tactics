@@ -24,7 +24,7 @@ A2|F|Heavy Arm|tai 14 46 one1 soak,push ~Water|You fill an arm with water until 
 B1|F|Flow Past|always|You can move through tiles where enemies stand, and nothing can pin you to the ground.
 B2|F|Join the Water|buff 10 0 tile30 !water|You disappear into water on your own tile or next to you, and come out of any other water on the field.
 M|F|Wave|nin 38 44 line6 soak,push !wave ~Water|You turn into a wave that crosses up to six tiles. It carries everybody along, friends too, and leaves water behind. Your next turn comes later than usual.
-1|Y|Slip Through|-|Once a year you get into a guarded house as water, under the door, and bring back something small that is worth money. If you are in prison, you leave it that way.
+1|Y|Slip Through|-|Once a year you turn to water, run under the door of a guarded house, and bring back something small that is worth money. If you are in prison, you leave it that way.
 2|Y|Train with the Seven|-|Once a year you train with one of the Seven Swordsmen of Kirigakure. You learn a sword technique, and later you get better with every kind of blade.
 L1|F|Steam Double|buff 26 0 self !steam|You leave a hot copy of yourself on a tile next to you. When it is hit, it bursts, burns every enemy next to it and leaves mist. It works again after three turns.
 L2|Y|Leave a Copy|-|You leave a small copy of yourself in a well, where it stays cool. Once a year it tells you what it has heard. You learn something, or you can warn the village.
@@ -89,12 +89,12 @@ M|F|Perfect Form|always|Your techniques pass through your teammates without doin
 A1|F|Passing Hit|tai 8 28 dash3 !pass|You hit an enemy up to three tiles away while you run past them, and stop behind them.
 A2|F|Act First|always|You act before everybody else at the beginning of a fight.
 B1|F|Reach a Friend|always|Once in a fight, when an attack would knock out a teammate up to three tiles away, you take it in their place. It does half the damage to you.
-B2|F|Out of the Way|always|Once in a fight, when an area is hit in which you and a teammate next to you stand, you carry them out of it. Neither of you is hurt.
+B2|F|Out of the Way|always|Once in a fight, when an attack hits an area with you and a teammate next to you in it, you carry them out of it. Neither of you is hurt.
 C1|Y|Short Trips|-|You travel so fast that a mission leaves you time for something else. Every second year you get one more action.
 C2|Y|Two Places|-|Once a year you do a second job in another village and are paid for it.
 M|F|Too Fast to See|free 24 0 self !fast|Once in a fight no enemy can aim at you for two rounds. They can only hit you with a technique that covers an area.
 @Strength|How hard you hit and how much you can carry.|Destruction|Protection|Work
-0|F|Throw Objects|tai 0 26 one4 push !throw|You pick up a rock, a crate or a gravestone next to you and throw it at an enemy up to four tiles away. The tile where it was is free afterwards.
+0|F|Throw Objects|tai 0 26 one4 push !throw|You pick up a rock, a crate or a gravestone next to you and throw it at an enemy up to four tiles away. The tile where it was is free afterward.
 A1|F|Break Through|tai 6 0 tile1 !break|You run through a rock, a wall, a tree or crates next to you, and stand where they were. They are gone for the rest of the fight.
 A2|F|Break the Ground|tai 18 22 ring2 rattle !ground|You hit the ground so hard that everybody within two tiles falls down, friends too. They cannot move on their next turn, and neither can you.
 B1|F|Carry Somebody|always|You can carry somebody who has been knocked out without getting slower.
@@ -119,7 +119,8 @@ function how(t, id) {
 }
 export const TREES = {}; export const STEPS = {};
 const NUM = { two: 2, three: 3, four: 4, five: 5 };
-(T + CLAN_TREES + SHARED_TREES).trim().split("\n").forEach((l) => {
+/* a tree from its text. Families that players have made get theirs in the same way, when a life begins or is opened (clans/founding.js) */
+export const addTrees = (text) => text.trim().split("\n").forEach((l) => {
   if (!l.trim()) return; if (l[0] === "@") { const [n0, d, ...rest] = l.slice(1).split("|"), n = n0.replace(/^[%&]/, ""), lost = rest.find((x) => x[0] === "~"); TREES[n] = { n, d, styles: rest.filter((x) => x[0] !== "~"), lost: lost ? lost.slice(1) : null, steps: [], clan: !!lost, k: lost ? "clan" : n0[0] === "%" ? "release" : n0[0] === "&" ? "work" : "skill" }; how.tree = n; return; }
   const [p, w, n, h, d, said] = l.split("|"), tr = TREES[how.tree], id = tr.n + ":" + p, s = { id, tree: tr.n, p, w, n, d, how: w === "Y" ? null : how(h, id), g: p === "M" || p === "N" ? "B" : /2$/.test(p) || p === "L1" ? "C" : "D" };
   if (w === "Y" && said) { s.year = h; s.said = said.split("/"); }
@@ -127,11 +128,15 @@ const NUM = { two: 2, three: 3, four: 4, five: 5 };
   if (s.how && !quietly(s)) { const m = d.match(/again after (two|three|four|five) turns/); s.how.wait = /Once in a fight/.test(d) ? 99 : m ? NUM[m[1]] + 1 : 0; }
   tr.steps.push(s); STEPS[id] = s;
 });
+addTrees(T + CLAN_TREES + SHARED_TREES);
+export const shapeOf = (t) => { const [, a, r] = t.match(/^([a-z]+)(\d*)$/); return SHAPE[a](+r || 0); };
 /* the step before it. A mastery needs one finished style, and the second step of a lost style comes after the first */
 export const before = (id) => { const s = STEPS[id], t = s.tree + ":"; return s.p === "0" ? [] : s.p === "M" || s.p === "N" ? null : /^[ABCL]2$/.test(s.p) ? [t + s.p[0] + "1"] : s.p === "2" ? [t + "1"] : [t + "0"]; };
 export const SKILL_TREES = Object.keys(TREES).filter((n) => TREES[n].k === "skill");
 /* works by itself */
 export function quietly(s) { return typeof s.how === "string"; }
 export const STAT_OF = { Ninjutsu: "nin", Taijutsu: "tai", Genjutsu: "gen", Chakra: "cha", Control: "con", Speed: "spd", Strength: "str", Intellect: "int", Nara: "int", Hozuki: "nin", Kazekari: "con", Uchiha: "nin", Hyuga: "tai", Senju: "cha", Uzumaki: "cha", Akimichi: "str", Yamanaka: "gen", Inuzuka: "spd", Aburame: "con", Sarutobi: "nin", Hatake: "tai", Sabaku: "con", Yuki: "nin", Hoshigaki: "cha", Kaguya: "tai", Terumi: "nin", Yotsuki: "tai", Kurogane: "nin", Kamizuru: "con", Gansaku: "nin", Akabane: "nin", Kanagi: "str", Kazama: "spd", Suisho: "con", Doroki: "nin", Tsuchigumo: "con", Fire: "nin", Wind: "nin", Lightning: "nin", Earth: "nin", Water: "nin", Healer: "con", Sealer: "con", Blade: "tai", Fist: "str", Trapper: "int", Scout: "spd", Deceiver: "gen", Summoner: "cha", Teacher: "int", Speaker: "int", Trader: "int", Smith: "str", Archivist: "int", Artist: "int", Grower: "con", Monk: "con" };
+/* the ones that a player has made: what is known about them besides the steps */
+export const OWN_TREES = {};
 /* steps that only somebody with the eye of the clan can do */
 export const NEEDS_EYE = { "Uchiha:A1": 1, "Uchiha:B1": 1, "Uchiha:B2": 1, "Uchiha:M": 1, "Uchiha:L1": 1, "Uchiha:L2": 1 };

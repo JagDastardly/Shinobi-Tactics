@@ -6,7 +6,7 @@ import { chron } from "../world/chronicle.js";
 import { GEAR_BONUS, onYear } from "./registry.js";
 
 export const BYAKUGAN = [
-  { n: "First step", d: "You see chakra, and nearly all the way round you.", s: "Reads enemies well" },
+  { n: "First step", d: "You see chakra, and nearly all the way around you.", s: "Reads enemies well" },
   { n: "Second step", d: "You see the points where chakra leaves the body, and can hit them.", s: "Reads enemies better, +2 dodge", con: 55, age: 13, j: "Eight Trigrams Sixty-Four Palms" },
   { n: "Third step", d: "You see for miles, and through almost anything.", s: "Reads enemies best, +4 dodge", con: 75, age: 18, j: "Eight Trigrams Vacuum Palm" },
 ];

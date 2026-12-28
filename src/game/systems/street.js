@@ -11,9 +11,11 @@ import { folkBond, folkEnsure } from "../life/folk.js";
 import { eraOf } from "../data/shinobi.js";
 import { chron } from "../world/chronicle.js";
 import { GEAR_BONUS, onHeir, onYear, provide } from "./registry.js";
+import { free } from "../core/leads.js";
 import { queueScene, scenes } from "./scenes.js";
+import { firstName } from "../core/text.js";
 
-const F = (n) => String(n || "").split(" ")[0];
+const F = (n) => firstName(n || "");
 export const noClan = (c) => (c.clan === "Civilian-born" || !c.clan) && !c.myClan;
 /* whose story this is: somebody without a clan, or somebody who had none until the last step */
 export const onStreet = (c) => !c.canonId && !c.rogue && !eraOf(c).hideVillages && (noClan(c) || !!(c.street && c.street.end));
@@ -22,7 +24,7 @@ export const TRADES = {
   smith: { n: "Tool mending", d: "You mend blades and kitchen knives in the evening.", gives: "Your own weapons and armor are always in good order: a little more defense in every fight, and " + money(6000) + " a year.", y: 6000 },
   market: { n: "A market stall", d: "Twice a week you sell what other people bring you.", gives: money(18000) + " a year.", y: 18000 },
   herbs: { n: "Herbs and bandages", d: "You sell herbs, and you know what each of them is for.", gives: "+5 health every year, and " + money(7000) + ".", y: 7000, h: 5 },
-  letters: { n: "Letters", d: "You read and write letters for people who cannot.", gives: "+1 Intellect every second year, and " + money(7000) + " a year. You hear about everything first.", y: 7000, i: 1 },
+  letters: { n: "Letters", d: "You read and write letters for people who cannot.", gives: "You become a little cleverer every second year, and earn " + money(7000) + " a year. You hear about everything first.", y: 7000, i: 1 },
 };
 GEAR_BONUS.push((c, stat) => (stat === "def" && c.street && c.street.trade === "smith" ? 2 : 0));
 export const STEPS = [
@@ -47,7 +49,7 @@ onYear("a life with no clan", (c, L) => {
   if (c.alive === false || !onStreet(c)) return; if (c.age < 12 && !c.street) return; const s = street(c), T = TRADES[s.trade];
   if (T) { c.ryo += T.y; if (T.h) c.health = cl(c.health + T.h); if (T.i && c.age % 2 === 0) c.stats.int = cl(c.stats.int + 1); }
   if (s.teach && !s.end && c.year - s.teach.y >= 5 && roll(45)) teachOne(c, L);
-  if (c.rank < 2 || s.y === c.year) return; const go = (k, d) => { if (queueScene(c, "street:" + k, d || {})) s.y = c.year; };
+  if (c.rank < 2 || s.y === c.year || (free(c) && s.step < 3)) return; const go = (k, d) => { if (queueScene(c, "street:" + k, d || {})) s.y = c.year; };
   if (s.step === 0 && (c.spouse || c.age >= 30)) s.step = 1; if (s.step === 0 && c.age >= 12 && people(c, 1).length) return go("room"); if (s.step === 1 && c.age >= 14 && c.year - s.y >= 2 && clansFor(c).length) return go("teacher"); if (s.step === 1 && c.age >= 21) s.step = 2;
   if (s.step === 2 && c.age >= 18 && c.year - s.y >= 2) return go("trade");
   if (s.step === 3 && c.age >= 20 && c.year - s.y >= 2) { const l = ["fire", "shop", "child"].filter((k) => !s.seen[k]); if (l.length && roll(40)) return go(pick(l)); if (!l.length) s.step = 4; }
@@ -59,11 +61,11 @@ const helper = (c) => people(c, 9).filter((f) => f.bond >= 40).length;
 const fireOdds = (c) => Math.round(cl(35 + (c.stats.spd || 0) * 0.35 + helper(c) * 6, 20, 95)), childOdds = (c) => Math.round(cl(35 + (c.stats.int || 0) * 0.4 + helper(c) * 5, 20, 95));
 const did = (c, k, ok) => { const s = street(c); s.seen[k] = ok ? 2 : 1; if (ok) s.helped += 1; s.y = c.year; if (Object.keys(s.seen).length >= 3) s.step = 4; };
 scenes({
-  "street:room": { who: false, ok: (c) => !c.spouse && c.age < 30, head: "YOUR STREET", t: "A room of your own", d: () => "You earn your own money now, and there is a room free above the lamp shop. The landlady wants somebody from the street to vouch for you, because you have no clan that would pay if you do not. Whom do you ask?",
+  "street:room": { who: false, kage: false, ok: (c) => !c.spouse && c.age < 30, head: "YOUR STREET", t: "A room of your own", d: () => "You earn your own money now, and there is a room free above the lamp shop. The landlady wants somebody from the street to vouch for you, because you have no clan that would pay if you do not. Who do you ask?",
     a: (c) => people(c, 3).map((f) => ({ t: f.name, s: JOB[f.role] ? up(JOB[f.role]) + ". They will look out for you from now on" : "They will look out for you from now on", e: (x, L) => { const s = street(x); s.who = f.id; s.room = x.year; folkBond(x, f.role, 22); step(x, 1); x.ryo = Math.max(0, x.ryo - 1500); P(L, F(f.name) + ", who " + JOB[f.role] + ", vouched for you, and you moved into the room above the lamp shop. The first rent was " + money(1500) + ".", "g"); } })) },
-  "street:teacher": { who: false, head: "AFTER TRAINING", t: "Somebody has been watching you train", d: (c) => "You train alone, because you have nobody at home who could show you anything. Three people have noticed. Each of them belongs to a clan, and each has offered to teach you something that their family normally keeps to itself. You can only learn from one of them.",
+  "street:teacher": { who: false, kage: false, head: "AFTER TRAINING", t: "Somebody has been watching you train", d: (c) => "You train alone, because you have nobody at home who could show you anything. Three people have noticed. Each of them belongs to a clan, and each has offered to teach you something that their family normally keeps to itself. You can only learn from one of them.",
     a: (c) => clansFor(c).map((x) => { const g = (x.n.length + c.birthYear) % 2 ? "f" : "m", n = shows(c, x.n)[0]; return { t: "Learn from the " + x.n, s: "First: " + n, e: (q, L) => { const s = street(q); s.teach = { n: F(randName(g)) + " " + x.n, g, clan: x.n, got: [], y: q.year }; step(q, 2); P(L, s.teach.n + " has begun to teach you in the evenings. " + (g === "f" ? "Her" : "His") + " family does not know about it yet.", "g"); teachOne(q, L); } }; }) },
-  "street:trade": { who: false, head: "YOUR STREET", t: "Work beside the missions", d: (c) => "Missions do not come every week, and the rent does. " + (sayer(c) ? F(sayer(c).name) + " says that everybody on the street can do a second thing, and asks what yours is going to be." : "Everybody on the street can do a second thing. What is yours going to be?") + (street(c).from ? " Your parent's tools are still there." : ""),
+  "street:trade": { who: false, kage: false, head: "YOUR STREET", t: "Work beside the missions", d: (c) => "Missions do not come every week, and the rent does. " + (sayer(c) ? F(sayer(c).name) + " says that everybody on the street can do a second thing, and asks what yours is going to be." : "Everybody on the street can do a second thing. What is yours going to be?") + (street(c).from ? " Your parent's tools are still there." : ""),
     a: (c) => Object.entries(TRADES).map(([k, T]) => ({ t: T.n + (street(c).from === k ? " (like your parent)" : ""), s: T.gives, e: (x, L) => { const s = street(x), like = s.from === k; s.trade = k; step(x, 3); P(L, T.d + (like ? " You learned it as a child, and customers of your parent have come back to you." : " It took you a few months until anybody paid for it."), "g"); if (like) { x.ryo += 15000; x.standing = cl(x.standing + 3); } } })) },
   "street:fire": { who: false, head: "AT NIGHT", t: "The lamp shop is on fire", d: () => "The lamp shop below your room is burning, and there is oil in the cellar. The landlady is outside. Her father is not.",
     a: (c) => [{ t: "Go in and get him", s: fireOdds(c) + "% that you both come out unhurt. The people you know on the street make it likelier", e: (x, L) => { const o = fireOdds(x); if (roll(o)) { x.standing = cl(x.standing + 4); did(x, "fire", 1); P(L, "You carried the landlady's father out through the back. Half of the street stood there with buckets, and by morning only the shop was gone. They built it up again together, and you did not pay rent that year.", "g"); } else { x.health = cl(x.health - 24, 5); did(x, "fire", 1); P(L, "You got the landlady's father out, but the stairs came down behind you. You have burns on both arms: −24 health. The whole street came to visit you in the hospital.", "n"); } } },

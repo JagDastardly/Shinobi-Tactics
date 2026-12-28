@@ -1,5 +1,6 @@
 /* Clan goals (data/goals.js). What has been done belongs to the family, and goes on in the next life.
      c.goal = { id, way: which of the WAYS a clan without a goal of its own has chosen, step, put, by: { step: name }, tries, got: [skills], sum: { … }, eased, done, life } */
+import { fromStore } from "../core/american.js";
 import { P, cl, money, pick, roll } from "../core/helpers.js";
 import { MOVES } from "../data/jutsu.js";
 import { WHO } from "../data/who.js";
@@ -14,7 +15,7 @@ import { onHeir, onYear } from "./registry.js";
 export const hasClan = (c) => !!c.clan && c.clan !== "Civilian-born" && c.clan !== "Otsutsuki";
 /* finished goals open something for later lives, whoever they belong to */
 const OPEN = "shinobiLife.openings.v1"; let mem = {};
-export function openings() { try { const v = JSON.parse(localStorage.getItem(OPEN) || "null"); if (v && typeof v === "object") return v; } catch (e) { /* a private window */ } return mem; }
+export function openings() { try { const v = fromStore(localStorage.getItem(OPEN) || "null"); if (v && typeof v === "object") return v; } catch (e) { /* a private window */ } return mem; }
 export function openFor(id, by, y) { mem = { ...openings(), [id]: { by, y } }; try { localStorage.setItem(OPEN, JSON.stringify(mem)); } catch (e) { /* kept while the page is open */ } }
 
 export function goalOf(c) { if (!hasClan(c)) return null; const G = c.goal || {}; const own = !c.myClan && GOALS[c.clan]; const D = own || WAYS[G.way]; return D ? { D, G, id: own ? c.clan : "way:" + G.way } : { D: null, G, id: null }; }

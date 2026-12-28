@@ -28,7 +28,7 @@ export function LastWords({ game }) {
         {!words.includes(w.words) && opt(true, "own", "“" + w.words + "”", null, () => {})}</div>
       <form className="lw-own" onSubmit={(e) => { e.preventDefault(); const t = own.trim(); if (t) { set({ words: t }); setOwn(""); } }}>
         <input value={own} onChange={(e) => setOwn(e.target.value)} maxLength={160} aria-label="Your own last words" placeholder="Or say it in your own words" style={{ background: T.ink, border: "1px solid " + T.line, color: T.text }} />
-        <button type="submit" disabled={!own.trim()} style={{ background: T.panel2, border: "1px solid " + T.gold + "88", color: T.gold }}>Say it</button>
+        <button type="submit" disabled={!own.trim()} data-hint={own.trim() ? undefined : "Say it|Write something into the field first."} style={{ background: T.panel2, border: "1px solid " + T.gold + "88", color: T.gold }}>Say it</button>
       </form>
       {fold("Something unfinished", w.oath ? OATHS[w.oath].t(c) : "You ask them for nothing", "oath", <div className="lw-list">{oathsFor(c).map((k) => opt(w.oath === k, k, OATHS[k].t(c), null, () => set({ oath: k })))}
         {opt(w.oath === null, "none", "Ask them for nothing", null, () => set({ oath: null }))}</div>)}

@@ -3,6 +3,7 @@
 import { TERRAIN, alive, at, dist, free, near, stand } from "./board.js";
 import { cl, roll } from "../core/helpers.js";
 import { aimAt } from "../data/aims.js";
+import { firstName } from "../core/text.js";
 
 const note = (b, t, k) => b.log.push({ t, k: k || "n" });
 const pop = (b, u, text) => { b.seq += 1; b.fx.push({ n: b.seq, id: u.id, x: u.x, y: u.y, text, kind: "word" }); };
@@ -18,7 +19,7 @@ export const WEATHER = {
   fog: { n: "Fog", d: "Nobody can see further than four tiles, so nobody can aim further either.", nat: {}, see: 4 },
   heat: { n: "Dry heat", d: "Fire is stronger, and water is weaker.", nat: { Fire: 1.12, Water: 0.86 } },
 };
-const SKY = { forest: [["rain", 20], ["fog", 8]], bridge: [["fog", 26], ["rain", 16]], street: [["rain", 18]], roofs: [["rain", 18], ["storm", 10]], canyon: [["heat", 18], ["sand", 10]], desert: [["sand", 28], ["heat", 20]], snow: [["snow", 55]], marsh: [["fog", 28], ["rain", 22]], harbour: [["rain", 20], ["fog", 16], ["storm", 8]], tower: [["storm", 16]], trench: [["rain", 36], ["fog", 10]], shrine: [["fog", 10], ["snow", 10]], crater: [["heat", 12]], graves: [["fog", 36], ["rain", 18]], gate: [["rain", 14]], bamboo: [["rain", 24], ["fog", 12]], ford: [["rain", 28], ["fog", 10]], alley: [["rain", 26]], ferry: [["fog", 26], ["rain", 14]], temple: [["rain", 14], ["fog", 8]], lake: [["snow", 50]], valley: [["rain", 20], ["fog", 6]], square: [["rain", 18]], lines: [["rain", 34], ["fog", 8]], ruins: [["heat", 12], ["storm", 8]], estate: [["rain", 14]], gorge: [["heat", 14], ["sand", 8]] };
+const SKY = { forest: [["rain", 20], ["fog", 8]], bridge: [["fog", 26], ["rain", 16]], street: [["rain", 18]], roofs: [["rain", 18], ["storm", 10]], canyon: [["heat", 18], ["sand", 10]], desert: [["sand", 28], ["heat", 20]], snow: [["snow", 55]], marsh: [["fog", 28], ["rain", 22]], harbor: [["rain", 20], ["fog", 16], ["storm", 8]], tower: [["storm", 16]], trench: [["rain", 36], ["fog", 10]], shrine: [["fog", 10], ["snow", 10]], crater: [["heat", 12]], graves: [["fog", 36], ["rain", 18]], gate: [["rain", 14]], bamboo: [["rain", 24], ["fog", 12]], ford: [["rain", 28], ["fog", 10]], alley: [["rain", 26]], ferry: [["fog", 26], ["rain", 14]], temple: [["rain", 14], ["fog", 8]], lake: [["snow", 50]], valley: [["rain", 20], ["fog", 6]], square: [["rain", 18]], lines: [["rain", 34], ["fog", 8]], ruins: [["heat", 12], ["storm", 8]], estate: [["rain", 14]], gorge: [["heat", 14], ["sand", 8]] };
 const LAND = { ame: ["rain", 40], kiri: ["fog", 25], suna: ["sand", 20], yuki: ["snow", 40] };
 export function weatherFor(map, vid) { const l = SKY[map]; if (!l) return null; if (LAND[vid] && roll(LAND[vid][1])) return LAND[vid][0]; let x = Math.random() * 100; for (const [k, n] of l) { x -= n; if (x < 0) return k; } return null; }
 export const skyOf = (b) => WEATHER[b.weather] || null;
@@ -54,7 +55,7 @@ export function bind(b, u, d) {
 
 /* ---------- why you are here ---------- */
 /* what the banner says. Bringing the leader down still ends any of them */
-const first = (b) => b.quest.name.split(" ")[0];
+const first = (b) => firstName(b.quest.name);
 export const QUESTS = {
   hold: { n: "Hold out", t: (b) => "hold out, turn " + Math.min(b.quest.until, Math.max(1, b.turn)) + " of " + b.quest.until, say: (b) => "You do not have to win this. Hold out for " + b.quest.until + " turns, and help will be here.", end: "Help has arrived, and the enemies leave.", done: "You held out until help came", left: () => "" },
   escape: { n: "Get through", t: () => "get to the far edge", say: () => "You already have what you came for, and it is heavy. Get to the far edge of the field.", end: "You are past them, and they cannot catch up with you.", done: "You got through with what you came for", left: () => "Nobody is left to stop you on your way out." },
@@ -88,7 +89,7 @@ export function questPull(b, u, n) {
   if (q.k === "rescue") { const v = b.units.find((x) => x.id === q.id); if (u.carry === v.id) s += n.y * 8 + (n.y === b.h - 1 ? 300 : 0); else if (!v.held && u.hero) s -= dist(n, v) * 4; }
   return s;
 }
-/* what the log says about it afterwards. Nothing if there was no more to it than the fight */
+/* what the log says about it afterward. Nothing if there was no more to it than the fight */
 export function questSaid(b) {
   const q = b.quest; if (!q) return null; const a = q.aim || {}; if (b.how === "lost") return a.lost || q.name + " was killed while you were trying to protect them";
   if (!b.win) return null; if (b.how === q.k) return a.done || (q.k === "rescue" ? "You brought " + q.name + " home" : QUESTS[q.k].done);

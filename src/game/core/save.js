@@ -5,7 +5,10 @@
    - a save that cannot be written tells the player (onSaveTrouble) */
 import "../ui/pieces.jsx"; /* load order: keep this line first */
 import { migrate } from "./migrate.js";
+import { fromStore } from "./american.js";
 import { isPacked, pack, unpack } from "./pack.js";
+/* a stored life. The first four Raikage have another spelling since 23: "A the Third" looked like a mistake */
+const readLife = (raw) => fromStore(unpack(raw).replace(/\bA the (Second|Third|Fourth)\b/g, "Ay the $1").replace(/"name":"A"/g, '"name":"Ay the First"'));
 
 export const SAVE_KEY = "shinobiLife.save.v1";
 
@@ -38,7 +41,7 @@ function setTrouble(t) { if ((trouble && trouble.k) === (t && t.k)) return; trou
 function parse(raw) {
   if (!raw) return null;
   try {
-    const s = JSON.parse(unpack(raw));
+    const s = readLife(raw);
     if (!s || typeof s !== "object" || !s.c || typeof s.c.name !== "string" || !s.c.stats) return null;
     return { ...migrate({ c: s.c, log: Array.isArray(s.log) ? s.log : [] }), at: s.at || 0 };
   } catch (e) { return null; }
@@ -64,7 +67,7 @@ export function slotList() {
     const raw = get(keyOf(n));
     if (!raw) return { n, empty: true, active: n === slot };
     try {
-      const c = JSON.parse(unpack(raw)).c;
+      const c = readLife(raw).c;
       return { n, active: n === slot, name: c.name, age: c.age, year: c.year, rank: c.rankName, village: c.village, rogue: !!c.rogue, alive: c.alive !== false, gens: (c.lineage || []).length + 1, kb: Math.round(raw.length / 1024) };
     } catch (e) { return { n, active: n === slot, damaged: true }; }
   });
@@ -72,7 +75,7 @@ export function slotList() {
 
 /* the same, with the life itself, for the front page: it draws the people and says when they were last played */
 export function livesList() {
-  return SLOTS.map((n) => { const raw = get(keyOf(n)); if (!raw) return { n, empty: true }; try { const s = JSON.parse(unpack(raw)), c = s.c; return { n, c, at: typeof s.at === "number" ? s.at : 0, name: c.name, age: c.age, year: c.year, rank: c.rankName, village: c.village, rogue: !!c.rogue, alive: c.alive !== false, gens: (c.lineage || []).length + 1 }; } catch (e) { return { n, damaged: true }; } });
+  return SLOTS.map((n) => { const raw = get(keyOf(n)); if (!raw) return { n, empty: true }; try { const s = readLife(raw), c = s.c; return { n, c, at: typeof s.at === "number" ? s.at : 0, name: c.name, age: c.age, year: c.year, rank: c.rankName, village: c.village, rogue: !!c.rogue, alive: c.alive !== false, gens: (c.lineage || []).length + 1 }; } catch (e) { return { n, damaged: true }; } });
 }
 /* whether this tab is in the middle of a life: a reload goes back to it, a new visit starts at the front page */
 const IN_KEY = "shinobiLife.in";
@@ -133,7 +136,7 @@ export const rawSave = () => get(keyOf(slot));
 
 /* ---------- preferences ---------- */
 export function loadPrefs() {
-  try { const raw = localStorage.getItem(PREFS_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  try { const raw = localStorage.getItem(PREFS_KEY); return raw ? fromStore(raw) : null; } catch (e) { return null; }
 }
 
 export function writePrefs(p) { put(PREFS_KEY, JSON.stringify(p)); }

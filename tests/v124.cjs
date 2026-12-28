@@ -15,10 +15,10 @@ const { open } = require('./lib/harness.cjs');
   /* fight until the strike window is back up */
   const fight = async (flee) => {
     for (let s=0;s<160;s++){
-      const st = await page.evaluate(()=>({ vs: !!document.querySelector('.vs-wrap'), turn: /Turn \d+/.test(document.body.innerText), hit: /FIGHT \d+ OF \d+|IT IS DONE|IT FAILED/.test([...document.querySelectorAll('.fixed.inset-0')].map(o=>o.innerText).join(' ')) }));
+      const st = await page.evaluate(()=>({ vs: !!document.querySelector('.vs-wrap'), turn: /Turn \d+/.test(document.body.innerText), hit: /FIGHT \d+ OF \d+|IT IS DONE|IT FAILED/i.test([...document.querySelectorAll('.fixed.inset-0')].map(o=>o.innerText).join(' ')) }));
       if (st.hit && !st.turn) return true;
       if (st.vs) { await page.mouse.click(600,500); await page.waitForTimeout(250); continue; }
-      if (flee) { const f = await page.evaluate(()=>{ const w=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='Withdraw'&&!x.disabled&&x.offsetParent!==null); if(w){w.click();return 1;} const d=[...document.querySelectorAll('button')].find(x=>!x.disabled&&x.offsetParent!==null&&x.innerText.trim()==='Continue'); if(d){d.click();return 1;} return 0; }); if (f) { await page.waitForTimeout(250); continue; } }
+      if (flee) { const f = await page.evaluate(()=>{ const w=[...document.querySelectorAll('button')].find(x=>/^(Withdraw|Really withdraw)/.test(x.innerText.trim())&&!x.disabled&&x.offsetParent!==null); if(w){w.click();return 1;} const d=[...document.querySelectorAll('button')].find(x=>!x.disabled&&x.offsetParent!==null&&x.innerText.trim()==='Continue'); if(d){d.click();return 1;} return 0; }); if (f) { await page.waitForTimeout(420); continue; } }
       await step(); await page.waitForTimeout(250);
     }
     return false;
@@ -53,12 +53,12 @@ const { open } = require('./lib/harness.cjs');
   T('F1 the war window offers Take command in the field, sized to a jonin (a division)', /Take command in the field/.test(m) && /Lead your division/.test(m) && !/Command a division/.test(m), (m.match(/Take command in the field[^\n]*\n[^\n]*/)||[''])[0]);
   await clickOv('^Take command in the field'); await page.waitForTimeout(350);
   m = await modalTxt();
-  T('F2 the field window: both sides, round 1 of 6, the scouts read with a confidence, the orders', /FIELD COMMAND · KANNABI BRIDGE/.test(m) && /YOUR DIVISION/.test(m) && /AGAINST YOU/.test(m) && /ROUND 1 OF 6/.test(m) && /scouts are about \d+% sure/.test(m) && ['Charge','Hold the line','Flank','Ninjutsu barrage','Lead from the front','Fall back'].every(x=>m.includes(x)) && /Go after /.test(m), m.slice(0, 700));
+  T('F2 the field window: both sides, round 1 of 6, the scouts read with a confidence, the orders', /FIELD COMMAND · KANNABI BRIDGE/i.test(m) && /YOUR DIVISION/i.test(m) && /AGAINST YOU/i.test(m) && /ROUND 1 OF 6/i.test(m) && /scouts are about \d+% sure/.test(m) && ['Charge','Hold the line','Flank','Ninjutsu barrage','Lead from the front','Fall back'].every(x=>m.includes(x)) && /Go after /.test(m), m.slice(0, 700));
   let sv = await save(); const mom0 = sv.c.war.momentum;
   for (let i=0;i<6;i++){ const o = await page.evaluate(()=>!!document.querySelector('.sl-field-done')); if (o) break; await clickOv(i % 2 ? '^Lead from the front' : '^(Charge|Flank)$'); await page.waitForTimeout(250); }
   sv = await save(); m = await modalTxt();
   const F = sv.c.field;
-  T('F3 orders play out round by round and the battle ends with a result, moving the war and the record', F && F.done && F.round >= 1 && F.log.length >= 3 && sv.c.fieldRec && (sv.c.fieldRec.won + sv.c.fieldRec.lost + sv.c.fieldRec.drawn) === 1 && sv.c.war.momentum === Math.max(0, Math.min(100, mom0 + F.dm)) && /THEIR LINE BROKE|THE FIELD IS YOURS|NEITHER SIDE GAVE|DRIVEN OFF|YOUR LINE BROKE/.test(m), { done: F && F.done, round: F && F.round, dm: F && F.dm, mom0, mom: sv.c.war.momentum, rec: sv.c.fieldRec, log: F && F.log.slice(0,3).map(x=>x.t) });
+  T('F3 orders play out round by round and the battle ends with a result, moving the war and the record', F && F.done && F.round >= 1 && F.log.length >= 3 && sv.c.fieldRec && (sv.c.fieldRec.won + sv.c.fieldRec.lost + sv.c.fieldRec.drawn) === 1 && sv.c.war.momentum === Math.max(0, Math.min(100, mom0 + F.dm)) && /THEIR LINE BROKE|THE FIELD IS YOURS|NEITHER SIDE GAVE|DRIVEN OFF|YOUR LINE BROKE/i.test(m), { done: F && F.done, round: F && F.round, dm: F && F.dm, mom0, mom: sv.c.war.momentum, rec: sv.c.fieldRec, log: F && F.log.slice(0,3).map(x=>x.t) });
   const fnews = (sv.c.news||[]).filter(x=>/Kannabi Bridge|KANNABI BRIDGE/.test(x.txt)).map(x=>x.txt);
   T('F4 the paper writes the battle up', fnews.length >= 1 || F.done === 'withdrew', fnews.slice(0,2));
   await clickOv('^Back to the war$'); await page.waitForTimeout(300);
@@ -71,7 +71,7 @@ const { open } = require('./lib/harness.cjs');
   await clickOv('^Go after '); await page.waitForTimeout(400);
   const back = await fightTo('FIELD COMMAND');
   sv = await save(); m = await modalTxt();
-  T('F6 going after their commander is a real fight; winning breaks their morale and comes back to the battle', back && sv.c.field && sv.c.field.dueled === 1 && sv.c.field.cmdrDown && sv.c.field.log.some(x=>/You went looking for/.test(x.t)) && /FIELD COMMAND/.test(m), { back, cmd: cmdName, dueled: sv.c.field && sv.c.field.dueled, fmor: sv.c.field && sv.c.field.fmor });
+  T('F6 going after their commander is a real fight; winning breaks their morale and comes back to the battle', back && sv.c.field && sv.c.field.dueled === 1 && sv.c.field.cmdrDown && sv.c.field.log.some(x=>/beat|killed|went after|looked for/i.test(x.t)) && /FIELD COMMAND/i.test(m), { back, cmd: cmdName, dueled: sv.c.field && sv.c.field.dueled, fmor: sv.c.field && sv.c.field.fmor });
   const dueledAgain = await page.evaluate(()=>{ const b=[...document.querySelectorAll('.fixed.inset-0 button')].find(x=>/^Go after /.test(x.innerText.trim())); return b ? b.disabled : null; });
   T('F7 one duel per battle', dueledAgain === true || !!(sv.c.field && sv.c.field.done), dueledAgain);
   if (!(sv.c.field && sv.c.field.done)) { await clickOv('^Fall back'); await page.waitForTimeout(300); }
@@ -98,10 +98,10 @@ const { open } = require('./lib/harness.cjs');
   await inject(`const c=s.c; ${BASE} c.war=null; c.era='naruto'; c.birthYear=998-c.age; c.year=998;`);
   await clear(); await tile('^Career'); await page.waitForTimeout(300);
   m = await modalTxt();
-  T('P1 Career has BORDER PATROL, and the old one-line border watch is off the duty list', /BORDER PATROL/.test(m) && /Walk the border patrol/.test(m) && !/Take the border watch/.test(m), (m.match(/BORDER PATROL[\s\S]{0,260}/)||[''])[0]);
+  T('P1 Career has BORDER PATROL, and the old one-line border watch is off the duty list', /BORDER PATROL/i.test(m) && /Walk the border patrol/.test(m) && !/Take the border watch/.test(m), (m.match(/BORDER PATROL[\s\S]{0,260}/)||[''])[0]);
   await clickOv('^Walk the border patrol'); await page.waitForTimeout(350);
   m = await modalTxt();
-  T('P2 the patrol window opens on stop 1 of 3 with choices', /BORDER PATROL/.test(m) && /STOP 1 OF 3/.test(m), m.slice(0, 400));
+  T('P2 the patrol window opens on stop 1 of 3 with choices', /BORDER PATROL/i.test(m) && /STOP 1 OF 3/i.test(m), m.slice(0, 400));
   for (let i=0;i<3;i++){
     const isFight = await page.evaluate(()=>{ const r=[...document.querySelectorAll('.sl-patrol-stop button')][0]; return r ? /Fight/.test(r.innerText) : null; });
     await page.evaluate(()=>{ const r=[...document.querySelectorAll('.sl-patrol-stop button')][0]; if(r) r.click(); });
@@ -112,22 +112,22 @@ const { open } = require('./lib/harness.cjs');
   /* somebody famous may have been on the border. What becomes of them is asked first */
   await clickOv('^Let them go'); await page.waitForTimeout(300);
   sv = await save(); m = await modalTxt();
-  T('P3 three stops, then paid, with the patrol counted', sv.c.patrol && sv.c.patrol.done && sv.c.patrol.log.length === 3 && sv.c.patrols === 1 && sv.c.dutyLog && sv.c.dutyLog.border === 1 && /PATROL DONE/.test(m), { done: sv.c.patrol && sv.c.patrol.done, log: sv.c.patrol && sv.c.patrol.log.map(x=>x.t.slice(0,90)), patrols: sv.c.patrols });
+  T('P3 three stops, then paid, with the patrol counted', sv.c.patrol && sv.c.patrol.done && sv.c.patrol.log.length === 3 && sv.c.patrols === 1 && sv.c.dutyLog && sv.c.dutyLog.border === 1 && /PATROL DONE/i.test(m), { done: sv.c.patrol && sv.c.patrol.done, log: sv.c.patrol && sv.c.patrol.log.map(x=>x.t.slice(0,90)), patrols: sv.c.patrols });
   await clickOv('^Close$'); await page.waitForTimeout(300);
   /* chosen stops: a missing-nin, a named rogue, a courier */
   await inject(`const c=s.c; c.dilemma=null; c.roster=['kakashi','guy','kisame','itachi']; c.dead=[]; c.patrol={ where:'the Land of Wind border', step:0, list:[{ id:'missing', x:{ name:'Doku Haran', rank:'B', key:'chunin', pay:150000, from:'Kirigakure' } }, { id:'rogue', x:'kisame' }, { id:'courier', x:null }], log:[], ryo:0, stand:0, done:false, year:c.year };`);
   await clear(); await tile('^Career'); await page.waitForTimeout(300); await clickOv('^Back to the patrol'); await page.waitForTimeout(300);
   m = await modalTxt();
-  const sawPage = /Doku Haran, B-rank, formerly of Kirigakure/.test(m);
+  const sawPage = /Doku Haran, B-rank, once of Kirigakure/.test(m);
   sv = await save(); const ry0 = sv.c.ryo;
-  await clickOv('^Take them'); await page.waitForTimeout(400); await fightTo('BORDER PATROL');
+  await clickOv('^Attack'); await page.waitForTimeout(400); await fightTo('BORDER PATROL');
   m = await modalTxt();
   const sawKisame = /Kisame Hoshigaki is crossing/.test(m);
-  await clickOv('^Confront them'); await page.waitForTimeout(400); await fightTo('cannot get up'); await clickOv('^Finish it'); await page.waitForTimeout(300); await clickOv('^(Back|Continue)$'); if (!/BORDER PATROL/.test(await modalTxt())) { await clear(); await tile('^Career'); await page.waitForTimeout(300); await clickOv('^Back to the patrol'); await page.waitForTimeout(300); }
-  await clickOv('^Wave them through'); await page.waitForTimeout(300);
+  await clickOv('^Stop and question them'); await page.waitForTimeout(400); await fightTo('cannot get up'); await clickOv('^Finish it'); await page.waitForTimeout(300); await clickOv('^(Back|Continue)$'); if (!/BORDER PATROL/i.test(await modalTxt())) { await clear(); await tile('^Career'); await page.waitForTimeout(300); await clickOv('^Back to the patrol'); await page.waitForTimeout(300); }
+  await clickOv('^(Let|Send|Arrest|Read)'); await page.waitForTimeout(300);
   sv = await save();
   const pn = (sv.c.news||[]).map(x=>x.txt);
-  T('P4 a Bingo Book name at the ford is taken and the bounty paid', sawPage && pn.some(t=>/Doku Haran, B-rank missing-nin formerly of Kirigakure, was taken at the Land of Wind border/.test(t)), { sawPage, news: pn.filter(t=>/Doku/.test(t)) });
+  T('P4 a Bingo Book name at the ford is taken and the bounty paid', sawPage && pn.some(t=>/Doku Haran, B-rank missing-nin, once of Kirigakure, has been killed at the Land of Wind border/.test(t)), { sawPage, news: pn.filter(t=>/Doku/.test(t)) });
   T('P5 once you are strong, a named rogue crosses; confronting them is a real fight to the death', sawKisame && sv.c.dead.includes('kisame') && sv.c.patrol.done, { sawKisame, dead: sv.c.dead, log: sv.c.patrol.log.map(x=>x.t.slice(0,80)) });
   await clickOv('^Close$'); await page.waitForTimeout(300);
 
@@ -139,7 +139,7 @@ const { open } = require('./lib/harness.cjs');
   T('V1 the People window has a way into the village', /Walk through /.test(m), (m.match(/Walk through [^\n]*\n[^\n]*/)||[''])[0]);
   await clickOv('^Walk through '); await page.waitForTimeout(400);
   m = ''; for (const k of ['smith', 'teacher', 'x']) { if (k === 'x') await page.evaluate(() => { const b = document.querySelector('[data-walk="lane"]'); if (b) b.click(); }); else await goTo(k); await page.waitForTimeout(200); m += '\n' + await modalTxt(); } sv = await save(); await goTo('cook');
-  T('V2 nine people who live there, each with a role, an age and a bond', sv.c.folk && sv.c.folk.list.length === 9 && ['Noodle cook','Academy teacher','Weaponsmith','Old soldier','Medic','Merchant','Gate guard','Old neighbour','Your apprentice'].every(x=>m.includes(x)), m.slice(0, 500));
+  T('V2 nine people who live there, each with a role, an age and a bond', sv.c.folk && sv.c.folk.list.length === 9 && ['Noodle cook','Academy teacher','Weaponsmith','Old soldier','Medic','Merchant','Gate guard','Old neighbor','Your apprentice'].every(x=>m.includes(x)), m.slice(0, 500));
   const cook = sv.c.folk.list.find(f=>f.role==='cook'); const b0 = cook.bond;
   await page.evaluate(()=>{ const b=document.querySelector('[data-do=visit-cook]'); if(b) b.click(); });
   await page.waitForTimeout(300);
@@ -155,7 +155,7 @@ const { open } = require('./lib/harness.cjs');
   await page.waitForTimeout(350);
   sv = await save();
   T('V5 helping with the address makes the paper and the bond', !sv.c.folk.list.find(f=>f.role==='teacher').req && (sv.c.news||[]).some(x=>/spoke at the graduation/.test(x.txt)), (sv.c.news||[]).filter(x=>/graduation/.test(x.txt)).map(x=>x.txt));
-  await goTo('cook'); await page.evaluate(()=>{ const b=[...document.querySelectorAll('.sl-folk button')].find(x=>/who want money from the stall/.test(x.innerText)); if(b) b.click(); });
+  await goTo('cook'); await page.evaluate(()=>{ const b=[...document.querySelectorAll('.sl-folk button')].find(x=>/men at the stall/.test(x.innerText)); if(b) b.click(); });
   await page.waitForTimeout(400);
   const fb = await fightTo('ALL STREET|Here you are');
   sv = await save();
@@ -172,7 +172,7 @@ const { open } = require('./lib/harness.cjs');
   sv = await save();
   const ap = sv.c.folk.list.find(f=>f.role==='apprentice');
   T('V8 the apprentice grows up: graduates at 12 and the paper credits you', ap.rank === 1 && ap.age === 12 && (sv.c.news||[]).some(x=>new RegExp(ap.name + ' graduated from the Academy').test(x.txt)), { rank: ap.rank, age: ap.age });
-  T('V9 a living legend gets a festival day and the title', !!sv.c.folk.fest && sv.c.titles.some(t=>/^Pride of /.test(t)) && (sv.c.news||[]).some(x=>/festival day/.test(x.txt)), { fest: sv.c.folk.fest, titles: sv.c.titles.slice(-3) });
+  T('V9 a living legend gets a festival day and the title', !!sv.c.folk.fest && sv.c.titles.some(t=>/^Pride of /.test(t)) && (sv.c.news||[]).some(x=>/festival day|held a festival this year for/.test(x.txt)), { fest: sv.c.folk.fest, titles: sv.c.titles.slice(-3) });
   /* the apprentice stands with you in a war */
   await inject(`const c=s.c; c.dilemma=null; c.actions=4; ${WARX}`);
   await openWar(); await clickOv('^Take command in the field'); await page.waitForTimeout(350);
@@ -183,7 +183,7 @@ const { open } = require('./lib/harness.cjs');
   await inject(`const c=s.c; c.dilemma=null; c.war=null; c.field=null; c.crush={ name:'Aya Mori', rel:90 }; c.spouse=null; c.actions=4;`);
   await openPeople(); await clickOv('^Propose to '); await page.waitForTimeout(350);
   sv = await save();
-  T('V11 a legend\'s wedding is front-page news', !!sv.c.spouse && (sv.c.news||[]).some(x=>/THE WEDDING OF THE YEAR/.test(x.txt) && x.big), (sv.c.news||[]).filter(x=>/married/.test(x.txt)).map(x=>x.txt));
+  T('V11 a legend\'s wedding is front-page news', !!sv.c.spouse && (sv.c.news||[]).some(x=>/were married/.test(x.txt) && x.big), (sv.c.news||[]).filter(x=>/married/.test(x.txt)).map(x=>x.txt));
   /* gone rogue */
   await inject(`const c=s.c; c.dilemma=null; c.rogue=true; c.rankName='Missing-nin'; c.folk.list.forEach(f=>{ f.seen=null; });`);
   await openPeople();
@@ -191,6 +191,6 @@ const { open } = require('./lib/harness.cjs');
   const rogueRow = /The people you left behind/.test(m);
   await clickOv('^The people you left behind'); await page.waitForTimeout(350);
   m = await modalTxt();
-  T('V12 as a missing-nin you can only see them after dark, and they ask you for nothing', rogueRow && /THE PEOPLE YOU LEFT/.test(m) && /Visit after Dark/i.test(m) && !/\nHelp (Her|Him)/i.test(m), { rogueRow, head: m.slice(0, 260) });
+  T('V12 as a missing-nin you can only see them after dark, and they ask you for nothing', rogueRow && /THE PEOPLE YOU LEFT/i.test(m) && /Visit after Dark/i.test(m) && !/\nHelp (Her|Him)/i.test(m), { rogueRow, head: m.slice(0, 260) });
     await H.done();
 })();

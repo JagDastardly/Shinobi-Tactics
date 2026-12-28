@@ -9,6 +9,7 @@ import { vendettaEnd } from "../world/consequences.js";
 import { cap } from "../world/kagelines.js";
 import { odds, oddsWord, scenes, tryOdds } from "./scenes.js";
 import { onYear, provide } from "./registry.js";
+import { firstName } from "../core/text.js";
 
 export const feudsOf = (c) => (c.vendettas || []).filter((v) => !v.ended);
 const byFam = (c, fam) => feudsOf(c).find((v) => v.fam === fam);
@@ -16,7 +17,7 @@ export const heatWord = (h) => (h >= 75 ? "Will not stop" : h >= 50 ? "Set on it
 const LADDER = ["genin", "chunin", "hunter", "jonin", "swordsman"];
 /* the best they have, given how strong a family it is and how much they mean it */
 export function champion(c, v) {
-  if (!v.champ) { const g = roll(50) ? "m" : "f"; v.champ = { name: v.surname ? randName(g).split(" ")[0] + " " + v.surname : randName(g), title: v.clan ? "Champion of " + v.fam : "The one they send" }; }
+  if (!v.champ) { const g = roll(50) ? "m" : "f"; v.champ = { name: v.surname ? firstName(randName(g)) + " " + v.surname : randName(g), title: v.clan ? "Champion of " + v.fam : "The one they send" }; }
   const want = 26 + v.heat * 0.26 + (v.clan ? 12 : 0) + (v.beat || 0) * -3; const key = LADDER.slice().sort((a, b) => Math.abs((ENEMIES[a] || {}).lvl - want) - Math.abs((ENEMIES[b] || {}).lvl - want))[0]; return { ...v.champ, key, lvl: (ENEMIES[key] || {}).lvl || 40 };
 }
 const settle = (c, L, v, how, txt) => { v.ended = c.year; v.how = how; chron(c, { cat: "villages", cause: v.root, line: c.name, big: true, txt }); if (v.clan && c.regard) c.regard[v.surname] = Math.max(0, (c.regard[v.surname] || 0)); };
@@ -37,18 +38,18 @@ export const priceOf = (c, v) => Math.round((90000 + v.heat * 4200 + (v.dead || 
 export const FEUD_ACTS = {
   duel: { n: "Challenge their champion", time: "duty", s: (c, v) => { const x = champion(c, v); return x.name + ". If you win, you choose what happens to them. If you lose, the feud still cools a little."; }, no: (c, v) => (v.duelY === c.year ? "Once a year" : null), fight: true },
   strike: { n: "Go after them", time: "duty", s: (c, v) => "Hit them until they stand down. Two to four of them die. " + hardenOdds(v, 3) + "% that it hardens the rest" + ((v.dead || 0) >= 3 && !v.friends ? ", and another family joins them after six deaths" : "") + ".", no: (c, v) => (v.strikeY === c.year ? "Once a year" : null), fight: true },
-  sorry: { n: "Go and apologise", time: "people", s: (c, v) => (v.by !== c.name ? "If they accept, the feud cools a great deal. It was not you who did it, and that helps." : "If they accept, the feud cools a great deal."), r: (c, v) => apologyOdds(c, v) + "%", no: (c, v) => (v.sorryY === c.year ? "Once a year" : null) },
+  sorry: { n: "Go and apologize", time: "people", s: (c, v) => (v.by !== c.name ? "If they accept, the feud cools a great deal. It was not you who did it, and that helps." : "If they accept, the feud cools a great deal."), r: (c, v) => apologyOdds(c, v) + "%", no: (c, v) => (v.sorryY === c.year ? "Once a year" : null) },
   price: { n: "Offer a blood price", time: "people", s: (c, v) => Math.round(cl(40 + (100 - v.heat) * 0.5, 20, 90)) + "% that it ends the feud. Otherwise it cools.", r: (c, v) => money(priceOf(c, v)), no: (c, v) => (c.ryo < priceOf(c, v) ? "You cannot pay it" : null) },
-  talks: { n: "Ask somebody to stand between you", time: "people", s: (c) => (go(c) ? "The " + go(c) + " owe you a favour, and would do it." : c.rank >= 6 ? "You are the Kage. People come when they are asked." : "An elder, a priest or your Kage. The better your Standing, the likelier it works."), r: (c, v) => mediateOdds(c, v) + "%", no: (c, v) => (v.talkY === c.year ? "Once a year" : c.rogue ? "Nobody would stand up with you" : !go(c) && c.standing < 45 ? "Needs Standing 45" : null) },
-  guard: { n: "Pay people to watch your back", s: () => "¥60,000. The next time they come this year, they are caught.", r: () => "¥60,000", no: (c, v) => (v.guardY === c.year ? "They are watching" : c.ryo < 60000 ? "You cannot pay it" : null) },
+  talks: { n: "Ask for a mediator", time: "people", s: (c) => (go(c) ? "The " + go(c) + " owe you a favor, and would do it." : c.rank >= 6 ? "You are the Kage. People come when they are asked." : "An elder, a priest or your Kage. The better your Standing, the likelier it works."), r: (c, v) => mediateOdds(c, v) + "%", no: (c, v) => (v.talkY === c.year ? "Once a year" : c.rogue ? "Nobody would stand up with you" : !go(c) && c.standing < 45 ? "Needs Standing 45" : null) },
+  guard: { n: "Hire guards", s: () => "¥60,000. The next time they come this year, they are caught.", r: () => "¥60,000", no: (c, v) => (v.guardY === c.year ? "They are watching" : c.ryo < 60000 ? "You cannot pay it" : null) },
 };
 /* the ones that are not fights */
 export function feudAct(c, L, fam, k) {
   const v = byFam(c, fam), A = FEUD_ACTS[k]; if (!v || !A || A.fight || A.no(c, v)) return false;
-  if (k === "sorry") { const w = roll(apologyOdds(c, v)); v.sorryY = c.year; if (w) { if (!cool(c, L, v, rr(24, 36), "talk")) P(L, "They let you say all of it, and they accepted the apology. The feud is not over, but they are less angry.", "g"); } else { v.heat = cl(v.heat + 3); v.last = c.year; P(L, "You had hardly begun to apologise when they closed the door.", "b"); } }
+  if (k === "sorry") { const w = roll(apologyOdds(c, v)); v.sorryY = c.year; if (w) { if (!cool(c, L, v, rr(24, 36), "talk")) P(L, "They let you say all of it, and they accepted the apology. The feud is not over, but they are less angry.", "g"); } else { v.heat = cl(v.heat + 3); v.last = c.year; P(L, "You had hardly begun to apologize when they closed the door.", "b"); } }
   else if (k === "price") vendettaEnd(c, L, fam, "price", priceOf(c, v));
-  else if (k === "talks") { const w = roll(mediateOdds(c, v)), who = go(c); v.talkY = c.year; if (who) c.clanOwes = c.clanOwes.filter((x) => x !== who); if (w) { if (!cool(c, L, v, rr(34, 48), "mediated")) P(L, "It took nine hours, but both sides signed an agreement. " + cap(v.fam) + " will leave you alone for now.", "g"); } else P(L, "They came to the meeting, said nothing for three hours and went home. " + (who ? "The " + who + " say that they have paid back the favour that they owed you." : "The elder does not want to be asked again this year."), "n"); }
-  else if (k === "guard") { c.ryo -= 60000; v.guardY = c.year; P(L, "Four people whom you have paid are watching your house, without being seen.", "n"); }
+  else if (k === "talks") { const w = roll(mediateOdds(c, v)), who = go(c); v.talkY = c.year; if (who) c.clanOwes = c.clanOwes.filter((x) => x !== who); if (w) { if (!cool(c, L, v, rr(34, 48), "mediated")) P(L, "It took nine hours, but both sides signed an agreement. " + cap(v.fam) + " will leave you alone for now.", "g"); } else P(L, "They came to the meeting, said nothing for three hours and went home. " + (who ? "The " + who + " say that they have paid back the favor that they owed you." : "The elder does not want to be asked again this year."), "n"); }
+  else if (k === "guard") { c.ryo -= 60000; v.guardY = c.year; P(L, "Four people you have paid are watching your house, without being seen.", "n"); }
   return true;
 }
 /* who you will be fighting */
@@ -67,7 +68,7 @@ export function feudFought(c, L, ctx, b) {
 }
 /* their champion is on the ground */
 export function feudWon(c, L, x, how) {
-  const v = byFam(c, x.fam); if (!v) return; const f = String(x.name).split(" ")[0];
+  const v = byFam(c, x.fam); if (!v) return; const f = firstName(x.name);
   if (how === "spare") { c.mercy = (c.mercy || 0) + 1; if (!cool(c, L, v, rr(32, 44), "mercy")) P(L, "You helped " + f + " up after the fight. Nobody had expected that you would let " + f + " live.", "g"); }
   else if (how === "terms") { const g = rr(80000, 200000); c.ryo += g; if (!cool(c, L, v, rr(18, 26), "talk")) P(L, f + " agreed, since there was a blade involved. They have paid " + money(g) + ", and will not come near your house for a year.", "g"); v.guardY = c.year; }
   else { v.champ = null; const hard = killed(c, L, v, 1); if (!cool(c, L, v, hard ? rr(8, 14) : rr(24, 34), "force")) P(L, f + " is dead. " + (hard ? "They have already chosen a new champion." : "Nobody wants to be their next champion."), hard ? "b" : "n"); }

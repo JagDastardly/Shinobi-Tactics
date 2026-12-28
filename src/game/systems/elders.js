@@ -4,7 +4,7 @@
    A setting, asked about once: shinobiLife.playon.v1 is "on" or "off". Left off, a life goes on until it ends, as before.
    They teach one thing a year up to what they knew, never past what your own talent allows. They have opinions. When they die you are
    given what they still had: the money, the heirloom and the last words. */
-import { P, cl, loss, money, roll } from "../core/helpers.js";
+import { P, cl, loss, money, power, roll } from "../core/helpers.js";
 import { MOVES } from "../data/jutsu.js";
 import { RETIREMENTS } from "../life/wholelife.js";
 import { potential } from "../core/growth.js";
@@ -21,18 +21,19 @@ import { moments } from "./lookback.js";
 import { line, lines } from "./lines.js";
 import { queueScene, scenes } from "./scenes.js";
 import { onHeir, onYear, provide } from "./registry.js";
+import { firstName } from "../core/text.js";
 
 const KEY = "shinobiLife.playon.v1"; let mem = null;
 export function playOn() { try { return localStorage.getItem(KEY) || mem; } catch (e) { return mem; } }
 export function setPlayOn(v) { mem = v; try { localStorage.setItem(KEY, v); } catch (e) { /* kept while the page is open */ } }
 
-const F = (n) => String(n || "").split(" ")[0], he = (e) => (e.g === "f" ? "she" : "he"), He = (e) => (e.g === "f" ? "She" : "He"), his = (e) => (e.g === "f" ? "her" : "his"), him = (e) => (e.g === "f" ? "her" : "him");
+const F = (n) => firstName(n || ""), he = (e) => (e.g === "f" ? "she" : "he"), He = (e) => (e.g === "f" ? "She" : "He"), his = (e) => (e.g === "f" ? "her" : "his"), him = (e) => (e.g === "f" ? "her" : "him");
 export const eldersOf = (c) => (c.elders || []).filter((e) => e.alive);
 /* ---------- who can take over ---------- */
 export const heirsNow = (c) => (c.kids || []).map((k, i) => [k, i]).filter(([k]) => !k.dead && k.alive !== false && !k.hostage && !k.rogue && !k.estranged && (k.grad ? k.age >= 10 : k.path !== "civilian" && k.age >= 13));
 export function handBlock(c) {
-  if (c.age < 45) return "From forty-five years old"; if (c.jail || c.vaulted) return "Not while you are in a cell"; if (c.iron && c.iron.seated) return "You cannot leave the chair of the Iron Scales to anybody"; if (c.akatsuki) return "Nobody leaves the Akatsuki to look after a family";
-  return heirsNow(c).length ? null : "Nobody in the family is a Genin yet";
+  if (c.age < 45) return "From forty-five years old"; if (c.jail) return "Not while you are in a cell"; if (c.iron && c.iron.seated) return "You cannot leave the chair of the Iron Scales to anybody"; if (c.akatsuki) return "Nobody leaves the Akatsuki to look after a family";
+  return heirsNow(c).length ? null : (c.kids || []).some((k) => !k.dead && k.alive !== false) ? "None of your children can take over yet" : "You have no children";
 }
 export const retireWays = (c) => RETIREMENTS.filter((r) => !r.need || r.need(c));
 
@@ -40,7 +41,7 @@ export const retireWays = (c) => RETIREMENTS.filter((r) => !r.need || r.need(c))
 const I = (t) => String(t).replace(/\byourself\b/g, "myself").replace(/\bYour\b/g, "My").replace(/\byour\b/g, "my").replace(/\b(with|for|before|in|taught|let|to|of|from|behind|than|made|gave|given|told|hit|asked) you\b/g, "$1 me").replace(/\bYou were\b/g, "I was").replace(/\byou were\b/g, "I was").replace(/\bYou are\b/g, "I am").replace(/\byou are\b/g, "I am").replace(/\bYou\b/g, "I").replace(/\byou([.,;?!])/g, "me$1").replace(/\byou\b/g, "I");
 export function elderFrom(old, ret, kid) {
   const tm = (old.traits || []).map((t) => t.id).find((k) => TEMPERS.includes(k)) || null;
-  return { n: old.name, g: old.gender, age: old.age, born: old.birthYear, look: { ...lookFor(old) }, temper: tm, nindo: (old.nindo || {}).id || null, ret: ret || "farm", y: old.year, bond: kid ? cl(kid.bond === undefined ? 55 : kid.bond) : 50, pw: old.pwNow || 0, stats: { ...old.stats }, jutsu: (old.jutsu || []).slice(0, 80), rank: old.rankName, health: old.health,
+  return { n: old.name, g: old.gender, age: old.age, born: old.birthYear, look: { ...lookFor(old) }, temper: tm, nindo: (old.nindo || {}).id || null, ret: ret || "farm", y: old.year, bond: kid ? cl(kid.bond === undefined ? 55 : kid.bond) : 50, pw: power(old), stats: { ...old.stats }, jutsu: (old.jutsu || []).slice(0, 80), rank: old.rankName, health: old.health,
     ryo: old.ryo, will: willOf(old), n0: (old.jutsu || []).length, lv: levels(old), vid: old.village, rec: lifeRecord(old), mem: moments(old, 5).slice(-4).slice(0, 3).map((m) => ({ h: m.h, t: I(m.t), a: m.a })), rel: kid && kid.relative ? "uncle" : old.gender === "f" ? "mother" : "father", alive: true };
 }
 const relOf = (e) => (e.rel === "uncle" ? (e.g === "f" ? "aunt" : "uncle") : e.rel);
@@ -58,7 +59,7 @@ export function askElder(c, L, name, kind, x) {
   if (kind === "visit") { e.bond = cl(e.bond + 9); c.health = cl(c.health + 3); P(L, line(c, "elder:visit", { e }), "g"); return true; }
   const [t, v] = String(x).split("|"); if (!lessonsOf(c, e).some((q) => q.k === x)) return false; e.bond = cl(e.bond + 4);
   if (t === "t") { c.jutsu.push(v); note(c, "learned", { who: e.n, what: v }); P(L, F(e.n) + " spent the winter teaching you " + v + ", and corrected your hands until you could do it in your sleep.", "e"); }
-  else { c.stats[v] = Math.min(Math.round(potential(c, v)), cl(c.stats[v] + 3)); P(L, F(e.n) + " trained with you every morning this year. " + He(e) + " cannot do it any more the way " + he(e) + " used to, and can still see at once what you do wrong.", "g"); }
+  else { c.stats[v] = Math.min(Math.round(potential(c, v)), cl(c.stats[v] + 3)); P(L, F(e.n) + " trained with you every morning this year. " + He(e) + " cannot do it anymore the way " + he(e) + " used to, and can still see at once what you do wrong.", "g"); }
   return true;
 }
 
@@ -93,7 +94,7 @@ provide("handOver", (old, nc, ret, kid) => {
 const E = (f) => f.x.e, near = (c, k, n) => seen(c, k, n === undefined ? 1 : n)[0], T = (e, ...l) => l.includes(e.temper);
 const wed = (f, ok) => { const w = near(f.c, "wed"); return w && !(E(f).said || {}).wed && ok(E(f)) ? { w } : null; }; const once = (f, k) => { E(f).said = { ...(E(f).said || {}), [k]: 1 }; };
 lines("elder:say", [
-  ["wed1", (f) => wed(f, (e) => T(e, "blunt", "suspicious", "stubborn")), (f) => { once(f, "wed"); return F(E(f).n) + " came to your wedding, and told you afterwards that you could have asked first. " + He(E(f)) + " gave " + F(f.w.who) + " a very good knife."; }, 60],
+  ["wed1", (f) => wed(f, (e) => T(e, "blunt", "suspicious", "stubborn")), (f) => { once(f, "wed"); return F(E(f).n) + " came to your wedding, and told you afterward that you could have asked first. " + He(E(f)) + " gave " + F(f.w.who) + " a very good knife."; }, 60],
   ["wed2", (f) => wed(f, (e) => !T(e, "blunt", "suspicious", "stubborn")), (f) => { once(f, "wed"); return F(E(f).n) + " cried at your wedding, and says that it was the smoke."; }, 60],
   ["born", (f) => { const b = near(f.c, "born"); return b && { b }; }, (f) => F(E(f).n) + " has come to see " + F(f.b.who) + " every day since the birth, and always just before lunch.", 30],
   ["broke", (f) => { const b = near(f.c, "broke"); return b && { b }; }, (f) => { E(f).bond = cl(E(f).bond - 8); return F(E(f).n) + " has heard that you broke a promise. " + He(E(f)) + " did not say anything about it for a month, and then " + he(E(f)) + " said that " + he(E(f)) + " had never broken one."; }, 60],
@@ -119,7 +120,7 @@ scenes({
     ] },
   "elder:last": { who: false, ok: (c, s) => eldersOf(c).some((e) => e.n === s.n), head: "AT HOME", t: (c, s) => F(s.n) + " would like to talk", d: (c, s) => { const e = eldersOf(c).find((q) => q.n === s.n), m = e.mem || []; return F(e.n) + " is " + e.age + " and has not been out of bed for a week. The medic told you to come today. " + (m.length ? He(e) + " is awake, and " + he(e) + " wants to talk about the old days. " + m.map((q) => "“" + q.t + "”").join(" ") : He(e) + " is awake, and glad that you came."); },
     a: (c, s) => { const e = eldersOf(c).find((q) => q.n === s.n), end = (c2, L, t, b) => { const q = eldersOf(c2).find((z) => z.n === s.n); q.bond = cl(q.bond + b); P(L, t, "e"); goes(c2, L, q, "died at home, with you beside " + him(q)); }; return [
-      { t: "Ask what " + he(e) + " would do differently", e: (c2, L) => { c2.stats.int = cl(c2.stats.int + 2); end(c2, L, F(e.n) + " thought about it for a long time. “I would have come home earlier,” " + he(e) + " said. “Not always. Some evenings.”", 5); } },
+      { t: "Ask what " + he(e) + " would do differently", e: (c2, L) => { c2.stats.int = cl(c2.stats.int + 2); end(c2, L, F(e.n) + " thought about it for a long time. “I'd have come home earlier,” " + he(e) + " said. “Not always. Some evenings.”", 5); } },
       { t: "Thank " + him(e), e: (c2, L) => { c2.health = cl(c2.health + 5); end(c2, L, "You thanked " + F(e.n) + ". " + He(e) + " told you not to be silly, and held on to your hand until it was dark.", 10); } },
       { t: "Say nothing, and stay", e: (c2, L) => { c2.stats.con = cl(c2.stats.con + 2); end(c2, L, "You sat with " + F(e.n) + " until the morning. At some point " + he(e) + " fell asleep, and you noticed only later that it was something else.", 8); } },
     ]; } },

@@ -1857,7 +1857,7 @@
 ],
 "mastery": {
 "n": "Stay on Your Feet",
-"d": "Once in a fight, when you would be knocked out, you stand up again and go on. Afterwards you are injured, and cannot go on a mission for the rest of the year.",
+"d": "Once in a fight, when you would be knocked out, you stand up again and go on. Afterward you are injured, and cannot go on a mission for the rest of the year.",
 "w": "F",
 "a": [
 "Fights"
@@ -2217,7 +2217,7 @@
 ],
 "mastery": {
 "n": "Three Pills",
-"d": "Once in a fight you take a pill. Green makes you hit harder. Yellow does more, and costs you a turn afterwards. Red gives you wings and a second attack each turn, and one time in four it kills you after the fight.",
+"d": "Once in a fight you take a pill. Green makes you hit harder. Yellow does more, and costs you a turn afterward. Red gives you wings and a second attack each turn, and one time in four it kills you after the fight.",
 "w": "F",
 "a": [
 "Fights"
@@ -5849,7 +5849,7 @@
 "steps": [
 {
 "n": "A Sip of Water",
-"d": "You drink water from Takigakure's great tree. For three turns your techniques also reach the tiles next to their target, and afterwards you lose health.",
+"d": "You drink water from Takigakure's great tree. For three turns your techniques also reach the tiles next to their target, and afterward you lose health.",
 "w": "F",
 "a": [
 "Fights"
@@ -6879,7 +6879,7 @@
 },
 {
 "n": "Keep Standing",
-"d": "You can act for one more turn after you would have been knocked out. Afterwards you need a year to recover.",
+"d": "You can act for one more turn after you would have been knocked out. Afterward you need a year to recover.",
 "w": "F",
 "a": [
 "Fights"
@@ -6896,7 +6896,7 @@
 },
 "mastery": {
 "n": "Keep Standing",
-"d": "You can act for one more turn after you would have been knocked out. Afterwards you need a year to recover.",
+"d": "You can act for one more turn after you would have been knocked out. Afterward you need a year to recover.",
 "w": "F",
 "a": [
 "Fights"

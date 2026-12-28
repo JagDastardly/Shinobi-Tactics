@@ -10,13 +10,13 @@
    In the source material the daimyo pay for the hidden villages, order missions, and confirm every new Kage */
 export const COURTIERS = {
   t: { n: "Treasurer", d: "Pays for everything in the country, your village included.", tempers: ["suspicious", "greedy", "patient"], top: "robe", coat: "haori" },
-  c: { n: "Commander of the Samurai", d: "Leads the guards of the residence and the soldiers of the country.", tempers: ["blunt", "stubborn", "loyal"], top: "armour", coat: "none", carry: "hip" },
+  c: { n: "Commander of the Samurai", d: "Leads the guards of the residence and the soldiers of the country.", tempers: ["blunt", "stubborn", "loyal"], top: "armor", coat: "none", carry: "hip" },
   h: { n: "Heir", d: "Will rule the country one day.", tempers: ["curious", "charming", "reckless", "gentle"], top: "robe", coat: "cape", young: 1 },
   m: { n: "Speaker of the Merchants", d: "Tells the daimyo what the trading houses want.", tempers: ["greedy", "charming", "curious"], top: "shirt", coat: "haori" },
   p: { n: "High Priest", d: "Looks after the temples, and after the people who come to them for help.", tempers: ["gentle", "merciful", "patient"], top: "monk", coat: "none" },
 };
 export const ASK = {
-  budget: { n: "More Money for Your Village", d: "The daimyo pays your village more this year. It is more stable, and people know who asked.", cost: 18, glad: "h", cross: "t", ask: { thrift: -2, trust: 1 } },
+  budget: { n: "More Money", d: "The daimyo pays your village more this year. It is more stable, and people know who asked.", cost: 18, glad: "h", cross: "t", ask: { thrift: -2, trust: 1 } },
   grain: { n: "Grain for Poor Families", d: "The storehouses of the country are opened. Life in your village becomes calmer, and grain becomes cheaper.", cost: 12, glad: "p", cross: "m", ask: { kind: 2 } },
   samurai: { n: "Samurai for the Border", d: "Soldiers of the daimyo guard the roads to your village.", cost: 14, glad: "c", cross: "t", ask: { wait: 1, bold: 1 } },
   letter: { n: "A Letter to Another Daimyo", d: "The daimyo writes on behalf of your village to the country that likes it least. That village thinks better of yours.", cost: 15, glad: "m", cross: "c", ask: { trust: 1, wait: 1 } },
@@ -25,7 +25,7 @@ export const ASK = {
 };
 const DECK = `
 guest|An Audience|{d} receives visitors all morning, and the two before you have asked for money. {d} asks what you have come for.
--Say that you came to listen|wait 2|p > |{d} gave you a seat at the side. You heard every case until the evening, and {p} told you afterwards who had been lying.
+-Say that you came to listen|wait 2|p > |{d} gave you a seat at the side. You heard every case until the evening, and {p} told you afterward who had been lying.
 -Offer the help of your village|trust 1,kind 1|m > c|{d} wanted an escort for a wedding, and {m} wanted one for the salt. {c} said that samurai would have done both for less.
 -Ask for money as well|bold 2|h > t|{t} laughed first and then {d}, and nobody was angry. You got nothing, but {h} asked who you were.
 =hall|day|lamp 90 100 14,lamp 910 100 14|me 250 235,ct:d 560 235 <,ct:t 690 225 <,ct:c 830 250 <|
@@ -46,13 +46,13 @@ guest|A Dinner for a Guest|A daimyo from another country is here for dinner. The
 =hall|night|lamp 250 100 18,lamp 750 100 18|ct:d 200 235,ct:m 330 230,x1 520 240 <,me 720 235 <,ct:c 860 250 <|bench 440 410 180,cup 400 372 34
 guard|A Knife in the Kitchen|One of your guards has found a knife under the rice in the kitchen. Dinner is in an hour, and nine people work there.
 -Have the kitchen closed, and talk to all nine|wait 1,trust -1|c > h|A new cook confessed after the third question. He had been paid by a man whose land {d} had taken. {h} had to eat cold rice.
--Say nothing, and watch who comes for it|bold 1,wait 1|c > p|The new cook came for it during the dinner, and you caught his hand. {p} said that you had used {d} as bait, which was true.
+-Say nothing, and watch who comes for it|bold 1,wait 1|c > p|The new cook came for it during dinner, and you caught his hand. {p} said that you had used {d} as bait, which was true.
 -Take {d} out for dinner|wonder 1,kind 1|h > c|You ate noodles in the town, and {d} had not done that for ten years. The new cook ran away because his plan had failed, and {c} is still looking for him.
 =hall|evening|lamp 500 100 18|me 250 240,guard 380 250,x1 640 230 <,x2 760 230 <,ct:c 890 250 <|desk 510 392 100,kunai 510 330 50 1.2
 guard|The Way to the Temple|{d} goes to the temple on foot every spring. This year there have been threats, and you decide about the way.
 -The usual way, with twice as many guards|wait 1,trust 1|p > t|Nothing happened, and the people in the street saw their daimyo. {t} paid for forty extra guards.
 -A closed carriage by another road|trust -1,wait 1|c > p|You were there before anybody knew it. {p} was sorry, because many people had waited in the street to see the daimyo.
--A double in the front, {d} among the servants|bold 1,wonder 1|h > c|{d} carried a basket all the way and enjoyed it. {c} heard about it only afterwards, and did not speak to you for a week.
+-A double in the front, {d} among the servants|bold 1,wonder 1|h > c|{d} carried a basket all the way and enjoyed it. {c} heard about it only afterward, and did not speak to you for a week.
 =land shrine|day||guard 130 245,ct:d 270 235,me 400 240,ct:p 760 235 <|flag 560 340 100
 guard|The Young Guard|A guard of nineteen fell asleep at the door of {d} last night. {c} wants him sent away in front of everybody.
 -Send him away|wait -1,kind -1|c > p|He packed his things and went. Nobody has slept on duty since, and {p} found him work at the temple.
@@ -61,7 +61,7 @@ guard|The Young Guard|A guard of nineteen fell asleep at the door of {d} last ni
 =hall|night|lamp 500 100 16|me 240 240,x1 430 235,ct:c 740 250 <,ct:p 870 230 <|
 guard|{h} Wants to Train|{h} wants to learn how to fight and has asked you. {c} has already said no.
 -Teach the first steps|bold 1,wonder 1|h > c|{h} came every morning for a month. {c} watched on the last day and said nothing, but did not forbid it either.
--Ask {c} to teach it with you|trust 2|c > |{c} agreed, and turned out to be a patient teacher. All three of you met twice a week until the summer.
+-Ask {c} to teach it with you|trust 2|c > |{c} agreed, and turned out to be a patient teacher. All three of you met twice a week until summer.
 -Say that a guard is there so that {h} need not fight|wait 1,bold -1|p > h|{h} accepted it and was disappointed. {p} said that you had told the truth.
 =land village|day||me 330 245,ct:h 520 225 <,ct:c 840 250 <|staff 430 340 110 .5
 envoy|The Gift That Was Missing|You are to bring a neighbor twelve bolts of silk. When you count them on the road, there are eleven.
@@ -75,7 +75,7 @@ envoy|A Border on Two Maps|Your country has drawn the border on this side of the
 -Stay until the other side leaves|bold 2,wait 1|c > p|They left after three days of rain. The river is yours, and {p} says that the village on the other side has no water now.
 =land river|day||guard 120 245,me 260 240,x1 700 240 <,x2 840 245 <|map 480 370 100
 envoy|What Was Said at Night|After dinner, the envoy of another country tells you that his daimyo is ill and will not live long. He has drunk too much, and regrets it at once.
--Promise to keep it to yourself|trust 2,kind 1|p > c|You kept your word. He sent you a letter every winter afterwards, and warned you once about a tax.
+-Promise to keep it to yourself|trust 2,kind 1|p > c|You kept your word. He sent you a letter every winter afterward, and warned you once about a tax.
 -Report it to {d}|trust -1,wait 1|c > p|{d} made use of it, and got a better price for the harvest. The envoy was never sent again.
 -Tell {d} that you know something and cannot say it|bold 1,trust 1|h > t|{d} was silent for a while and then nodded. {t} was annoyed that you had not told the secret.
 =hall|night|lamp 500 100 18|me 370 240,x1 620 240 <|bench 500 410 130,cup 470 372 34,cup 540 372 34
@@ -101,7 +101,7 @@ advisor|A Letter from Your Kage|Your Kage has written to the daimyo, and the let
 =hall|evening|lamp 500 100 18|ct:d 260 235,me 520 240 <,ct:t 760 230 <|letter 390 300 46
 advisor|Hired by Both Sides|Two merchant houses are in a dispute, and each of them has hired shinobi of your village against the other. {m} finds it funny.
 -Have both contracts canceled|bold 1,trust 1|c > m|Both houses had to talk to each other, and agreed after a month. {m} lost the fee.
--Let the teams agree with each other in secret|wonder 2,trust -1|m > p|They only pretended to fight, twice a week, and nobody was hurt. {m} knew it and said nothing, and both houses paid until the autumn.
+-Let the teams agree with each other in secret|wonder 2,trust -1|m > p|They only pretended to fight, twice a week, and nobody was hurt. {m} knew it and said nothing, and both houses paid until autumn.
 -Propose a rule for it|wait 2|t > |No village may take money from two sides of the same dispute. {t} wrote it, and {d} signed it before the winter.
 =hall|day||me 240 240,ct:m 400 235,x1 640 235 <,x2 780 235 <|desk 520 392 90,coin 520 318 40
 `;

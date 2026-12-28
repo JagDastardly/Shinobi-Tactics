@@ -1,4 +1,5 @@
 /* The eye, Madara and Tsukuyomi scenes */
+import { useLost } from "./canvases.js";
 import "./art.jsx"; /* load order: keep this line first */
 import React, { useEffect, useRef, useState } from "react";
 import { drawIris } from "./eyeArt.js";
@@ -27,7 +28,7 @@ export function eyeTomoeNodes(n, burn) {
 
 
 /* the pattern somebody's Mangekyo has, the same as on their face */
-function Pattern({ p, p2, sd, eternal }) { const ref = useRef(null); useEffect(() => { const cv = ref.current; if (!cv) return; cv.width = cv.height = 480; const g = cv.getContext("2d"); g.clearRect(0, 0, 480, 480); drawIris(g, 240, 240, 211, { k: "mangekyo", p, p2, sd, e: eternal, bare: true }, 0); }, [p, p2, sd, eternal]); return <canvas ref={ref} aria-hidden style={{ width: "100%", height: "100%", display: "block" }} />; }
+function Pattern({ p, p2, sd, eternal }) { const lost = useLost(); const ref = useRef(null); useEffect(() => { const cv = ref.current; if (!cv) return; cv.width = cv.height = 480; const g = cv.getContext("2d"); g.clearRect(0, 0, 480, 480); drawIris(g, 240, 240, 211, { k: "mangekyo", p, p2, sd, e: eternal, bare: true }, 0); }, [p, p2, sd, eternal, lost]); return <canvas ref={ref} aria-hidden style={{ width: "100%", height: "100%", display: "block" }} />; }
 export function SharinganEye({ lv = 1, mk = null, stage = "", size = 280, intro = false, uchiha = false, seed, mk2 }) {
   const uid = useRef("se" + Math.random().toString(36).slice(2, 8)).current;
   const rin = stage === "rin", rinne = stage === "rinne", ringed = rin || rinne;
@@ -85,7 +86,7 @@ export function eyeTomoeRing(n, r, scale, offset, key) {
   ));
 }
 
-/* the centrepiece for a moment that is not an eye: three natures made one, all five held, or the top of a Way */
+/* the centerpiece for a moment that is not an eye: three natures made one, all five held, or the top of a Way */
 export function PowerEmblem({ stage, nat, way, size = 280, intro = false }) {
   const col = (n) => NC[n] || "#c9c2a8";
   const glow = stage === "way" ? (way === "rogue" ? "rgba(224,49,58,.5)" : "rgba(226,181,83,.5)") : stage === "five" ? "rgba(140,190,255,.42)" : "rgba(215,205,170,.45)";

@@ -8,9 +8,12 @@
    way: c.camp = { spot, land, y, w: { wall, homes, school } }, and the clans in c.coalition help. Numbers: tests/newhomes.cjs */
 import { P, cl, money, pick, power, randName, roll, rr } from "../core/helpers.js";
 import { CLANS, VILLAGES } from "../data/villages.js";
-import { SPOTS, lifeIn, mendVillage, refresh, spotFor, worldOf } from "../core/made.js";
+import { SPOTS, lifeIn, mendVillage, ownPast, refresh, spotFor, worldOf } from "../core/made.js";
+import { CULTURE } from "../data/customs.js";
+import { villageIdeas } from "../data/placeNames.js";
+import { isRel } from "../core/relblood.js";
 import { snowStands } from "../data/founded.js";
-import { BLOOD_COLOURS } from "../data/blood.js";
+import { BLOOD_COLORS } from "../data/blood.js";
 import { WANDERING } from "../data/lore.js";
 import { clanGone, eraOf, newsItem } from "../data/shinobi.js";
 import { chron } from "../world/chronicle.js";
@@ -40,9 +43,9 @@ function look(c, L) {
   const R = risen(c), once = (k) => (R.seen.includes(k) ? false : (R.seen.push(k), true));
   (c.razed || []).forEach((name) => { const v = VILLAGES.find((x) => x.name === name); if (!v || !once("v:" + name)) return; const l = CLANS.filter((k) => homeOf(k.n) === v.id && !clanGone(c, k.n) && k.n !== c.clan && leave(c, k.n, "razed", name)).map((k) => k.n); if (l.length) big(c, "The " + list(l) + " have left the ruins of " + name + ", and are looking for a new home."); });
   const r = c.realm || {}, gone = (r.ruin || {}).gone || {}; Object.keys(gone).forEach((n) => { if (gone[n].how === "go" && once("c:" + n + gone[n].y) && leave(c, n, "fall", "")) newsItem(c, "The last of the " + n + " have been seen on the road with what they could carry.", "THE VILLAGES"); });
-  if ((r.done || []).includes("Yuki") && !(r.saved || []).includes("Yuki") && c.year >= 978 && c.year < 984 && c.clan !== "Yuki" && homeOf("Yuki") === "kiri" && once("purge")) leave(c, "Yuki", "purge", "Kirigakure");
+  if (!ownPast(c) && (r.done || []).includes("Yuki") && !(r.saved || []).includes("Yuki") && c.year >= 978 && c.year < 984 && c.clan !== "Yuki" && homeOf("Yuki") === "kiri" && once("purge")) leave(c, "Yuki", "purge", "Kirigakure");
   /* a clan that is very weak and has been beaten again and again gives up its houses */
-  if (!eraOf(c).hideVillages && c.realm) Object.keys(realm(c).k).forEach((n) => { const k = clanAt(c, n); if (!k || clanGone(c, n) || n === c.clan || k.p > 11 || (((r.ruin || {}).won || {})[n] || []).length < 2 || !roll(20) || !once("w:" + n)) return; if (leave(c, n, "wars", "")) big(c, "The " + n + " have sold their houses and left. They had lost too many wars, and nobody would trade with them any more."); });
+  if (!eraOf(c).hideVillages && c.realm) Object.keys(realm(c).k).forEach((n) => { const k = clanAt(c, n); if (!k || clanGone(c, n) || n === c.clan || k.p > 11 || (((r.ruin || {}).won || {})[n] || []).length < 2 || !roll(20) || !once("w:" + n)) return; if (leave(c, n, "wars", "")) big(c, "The " + n + " have sold their houses and left. They had lost too many wars, and nobody would trade with them anymore."); });
   void L;
 }
 
@@ -64,13 +67,13 @@ function grow(c) {
   const R = risen(c); R.camps.slice().forEach((k) => {
     const age = c.year - k.y; if (k.step === 0) { if (age >= SETTLE && (k.clans.length >= 2 || age >= 7)) { k.step = 1; big(c, "The camp in the " + landOf(k.spot) + " has streets, wells and a school now. " + (k.clans.length > 1 ? "The " + list(k.clans) + " run it together." : "The " + k.clans[0] + " have invited others to live there.")); } return; }
     /* somebody without a home has heard about it */
-    if (k.clans.length < 2) { const o = R.out.find((q) => !q.camp); if (o && roll(40)) { o.camp = k.spot; k.clans.push(o.n); } else if (roll(12)) { const w = WANDERING.filter((n) => !(c.coalition || []).includes(n) && !R.camps.some((q) => q.clans.includes(n))); if (w.length) { const n = pick(w); k.clans.push(n); big(c, "The " + n + " have moved into the settlement in the " + landOf(k.spot) + "."); } } }
+    if (k.clans.length < 2) { const o = R.out.find((q) => !q.camp); if (o && roll(40)) { o.camp = k.spot; k.clans.push(o.n); } else if (roll(12)) { const w = WANDERING.filter((n) => !(c.coalition || []).includes(n) && !R.camps.some((q) => q.clans.includes(n))); if (w.length) { const n = pick(w); k.clans.push(n); big(c, (/'s kin$/.test(n) ? "" : "The ") + n + " have moved into the settlement in the " + landOf(k.spot) + "."); } } }
     if (age < YEARS || k.clans.length < 2 || R.villages.length >= NEW || (age - YEARS) % 5 || !roll(17)) return; rise(c, k); /* they talk about it every five years, and many settlements stay what they are */
   });
 }
 export function rise(c, k) {
-  const R = risen(c), first = R.out.find((o) => o.n === k.clans[0]) || { why: "wars", from: "" }, home = (VILLAGES.find((v) => v.name === first.from) || {}).id || homeOf(k.clans[0]), life = lifeIn(k.spot) || (home !== "any" && VILLAGES.some((v) => v.id === home && !v.made) ? home : "konoha"), [name, sign] = NAMES[k.spot], taken = VILLAGES.some((v) => v.name === name) || (c.founded || {}).name === name;
-  const why = "The " + list(k.clans) + " founded it " + WHY[first.why](first) + ", in " + c.year + ".", v = mendVillage({ id: "r" + k.spot + c.year, name: taken ? landOf(k.spot).replace("Land of ", "") + "gakure" : name, kage: "Village Head", like: life, spot: k.spot, when: "late", y: c.year, why, cares: [LESSON[first.why]], sign, colour: BLOOD_COLOURS[(c.year + k.spot.length) % BLOOD_COLOURS.length], bias: "Water" }); if (!v) return null;
+  const R = risen(c), first = R.out.find((o) => o.n === k.clans[0]) || { why: "wars", from: "" }, home = (VILLAGES.find((v) => v.name === first.from) || {}).id || homeOf(k.clans[0]), life = lifeIn(k.spot) || (home !== "any" && VILLAGES.some((v) => v.id === home && !v.made) ? home : "konoha"), sign = NAMES[k.spot][1], idea = villageIdeas({ spot: k.spot, cares: [LESSON[first.why]].concat((CULTURE[life] || {}).cares || []), sign, rels: k.clans.map((n) => { const q = CLANS.find((x) => x.n === n) || {}; return q.nat || (isRel(q.kg) ? q.kg : null); }).filter(Boolean), seed: c.year % 97 }, 0, VILLAGES.map((v) => v.name).concat((c.founded || {}).name || []))[0] || { name: NAMES[k.spot][0], kage: "Village Head" };
+  const why = "The " + list(k.clans) + " founded it " + WHY[first.why](first) + ", in " + c.year + ".", v = mendVillage({ id: "r" + k.spot + c.year, name: idea.name, kage: idea.kage, like: life, spot: k.spot, when: "late", y: c.year, why, cares: [LESSON[first.why]], sign, color: BLOOD_COLORS[(c.year + k.spot.length) % BLOOD_COLORS.length], bias: "Water" }); if (!v) return null;
   R.villages.push(v); R.camps = R.camps.filter((q) => q !== k); k.clans.forEach((n) => { if (CLANS.some((q) => q.n === n)) R.move[n] = v.id; push(c, n, 14); }); R.out = R.out.filter((o) => !k.clans.includes(o.n)); (c.broken || []).slice().forEach((n) => { if (k.clans.includes(n)) { c.broken = c.broken.filter((q) => q !== n); if (c.realm && !c.realm.saved.includes(n)) c.realm.saved.push(n); const g = (((c.realm || {}).ruin || {}).gone || {})[n]; if (g) g.back = null; } }); refresh(c);
   if (c.daimyo) c.daimyo[v.id] = c.daimyo[v.id] || { name: randName(roll(50) ? "f" : "m"), since: c.year }; if (c.world && c.world.stability) c.world.stability[v.id] = 58; big(c, v.name + " has been founded in the " + landOf(k.spot) + ". " + why.replace("founded it", "built it"));
   if (c.razed && c.razed.includes(first.from) && (c.destroyed || []).includes(first.from)) rememberVillage(c, v.id, c.name + " destroyed " + first.from, -40); return v;

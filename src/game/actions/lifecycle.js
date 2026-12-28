@@ -1,19 +1,24 @@
-/* Being born, ageing a year, dying, and the next generation */
+/* Being born, aging a year, dying, and the next generation */
+import { greatWarAt } from "../world/kagelines.js";
+import { drift } from "../data/kinLooks.js";
+import { handOn } from "../core/clanRel.js";
+import { inTime, renew } from "../world/figures.js";
 import { mendPractice, pointsAt } from "../core/practice.js";
 import { heirAim, heirRank } from "../systems/nature.js";
 import { lift } from "../core/grown.js";
 import { usualTempers, world } from "../core/home.js";
-import { releaseOf } from "../data/natures.js";
+import "../data/natures.js";
 import { fallen } from "../systems/cellScenes.js";
 import { cellOf } from "../systems/cell.js";
 import { ask, runHeirs, runYearly } from "../systems/registry.js";
 import { gradEarly, ownGradAge } from "../systems/gradlaw.js";
 import { CLANS, BEASTS, VILLAGES } from "../data/villages.js";
 import { MOVES } from "../data/jutsu.js";
-import { ERAS, NAMED, NAMED_ERA, TT, eraIndex, eraOf, freshName, killNamed, newsItem, rankLabel } from "../data/shinobi.js";
+import { ERAS, NAMED, TT, eraOf, freshName, newsItem, rankLabel } from "../data/shinobi.js";
 import { lastShown, yearOver } from "../core/suggest.js";
-import { isWoman, mend, personLook, randomLook, lookFor } from "../data/looks.js";
-import { isDead, namedVillage, rollBounties } from "../world/named.js";
+import { isWoman, mend, personLook, lookFor } from "../data/looks.js";
+import { isDead, namedVillage } from "../world/named.js";
+import { rollBounties } from "../world/wanted.js";
 import { AH, TIMELINE, lvlOf } from "../world/calendar.js";
 import { ironRecord } from "../law/scales.js";
 import { FAMILY_TAGS, chron, deed, echo, familyOf, lifeRecord } from "../world/chronicle.js";
@@ -22,39 +27,43 @@ import { yearReview } from "../life/road.js";
 import { warRoomYear } from "../war/warroom.js";
 import { v12Heir } from "../world/legacy.js";
 import { lucky, luckyPick, unlucky } from "../core/luck.js";
-import { HISTORIC, KAGE_LINE, VILLAGE_FOUNDED, addTitle, advanceLines, buildLine, eraAtYear, eraSpan, greatWarAt,
-  kageOrdinal, kageWordFor, rollDaimyo, seedBackIssues, seedHistoricDeaths, villageExists } from "../world/kagelines.js";
-import { BATTLE_SITES, beginWar, committedAllies, enemyReinforce, focusFoe, joinList, knockFoeOut, liveFoes,
-  reportWithdrawals, warYear } from "../war/greatwars.js";
+import { historicOf, KAGE_LINE, VILLAGE_FOUNDED, addTitle, advanceLines, buildLine, eraAtYear, eraSpan, kageOrdinal, kageWordFor, rollDaimyo, seedBackIssues, seedHistoricDeaths, villageExists } from "../world/kagelines.js";
+import { beginWar, committedAllies, enemyReinforce, focusFoe, freeSites, joinList, knockFoeOut, liveFoes, reportWithdrawals, warYear } from "../war/greatwars.js";
 import { vName2, worldEnsure, there } from "../world/incidents.js";
 import { worldTick } from "../clans/feuds.js";
-import { VILLAGE_EVENTS, buildClanMembers, clanHeadTick, councilLoyalty, greatWarTick, headOf, initClanHeads,
-  initVillage, kageTitleFor, liveClans } from "../world/village.js";
-import { P, RANKS, STAT_KEYS, assignNature, cl, clone, fullName, givenName, learn, loss, money, newChar, pick, power,
-  randName, roll, rr } from "../core/helpers.js";
+import { fightsFor, folkOf } from "../core/clanfolk.js";
+import { fillFolk, moreFolk, newHead } from "../systems/clanlife.js";
+import { VILLAGE_EVENTS, buildClanMembers, clanHeadTick, councilLoyalty, greatWarTick, headOf, initClanHeads, initVillage, kageTitleFor, karaTick, liveClans, ownNames } from "../world/village.js";
+import { P, RANKS, STAT_KEYS, assignNature, cl, clone, fullName, loss, money, newChar, pick, power, randName, roll, rr, clanName } from "../core/helpers.js";
 import { CANON_KIN, CANON_STARTS, SQUADS, otsutsukiTick, relationTick } from "../life/starts.js";
 import { eyeTick, wayTick } from "../powers/eyes.js";
 import { madaraDie, madaraTick } from "../story/madara.js";
-import { AKATSUKI_RINGS, beastTick, bingoTick, bountyTick, checkEpithet } from "../powers/arts.js";
+import { beastTick, bingoTick, bountyTick, checkEpithet } from "../powers/arts.js";
 import { fieldEnd } from "../war/field.js";
 import { folkTick } from "../life/folk.js";
-import { rollExtraKG } from "../data/missions.js";
-import { rollDilemma } from "../life/dilemmas.js";
-import { daimyoTick, isPlayerNamed, rollTick, transmigrantTick } from "../world/court.js";
-import { assignSenseiSquad, clanLadderTick, studentProgressTick, studentTitleTick } from "../clans/ladder.js";
+import "../data/missions.js";
+import { DILEMMAS } from "../life/dilemmas.js";
+import { daimyoTick, rollTick, transmigrantTick } from "../world/court.js";
+import { assignSenseiSquad, clanLadderTick, studentTitleTick } from "../clans/ladder.js";
 import { KG_KINDS, kgMoves, registerClanKG } from "../clans/founding.js";
-import { adopt, worldFor } from "../core/made.js";
+import { adopt, elsewhere, movedHere, worldFor } from "../core/made.js";
 import { TRAITS } from "../data/gifts.js";
 import { SAVE_STEP } from "../core/migrate.js";
+import { squadLine } from "../systems/oldsquad.js";
 import { earlyYears } from "../systems/childhood.js";
 import { temperPick } from "../systems/nature.js";
-import { door } from "../core/growth.js";
+import "../core/growth.js";
 import { begun } from "../systems/nature.js";
 import { newYear, timeOf } from "../core/time.js";
 import { RETIREMENTS } from "../life/wholelife.js";
 import { kidBirth, showBirth } from "../core/affinity.js";
 import { isOpen, openStart } from "../systems/openings.js";
-import { broodOf, eyeOf, heirLook, settleGenes } from "../core/kin.js";
+import { saves } from "../systems/owed.js";
+import { broodOf, eyeOf, heirLook, kinAfter, settleGenes, sibAge } from "../core/kin.js";
+import { tollTick } from "../world/doings.js";
+import { orgsInit, safeTick } from "../world/organizations.js";
+import { landsInit } from "../world/lands.js";
+import { firstName } from "../core/text.js";
 
 export function begin(game) {
   const { begin, preview, draft, setC, setLog, setScreen, setModal, setArrival, setArrivalLeaving } = game;
@@ -62,8 +71,9 @@ export function begin(game) {
   const ch = ok ? clone(preview) : newChar(draft.name.trim(), draft.gender, draft.village, draft.clan, draft.era, draft.otsuEye);
   if (draft.name.trim()) { ch.name = fullName(draft.name, ch.clan, draft.single); if (!ch.name.includes(" ")) ch.family = ch.clan !== "Civilian-born" ? ch.clan : String(((ch.parents || {}).f || {}).name || "").split(" ").pop() || null; }
   if (ch.clan === "Hyuga" && draft.house) ch.houseWish = draft.house;
-  ch.combat = draft.combat || "grid"; ch.look = draft.look ? mend(draft.look) : null;
-  const made = draft.canon === "own" ? worldFor(draft.world) : null, own = (CLANS.find((x) => x.n === ch.clan) || {}).made || null; if (made) { ch.madeWorld = made; ch.extinct = made.gone.slice(); if (made.sim !== "chronicle") ch.simMode = made.sim; }
+  if (draft.noStory && draft.canon === "own") ch.noStory = draft.noStory === 2 ? 2 : 1; ch.combat = draft.combat || "grid"; ch.look = draft.look ? mend(draft.look) : null;
+  const made = draft.canon === "own" ? worldFor(draft.world) : null, own = (CLANS.find((x) => x.n === ch.clan) || {}).made || null; if (made) { if (made.people !== true) ch.noStory = made.people === "kage" ? 2 : 1; ch.madeWorld = made; ch.extinct = made.gone.slice(); if (made.sim !== "chronicle") ch.simMode = made.sim; }
+  const away = draft.canon === "own" && elsewhere(ch.village, made, ch.noStory !== 1, eraSpan(ch.era).from - 12).find((k) => k.n === ch.clan); if (away) { ch.risen = movedHere(ch.clan, ch.village); ch.cameFrom = away.from; }
   const v = VILLAGES.find((x) => x.id === ch.village);
   const era = ERAS.find((e) => e.id === ch.era);
   const span = eraSpan(ch.era);
@@ -92,7 +102,6 @@ export function begin(game) {
     if (CS.id === "madara") {
       /* born on the year the histories have him, with the brother they have, and his whole life ahead on the calendar */
       ch.birthYear = 858; ch.year = 858; ch.era = eraAtYear(858);
-      ch.roster = ((ERAS.find((e) => e.id === ch.era) || {}).roster || []).slice();
       ch.sibling = { name: "Izuna Uchiha", g: "m", alive: true, canon: true };
       ch.madara = { done: {}, picks: {}, phase: "life", bond: 0, brothers: 4 };
       if (!ch.eye || ch.eye.t !== "Sharingan") ch.eye = { t: "Sharingan", lv: 0, mangekyo: false, eternal: false, rinnegan: false, blind: 0, heart: 0, edge: 0, hist: [] };
@@ -110,7 +119,6 @@ export function begin(game) {
           yr += e2.term || 20; return false;
         });
         ch.canonSeatId = canonId;
-        ch.roster = (ch.roster || []).filter((x) => x !== canonId);
       }
       ch.birthYear = seatYear - (CS.seatAge || rr(30, 38));
       ch.year = ch.birthYear;
@@ -128,7 +136,7 @@ export function begin(game) {
     /* a house with no roll has no head to rename, and reaching into [0] of an
        empty roster threw during character creation */
     const roll0 = ch.clanMembers[ch.clan];
-    if (roll0 && roll0.length) roll0[0].name = ch.clanHeads[ch.clan];
+    if (roll0 && roll0.length) roll0[0].name = ch.clanHeads[ch.clan]; ownNames(ch); moreFolk(ch); fillFolk(ch);
   }
   if (own) { const K = KG_KINDS.find((k) => k.id === own.kind), pw = K.powers.find((x) => x.id === own.power) || K.powers[0]; adopt(ch, own, pw.cost, own.old > 2 ? 1 : 0); registerClanKG(ch); }
   ch.line = {};
@@ -144,7 +152,7 @@ export function begin(game) {
     { txt: ch.name + " was born in " + (villageExists(ch, ch.village) ? v.name + ", " + v.land : "the " + v.land) + ".", k: "e", age: 0 },
     { txt: ch.clan === "Civilian-born" ? "Your parents belong to no clan. They have a small house and a normal job." : isOpen(draft) && ch.clan === "Senju" ? "You were found after a flood when you were a few weeks old, and the Senju took you in." : "You belong to the " + ch.clan + " clan.", k: "n", age: 0 });
   if (ch.kg) L.push({ txt: "The elders whisper that the " + ch.kg + " runs in your blood.", k: "e", age: 0 });
-  if (ch.beast) { const b = BEASTS.find((x) => x.id === ch.beast.id); L.push({ txt: "A seal was inked on your stomach before you could walk. Inside it: " + b.name + ", " + b.t + ".", k: "e", age: 0 }); ch.standing = 22; }
+  if (ch.beast) { const b = BEASTS.find((x) => x.id === ch.beast.id); L.push({ txt: "A tailed beast was sealed into you when you were a baby: " + b.name + ", " + b.t + ".", k: "e", age: 0 }); ch.standing = 22; }
   /* everything a canon start brings with it: the beast, the squad, the seat */
   if (CS && CS.era) {
     if (CS.beast && !ch.beast) {
@@ -152,7 +160,7 @@ export function begin(game) {
       if (bd) {
         ch.beast = { id: bd.id, name: bd.name, tails: bd.tails, nat: bd.nat, stage: 1, rel: CS.id === "narutoK" ? 100 : 5 };
         ch.beastsSealed = (ch.beastsSealed || []).concat([bd.name]);
-        L.push({ txt: "Inside the seal on your stomach: " + bd.name + ", " + bd.t + ". Everyone in the village knows, and nobody mentions it to you.", k: "e", age: 0 });
+        L.push({ txt: "Inside the seal on your stomach: " + bd.name + ", " + bd.t + ". Everybody in the village knows it, and nobody talks to you about it.", k: "e", age: 0 });
       }
     }
     if (CS.squad && SQUADS[CS.squad]) {
@@ -170,15 +178,17 @@ export function begin(game) {
         + (sAge <= 23 ? " Nobody that young has held it before." : ""), k: "e", age: 0 });
     }
     L.push({ txt: CS.d, k: "n", age: 0 });
-    ch.roster = (ch.roster || []).filter((id) => !NAMED[id] || NAMED[id].name !== CS.n);
   }
   if (!(CS && CS.era)) openStart(ch, draft);
   begun(ch, draft, CS); settleGenes(ch); ch.sv = SAVE_STEP; ch.fam = {}; ch.bornAsk = 1; if (game.tourAsk !== "never" && game.ui === "life") ch.tourAsk = 1;
-  if (four) { earlyYears(ch, L); ch.temperAsk = temperPick(null, usualTempers(ch)); }
+  renew(ch); if (four) { earlyYears(ch, L); ch.temperAsk = temperPick(null, usualTempers(ch)); }
   newYear(ch);
-  if (ch.beast && !L.some((e) => /^A seal was inked|^Inside the seal/.test(e.txt))) { const b = BEASTS.find((x) => x.id === ch.beast.id); L.push({ txt: "A seal was inked on your stomach before you could walk. Inside it: " + b.name + ", " + b.t + ".", k: "e", age: 0 }); ch.standing = 22; }
+  if (ch.beast && !L.some((e) => /^A seal was inked|^Inside the seal/.test(e.txt))) { const b = BEASTS.find((x) => x.id === ch.beast.id); L.push({ txt: "A tailed beast was sealed into you when you were a baby: " + b.name + ", " + b.t + ".", k: "e", age: 0 }); ch.standing = 22; }
   ch.traits.forEach((t) => L.push({ txt: TRAITS[t.id].n + ". " + TRAITS[t.id].d, k: TRAITS[t.id].kind === "flaw" ? "b" : "g", age: 0 }));
   if (!ch.look) ch.look = lookFor(ch);
+  ask("roots", ch); /* the people around you have lived before you came (systems/roots.js) */
+  /* and so have the countries and the groups in them: their pages are not empty in the first year */
+  { const W = worldEnsure(ch); if (!W.lands) W.lands = landsInit(ch); if (!ch.orgs) ch.orgs = orgsInit(ch); }
   setC(ch); setLog(L); setScreen("play"); setModal(null);
   if (villageExists(ch, ch.village)) {
     setArrival(ch.village);
@@ -206,7 +216,7 @@ export function ageUp(game) {
       c.pendingSeat.warned = true;
       const Vw = VILLAGES.find((x) => x.id === c.pendingSeat.vid);
       P(L, "The council has met without you all winter, and everybody wants the same person for the next Kage: you.", "n");
-      newsItem(c, (Vw ? Vw.name : "The village") + " is choosing. The council has met four times and released nothing, and one name keeps coming back.", "THE VILLAGES");
+      newsItem(c, (Vw ? Vw.name : "The village") + " has to choose a new leader. The council has met four times, and everybody there keeps coming back to one name.", "THE VILLAGES");
     }
     if (c.pendingSeat && (c.birthYear || 0) + c.age >= c.pendingSeat.atYear && c.rank < 6) {
       const ps = c.pendingSeat; c.pendingSeat = null;
@@ -225,37 +235,35 @@ export function ageUp(game) {
     c.year = (c.birthYear || 0) + c.age;
     if (c.field) { if (!c.field.done && c.war && c.war.name === c.field.war) fieldEnd(c, L, "withdrew"); c.field = null; }
     if (c.patrol) { if (!c.patrol.done) P(L, "You came back from the patrol early, and somebody else took your place.", "n"); c.patrol = null; }
-    if (c.hit && (c.hit.done || c.year - c.hit.year >= 2)) { if (!c.hit.done) P(L, "The trail on " + c.hit.tgt + " went cold. You will not find them any more.", "n"); c.hit = null; }
+    if (c.hit && (c.hit.done || c.year - c.hit.year >= 2)) { if (!c.hit.done) P(L, "The trail on " + c.hit.tgt + " went cold. You will not find them anymore.", "n"); c.hit = null; }
 
     /* villages come into existence */
     VILLAGES.forEach((v) => {
       if ((VILLAGE_FOUNDED[v.id] || 40) === c.year) {
         const held = c.line[v.id] && c.line[v.id].current && c.line[v.id].current.player;
         if (!held) c.line[v.id] = buildLine(c, v.id);
-        newsItem(c, AH(c.year) + ": " + v.name + " has been founded in the " + v.land + ": " + v.hidden + ". Its clans have signed a charter and named a " + v.kage + ".", "THE VILLAGES", v.id === c.village);
-        P(L, v.name + " has been founded in the " + v.land + ".", "e");
+        newsItem(c, AH(c.year) + ": " + v.name + " has been founded in the " + v.land + (/^a hidden village/.test(v.hidden) ? "" : ": " + v.hidden) + ". Its clans have signed a charter and named a " + v.kage + ".", "THE VILLAGES", v.id === c.village);
+        /* the histories tell the first one better */
+        if (!historicOf(c, c.year).some((h) => String(h.t || "").includes("founded " + v.name))) P(L, v.name + " has been founded in the " + v.land + ".", "e");
       }
     });
-    advanceLines(c, L);
-    HISTORIC.filter((h) => h.y === c.year).forEach((h) => { newsItem(c, h.t, h.c, h.big); P(L, h.t, "e"); });
+    advanceLines(c, L); renew(c, L);
+    historicOf(c, c.year).forEach((h) => { newsItem(c, h.t, h.c, h.big); P(L, h.t, "e"); });
 
     /* the age turns over */
     const nowEra = eraAtYear(c.year);
     if (nowEra !== c.era) {
-      const from = ERAS.find((e) => e.id === c.era), to = ERAS.find((e) => e.id === nowEra);
+      const to = ERAS.find((e) => e.id === nowEra);
       c.era = nowEra;
       c.rankName = c.rogue ? "Missing-nin" : c.rank === 6 ? c.rankName : rankLabel(c, c.rank);
-      c.roster = (to.roster || []).filter((id) => !c.dead.includes(id) && !isPlayerNamed(c, id));
-      P(L, "\u2014\u2014\u2014", "n");
-      P(L, from.n + " is over. This is " + to.n + ", " + AH(c.year) + ". " + to.d, "e");
-      newsItem(c, from.n + " has ended. The histories are already calling what comes next " + to.n + ".", "THE COURTS", true);
+      if (!(greatWarAt(c.year) && !greatWarAt(c.year - 1))) P(L, "A new time has begun: " + to.n.replace(/^The /, "the ") + ". " + (to.turn || to.d), "e");
     }
     /* feudal lords die too */
     if (roll(7)) {
       const v = pick(VILLAGES);
       const old = c.daimyo[v.id] ? c.daimyo[v.id].name : randName("m");
       c.daimyo[v.id] = { name: randName(roll(50) ? "m" : "f"), since: c.year };
-      newsItem(c, "The Daimyo of the " + v.land + " is dead. " + c.daimyo[v.id].name + " has taken the seat and inherited " + old + "'s debts.", "THE COURTS");
+      newsItem(c, old + ", the daimyo of the " + v.land + ", has died. The new daimyo is " + c.daimyo[v.id].name + ".", "THE COURTS");
     }
     if (c.examCooldown > 0) c.examCooldown -= 1;
     if (c.rank === 3) c.chuninYears += 1;
@@ -292,7 +300,7 @@ export function ageUp(game) {
       v.prosperity = cl(v.prosperity + rr(-3, 4));
       v.shinobi = Math.max(40, v.shinobi + rr(-15, 45));
       v.council.forEach((m) => (m.loyalty = cl(m.loyalty + rr(-5, 4) + (v.morale > 65 ? 2 : 0))));
-      if (roll(38)) { const pool = VILLAGE_EVENTS.filter((e) => e.c(v)); if (pool.length) pick(pool).f(v, c, L); }
+      if (roll(38)) { const pool = VILLAGE_EVENTS.map((e) => { try { const x = e.c(v, c); return x ? [e, x] : null; } catch (err) { return null; } }).filter(Boolean), z = pick(pool); if (z) z[0].f(v, c, L, z[1]); }
       const cl2 = councilLoyalty(v);
       if (cl2 < 30 && roll(22)) {
         P(L, "The council met without you. " + pick(v.council).name + " is looking for enough votes to remove you.", "b");
@@ -330,12 +338,12 @@ export function ageUp(game) {
     worldEnsure(c);
     worldTick(c, L);
     /* the jonin roll is finite — a place on it opens when somebody leaves it */
-    if (!c.joninVacancy && c.rank === 3 && c.age >= 13 && roll(c.war ? 45 : 26)) {
+    if (!c.joninVacancy && !c.rogue && c.rank === 3 && c.age >= 13 && roll(c.war ? 45 : 26)) {
       c.joninVacancy = true;
       P(L, pick([
-        "A jonin of " + (villageExists(c, c.village) ? vName2(c.village) : "the clan") + " has died, so there is a free place among the jonin.",
-        "One of the jonin has retired with bad knees, so there is a free place among the jonin.",
-        "There is a free place among the jonin this year. Nobody says why, and the " + TT(c, "council") + " is taking applications.",
+        "A Jonin of " + (villageExists(c, c.village) ? vName2(c.village) : "the clan") + " has died, so there is a free place among the Jonin.",
+        "One of the Jonin has retired with bad knees, so there is a free place among the Jonin.",
+        "There is a free place among the Jonin this year. Nobody says why. Whoever wants it can apply to " + TT(c, "council") + ".",
       ]), "n");
     }
     daimyoTick(c, L);
@@ -343,6 +351,7 @@ export function ageUp(game) {
     beastTick(c, L);
     relationTick(c, L);
     greatWarTick(c, L);
+    karaTick(c, L);
     clanHeadTick(c, L);
     otsutsukiTick(c, L);
     rollTick(c, L);
@@ -355,53 +364,25 @@ export function ageUp(game) {
     folkTick(c, L);
     milestoneTick(c, L);
     runYearly(c, L); /* systems/index.js */
-    if (c.age >= ownGradAge(c) && c.rank === 1 && (c.age - ownGradAge(c)) % 5 === 0) P(L, TT(c, "grad").charAt(0).toUpperCase() + TT(c, "grad").slice(1) + " is being held this year. " + (gradEarly(c) ? gradEarly(c) + " " : "") + "Enter it under Career.", "e");
-    if (!c.dilemma && roll(26)) {
-      const d = rollDilemma(c);
-      if (d) { c.dilemma = d.id; c.seenDilemmas = (c.seenDilemmas || []).concat([d.id]); }
-    }
+    if (c.age >= ownGradAge(c) && c.rank === 1 && (c.age - ownGradAge(c)) % 5 === 0) P(L, TT(c, "grad").charAt(0).toUpperCase() + TT(c, "grad").slice(1) + " is being held this year. " + (gradEarly(c) ? gradEarly(c) + " " : "") + "You can take it now, from your home page.", "e");
+    if (c.dilemma && !DILEMMAS.some((d) => d.id === c.dilemma)) c.dilemma = null; /* a save from before 23 */
     clanLadderTick(c, L);
     assignSenseiSquad(c, L);
     studentTitleTick(c, L);
-    studentProgressTick(c, L);
-    if (c.students && c.students.some((x) => x.alive)) {
-      if (roll(9)) {
-        const up = pick(c.students.filter((x) => x.alive));
-        if (up) P(L, up.name + " has improved faster this year than you expected, and will soon not need you any more.", "g");
-      }
-      if (c.war && roll(7)) {
-        const alive2 = c.students.filter((x) => x.alive);
-        if (alive2.length > 1) { const d2 = pick(alive2); d2.alive = false; c.standing = cl(c.standing - 5); P(L, d2.name + " was killed at the front. They had been your student.", "b"); newsItem(c, d2.name + " of " + (c.founded ? c.founded.name : vName2(c.village)) + " has been killed in action. They were " + c.name + "'s student.", "OBITUARIES", true); }
-      }
-    }
-    if (c.rank >= 2 && (!c.bounties.length || roll(60))) c.bounties = rollBounties(c);
+    if (c.rank >= 2 || c.rogue) c.bounties = rollBounties(c);
     if (roll(6)) {
       if (!villageExists(c, c.village)) {
         const cl3 = pick(liveClans(c).filter((x) => !(x === c.clan && isLeader(c))));
         if (cl3) {
           const prev = headOf(c, cl3);
-          const how = pick(["has stepped down", "was killed in the fighting", "died of wounds taken last winter", "was put aside by their own elders"]);
-          c.clanHeads[cl3] = givenName(roll(50) ? "m" : "f") + " " + cl3;
+          const how = pick(["has stepped down", "was killed in battle", "has died of old wounds", "has been replaced by the elders"]);
+          c.clanHeads[cl3] = clanName(roll(50) ? "m" : "f", cl3);
           if (cl3 === c.clan && isLeader(c)) c.clanHeads[cl3] = c.name;
           newsItem(c, prev + " " + how + ". " + c.clanHeads[cl3] + " now leads the " + cl3 + " clan.", /killed|died/.test(how) ? "OBITUARIES" : "THE COURTS");
         }
-      } else {
-        const v2 = pick(VILLAGES.filter((x) => x.id !== c.village && there(c, x.id) && !c.razed.includes(x.name)));
-        if (v2 && c.kages[v2.id] && !c.kages[v2.id].named) {
-          const prev = c.kages[v2.id].name;
-          c.kages[v2.id] = { named: null, name: randName(roll(50) ? "m" : "f"), title: c.kages[v2.id].title };
-          newsItem(c, prev + " has stepped down. " + c.kages[v2.id].name + " is the new " + c.kages[v2.id].title + " of " + v2.name + ".", "THE VILLAGES");
-        }
       }
     }
-    /* a Great War raises the death toll on the roster even for shinobi who never see a front
-       themselves — the war is a world event, not something that only happens to your own war. */
-    if (c.age >= 12 && roll(c.war ? 16 : greatWarAt(c.year) ? 12 : 6)) {
-      const live = c.roster.filter((x) => !c.dead.includes(x));
-      if (live.length > 2) killNamed(c, pick(live), L, pick(c.war ? ["was killed on the front line", "died holding a pass", "fell in the fighting", "was killed in a night raid across the line", "was assassinated behind the lines"]
-        : greatWarAt(c.year) ? ["was killed on a front you were never posted to", "did not come back from the last call-up", "was assassinated on the way to a summit", "died carrying orders through contested ground"]
-        : ["was found dead outside their own village", "died of wounds taken years ago", "was assassinated", "died in an ambush"]));
-    }
+    if (c.age >= 6) safeTick(tollTick, c, L);
     /* what last war's terms are still costing, or still paying */
     if (c.tribute) {
       Object.keys(c.tribute).forEach((k) => {
@@ -412,10 +393,14 @@ export function ageUp(game) {
       });
     }
     if (c.reparations) {
-      if (c.year > c.reparations.until) { P(L, "You have made the last payment to " + c.reparations.name + ", and owe them nothing now.", "g"); c.reparations = null; }
-      else { const owed = rr(20000, 60000); c.ryo = Math.max(0, c.ryo - owed); if (roll(20)) P(L, "You paid this year's sum to " + c.reparations.name + " on time: " + money(owed) + ". Everybody in the village knows that it is because you lost the war.", "b"); }
+      if (c.year > c.reparations.until) { P(L, c.reparations.part && c.rank < 6 ? "The village has paid " + c.reparations.name + " for the last time, and the taxes are back to what they were." : "You have made the last payment to " + c.reparations.name + " for the war that you lost, and owe them nothing now.", "g"); c.reparations = null; }
+      else { const part = !!c.reparations.part && c.rank < 6, owed = part ? Math.min(rr(3000, 12000), Math.round((c.ryo || 0) * 0.1)) : rr(20000, 60000); c.ryo = Math.max(0, c.ryo - owed); if (roll(20)) P(L, part ? "The village is still paying " + c.reparations.name + " for the war it lost. Your part of the taxes this year was " + money(owed) + "." : "You paid this year's sum to " + c.reparations.name + " on time: " + money(owed) + ". You owe it because you lost the war.", "b"); }
     }
-    if (c.war) {
+    /* whoever has left the village does not fight its war */
+    if (c.war && c.rogue && !c.madara) c.war = null;
+    /* the papers have said that it is over, so nobody fights another year of it */
+    if (c.war && c.war.over) endWar(c, L);
+    else if (c.war) {
       const w = c.war;
       if (!w.foes) { /* a war saved before the fronts existed */ w.foes = [{ kind: w.foeClan ? "clan" : "village", key: w.foeClan || w.vid, name: w.enemyName, army: w.enemyArmy, leaderName: w.leaderName, leaderTitle: w.leaderTitle, leaderId: w.leader, strength: 50, pressure: 12, front: w.front, out: false }]; w.allies = w.allies && w.allies.length && typeof w.allies[0] === "object" ? w.allies : []; w.active = 0; }
       w.years -= 1;
@@ -430,7 +415,7 @@ export function ageUp(game) {
       const swing = yr.yours;
       liveFoes(w).forEach((f) => {
         f.pressure = cl(f.pressure + rr(-2, 2), 2, 30);
-        if (roll(30)) f.front = pick(BATTLE_SITES);
+        if (roll(30)) f.front = pick(freeSites(w, null));
       });
       focusFoe(w, w.active);
       /* a foe you have ground down leaves the war */
@@ -439,18 +424,19 @@ export function ageUp(game) {
       reportWithdrawals(c, beaten);
       if (!liveFoes(w).length) { endWar(c, L); }
       else {
-        /* they are losing and they know who owes them a favour */
+        /* they are losing and they know who owes them a favor */
         if (w.momentum >= 66 && roll(w.momentum >= 78 ? 45 : 26)) enemyReinforce(c, L);
         const fronts = liveFoes(w);
         const withYou = committedAllies(w);
         P(L, w.name + ": " + (fronts.length > 1 ? fronts.length + " fronts are open. " : "")
           + "Your line at " + w.front + " is " + (swing >= 0 ? "holding against " + w.enemyArmy : "giving ground to " + w.enemyArmy) + ". "
           + (withYou.length ? joinList(withYou.map((a) => a.name)) + " " + (withYou.length > 1 ? "are" : "is") + " fighting there with you. " : "")
-          + "The war overall is at " + w.momentum + "%.", swing >= 0 ? "n" : "b");
+          + (w.momentum >= 62 ? "Your side is winning the war." : w.momentum >= 42 ? "Neither side is ahead." : "Your side is losing the war."), swing >= 0 ? "n" : "b");
         /* This was a flat 9% a year per ally, which over a ten-year war took
            the whole coalition apart on its own regardless of how the war was
            going. They leave when they are losing, which is when it hurts. */
-        committedAllies(w).forEach((a) => {
+        /* and nobody leaves when all the villages stand together against somebody who wants to end them all */
+        if (w.no !== 4 && !w.kara) committedAllies(w).forEach((a) => {
           const shaky = w.momentum <= 38 || a.strength <= 24;
           if (roll(shaky ? 11 : 2)) {
             a.committed = false; a.spent = true; a.front = null;
@@ -460,21 +446,11 @@ export function ageUp(game) {
         if (unlucky(c, 13)) { const al = cellOf(c); if (al.length) fallen(c, L, pick(al), w.front, "war"); }
         if (w.years <= 0 || w.momentum <= 0) endWar(c, L);
       }
-    } else if ((c.age >= 12 || c.rank >= 2) && roll(ERA.warChance / 3.5)) beginWar(c, L);
+    } else if (ERA.hideVillages && (c.age >= 12 || c.rank >= 2) && roll(ERA.warChance / 3.5)) beginWar(c, L); /* between villages, wars come from world/friction.js */
 
     if (c.rogue && !(c.madara && c.madara.phase === "cave") && c.infamy >= 45 && c.age >= 14 && roll(11)) {
       const r = c.roster.filter((x) => NAMED[x] && !c.dead.includes(x) && lvlOf(c, x) <= 60 + c.infamy * 0.5 && namedVillage(x) === c.village);
       if (r.length) { c.pendingAmbush = pick(r); P(L, "Somebody well known has decided to hunt you down personally.", "b"); }
-    }
-    if (c.rogue && !c.akatsuki && !(c.madara && c.madara.phase === "cave") && c.infamy >= 55 && roll(30)) {
-      /* they come to you — through the same ring system the panel uses, not a bare flag */
-      const freeR = AKATSUKI_RINGS.filter((r) => !r.who || isDead(c, r.who) || !NAMED[r.who]);
-      const ringR = freeR.length ? pick(freeR) : pick(AKATSUKI_RINGS);
-      const partnerPool = AKATSUKI_RINGS.map((r) => r.who).filter((w) => w && NAMED[w] && !isDead(c, w));
-      const partnerR = partnerPool.length ? pick(partnerPool) : null;
-      c.akatsuki = { ring: ringR.ring, ringName: ringR.n, since: c.year, partner: partnerR ? NAMED[partnerR].name : freshName(c, null), partnerId: partnerR, jobs: 0, sealed: 0 };
-      addTitle(c, "Wore the ring " + ringR.ring);
-      P(L, "You were sent a black cloak and a ring. The ring is " + ringR.ring + " and your partner is " + c.akatsuki.partner + ".", "e");
     }
     if (c.rogue && !(c.madara && c.madara.phase === "cave") && unlucky(c, 16 + c.infamy / 5 + Math.min(20, (c.bounty || 0) / 2000000))) {
       if (lucky(c, cl(50 + (power(c) - (30 + c.infamy / 2)) * 2, 10, 95))) { c.huntersBeaten = (c.huntersBeaten || 0) + 1; P(L, "Hunter-nin found your camp. You killed four of them and got away without leaving a trail.", "g"); c.kills += rr(2, 5); c.infamy = cl(c.infamy + 6); }
@@ -483,17 +459,7 @@ export function ageUp(game) {
 
     const had = []; for (let i = 0, n = c.age < 6 ? 1 : rr(1, 2); i < n; i++) { const p2 = EVENTS.filter((e) => !had.includes(e) && e.c(c)); if (p2.length) { const e = luckyPick(c, p2, (x) => x.m); had.push(e); e.f(c, L); } }
     if (c.team) c.team.forEach((t) => { if (t.alive) t.rel = cl(t.rel + rr(-3, 4)); });
-    if (c.parents.f.alive && !c.parents.f.elder && c.age > 26 && roll(4)) { c.parents.f.alive = false; P(L, "Your father has died. Only a few people came to the funeral.", "b"); loss(c, L, "your father", { g: "m", how: "natural" }); }
-    if (c.parents.m.alive && !c.parents.m.elder && c.age > 29 && roll(4)) { c.parents.m.alive = false; P(L, "Your mother died in her sleep this winter.", "b"); loss(c, L, "your mother", { g: "f", how: "natural" }); }
-    /* a brother or sister in the same trade does not always come home */
-    if (c.sibling && c.sibling.alive && !c.sibling.canon && c.age >= 9 && c.age <= 60 && unlucky(c, c.war ? 3 : 0.6)) {
-      const sb = c.sibling; if (!sb.g) sb.g = roll(50) ? "m" : "f";
-      const sw = sb.g === "f" ? "sister" : "brother";
-      sb.alive = false; sb.diedAt = c.age;
-      P(L, c.war ? "Your " + sw + ", " + sb.name + ", was killed at the front. The village sent the headband back to your family." : "Your " + sw + ", " + sb.name + ", was killed on a mission. The body was brought home a week later.", "b");
-      loss(c, L, "your " + sw, { g: sb.g });
-    }
-
+    /* how the people closest to you die, and by whose hand: systems/wrongs.js */
     if (!c.cheats) c.cheats = { god: false, infActions: false, oneShot: false };
     if (c.cheats.god) c.health = 100;
     /* Two things were wrong with the single chain this replaces. A body on
@@ -513,23 +479,25 @@ export function ageUp(game) {
       if (frailRisk > ageRisk) cause = "died of wounds that were never given time to close";
     }
     if (c.lifespan && c.lifespan < 0 && c.age >= 30 && unlucky(c, Math.min(30, -c.lifespan))) {
-      die(c, L, "died younger than they should have, of a body that had been spent on techniques nobody should know");
+      die(c, L, "died young, because forbidden techniques had ruined the body");
       return;
     }
     if (unlucky(c, dc)) die(c, L, cause);
   });
-  if (yearL && cRef.current) { setReview(yearReview(yearL, cRef.current)); if (ui === "life") setDest("home"); }
+  /* "nothing big has happened" is not said when something is about to happen */
+  if (yearL && cRef.current) { const q = cRef.current, rv = yearReview(yearL, q), none = !rv.items.length && !rv.world.length && !(rv.because || []).length; setReview(none && ((q.scenes || []).length || q.dilemma) ? null : rv); if (ui === "life") setDest("home"); }
 }
 
 export function die(game, c, L, cause) {
   const { die, setScreen } = game;
   if (c.canonId === "madara" && c.madara) {
     /* a body made of ash and paper does not stay down; the first death is not the last */
-    if (c.madara.phase === "edo") { c.health = 100; P(L, "Your body broke into ash and paper and then put itself together again. It is not a living body any more.", "e"); return; }
+    if (c.madara.phase === "edo") { c.health = 100; P(L, "Your body broke into ash and paper and then put itself together again. It is not a living body anymore.", "e"); return; }
     if (madaraDie(c, L, cause)) return;
     setTimeout(() => setScreen("dead"), 500);
     return;
   }
+  if (saves(c, L, cause)) return; /* somebody who owed you something (systems/owed.js) */
   c.alive = false; c.cause = cause; P(L, c.name + " " + cause + " at " + c.age + ".", "b"); setTimeout(() => setScreen("dead"), 500);
 }
 
@@ -624,36 +592,33 @@ export function nextGeneration(game, forcedName, kidIdx, live) {
     if (rec.command && rec.command.doctrine) chron(nc, { y: old.year, cat: "legend", line: old.name, big: true, txt: "Historians describe the way " + old.name + " made war as " + rec.command.doctrine + ": a doctrine that " + rec.command.dd + ". " + rec.command.wars + " war" + (rec.command.wars === 1 ? "" : "s") + " commanded, " + rec.command.wins + " victories in " + rec.command.battles + " battles." });
     nc.mem = clone(old.mem || {}); nc.vmem = clone(old.vmem || {}); nc.decisions = clone(old.decisions || {}); nc.ages = clone(old.ages || []); nc.warLog = old.warLog || ""; nc.collided = clone(old.collided || {});
     nc.vendettas = clone(old.vendettas || []); nc.agendas = clone(old.agendas || {}); nc.secrets = clone(old.secrets || []); nc.secretNo = old.secretNo || 0;
-    nc.rumours = clone(old.rumours || []); nc.chains = clone(old.chains || []); nc.chainNo = old.chainNo || 0;
+    nc.rumors = clone(old.rumors || []); nc.chains = clone(old.chains || []); nc.chainNo = old.chainNo || 0;
     nc.cases = clone((old.cases || []).map((x) => (x.done || x.cold ? x : { ...x, cold: old.year }))); nc.caseNo = old.caseNo || 0;
-    if (old.orgs) { nc.orgs = clone(old.orgs); nc.orgs.forEach((o) => { if (o.leader === old.name) { o.leader = freshName(nc, null); chron(nc, { y: old.year, cat: "villages", txt: o.n + " chooses " + o.leader + " to succeed " + old.name + "." }); } }); }
+    if (old.orgs) { nc.orgs = clone(old.orgs); nc.orgs.forEach((o) => { if (o.leader === old.name && !o.own) { o.leader = freshName(nc, null); chron(nc, { y: old.year, cat: "villages", txt: o.n + " chooses " + o.leader + " to succeed " + old.name + "." }); } }); }
     const deathId = live ? chron(nc, { y: old.year, cat: "people", line: old.name, big: true, txt: old.name + " hands the family over to " + nm + ", and " + (RETIREMENTS.find((r) => r.id === live.ret) || RETIREMENTS[4]).n.toLowerCase().replace(/^teach/, "will teach").replace(/^open/, "will open").replace(/^sit/, "will sit").replace(/^advise/, "will advise").replace(/^farm/, "will farm").replace(/^research/, "will do research") + "." }) : chron(nc, { y: old.year, cat: "deaths", line: old.name, big: true, kind: "life",
       txt: old.name + ", " + (old.rankName || "shinobi") + " of " + rec.village + ", " + (old.cause || "died") + " at " + old.age + ". Known for: " + rec.knownFor + "." });
     if (rec.impact !== "Minor") echo(nc, "legend", rr(35, 60), { name: old.name, entry: deathId });
     /* a bloodline you founded is the whole point of founding one — it goes to your heir */
     if (old.polymath) nc.polymath = true;
-    if (old.formerStudents) nc.parentStudents = clone(old.formerStudents);
     if (old.myClan) {
       nc.myClan = clone(old.myClan);
-      nc.myClan.heirs = (nc.myClan.heirs || 0) + 1;
+      nc.myClan.heirs = (nc.myClan.heirs || 0) + 1; handOn(nc.myClan.kg, nc.inborn || (kid && kid.nats) || nc.natures); if (nc.myClan.kin && nc.look) { const [kin, news] = drift(nc.myClan.kin, nc.look); nc.myClan.kin = kin; if (news) nc.myClan.kinNews = (nc.myClan.kinNews || []).concat([{ y: nc.year, who: nm, t: news }]).slice(-6); }
       nc.clan = nc.myClan.name;
       nc.kg = nc.myClan.kg.name;
       registerClanKG(nc);
       const mv = kgMoves(nc.myClan.kg)[0];
       if (!nc.jutsu.includes(mv.name)) nc.jutsu.push(mv.name);
       /* the house does not hand itself to a teenager either */
-      const roster = (nc.myClan.members || []).filter((m) => m.alive && m.role !== "Clan Head");
-      const elder = roster.sort((a2, b2) => (b2.pw || 0) - (a2.pw || 0))[0];
+      fillFolk(nc); const elder = folkOf(nc).filter((m) => fightsFor(m) && m.age >= 24).sort((a2, b2) => (b2.pw || 0) - (a2.pw || 0))[0];
       if (nc.age >= 30) {
         if (nc.clanHeads) nc.clanHeads[nc.myClan.name] = nm;
-        nc.myClan.headIsYou = true;
+        nc.myClan.headIsYou = true; newHead(nc, nm, old.name);
       } else {
         const hn = elder ? elder.name : freshName(nc, nc.myClan.name);
         if (nc.clanHeads) nc.clanHeads[nc.myClan.name] = hn;
         nc.myClan.headIsYou = false;
-        nc.myClan.regent = hn;
-        nc.myClan.members = (nc.myClan.members || []).map((m) => (m.name === hn ? { ...m, role: "Clan Head" } : m.role === "Clan Head" ? { ...m, role: "War Captain" } : m));
-        newsItem(nc, hn + " has taken the " + nc.myClan.name + " while " + nm + " is still a child. The house is being held, not given.", "THE VILLAGES");
+        nc.myClan.regent = hn; newHead(nc, hn, old.name);
+        newsItem(nc, hn + " leads the " + nc.myClan.name + " until " + nm + " is thirty.", "THE VILLAGES");
       }
     }
     /* ---- THE ARCHIVE ----
@@ -690,7 +655,7 @@ export function nextGeneration(game, forcedName, kidIdx, live) {
     /* what the child was born with was decided on the day of the birth, and a bloodline can come from the other side as well */
     if (kid && kid.genes) { nc.genes = clone(kid.genes); if (kid.kg !== undefined && !old.myClan && old.clan !== "Otsutsuki") { if (nc.kg !== kid.kg) { nc.kg = kid.kg; nc.eye = eyeOf(kid.kg); } nc.carries = kid.carries || null; } }
     /* the first release they had, and whatever runs in the blood of a clan of your own */
-    { const b = kidBirth(old, kid || { name: nm, relative: 1 }); nc.inborn = b.nats.slice(); nc.yy = b.lean; nc.natures = []; if (nc.age >= 8) showBirth(nc); }
+    { const b = kidBirth(old, kid || { name: nm, relative: 1 }); nc.inborn = b.nats.slice(); nc.yy = b.lean; if (kid && kid.blood) nc.blood = { ...kid.blood }; if (kid && kid.cameOf) nc.cameOf = kid.cameOf.slice(); nc.natures = []; if (nc.age >= 8) showBirth(nc); }
     /* THE SEAT IS NOT INHERITED. a village names the strongest hand available, not the dead Kage's teenager. */
     nc.founded = old.founded ? clone(old.founded) : null;
     nc.vil = null;
@@ -699,7 +664,7 @@ export function nextGeneration(game, forcedName, kidIdx, live) {
       const ln = nc.line && nc.line[old.village];
       const heirLooksReady = nc.age >= 25 && old.rule && old.rule.successor === nm;
       /* who the village actually turns to */
-      const canonNext = ln && (ln.queue || []).find((q) => q.id && NAMED[q.id] && !nc.dead.includes(q.id) && (NAMED_ERA[q.id] === undefined || NAMED_ERA[q.id] <= eraIndex(nc)));
+      const canonNext = ln && (ln.queue || []).find((q) => q.id && NAMED[q.id] && !nc.dead.includes(q.id) && inTime(nc, q.id));
       const namedSucc = canonNext ? NAMED[canonNext.id].name : freshName(nc, null);
       if (ln && ln.current && ln.current.player) {
         ln.past.push({ ...ln.current, to: nc.year });
@@ -728,15 +693,18 @@ export function nextGeneration(game, forcedName, kidIdx, live) {
     });
     nc.famNote = fam.length ? "People know the name: " + fam.map((f) => (FAMILY_TAGS[f.tag] || { n: f.tag }).n.toLowerCase() + " (your " + f.rel + ", " + f.who + ")").join("; ") + "." : null;
     nc.ryo = Math.round(old.ryo * 0.35) + 50000;
-    settleGenes(old); { const me = { name: old.name, alive: false, look: lookFor(old), genes: old.genes }, it = old.spouse ? { name: old.spouse.name, alive: false, look: old.spouse.look, genes: old.spouse.genes } : { name: randName(old.gender === "m" ? "f" : "m"), alive: false }; nc.parents = old.gender === "m" ? { f: me, m: it } : { f: it, m: me }; }
+    settleGenes(old); { /* whoever is still alive stays alive: a husband or a wife does not die with you */
+      const s = old.spouse || (old.mate0 && old.widowed && old.widowed.name === old.mate0.name ? { ...old.mate0, alive: false, diedY: old.widowed.y } : old.mate0 || null), at = (p) => p.b || (typeof p.age === "number" ? old.year - p.age : (old.birthYear || old.year - old.age) + 1), me = { name: old.name, alive: false, gender: old.gender, look: lookFor(old), genes: old.genes, age: old.age, b: old.birthYear || old.year - old.age, diedY: old.year, how: old.cause || undefined };
+      const it = s ? { name: s.name, alive: s.alive !== false && !s.dead, gender: s.gender || (old.gender === "m" ? "f" : "m"), look: s.look, genes: s.genes, b: at(s), age: old.year - at(s), ...(s.diedY ? { diedY: s.diedY } : {}), ...(typeof s.rel === "number" ? { rel: s.rel } : {}) } : { name: randName(old.gender === "m" ? "f" : "m"), alive: false }; nc.parents = old.gender === "m" ? { f: me, m: it } : { f: it, m: me }; }
     if (kid && !kid.relative) broodOf(old, kid, nc);
-    if (kid && kid.relative) { nc.parents = { f: { name: randName("m"), alive: roll(60) }, m: { name: randName("f"), alive: roll(60) } }; nc.famNote = (nc.famNote ? nc.famNote + " " : "") + "You are " + old.name + "'s " + kid.relative + ", and the family is yours to carry now."; }
+    if (kid && kid.relative) { nc.parents = { f: { name: randName("m"), alive: roll(60) }, m: { name: randName("f"), alive: roll(60) } }; const q = old.sibling; if (q && q.name) { const a = sibAge(old, q); nc.parents[(q.g || q.gender) === "f" ? "m" : "f"] = { name: q.name, alive: q.alive !== false && !q.dead, gender: q.g || q.gender, look: q.look, genes: q.genes, ...(typeof a === "number" ? { age: a, b: old.year - a } : {}), ...(q.diedY ? { diedY: q.diedY, how: q.how } : {}) }; } nc.famNote = (nc.famNote ? nc.famNote + " " : "") + "You are " + old.name + "'s " + kid.relative + ", and the family is yours to carry now."; }
+    kinAfter(old, kid, nc); /* grandparents, aunts and uncles are the people of the life before */
     nc.lineage = (old.lineage || []).concat([{ name: old.name, title: old.rankName, died: old.age, ...(live ? { living: 1 } : {}), kills: old.kills, titles: old.titles.length }]);
     nc.kages = clone(old.kages);
 
-    nc.dead = clone(old.dead);
-    nc.roster = clone(old.roster); nc.destroyed = clone(old.destroyed); nc.razed = clone(old.razed); seedHistoricDeaths(nc);
-    nc.news = clone(old.news); nc.world = clone(old.world); nc.bounties = [];
+    nc.dead = clone(old.dead); if (old.deadY) nc.deadY = { ...old.deadY };
+    nc.roster = clone(old.roster); nc.destroyed = clone(old.destroyed); nc.razed = clone(old.razed); seedHistoricDeaths(nc); renew(nc);
+    nc.news = clone(old.news); nc.world = clone(old.world); nc.bounties = []; nc.wantedL = clone(old.wantedL || []);
     try { v12Heir(old, nc); } catch (e) { /* the world keeps its agency even if this part of the record is lost */ nc.ag = nc.ag || clone(old.ag || {}); nc.simMode = old.simMode || "chronicle"; }
     nc.rule = { built: v ? clone(old.rule.built) : [], allies: v ? clone(old.rule.allies) : [], apprentice: null, successor: null };
     nc.pending = "specialty";
@@ -744,12 +712,13 @@ export function nextGeneration(game, forcedName, kidIdx, live) {
     setLog((p) => [...p,
       { txt: "\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014", k: "n", age: nc.age },
       { txt: nc.succession
-          ? "The line continues, but the seat does not. " + nc.succession.holder + " was named to it inside the week. You are " + nc.age + " and you are " + nc.rankName + ", and every one of them knew your parent."
-          : live ? old.name + " has handed the family over to you. You are " + nm + ", you are " + nc.age + ", and " + old.name.split(" ")[0] + " will be at every family dinner."
+          ? "Somebody else has been chosen for the seat: " + nc.succession.holder + ", within a week. You are " + nc.age + " and you are " + nc.rankName + ", and everybody on the council knew your parent."
+          : live ? old.name + " has handed the family over to you. You are " + nm + ", you are " + nc.age + ", and " + firstName(old.name) + " will be at every family dinner."
           : "The line continues. " + nm + " picks up the headband their parent left behind, aged " + nc.age + ".", k: "e", age: nc.age },
       { txt: nc.lineage.map((h) => h.name + " (" + h.title + (h.living ? "" : ", died at " + h.died) + ")").join(" \u2192 ") + " \u2192 you.", k: "n", age: nc.age }]
       .concat(nc.famNote ? [{ txt: nc.famNote, k: "n", age: nc.age }] : []));
-    runHeirs(old, nc); /* heirlooms, the letter, the promise, the law */
+    runHeirs(old, nc); /* heirlooms, the letter, the promise, the law, the squad they had */
+    { const t = squadLine(nc); if (t) setLog((p) => p.concat([{ txt: t, k: "n", age: nc.age }])); }
     if (live) ask("handOver", old, nc, live.ret, kid);
     setScreen("play");
     return nc;

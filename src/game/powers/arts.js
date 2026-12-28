@@ -1,13 +1,16 @@
 /* Taijutsu, genjutsu, the scroll broker, Kage arts, beasts, epithets, your bounty */
 import "../story/madara.js"; /* load order: keep this line first */
 import { lvlOf } from "../world/calendar.js";
-import { BEASTS } from "../data/villages.js";
+import { BEASTS, tailed } from "../data/villages.js";
 import { JUTSU, MOVES } from "../data/jutsu.js";
 import { NAMED, newsItem } from "../data/shinobi.js";
-import { studyableJutsu } from "../world/organisations.js";
+import { studyableJutsu } from "../world/organizations.js";
 import { KAGE_LINE, addTitle } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { homeName, revealBeast } from "../world/incidents.js";
+import { akaCrew, akaIsThere, lives } from "../world/figures.js";
+import { roadPaying } from "../life/road.js";
+import { isDead } from "../world/named.js";
 import { P, cl, learn, money, power, roll, rr } from "../core/helpers.js";
 
 
@@ -89,13 +92,13 @@ export const SCROLL_PRICE = [0, 20000, 30000, 45000, 65000, 90000, 140000];
 
 export const SCROLL_TABS = [["nature", "Your releases"], ["nin", "Ninjutsu"], ["tai", "Taijutsu"], ["gen", "Genjutsu"], ["sup", "Support"], ["all", "All"]];
 
-export const KIND_WORD = { nin: "Ninjutsu", tai: "Taijutsu", gen: "Genjutsu", heal: "Medical", buff: "Support", guard: "Defence", ken: "Kenjutsu", wep: "Weapons" };
+export const KIND_WORD = { nin: "Ninjutsu", tai: "Taijutsu", gen: "Genjutsu", heal: "Medical", buff: "Support", guard: "Defense", ken: "Kenjutsu", wep: "Weapons" };
 
 export function scrollCat(c, name) {
   const m = MOVES[name];
   if (!m) return "nin";
   const body = m.kind === "tai" || m.kind === "ken" || m.kind === "wep";
-  /* your natures means your elemental ninjutsu: a fire-flavoured genjutsu is still a genjutsu */
+  /* your natures means your elemental ninjutsu: a fire-flavored genjutsu is still a genjutsu */
   if (m.nature && (c.natures || []).includes(m.nature) && !body && m.kind !== "gen") return "nature";
   if (body) return "tai";
   if (m.kind === "gen") return "gen";
@@ -115,24 +118,24 @@ export const scrollTag = (m) => (m.nature && m.nature !== "Chakra" ? m.nature + 
 /* every village keeps one technique in the tower and hands it over with the seat.
    the general ones any Kage learns; the signature one is theirs alone. */
 export const KAGE_JUTSU = [
-  { name: "Shadow Clone: Full Command", tier: 5, kind: "nin", pow: 96, cost: 30, eff: null, d: "Not clones. A command structure with your face on all of it." },
-  { name: "Summoning: Guardian of the Seat", tier: 5, kind: "nin", pow: 104, cost: 34, eff: "stun", d: "The thing every holder of this seat has called on, and it remembers all of them." },
-  { name: "Barrier: Four Violet Flames", tier: 5, kind: "buff", pow: 0, cost: 28, eff: "def", d: "A wall around your village that four people have to hold and nobody can enter." },
+  { name: "Shadow Clone: Full Command", tier: 5, kind: "nin", pow: 96, cost: 30, eff: null, d: "Your clones think for themselves, and lead groups of others for you." },
+  { name: "Summoning: Guardian of the Seat", tier: 5, kind: "nin", pow: 104, cost: 34, eff: "stun", d: "You summon the animal that has fought for every leader of this village." },
+  { name: "Barrier: Four Violet Flames", tier: 5, kind: "buff", pow: 0, cost: 28, eff: "def", d: "A wall of purple fire around the village. Four people have to hold it, and nobody can get in." },
 ];
 
 export const VILLAGE_JUTSU = {
-  konoha: { name: "Reaper Death Seal", tier: 6, kind: "nin", pow: 150, cost: 55, eff: "stun", d: "You call something older than the village and it takes what you point it at. It takes part of you with it." },
-  suna: { name: "Magnet Style: Gold Dust Tsunami", tier: 6, kind: "nin", pow: 142, cost: 50, eff: null, d: "The country's entire gold reserve, in the air, moving." },
-  kumo: { name: "Lightning Armour: Full Output", tier: 6, kind: "tai", pow: 138, cost: 46, eff: "atk", d: "The nervous system overclocked until you outrun the technique meant to catch you." },
-  iwa: { name: "Dust Style: Detachment of the Primitive World", tier: 6, kind: "nin", pow: 156, cost: 58, eff: null, d: "Three releases at once. What it touches stops existing in every form it ever had." },
-  kiri: { name: "Boil Style: Skilled Mist", tier: 6, kind: "nin", pow: 140, cost: 48, eff: "burn", d: "Acid worn as weather. It goes through armour, then through what the armour was protecting." },
-  ame: { name: "Rain Tiger at Will", tier: 6, kind: "gen", pow: 132, cost: 46, eff: "acc", d: "Every drop falling on the country is an eye, and all of them are yours." },
-  uzu: { name: "Adamantine Sealing Chains", tier: 6, kind: "nin", pow: 130, cost: 44, eff: "stun", d: "Chains out of your own body strong enough to hold a tailed beast still." },
-  taki: { name: "Hero's Water Surge", tier: 6, kind: "buff", pow: 0, cost: 40, eff: "atk", d: "The village's own secret, drunk once, and it takes years off you for an hour of being unstoppable." },
-  kusa: { name: "Grass Style: Devouring Field", tier: 6, kind: "nin", pow: 128, cost: 44, eff: "burn", d: "The ground opens and closes and there is nothing left to bury." },
-  yu: { name: "Boiling Spring Eruption", tier: 6, kind: "nin", pow: 126, cost: 42, eff: "burn", d: "Everything under the country is hot and under pressure, and you know where the seams are." },
+  konoha: { name: "Reaper Death Seal", tier: 6, kind: "nin", pow: 150, cost: 55, eff: "stun", d: "You call the Reaper. It takes the soul of whoever you want, and a part of yours as well." },
+  suna: { name: "Magnet Style: Gold Dust Tsunami", tier: 6, kind: "nin", pow: 142, cost: 50, eff: null, d: "You let all of the gold of the country fly through the air, and bury your enemies under it." },
+  kumo: { name: "Lightning Armor: Full Output", tier: 6, kind: "tai", pow: 138, cost: 46, eff: "atk", d: "Lightning runs through your body, and makes you faster than any attack." },
+  iwa: { name: "Dust Style: Detachment of the Primitive World", tier: 6, kind: "nin", pow: 156, cost: 58, eff: null, d: "You join three releases at once. Whatever it hits turns to dust." },
+  kiri: { name: "Boil Style: Skilled Mist", tier: 6, kind: "nin", pow: 140, cost: 48, eff: "burn", d: "A mist of acid that eats its way through armor and skin." },
+  ame: { name: "Rain Tiger at Will", tier: 6, kind: "gen", pow: 132, cost: 46, eff: "acc", d: "You feel everything in the country that is touched by your rain." },
+  uzu: { name: "Adamantine Sealing Chains", tier: 6, kind: "nin", pow: 130, cost: 44, eff: "stun", d: "Chains come out of your body that are strong enough to hold a tailed beast." },
+  taki: { name: "Hero's Water Surge", tier: 6, kind: "buff", pow: 0, cost: 40, eff: "atk", d: "The secret of the village: a drink that makes you unbeatable for an hour, and costs you years of your life." },
+  kusa: { name: "Grass Style: Devouring Field", tier: 6, kind: "nin", pow: 128, cost: 44, eff: "burn", d: "The ground opens under your enemies, and closes over them." },
+  yu: { name: "Boiling Spring Eruption", tier: 6, kind: "nin", pow: 126, cost: 42, eff: "burn", d: "You know where the hot springs run under the country, and can let them burst out of the ground." },
   yuki: { name: "Ice Style: White Pass", tier: 6, kind: "nin", pow: 130, cost: 44, eff: "stun", d: "You close the road through the mountains with ice and snow, and everybody who is on it stands still." },
-  oto: { name: "Sound Style: Shattering Frequency", tier: 6, kind: "nin", pow: 130, cost: 44, eff: "stun", d: "A pitch that takes the fluid in the inner ear apart. They stand up and fall over and stand up." },
+  oto: { name: "Sound Style: Shattering Frequency", tier: 6, kind: "nin", pow: 130, cost: 44, eff: "stun", d: "A sound that destroys the sense of balance. Whoever hears it cannot stand anymore." },
 };
 
 [...KAGE_JUTSU, ...Object.values(VILLAGE_JUTSU)].forEach((m) => {
@@ -143,20 +146,20 @@ export const VILLAGE_JUTSU = {
 /* ============================ THE THING IN THE SEAL ============================ */
 /* it is a person. it has been in cages for a thousand years and it has opinions about that. */
 export const BEAST_BOND = [
-  { n: "Sealed", d: "It is in there and it is furious. You get chakra out of it the way you get anything out of an animal in a trap." },
-  { n: "Bargaining", d: "It has started talking. Everything it says is true and everything it says is also a trade." },
-  { n: "Named", d: "It told you what it is actually called. Nobody has asked it that in four hundred years." },
-  { n: "Partner", d: "You fight together instead of one of you borrowing the other. The seal is still there and neither of you mentions it." },
-  { n: "Complete", d: "There is no line between what you can do and what it can do. It stands behind you when you walk." },
+  { n: "Sealed", d: "The beast is furious with you. You can only take its chakra by force." },
+  { n: "Bargaining", d: "The beast talks to you, and wants something in return for everything." },
+  { n: "Named", d: "The beast has told you its name. Nobody had asked it for that in four hundred years." },
+  { n: "Partner", d: "You fight together now, and the beast gives you its chakra of its own free will." },
+  { n: "Complete", d: "The two of you trust each other completely, and you can use everything that the beast can do." },
 ];
 
 export const BEAST_ACTS = [
-  { id: "meditate", n: "Sit down in front of the bars", d: "No demands, no chakra taken. You just go in and sit there. It hates this and it keeps talking.", rel: [6, 14] },
-  { id: "pull", n: "Pull chakra out of it", d: "Faster than asking. It costs the relationship every time and it always works.", rel: [-14, -6], power: true },
-  { id: "argue", n: "Argue with it about the villages", d: "It has watched every one of them lie to a child with a seal on their stomach. It is not entirely wrong.", rel: [4, 12], int: true },
-  { id: "name", n: "Ask it what it is called", d: "The thing nobody asks. It will not answer until it decides you are worth answering.", rel: [10, 20], needs: 1 },
-  { id: "share", n: "Offer it something of yours", d: "Not chakra. A memory, a person's name, the reason you keep going. It has never been offered anything.", rel: [12, 22], needs: 2 },
-  { id: "sync", n: "Train the transformation", d: "Not borrowing the cloak. Both of you moving as one thing, which takes years and nearly kills you first.", rel: [6, 12], needs: 3, power: true },
+  { id: "meditate", n: "Sit down in front of the bars", d: "You sit down in front of the cage and talk to the beast, without asking for anything. It hates it at first.", rel: [6, 14] },
+  { id: "pull", n: "Pull chakra out of it", d: "It always works, and the beast will hate you more for it.", rel: [-14, -6], power: true },
+  { id: "argue", n: "Argue with it about the villages", d: "The beast says that every village has lied to the children who had to carry one of them. It is not wrong.", rel: [4, 12], int: true },
+  { id: "name", n: "Ask it what it is called", d: "Nobody ever asks. It will only answer if it trusts you.", rel: [10, 20], needs: 1 },
+  { id: "share", n: "Offer it something of yours", d: "A memory, the name of somebody you love, or the reason why you do not give up.", rel: [12, 22], needs: 2 },
+  { id: "sync", n: "Train the transformation", d: "You learn to fight as one. It takes years, and it is dangerous.", rel: [6, 12], needs: 3, power: true },
 ];
 
 export const beastStageName = (c) => (c.beast ? (BEAST_BOND[Math.min(c.beast.stage || 0, 4)] || BEAST_BOND[0]).n : "");
@@ -172,13 +175,13 @@ export function beastTick(c, L) {
   if (want > b.stage) {
     b.stage = want;
     const st = BEAST_BOND[b.stage];
-    P(L, "Something has changed between you and the thing in the seal. " + st.n + ": " + st.d, "e");
-    if (b.stage === 2 && bd) { b.named = true; revealBeast(c, bd.id); P(L, "It told you its name. It is " + bd.name + ", and it has not heard anybody say it out loud since before the villages existed.", "e"); newsItem(c, c.name + " has been heard calling the " + bd.tails + "-Tails by a name nobody in the village has on record.", "THE BEASTS", true); }
-    if (b.stage === 3) learn(c, L, "Tailed Beast Rasengan", "The two of you built something neither of you could make alone.");
-    if (b.stage === 4) { addTitle(c, "Perfect Jinchuriki"); newsItem(c, c.name + " has been seen using the full cloak with the beast standing behind them and both of them moving the same way. There is no procedure for what to do about that.", "THE BEASTS", true); }
+    P(L, "The beast trusts you more than before. " + st.n + ": " + st.d, "e");
+    if (b.stage === 2 && bd) { b.named = true; revealBeast(c, bd.id); P(L, "It told you its name. It is " + bd.name + ". Nobody has called it that since before there were villages.", "e"); newsItem(c, c.name + " talks to the " + tailed(bd.tails) + ", and calls it by its own name.", "THE BEASTS", true); }
+    if (b.stage === 3) learn(c, L, "Tailed Beast Rasengan", "You and the beast have made this technique together.");
+    if (b.stage === 4) { addTitle(c, "Perfect Jinchuriki"); newsItem(c, c.name + " and the tailed beast fight as one. That has hardly ever happened before.", "THE BEASTS", true); }
   } else if (want < b.stage && b.rel < 20) {
     b.stage = want;
-    P(L, "Whatever you had built with it is gone. It is back behind the bars and it is not talking to you.", "b");
+    P(L, "The beast does not trust you anymore, and does not talk to you.", "b");
   }
   /* a bad relationship is dangerous to everybody near you */
   if (b.rel <= 15 && c.age >= 8 && roll(9)) {
@@ -186,8 +189,8 @@ export function beastTick(c, L) {
     c.health = cl(c.health - rr(8, 20));
     c.standing = cl(c.standing - rr(5, 14));
     c.kills += rr(0, 3);
-    P(L, "You lost control. " + tails + " tails, in the middle of the village, and you do not remember any of it. They are still counting.", "b");
-    newsItem(c, "Something came out of " + c.name + " in " + homeName(c) + " and " + rr(2, 14) + " people are dead. The Kage's office is calling it an incident.", "THE BEASTS", true);
+    P(L, "You lost control in the middle of the village, with " + tails + " tails, and you do not remember any of it. Nobody knows yet how many people are dead.", "b");
+    newsItem(c, "A tailed beast has broken out of " + c.name + " in " + homeName(c) + " and " + rr(2, 14) + " people are dead.", "THE BEASTS", true);
   }
 }
 
@@ -224,16 +227,16 @@ export function checkEpithet(c, L) {
   /* once you have picked one yourself, the world stops overwriting it on its own —
      new ones still get earned and added to the list, just not forced on you */
   if (c.epithetPicked) {
-    if (isNew) P(L, "People have started calling you something new: " + earned.n + ". You can pick it up under Profile if you want it.", "n");
+    if (isNew) P(L, "People have started calling you something new: " + earned.n + ". If you like it, you can use it under Profile.", "n");
     return;
   }
   if (c.epithet === earned.n) return;
   const first = !c.epithet;
   c.epithet = earned.n;
   P(L, first
-    ? "People have started calling you something. " + c.name + " " + earned.n + ", you did not pick it and you cannot stop it."
-    : "What they call you has changed. You are " + c.name + " " + earned.n + " now.", "e");
-  newsItem(c, c.name + " is being called " + earned.n + " in three countries. Nobody has recorded who said it first.", "BINGO BOOK", true);
+    ? "People have begun to call you something: " + c.name + " " + earned.n + ". You did not choose it."
+    : "People call you something else now: " + c.name + " " + earned.n + ".", "e");
+  newsItem(c, c.name + " is being called " + earned.n + " in three countries now.", "BINGO BOOK", true);
 }
 
 
@@ -263,10 +266,10 @@ export const bookedOf = (c) => ((c && c.booked) || []).filter((x) => !x.dead && 
 
 
 export const BINGO_TIERS = [
-  { r: "C", at: 20, d: "a nuisance with a name" },
-  { r: "B", at: 40, d: "approach with a squad" },
-  { r: "A", at: 60, d: "approach with a jonin cell, or do not approach" },
-  { r: "S", at: 80, d: "flee on sight. Do not engage. Report the direction they were going" },
+  { r: "C", at: 20, d: "known by name, and not very dangerous" },
+  { r: "B", at: 40, d: "only attack with a squad" },
+  { r: "A", at: 60, d: "only attack with a squad of Jonin" },
+  { r: "S", at: 80, d: "do not fight, and run. Report which way they went" },
 ];
 
 export function bingoTick(c, L) {
@@ -280,8 +283,8 @@ export function bingoTick(c, L) {
   c.bingo = tier.r;
   if (!rising) return;
   c.bounty = Math.max(c.bounty || 0, Math.round((30000 + c.infamy * 9000 + power(c) * 4000) / 1000) * 1000);
-  P(L, "Your page in the Bingo Book has been updated to " + tier.r + "-rank. The standing order on you now reads: " + tier.d + ".", "b");
-  newsItem(c, c.name + (c.epithet ? " " + c.epithet : "") + " has been raised to " + tier.r + "-rank in the Bingo Book. The bounty stands at " + money(c.bounty) + " and the entry reads: " + tier.d + ".", "BINGO BOOK", tier.r === "S" || tier.r === "A");
+  P(L, "You are in the Bingo Book at " + tier.r + "-rank now. It says about you: " + tier.d + ".", "b");
+  newsItem(c, c.name + (c.epithet ? " " + c.epithet : "") + " is in the Bingo Book at " + tier.r + "-rank now. The bounty is " + money(c.bounty) + ", and it says: " + tier.d + ".", "BINGO BOOK", tier.r === "S" || tier.r === "A");
 }
 
 
@@ -330,42 +333,42 @@ export function bountyTick(c, L, yearly) {
   if (inf) add += inf * 12000;
   const beasts = Math.max(0, beastsNow - B.beasts);
   if (beasts) { add += beasts * 1500000; why.push(beasts + " tailed beast" + (beasts === 1 ? "" : "s")); }
-  if (yearly) { add += BOUNTY_YEARLY[tier] + Math.round((c.bounty || 0) * 0.06); if (!why.length) why.push("another year at large"); }
+  /* a price grows with the years for whoever is on the run. Somebody who lives at home and was accused by mistake is not */
+  if (yearly && c.rogue && !roadPaying(c)) { add += BOUNTY_YEARLY[tier] + Math.round((c.bounty || 0) * 0.06); if (!why.length) why.push("another year at large"); }
   B.kills = c.kills || 0; B.named = (c.legendaryKills || []).length; B.infamy = c.infamy || 0; B.beasts = beastsNow;
   if (add <= 0) return;
   add = Math.round(add / 1000) * 1000;
   c.bounty = (c.bounty || 0) + add;
   if (B.year !== c.year) { B.year = c.year; B.gain = 0; }
   B.gain += add;
-  if (add >= 100000) P(L, "The price on your head went up by " + money(add) + " (" + joinList(why) + "). It stands at " + money(c.bounty) + ".", "b");
+  if (add >= 100000) P(L, "The bounty on you has gone up by " + money(add) + " (" + joinList(why) + "). It is now " + money(c.bounty) + ".", "b");
   const mark = BOUNTY_MARKS.filter((m) => c.bounty >= m).pop();
   if (mark && mark > (B.mark || 0)) {
     B.mark = mark;
-    newsItem(c, "The bounty on " + c.name + (c.epithet ? ", " + c.epithet + "," : "") + " has passed " + money(mark) + ". Every bounty station in five countries has the page pinned behind the counter.", "BINGO BOOK", mark >= 10e6);
+    newsItem(c, "The bounty on " + c.name + (c.epithet ? ", " + c.epithet + "," : "") + " is higher than " + money(mark) + " now.", "BINGO BOOK", mark >= 10e6);
     if (mark >= 10e6) addTitle(c, "Worth " + money(mark));
   }
 }
 
 
-/* ============================ THE ORGANISATION ============================ */
-/* ten rings, ten fingers, and a list of people no village will admit it cannot catch. */
+/* ============================ THE ORGANIZATION ============================ */
+/* ten rings, one for each finger. who: whoever wears it in the story, one after the other. systems/akatsuki.js says which of them is free in a year, and how somebody new gets it */
 export const AKATSUKI_RINGS = [
-  { ring: "Rei", who: "pain", n: "Zero" }, { ring: "Byakku", who: "konan", n: "White Tiger" },
-  { ring: "Shu", who: "itachi", n: "Vermilion" }, { ring: "Nan", who: "kisame", n: "South" },
-  { ring: "Kai", who: "deidara", n: "Blue" }, { ring: "Gyoku", who: "sasori", n: "Jewel" },
-  { ring: "San", who: "hidan", n: "Three" }, { ring: "Hoku", who: "kakuzu", n: "North" },
-  { ring: "Sei", who: "obito", n: "Green" }, { ring: "Kuu", who: null, n: "Sky" },
+  { ring: "Rei", n: "Zero", who: ["pain"] }, { ring: "Sei", n: "Blue", who: ["deidara"] }, { ring: "Byaku", n: "White", who: ["konan"] }, { ring: "Shu", n: "Vermilion", who: ["itachi"] }, { ring: "Gai", n: "Boar", who: ["zetsu"] },
+  { ring: "Ku", n: "Void", who: ["orochimaru"] }, { ring: "Nan", n: "South", who: ["kisame"] }, { ring: "Hoku", n: "North", who: ["kakuzu"] }, { ring: "San", n: "Three", who: ["hidan"] }, { ring: "Gyoku", n: "Jewel", who: ["sasori", "obito"] },
 ];
-
-export const AKATSUKI_ERAS = ["sannin", "third", "naruto"];
 
 /* what a member is actually for */
 export const AKATSUKI_JOBS = [
-  { id: "bounty", n: "Work the bounty stations", d: "The organisation runs on money and somebody has to bring in heads. Unglamorous and it pays for everything else.", pay: [180000, 460000], inf: 6 },
-  { id: "seal", n: "Sit the sealing", d: "Three days of nothing but holding a hand sign while a statue does the work. Everyone attends, nobody enjoys it.", pay: [0, 0], inf: 4, seal: true },
-  { id: "hunt", n: "Hunt a jinchuriki", d: "You and your partner, against somebody carrying something that does not want to be taken.", pay: [400000, 900000], inf: 20, fight: true },
-  { id: "recruit", n: "Bring somebody in", d: "There is always an empty ring. Find somebody strong enough and unattached enough to wear it.", pay: [60000, 160000], inf: 8 },
-  { id: "cell", n: "Take a country's underworld", d: "Every smuggler and mercenary in one country, working for the organisation and not knowing it.", pay: [250000, 620000], inf: 12 },
+  { id: "bounty", n: "Work the bounty stations", d: "The Akatsuki needs money, and somebody has to catch people for it.", pay: [180000, 460000], inf: 6 },
+  { id: "seal", n: "Sit the sealing", d: "You hold a hand sign for three days, together with all of the others, while the statue takes the chakra of a beast.", pay: [0, 0], inf: 4, seal: true },
+  { id: "hunt", n: "Hunt a jinchuriki", d: "You and your partner attack somebody who carries a tailed beast.", pay: [400000, 900000], inf: 20, fight: true },
+  { id: "recruit", n: "Bring somebody in", d: "There is a free ring. Find somebody who is strong enough and has no village.", pay: [60000, 160000], inf: 8 },
+  { id: "cell", n: "Take over the smugglers of a country", d: "The smugglers and hired fighters of one country will work for the Akatsuki, without knowing it.", pay: [250000, 620000], inf: 12 },
 ];
 
-export const canJoinAkatsuki = (c) => c.rogue && !c.akatsuki && AKATSUKI_ERAS.includes(c.era) && c.infamy >= 45 && power(c) >= 62;
+/* rings that nobody wears in this year. Orochimaru took his with him when he left, and only whoever brings it back can wear it */
+export const ringsFree = (c) => { const here = akaCrew(c); return AKATSUKI_RINGS.filter((r) => !r.who.some((id) => here.includes(id)) && !(r.ring === "Ku" && kuGone(c))); };
+export const kuGone = (c) => lives(c, "orochimaru") && c.year >= 991 && !isDead(c, "orochimaru");
+export { akaIsThere };
+export const canJoinAkatsuki = (c) => c.rogue && !c.akatsuki && akaIsThere(c) && c.infamy >= 45 && power(c) >= 60 && ringsFree(c).length > 0;

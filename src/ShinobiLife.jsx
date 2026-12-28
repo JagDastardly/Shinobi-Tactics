@@ -1,25 +1,29 @@
+import { now } from "./game/core/now.js";
+import { early } from "./game/core/oldwords.js";
+import { own } from "./game/core/leads.js";
 import React, { useState, useRef, useEffect } from "react";
 import { createChakraEngine, createDropLayer } from "./ChakraEngine.js";
 /* the whole game, in load order */
 import "./game/core/save.js";
 import { ERA_SKIN, FS, SERIF, T, THEME, UI, applyTheme, setSkin } from "./game/core/theme.js";
-import { BEASTS, CLANS, CLAN_LORE, VILLAGES, clansIn } from "./game/data/villages.js";
+import { BEASTS, CLANS, CLAN_LORE, VILLAGES, clansIn, tailed } from "./game/data/villages.js";
 import { SPECIALTIES } from "./game/data/jutsu.js";
 import { NAMED, TT, eraOf } from "./game/data/shinobi.js";
-import { ORGS, namedVillage } from "./game/world/named.js";
+import { namedVillage } from "./game/world/named.js";
+import { orgNow } from "./game/world/figures.js";
 import { AH } from "./game/world/calendar.js";
 import { vaultInit } from "./game/law/vault.js";
 import { ironCandidates, ironFix, ironInit, ironNations } from "./game/law/scales.js";
-import { clearName, orgAct } from "./game/world/organisations.js";
+import { clearName, orgAct } from "./game/world/organizations.js";
 import { famName, watchWorld } from "./game/world/consequences.js";
 import { ROAD_ACTS } from "./game/life/road.js";
 import { occDecide, warRoomInit } from "./game/war/warroom.js";
 import { vName2 } from "./game/world/incidents.js";
-import { CRIME_STORIES, SAGE_TYPES, SUMMONS } from "./game/data/lore.js";
-import { P, STAT_KEYS, cl, clone, familyName, givenName, learn, money, newChar, ownLog, pick, power, randName, roll, rr } from "./game/core/helpers.js";
+import { SUMMONS } from "./game/data/lore.js";
+import { openCase, pickCrime } from "./game/systems/cases.js";
+import { P, cl, clone, familyName, givenName, money, newChar, ownLog, pick, power, roll, rr } from "./game/core/helpers.js";
 import { HAND_SEALS, canonSeals } from "./game/battle/engine.jsx";
-import { beastWhere, eyeChoose, eyeEdge, strongestAlive, tailsWord, totaForge, vNameOf, wayChoose, wayFinish,
-  wayReady } from "./game/powers/eyes.js";
+import { beastWhere, eyeChoose, strongestAlive, totaForge, vNameOf, wayChoose, wayFinish, wayReady } from "./game/powers/eyes.js";
 import { breakWay, holds, takeWay } from "./game/systems/nindo.js";
 import { madaraTick } from "./game/story/madara.js";
 import { bountyTick } from "./game/powers/arts.js";
@@ -27,7 +31,7 @@ import { hitOpener, hitStart } from "./game/adventure/strikes.js";
 import { ROLL_RANKS } from "./game/world/court.js";
 import { Icon, Mark, ON, SEAL_KEYS } from "./game/ui/art.jsx";
 import { EyeAwakening, MadaraScene, TsukuyomiScene } from "./game/ui/scenes.jsx";
-import { Modal, Row, useRipple } from "./game/ui/pieces.jsx";
+import { Modal, PageSaid, Row, useRipple, tellWindow } from "./game/ui/pieces.jsx";
 import * as TitleS from "./game/screens/title.jsx";
 import { INITIAL_PREFS, INITIAL_SAVE, clearSave, inLife, setInLife, slotNow, onSaveTrouble, useSlot, writePrefs, writeSave } from "./game/core/save.js";
 import { tidy } from "./game/core/text.js";
@@ -53,8 +57,11 @@ import { ITEMS } from "./game/data/items.js";
 import { commandShare } from "./game/systems/commands.js";
 import * as RegisterS from "./game/modals/register.jsx";
 import * as ThingsS from "./game/modals/things.jsx";
-import * as ArmouryS from "./game/modals/armoury.jsx";
+import * as ArmoryS from "./game/modals/armory.jsx";
 import * as ProvingS from "./game/modals/proving.jsx";
+import * as FightHelpS from "./game/modals/fightHelp.jsx";
+import { canMask } from "./game/systems/mask.js";
+import { startOp } from "./game/systems/ops.js";
 import * as InspectS from "./game/modals/inspect.jsx";
 import * as AffairS from "./game/modals/affair.jsx";
 import * as LoadoutS from "./game/modals/loadout.jsx";
@@ -64,6 +71,12 @@ import * as TourS from "./game/ui/tour.jsx";
 import * as LeadS from "./game/ui/suggested.jsx";
 import * as PartyS from "./game/modals/party.jsx";
 import * as TreesS from "./game/modals/trees.jsx";
+import * as MindS from "./game/modals/mind.jsx";
+import * as LandsS from "./game/modals/lands.jsx";
+import * as BingoS from "./game/modals/bingo.jsx";
+import { blowOf } from "./game/world/book.js";
+import * as PeersS from "./game/modals/peers.jsx";
+import * as MindSys from "./game/systems/mind.js";
 import * as DiscoverS from "./game/modals/discover.jsx";
 import * as ContractS from "./game/modals/contract.jsx";
 import * as CultureS from "./game/modals/culture.jsx";
@@ -87,10 +100,15 @@ import * as QuestS from "./game/modals/quest.jsx";
 import * as TrainingS from "./game/modals/training.jsx";
 import * as MissionsS from "./game/modals/missions.jsx";
 import * as LawS from "./game/modals/law.jsx";
+import * as BenchS from "./game/modals/bench.jsx";
+import * as PrisonS from "./game/modals/prison.jsx";
+import * as IronS from "./game/modals/iron.jsx";
 import * as SystemS from "./game/modals/system.jsx";
 import * as RogueS from "./game/modals/rogue.jsx";
 import * as WalkS from "./game/modals/walk.jsx";
 import * as PeopleS from "./game/modals/people.jsx";
+import * as StudentsS from "./game/modals/students.jsx";
+import { schoolModal } from "./game/modals/school.jsx";
 import * as RealmS from "./game/modals/realm.jsx";
 import * as FamilyS from "./game/modals/family.jsx";
 import * as ClanS from "./game/modals/clan.jsx";
@@ -99,21 +117,20 @@ import { newHomeModal } from "./game/modals/newhome.jsx";
 import * as WarS from "./game/modals/war.jsx";
 import * as WorldS from "./game/modals/world.jsx";
 import { softGains } from "./game/core/grades.js";
-import { RULES, door, tried, worn } from "./game/core/growth.js";
+import { RULES, worn } from "./game/core/growth.js";
 import { after } from "./game/systems/nature.js";
 import { hasTime, spendTime } from "./game/core/time.js";
 import { YearCtx, tellTime } from "./game/ui/timebar.jsx";
 import { nudge } from "./game/ui/nudge.js";
 import { heard, listen, sound } from "./game/ui/sounds.js";
 import { HintPop, NudgeLayer } from "./game/ui/tips.jsx";
-import { luckyRange } from "./game/core/luck.js";
 import { sealsLeft } from "./game/core/seals.js";
 import { inventModal } from "./game/modals/invent.jsx";
 import { ask, provide } from "./game/systems/registry.js";
 import { EVENTS } from "./game/data/events.js";
 import { bandOf, setHome } from "./game/ui/figures.js";
 import { world } from "./game/core/home.js";
-import { shelf, wear, worldOf } from "./game/core/made.js";
+import { elsewhere, movedHere, shelf, wear, worldOf } from "./game/core/made.js";
 import { eraSpan } from "./game/world/kagelines.js";
 import { handModal } from "./game/modals/handover.jsx";
 
@@ -130,7 +147,7 @@ export default function ShinobiLife() {
   const [preview, setPreview] = useState(null);
   const [c, setC] = useState(() => (INITIAL_SAVE ? INITIAL_SAVE.c : null));
   /* the lists of the game fit the world of this life, or the one that is chosen for a new life */
-  if (c) wear(worldOf(c)); else { const made = draft.canon === "own" ? shelf() : null; wear(worldOf({ madeWorld: made ? made.worlds.find((w) => w.id === draft.world) || null : null, year: eraSpan(draft.era).from - 12 }), made ? made.clans : null); }
+  if (c) wear(worldOf(c)); else { const made = draft.canon === "own" ? shelf() : null; const W = made ? made.worlds.find((w) => w.id === draft.world) || null : null, born = eraSpan(draft.era).from - 12, far = made && elsewhere(draft.village, W, !(draft.noStory || (W && W.people === false)), born).some((k) => k.n === draft.clan); wear(worldOf({ madeWorld: W, year: born, ...(far ? { risen: movedHere(draft.clan, draft.village) } : {}) }), made ? made.clans : null); }
   const [log, setLog] = useState(() => (INITIAL_SAVE ? INITIAL_SAVE.log || [] : []));
   const [modal, setModal0] = useState(null);
   const [charTab, setCharTab] = useState("overview");
@@ -173,7 +190,7 @@ export default function ShinobiLife() {
   const [themeId, setThemeId] = useState(() => INITIAL_PREFS.themeId || "deep");
   const [bgMode, setBgMode] = useState(() => INITIAL_PREFS.bgMode || "village");
   const [layout, setLayout] = useState(() => INITIAL_PREFS.layout || "stacked");
-  /* which interface the game wears, not which colours it wears */
+  /* which interface the game wears, not which colors it wears */
   const [ui, setUi] = useState(() => (INITIAL_PREFS.v13 ? INITIAL_PREFS.ui || "life" : "life"));
   /* How loud the touch effects are. This has been tuned by guesswork across
      three rounds of "still too big", so it is a setting now rather than a
@@ -187,7 +204,6 @@ export default function ShinobiLife() {
   const [cinema, setCinema] = useState(() => INITIAL_PREFS.cinema || "off");
   const [engineMode, setEngineMode] = useState(() => INITIAL_PREFS.engineMode || "off");
   const [engineFailed, setEngineFailed] = useState(false);
-  const [confirmWipe, setConfirmWipe] = useState(false);
   const [textSize, setTextSize] = useState(() => INITIAL_PREFS.textSize || "1");
   const [startAge, setStartAge] = useState(() => INITIAL_PREFS.startAge || "0");
   const [mate, setMate] = useState(null); /* the teammate whose window is open */
@@ -196,6 +212,7 @@ export default function ShinobiLife() {
   useEffect(() => { if (!flash) return undefined; const t = setTimeout(() => setC((p) => (p && p.killFlash ? { ...p, killFlash: null } : p)), 3400); return () => clearTimeout(t); }, [flash]); // eslint-disable-line
   const [tourAsk, setTourAsk] = useState(() => INITIAL_PREFS.tourAsk || "ask"); /* "ask" or "never": whether a new life offers the tutorial */
   const [longNotes, setLongNotes] = useState(() => !!INITIAL_PREFS.longNotes);
+  const [warnAttack, setWarnAttack] = useState(() => INITIAL_PREFS.warnAttack !== false);
   /* hand seals: "auto", the character forms them, or "hand", you do. sealFull: every seal, even the ones they know by heart */
   const [sealMode, setSealMode] = useState(() => (INITIAL_PREFS.sealMode === "hand" ? "hand" : "auto"));
   const [sealFull, setSealFull] = useState(() => !!INITIAL_PREFS.sealFull);
@@ -238,8 +255,8 @@ export default function ShinobiLife() {
   const dropLife = () => { hadLife.current = false; cRef.current = null; setC(null); setLog([]); setBt(null); setQuest(null); };
   useEffect(() => { setInLife(screen === "play" || screen === "dead"); }, [screen]);
 
-  useEffect(() => { writePrefs({ themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, tourAsk, sealMode, sealFull, v13: true }); },
-    [themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, tourAsk, sealMode, sealFull]);
+  useEffect(() => { writePrefs({ themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, warnAttack, tourAsk, sealMode, sealFull, v13: true }); },
+    [themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, warnAttack, tourAsk, sealMode, sealFull]);
   const [setupStep, setSetupStep] = useState(0);
   const [benchCase, setBenchCase] = useState(null);
   const [benchRiders, setBenchRiders] = useState([]);
@@ -254,7 +271,6 @@ export default function ShinobiLife() {
   const [chronLimit, setChronLimit] = useState(120);
   const [landsTab, setLandsTab] = useState("lands");
   const [lifeTab, setLifeTab] = useState("body");
-  const [caseGuess, setCaseGuess] = useState({});
   /* V11 */
   const [hub, setHub] = useState("life");
   const [chronBrowse, setChronBrowse] = useState({ k: "cat" , id: null });
@@ -287,7 +303,8 @@ export default function ShinobiLife() {
   const [sealQTE, setSealQTE] = useState(null);
   const sealQTETimer = useRef(null);
   const [vName, setVName] = useState("");
-  const [taps, setTaps] = useState(0);
+  /* five quick taps on the headband, and not five in a whole evening */
+  const taps = useRef({ n: 0, t: 0 });
   const [owner, setOwner] = useState(false);
   const feedRef = useRef(null);
   const btRef = useRef(null);
@@ -305,9 +322,10 @@ export default function ShinobiLife() {
   /* a moment holds the screen for a breath and then gives it back */
   useEffect(() => {
     if (!c || !c.moment) return undefined;
-    const t = setTimeout(() => setC((prev) => (prev && prev.moment ? { ...prev, moment: null } : prev)), 3000);
-    return () => clearTimeout(t);
-  }, [c && c.moment]);
+    /* a notice is not shown while a window is open (.v13-toast-wrap in ui/atmosphere.jsx), so its time begins when the window is closed */
+    let t = null; const wait = () => { t = document.querySelector('[role="dialog"]') ? setTimeout(wait, 500) : setTimeout(() => setC((prev) => (prev && prev.moment ? { ...prev, moment: null } : prev)), 3400); };
+    wait(); return () => clearTimeout(t);
+  }, [c && c.moment && c.moment.t + c.moment.y]); /* by what it says: every other change to a life makes a new object of it, and would start the time again */
   const V = c ? VILLAGES.find((v) => v.id === c.village) : VILLAGES.find((v) => v.id === draft.village);
   const skin = setSkin(c);
   const accent = c ? (c.rogue ? T.blood : c.founded ? T.gold : skin.key) : ERA_SKIN.naruto.key;
@@ -332,7 +350,7 @@ export default function ShinobiLife() {
     else eng.tone(skin.key, accent);
     return () => { if (engineRef.current) { engineRef.current.destroy(); engineRef.current = null; } };
   }, [engineOn, screen]);
-  /* it is painted in whatever colours the life you are living is painted in */
+  /* it is painted in whatever colors the life you are living is painted in */
   useEffect(() => { if (engineRef.current) engineRef.current.tone(skin.key, accent); }, [skin.key, accent]);
   /* and it leans forward when you are in a fight */
   useEffect(() => {
@@ -354,7 +372,7 @@ export default function ShinobiLife() {
   useEffect(() => { if (fxMul > 0 && engineRef.current && bt && bt.shake) engineRef.current.burst((bt.crit ? 1.15 : 0.7) * fxMul); }, [bt && bt.shake]);
   useEffect(() => { if (fxMul > 0 && engineRef.current && bt && bt.shakeP) engineRef.current.burst((bt.critP ? 1 : 0.6) * fxMul); }, [bt && bt.shakeP]);
   /* so does a year turning over */
-  /* No burst on the year turn. It fired at full strength from dead centre and
+  /* No burst on the year turn. It fired at full strength from dead center and
      washed the whole page every single time you aged up, which is once a turn
      for the entire game. The band and the odometer already mark the moment. */
   /* ---------- the drop layer: struck-water rings over the whole interface ----------
@@ -462,7 +480,7 @@ export default function ShinobiLife() {
     </>
   ) : null;
 
-  const push = (L, age) => { if (L.length) setLog((p) => [...p, ...L.map((e) => ({ ...e, txt: softGains(tidy(e.txt)), age }))]); };
+  const push = (L, age, turned) => { if (!L.length) return; const l = L.map((e) => ({ ...e, txt: softGains(own(cRef.current, early(cRef.current, tidy(e.txt)))), age })); setLog((p) => [...p, ...l]); tellWindow(l, turned); };
   /* A commit must clone the character as it is *now*. Using the closure meant a commit
      that ran later — from a timeout or a callback — wrote back the character as it was
      when the handler was created, silently undoing everything since. */
@@ -474,11 +492,11 @@ export default function ShinobiLife() {
     const nc = clone(base);
     const L = [];
     /* everything happens to a copy, so an action that breaks halfway leaves the life untouched */
-    try { fn(nc, L); if (nc.alive !== false) { after(base, nc, L); ask("points", nc, L); bountyTick(nc, L, false); } else ask("note", base, nc); }
-    catch (err) { console.error("action failed", err); setSaveTrouble({ k: "act", t: "That did not work, and nothing was changed. The game is fine to carry on with." }); return; }
+    try { fn(nc, L); if (nc.alive !== false) { after(base, nc, L); ask("points", nc, L); bountyTick(nc, L, false); } else ask("note", base, nc); ask("introduce", base, nc, L); }
+    catch (err) { console.error("action failed", err); setSaveTrouble({ k: "act", t: "That did not work, and nothing was changed. You can go on playing." }); return; }
     cRef.current = nc;
     setC(nc);
-    push(L, nc.age);
+    push(L, nc.age, nc.year !== base.year);
   }
   const spend = (nc, kind) => { if (!nc.cheats) nc.cheats = { god: false, infActions: false, oneShot: false }; if (nc.cheats.infActions) return true; const had = hasTime(nc, "own"), ok = spendTime(nc, kind); if (!ok && kind) nudge("No Training actions left this year. You get more when the year turns."); else tellTime(nc, had); return ok; };
   function cheat(fn) {
@@ -495,7 +513,7 @@ export default function ShinobiLife() {
   }
 
   /* ---------- creation ---------- */
-  const clanOptions = [{ n: "__random", d: "Chosen for you." }, ...clansIn(draft.village, true), CLANS.find((x) => x.n === "Civilian-born")];
+  const clanOptions = [{ n: "__random", d: "Chosen for you." }, ...clansIn(draft.village, true).filter((x) => !x.celestial), CLANS.find((x) => x.n === "Civilian-born")];
   function rollPreview() { const p2 = newChar(draft.name.trim(), draft.gender, draft.village, draft.clan, draft.era, draft.otsuEye); p2.clanChoice = draft.clan; p2.otsuEyeChoice = draft.otsuEye; setPreview(p2); }
   function begin(...a) { return LifecycleA.begin(game, ...a); }
   function ageUp(...a) { return LifecycleA.ageUp(game, ...a); }
@@ -529,10 +547,18 @@ export default function ShinobiLife() {
   const [wayAsk, setWayAsk] = useState(null);
   const guard = (id, go) => { if (!holds(cRef.current, id)) { go(); return; } setWayAsk({ id, go }); };
   const answerWay = (yes) => { const a = wayAsk; setWayAsk(null); if (!yes || !a) return; commit((c2, L) => { breakWay(c2, L); }); setTimeout(a.go, 0); };
+  /* somebody from the Bingo Book: k is kill, take, spare or duel. Whoever does not have a page there as a rogue or an enemy in a war is only attacked after a warning */
+  const [attackAsk, setAttackAsk] = useState(null);
+  function goAfter(e, k) { const c0 = cRef.current; if (warnAttack && k !== "duel" && blowOf(c0, e, k)) { setAttackAsk({ e, how: k }); return; } attack(e, k); }
+  const answerAttack = (yes) => { const a = attackAsk; setAttackAsk(null); if (yes && a) setTimeout(() => attack(a.e, a.how), 0); };
+  function attack(e, k) {
+    if (e.id) { commit((c2) => { c2.bookHow = k; }); huntNamed(e.id, k === "take" ? "capture" : k === "spare" || k === "duel"); return; }
+    const p = e.p, lvl = Math.round(e.lvl), key = lvl >= 66 ? "missing" : lvl >= 48 ? "jonin" : lvl >= 34 ? "hunter" : "chunin"; commit((c2, L) => { game.spend(c2); }); startBattle(key, { type: "book", who: e.n, st: e.st, how: k, vid: e.vid || undefined, lvl, ...(k === "duel" ? { sworn: true } : {}) }, 0, e.n + (e.title ? ", " + e.title.charAt(0).toLowerCase() + e.title.slice(1) : "") + ". " + (k === "duel" ? "You have agreed on a place and a time." : "You have found " + (p.g === "f" ? "her" : "him") + " after nine days on the road."), { name: e.n, title: e.st === "rogue" ? "Wanted" : e.p.ep || "Known beyond the border", same: p.fights || null, look: p.look || null }); setModal(null);
+  }
   function huntNamed(id, spare) {
     /* spare === "capture": take them alive, for the Iron Vault */
     commit((c2) => { c2.spareThem = spare === true; c2.captureThem = spare === "capture"; });
-    startBattle(id, { type: "named", id, mean: !spare }, 0, NAMED[id].name + ": " + NAMED[id].title + ". " + NAMED[id].desc + (spare ? " You have already decided you are not going to finish this one." : ""));
+    startBattle(id, { type: "named", id, mean: !spare, ...(cRef.current.bookHow === "duel" ? { duel: 1 } : {}) }, 0, NAMED[id].name + ": " + NAMED[id].title + ". " + NAMED[id].desc + (spare ? " You have decided that you will not kill this one." : ""));
     setModal(null);
   }
 
@@ -556,14 +582,14 @@ export default function ShinobiLife() {
   function huntRemnant(clan) {
     const n = (c.hunted[clan] || 0);
     startBattle(n >= 2 ? "hunter" : "chunin", { type: "remnant", clan }, 0,
-      "You found what is left of the " + clan + " sheltering in the hills. They are not going to surrender.",
+      "You found what is left of the " + clan + " in the hills. They do not surrender.",
       { name: givenName(roll(50) ? "m" : "f") + " " + clan, title: "the last of the " + clan });
     setModal(null);
   }
   function duelClanHead() {
     const w = c.war;
     startBattle("kage", { type: "war", headDuel: true }, 0,
-      "You called " + w.leaderName + " out in front of both war bands. They came. If you lose this you will not be carried off the field.",
+      "You called " + w.leaderName + " to a duel in front of both armies, and they accepted. If you lose, they will kill you.",
       { name: w.leaderName, title: "head of the " + w.foeClan });
     setModal(null);
   }
@@ -573,7 +599,7 @@ export default function ShinobiLife() {
   function stageInvestiture(...a) { return LifecycleA.stageInvestiture(game, ...a); }
   function reclaimSeat(...a) { return LifecycleA.reclaimSeat(game, ...a); }
   function joinAnbu(...a) { return ClansA.joinAnbu(game, ...a); }
-  function anbuOp(op) { startBattle(op.def, { type: "anbu", op: op.id }, 0, op.n + ". " + op.d); setModal(null); }
+  function secretWork(i) { startOp({ ...game, c: cRef.current }, i); }
   function foundClan(...a) { return ClansA.foundClan(game, ...a); }
   function landAct(...a) { return ClansA.landAct(game, ...a); }
   function clanDo(...a) { return ClansA.clanDo(game, ...a); }
@@ -581,27 +607,16 @@ export default function ShinobiLife() {
   function familyDo(...a) { return ClansA.familyDo(game, ...a); }
   /* ---------- running the house ---------- */
   const CLAN_DOCTRINES = [
-    { id: "war", n: "A war house", d: "Every child trains to fight. Strength rises, the village watches you, and you bury more of your own.", e: "+combat, -standing" },
-    { id: "seal", n: "A house of scholars", d: "Techniques, seals and records. Slower to the field, impossible to replace.", e: "+intellect, +income" },
-    { id: "merchant", n: "A merchant house", d: "Contracts, escorts and land. Rich, comfortable, and quietly resented.", e: "+income, -reputation in war" },
-    { id: "service", n: "A house in service", d: "The village first, always. Trusted with everything and free to refuse nothing.", e: "+standing, -independence" },
+    { id: "war", n: "A war house", d: "Every child learns to fight. The clan becomes stronger, but more of you are killed, and the village does not trust you as much.", e: "+combat, -standing" },
+    { id: "seal", n: "A house of scholars", d: "The clan collects techniques, seals and records. It is not good at fighting, but nobody else knows so much.", e: "+intellect, +income" },
+    { id: "merchant", n: "A merchant house", d: "The clan makes money with contracts, escorts and land. It is rich, and others are jealous.", e: "+income, -reputation in war" },
+    { id: "service", n: "A house in service", d: "The clan does what the village needs. The village trusts it, and it cannot refuse anything.", e: "+standing, -independence" },
   ];
   function bornClanAct(...a) { return ClansA.bornClanAct(game, ...a); }
   function clanAct(...a) { return ClansA.clanAct(game, ...a); }
   function studentAct(...a) { return PeopleA.studentAct(game, ...a); }
   /* ---------- the court, and the seat above the village ---------- */
   /* ---------- what a missing-nin can actually do ---------- */
-  const ATROCITIES = [
-    { id: "hostage", n: "Take a Kage's family", d: "Not the Kage. The people they go home to. It is the fastest lever there is and it never stops being used against you afterwards.", inf: 22, pay: [200000, 500000] },
-    { id: "poison", n: "Poison a village well", d: "Slow, quiet, indiscriminate. Children first, because they drink more.", inf: 28, pay: [80000, 200000], dark: true },
-    { id: "market", n: "Burn a market day", d: "No garrison, no walls, and the maximum number of people in one place.", inf: 30, pay: [120000, 300000], dark: true },
-    { id: "bloodline", n: "Harvest a bloodline", d: "Take the eyes, or the bones, or the child carrying it. There is always a buyer and the buyer never asks.", inf: 26, pay: [400000, 900000], dark: true },
-    { id: "convoy", n: "Take a medical convoy", d: "The supplies are worth more than the escort and the escort knows it.", inf: 14, pay: [150000, 380000] },
-    { id: "orphan", n: "Recruit from an orphanage", d: "They have nowhere to go and nobody counts them. In ten years you will have a cell nobody can trace.", inf: 18, pay: [0, 0], dark: true },
-    { id: "extort", n: "Hold a daimyo's road", d: "Every caravan through the pass pays you or does not go through the pass.", inf: 16, pay: [250000, 600000] },
-    { id: "frame", n: "Frame another village", d: "Do it in their colours, leave one of their kunai, and let two countries work out the rest between them.", inf: 20, pay: [180000, 420000] },
-  ];
-  function atrocity(...a) { return RogueA.atrocity(game, ...a); }
   function summitAct(...a) { return LawA.summitAct(game, ...a); }
   function akaPol(...a) { return RogueA.akaPol(game, ...a); }
   function lifeUi(...a) { return WorldA.lifeUi(game, ...a); }
@@ -609,6 +624,8 @@ export default function ShinobiLife() {
   function v11Act(...a) { return WorldA.v11Act(game, ...a); }
   function feudDo(...a) { return WorldA.feudDo({ ...game, c: cRef.current }, ...a); }
   function partyDo(kind, name, arg, to) { PeopleA.partyDo({ ...game, c: cRef.current }, kind, name, arg, to); }
+  function mindDo(k, w) { commit((c2, L) => { if (k === "begin") MindSys.begin(c2, L, w); else MindSys.stop(c2, L); }); }
+  function meetPeers() { socialize("peers"); }
   function squadDo(kind, name, arg) { PeopleA.squadDo({ ...game, c: cRef.current }, kind, name, arg); }
   function affairDo(...a) { return WorldA.affairDo(game, ...a); }
   function goTo(...a) { return WorldA.goTo(game, ...a); }
@@ -641,7 +658,7 @@ export default function ShinobiLife() {
   function clearUi(how) {
     if (how === "hunt" && c.wrongful) {
       setModal(null);
-      setTimeout(() => startBattle("missing", { type: "clearname" }, 0, "You found the one who did it, which nobody else had bothered to try.", { name: c.wrongful.real, title: "The one who did it" }), 120);
+      setTimeout(() => startBattle("missing", { type: "clearname" }, 0, "You have found the one who did it. Nobody else had been looking.", { name: c.wrongful.real, title: "The one who did it" }), 120);
       return;
     }
     commit((c2, L) => { spend(c2); clearName(c2, L, how); });
@@ -682,6 +699,7 @@ export default function ShinobiLife() {
   }
   function removeFromRoll(...a) { return LawA.removeFromRoll(game, ...a); }
   function demoteOnRoll(c, cs) {
+    if (cs.cast) ask("castFate", c, cs.cast, "lower"); /* systems/cast.js: somebody whom you know */
     if (!cs.rollId || !c.roll || !c.roll[c.village]) return;
     const r = c.roll[c.village].find((x) => x.id === cs.rollId);
     if (!r) return;
@@ -709,30 +727,30 @@ export default function ShinobiLife() {
   function terrorStrike(vid, ...a) { if (c && vid === c.village) guard("village", () => RogueA.terrorStrike({ ...game, c: cRef.current }, vid, ...a)); else RogueA.terrorStrike(game, vid, ...a); }
   function huntBounty(i) {
     const b = c.bounties[i];
-    startBattle(b.key, { type: "bounty", i }, 0, b.name + ", " + b.rank + "-rank missing-nin, formerly of " + b.from + ". Worth " + money(b.pay) + " dead.", { name: b.name, title: b.rank + "-rank missing-nin" });
+    startBattle(b.key, { type: "bounty", i, ...(b.why ? { lvl: b.lvl } : {}) }, 0, b.name + ", " + b.rank + "-rank, once of " + b.from + ". " + (b.why ? b.why + " " : "") + "The bounty is " + money(b.pay) + ".", { name: b.name, title: b.rank + "-rank missing-nin", ...(b.g ? { g: b.g } : {}), ...(b.who ? ask("foeFight", c, b.name) || {} : {}) });
     setModal(null);
   }
   function huntOrg(id) {
-    const org = ORGS[c.era];
-    startBattle(id, { type: "named", id, org: true, mean: true }, 0, NAMED[id].name + " of " + org.n + ". " + NAMED[id].desc);
+    const org = orgNow(c);
+    startBattle(id, { type: "named", id, org: true, mean: true }, 0, NAMED[id].name + (org ? " of " + org.n : "") + ". " + NAMED[id].desc);
     setModal(null);
   }
   function razeVillage(...a) { return RogueA.razeVillage(game, ...a); }
 
   /* ---------- rule ---------- */
   const CLAN_BUILDS = [
-    { id: "academy", n: "Open a Training Yard", d: "The children drill every morning instead of working the fields.", cost: 90000, e: "Your own yearly stat growth rises." },
-    { id: "hospital", n: "Keep a Healer's Hall", d: "Herbalists, bonesetters and someone who knows what chakra does to a wound.", cost: 110000, e: "+4 health recovered every year." },
-    { id: "walls", n: "Fortify the Compound", d: "Ditches, palisades and a gate that two people can hold.", cost: 140000, e: "Your line gives less ground during a war." },
-    { id: "anbu", n: "Raise a Hidden Blade Cadre", d: "A handful who do the work nobody admits to ordering.", cost: 170000, e: "+40,000 a year and enemies find you harder to reach." },
-    { id: "face", n: "Raise a Stone to Your Name", d: "Vain, expensive, and it will outlive everyone who objected.", cost: 260000, e: "+15 standing, permanently." },
+    { id: "academy", n: "Open a Training Yard", d: "The children train every morning, and do not have to work in the fields.", cost: 90000, e: "Your own yearly stat growth rises." },
+    { id: "hospital", n: "Keep a Healer's Hall", d: "A house with healers for everybody in the clan.", cost: 110000, e: "+4 health recovered every year." },
+    { id: "walls", n: "Fortify the Compound", d: "Ditches, a fence and a strong gate around your homes.", cost: 140000, e: "Your line gives less ground during a war." },
+    { id: "anbu", n: "Raise a Hidden Blade Cadre", d: "A few people who do secret work for the clan.", cost: 170000, e: "+40,000 a year and enemies find you harder to reach." },
+    { id: "face", n: "Raise a Stone to Your Name", d: "A large stone with your name on it. Some people think that it is vain.", cost: 260000, e: "+15 standing, permanently." },
   ];
   const BUILDS = [
-    { id: "academy", n: "Expand the Academy", d: "More students, better teachers. Your people come out sharper.", cost: 150000, e: "Villagers train faster: +1 to your own yearly stat growth." },
-    { id: "hospital", n: "Build a Medical Corps", d: "A proper hospital and a training programme for medics.", cost: 180000, e: "+4 health recovered every year." },
-    { id: "walls", n: "Fortify the Walls", d: "Barrier seals, watchtowers, a gate that actually closes.", cost: 220000, e: "The front line gives less ground during war." },
-    { id: "anbu", n: "Found a Black Ops Division", d: "Masks, no records, and work that never reaches the archive.", cost: 260000, e: "+40,000 a year and enemies find you harder to reach." },
-    { id: "face", n: "Carve the Faces Into the Cliff", d: "Yours and every one before it, cut into the rock above the village.", cost: 400000, e: "+15 standing, permanently." },
+    { id: "academy", n: "Expand the Academy", d: "More students and better teachers", cost: 150000, e: "+1 to the growth of your skills every year." },
+    { id: "hospital", n: "Build a Medical Corps", d: "A hospital and a school for medics", cost: 180000, e: "+4 health recovered every year." },
+    { id: "walls", n: "Fortify the Walls", d: "Walls with barrier seals, and towers", cost: 220000, e: "The front line gives less ground during war." },
+    { id: "anbu", n: "Found a Black Ops Division", d: "ANBU squads that do secret work", cost: 260000, e: "+40,000 a year and enemies find you harder to reach." },
+    { id: "face", n: "Carve the Faces Into the Cliff", d: "The faces of all your Kage in the rock above the village", cost: 400000, e: "+15 standing, permanently." },
   ];
   const isLeader = (cc) => (cc.rank >= 6 || !!cc.founded) && !cc.retired;
   function chooseEpithet(...a) { return VillageA.chooseEpithet(game, ...a); }
@@ -749,8 +767,8 @@ export default function ShinobiLife() {
   /* ---------- village raids ---------- */
   function raidStage(c, vid, stage) {
     const km = c.kages[vid] ? c.kages[vid].named : null;
-    if (stage === 0) return { key: "hunter", n: "The Gate Guard", d: "Two chunin on the wall and a jonin who was already awake." };
-    if (stage === 1) { const r = c.roster.filter((x) => NAMED[x] && !c.dead.includes(x) && NAMED[x].lvl < 95 && namedVillage(x) === vid); const eid = r.length ? pick(r) : "missing"; return { key: eid, id: NAMED[eid] ? eid : null, n: "The Village Elite", d: "They send their best before they send their Kage." }; }
+    if (stage === 0) return { key: "hunter", n: "The Gate Guard", d: "Two Chunin and a Jonin guard the gate." };
+    if (stage === 1) { const r = c.roster.filter((x) => NAMED[x] && !c.dead.includes(x) && NAMED[x].lvl < 95 && namedVillage(x) === vid); const eid = r.length ? pick(r) : "missing"; return { key: eid, id: NAMED[eid] ? eid : null, n: "The Village Elite", d: "Before you can reach the Kage, you have to beat their best fighter." }; }
     const K = c.kages[vid];
     return { key: km || "kage", n: K.title, d: K.name + " comes out to meet you personally.", forced: km ? null : { name: K.name, title: K.title } };
   }
@@ -759,7 +777,7 @@ export default function ShinobiLife() {
     const st = raidStage(c, c.raid.vid, c.raid.stage);
     const v = VILLAGES.find((x) => x.id === c.raid.vid);
     const dmg = c.vdamage[c.raid.vid] || 0;
-    startBattle(st.key, { type: "raid", vid: c.raid.vid, stage: c.raid.stage, id: st.id }, dmg >= 40 ? 1 : 0, st.n + " of " + v.name + ". " + st.d + (dmg >= 40 ? " Their defence is already gutted from your earlier strikes." : ""), st.forced);
+    startBattle(st.key, { type: "raid", vid: c.raid.vid, stage: c.raid.stage, id: st.id }, dmg >= 40 ? 1 : 0, st.n + " of " + v.name + ". " + st.d + (dmg >= 40 ? " They are weaker because of your earlier attacks." : ""), st.forced);
   }
   /* ---------- strikes: a person, a person and their people, a group ---------- */
   function strikeGo(kind, key, how) {
@@ -774,6 +792,7 @@ export default function ShinobiLife() {
     startBattle(s2.key, { type: "hit", i: H.i, id: s2.id || null }, adv, hitOpener(c, H), s2.id ? null : s2.forced);
     setModal(null);
   }
+  function ownerTap() { if (owner) { setModal("owner"); return true; } const now = Date.now(), q = taps.current; q.n = now - q.t < 700 ? q.n + 1 : 1; q.t = now; if (q.n < 5) return false; q.n = 0; setOwner(true); setModal("owner"); return true; }
   /* The Road's actions: allowed, then paid for, then done */
   function roadDo(k, arg) {
     commit((c2, L) => {
@@ -800,8 +819,8 @@ export default function ShinobiLife() {
   function canonBeat(...a) { return MissionsA.canonBeat(game, ...a); }
   function startMission(...a) { return MissionsA.startMission(game, ...a); }
   function startCrime(key) {
-    const story = pick(CRIME_STORIES[key]);
-    setQuest({ type: "crime", key, story, phase: "brief" }); setModal(null);
+    const c0 = cRef.current, job = pickCrime(c0, key); setModal(null);
+    setQuest(job.x ? openCase(c0, job.id) : { type: "crime", key, story: job.s, phase: "brief" });
   }
   function choose(idx) {
     const st = quest.story; const opt = st.c.a[idx];
@@ -882,10 +901,10 @@ export default function ShinobiLife() {
   function finishBattle(...a) { return BattleOutcomeA.finishBattle(game, ...a); }
 
   /* ---------- exams ---------- */
-  const ACADEMY = { kind: "academy", steps: [{ n: "Clone Jutsu", d: "Three clones, all standing, none see-through.", stat: "con", dc: 20 }, { n: "Shuriken & Kunai", d: "Ten targets, moving, from a branch.", stat: "spd", dc: 20 }, { n: "Sparring Match", d: "One round against a classmate. Full contact.", battle: "classmate" }] };
-  const CHUNIN = { kind: "chunin", steps: [{ n: "The Written Exam", d: "Ten impossible questions and a tenth you are meant to cheat on.", stat: "int", dc: 34 }, { n: "The Forest", d: "Five days, two scrolls, and everyone else wants yours.", battle: "genin" }, { n: "The Finals", d: "An arena, the Kage watching, one opponent left.", battle: "chunin" }] };
-  const CLAN_FIRST = { kind: "academy", steps: [{ n: "Your first battle", d: "There is no exam and no ceremony. The war band is a fighter short and you are the right size to carry a blade.", battle: "classmate" }] };
-  const CLAN_PROVE = { kind: "chunin", steps: [{ n: "Hold the flank", d: "The clan head is watching this one. Nobody has said so out loud.", battle: "genin" }, { n: "Break their line", d: "Do it in front of the whole war band and the judgement makes itself.", battle: "chunin" }] };
+  const ACADEMY = { kind: "academy", steps: [{ n: "Clone Jutsu", d: "You have to make three clones that look real.", stat: "con", dc: 20 }, { n: "Shuriken & Kunai", d: "You have to hit ten moving targets while standing on a branch.", stat: "spd", dc: 20 }, { n: "Sparring Match", d: "A fight against one of your classmates.", battle: "classmate" }] };
+  const CHUNIN = { kind: "chunin", steps: [{ n: "The Written Exam", d: "Ten questions that are too difficult. You are allowed to cheat if nobody sees it.", stat: "int", dc: 34 }, { n: "The Forest", d: "Five days in the forest. You need two scrolls, and others want yours.", battle: "genin" }, { n: "The Finals", d: "A fight in the arena, in front of the Kage.", battle: "chunin" }] };
+  const CLAN_FIRST = { kind: "academy", steps: [{ n: "Your first battle", d: "There is no exam. The clan needs one more fighter, and you are old enough.", battle: "classmate" }] };
+  const CLAN_PROVE = { kind: "chunin", steps: [{ n: "Hold the flank", d: "The head of the clan is watching you.", battle: "genin" }, { n: "Break their line", d: "Everybody is watching you now.", battle: "chunin" }] };
   const examFor = (kind) => (eraOf(c).hideVillages ? (kind === "academy" ? CLAN_FIRST : CLAN_PROVE) : kind === "academy" ? ACADEMY : CHUNIN);
   const examNeed = (n) => (n <= 2 ? n : 2);
   function openExam(kind) { if (kind === "chunin" && !eraOf(c).hideVillages) { setModal(null); commit((c2) => beginExam(c2)); return; } setQuest({ type: "exam", ...examFor(kind), step: 0, passes: 0 }); setModal(null); }
@@ -905,15 +924,15 @@ export default function ShinobiLife() {
     if (!NAMED[id]) return;
     setModal(null);
     setTimeout(() => startBattle(id, { type: kind === "top" ? "waytop" : "waykage", id, vid }, 0,
-      kind === "top" ? "Witnesses on both sides of the field. " + NAMED[id].name + " has heard why you came and has decided to let you try."
-        : "Past the gate, up the stairs, past two guards who did not get a word out. " + NAMED[id].name + " is behind the desk."), 120);
+      kind === "top" ? "Many people have come to watch. " + NAMED[id].name + " knows why you have come, and accepts the fight."
+        : "You have passed the gate and two guards. " + NAMED[id].name + " is behind the desk."), 120);
   }
-  function wayUi(kind, arg) { commit((c2, L) => { if (kind === "choose") wayChoose(c2, L, arg); if (kind === "leave") { c2.way = null; P(L, "You stopped walking any particular road.", "n"); } if (kind === "claim" && c2.way && wayReady(c2) && !strongestAlive(c2)) { c2.way.top = { id: null, name: null, y: c2.year }; wayFinish(c2, L, "strongest", null); } }); }
-  function totaUi(name) { commit((c2, L) => { if (!spend(c2, "own")) { P(L, "You had no Training actions left this year.", "n"); return; } totaForge(c2, L, name); }); setModal(null); }
+  function wayUi(kind, arg) { commit((c2, L) => { if (kind === "choose") wayChoose(c2, L, arg); if (kind === "leave") { c2.way = null; P(L, "You have given up your path.", "n"); } if (kind === "claim" && c2.way && wayReady(c2) && !strongestAlive(c2)) { c2.way.top = { id: null, name: null, y: c2.year }; wayFinish(c2, L, "strongest", null); } }); }
+  function totaUi(name) { commit((c2, L) => { if (!spend(c2, "own")) { P(L, "You have no training left this year.", "n"); return; } totaForge(c2, L, name); }); setModal(null); }
   function huntBeast(id) {
     const b = BEASTS.find((x) => x.id === id);
     startBattle("beastRaw", { type: "mission", key: "S", beastId: id, story: { t: "Sealing " + b.name, pay: [200000, 500000] } }, 0,
-      "You found " + b.name + ", the " + tailsWord(b.tails) + ": " + b.t + ". " + (beastWhere(c, b).k === "host" ? "Its host is in " + vNameOf(beastWhere(c, b).vid) + "; you went for the beast itself." : ""),
+      "You found " + b.name + ", the " + tailed(b.tails) + ": " + b.t + ". " + (beastWhere(c, b).k === "host" ? "Its host is in " + vNameOf(beastWhere(c, b).vid) + ", and you attack the beast itself." : ""),
       /* it is the beast standing there, with the beast's own name and tails */
       { name: b.name, title: b.tails + "-Tails" });
     setModal(null);
@@ -922,7 +941,7 @@ export default function ShinobiLife() {
   function eyeAction(...a) { return PowersA.eyeAction(game, ...a); }
   function socialize(...a) { return PeopleA.socialize(game, ...a); }
   function chooseSpecialty(id) {
-    commit((c, L) => { const sp = SPECIALTIES.find((s) => s.id === id); c.specialty = id; Object.keys(sp.g).forEach((k) => (c.stats[k] = cl(c.stats[k] + sp.g[k] * 2))); c.pending = null; P(L, "You committed to the path of the " + sp.n + ".", "e"); if (id === "sum" && !c.summon) { c.summon = pick(SUMMONS); P(L, "You signed with the " + c.summon + ".", "e"); } });
+    commit((c, L) => { const sp = SPECIALTIES.find((s) => s.id === id); c.specialty = id; Object.keys(sp.g).forEach((k) => (c.stats[k] = cl(c.stats[k] + sp.g[k] * 2))); c.pending = null; P(L, "You have chosen your specialty: " + sp.n + ".", "e"); if (id === "sum" && !c.summon) { c.summon = pick(SUMMONS); P(L, "You have signed the contract of the " + c.summon + ".", "e"); } });
   }
 
   /* ============================ RENDER ============================ */
@@ -953,7 +972,7 @@ export default function ShinobiLife() {
     buy, availableJutsu, buyScroll, scrollTab, studyPick, artDo, settle, answerBroadcast, startBattle, warAct, 
     kageJutsu, learnForbidden, beastAct, council, resolveSpoils, stepDown, heirName, nextGeneration, 
     setWatchOut, reclaimSeat, joinAnbu, foundClan, landAct, clanDo, clanRaid, familyDo, bornClanAct, clanAct, CLAN_DOCTRINES, 
-    studentAct, atrocity, ATROCITIES, summitAct, akaPol, lifeUi, v12Act, v11Act, goTo, affair, setAffair, affairDo, feudDo, partyDo, squadDo, mate, setMate, setEventId, openIron, 
+    studentAct, summitAct, akaPol, lifeUi, v12Act, v11Act, goTo, affair, setAffair, affairDo, feudDo, partyDo, squadDo, mindDo, meetPeers, mate, setMate, setEventId, openIron, 
     setHub, setLifeTab, setLandsTab, setLandPick, openWarRoom, warRoomAct, whyEl, whyOpen, setWhyOpen, 
     cityEl, accent, prisonersEl, softEl, fileBody, setFileTab, fileTab, fightFront, akatsukiAct, vaultAct, 
     setAmnestyFor, indictAct, indict, INDICT_CHARGES, setIndict, bookAct, ironAct, setIronStance, 
@@ -963,30 +982,31 @@ export default function ShinobiLife() {
     shadowKillOdds, buildList, pursue, startRaid, fieldUi, patrolUi, folkUi, startCanonMission, canonBeat, 
     startMission, setQuest, cinema, setBt, otsuAct, ritual, enterForm, playerMoves, 
     sealsNeeded, orderAlly, startProving, armTab, setArmTab, reanimUpkeep, openSealQTE, bt, sealQTE, evadeCost, 
-    setSealQTE, answerSealQTE, sealQTETimer, guard, wayAsk, answerWay, surrender, takeWay, charTab, setCharTab, textSize, setTextSize, startAge, setStartAge, longNotes, setLongNotes, tourAsk, setTourAsk, act, setTsukuFx, ITEM_DEF, flee, finishBattle, 
+    setSealQTE, answerSealQTE, sealQTETimer, guard, wayAsk, answerWay, surrender, takeWay, charTab, setCharTab, textSize, setTextSize, startAge, setStartAge, longNotes, setLongNotes, warnAttack, setWarnAttack, goAfter, attackAsk, answerAttack, tourAsk, setTourAsk, act, setTsukuFx, ITEM_DEF, flee, finishBattle, 
     killedBy, finishExam, attemptStep, quest, examNeed, promote, joninOdds, defect, emigrate, seekPardon, 
     foundVillage, vName, setVName, enterSeal, akHunt, madaraChoose, 
     madaraSleep, openGate, eyeAction, socialize, setupStep, chakraCanvas, dropSheet, engineOn, setSetupStep, 
     setDraft, setPreview, clanOptions, rollPreview, Headband, skin, watchOut, namedHeir, setWatchSkip, 
     motion, watchTheWorld, watchSkip, setWatchAll, watchAll, playRelative, studyJutsu, bgMode, theme, 
-    arrival, arrivalLeaving, dismissArrival, yearFlash, owner, taps, setTaps, setOwner, ironTaps, ripple, 
+    arrival, arrivalLeaving, dismissArrival, yearFlash, owner, ownerTap, setOwner, ironTaps, ripple, 
     feedRef, setStrikeSel, openExam, log, review, huntBounty, inl, setInl, dest, openPlace, setOpenPlace, seenPlace, setSeenPlace,
     startCrime, roadDo, setChronTab, btRef, closeSealQTE, castMove, sealMode, setSealMode, sealFull, setSealFull, choose, modal, totaUi, 
     setScrollTab, setEyeReplay, huntBeast, wayUi, wayFight, raidStage, raidFight, cheat, 
     warSwitch, duelClanHead, clearUi, indictScopeOf, openIndict, openVault, amnestyFor, huntNamed, 
-    setOpenFile, openFile, huntRemnant, anbuOp, eventId, setChronBrowse, placeId, setPlaceId, setMapMode, 
+    setOpenFile, openFile, huntRemnant, secretWork, eventId, setChronBrowse, placeId, setPlaceId, setMapMode, 
     mapMode, wrFront, setWarTab, warTab, setBvFront, bvFront, setWrFront, peaceSel, setPeaceSel, hub, 
     planOpen, setPlanOpen, occUi, seatOpen, setSeatOpen, setRuleSec, timesSec, setTimesSec, lifeTab, 
-    caseGuess, setCaseGuess, landsTab, landPick, setChronLimit, orgUi, chronFilter, chronBrowse, 
+    landsTab, landPick, setChronLimit, orgUi, chronFilter, chronBrowse, 
     setChronOpen, chronLimit, chronTab, setChronFilter, chronOpen, setHistTab, histTab, setHistVid, histVid, 
     themeId, setThemeId, setUi, layout, setLayout, setBgMode, setMotion, setCinema, engineFailed, engineMode, 
     setEngineFailed, setEngineMode, touchFx, setTouchFx, traitFade, setTraitFade, 
-    confirmWipe, setConfirmWipe, releaseSoul, huntOrg, 
+    releaseSoul, huntOrg, 
     ruleSec, ironTab, summitAgenda, 
     setSummitAgenda, summitPick, setSummitPick, warPick, setWarPick, strikeSel, strikeGo, strikeTab, 
     setStrikeTab, hitFight, saveTrouble, setSaveTrouble, openSlot, newLifeIn, toTitle, resume, dropLife, slotNow: slotNow(), btCat, setBtCat, inspect, look, btNat, setBtNat,
   });
 
+  now.game = game; /* for a report (ui/report.jsx) */
   if (screen === "title") return TitleS.titleScreen(game);
   if (screen === "intro") return IntroS.introScreen(game);
 
@@ -1004,7 +1024,7 @@ export default function ShinobiLife() {
   Object.assign(game, { canExam });
   const canJonin = c.rank === 3 && c.chuninYears >= 1 && !c.rogue && !c.founded;
   Object.assign(game, { canJonin });
-  const canAnbu = !c.anbu && c.anbuTry !== c.year && !c.rogue && !c.founded && !eraOf(c).hideVillages && c.rank >= 2 && (c.age >= 11 && (pw >= 36 || c.rank >= 4));
+  const canAnbu = canMask(c);
   Object.assign(game, { canAnbu });
   const anbuCapt = c.anbu && !c.anbu.captain && c.anbu.missions >= 3 && pw >= 48;
   Object.assign(game, { anbuCapt });
@@ -1177,6 +1197,10 @@ export default function ShinobiLife() {
       {WaysS.waysOverlay(game)}
       {CultureS.cultureModal(game)}
       {TreesS.treesModal(game)}
+      {MindS.mindModal(game)}
+      {PeersS.peersModal(game)}
+      {LandsS.landsModal(game)}
+      {BingoS.warnModal(game)}
       {ContractS.contractModal(game)}
       {DiscoverS.discoverModal(game)}
       {SquadS.mateModal(game)}
@@ -1201,7 +1225,7 @@ export default function ShinobiLife() {
       {OverlaysS.investitureOverlay(game)}
       {OverlaysS.eyeFlashOverlay(game)}
       {c.scene && c.scene.beat && <MadaraScene key={c.scene.beat + c.scene.y} s={c.scene} c={c} onChoose={madaraChoose} />}
-      {c.tsuku && <TsukuyomiScene full onDone={() => commit((c2, L) => { c2.tsuku = null; P(L, "Everyone in the world is asleep under a red moon. You are awake, and so is the thing at your back.", "e"); madaraTick(c2, L); })} />}
+      {c.tsuku && <TsukuyomiScene full onDone={() => commit((c2, L) => { c2.tsuku = null; P(L, "Everybody in the world is asleep under a red moon. Only you are awake, and somebody is standing behind you.", "e"); madaraTick(c2, L); })} />}
       {tsukuFx && !c.tsuku && <TsukuyomiScene key={tsukuFx} />}
       {(c.eyeAwake || eyeReplay) && (
         <EyeAwakening key={(c.eyeAwake || eyeReplay).stage + "-" + (c.eyeAwake || eyeReplay).y + (eyeReplay && !c.eyeAwake ? "r" : "")} a={c.eyeAwake || eyeReplay}
@@ -1210,6 +1234,7 @@ export default function ShinobiLife() {
       {OverlaysS.momentOverlay(game)}
       {/* in the new interface a small thing gets a small notice; only the biggest kills still take the screen */}
       {OverlaysS.uiOverlay(game)}
+      <PageSaid />
       {OverlaysS.killFlashOverlay(game)}
       {OverlaysS.arrivalOverlay(game)}
       {OverlaysS.yearFlashOverlay(game)}
@@ -1225,7 +1250,7 @@ export default function ShinobiLife() {
 
       {/* ---------- THE SCROLL ----------
            A different interface, not a different coat of paint. No dossier card,
-           no two-across labelled tiles, no four-slot dock: one continuous column,
+           no two-across labeled tiles, no four-slot dock: one continuous column,
            the actions as a dense grid of seals you read by their mark, the life
            running underneath it as an unbroken record, and the year turned by a
            seal that floats over the whole thing wherever you have scrolled to. */}
@@ -1263,11 +1288,12 @@ export default function ShinobiLife() {
 
       {SystemS.shopModal(game)}
 
-      {ArmouryS.armouryModal(game)}
+      {ArmoryS.armoryModal(game)}
       {ThingsS.thingsModal(game)}
       {RegisterS.registerModal(game)}
 
       {ProvingS.provingModal(game)}
+      {FightHelpS.fightHelpModal(game)}
 
       {LoadoutS.loadoutModal(game)}
       {InspectS.inspectModal(game)}
@@ -1377,15 +1403,17 @@ export default function ShinobiLife() {
 
       {LawS.indictModal(game)}
 
-      {LawS.ironModal(game)}
+      {IronS.ironModal(game)}
+      {PrisonS.prisonModal(game)}
 
-      {LawS.benchModal(game)}
+      {BenchS.benchModal(game)}
 
       {LawS.courtModal(game)}
 
       {PeopleS.villagerollModal(game)}
 
-      {PeopleS.studentsModal(game)}
+      {StudentsS.studentsModal(game)}
+      {schoolModal(game)}
 
       {TrainingS.studyModal(game)}
       {inventModal(game)}{handModal(game)}
@@ -1404,7 +1432,7 @@ export default function ShinobiLife() {
 
       {WalkS.folkModal(game)}
 
-      {/* ---------- MORE: every screen in the game, in one organised place ---------- */}
+      {/* ---------- MORE: every screen in the game, in one organized place ---------- */}
       {SystemS.moreModal(game)}
 
       {MissionsS.strikeModal(game)}

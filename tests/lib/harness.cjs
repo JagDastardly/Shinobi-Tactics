@@ -11,7 +11,7 @@ const CHROMIUM = process.env.SL_CHROMIUM || '/opt/pw-browsers/chromium';
 async function open(opts = {}) {
   const browser = await chromium.launch({
     executablePath: CHROMIUM, headless: true,
-    args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'],
+    args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'].concat(opts.args || []),
   });
   const page = await browser.newPage({ viewport: opts.viewport || { width: 1200, height: 950 } });
   page.setDefaultTimeout(15000);
@@ -19,7 +19,7 @@ async function open(opts = {}) {
   if (!opts.title) await page.addInitScript(() => { try { sessionStorage.setItem('shinobiLife.in', '1'); } catch (e) { /* not on this page */ } });
   const errs = [];
   page.on('pageerror', (e) => errs.push('PAGEERR: ' + e.message + ' @ ' + String(e.stack || '').split('\n').slice(1, 4).map((l) => l.trim().replace(/https?:\/\/[^/]+\//, '')).join(' < ')));
-  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) errs.push('CONSOLE: ' + m.text().slice(0, 200)); });
+  page.on('console', (m) => { if ((m.type() === 'error' && !m.text().includes('404')) || /tick failed/.test(m.text())) errs.push('CONSOLE: ' + m.text().slice(0, 200)); });
   await page.goto(URL, { waitUntil: 'load' });
   /* prefs: quiet visuals so tests are fast. opts.ui pins an interface; leaving it out
      lets the game choose, which is how a returning player sees it */
@@ -27,7 +27,7 @@ async function open(opts = {}) {
   if (opts.ui) { prefs.ui = opts.ui; prefs.v13 = true; }
   await page.evaluate((p) => { localStorage.clear(); localStorage.setItem('shinobiLife.prefs.v1', JSON.stringify(p)); }, prefs);
   /* hints would sit over whatever a suite wants to press. tests/qol.cjs turns them on */
-  await page.evaluate((on) => { if (!on) localStorage.setItem('shinobiLife.tips.v1', JSON.stringify({ hints: false, labels: true, off: [] })); }, !!opts.hints);
+  await page.evaluate((on) => { if (!on) localStorage.setItem('shinobiLife.tips.v1', JSON.stringify({ hints: false, labels: true, flag: false, off: [] })); }, !!opts.hints);
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(350);
   return helpers(page, browser, errs, opts);
@@ -144,13 +144,13 @@ function helpers(page, browser, errs, opt) {
       if (st.vs) { await page.mouse.click(600, 500); await wait(250); continue; }
       if (flee) {
         const f = await page.evaluate(() => {
-          const w = [...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Withdraw' && !x.disabled && x.offsetParent !== null);
+          const w = [...document.querySelectorAll('button')].find((x) => /^(Withdraw|Really withdraw)/.test(x.innerText.trim()) && !x.disabled && x.offsetParent !== null);
           if (w) { w.click(); return 1; }
           const d = [...document.querySelectorAll('button')].find((x) => !x.disabled && x.offsetParent !== null && x.innerText.trim() === 'Continue');
           if (d) { d.click(); return 1; }
           return 0;
         });
-        if (f) { await wait(250); continue; }
+        if (f) { await wait(420); continue; } /* it asks a second time */
       }
       await step(); await wait(250);
     }
@@ -203,7 +203,7 @@ function helpers(page, browser, errs, opt) {
     await page.click('text=Continue →'); await page.click('text=Continue →');
     await page.fill('input[placeholder*="Name"]', o.name || 'Summit');
     await page.click('text=Continue →');
-    await page.click('button:has-text("Civilian-born")');
+    await page.click('[data-clan="Civilian-born"]');
     await page.click('[data-do=rest]'); await page.click('[data-combat="' + (o.combat || 'duel') + '"]'); await page.click('[data-do=begin]');
     await wait(500);
     for (let i = 0; i < 6 && await page.locator('.arr-wrap').count(); i++) { await page.mouse.click(600, 700); await wait(280); }
@@ -215,6 +215,8 @@ function helpers(page, browser, errs, opt) {
       await clear();
     }
   };
+  /* missions are drawn by lot, and many are decided without a fight. With this on, the lot always falls on one of the older ones, which begin with a fight */
+  const oldJobs = async (on) => page.evaluate((o) => { if (o) { window.__rnd = window.__rnd || Math.random; Math.random = () => 0.985; } else if (window.__rnd) { Math.random = window.__rnd; window.__rnd = null; } }, on);
   /* one tab of the Character page */
   const charTab = async (k) => { await dest('Character'); await page.click('[data-char-tab=' + k + ']'); await wait(200); };
   /* any window, through the search box under More: old names work too */
@@ -229,7 +231,7 @@ function helpers(page, browser, errs, opt) {
     await browser.close();
     process.exitCode = fail || errs.length ? 1 : 0;
   };
-  return { page, browser, errs, wait, T, clear, save, prefs, inject, modalTxt, ovTxt, bodyTxt, clickOv, press, tile, dest, place, ageOnce, age, step, inBattle, chuninThrough, fightTo, settle, ownerPanel, cheat, charTab, find, partTab, pickPart, newLife, shot, done };
+  return { oldJobs, page, browser, errs, wait, T, clear, save, prefs, inject, modalTxt, ovTxt, bodyTxt, clickOv, press, tile, dest, place, ageOnce, age, step, inBattle, chuninThrough, fightTo, settle, ownerPanel, cheat, charTab, find, partTab, pickPart, newLife, shot, done };
 }
 
 module.exports = { open, URL };

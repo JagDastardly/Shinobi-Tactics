@@ -56,13 +56,13 @@ export function intentText(b) {
   const i = b.intent, { p, e } = b; if (!i) return null;
   const lv = readLevel(b); const m = i.m; const tell = (head, sub, icon) => ({ head, sub, icon, lv });
   if (i.act === "reel") return { head: "Reeling", sub: "They lose this turn. Everything hits them harder.", icon: "reel", lv: 3 };
-  if (i.act === "release") return { head: lv >= 1 ? m.name + " is ready" : "Something enormous is ready", sub: "It lands this turn. Interrupt it, dodge it or get behind a guard." + (lv >= 3 ? " About " + guess(b, m, true) + " damage." : ""), icon: "weave", lv: Math.max(1, lv) };
+  if (i.act === "release") return { head: lv >= 1 ? m.name + " is ready" : "A very strong technique is ready", sub: "It lands this turn. Interrupt it, dodge it or get behind a guard." + (lv >= 3 ? " About " + guess(b, m, true) + " damage." : ""), icon: "weave", lv: Math.max(1, lv) };
   if (lv === 0) return tell("You cannot read them", "Intellect, a dojutsu, sensing or good eyes would help.", "none");
-  if (i.act === "weave") return tell(lv >= 2 ? "Weaving " + m.name : "Beginning long seals", "Nothing this turn. It lands on the next, half as hard again.", "weave");
+  if (i.act === "weave") return tell(lv >= 2 ? "Weaving " + m.name : "Beginning long seals", "It lands next turn, and is half as strong again.", "weave");
   if (i.act === "guard") return tell("Setting a guard", "Your hits do less than half. Something that breaks guards goes through.", "guard");
   if (i.act === "buff") return tell("Gathering strength", "They do not attack this turn, and hit harder after.", "buff");
-  if (i.act === "evade") return tell("Weight on the back foot", "They mean to slip your next attack.", "evade");
-  if (i.act === "heal" || i.act === "mend") return tell("Closing their wounds", "Hit them hard enough and they cannot.", "heal");
+  if (i.act === "evade") return tell("About to dodge", "They will try to avoid your next attack.", "evade");
+  if (i.act === "heal" || i.act === "mend") return tell("Healing", "A hard hit stops it.", "heal");
   if (i.act === "kai") return tell("Fighting the illusion", "They spend the turn trying to wake up.", "gen");
   if (i.act === "close") return tell("Coming in close", "They rush you with a light hit on the way.", "tai");
   if (i.act === "back") return tell("Opening the distance", "They throw something light and get clear.", "nin");
@@ -78,19 +78,19 @@ export const pressure = (b) => 0.82 + Math.min(0.6, (b.turn || 1) * 0.035);
 
 export function act(b) {
   const { p, e } = b; const i = b.intent || { act: "tai", m: e.kit[0] };
-  if (e.fx.stun > 0) { say(b, e.name + (e.fx.izanami ? " goes round the loop again." : " is still reeling. They cannot move."), "g"); return; }
+  if (e.fx.stun > 0) { say(b, e.name + (e.fx.izanami ? " is still caught in the loop, and loses this turn." : " has no Composure left, and loses this turn."), "g"); return; }
   e.guard = false; const m = i.m; e.last = m ? m.name : i.act;
   const go = (mv, o) => hit(b, e, mv, { mult: pressure(b), ...(o || {}) });
-  if (i.act === "reel") { say(b, e.name + " finds their feet again.", "n"); return; }
-  if (i.act === "release") { if (!e.weaving) { say(b, e.name + " has nothing left of what they were forming.", "g"); return; } e.weaving = null; go(m, { woven: true }); return; }
-  if (i.act === "weave") { e.weaving = { move: m }; say(b, e.name + " begins a long run of seals. " + m.name + ". You have one turn.", "b"); return; }
-  if (i.act === "guard") { e.guard = true; e.fx.def = Math.max(e.fx.def, 1); settle(e, 14); say(b, e.name + " sets " + m.name + ". Their guard is up.", "n"); return; }
-  if (i.act === "buff") { e.fx.atk = 3; settle(e, 10); say(b, e.name + " uses " + m.name + ". The next few will be worse.", "b"); return; }
-  if (i.act === "evade") { e.fx.evade = 2; e.evadeUses = (e.evadeUses || 0) + 1; say(b, e.name + " is suddenly difficult to look at directly.", "n"); return; }
-  if (i.act === "heal" || i.act === "mend") { e.mends = (e.mends || 0) + 1; const h = Math.round(e.max * 0.13); e.hp = Math.min(e.max, e.hp + h); e.fx.bleed = e.fx.bleedN = 0; e.fx.poison = 0; say(b, e.name + " puts a glowing hand to the wound. +" + h + " HP.", "b"); return; }
+  if (i.act === "reel") { say(b, e.name + " has recovered.", "n"); return; }
+  if (i.act === "release") { if (!e.weaving) { say(b, e.name + " has lost the technique that they were forming.", "g"); return; } e.weaving = null; go(m, { woven: true }); return; }
+  if (i.act === "weave") { e.weaving = { move: m }; say(b, e.name + " begins " + m.name + ", which takes a long row of seals. You have one turn to stop it.", "b"); return; }
+  if (i.act === "guard") { e.guard = true; e.fx.def = Math.max(e.fx.def, 1); settle(e, 14); say(b, e.name + " uses " + m.name + ", and is on guard now.", "n"); return; }
+  if (i.act === "buff") { e.fx.atk = 3; settle(e, 10); say(b, e.name + " uses " + m.name + ", and hits harder for some turns.", "b"); return; }
+  if (i.act === "evade") { e.fx.evade = 2; e.evadeUses = (e.evadeUses || 0) + 1; say(b, e.name + " is hard to see now. Your attacks miss more often.", "n"); return; }
+  if (i.act === "heal" || i.act === "mend") { e.mends = (e.mends || 0) + 1; const h = Math.round(e.max * 0.13); e.hp = Math.min(e.max, e.hp + h); e.fx.bleed = e.fx.bleedN = 0; e.fx.poison = 0; say(b, e.name + " heals the wound. +" + h + " HP.", "b"); return; }
   if (i.act === "kai") { breakFree(b, e, true); return; }
   if (i.act === "close" || i.act === "back") {
-    if (!(e.fx.pin > 0)) { p.range = e.range = i.act === "close" ? "close" : p.range === "close" ? "mid" : "far"; say(b, e.name + (i.act === "close" ? " closes the distance in a blur." : " leaps back, putting space between you."), "n"); }
+    if (!(e.fx.pin > 0)) { p.range = e.range = i.act === "close" ? "close" : p.range === "close" ? "mid" : "far"; say(b, e.name + (i.act === "close" ? " comes close in an instant." : " leaps back, putting space between you."), "n"); }
     go({ name: i.act === "close" ? "a rushing strike" : "a handful of shuriken", kind: "tai", pow: Math.round(e.atk * 0.55), nature: null, roles: [] }, { mult: pressure(b) * (i.act === "close" ? 0.55 : 0.75) }); return;
   }
   if (i.copy) { b.copied = null; say(b, "You know that technique. It is yours.", "b"); }

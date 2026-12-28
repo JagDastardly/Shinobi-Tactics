@@ -12,13 +12,13 @@ import { begin, keepMove, keeper, clanScenes } from "../keep.js";
 const up1 = (t) => t.charAt(0).toUpperCase() + t.slice(1), P = (L, t, k) => put(L, up1(t), k);
 /* how long they live, and what they are called when they are young */
 export const SPECIES = {
-  dog: { n: "dog", young: "pup", life: 15, does: ["Tracking", "Guarding", "Fighting"], names: ["Kuro", "Shiro", "Momo", "Goma", "Taro", "Hachi", "Botan", "Sora", "Mugi", "Rin", "Yuki", "Kaede", "Tama", "Genta", "Beni", "Koro", "Nana", "Arashi", "Suzu", "Riku"], coats: ["white", "grey", "brown", "black", "red", "cream"] },
-  hawk: { n: "hawk", young: "chick", life: 20, does: ["Tracking", "Guarding", "Fighting"], names: ["Hayate", "Tsubasa", "Kumo", "Sora", "Kaze", "Maki", "Taka", "Hibari"], coats: ["brown", "grey", "white"] },
-  cat: { n: "cat", young: "kitten", life: 17, does: ["Tracking", "Guarding", "Fighting"], names: ["Tama", "Mike", "Tora", "Kuro", "Suzu", "Nori", "Hana", "Yomogi"], coats: ["black", "white", "brown", "grey"] },
-  monkey: { n: "monkey", young: "young monkey", life: 28, does: ["Tracking", "Guarding", "Fighting"], names: ["Enji", "Saru", "Kiki", "Enra", "Momo", "Bunta"], coats: ["brown", "grey", "white"] },
+  dog: { n: "dog", young: "pup", life: 15, does: ["Tracking", "Guarding", "Fighting"], names: ["Kuro", "Shiro", "Momo", "Goma", "Taro", "Hachi", "Botan", "Sora", "Mugi", "Rin", "Yuki", "Kaede", "Tama", "Genta", "Beni", "Koro", "Nana", "Arashi", "Suzu", "Riku"], coats: ["white", "gray", "brown", "black", "red", "cream"] },
+  hawk: { n: "hawk", young: "chick", life: 20, does: ["Tracking", "Guarding", "Fighting"], names: ["Hayate", "Tsubasa", "Kumo", "Sora", "Kaze", "Maki", "Taka", "Hibari"], coats: ["brown", "gray", "white"] },
+  cat: { n: "cat", young: "kitten", life: 17, does: ["Tracking", "Guarding", "Fighting"], names: ["Tama", "Mike", "Tora", "Kuro", "Suzu", "Nori", "Hana", "Yomogi"], coats: ["black", "white", "brown", "gray"] },
+  monkey: { n: "monkey", young: "young monkey", life: 28, does: ["Tracking", "Guarding", "Fighting"], names: ["Enji", "Saru", "Kiki", "Enra", "Momo", "Bunta"], coats: ["brown", "gray", "white"] },
   beetles: { n: "beetle queen", young: "young queen", life: 9, does: ["Finding", "Guarding", "Fighting"], names: ["the First Queen", "the Quiet Queen", "the Hungry Queen", "the Red Queen", "the Old Queen", "the Third Queen"], coats: ["black", "brown", "red"] },
   bees: { n: "bee queen", young: "young queen", life: 7, does: ["Finding", "Guarding", "Fighting"], names: ["the Iwa Queen", "the Mountain Queen", "the Loud Queen", "the Golden Queen", "the Winter Queen"], coats: ["brown", "red", "black"] },
-  shark: { n: "shark", young: "young shark", life: 24, does: ["Finding", "Guarding", "Fighting"], names: ["Same", "Nami", "Fuka", "Shio", "Kiba", "Umi"], coats: ["grey", "white", "black"] },
+  shark: { n: "shark", young: "young shark", life: 24, does: ["Finding", "Guarding", "Fighting"], names: ["Same", "Nami", "Fuka", "Shio", "Kiba", "Umi"], coats: ["gray", "white", "black"] },
 };
 const OF_CLAN = { Aburame: "beetles", Kamizuru: "bees", Sarutobi: "monkey", Hatake: "dog", Hoshigaki: "shark" };
 const KNOWN = { kiba: { n: "Akamaru", coat: "white", g: "m", temper: "brave" }, kakashi: { n: "Pakkun", coat: "brown", g: "m", temper: "stubborn" } };
@@ -45,7 +45,7 @@ const looks = (c, d) => TEMPERS[d.temper][0].toLowerCase() + ", " + d.coat + (d.
 const D = {
   from: 6, scene: "keep:pup",
   n: (c) => "The " + S(c).n, one: (c) => (c.clan === "Inuzuka" ? "Every Inuzuka has a dog. " : "") + "Your " + S(c).n + " fights beside you and finds people and trails for you. It lives for about " + S(c).life + " years, and then one of its young can follow it.",
-  need: (c) => (dogOf(c) ? "Train " + dogOf(c).n + " in one skill this year." : "Choose a " + S(c).young + " when you are ready."),
+  need: (c) => (c.age < 4 && dogOf(c) ? "You are still too small to train " + dogOf(c).n + ". It begins when you are four." : dogOf(c) ? "Train " + dogOf(c).n + " in one skill this year." : "Choose a " + S(c).young + " when you are ready."),
   make: (c) => { const sp = speciesOf(c), k = KNOWN[c.canonId]; const d = litter(c, 1)[0]; if (k) Object.assign(d, k); return { sp, dog: d, line: [], gone: null }; },
   late(c, L) { const d = dogOf(c); d.b = c.year - rr(2, 5); const best = pick(ALL); d.tr[best] = rr(1, 2); P(L, (["dog", "hawk", "cat", "monkey"].includes(speciesOf(c)) ? d.n + ", a " + d.coat + " " + S(c).n + " of your family, was waiting at the gate for you this morning and has not left your side since." : "Your family has given " + d.n + " into your care: a " + d.coat + " " + S(c).n + " that has belonged to the clan for some years.") + " You will find " + him(d) + " on the clan page.", "e"); },
   level: (c) => (dogOf(c) ? Math.max(...ALL.map((k) => skillOf(c, k))) : 0),
@@ -58,8 +58,8 @@ const D = {
     if (!d) { if (!k.pups || k.pupsY !== c.year) { const last = (k.line || [])[k.line.length - 1]; k.pups = litter(c, 3, last && last.tr ? last : null); k.pupsY = c.year; } return [{ id: "pup", n: "Choose a " + sp.young, d: "There are three this year. It can go with you from next year on.", main: true, no: k.gone === c.year ? "It is too early. Wait until next year" : null, pick: k.pups.map((p, i) => ({ k: "p" + i, n: up1(p.n), d: looks(c, p).replace(/^./, (z) => z.toUpperCase()) })), go(c2, L, x) { const p = k2(c2).pups[+String(x).slice(1)]; k2(c2).dog = p; k2(c2).pups = null; k2(c2).gone = null; note(c2, "dog", { who: p.n, what: "came" }); P(L, "You chose " + p.n + ", who is " + looks(c2, p) + ". " + He(p) + " can go with you from next year on.", "e"); } }]; }
     const home = (c.kids || []).filter((q) => !q.dead && q.age < 16).map((q) => q.name).concat(c.spouse && c.spouse.alive !== false ? [c.spouse.name] : []);
     return [
-      { id: "train", n: "Train " + d.n, d: "One step in a skill you choose. " + He(d) + " hands " + his(d) + " best skill on to " + his(d) + " young.", cost: "own", main: true, no: ageOfDog(c, d) < 1 ? "Too young until next year" : ALL.every((q) => d.tr[q] >= 5) ? d.n + " knows everything that you can teach" : null, pick: ALL.map((q, i) => ({ k: q, n: sp.does[i], d: { track: "Opens missions, and shows you where an enemy is weak", guard: "Protects you in a fight, or somebody at home", fight: "Hits harder when " + he(d) + " acts in your place" }[q], no: d.tr[q] >= 5 })), go: train },
-      home.length || d.home ? { id: "home", n: d.home ? "Take " + d.n + " along again" : "Leave " + d.n + " at home to guard somebody", d: d.home ? "Then nobody guards " + d.home + " any more." : "Whoever " + he(d) + " guards is much harder to kidnap. " + He(d) + " does not fight beside you while " + he(d) + " is there.", no: !d.home && skillOf(c, "guard") < 1 ? "Train " + him(d) + " to guard first" : null, pick: d.home ? null : home.slice(0, 5).map((n) => ({ k: n, n })), go(c2, L, x) { const q = dogOf(c2); if (q.home) { P(L, q.n + " goes with you on missions again, and nobody guards " + q.home + " at home any more.", "n"); q.home = null; } else { q.home = x; P(L, q.n + " stays at home now and guards " + x + ".", "g"); } } } : null,
+      { id: "train", n: "Train " + d.n, d: "One step in a skill you choose. " + He(d) + " hands " + his(d) + " best skill on to " + his(d) + " young.", cost: "own", main: true, no: c.age < 4 ? "From the age of four" : ageOfDog(c, d) < 1 ? "Too young until next year" : ALL.every((q) => d.tr[q] >= 5) ? d.n + " knows everything that you can teach" : null, pick: ALL.map((q, i) => ({ k: q, n: sp.does[i], d: { track: "Opens missions, and shows you where an enemy is weak", guard: "Protects you in a fight, or somebody at home", fight: "Hits harder when " + he(d) + " acts in your place" }[q], no: d.tr[q] >= 5 })), go: train },
+      home.length || d.home ? { id: "home", n: d.home ? "Take " + d.n + " along again" : "Leave " + d.n + " at home to guard somebody", d: d.home ? "Then nobody guards " + d.home + " anymore." : "Whoever " + he(d) + " guards is much harder to kidnap. " + He(d) + " does not fight beside you while " + he(d) + " is there.", no: !d.home && skillOf(c, "guard") < 1 ? "Train " + him(d) + " to guard first" : null, pick: d.home ? null : home.slice(0, 5).map((n) => ({ k: n, n })), go(c2, L, x) { const q = dogOf(c2); if (q.home) { P(L, q.n + " goes with you on missions again, and nobody guards " + q.home + " at home anymore.", "n"); q.home = null; } else { q.home = x; P(L, q.n + " stays at home now and guards " + x + ".", "g"); } } } : null,
     ];
   },
   moves(c) { const d = dogOf(c); if (!d || d.home || ageOfDog(c, d) < 1) return []; const f = skillOf(c, "fight"), kind = c.clan === "Inuzuka" ? "Ninken" : "Partner"; return [{ name: kind + ": Attack", pow: 30 + f * 9 }, skillOf(c, "guard") >= 1 ? { name: kind + ": Guard" } : null, skillOf(c, "track") >= 1 ? { name: kind + ": Read Them" } : null]; },
@@ -68,8 +68,8 @@ const D = {
     if (!d) { if (k.gone && c.year - k.gone >= 1 && roll(40)) { const last = k.line[k.line.length - 1]; if (last) P(L, line(c, "dog:none", { d: last }), "n"); } return; }
     const a = ageOfDog(c, d); if (d.temper === "playful") c.health = cl(c.health + 2);
     const left = sp.life - a; const die = left > 4 ? 0 : left <= -2 ? 100 : [38, 26, 14, 7, 3][cl(left, 0, 4)] + (left < 0 ? 30 : 0);
-    if (roll(die)) { const best = ALL.slice().sort((x, y) => d.tr[y] - d.tr[x])[0]; k.line = (k.line || []).concat([{ n: d.n, coat: d.coat, g: d.g, b: d.b, d: c.year, best, lv: d.tr[best], of: d.of, tr: d.tr, temper: d.temper }]); k.dog = null; k.gone = c.year; note(c, "dog", { who: d.n, what: "died" }); chron(c, { cat: "people", line: c.name, txt: d.n + ", the " + sp.n + " of " + c.name + ", dies at " + a + "." }); P(L, line(c, "dog:dies", { d, a }), "b"); return; }
-    if (left === 5) P(L, d.n + " is " + a + " now and has begun to slow down. " + He(d) + " will not live much longer than " + (sp.life + 1) + ".", "n"); else if (k.talks && roll(26) && a >= 1) P(L, d.n + " " + pick(SAYS), "g"); else if (roll(16) && a >= 1) P(L, line(c, "dog:day", { d, a }), "g");
+    if (roll(die)) { const best = ALL.slice().sort((x, y) => d.tr[y] - d.tr[x])[0]; k.line = (k.line || []).concat([{ n: d.n, coat: d.coat, g: d.g, b: d.b, d: c.year, best, lv: d.tr[best], of: d.of, tr: d.tr, temper: d.temper }]); k.dog = null; k.gone = c.year; note(c, "dog", { who: d.n, what: "died" }); chron(c, { cat: "people", line: c.name, txt: d.n + ", the " + sp.n + " of " + c.name + ", died at " + a + "." }); P(L, line(c, "dog:dies", { d, a }), "b"); return; }
+    if (left === 5) P(L, d.n + " is " + a + " now and has begun to slow down. " + He(d) + " will live to about " + (sp.life + 1) + ".", "n"); else if (k.talks && roll(26) && a >= 1) P(L, d.n + " " + pick(SAYS), "g"); else if (roll(16) && a >= 1) P(L, line(c, "dog:day", { d, a }), "g");
   },
   heir(old, nc) { const k = old.keep, d = k.dog, keepLine = (k.line || []).slice(-30); const parent = d || keepLine[keepLine.length - 1] || null; const next = litter({ ...nc, keep: { sp: k.sp, line: d ? keepLine.concat([d]) : keepLine } }, 1, parent && parent.tr ? parent : null)[0]; next.b = nc.year - rr(1, 4); return { sp: k.sp, dog: next, line: d ? keepLine.concat([{ n: d.n, coat: d.coat, g: d.g, b: d.b, d: nc.year, best: ALL.slice().sort((x, y) => d.tr[y] - d.tr[x])[0], lv: Math.max(...ALL.map((q) => d.tr[q])), of: d.of, tr: d.tr, temper: d.temper }]) : keepLine, gone: null }; },
 };
@@ -98,7 +98,7 @@ lines("dog:dies", [
   ["guard", ({ x }) => x.d.tr.guard >= 3, (f) => N(f) + " died this year, at " + y(f) + ". For the first week you kept waking up at night because nobody was lying in front of the door."],
 ], [(f) => N(f) + " died this year, at " + y(f) + ". You buried " + him(f.x.d) + " with the others from the family."]);
 lines("dog:none", [
-  ["asked", null, (f) => "Somebody at the mission desk asked where " + N(f) + " was. They had not heard that " + he(f.x.d) + " is dead."],
+  ["asked", null, (f) => "Somebody at the mission desk asked where " + N(f) + " was. They had not heard that " + he(f.x.d) + " was dead."],
   ["bowl", null, (f) => "You found one of " + N(f) + "'s old things while you were cleaning, and put it back where it was."],
   ["habit", null, (f) => "You still leave the door open for " + N(f) + ", out of habit."],
 ], [(f) => "You have not chosen another one since " + N(f) + " died."]);
@@ -108,7 +108,7 @@ lines("dog:day", [
   ["storm", null, (f) => "There was a storm, and " + N(f) + " woke you before the roof began to leak."],
   ["injured", ({ c }) => c.health < 60, (f) => "You were not well this winter, and " + N(f) + " did not leave the side of your bed."],
   ["child", ({ c }) => (c.kids || []).some((k) => !k.dead && k.age < 6), (f) => N(f) + " lets your youngest child pull " + his(f.x.d) + " ears, and does not let anybody else do it."],
-  ["thief", ({ x }) => x.d.temper === "stubborn", (f) => N(f) + " has decided not to walk past the bathhouse any more. Nobody knows why, and you have to take the other street."],
-  ["play", ({ x }) => x.d.temper === "playful", (f) => N(f) + " brought home a practice target from the Academy, and you had to give it back and apologise."],
+  ["thief", ({ x }) => x.d.temper === "stubborn", (f) => N(f) + " has decided not to walk past the bathhouse anymore. Nobody knows why, and you have to take the other street."],
+  ["play", ({ x }) => x.d.temper === "playful", (f) => N(f) + " brought home a practice target from the Academy, and you had to give it back and apologize."],
   ["spar", ({ x }) => x.d.tr.fight >= 2, (f) => "You and " + N(f) + " beat two Chunin in a practice match, because they were only watching you."],
 ], [(f) => "You and " + N(f) + " had a good year together."]);

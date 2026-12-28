@@ -33,6 +33,7 @@ export function aheadOf(p) {
 const RISE = [[0, 0.05], [6, 0.24], [9, 0.4], [12, 0.6], [13, 0.68], [15, 0.8], [17, 0.9], [20, 1]];
 export const riseAt = (age, by) => along(RISE, (Math.max(0, age || 0) * 20) / (by || 20));
 export const topAt = (p, age, o) => { const n = aheadOf(p); return Math.min(mostAt(age, n), Math.round(primeOf(p, o) * shareAt(n && age < 20 ? older(age, n) : age))); };
-export function lift(p, n, age, o) { const top = topAt(p, age, o), was = p.pw || 0; p.pw = was > top + 4 ? top : Math.max(was, Math.min(top, was + n)); return p.pw; }
+/* what somebody has learned at the Academy counts here (p.gift, systems/school.js) */
+export function lift(p, n, age, o) { const top = Math.min(mostAt(age, aheadOf(p)), Math.round(topAt(p, age, o) * (typeof p.gift === "number" ? p.gift : 1))), was = p.pw || 0; p.pw = was > top + 4 ? top : Math.max(was, Math.min(top, was + n)); return p.pw; }
 /* a student is twelve when you are given them. Anybody who was written down with an age has that one */
 export const studentAge = (c, st) => (typeof st.age === "number" ? st.age : st.year ? 17 + Math.max(0, c.year - st.year) : 12 + (c.studentYears || 0));

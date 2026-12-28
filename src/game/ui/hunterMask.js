@@ -3,7 +3,8 @@
 import { dk, limb, lock, lt, oval, smooth } from "./paper.js";
 import { HUNTERS } from "../data/hunters.js";
 
-export const isHunt = (k) => typeof k === "string" && k.startsWith("hunt-") && !!HUNTERS[k.slice(5)];
+/* "hunt-own" is a mask that somebody has made for their own organization: the look brings the parts along (data/uniforms.js, L.mk) */
+export const isHunt = (k) => typeof k === "string" && k.startsWith("hunt-") && (k === "hunt-own" || !!HUNTERS[k.slice(5)]);
 const FORM = {
   human: [[-0.375, -0.12], [-0.34, 0.16], [-0.2, 0.4], [0.06, 0.55], [0.28, 0.38], [0.375, 0.14], [0.385, -0.14], [0.26, -0.38], [0.02, -0.45], [-0.24, -0.37]],
   long: [[-0.37, -0.14], [-0.33, 0.2], [-0.17, 0.48], [0.07, 0.68], [0.26, 0.45], [0.37, 0.18], [0.39, -0.16], [0.24, -0.4], [0.03, -0.52], [-0.24, -0.38]],
@@ -14,8 +15,8 @@ const FORM = {
   round: [[-0.39, -0.08], [-0.35, 0.24], [-0.17, 0.46], [0.06, 0.52], [0.28, 0.43], [0.395, 0.18], [0.4, -0.12], [0.27, -0.38], [0.02, -0.46], [-0.25, -0.38]],
 };
 /* T: C cuts a piece, I glues a flat one, bar draws a strip. A, B, Y: where the eyes are */
-export function hunterMask(k, { C, I, bar, A, B, Y, sign }) {
-  const M = HUNTERS[k.slice(5)].mask, c = M.c, m = M.m, d = dk(c, 0.22), l = lt(c, 0.16), low = { plain: 1 }, set = { hold: 0.3 }, ink = "#17101a", F = smooth(FORM[M.form]);
+export function hunterMask(k, { C, I, bar, A, B, Y, sign, own }) {
+  const M = k === "hunt-own" ? { form: "human", c: "#e9ecea", m: "#4f7fa3", eyes: "slit", art: "none", ...(own || {}) } : HUNTERS[k.slice(5)].mask, c = M.c, m = M.m, d = dk(c, 0.22), l = lt(c, 0.16), low = { plain: 1 }, set = { hold: 0.3 }, ink = "#17101a", F = smooth(FORM[M.form]);
   if (M.cloth) { C(smooth([[-0.36, 0.06], [0.07, 0.16], [0.375, 0.05], [0.34, 0.36], [0.2, 0.68], [0.05, 0.84, 1], [-0.12, 0.7], [-0.32, 0.38]]), M.cloth); [[-0.2, 0.26, -0.1, 0.66], [0.07, 0.3, 0.06, 0.74], [0.27, 0.24, 0.18, 0.6]].forEach((q) => bar([[q[0], q[1]], [q[2], q[3]]], [0.014, 0.006], dk(M.cloth, 0.2))); }
   C(F, c);
   /* what is on it */

@@ -4,7 +4,7 @@
 import { P, cl, money, rr } from "../core/helpers.js";
 import { vendettaStart } from "../world/consequences.js";
 import { remember } from "../world/memory.js";
-import { onHeir, onYear } from "./registry.js";
+import { onHeir, onYear, provide } from "./registry.js";
 
 const WEIGH = { saved: 22, trying: 6, polite: 6, climb: -6, rogue: -10, rash: -18, held: -14, caged: -36, left: -46, mission: -58 };
 const SAY = {
@@ -22,8 +22,10 @@ export function clanTakes(c, L, p, how) {
   const n = (p.mind || {}).clan; if (!n || n === "Civilian-born" || !WEIGH[how]) return; const w = WEIGH[how], mine = n === c.clan; if (mine) { c.clanStanding = cl((c.clanStanding || 0) + Math.round(w * 0.4)); if (SAY[how]) P(L, SAY[how](n), w > 0 ? "g" : "b"); return; }
   c.regard = c.regard || {}; const was = regardOf(c, n), now = cl(was + w, -100, 100); c.regard[n] = now; if (SAY[how]) P(L, SAY[how](n), w > 0 ? "g" : w < -20 ? "b" : "n");
   if (how === "saved" && now >= 20 && was < 20) { const g = rr(40000, 120000); c.ryo += g; P(L, "There was " + money(g) + " in the bottom of it, and a promise: ask, once.", "g"); c.clanOwes = (c.clanOwes || []).filter((x) => x !== n).concat([n]); }
-  if (now <= -34 && w < 0 && !(c.vendettas || []).some((v) => !v.ended && v.surname === n)) { const v = vendettaStart(c, L, p.name, "what happened to " + p.name, cl(34 + Math.abs(now) * 0.42)); if (v) { v.clan = true; v.for = p.name; v.fam = "the " + n; c.clanFeuds = (c.clanFeuds || 0) + 1; remember(c, "the " + n, "What happened to " + p.name, -8); } }
+  if (now <= -34 && w < 0 && !(c.vendettas || []).some((v) => !v.ended && v.surname === n)) { const v = vendettaStart(c, L, p.name, "what happened to " + p.name, cl(34 + Math.abs(now) * 0.42)); if (v) { v.clan = true; v.for = p.name; v.fam = "the " + n; remember(c, "the " + n, "What happened to " + p.name, -8); } }
 }
+/* asked by systems that may not import this: a clan hears what you have done to one of them, or for one of them */
+provide("regard", (c, n, by) => { if (!n || n === "Civilian-born") return; c.regard = c.regard || {}; c.regard[n] = cl(regardOf(c, n) + by, -100, 100); });
 onYear("what the clans think", (c) => { if (!c.regard) return; Object.keys(c.regard).forEach((k) => { c.regard[k] = Math.round(c.regard[k] * 0.92); if (!c.regard[k]) delete c.regard[k]; }); });
 /* a generation takes half the weight off it, unless somebody has been feeding it */
 onHeir("what the clans think", (old, nc) => {

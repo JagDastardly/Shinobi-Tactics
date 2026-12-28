@@ -20,7 +20,7 @@ export const card = {
   borderRadius: 10,
 };
 
-/* text that sits ON an accent colour — dark ink on light themes, near-black on dark ones */
+/* text that sits ON an accent color — dark ink on light themes, near-black on dark ones */
 export const ON = () => (THEME.light ? "#f6f0e0" : "#08090d");
 
 /* glass: layered translucent panel material used across the play screen */
@@ -49,6 +49,7 @@ export const glass = (key) => {
 
 /* ---------- iconography: drawn, not typed ---------- */
 export const ICONS = {
+  hospital: "M5 21V6h14v15M9.5 21v-4h5v4M12 8.5v5.5M9.2 11.2h5.6",
   train: "M6 18 18 6M6 6l12 12M4 12h2M18 12h2",
   mission: "M7 3h7l4 4v14H7zM14 3v5h5M9.5 13h6M9.5 16.5h4",
   jutsu: "M12 3c2.6 2.4 4 4.9 4 7.4 0 2.6-1.8 4.6-4 4.6s-4-2-4-4.6C8 7.9 9.4 5.4 12 3ZM8 20h8",

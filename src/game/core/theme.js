@@ -24,11 +24,11 @@ export const THEMES = [
          edge: "rgba(0,0,0,.18)", edgeHi: "rgba(255,255,255,.70)", shadow: "rgba(90,70,40,.25)" } },
   { id: "blood", n: "Blood Moon", d: "For a life that has gone a certain way. Red light, hard edges.", flat: false,
     p: { bg: "#0a0406", ink: "#12070a", panel: "#1a0a0e", panel2: "#230d13", line: "#3a161d",
-         text: "#f4e7e4", dim: "#9a7278", soft: "#c9a8a8", gold: "#d98a3a", blood: "#e2402c",
+         text: "#f4e7e4", dim: "#b08a8f", soft: "#d0b2b2", gold: "#d98a3a", blood: "#e2402c",
          good: "#7fb06a", bad: "#ff5a45", epic: "#c471e8", ck: "#5c86c4",
          s0: "rgba(255,120,110,.035)", s1: "rgba(255,120,110,.06)", s2: "rgba(255,120,110,.09)",
          edge: "rgba(255,150,140,.14)", edgeHi: "rgba(255,190,180,.24)", shadow: "rgba(0,0,0,.65)" } },
-  { id: "mist", n: "Cold Mist", d: "Grey water and steel. Kirigakure weather, permanently.", flat: false,
+  { id: "mist", n: "Cold Mist", d: "Gray water and steel. Kirigakure weather, permanently.", flat: false,
     p: { bg: "#070b0e", ink: "#0c1319", panel: "#111b22", panel2: "#16242d", line: "#22343f",
          text: "#e8f0f4", dim: "#7d94a1", soft: "#a8bcc7", gold: "#9fc6d8", blood: "#c25a4a",
          good: "#68b8a4", bad: "#d97a63", epic: "#96a8e0", ck: "#5fb6d8",
@@ -89,5 +89,9 @@ export const UI = "'Trebuchet MS','Segoe UI',system-ui,sans-serif";
 
 export const SERIF = "Georgia,'Times New Roman',serif";
 
+/* pictures that are drawn for a dark page and also have to work on a light one: the round plate behind an icon, the soft edge behind a name, and what is written on gold */
+export const plate = () => (THEME.light ? "#fbf5e6" : "#141a28"), halo = () => (THEME.light ? "#f6efdc" : "#0a0d16"), onGold = () => (THEME.light ? "#fdf7e8" : "#0b0d14");
+/* a color as it is if it can be read on this page, and darker or lighter if it cannot. For every color that comes from the data and is used for words */
+export const readable = (c) => { if (typeof c !== "string" || !/^#[0-9a-f]{6}/i.test(c)) return c; const n = parseInt(c.slice(1, 7), 16), f = (v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }, l = 0.2126 * f(n >> 16) + 0.7152 * f((n >> 8) & 255) + 0.0722 * f(n & 255); return THEME.light ? (l > 0.2 ? inkOf(c) : c) : l < 0.1 ? "color-mix(in srgb, " + c + " 50%, #f0ece2)" : c; };
 /* a color that was chosen for a dark page, made dark enough to read on a light one */
 export const inkOf = (c) => (THEME.light ? "color-mix(in srgb, " + c + " 52%, #1c120a)" : c);

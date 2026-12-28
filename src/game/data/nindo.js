@@ -6,7 +6,7 @@
    Add one: a line here, and if it can be broken, a trait called broken_<id> and something marked breaks: "<id>". */
 export const NINDO = {
   giveup: { n: "Never Give Up", d: "You keep getting up, however many times it takes.", say: "More health and composure in a fight.", fx: { hp: 14, poise: 6 }, breaks: "Surrender when you could still fight on.", how: "gave up while there was still a fight to be had" },
-  word: { n: "My Word Is My Bond", d: "If you say you will do something, you do it.", say: "People come round to you sooner. Promises you keep are remembered longer.", fx: { bond: 18 }, breaks: "Break a promise you made.", how: "broke a promise" },
+  word: { n: "My Word Is My Bond", d: "If you say you will do something, you do it.", say: "People come around to you sooner. Promises you keep are remembered longer.", fx: { bond: 18 }, breaks: "Break a promise you made.", how: "broke a promise" },
   comrades: { n: "Comrades First", d: "Nobody on your squad is left behind. If the mission is in the way of that, the mission can wait.", say: "Steadier in a fight, and closer to your squad.", fx: { poise: 5, bond: 10 }, breaks: "Leave a living teammate behind.", how: "left a teammate behind" },
   village: { n: "Protect the Village", d: "You fight for the people behind the walls, and you would like them to still be there tomorrow.", say: "Your standing grows by itself, and you give less ground.", fx: { shun: -1, def: 4 }, breaks: "Leave your village, or help its enemies.", how: "turned away from the village" },
   life: { n: "Never Take a Life", d: "You will stop people, but you will not kill them.", say: "You heal well. People you beat are spared, always.", fx: { heal: 3, hp: 8 }, breaks: "Go into a fight meaning to kill.", how: "took a life" },

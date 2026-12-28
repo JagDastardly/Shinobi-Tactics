@@ -94,7 +94,7 @@ const spread = (C, id, n, len, w, cs, t) => { for (let i = 0; i < n; i++) { cons
 const SHROUD = [[0, -1.12], [0.2, -1.02], [0.24, -0.82], [0.2, -0.72], [0.4, -0.6], [0.48, -0.38], [0.42, -0.26], [0.29, -0.34], [0.27, -0.42], [0.27, -0.2], [0.34, 0.03, 1], [0.04, 0.05, 1], [0, -0.14], [-0.04, 0.05, 1], [-0.34, 0.03, 1], [-0.27, -0.2], [-0.27, -0.42], [-0.29, -0.34], [-0.42, -0.26], [-0.48, -0.38], [-0.4, -0.6], [-0.2, -0.72], [-0.24, -0.82], [-0.2, -1.02]];
 const nails = (C, col) => [-1, 1].forEach((m) => [-0.05, 0, 0.05].forEach((d) => C.cut([[m * 0.44 + d - 0.018, -0.28, 1], [m * 0.44 + d + 0.018, -0.28, 1], [m * 0.46 + d * 1.3, -0.18, 1]], col, { hold: 0.3 })));
 const bubbles = (C, n, t, cs) => { for (let i = 0; i < n; i++) { const p = (t * 0.4 + rn(i, 1)) % 1, x = (rn(i, 2) - 0.5) * 0.86, y = -0.02 - p * 1.1, r = 0.02 + rn(i, 4) * 0.035; C.cut(oval(x, y, r, r), cs[i % cs.length], { flat: 1 }); C.cut(oval(x - r * 0.3, y - r * 0.3, r * 0.3, r * 0.3), "#fff0d8", { flat: 1, plain: 1 }); } };
-/* the colours: the first two are always the red of a seal giving way. After that it is the beast's own */
+/* the colors: the first two are always the red of a seal giving way. After that it is the beast's own */
 export const hue = (id) => (id === 9 ? "#f0a024" : { 1: "#d9ab5c", 2: "#4f9be6", 3: "#5fa898", 4: "#e0603a", 5: "#e6dcc6", 6: "#9aa8ea", 7: "#8fbf4a", 8: "#a86ab0" }[id] || "#f0a024");
 const RED = ["#c9402c", "#ee7a3c", "#f7ab5a"], DARK = ["#7d1c22", "#b03028", "#4c1018"];
 const LAYER = {

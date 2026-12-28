@@ -1,4 +1,4 @@
-/* How old people from the histories are when you meet them, where it shows: grey hair, a lined face, a child's height,
+/* How old people from the histories are when you meet them, where it shows: gray hair, a lined face, a child's height,
    and no beard on anybody too young for one. By their key in data/shinobi.js. Anybody not here is in their prime. */
 export const AGES = {
   onoki: 77, chiyo: 73, danzo: 71, hiruzen: 68, hanzo: 57, thirdRaikage: 55, rasa: 46,

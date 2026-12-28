@@ -14,7 +14,8 @@ import { mastBlock } from "../systems/masteries.js";
 const home = (g) => !g.modal && !g.bt && g.c.alive !== false; const grid = (g) => g.bt && g.bt.mode === "grid" && !g.bt.over; const duel = (g) => g.bt && g.bt.mode !== "grid" && !g.bt.over;
 const walls = (c) => STAT_KEYS.filter(([k]) => atWall(c, k)).length;
 export const HINTS = [
-  { id: "moved175", t: "Things have moved", d: "Everything about your character is on one page now. More has a search box that knows the old names, the changelog lists every move, and there is a tutorial under Options.", when: (g) => home(g) && !!g.c.cameFrom },
+  { id: "moved23", t: "Some things have moved", d: "You began this life in an older version. The search box under More knows the old names, and the changelog says what is new.", when: (g) => home(g) && !g.c.from },
+  { id: "report", t: "Something wrong or unclear?", d: "Press F8 at any time, or the small tab on the left edge. The game adds the version and what is going on, and you decide where the report goes.", when: (g) => home(g) && g.c.age >= 8 && (g.c.year - (g.c.birthYear || g.c.year)) >= 8 && g.c.rank >= 1 },
   /* fights */
   { id: "grid", ch: "fight", t: "Your turn", d: "Move and act once each, in either order, then choose which way to face. Hits from behind are harder and cannot be dodged, and high ground helps whoever has it.", when: (g) => grid(g) && g.bt.turn <= 2 },
   { id: "duel", ch: "fight", t: "Reading an opponent", d: "The line under their name is what they are about to do. Guard against a heavy blow, interrupt a technique while it is forming, and catch your breath when they do.", when: (g) => duel(g) && (g.bt.turn || 1) <= 2 },
@@ -43,7 +44,7 @@ export const HINTS = [
   { id: "keep", ch: "clan", t: "Something your clan keeps", d: "Your clan has something of its own, and once a year you decide something about it. It is on the Clan tab of the Character page.", when: (g) => home(g) && !!g.c.keep && g.c.keep.used === null },
   { id: "handover", t: "You can go on as your child", d: "One of your children is grown up. You can play on as them now, and stay in the family as an elder. It is at the bottom of the Relationships tab.", when: (g) => home(g) && g.c.age >= 45 && (g.c.kids || []).some((k) => !k.dead && !k.estranged && k.age >= 16) },
   /* a life */
-  { id: "spec", t: "Your speciality", d: "It decides what you hit hardest with and gives you one thing nobody else has. Two Battle Habits come with it as you improve.", when: (g) => home(g) && !!g.c.specialty },
+  { id: "spec", t: "Your specialty", d: "It decides what you hit hardest with and gives you one thing nobody else has. Two Battle Habits come with it as you improve.", when: (g) => home(g) && !!g.c.specialty },
   { id: "hurt", t: "You are not well", d: "Health carries into fights, so going in hurt means starting hurt. The hospital treats injuries, and some of it mends by itself when the year turns.", when: (g) => home(g) && g.c.age >= 8 && g.c.health < 45 },
   { id: "clan", t: "A clan of your own", d: "Buy land, put up three buildings on it, and you can found a clan and design its bloodline. It starts with the house, on the family page.", when: (g) => home(g) && g.c.age >= 20 && !g.c.myClan && g.c.clan === "Civilian-born" && g.c.ryo >= 60000 },
   { id: "fade", t: "Past its best", d: "The body fades before the mind does. Training a skill in the year slows it.", when: (g) => home(g) && STAT_KEYS.some(([k]) => (g.c.stats[k] || 0) >= 30 && g.c.age >= primeEnds(g.c, k)) },

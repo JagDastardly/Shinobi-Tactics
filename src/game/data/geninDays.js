@@ -16,7 +16,7 @@ Any|A Boy at the Road|You are guarding a wagon of salt. A boy at the side of the
 -Say that it may be a trap|trust -1,wait 1|{s} went alone to look. The father was real, and so were the two men who hid behind him, and {s} brought them back tied up.|s
 =land wild|day|wagon 760 402 130|child 160,me 330,a 440,b 550,sensei 890 270 <|
 Any|An Evening in the Rain|It rains on the cloth above your camp. {a} has not said anything since the afternoon, and {b} is burning the rice.
--Sit down next to {a}|kind 1,wait 1|{a} told you after a while what had happened: a moment of fear in the fight, which nobody had noticed. You know each other better since then.|a
+-Sit down next to {a}|kind 1,wait 1|{a} told you after a while what had happened: a moment of fear in the fight, which nobody had noticed. You have known each other better since then.|a
 -Save the rice|bold 1,wonder 1|You and {b} scraped the good part out of the pot, and {b} talked about home for the first time.|b
 -Ask {s} about the first team|trust 1,bold 1|{s} told you about three Genin who had grown up together, and that two of them had died in the war. All of you slept badly, and trained harder the next day.|s
 =land forest|night|cloth 480 250 110|a 330 220,me 440 220,b 640 220,sensei 800 240 <|fire 545 400 34|rain
@@ -41,7 +41,7 @@ Freedom|The Order That Did Not Come|{s} wanted to be back by the evening, and it
 -Wait until noon|wait 2|{s} arrived an hour before noon. Nobody had to look for anybody.|s
 =land wild|day||client 300 250,me 440,a 560,b 670|bag 200 395 60
 Strength|The Third Round|{s} has beaten all three of you twice this morning. There is one more round before the sun goes down.
--Attack alone, as fast as you can|bold 2|You lasted longer than before and lost a sleeve. {s} showed you afterwards which step had been wrong.|s
+-Attack alone, as fast as you can|bold 2|You lasted longer than before and lost a sleeve. {s} showed you afterward which step had been wrong.|s
 -Go for {s} together|trust 2|{a} held the arm, {b} the leg, and you took the bell from the belt. It was the only round that you won all year.|sab
 -Ask to stop, because {b} is limping|kind 1,trust 1|{s} had not seen it. {b} was angry with you until the evening, and then said thank you.|b
 =land wild|evening||a 200,me 330,b 450,sensei 760 285 <|

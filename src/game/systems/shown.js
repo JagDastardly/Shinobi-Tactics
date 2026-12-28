@@ -26,7 +26,7 @@ export function witness(c, L, b) {
   if (copy && (c.yr.copied || 0) < (c.copyNin ? 2 : 1)) { const top = e.mangekyo || e.rinnegan ? 5 : c.copyNin ? 4 : Math.min(4, EYE_COPY_TIER[Math.min(3, e.lv || 0)] || 2), can = seen.filter((n) => copyable(n) && (MOVES[n].tier || 2) <= top); const odds = (c.copyNin ? 30 : 6 + (e.lv || 0) * 6) + (e.mangekyo ? 8 : 0) + (e.bent === "copy" ? 14 : 0);
     if (can.length && lucky(c, odds)) { const got = pick(can); c.yr.copied = (c.yr.copied || 0) + 1; c.copied = (c.copied || 0) + 1; learn(c, L, got, (c.copyNin ? "You watched them do it once. " : "Your Sharingan followed every seal of it. ") + "You have copied " + got + "."); ask25(c); return; } }
   c.saw = c.saw || {};
-  seen.forEach((n) => { c.saw[n] = (c.saw[n] || 0) + 1; if (c.saw[n] >= SEEN) { delete c.saw[n]; show(c, L, n, "watching", "You have been on the wrong end of " + n + " often enough to see how it begins."); } else if (c.saw[n] === SEEN - 1) P(L, "That was the third fight in which you have seen " + n + ". One more, and you could work out how to study it.", "n"); });
+  seen.forEach((n) => { c.saw[n] = (c.saw[n] || 0) + 1; if (c.saw[n] >= SEEN) { delete c.saw[n]; show(c, L, n, "watching", "You have been on the wrong end of " + n + " often enough to see how it begins."); } else if (c.saw[n] === SEEN - 1) P(L, "That was the third time that you have seen " + n + ". One more, and you could work out how to study it.", "n"); });
 }
 const ask25 = (c) => { c.copyMark = c.copied; };
 provide("show", show);

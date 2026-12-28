@@ -1,4 +1,6 @@
 /* actions/village */
+import { ask } from "../systems/registry.js";
+import { SIGNS } from "../core/made.js";
 import { DECREE_MOVES, move } from "../core/ethos.js";
 import { lift } from "../core/grown.js";
 import { VILLAGES } from "../data/villages.js";
@@ -34,14 +36,14 @@ export function council(game, kind, arg) {
       v.council.forEach((x, i) => { if (i !== arg) x.loyalty = cl(x.loyalty - rr(6, 15)); });
       v.morale = cl(v.morale - 4);
       P(L, "You removed " + m.name + " from the council and gave the seat to " + v.council[arg].name + ". The other members are careful about what they say now.", "b");
-      newsItem(c, m.name + " has been removed from the " + v.name + " council without explanation.");
+      newsItem(c, m.name + " has lost the seat on the council of " + v.name + ". Nobody has said why.");
     }
     if (kind === "purge") {
       v.council = makeCouncil();
       v.council.forEach((m) => (m.loyalty = cl(m.loyalty + 15)));
       v.morale = cl(v.morale - 22); c.infamy = cl(c.infamy + 12);
       P(L, "You replaced the whole council in one night. The new members are loyal, and nobody in the village dares to talk about it.", "e");
-      newsItem(c, "The entire " + v.name + " council has been replaced in a single night.");
+      newsItem(c, "Everybody on the council of " + v.name + " was replaced in one night.");
     }
     if (kind === "decree") {
       const d = DECREES.find((x) => x.id === arg);
@@ -53,7 +55,7 @@ export function council(game, kind, arg) {
         if (d.cost) v.treasury -= d.cost;
         if (d.gold) v.treasury += d.gold;
         Object.entries(d.e).forEach(([k, val]) => { v[k] = k === "shinobi" ? v[k] + val : cl(v[k] + val); });
-        if (d.dark) v.council.forEach((m) => (m.loyalty = cl(m.loyalty - rr(4, 12))));
+        if (d.dark) v.council.forEach((m) => (m.loyalty = cl(m.loyalty - rr(4, 12)))); if (d.id === "academy") ask("school", c, c.village, 9, "You reformed it", 1);
         P(L, "Decree passed: " + d.n + ". " + d.t, "e");
         newsItem(c, v.name + " has enacted " + d.n + " by order of the " + c.rankName + ".");
       } else {
@@ -73,8 +75,8 @@ export function leaveAnbu(game, reason) {
     addTitle(c, TT(c, "anbuName") + " (retired)");
     c.anbu = null;
     if (reason === "kage") P(L, "You left the ANBU on the day you became Kage. Your ANBU name, " + code + ", will not be used again, because nobody can give those orders and answer for them at the same time.", "e");
-    else { c.standing = cl(c.standing - 3); P(L, "You left the ANBU and gave back your mask. Your ANBU name was " + code + ". Nobody will ever thank you for those years, because nobody may know about them.", "n"); }
-    newsItem(c, "An operative has left " + TT(c, "anbuName") + ". No name was released and none was expected.", "THE VILLAGES");
+    else { c.standing = cl(c.standing - 3); P(L, "You left the ANBU and gave back your mask. Your ANBU name was " + code + ". You may not tell anybody what you did in those years.", "n"); }
+    newsItem(c, "Somebody has left " + TT(c, "anbuName") + ". The name is secret.", "THE VILLAGES");
   });
   setModal(null);
 }
@@ -86,12 +88,12 @@ export function anbuPromote(game, rankKind) {
     if (rankKind === "captain") {
       c.anbu.captain = true; addTitle(c, TT(c, "anbuName") + " Squad Captain");
       P(L, "You are now the captain of ANBU Squad " + c.anbu.squad + ", and four people take orders from you.", "e");
-      newsItem(c, "A new squad captain has been appointed inside " + TT(c, "anbuName") + ". No name was released.");
+      newsItem(c, "There is a new captain in " + TT(c, "anbuName") + ". The name is secret.");
     } else {
       c.anbu.commander = true; addTitle(c, TT(c, "anbuName") + " Commander");
       c.standing = cl(c.standing + 15);
       P(L, "You are now the Commander of the " + TT(c, "anbuName") + " at " + c.age + ". No secret mission of the village begins without your order.", "e");
-      newsItem(c, "The " + TT(c, "anbuName") + " Commander has been replaced. The village will not say by whom.");
+      newsItem(c, "The " + TT(c, "anbuName") + " has a new Commander. The village does not say who it is.");
     }
   });
   setModal(null);
@@ -115,8 +117,8 @@ export function reanimate(game, id) {
     c.health = cl(c.health - rr(3, 9));
     c.reanimated.push(id);
     c.infamy = cl(c.infamy + 6);
-    P(L, "A coffin rose out of the ground, and " + NAMED[id].name + " stepped out of it, dead, awake and angry with you. Keeping them here costs you " + Math.max(3, Math.round(lvlOf(c, id) / 14)) + " chakra every turn you fight.", "e");
-    newsItem(c, NAMED[id].name + " has been seen alive. Every village that buried them is asking how.");
+    P(L, "A coffin rose out of the ground, and " + NAMED[id].name + " stepped out of it, dead and awake, and furious with you. It costs you " + Math.max(3, Math.round(lvlOf(c, id) / 14)) + " chakra in every turn of a fight to keep the technique up.", "e");
+    newsItem(c, NAMED[id].name + " has been seen, although everybody knows that " + NAMED[id].name + " is dead.");
   });
   setModal(null);
 }
@@ -140,7 +142,7 @@ export function chooseEpithet(game, name) {
 export function rule(game, kind, arg) {
   const { rule, c, startBattle, setModal, shadowKillOdds, commit, spend, setC, buildList } = game;
   if (kind === "coup") { const K = c.kages[c.village]; startBattle(K.named || "kage", { type: "coup", seize: true }, 0, "You walked into the Kage's office and told " + K.name + " why you were there.", K.named ? null : { name: K.name, title: K.title }); setModal(null); return; }
-  if (kind === "kill") { const K = c.kages[c.village]; startBattle(K.named || "kage", { type: "coup", seize: false }, 0, K.name + " realised what you were the moment you came through the door.", K.named ? null : { name: K.name, title: K.title }); setModal(null); return; }
+  if (kind === "kill") { const K = c.kages[c.village]; startBattle(K.named || "kage", { type: "coup", seize: false }, 0, K.name + " saw the blade under your sleeve as soon as you came in.", K.named ? null : { name: K.name, title: K.title }); setModal(null); return; }
   if (kind === "shadow") {
     const K = c.kages[c.village];
     if (!K || !c.anbu) return;
@@ -150,8 +152,8 @@ export function rule(game, kind, arg) {
         c2.kills += 1; c2.darkDeeds = (c2.darkDeeds || 0) + 2; c2.infamy = cl(c2.infamy + 15);
         addTitle(c2, "The Knife Nobody Named");
         const title2 = K.title;
-        if (K.named) { killNamed(c2, K.named, L2, "was found dead in the Kage's office with no sign anyone had been there", null); killFeat(c2, L2, K.named); }
-        else newsItem(c2, K.name + ", " + title2 + " of " + vName2(c2.village) + ", was found dead in the Kage's office overnight. No sign of forced entry, and nobody has a name to put to it.", "OBITUARIES", true);
+        if (K.named) { killNamed(c2, K.named, L2, "was found dead in the Kage's office", null); killFeat(c2, L2, K.named); }
+        else newsItem(c2, K.name + ", " + title2 + " of " + vName2(c2.village) + ", was found dead in the office this morning. The door was locked, and nobody knows who did it.", "OBITUARIES", true);
         c2.kages[c2.village] = { named: null, name: randName(roll(50) ? "m" : "f"), title: title2 };
         P(L2, "You left before anybody found the body. Nobody will ever know that it was you.", "e");
       });
@@ -160,7 +162,7 @@ export function rule(game, kind, arg) {
       return;
     }
     startBattle(K.named || "kage", { type: "coup", seize: false }, -1,
-      K.name + " woke half a second before the blade landed, and you lost the one advantage you had.",
+      K.name + " woke up before your blade came down, and jumped out of the way.",
       K.named ? null : { name: K.name, title: K.title });
     setModal(null);
     return;
@@ -180,20 +182,20 @@ export function rule(game, kind, arg) {
         const mine2 = (c.vil && c.vil.history ? c.vil.history.map((h) => h.name) : []).filter((n2) => !before.includes(n2));
         const all = before.concat(mine2);
         if (all.length) {
-          P(L, "The stonemasons have carved the faces of everybody who has ever held this seat into the cliff, beginning with " + all[0] + ". They are " + joinList(all.concat([c.name])) + ". Yours is the last, and the largest.", "e");
-          newsItem(c, "The monument above " + (c.founded ? c.founded.name : vName2(c.village)) + " is finished. " + all.length + " faces before " + c.name + "'s, cut in order, and room left for whoever comes next.", "THE VILLAGES", true);
+          P(L, "The faces of all the leaders of the village have been carved into the cliff: " + joinList(all.concat([c.name])) + ". Yours is the last one.", "e");
+          newsItem(c, "The faces of all the leaders have been carved into the cliff above " + (c.founded ? c.founded.name : vName2(c.village)) + ". There are " + (all.length + 1) + " of them, and there is room for more.", "THE VILLAGES", true);
         } else {
           P(L, "Your face is carved into the cliff. It is the first one, and there is a lot of room next to it.", "e");
-          newsItem(c, c.name + "'s face has been cut into the cliff above " + (c.founded ? c.founded.name : vName2(c.village)) + ". It is the first.", "THE VILLAGES", true);
+          newsItem(c, c.name + "'s face has been carved into the cliff above " + (c.founded ? c.founded.name : vName2(c.village)) + ". It is the first one there.", "THE VILLAGES", true);
         }
       } else P(L, b.n + ": done. " + b.e, "e");
     }
     if (kind === "exams") {
       const g = rr(80000, 200000); c.ryo += g; c.standing = cl(c.standing + 10);
-      P(L, eraOf(c).hideVillages ? "You mustered the clan and took the season\u2019s contract. +" + money(g) : "You hosted " + TT(c, "exam") + ". Every village sent genin and every daimyo sent money. +" + money(g), "g");
+      P(L, eraOf(c).hideVillages ? "You took a contract for the whole clan. +" + money(g) : "You hosted " + TT(c, "exam") + ". Every village sent Genin and every daimyo sent money. +" + money(g), "g");
     }
     if (kind === "summit") {
-      /* the old summit picked a random neighbour and rolled a die. this one is a room with an agenda. */
+      /* the old summit picked a random neighbor and rolled a die. this one is a room with an agenda. */
       const clanMode = eraOf(c).hideVillages;
       const agenda = (arg && arg.agenda) || "alliance";
       const invited = (arg && arg.invited) || [];
@@ -223,21 +225,21 @@ export function rule(game, kind, arg) {
         if (signed.length) {
           c.standing = cl(c.standing + 4 + signed.length * 3);
           P(L, joinList(signed.map(nameOf)) + " signed an alliance with you. They will fight for you when you call them.", "e");
-          newsItem(c, "A summit at " + host + " has ended with " + joinList(signed.map(nameOf)) + " sworn to " + host + ". Between them they can field more than anyone else in the world.", "THE COURTS", true);
+          newsItem(c, "At the summit in " + host + ", " + joinList(signed.map(nameOf)) + " and " + host + " have promised to help each other in a war. Together they have more soldiers than anybody else.", "THE COURTS", true);
         }
       } else if (agenda === "pact") {
         signed.forEach((k) => { c.pacts[k] = yr + rr(8, 16); });
         if (signed.length) {
           c.standing = cl(c.standing + 6);
           P(L, joinList(signed.map(nameOf)) + " signed a promise of peace. They will not attack you, and you cannot attack them without breaking it.", "g");
-          newsItem(c, joinList(signed.map(nameOf)) + " and " + host + " have signed non-aggression at a summit. The borders are quiet for the first time in years.", "THE COURTS", true);
+          newsItem(c, joinList(signed.map(nameOf)) + " and " + host + " have promised at a summit not to attack each other.", "THE COURTS", true);
         }
       } else if (agenda === "hunt") {
         if (signed.length >= 2) {
           c.orgSuppressed = yr + rr(6, 12);
           c.standing = cl(c.standing + 10);
           P(L, "You have agreed to hunt the criminal organizations together. " + joinList(signed.map(nameOf)) + " will send their hunter-nin, and all of them will be under one command.", "e");
-          newsItem(c, "A joint hunt has been agreed at " + host + ". " + joinList(signed.map(nameOf)) + " will share bingo book intelligence and hunt under one command for the first time in history.", "THE COURTS", true);
+          newsItem(c, "The villages have agreed on a joint hunt at the summit in " + host + ". " + joinList(signed.map(nameOf)) + " will share what they know about criminals, and hunt them together.", "THE COURTS", true);
         } else P(L, "Too few of the others wanted to send hunter-nin, so there will be no joint hunt.", "b");
       } else if (agenda === "trade") {
         const gain = signed.length * rr(60000, 140000);
@@ -245,21 +247,21 @@ export function rule(game, kind, arg) {
         signed.forEach((k) => { if (c.world.stability[k] !== undefined) c.world.stability[k] = cl(c.world.stability[k] + 5); });
         if (signed.length) {
           c.standing = cl(c.standing + 3);
-          P(L, "Trade terms agreed with " + joinList(signed.map(nameOf)) + ". More goods are coming in, and the village is earning more. +" + money(gain), "g");
-          newsItem(c, "Trade terms agreed at " + host + " with " + joinList(signed.map(nameOf)) + ". Mission rates across three countries moved the same week.", "THE MARKETS", true);
+          P(L, "You have signed a trade agreement with " + joinList(signed.map(nameOf)) + ". More goods are coming in, and the village is earning more. +" + money(gain), "g");
+          newsItem(c, "The villages have signed a trade agreement at the summit in " + host + " with " + joinList(signed.map(nameOf)) + ". Prices have gone down in all of these countries.", "THE MARKETS", true);
         }
       } else if (agenda === "beast") {
         if (signed.length >= 2) {
           c.standing = cl(c.standing + 8);
           signed.forEach((k) => { if (c.world.stability[k] !== undefined) c.world.stability[k] = cl(c.world.stability[k] + 8); });
           P(L, "You have all agreed that nobody moves a jinchuriki across a border without telling the others first.", "e");
-          newsItem(c, "A tailed beast accord has been signed at " + host + ". " + joinList(signed.map(nameOf)) + " have agreed to declare every host and every transfer.", "THE COURTS", true);
+          newsItem(c, "An agreement about the tailed beasts was signed at the summit in " + host + ". " + joinList(signed.map(nameOf)) + " will tell each other where the hosts are.", "THE COURTS", true);
         } else P(L, "Nobody wanted to admit which tailed beasts they have, so there is no agreement.", "b");
       }
       if (refused.length) {
         c.standing = cl(c.standing - refused.length * 2);
-        P(L, joinList(refused.map(nameOf)) + " refused and left early. Everybody knows that your summit failed.", "b");
-        newsItem(c, "The summit at " + host + " broke up with " + joinList(refused.map(nameOf)) + " walking out. Nobody is calling it a success.", "THE COURTS", refused.length >= 2);
+        P(L, joinList(refused.map(nameOf)) + " refused and left early. There is no agreement.", "b");
+        newsItem(c, "The summit at " + host + " ended without an agreement, because " + joinList(refused.map(nameOf)) + " walked out.", "THE COURTS", refused.length >= 2);
         /* a failed summit is how wars start */
         if (refused.length >= 2 && !c.war && roll(30)) {
           const angry = refused.filter((k) => !clanMode ? VILLAGES.some((v) => v.id === k) : true);
@@ -298,8 +300,8 @@ export function promote(game, target) {
          somebody has to die, retire, or be sent somewhere they do not come back from. */
       if (!c.joninVacancy) {
         P(L, pick([
-          cap(TT(c, "council")) + " turned you down: there are already fifty jonin, and none of them is leaving this year.",
-          "You were turned down, but not because of what you can do. No jonin has died or retired this year, so there is no free place.",
+          cap(TT(c, "council")) + " turned you down: there are already fifty Jonin, and none of them is leaving this year.",
+          "You were turned down, but not because of what you can do. No Jonin has died or retired this year, so there is no free place.",
           "You were told that you are good enough, and that there is no free place for you.",
         ]), "b");
         return;
@@ -307,16 +309,16 @@ export function promote(game, target) {
       if (power(c) < 52) { P(L, "You applied, but the others have been doing this for ten years, and you are not as good as they are yet.", "b"); return; }
       if (roll(joninOdds(c))) {
         c.joninVacancy = false; c.rank = 4; c.rankName = rankLabel(c, 4); P(L, TT(c, "joninPass"), "e");
-        newsItem(c, c.name + " has been raised to Jonin in " + vName2(c.village) + ".", "THE VILLAGES", true); } else P(L, pick([
-      "Your " + TT(c, "jonin") + " was turned down. There are barely twenty of them in the whole village, and there will not be another one this year.",
-      cap(TT(c, "council")) + " read your file and turned you down. Two others were turned down as well, and one of them has ten more years of experience than you.",
-      "You were turned down. They did not say that you are not good enough. They said that no post is free.",
+        newsItem(c, c.name + " is a Jonin of " + vName2(c.village) + " now.", "THE VILLAGES", true); } else P(L, pick([
+      "You were turned down. There was one free place, and somebody else got it.",
+      cap(TT(c, "council")) + " read your file and turned you down. The place went to somebody with ten more years of experience.",
+      "You were turned down. They want to see another year of missions first.",
     ]), "b"); }
     if (target === 5) {
     if (roll(cl(20 + (power(c) - 68) * 2.5 + c.standing * 0.25, 3, 88))) {
       c.rank = 5; c.rankName = rankLabel(c, 5); addTitle(c, c.rankName);
-      P(L, eraOf(c).hideVillages ? "You command the war bands of the clan now. No captain does anything without telling you." : "You were made " + c.rankName + ". Every jonin in the village takes orders from you now, and you have a place at the Kage's table.", "e");
-      newsItem(c, c.name + " has been appointed " + c.rankName + (eraOf(c).hideVillages ? " of the " + c.clan : " of " + vName2(c.village)) + ".", "THE VILLAGES");
+      P(L, eraOf(c).hideVillages ? "You command the war bands of the clan now. No captain does anything without telling you." : "You were made " + c.rankName + ". Every Jonin in the village takes orders from you now, and you have a place at the Kage's table.", "e");
+      newsItem(c, c.name + " is " + c.rankName + (eraOf(c).hideVillages ? " of the " + c.clan : " of " + vName2(c.village)) + " now.", "THE VILLAGES");
     } else P(L, "The Kage's office chose somebody else for " + rankLabel(c, 5) + " this year.", "b");
   }
     if (target === 6) {
@@ -356,7 +358,7 @@ export function promote(game, target) {
           addTitle(c, c.rankName);
           initVillage(c, V.name, kageWordFor(c, c.village)); c.vil.gen = ln.past.length + 1;
           c.kages[c.village] = { named: null, name: c.name, title: c.rankName };
-          P(L, "The jonin voted for you, and Daimyo " + (c.daimyo[c.village] ? c.daimyo[c.village].name : "of the " + V.land) + " has confirmed it. You are the " + c.rankName + " of " + V.name + ".", "e");
+          P(L, "The Jonin voted for you, and Daimyo " + (c.daimyo[c.village] ? c.daimyo[c.village].name : "of the " + V.land) + " has confirmed it. You are the " + c.rankName + " of " + V.name + ".", "e");
           stageInvestiture(c, { title: c.rankName, seat: V.name, how: "elected", line: "The daimyo has agreed to it." });
           if (before && before !== c.name) {
             newsItem(c, before + " has stepped down after " + Math.max(1, c.year - (ln.past[ln.past.length - 1].from || c.year)) + " years and handed the seat to " + c.name + ", " + c.rankName + " of " + V.name + ".", "THE VILLAGES", true);
@@ -380,7 +382,7 @@ export function foundVillage(game) {
     const kageWord = base + "kage";
     const land = (/^Land/.test(c.camp.land) ? "the " : "") + c.camp.land, life = c.camp.like || (livesAs(c, c.camp.spot)[0] || {}).v || null, spot = c.camp.spot || null, built = mendBuilt(c.camp.built);
     const title = "First " + kageWord;
-    c.founded = { name: nm, land, title, kageWord, y: c.year, clans: c.coalition.slice(), ...(life ? { like: life } : {}), ...(spot ? { spot } : {}), ...(built ? { built } : {}) }; c.camp = null; if (life) moveHome(c, life); c.rank = 6; c.rankName = title; c.standing = 100; c.rogue = false; c.bingo = null;
+    c.founded = { name: nm, land, title, kageWord, y: c.year, clans: c.coalition.slice(), ...(life ? { like: life } : {}), ...(spot ? { spot } : {}), ...(built ? { built } : {}), sign: SIGNS[c.camp.sign] ? c.camp.sign : "sun" }; c.camp = null; if (life) moveHome(c, life); c.rank = 6; c.rankName = title; c.standing = 100; c.rogue = false; c.bingo = null;
     stageInvestiture(c, { title, seat: nm, how: "founded", line: "The village was founded this year." });
     if (c.anbu) { const cd2 = c.anbu.code; addTitle(c, TT(c, "anbuName") + " (retired)"); c.anbu = null; P(L, "You left the ANBU before the village was founded. Your ANBU name was " + cd2 + ". The founder of a village cannot be in the ANBU.", "n"); }
     initVillage(c, nm, kageWord);

@@ -1,86 +1,45 @@
 /* Founding a clan */
+import { growClans } from "../core/made.js";
+import { familyOf } from "../data/kinLooks.js";
+import { setFamily } from "../data/cultures.js";
+import { setEyesOf } from "../data/ownEyes.js";
 import "./ladder.js"; /* load order: keep this line first */
 import { POWER_ROLES, PRICES } from "../data/blood.js";
 import { JUTSU, MOVES, NC } from "../data/jutsu.js";
 import { makeNature } from "../data/natures.js";
+import { LOST, POWERS, powerOf, treeText } from "../data/powers.js";
+import { SKILL_TEXT } from "../data/skillText.js";
+import { OWN_TREES, STAT_OF, STEPS, TREES, addTrees, shapeOf } from "../data/trees.js";
 
 
 /* ============================ FOUNDING A CLAN ============================ */
 /* a bloodline of your own: pick what it does, what it costs, and what it is called.
    the ability is generated into real moves, inherits down your line, and is written into the world. */
+const POW = (kind) => Object.values(POWERS).filter((p) => p.kind === kind).map((p) => ({ ...p, eff: EFF[p.id] === undefined ? null : EFF[p.id] }));
+const EFF = { read: "acc", pierce: "acc", bind: "stun", burn: "burn", copy: "acc", warp: "evade", gravity: "stun", foresee: "evade", command: "stun", corrode: "burn", freeze: "stun", shield: "def", harden: "def", surge: "atk", regrow: "heal", track: "acc", invade: "stun", grow: "atk", loose: "evade", beast: "atk", second: "atk" };
 export const KG_KINDS = [
-  { id: "dojutsu", n: "Dojutsu", d: "A power of the eyes. Using it costs you something each time.",
-    stat: "gen", moveKind: "gen", colour: "#c0392b",
-    stages: ["Awakened", "Matured", "Perfected", "Transcendent"],
-    verbs: ["Eye", "Sight", "Gaze", "Vision", "Pupil"],
-    dojutsu: true,
-    powers: [
-      { id: "read", n: "reads movement a heartbeat before it happens", eff: "acc", cost: "sight" },
-      { id: "pierce", n: "sees through walls, chakra and lies alike", eff: "acc", cost: "strain" },
-      { id: "bind", n: "holds a mind still while the body is cut down", eff: "stun", cost: "sight" },
-      { id: "burn", n: "sets alight whatever it looks at, and it does not go out", eff: "burn", cost: "sight" },
-      { id: "copy", n: "takes a technique off anyone who performs it in front of you", eff: "acc", cost: "strain" },
-      { id: "warp", n: "moves you out of the world for a moment and back somewhere else", eff: "evade", cost: "sight" },
-      { id: "gravity", n: "pushes and pulls at everything in front of it", eff: "stun", cost: "chakra" },
-      { id: "sever", n: "cuts the chakra out of a body without touching it", eff: null, cost: "strain" },
-      { id: "foresee", n: "shows you the next few seconds before they arrive", eff: "evade", cost: "sight" },
-      { id: "command", n: "gives an order a body cannot refuse", eff: "stun", cost: "health" },
-    ],
-    /* a dojutsu does not only get stronger — it becomes a different eye */
-    forms: [
-      { at: 1, suffix: ["Mirror", "Wheel", "Crest", "Halo", "Bloom"], d: "The pattern in the iris has changed. It is not the same eye it was." },
-      { at: 2, suffix: ["Eternal", "True", "Absolute", "Unbroken"], d: "It stopped costing what it used to cost and started costing something else." },
-      { at: 3, suffix: ["Divine", "Origin", "Celestial", "First"], d: "There is an eye like this in the oldest records, and nobody believed those records." },
-    ] },
-  { id: "release", n: "Chakra release", d: "Two chakra releases combined into one. It cannot be copied.",
-    stat: "nin", moveKind: "nin", colour: "#4a8fd6",
-    stages: ["Unstable", "Controlled", "Mastered"],
-    verbs: ["Release", "Style", "Current", "Flow"],
-    powers: [
-      { id: "crush", n: "crushes what it touches", eff: null, cost: "chakra" },
-      { id: "corrode", n: "eats through anything it lands on", eff: "burn", cost: "chakra" },
-      { id: "freeze", n: "stops a body where it stands", eff: "stun", cost: "chakra" },
-      { id: "shield", n: "raises cover out of nothing", eff: "def", cost: "chakra" },
-    ] },
-  { id: "body", n: "Body modification", d: "A change to the body itself. Costs health instead of chakra.",
-    stat: "tai", moveKind: "tai", colour: "#e0dcd0",
-    stages: ["Latent", "Expressed", "Complete"],
-    verbs: ["Body", "Frame", "Bone", "Form"],
-    powers: [
-      { id: "blade", n: "grows weapons out of the body itself", eff: null, cost: "health" },
-      { id: "harden", n: "turns skin into something that does not cut", eff: "def", cost: "health" },
-      { id: "surge", n: "moves faster than a body should", eff: "atk", cost: "health" },
-      { id: "regrow", n: "closes wounds as fast as they open", eff: "heal", cost: "health" },
-    ] },
-  { id: "sensory", n: "Sensory", d: "A power of the mind and senses. Works at range.",
-    stat: "int", moveKind: "gen", colour: "#b47fe0",
-    stages: ["Waking", "Open", "Absolute"],
-    verbs: ["Sense", "Field", "Web", "Signal"],
-    powers: [
-      { id: "track", n: "finds anyone inside a day's travel", eff: "acc", cost: "strain" },
-      { id: "invade", n: "walks into a mind and turns it around", eff: "stun", cost: "strain" },
-      { id: "drain", n: "pulls chakra out of whoever it touches", eff: null, cost: "strain" },
-      { id: "warp", n: "makes a person doubt their own eyes", eff: "evade", cost: "strain" },
-    ] },
+  { id: "dojutsu", n: "Eyes", of: "Dojutsu", d: "A power that is in the eyes, and shows in them.", like: "The Uchiha and the Hyuga have one.", stat: "gen", moveKind: "gen", color: "#c0392b", stages: ["Awakened", "Matured", "Perfected", "Transcendent"], verbs: ["Eye", "Sight", "Gaze", "Vision", "Pupil"], dojutsu: true, powers: POW("dojutsu"),
+    /* eyes do not only get stronger, they become other eyes */
+    forms: [{ at: 1, suffix: ["Mirror", "Wheel", "Crest", "Halo", "Bloom"], d: "The pattern in the iris has changed." }, { at: 2, suffix: ["Eternal", "True", "Absolute", "Unbroken"], d: "The pattern in the iris has changed again." }, { at: 3, suffix: ["Divine", "Origin", "Celestial", "First"], d: "There is a drawing of an eye like this in the oldest records." }] },
+  { id: "release", n: "Release", of: "Chakra release", d: "Chakra that takes a form of its own outside of the body.", like: "The Yuki have ice, and the Terumi have lava.", stat: "nin", moveKind: "nin", color: "#4a8fd6", stages: ["Unstable", "Controlled", "Mastered"], verbs: ["Release", "Style", "Current", "Flow"], powers: POW("release") },
+  { id: "body", n: "Body", of: "Body", d: "A body that can do what other bodies cannot.", like: "The Kaguya grow bones, and the Hozuki turn into water.", stat: "tai", moveKind: "tai", color: "#e0dcd0", stages: ["Latent", "Expressed", "Complete"], verbs: ["Body", "Frame", "Bone", "Form"], powers: POW("body") },
+  { id: "sensory", n: "Mind and Senses", of: "Mind and senses", d: "A mind that reaches further than others.", like: "The Yamanaka enter minds, and the Uzumaki feel people from far away.", stat: "int", moveKind: "gen", color: "#b47fe0", stages: ["Waking", "Open", "Absolute"], verbs: ["Sense", "Field", "Web", "Signal"], powers: POW("sensory") },
+  { id: "bond", n: "Living Together", of: "Living together", d: "Somebody or something lives with the family, or inside it.", like: "The Aburame have insects, and the Inuzuka have dogs.", stat: "con", moveKind: "nin", color: "#7f8a5a", stages: ["New", "Close", "Inseparable"], verbs: ["Bond", "Nest", "Pact", "Garden"], powers: POW("bond") },
+  { id: "art", n: "Secret Art", of: "Secret art", d: "Nothing in the blood, but a craft that the family shows to nobody.", like: "Puppets, seals and shadows were kept secret like this.", stat: "con", moveKind: "nin", color: "#94705f", stages: ["Practiced", "Refined", "Unmatched"], verbs: ["Art", "Hand", "Book", "School"], powers: POW("art") },
 ];
 
 
 /* what a power looks like until somebody says otherwise: ui/jutsuForms.js */
-export const FORM_OF_POWER = { read: "wings", pierce: "spear", bind: "cage", burn: "mask", copy: "orb", warp: "wheel", gravity: "hand", sever: "blade", foresee: "crow", command: "mask", crush: "hand", corrode: "serpent", freeze: "cage", shield: "crown", blade: "blade", harden: "boar", surge: "tiger", regrow: "lotus", track: "hawk", invade: "crow", drain: "serpent" };
-/* build the three techniques a founded bloodline grants, scaled to its stage */
+export const FORM_OF_POWER = { read: "wings", pierce: "spear", bind: "cage", burn: "mask", copy: "orb", warp: "wheel", gravity: "hand", sever: "blade", foresee: "crow", command: "mask", crush: "hand", corrode: "serpent", freeze: "cage", shield: "crown", blade: "blade", harden: "boar", surge: "tiger", regrow: "lotus", track: "hawk", invade: "crow", drain: "serpent", shapes: "tiger", ground: "boar", grow: "hand", loose: "wings", beast: "tiger", feel: "lotus", voice: "wheel", swarm: "crow", partner: "tiger", second: "mask", plants: "lotus", seals: "wheel", thread: "cage", puppet: "mask", ink: "crow", brew: "serpent", arms: "blade" };
+/* the techniques of the blood itself, one for each time it has grown. The names belong to the specialty, or are the player's own (kg.names) */
+const LEVEL = [[3, 52, 20], [4, 74, 30], [5, 104, 44]];
 export function kgMoves(kg) {
-  const kind = KG_KINDS.find((k) => k.id === kg.kind) || KG_KINDS[0];
-  const pw = kind.powers.find((x) => x.id === kg.power) || kind.powers[0];
-  const base = kg.name;
-  const out = [
-    { name: base + ": First Form", tier: 3, kind: kind.moveKind, nature: kg.name, pow: 52, cost: 20, eff: null },
-    { name: base + ": " + (kind.stages[1] || "Second Form"), tier: 4, kind: kind.moveKind, nature: kg.name, pow: 74, cost: 30, eff: pw.eff && pw.eff !== "heal" ? pw.eff : null },
-    { name: base + ": " + (kind.stages[2] || "Final Form"), tier: 5, kind: pw.eff === "heal" ? "heal" : kind.moveKind, nature: kg.name, pow: pw.eff === "heal" ? 70 : 104, cost: 44, eff: pw.eff === "heal" ? null : pw.eff },
-  ];
-  if (kind.dojutsu) out.push({ name: kgFormName(kg, 3) + ": " + (kind.stages[3] || "Transcendent"), tier: 6, kind: kind.moveKind, nature: kg.name, pow: 148, cost: 58, eff: pw.eff && pw.eff !== "heal" ? pw.eff : "stun" });
+  const kind = KG_KINDS.find((k) => k.id === kg.kind) || KG_KINDS[0], pw = kind.powers.find((x) => x.id === kg.power) || kind.powers[0], base = kg.name, old = !kg.v, N = kg.names || [], heals = pw.eff === "heal", title = (i) => (old ? (i ? kind.stages[i] || "Final Form" : "First Form") : N[i] || pw.forms[i][0]);
+  const out = LEVEL.map(([tier, pow, cost], i) => ({ name: base + ": " + title(i), tier, kind: heals && i === 2 ? "heal" : ["blade", "arms"].includes(pw.id) ? "tai" : kind.moveKind, nature: base, pow: heals && i === 2 ? 70 : pow, cost, eff: i && !heals ? pw.eff : null, ...(old || pw.forms[i][1] === "self" ? {} : { aim: shapeOf(pw.forms[i][1]) }) }));
+  if (kind.dojutsu) out.push({ name: kgFormName(kg, 3) + ": " + (kind.stages[3] || "Transcendent"), tier: 6, kind: kind.moveKind, nature: base, pow: 148, cost: 58, eff: pw.eff && !heals ? pw.eff : "stun" });
   /* the price, the way it has grown, and what it does besides damage */
   const pr = PRICES[kg.cost] || PRICES.chakra, ways = kg.ways || [], deep = ways.filter((w) => w === "deep").length, wide = ways.filter((w) => w === "wide").length;
-  return out.map((m) => ({ ...m, pow: Math.round(m.pow * (m.kind === "heal" ? 1 : pr.pow) * (1 + deep * 0.1)), cost: Math.round(m.cost * pr.cost * (1 - wide * 0.1)), roles: (POWER_ROLES[pw.id] || []).concat(kg.mix && !(POWER_ROLES[pw.id] || []).includes(kg.mix) ? [kg.mix] : []), blood: true, tint: kg.colour, look: { ...(kg.look && kg.look.el ? { el: kg.look.el } : {}), form: (kg.look && kg.look.form) || FORM_OF_POWER[pw.id] || "orb", tint2: (kg.look && kg.look.tint2) || null }, ...(pr.self && m.kind !== "heal" ? { self: pr.self } : {}) }));
+  return out.map((m) => ({ ...m, pow: Math.round(m.pow * (m.kind === "heal" ? 1 : pr.pow) * (1 + deep * 0.1)), cost: Math.round(m.cost * pr.cost * (1 - wide * 0.1)), roles: (POWER_ROLES[pw.id] || []).concat(kg.mix && !(POWER_ROLES[pw.id] || []).includes(kg.mix) ? [kg.mix] : []), blood: true, tint: kg.color, look: { ...(kg.look && kg.look.el ? { el: kg.look.el } : {}), form: (kg.look && kg.look.form) || FORM_OF_POWER[pw.id] || "orb", tint2: (kg.look && kg.look.tint2) || null }, asks: kg.cost, ...(pr.self && m.kind !== "heal" ? { self: pr.self } : {}) }));
 }
 
 /* the name the eye itself carries once it has changed */
@@ -90,10 +49,16 @@ export function kgFormName(kg, stage) {
   const st = stage === undefined ? (kg.stage || 0) : stage;
   const form = kind.forms.filter((f) => f.at <= st).pop();
   if (!form) return kg.name;
-  const word = (kg.formWords && kg.formWords[form.at]) || form.suffix[0];
-  return word + " " + kg.name;
+  return form.suffix[0] + " " + kg.name;
 }
 
+/* the tree of a family that somebody has made: its specialty, its calling and its price, in the same form as the trees of the old clans */
+export function growTree(name, kg) {
+  if (TREES[name] && !OWN_TREES[name]) return; const pw = powerOf(kg), pr = PRICES[kg.cost] || PRICES.chakra, ways = kg.ways || [], deep = 1 + ways.filter((w) => w === "deep").length * 0.06, wide = 1 - ways.filter((w) => w === "wide").length * 0.06, own = new Set(pw.steps.map((l) => l.split("|")[2]));
+  (TREES[name] || { steps: [] }).steps.forEach((s) => { delete STEPS[s.id]; }); addTrees(treeText(name, kg)); const kind = KG_KINDS.find((k) => k.id === pw.kind);
+  OWN_TREES[name] = { rumor: LOST[pw.kind].rumor, pic: pw.pic, col: kg.color }; STAT_OF[name] = kind.stat;
+  TREES[name].steps.forEach((s) => { if (!s.how || typeof s.how === "string") return; const m = s.how, mine = own.has(s.n); if (mine) { m.cost = Math.round(m.cost * pr.cost * wide); if (m.pow && m.kind !== "heal") { m.pow = Math.round(m.pow * pr.pow * deep); if (pr.self) m.self = pr.self; } m.asks = kg.cost; m.tint = kg.color; m.blood = true; } MOVES[s.n] = { name: s.n, nature: null, eff: null, ...m }; SKILL_TEXT[s.n] = s.d; });
+}
 /* register a founded bloodline's techniques so battles, menus and the archive all know them */
 export function registerClanKG(c) {
   if (!c || !c.myClan || !c.myClan.kg) return;
@@ -104,8 +69,10 @@ export function registerClanKG(c) {
     MOVES[m.name] = { ...m };
     if (i <= (kg.stage || 0)) JUTSU[kg.name].push([m.name, m.tier]);
   });
-  NC[kg.name] = kg.colour; if (kg.nats && kg.nats.length) makeNature(kg.name, kg.nats);
+  if (c.myClan.kin) setFamily(c.myClan.name, familyOf(c.myClan.kin)); growTree(c.myClan.name, kg); setEyesOf(c.myClan.name, kg); NC[kg.name] = kg.color; if (kg.nats && kg.nats.length) makeNature(kg.name, kg.nats);
 }
+
+growClans((k) => registerClanKG({ myClan: k }));
 
 export const kgStageName = (kg) => {
   const kind = KG_KINDS.find((k) => k.id === kg.kind) || KG_KINDS[0];

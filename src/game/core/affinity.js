@@ -3,10 +3,12 @@
    Yang, because chakra is made of the two, and in most people one half is a little stronger.
      c.inborn    what they were born with, the strongest first. Nobody knows before the chakra paper, at eight
      c.yy        "yin", "yang" or "even"
-     c.lateNats  what they learned afterwards, by years of work. It is never quite as strong, and children do not get it
+     c.lateNats  what they learned afterward, by years of work. It is never quite as strong, and children do not get it
      c.natures   everything they can use, combined releases included. The rest of the game reads only this one
    Numbers: node tools/births.mjs */
+import { sureOf } from "./clanRel.js";
 import { JOINED, MADE_OF, NATURES, NATURE_OF, partsOf, releaseOf } from "../data/natures.js";
+import { powOf } from "./relblood.js";
 import { VILLAGES } from "../data/villages.js";
 
 export const basic = (l) => [...new Set((l || []).filter((n) => NATURES.includes(n)))];
@@ -27,7 +29,7 @@ export function howMany(r, o = {}) {
 export const bloodParts = (kg) => (MADE_OF[kg] ? basic(partsOf(kg)) : []);
 const ownBlood = (c) => { const kg = (c.myClan || {}).kg; return kg && c.kg === kg.name ? kg : null; };
 /* the special release that a clan of your own passes on: one that somebody gave to the blood (kg.rel), or the one that its releases have joined into */
-export const joins = (kg) => (kg ? (kg.kind === "release" && (kg.stage || 0) >= 1 && (kg.nats || []).length > partsOf(kg.rel).length && releaseOf(kg.nats)) || (JOINED.includes(kg.rel) ? kg.rel : null) : null);
+export const joins = (kg) => (kg ? (!kg.v && kg.kind === "release" && (kg.stage || 0) >= 1 && (kg.nats || []).length > partsOf(kg.rel).length && releaseOf(kg.nats)) || (JOINED.includes(kg.rel) ? kg.rel : null) : null);
 /* the special releases that somebody has and could pass on to a clan */
 export const canPass = (c) => (c.natures || []).filter((n) => JOINED.includes(n));
 
@@ -35,7 +37,7 @@ const weigh = (who) => { const v = VILLAGES.find((x) => x.id === who.village) ||
 /* who: { clan, half, village, kg, own: the blood of a clan of your own, family: what the parents were born with }, want: what was
    chosen on the creation screen { picks: in order, the strongest first, only: nothing but the first, lean } */
 export function bornWith(who, want, r = Math.random) {
-  const w = want || {}, own = who.own && basic(who.own.nats).length ? basic(who.own.nats) : null, must = own ? own.filter((n, i) => i === 0 || joins(who.own) || r() < 0.7) : bloodParts(who.kg);
+  const w = want || {}, own = who.own && basic(who.own.nats).length ? basic(who.own.nats) : null, must = own ? own.filter((n, i) => i === 0 || (!who.own.hold && joins(who.own)) || r() * 100 < sureOf(who.own, n)) : bloodParts(who.kg);
   const picks = basic(w.picks), parents = who.family ? basic(who.family) : [], fixed = [...new Set(picks.concat(must))]; const n = who.one || (w.only && picks.length < 2) ? Math.max(1, must.length) : picks.length > 1 || (must.length && fixed.length > must.length) ? fixed.length : howMany(r, { fate: who.fate, least: must.length || 1, parents: parents.length }); const weight = weigh(who);
   const out = []; const take = (l) => { const k = l.filter((x) => !out.includes(x)); if (k.length) out.push(wpick(k.map((x) => [x, weight(x)]), r)); };
   picks.slice(0, who.one ? 1 : 5).forEach((x) => { if (out.length < n) out.push(x); });
@@ -62,7 +64,7 @@ function birthOf(c, k) {
 /* the day of the chakra paper: what was there all the time can be used from now on */
 export function showBirth(c) {
   settleBirth(c); const got = []; const add = (n) => { if (n && !c.natures.includes(n)) { c.natures.push(n); got.push(n); } }; c.natures = c.natures || []; c.inborn.forEach(add);
-  if (MADE_OF[c.kg] && !(c.myClan && c.kg === c.myClan.kg.name)) add(c.kg); const own = ownBlood(c); if (own) { if (JOINED.includes(own.rel)) { partsOf(own.rel).forEach((n) => { if (!c.inborn.includes(n)) c.inborn.push(n); add(n); }); add(own.rel); } add(joins(own)); } return got;
+  if (MADE_OF[c.kg] && !(c.myClan && c.kg === c.myClan.kg.name)) add(c.kg); const own = ownBlood(c); if (own) { if (JOINED.includes(own.rel)) { partsOf(own.rel).forEach((n) => { if (!c.inborn.includes(n)) c.inborn.push(n); add(n); }); add(own.rel); } add(joins(own)); } Object.keys(c.blood || {}).forEach((n) => { partsOf(n).forEach((x) => { if (!c.inborn.includes(x)) c.inborn.push(x); add(x); }); add(n); }); return got;
 }
 const DOES = { Fire: "burned", Wind: "split in two", Lightning: "crumpled", Earth: "crumbled to dust", Water: "went wet" };
 const PART = { Fire: "burned at one corner", Wind: "split down the middle", Lightning: "crumpled", Earth: "crumbled at the top", Water: "went wet at the bottom" };
@@ -80,10 +82,10 @@ export function lateCap(c, extra) {
 }
 export function lateOdds(c, extra) { const s = c.stats, had = (c.lateNats || []).length, all = basic(c.natures).length; return Math.round(Math.max(5, Math.min(85, 16 + s.nin * 0.3 + s.cha * 0.2 + s.int * 0.12 - had * 22 - Math.max(0, all - 1) * 12 + (c.polymath || c.copyNin ? 20 : 0) + (extra ? 15 : 0) + (c.natureTries || 0) * 5))); }
 /* how strong a technique of this release is in these hands */
-export const LATE = 0.92, ONLY = 0.07; /* somebody who has only one release practises nothing else */
-export function handOf(c, fx) { const l = basic(c.natures); return { main: (c.inborn || l)[0] || null, only: l.length === 1 ? ONLY : 0, late: c.lateNats || [], pure: (fx.pure || 0) / 100, dull: (fx.dull || 0) / 100 }; }
-export function inHand(h, nature) { if (!h || !nature) return 1; const p = partsOf(nature); return (p.some((x) => h.late.includes(x)) ? LATE : 1) * (nature === h.main ? 1 + (h.pure || 0) + (h.only || 0) : 1) * (1 - h.dull); }
-export const LEAN = { yin: ["Yin", "Yours leans towards Yin, the half that comes from the mind. Illusions come easier to you, and your body has a little less to give.", { gen: 5, int: 3, str: -4, cha: -4 }], yang: ["Yang", "Yours leans towards Yang, the half that comes from the body. You have more chakra and more strength, and illusions are harder for you.", { cha: 5, str: 3, gen: -4, int: -4 }], even: ["Even", "Yours are about even, as in half of all people.", null] };
+export const LATE = 0.92, ONLY = 0.07; /* somebody who has only one release practices nothing else */
+export function handOf(c, fx) { const l = basic(c.natures); return { main: (c.inborn || l)[0] || null, only: l.length === 1 ? ONLY : 0, late: c.lateNats || [], deep: powOf(c), pure: (fx.pure || 0) / 100, dull: (fx.dull || 0) / 100 }; }
+export function inHand(h, nature) { if (!h || !nature) return 1; const p = partsOf(nature); return (p.some((x) => h.late.includes(x)) ? LATE : 1) * ((h.deep || {})[nature] || 1) * (nature === h.main ? 1 + (h.pure || 0) + (h.only || 0) : 1) * (1 - h.dull); }
+export const LEAN = { yin: ["Yin", "Yours leans toward Yin, the half that comes from the mind. Illusions come easier to you, and your body has a little less to give.", { gen: 5, int: 3, str: -4, cha: -4 }], yang: ["Yang", "Yours leans toward Yang, the half that comes from the body. You have more chakra and more strength, and illusions are harder for you.", { cha: 5, str: 3, gen: -4, int: -4 }], even: ["Even", "Yours are about even, as in half of all people.", null] };
 export const leanFx = (c) => { const l = LEAN[(c || {}).yy]; return l && l[2] ? { pot: l[2] } : null; };
 /* ---- for the creation screen ---- */
 export const usual = (clan) => NATURE_OF[clan] || [];

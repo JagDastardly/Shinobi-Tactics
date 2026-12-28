@@ -1,5 +1,5 @@
 /* What a Sharingan can be. Every pair of eyes is its owner's own: a bent for one side of the Sharingan, one power in each
-   Mangekyo eye, a pattern, and a Susanoo with a colour and a weapon. The rules are in systems/mangekyo.js.
+   Mangekyo eye, a pattern, and a Susanoo with a color and a weapon. The rules are in systems/mangekyo.js.
    Powers are named after gods, because that is how the clan names them. way: which door they tend to come through
    (data/paths.js, the trial). near: powers often found in the other eye. arm: what the giant holds */
 export const BENTS = {
@@ -32,10 +32,10 @@ export const OLD_POWERS = [
   { id: "chain", n: "Izanagi", d: "Cancels something that just happened to you. It costs you the eye.", j: "Izanagi", cost: "eye", eff: "izanagi", near: ["loop"], arm: "seal" },
   { id: "loop", n: "Izanami", d: "Traps someone in a repeating moment until they accept who they are. It costs you the eye.", j: "Izanami", cost: "eye", eff: "izanami", near: ["chain"], arm: "seal" },
 ];
-/* the giant's weapon, and its colours */
+/* the giant's weapon, and its colors */
 export const ARMS = { sword: ["Flame Sword", "Susanoo: Flame Sword"], seal: ["Sealing Blade", "Susanoo: Sealing Blade"], shuriken: ["Warp Shuriken", "Susanoo: Warp Shuriken"], bow: ["War Bow", "Susanoo: War Bow"], spear: ["Great Spear", "Susanoo: Great Spear"], shield: ["Mirror Shield", "Susanoo: Mirror Shield"] };
 export const GLOWS = { crimson: "#d8483a", orange: "#e88a3a", gold: "#e6c04a", green: "#5fae6a", teal: "#3fae9a", blue: "#4a8ad6", violet: "#8a5fd0", rose: "#d66a9a", white: "#dfe4ee" };
-/* name | nature | tier | kind | power | chakra | effect | what it does | shape | text | material, form, colour, second colour | times a fight | sight */
+/* name | nature | tier | kind | power | chakra | effect | what it does | shape | text | material, form, color, second color | times a fight | sight */
 export const EYE_LIST = `
 Amaterasu: Spreading Flame|Fire|6|nin|104|46|burn|burn,rattle|burst6|Black flames that spread to everyone near the target.|blaze|-|#2a2036|#7a4a9a|1|6
 Kagutsuchi|Fire|5|nin|92|36|burn|snap,burn|line5|Black flame, stretched into a spike and thrown.|blaze|spear|#2f2440|#8a5ab0|2|3

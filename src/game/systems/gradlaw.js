@@ -12,6 +12,7 @@ import { chron } from "../world/chronicle.js";
 import { remember } from "../world/memory.js";
 import { earlyOf } from "../core/early.js";
 import { onYear } from "./registry.js";
+import { stand } from "../core/outlook.js";
 
 export const GRAD_MIN = 6, GRAD_MAX = 16, GRAD_USUAL = 12;
 const words = ["six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"];
@@ -25,7 +26,8 @@ function pull(c, vid) {
   const I = instOf(c, vid, true); const creed = I && I.academy ? I.academy.p : 1;
   const war = atWar(c, vid);
   const to = (creed === 0 ? 9 : creed === 2 ? 14 : 12) - (war ? 2 : 0);
-  const why = war ? "the front needs people faster than the Academy makes them" : creed === 0 ? "the Academy believes in graduating them young" : creed === 2 ? "the Academy believes children should be taught to think first" : "nobody wants to bury children they could have taught";
+  const up = to > ((c.gradLaw || {})[vid] || { age: GRAD_USUAL }).age;
+  const why = war ? "there is a war, and there are not enough shinobi" : creed === 0 ? (up ? "the war is over" : "the village needs more shinobi") : creed === 2 ? "the Academy wants to teach them to think first" : up ? "too many Genin have died" : "the parents had asked for it";
   return { to, why };
 }
 
@@ -61,7 +63,7 @@ export function setGradLaw(c, L, vid, age, by, why) {
   c.gradLaw[vid] = { age: to, since: c.year, by, why, id };
   newsItem(c, txt + (to <= 8 ? " " + pick(["The Academy has ordered smaller uniforms.", "The smallest headband in the storeroom does not fit any of them.", "A teacher resigned the same afternoon and gave no reason."]) : ""), "THE VILLAGES");
   if (own && L && !c.rogue && c.rank <= 1 && c.age >= 5) {
-    P(L, c.age >= to ? "The law changed. You are old enough to graduate as of this morning." : down ? "The law changed. You could have a headband at " + ageWord(to) + "." : "The law changed. No headband until you are " + ageWord(to) + ".", down ? "e" : "n");
+    P(L, c.age >= to ? "The law has changed, and you are old enough to graduate now." : down ? "The law has changed. You can graduate at " + ageWord(to) + " now." : "The law has changed, and you cannot graduate before you are " + ageWord(to) + ".", down ? "e" : "n");
   }
   return true;
 }
@@ -111,7 +113,7 @@ export function signGradLaw(c, L, to) {
   const why = to < from ? (c.war ? "the war will not wait for them to grow up" : "the village needs shinobi") : "children are worth more than headbands";
   setGradLaw(c, L, c.village, to, c.name, why);
   if (c.vil) c.vil.morale = cl(c.vil.morale + (to < from ? -4 : 5));
-  const ph = c.phil || (c.phil = {}); ph.mercy = cl((ph.mercy || 0) + (to < from ? -8 : 8), -100, 100);
+  stand(c, { mercy: to < from ? -8 : 8 }, "The graduation age: you " + (to < from ? "lowered" : "raised") + " it to " + ageWord(to));
   remember(c, "the Kage's office", to < from ? "You lowered the age they send children out" : "You kept children in school longer", to < from ? -3 : 3);
   P(L, "It is law. From this year " + vName2(c.village) + " graduates its students at " + ageWord(to) + ".", to < from ? "n" : "g");
 }

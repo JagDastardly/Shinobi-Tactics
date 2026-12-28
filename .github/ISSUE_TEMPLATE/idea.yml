@@ -1,0 +1,35 @@
+name: An idea
+description: Something that would make the game better for you
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The quickest way is in the game: press **F8**, or the tab on the left edge, and then “Open on GitHub.” The version and everything about your situation is filled in then.
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are compared with [what the game wants to be](https://github.com/JagDastardly/Shinobi-Tactics/blob/main/docs/PHILOSOPHY.md). It helps most to know what you wanted to do.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: It is in the game under More, Changelog. If it is not the newest one, please look into the changelog first. It may be mended already.
+      placeholder: "23.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you want to do in the game?
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: What got in your way, and what would help?
+  - type: textarea
+    id: facts
+    attributes:
+      label: What the game adds
+      description: You can also drag a picture or the file of a report into this field.

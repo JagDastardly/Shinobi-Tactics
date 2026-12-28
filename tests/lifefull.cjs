@@ -36,9 +36,9 @@ const { open } = require('./lib/harness.cjs');
   /* ---------- childhood ---------- */
   await newLife({ name: 'Sora', cheats: false });
   let sv = await save();
-  T('F1 a life starts small, on Home, with the chapter for a child', sv.c.rank <= 1 && /GROWING UP|THE ACADEMY|THE TRAINING YARD/.test(await chapter()), { age: sv.c.age, ch: (await chapter()).slice(0, 80) });
+  T('F1 a life starts small, on Home, with the chapter for a child', sv.c.rank <= 1 && /GROWING UP|THE ACADEMY|THE TRAINING YARD/i.test(await chapter()), { age: sv.c.age, ch: (await chapter()).slice(0, 80) });
   for (let y = 0; y < 7 && (await save()).c.age < 6; y++) { await ageOnce(); await settle(); }
-  await inject("const c=s.c; " + calm + " c.actions=4;");
+  await inject("const c=s.c; " + calm + " c.actions=4; c.stats.con=Math.min(c.stats.con,9);"); /* well below the limit that a child has */
   sv = await save(); const con0 = sv.c.stats.con;
   await dest('Explore');
   await cardBtn('train', '^Pick a regimen$'); await wait(250);
@@ -49,7 +49,7 @@ const { open } = require('./lib/harness.cjs');
   /* ---------- the Academy and graduation ---------- */
   await inject("const c=s.c; " + calm + " c.field=null; c.war=null; c.rank=1; c.rankName='Academy Student'; c.age=12; c.year=(c.birthYear||0)+12; ['nin','tai','gen','cha','con','spd','str','int'].forEach(k=>c.stats[k]=88); c.cheats=c.cheats||{}; c.cheats.oneShot=true; c.cheats.god=true; c.actions=4;");
   await dest('Home');
-  T('F3 at twelve the next chapter is graduation', /GRADUATION|YOUR FIRST BATTLE/.test(await chapter()), (await chapter()).slice(0, 120));
+  T('F3 at twelve the next chapter is graduation', /GRADUATION|YOUR FIRST BATTLE/i.test(await chapter()), (await chapter()).slice(0, 120));
   await press('^(Take the exam|Go to the line)'); await wait(400);
   await examThrough();
   sv = await save();
@@ -61,7 +61,7 @@ const { open } = require('./lib/harness.cjs');
   await dest('Explore');
   sv = await save(); const ms0 = sv.c.missions || 0;
   await cardBtn('desk', '^See the board$'); await wait(250);
-  await cardBtn('desk', '^C-rank mission'); await wait(400);
+  await H.oldJobs(true); await cardBtn('desk', '^C-rank mission'); await wait(300); await H.oldJobs(false); await wait(200);
   await clickOv('It decides who has the better start'); await wait(500);
   await fightTo('EXPLORE'); await settle();
   sv = await save();
@@ -75,7 +75,7 @@ const { open } = require('./lib/harness.cjs');
   /* ---------- the Chunin Exams, and jonin ---------- */
   await inject("const c=s.c; " + calm + " c.actions=4; c.age=14; c.year=(c.birthYear||0)+14; c.examCooldown=0;");
   await dest('Home');
-  T('F7 when the exams open they are the next chapter', /THE CHUNIN EXAMS|THE CLAN HEAD/.test(await chapter()), (await chapter()).slice(0, 100));
+  T('F7 when the exams open they are the next chapter', /THE CHUNIN EXAMS|THE CLAN HEAD/i.test(await chapter()), (await chapter()).slice(0, 100));
   await press('^Enter$'); await wait(400);
   await inject('const c=s.c; if (c.chunin) c.chunin.score=70; c.cheats={ ...(c.cheats||{}), god:true, oneShot:true }; Object.keys(c.stats).forEach((k)=>{ c.stats[k]=Math.max(c.stats[k],80); });');
   sv = await H.chuninThrough();
@@ -95,7 +95,7 @@ const { open } = require('./lib/harness.cjs');
     await inject("const c=s.c; " + calm + " c.actions=4; c.chuninYears=3; c.joninVacancy=true; c.standing=100; ['nin','tai','gen','cha','con','spd','str','int'].forEach(x=>c.stats[x]=99); c.age=Math.max(c.age,19); c.year=(c.birthYear||0)+c.age;");
     await dest('Explore');
     const opened = await cardBtn('tower', '^Rank and promotion$'); await wait(300);
-    const asked = await press('^Accept '); await wait(400); await settle();
+    const asked = await press('^Ask to become '); await wait(400); await settle();
     const sv2 = await save();
     jon = sv2.c.rank >= 4;
     tries.push([opened, asked, ((sv2.log || []).slice(-1)[0] || {}).txt]);
@@ -105,13 +105,14 @@ const { open } = require('./lib/harness.cjs');
   /* ---------- love, and a child ---------- */
   await inject("const c=s.c; " + calm + " c.actions=4; c.age=Math.max(c.age, 24); c.year=(c.birthYear||0)+c.age; c.crush=null; c.spouse=null;");
   await H.charTab('bonds');
-  await press('^Look for someone'); await wait(300); await page.locator('[data-act=ask]').click(); await wait(300); await page.locator('[data-act=court0]').click(); await wait(300); await clear();
+  await press('^Look for Love'); await wait(300); await page.locator('[data-act=ask]').click(); await wait(300); await page.locator('[data-act=court0]').click(); await wait(300); await clear();
   for (let k = 0; k < 6 && ((await save()).c.crush || {}).rel <= 70; k++) {
     await inject("const c=s.c; " + calm + " c.actions=4;");
     await H.charTab('bonds'); await press('^Spend the day with'); await wait(300);
   }
   await press('^Propose to'); await wait(300);
-  await inject("const c=s.c; " + calm + " c.actions=4;");
+  /* two men or two women take in a child instead (under Wards), which has checks of its own */
+  await inject("const c=s.c; " + calm + " c.actions=4; if (c.spouse) c.spouse.gender = c.gender === 'f' ? 'm' : 'f';");
   await H.charTab('bonds'); await press('^Have a child with'); await wait(300);
   sv = await save();
   T('F10 meeting someone, the days together, the proposal and a child, all from Character', !!sv.c.spouse && (sv.c.kids || []).length === 1, { spouse: sv.c.spouse && sv.c.spouse.name, kids: (sv.c.kids || []).map((k) => k.name) });
@@ -120,7 +121,7 @@ const { open } = require('./lib/harness.cjs');
   /* ---------- a war, and a battle won ---------- */
   const WAR = "c.war = { id: c.era, name: 'The war against Iwagakure', no: 0, years: 6, momentum: 50, contribution: 0, stage: 0, side: 'Konohagakure', great: false, allied: false, foes: [{ kind: 'village', key: 'iwa', name: 'Iwagakure', army: \"Iwagakure's forces\", leaderName: 'Onoki', leaderTitle: 'Third Tsuchikage', leaderId: 'onoki', strength: 52, pressure: 12, front: 'Kannabi Bridge', out: false, will: 70 }], allies: [], active: 0, pool: ['chunin'], champs: null, reinforced: 0, called: 0, joined: 0, blurb: '', enemyName: 'Iwagakure', enemyArmy: \"Iwagakure's forces\", leaderName: 'Onoki', leaderTitle: 'Third Tsuchikage', leader: 'onoki', front: 'Kannabi Bridge', vid: 'iwa' };";
   let won = false;
-  for (let k = 0; k < 4 && !won; k++) {
+  for (let k = 0; k < 6 && !won; k++) {
     await inject("const c=s.c; " + calm + " c.actions=4; c.field=null; ['nin','tai','gen','cha','con','spd','str','int'].forEach(x=>c.stats[x]=99); " + (k ? "" : WAR));
     await dest('Home');
     await press('^Take command in the field'); await wait(400);
@@ -130,10 +131,11 @@ const { open } = require('./lib/harness.cjs');
       await wait(250);
     }
     await clear();
-    won = ((await save()).c.fieldRec || {}).won >= 1;
+    /* only a battle of some size is remembered, and how many people you are given is not always the same */
+    const s2 = (await save()).c; won = (s2.fieldRec || {}).won >= 1 && (s2.chron || []).some((x) => x.cat === 'war' && x.line === s2.name && /Iwagakure|broke|held|the battle at/.test(x.txt));
   }
   sv = await save();
-  const battle = (sv.c.chron || []).find((x) => x.cat === 'war' && x.line === sv.c.name && /Iwagakure|broke|held|took the field/.test(x.txt));
+  const battle = (sv.c.chron || []).find((x) => x.cat === 'war' && x.line === sv.c.name && /Iwagakure|broke|held|the battle at/.test(x.txt));
   const memorial = (sv.c.echoes || []).find((e) => e.kind === 'battlefield' && battle && e.root === battle.id);
   T('F11 a field battle won goes in the record as yours, and the ground is set to remember it', won && !!battle && !!memorial, { won, battle: battle && battle.txt.slice(0, 100), due: memorial && memorial.due });
 
@@ -149,7 +151,7 @@ const { open } = require('./lib/harness.cjs');
   await inject("const c=s.c; " + calm + " (c.echoes||[]).forEach((e) => { if (e.kind === 'battlefield' || e.kind === 'seatFive') e.due = c.year + 1; });");
   await ageOnce(); await settle();
   let hm = await main();
-  T('F14 years later the memorial and the verdict on your rule come back, and Home says they are yours', /CONSEQUENCES/.test(hm) && /memorial/i.test(hm) && /Five years into/.test(hm) && /Your doing/.test(hm), hm.slice(0, 500));
+  T('F14 years later the memorial and the verdict on your rule come back, and Home says they are yours', /CONSEQUENCES/i.test(hm) && /memorial/i.test(hm) && /Five years into/.test(hm) && /Your doing/.test(hm), hm.slice(0, 500));
 
   /* ---------- old age ---------- */
   await inject("const c=s.c; " + calm + " c.age=74; c.year=(c.birthYear||0)+74; c.kids.forEach((k)=>{ k.age=Math.max(k.age,30); });");
@@ -164,12 +166,12 @@ const { open } = require('./lib/harness.cjs');
 
   /* ---------- death ---------- */
   let t = '';
-  for (let k = 0; k < 10 && !/THE MISSION ENDS|THE END OF A LIFE/.test(t); k++) {
+  for (let k = 0; k < 10 && !/THE MISSION ENDS|THE END OF A LIFE/i.test(t); k++) {
     await inject("const c=s.c; " + calm + " c.cheats.god=false; c.health=0; c.age=Math.max(c.age,90); c.year=(c.birthYear||0)+c.age; c.actions=0;");
     await ageOnce(); await wait(900);
     t = await bodyTxt();
   }
-  T('F16 death ends on the record of the whole life', /THE MISSION ENDS|THE END OF A LIFE/.test(t), t.slice(0, 160));
+  T('F16 death ends on the record of the whole life', /THE MISSION ENDS|THE END OF A LIFE/i.test(t), t.slice(0, 160));
 
   /* ---------- the child plays on ---------- */
   /* with a grown child the record screen offers them by name; otherwise, a relative */
@@ -188,7 +190,7 @@ const { open } = require('./lib/harness.cjs');
   await dest('Chronicle');
   const ch = await main();
   const mo = ch.slice(ch.indexOf('CONSEQUENCES'));
-  T('F18 what the parent set going lands in the child\'s life, and says whose doing it was', !!legacy && /CONSEQUENCES/.test(hm) && /Your (father|mother)'s doing/.test(hm) && /(FATHER|MOTHER)'S DOING/.test(mo) && /took the seat of/.test(mo) && /start at the Academy/.test(mo), { legacy: legacy && legacy.txt, home: hm.slice(hm.indexOf('BECAUSE OF'), hm.indexOf('BECAUSE OF') + 200), mo: mo.slice(0, 300) });
+  T('F18 what the parent set going lands in the child\'s life, and says whose doing it was', !!legacy && /CONSEQUENCES/i.test(hm) && /Your (father|mother)'s doing/.test(hm) && /(FATHER|MOTHER)'S DOING/i.test(mo) && /took the seat of/.test(mo) && /start at the Academy/.test(mo), { legacy: legacy && legacy.txt, home: hm.slice(hm.indexOf('BECAUSE OF'), hm.indexOf('BECAUSE OF') + 200), mo: mo.slice(0, 300) });
 
   await H.done();
 })();

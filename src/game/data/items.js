@@ -1,7 +1,7 @@
 /* Things you use once. f says which effect in combat/fight.js useItem() it has. */
 export const ITEMS = {
   pill:    { n: "Soldier Pill", f: "ck", v: 45, cost: 8000, rank: 1, d: "Gives back 45 chakra." },
-  bigpill: { n: "Three-colour Pill", f: "ck", v: 110, cost: 26000, rank: 3, d: "Gives back 110 chakra. The red one is the problem." },
+  bigpill: { n: "Three-color Pill", f: "ck", v: 110, cost: 26000, rank: 3, d: "Gives back 110 chakra. The red one is the problem." },
   food:    { n: "Food Pill", f: "hp", v: 50, cost: 11000, rank: 1, d: "Heals 50 HP." },
   salve:   { n: "Field Dressing", f: "hp", v: 110, cost: 30000, rank: 3, d: "Heals 110 HP." },
   antidote:{ n: "Antidote", f: "cure", v: 15, cost: 9000, rank: 1, d: "Takes off poison, bleeding, burning and anything else that is on you, and heals 15 HP." },

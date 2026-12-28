@@ -1,7 +1,8 @@
 /* Looking properly at somebody: who they are, what is on them, what you can tell, and what has happened between you.
    game.inspect is { u } for somebody in a fight, { id } for a name from the histories, or { p, who } for your own people. */
+import { seatLine } from "../data/cameFrom.js";
 import React from "react";
-import { SERIF, T } from "../core/theme.js";
+import { SERIF, T, inkOf } from "../core/theme.js";
 import { NAMED } from "../data/shinobi.js";
 import { CLAN_LORE } from "../data/villages.js";
 import { describe } from "../data/looks.js";
@@ -24,13 +25,14 @@ import { sensesOf } from "../combat/senses.js";
 import { relState } from "../life/starts.js";
 import { vName2 } from "../world/incidents.js";
 import { powersOf } from "../core/growth.js";
+import { firstName } from "../core/text.js";
 
-const Lab = ({ children }) => <div className="in-lab" style={{ color: T.dim }}>{children}</div>;
+const Lab = ({ children }) => <div className="in-lab" style={{ color: T.text }}>{children}</div>;
 export function Effects({ list, empty }) {
   if (!list.length) return empty ? <p className="in-none" style={{ color: T.dim }}>{empty}</p> : null;
   return <ul className="in-fx">{list.map((s) => <li key={s.k} style={{ borderLeft: "3px solid " + (s.good ? T.good : T.bad) }}><b style={{ color: T.text }}>{s.n}{s.left && <i style={{ color: T.dim }}>{s.left}</i>}</b><span style={{ color: T.soft }}>{s.d}</span></li>)}</ul>;
 }
-export const Rows = ({ rows }) => <dl className="in-rows">{rows.map(([k, v]) => <div key={k}><dt style={{ color: T.dim }}>{k}</dt><dd style={{ color: k === "Nature" ? NC[v] || T.text : T.text }}>{v}</dd></div>)}</dl>;
+export const Rows = ({ rows }) => <dl className="in-rows">{rows.map(([k, v]) => <div key={k}><dt style={{ color: T.dim }}>{k}</dt><dd style={{ color: k === "Nature" ? (NC[v] ? inkOf(NC[v]) : T.text) : T.text }}>{v}</dd></div>)}</dl>;
 
 const listed = (l) => (l.length > 1 ? l.slice(0, -1).join(", ") + " or " + l[l.length - 1] : l[0]);
 /* the four ways you read people, and how good you are at each */
@@ -57,19 +59,19 @@ export function inspectModal(game) {
         <div className="in-who"><h3 style={{ fontFamily: SERIF, color: T.text }}>{name}</h3><p style={{ color: T.soft }}>{title}{file && file.clan ? (title ? ", " : "") + "of the " + file.clan : ""}{file && file.village ? ". " + vName2(file.village) : ""}</p>
           {look.body !== "beast" && <p style={{ color: T.dim }}>{describe(look)}</p>}{(file && file.desc || u && u.desc) && <p style={{ color: T.soft, fontFamily: SERIF }}>{file ? file.desc : u.desc}</p>}
           <div className="bt-chips">{k && (k.facts.release.lv >= 2 || (u.shown || []).length > 0) && <NatureTag n={u.nature} />}{k && k.style && <span data-hint={k.style.n + "|" + k.style.d}><Chip>{k.style.n}</Chip></span>}{k && k.traits.map((t) => <span key={t.n} data-hint={t.n + "|" + t.d}><Chip col={T.blood}>{t.n}</Chip></span>)}</div></div></div>
-      {u && <><Lab>RIGHT NOW</Lab><Effects list={statusOf(u)} empty="Nothing is on them." /></>}
-      {k && <><Lab>WHAT YOU CAN TELL</Lab><Known rows={k.rows} />
+      {u && <><Lab>Right Now</Lab><Effects list={statusOf(u)} empty="Nothing is on them." /></>}
+      {k && <><Lab>What You Know</Lab><Known rows={k.rows} />
         {k.moves.length > 0 && <p className="in-p" style={{ color: T.soft }}><b style={{ color: T.text }}>Can use </b>{k.moves.join(", ")}.</p>}{k.shown.length > 0 && <p className="in-p" style={{ color: T.soft }}><b style={{ color: T.text }}>You have seen </b>{k.shown.join(", ")}.</p>}
         {foe && <p className="in-p" data-insight={lv} style={{ color: T.gold }}>{LEVELS[lv]}{k.hidden.length ? " You cannot make out " + listed(k.hidden) + "." : ""}</p>}</>}
-      {mine && u.sen && <><Lab>SENSES</Lab><Senses s={u.sen} /></>}
+      {mine && u.sen && <><Lab>Senses</Lab><Senses s={u.sen} /></>}
       {mine && powersOf(c).length > 0 && <p className="in-p" style={{ color: T.soft }}><b style={{ color: T.text }}>Carries </b>{powersOf(c).map((x) => x[1]).join(", ")}.</p>}
       {(() => { /* your own people: whoever is close tells you, and whoever feels chakra well knows it anyway */
         const q = mate || P; if (!q || !q.name) return null; const real = q === c.sensei ? 40 : q.age || c.age, as = hiddenAge({ name: q.name, age: real, clan: q.clan, spec: q.spec, temper: (q.mind || {}).temper, lvl: q.lvl }); if (!as) return null; const S = sensesOf(c), feel = S.felt >= 34 || S.seen >= 30, told = (q.rel || 0) >= 75;
-        return <p className="in-p" data-youth={feel || told ? 1 : 0} style={{ color: T.soft }}><b style={{ color: T.text }}>Looks </b>{about(as)}{feel ? ", but is " + about(real) + ". You can feel the technique that hides it." : told ? ", but is " + about(real) + ". " + q.name.split(" ")[0] + " has told you, and hides it from everybody else." : "."}</p>; })()}
-      {(met || mate || P) && <><Lab>BETWEEN YOU</Lab>{met && <p className="in-p" style={{ color: T.soft }}>{said(met)}{(met.saw || []).length ? " They used " + met.saw.join(", ") + "." : ""}</p>}
-        {(mate || P) && <p className="in-p" style={{ color: T.soft }}>{(mate || P).per ? "People call them " + (mate || P).per + ". " : ""}{typeof (mate || P).rel === "number" ? relState((mate || P).rel).n + ". " + relState((mate || P).rel).d + ". " : ""}{arcWant(mate || P) ? "They want " + arcWant(mate || P) + "." : ""}{(inspect.lines || []).join(" ")}</p>}</>}
-      {file && <><Lab>THEIR FILE</Lab>{fileBody(file)}</>}
-      {lore && lore.seat && <p className="in-p" style={{ color: T.dim }}>The {file.clan} are from {lore.seat}.</p>}
+        return <p className="in-p" data-youth={feel || told ? 1 : 0} style={{ color: T.soft }}><b style={{ color: T.text }}>Looks </b>{about(as)}{feel ? ", but is " + about(real) + ". You can feel the technique that hides it." : told ? ", but is " + about(real) + ". " + firstName(q.name) + " has told you, and hides it from everybody else." : "."}</p>; })()}
+      {(met || mate || P) && <><Lab>Between You</Lab>{met && <p className="in-p" style={{ color: T.soft }}>{said(met)}{(met.saw || []).length ? " They used " + met.saw.join(", ") + "." : ""}</p>}
+        {(mate || P) && <p className="in-p" style={{ color: T.soft }}>{(mate || P).per ? "People call them " + (mate || P).per + ". " : ""}{typeof (mate || P).rel === "number" ? firstName((mate || P).name) + " " + relState((mate || P).rel).d + ". " : ""}{arcWant(mate || P) ? "They want " + arcWant(mate || P) + "." : ""}{(inspect.lines || []).join(" ")}</p>}</>}
+      {file && <><Lab>On Record</Lab>{fileBody(file)}</>}
+      {lore && lore.seat && <p className="in-p" style={{ color: T.dim }}>{seatLine(file.clan)}</p>}
     </Modal>
   );
 }

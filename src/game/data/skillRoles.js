@@ -28,7 +28,7 @@ export const ROLES = {
   soak:   { t: "soaks", d: "Soaked for three turns. Fire does less to them; lightning and ice do much more." },
   numb:   { t: "numbs", d: "Numb for two turns: their composure does not come back, and they move less on the field." },
   chill:  { t: "chills", d: "Chilled for two turns: they dodge worse and move much less on the field." },
-  sunder: { t: "cracks armour", d: "Their defence counts for a third less for two turns." },
+  sunder: { t: "cracks armor", d: "Their defense counts for a third less for two turns." },
   wind:   { t: "winds them", d: "Their fists and weapons hit a quarter softer for two turns." },
   mark:   { t: "marks them", d: "The next hit on them cannot miss, and lands a quarter harder." },
   tag:    { t: "leaves a bomb", d: "Leaves a paper bomb on them. It goes off in two turns, or at once if fire touches it." },
@@ -43,7 +43,7 @@ export const ROLES = {
 export const GROUND_OF = { Fire: "fire", Water: "water", Wind: "wind", Earth: "earth", Lightning: "charge", "Lava Release": "fire", "Scorch Release": "fire", "Boil Release": "mist", "Storm Release": "charge", "Ice Release": "water", "Magnet Release": "earth", "Wood Release": "earth", "Mud Release": "water", "Blaze Release": "fire" };
 
 const FIXED = {
-  "Crescent Moon Dance": ["bleed", "rattle"], "Chakra Flow Blade": ["crack", "sunder", "bleed"], "Samurai Sabre Storm": ["flurry", "bleed"], "Rising Twin Dragons": ["pull", "rattle"], "Steel Rain": ["flurry", "crack", "thorn"],
+  "Crescent Moon Dance": ["bleed", "rattle"], "Chakra Flow Blade": ["crack", "sunder", "bleed"], "Samurai Saber Storm": ["flurry", "bleed"], "Rising Twin Dragons": ["pull", "rattle"], "Steel Rain": ["flurry", "crack", "thorn"],
   Strike: [], "Red Secret Technique": ["echo", "poison"], "Body Weapon Strike": ["snap"], "Magnet Style: Gold Dust Tsunami": ["push", "pin"], Rasengan: ["crack", "rattle"], "Elemental Rasengan": ["crack", "rattle"], "Vanishing Rasengan": ["first", "crack"], Rasenshuriken: ["bleed", "finish"], "Tailed Beast Rasengan": ["crack", "push"],
   "Flying Thunder God": ["snap", "first"], "Reaper Death Seal": ["seal", "finish"], "Lightning Style: Lightning Blade": ["snap", "finish"], "Lightning Style: Kirin": ["rattle", "finish"], "Hell Stab": ["crack", "finish"],
   "Fire Style: Phoenix Flower": ["flurry"], "Fire Style: Fireball Jutsu": ["push"], "Fire Style: Dragon Flame Bomb": ["pin"], "Fire Style: Great Fire Annihilation": ["rattle"], "Fire Style: Majestic Destroyer Flame": ["rattle", "push"], "Fire Style: Great Fire Destruction": ["push"], "Fire Style: Ember Flare": ["first"],
@@ -68,7 +68,7 @@ const RULES = [
   [/seal|pressure point|gentle|trigram|severance/i, "seal"], [/mist|darkness|smoke|ash cloud|dust cloud|\bink\b|powder|vapor/i, "blind"],
   [/clone|puppet|limbo|golem|servant|phantom/i, "echo"], [/shield|barrier|mirror|armou?r|iron skin|cloak|rotation|formation/i, "ward"],
   [/shuriken|kunai|barrage|combination|hundred|thousand|swarm|flower|bullets|rain|peacock|needles|flurry|volley|circus/i, "flurry"],
-  [/blade|slash|cleav|cut|sword|scythe|iaido|sabre|moon|sickle|claw|fang|talon|arc\b|steel|senbon|needle|wing|bone|camellia|willow|severing/i, "bleed"],
+  [/blade|slash|cleav|cut|sword|scythe|iaido|sab(?:re|er)|moon|sickle|claw|fang|talon|arc\b|steel|senbon|needle|wing|bone|camellia|willow|severing/i, "bleed"],
   [/explo|detonat|blast|bomb|landmine|tag\b|tags|burst|eruption|meteor|shatter|frequency|thunder/i, "rattle"],
   [/fist|strength|uplift|crush|ram\b|lotus|hammer|heel|charge|press|crater|golem|maul|swing/i, "crack"],
   [/palm|push|breakthrough|wave|gale|kick|whirlwind|torrent|stream|dragon|tide|sweep|roar/i, "push"], [/pull|threads|gravity|drag/i, "pull"],

@@ -40,7 +40,7 @@ A Life Force
 B Many Skills
 1 F Change Technique :: Once in a fight you can exchange a technique you have prepared for any other technique that you know.
 2 F Follow with Another Release :: When you change to a different chakra release, what your last technique left on the field stays for one more turn. The two can then react with each other.
-M F Stay on Your Feet :: Once in a fight, when you would be knocked out, you stand up again and go on. Afterwards you are injured, and cannot go on a mission for the rest of the year.
+M F Stay on Your Feet :: Once in a fight, when you would be knocked out, you stand up again and go on. Afterward you are injured, and cannot go on a mission for the rest of the year.
 1 Y Teach Other Clans :: The Senju share what they know. You can teach a technique to somebody from another clan, and that clan's opinion of yours improves.
 2 Y Alliance :: You can bring two clans together that both think well of yours. If they agree, they fight on the same side the next time the village is attacked.
 
@@ -82,7 +82,7 @@ A Human Boulder
 B Protector
 1 F Full Expansion :: Your whole body grows for two turns. Enemies cannot hit teammates who are standing behind you.
 2 F Lift a Teammate :: While you are large, you can pick up a teammate and put them down on any tile next to you.
-M F Three Pills :: Once in a fight you take a pill. Green makes you hit harder. Yellow does more, and costs you a turn afterwards. Red gives you wings and a second attack each turn, and one time in four it kills you after the fight.
+M F Three Pills :: Once in a fight you take a pill. Green makes you hit harder. Yellow does more, and costs you a turn afterward. Red gives you wings and a second attack each turn, and one time in four it kills you after the fight.
 1 M Cook for the Squad :: You cook before a mission and choose the dish. After meat nobody in the squad can be pushed, after fish you all act first, and broth keeps people from panicking.
 2 Y Feast :: Once a year your family gives a feast, and you choose the guests. All of them like you a little more, and if two of them have a quarrel, you can try to end it there.
 

@@ -87,7 +87,7 @@ Explosion Style: Detonating Clay|Clay birds, and what is inside them.
 Explosion Style: Ultra Blast|One very large explosion.
 Explosion Style: Blast Barrage|Blast after blast, walked toward them.
 Clay Detonation|A clay bird lands on their shoulder and goes off.
-Storm Style: Laser Circus|Beams of light that bend round cover.
+Storm Style: Laser Circus|Beams of light that bend around cover.
 Storm Style: Thunder Cloud|A black cloud with something in it.
 Storm Style: Zero Distance Beam|A beam let go with your palm already on their chest.
 Storm Style: Guiding Light|Threads of light that follow where you point.
@@ -98,7 +98,7 @@ Wood Style: Wood Dragon|A dragon of living wood that drinks chakra.
 Wood Style: True Thousand Hands|A figure the size of a mountain with a thousand fists.
 Wood Style: Flower Tree World Descent|A forest in bloom, and pollen that puts armies to sleep.
 Wood Clone Jutsu|A wooden double that takes the blow for you.
-Boil Style: Corrosive Mist|A mist that eats armour.
+Boil Style: Corrosive Mist|A mist that eats armor.
 Boil Style: Skilled Mist|A finer, meaner mist that finds the gaps.
 Boil Style: Steam Ram|Steam built up behind one charge.
 Boil Style: Pressure Burst|Steam let go all at once.
@@ -132,7 +132,7 @@ Dance of the Willow|Bones from palms and elbows, used in a spin.
 Dance of the Larch|A ring of bone spikes, and you spinning inside it.
 Dance of the Seedling Fern|A forest of bone bursts out of the ground.
 Ten-Finger Drilling Bullets|Your fingertips, fired.
-All-Killing Ash Bones|One grey bone. Whatever it touches turns to ash.
+All-Killing Ash Bones|One gray bone. Whatever it touches turns to ash.
 Chakra Enhanced Barrage|A flurry with chakra behind each hit.
 Chakra Enhanced Strength|One punch, with all your chakra released at the instant it lands.
 Leaf Whirlwind|A high kick, then a low one.
@@ -142,7 +142,7 @@ Front Lotus|You wrap them, spin them, and bring them down head first.
 Reverse Lotus|The Lotus with the gates open. They do not touch the ground until you let them.
 Morning Peacock|Punches so fast that the air catches fire.
 Evening Elephant|A punch that throws the air like a cannon.
-Night Guy|The last kick. Space bends round it and it burns you to throw it.
+Night Guy|The last kick. Space bends around it and it burns you to throw it.
 Iron Fist Combination|A chain of short, heavy hand strikes.
 Falling Heaven Kick|A heel brought down from height. It breaks the ground.
 Whirlwind Heel Drop|A spin that ends in a dropped heel.
@@ -156,7 +156,7 @@ Butterfly Bullet Bombing|All your strength in one hand, with wings behind it.
 Cat Claw: Blazing Talon|Claws of blue fire.
 Gentle Fist|A light touch that closes the chakra points underneath.
 Gentle Fist: Vacuum Palm|A Gentle Fist strike that crosses the gap without you.
-Gentle Step: Twin Lion Fists|Two lions of chakra round your hands that eat what they hit.
+Gentle Step: Twin Lion Fists|Two lions of chakra around your hands that eat what they hit.
 Eight Trigrams Palm Rotation|You spin, and chakra throws everything back.
 Eight Trigrams Sixty-Four Palms|Sixty-four strikes, sixty-four points closed.
 Eight Trigrams Vacuum Palm|A palm of air at their vital points.
@@ -167,10 +167,10 @@ Crescent Moon Slash|A single curved cut.
 Moonlight Slash|A cut like moonlight on water: seen after it has gone.
 Chakra Flow Blade|Chakra run down the steel.
 Chakra Flow: Blade Extension|The edge grows past the end of the blade.
-Samurai Sabre Storm|Waves of cutting chakra thrown off a sword.
+Samurai Saber Storm|Waves of cutting chakra thrown off a sword.
 Twin Rising Blades|Two blades, both coming up.
 Blade Dance: Three Cuts|High, low, and the one they walk into.
-Wind Blade Coating|Wind wrapped round the blade so it cuts what it nearly missed.
+Wind Blade Coating|Wind wrapped around the blade so it cuts what it nearly missed.
 Kubikiribocho Cleave|A sword as tall as you, swung flat.
 Butcher's Cleaver|Heavy, ugly, and it does not need to be sharp.
 Curse Ritual Scythe|Three blades. All it needs is a drop of blood.
@@ -205,7 +205,7 @@ Demonic Illusion: Tree Binding Death|They are bound to a tree that is not there,
 Demonic Illusion: False Surroundings|The room is not the room they think it is.
 Demonic Illusion: Mirror Heaven and Earth|Their own illusion, handed back to them.
 Demonic Illusion: Shackling Stakes|Stakes through hands and feet that exist only to them.
-Mirror Heaven Illusion|You turn their own technique round on them.
+Mirror Heaven Illusion|You turn their own technique around on them.
 Mist Servant Technique|Figures of mist that bleed oil and get up again.
 Illusory Mist Prison|Mist with no way out, because there is no mist.
 Temple of Nirvana|White feathers fall and everybody watching goes to sleep.
@@ -275,8 +275,8 @@ Tentacle Bind|Eight arms, all of them holding.
 Rat Swarm|A tide of ink rats.
 Amaterasu|Black fire wherever you look. It does not go out.
 Tsukuyomi|Three days of it, in one second.
-Susanoo|A warrior of chakra closes round you.
-Perfect Susanoo|The full armoured giant, with you in its brow.
+Susanoo|A warrior of chakra closes around you.
+Perfect Susanoo|The full armored giant, with you in its brow.
 Susanoo: Yasaka Beads|A string of chakra beads thrown by the giant.
 Kamui|Space folds. Part of them is somewhere else now.
 Kotoamatsukami|They do what you want, and believe it was their own idea.
@@ -311,8 +311,8 @@ Version Two Transformation|Skin goes, and the beast's shape is what is left.
 Tailed Beast Mode|You and the beast, as one body.
 Chakra Mode|The beast's chakra, freely given.
 Kurama Chakra Mode|Golden, burning, and entirely yours.
-Lightning Release Chakra Mode|Lightning worn as armour.
-Lightning Armour: Full Output|The armour at its limit. Every step cracks the ground.
+Lightning Release Chakra Mode|Lightning worn as armor.
+Lightning Armor: Full Output|The armor at its limit. Every step cracks the ground.
 Tenseigan Chakra Mode|A blue-green cloak from an older power.
 Sage Mode|Nature energy, balanced. Everything is sharper.
 Toad Sage Mode|The toads' way: heavy hands, and a sense for danger.
@@ -343,7 +343,7 @@ Cursed Seal Application|A bite, and a mark that never stops wanting.
 `;
 export const SKILL_TEXT = {};
 TXT.trim().split("\n").forEach((l) => { const i = l.lastIndexOf("|"); SKILL_TEXT[l.slice(0, i)] = l.slice(i + 1); });
-["First gate. The brain's limit on the muscles, switched off.", "Second gate. Tiredness goes away, for now.", "Third gate. Your skin turns red with the blood behind it.", "Fourth gate. Fast enough to tear your own muscles.",
-  "Fifth gate. No limit left that a doctor would recognise.", "Sixth gate. Your fists start to burn the air.", "Seventh gate. Your own sweat goes up in blue vapour.", "Eighth gate. The heart lets go of everything. Nobody opens it twice."]
+["The first Gate. Your muscles can use all of their strength.", "The second Gate. You do not feel tired anymore.", "The third Gate. Your skin turns red.", "The fourth Gate. You are so fast that your muscles tear.",
+  "The fifth Gate. You are faster and stronger than any body should be.", "The sixth Gate. Your fists are so fast that the air burns.", "The seventh Gate. Your sweat turns into blue steam.", "The eighth Gate. You are stronger than anybody alive, and it will probably kill you."]
   .forEach((t, i) => { SKILL_TEXT["Gate of " + ["Opening", "Healing", "Life", "Pain", "Limit", "View", "Wonder", "Death"][i]] = t; });
 SKILL_TEXT.Strike = "Fist, foot or blade. It costs nothing and it is always there.";

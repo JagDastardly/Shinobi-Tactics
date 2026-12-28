@@ -2,12 +2,12 @@
    F_BY is also what tells a woman's name from a man's for these (data/looks.js) */
 const L = (t) => t.trim().split(/\s+/);
 export const M_BY = {
-  konoha: L("Shun Haruto Yuto Sota Kosuke Ryota Shinta Daiki Midori Yusei Koharu Tomoya"), suna: L("Rashad Karim Jabari Tariq Hakan Samir Idris Yunus Kadir Omar Nadim Zafer"),
-  kiri: L("Nagi Shizuku Kasumu Ushio Minato2 Isao Tetsuo Shiro Kagero Rentaro Mizuo Samon"), kumo: L("Jomo Kofi Tendai Bakari Malik Desta Obi Sefu Tafari Zuberi Kwame Amari"),
+  konoha: L("Shun Haruto Yuto Sota Kosuke Ryota Shinta Daiki Masaki Yusei Kohei Tomoya"), suna: L("Rashad Karim Jabari Tariq Hakan Samir Idris Yunus Kadir Omar Nadim Zafer"),
+  kiri: L("Nagi Shizuo Kasumu Ushio Minato2 Isao Tetsuo Shiro Kagero Rentaro Mizuo Samon"), kumo: L("Jomo Kofi Tendai Bakari Malik Desta Obi Sefu Tafari Zuberi Kwame Amari"),
   iwa: L("Dogan Tomaz Goran Petar Ivo Boran Stanko Radek Tavit Aram Kiro Vasil"), ame: L("Amon Kirill Tokio Senri Itsuki Shigure Kazuo Mitsuru Haruki Shinobu Yasu Kenzo"),
   taki: L("Taiga Nalu Koa Makani Keoni Hoku Kaleo Tane Manu Ikaika Rangi Lono"), kusa: L("Tenzin Bataar Temur Dorji Pema Norbu Altan Sukh Jamyang Karma Ganzorig Dawa"),
   yu: L("Ginjiro Tomio Kansuke Eikichi Heiji Yasuke Sanpei Umeji Seizo Matsuo Kyubei Torakichi"), oto: L("Otoya Hibiki Kanata Ryohei Shoma Ritsu Utah Gaku Kyoya Nagare Tsuzumi Rokuya"),
-  uzu: L("Uzuhiko Nagisa Shiomi Kaiji Akira Masato Hayase Tokiya Morihiko Asahi Kenshin Senzo"), yuki: L("Einar Leif Halvard Sigurd Torsten Rune Yukihiko Fuyuki Setsuo Shimon Hyoma Toji"),
+  uzu: L("Uzuhiko Nagito Shiosuke Kaiji Akira Masato Hayase Tokiya Morihiko Asahi Kenshin Senzo"), yuki: L("Einar Leif Halvard Sigurd Torsten Rune Yukihiko Fuyuki Setsuo Shimon Hyoma Toji"),
 };
 export const F_BY = {
   konoha: L("Honoka Sakiko Misaki Futaba Kaho Wakaba Momoka Tomoe Akari Hinako Minori Koyomi"), suna: L("Samira Layla Nura Farah Zahra Amina Dalia Yasmin Rania Safiya Inaya Selma"),

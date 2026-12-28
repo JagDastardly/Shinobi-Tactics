@@ -1,0 +1,31 @@
+name: Something does not fit
+description: A wrong name or year, two sentences that contradict each other, a page that looks different from the others
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The quickest way is in the game: press **F8**, or the tab on the left edge, and then “Open on GitHub.” The version and everything about your situation is filled in then.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: It is in the game under More, Changelog. If it is not the newest one, please look into the changelog first. It may be mended already.
+      placeholder: "23.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What does not fit together?
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: What would be right?
+  - type: textarea
+    id: facts
+    attributes:
+      label: What the game adds
+      description: You can also drag a picture or the file of a report into this field.

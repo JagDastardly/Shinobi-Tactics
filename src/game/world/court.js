@@ -1,29 +1,31 @@
 /* Transmigrants, the feudal court, the roll */
+import { WINDOW } from "./figures.js";
 import { lift } from "../core/grown.js";
 import "../life/dilemmas.js"; /* load order: keep this line first */
-import { BEASTS } from "../data/villages.js";
-import { NAMED, NAMED_ERA, eraOf, freshName, newsItem } from "../data/shinobi.js";
+import { tierOf } from "./book.js";
+import { BEASTS, tailed } from "../data/villages.js";
+import { NAMED, NAMED_ID_BY_NAME, eraOf, freshName, newsItem } from "../data/shinobi.js";
 import { namedClan, namedVillage } from "./named.js";
-import { AH, DEATH_HOW, DEATH_YEAR, TIMELINE, isGone, lvlOf } from "./calendar.js";
+import { AH, BORN_YEAR, howDied, DEATH_YEAR, isGone, lvlOf } from "./calendar.js";
 import { dossierV11 } from "./consequences.js";
-import { GREAT_WARS, JUTSU_ORIGIN, KAGE_LINE, VILLAGE_FOUNDED, addTitle, cap, kageWordFor, namedName, namedTitle,
-  villageExists } from "./kagelines.js";
-import { CANON_HOSTS, vName2 } from "./incidents.js";
+import { GREAT_WARS, JUTSU_ORIGIN, KAGE_LINE, addTitle, cap, kageWordFor, namedName, namedTitle, villageExists } from "./kagelines.js";
+import { CANON_HOSTS, hostRows, vName2 } from "./incidents.js";
 import { CANON_HEADS, ORDINALS } from "./village.js";
 import { P, cl, learn, pick, roll, rr } from "../core/helpers.js";
 import { CANON_STARTS, SQUADS } from "../life/starts.js";
+import { firstName } from "../core/text.js";
 
 
 /* ============================ THE TRANSMIGRANTS ============================ */
 /* two brothers, argued over once, reborn into every generation since. one of them
    might be you, and the other one is always somewhere in the same lifetime. */
 export const TRANSMIGRANTS = {
-  ashura: { n: "Ashura Otsutsuki", d: "The younger son. He was given nothing and built it anyway, out of other people.",
+  ashura: { n: "Ashura Otsutsuki", d: "The younger son of the Sage of the Six Paths. He was not talented, and people followed him because he asked for their help.",
     grants: ["Six Paths Sage Mode"], stats: { con: 12, cha: 14, tai: 8 },
-    line: "You have always healed faster than you should, and people follow you for reasons neither of you can name." },
-  indra: { n: "Indra Otsutsuki", d: "The elder son. He was given everything and it was still not the thing he wanted.",
+    line: "You have always healed faster than other people, and others like to follow you." },
+  indra: { n: "Indra Otsutsuki", d: "The elder son of the Sage of the Six Paths. He was a genius, and believed that power is all that one needs.",
     grants: ["Susanoo"], stats: { nin: 14, gen: 12, int: 8 },
-    line: "Techniques come to you the first time you see them, and it has never once made you feel less alone." },
+    line: "You understand a technique the first time that you see it, and hardly anybody understands how you do it." },
 };
 
 /* the chakra decides, not you — but blood and bloodline weight it */
@@ -40,12 +42,12 @@ export function awakenTransmigrant(c, L, which) {
   if (!t || c.transmigrant) return;
   c.transmigrant = which;
   Object.entries(t.stats).forEach(([k, v]) => { c.stats[k] = cl(c.stats[k] + v); });
-  addTitle(c, "Transmigrant of " + t.n.split(" ")[0]);
+  addTitle(c, "Transmigrant of " + firstName(t.n));
   const other = which === "ashura" ? "indra" : "ashura";
-  c.rivalTrans = TRANSMIGRANTS[other].n.split(" ")[0];
-  P(L, "Something older than your clan woke up in you this year. " + t.line, "e");
-  P(L, "You are carrying the chakra of " + t.n + ". " + t.d + " Somewhere in this generation there is somebody carrying " + TRANSMIGRANTS[other].n + "'s, and the two of you will find each other.", "e");
-  newsItem(c, "Something has woken in " + c.name + " that the temples have a word for and the villages do not. The old records call it transmigration.", "BINGO BOOK", true);
+  c.rivalTrans = firstName(TRANSMIGRANTS[other].n);
+  P(L, "You have found out this year that you carry the chakra of somebody who died a thousand years ago. " + t.line, "e");
+  P(L, "You carry the chakra of " + t.n + ". " + t.d.replace(/^The /, "He was the ").replace(/\. He was (?=a genius)/, ", ") + " Somewhere there is somebody who carries the chakra of " + TRANSMIGRANTS[other].n + ", and the two of you will meet.", "e");
+  newsItem(c, "The temples say that " + c.name + " carries the chakra of somebody who died a thousand years ago. In the old books this is called transmigration.", "BINGO BOOK", true);
 }
 
 export function transmigrantTick(c, L) {
@@ -59,13 +61,13 @@ export function transmigrantTick(c, L) {
   const t = TRANSMIGRANTS[c.transmigrant];
   if (c.age >= 20 && !c.transGrant && roll(9)) {
     c.transGrant = true;
-    (t.grants || []).forEach((j) => learn(c, L, j, "The chakra you are carrying finished what it started. " + j + "."));
+    (t.grants || []).forEach((j) => learn(c, L, j, "You can use all of this old chakra now. " + j + "."));
     c.stats.cha = cl(c.stats.cha + 8);
   }
   if (c.age >= 18 && !c.transMet && roll(7)) {
     c.transMet = freshName(c, null);
-    P(L, "You met somebody this year and neither of you could explain the recognition. They are carrying " + c.rivalTrans + "'s chakra. You will not be able to leave each other alone.", "e");
-    newsItem(c, c.name + " and " + c.transMet + " have been seen together twice in a year, and the second time the ground did not survive it.", "BINGO BOOK");
+    P(L, "You met somebody this year who seemed familiar to you at once. It is because this person carries the chakra of " + c.rivalTrans + ". The two of you will meet again and again.", "e");
+    newsItem(c, c.name + " and " + c.transMet + " have fought twice in one year. The second time, a whole valley was destroyed.", "BINGO BOOK");
   }
 }
 
@@ -90,18 +92,18 @@ export const isPlayerNamed = (c, id) => !!id && playerNamedId(c) === id;
 /* above every hidden village sits a daimyo who signs its budget and never trains a day.
    the shinobi world runs on their money, and almost nobody in it can reach the seat. */
 export const COURT_POSTS = [
-  { id: "guard", n: "Captain of the Guard", d: "You lead the guards who protect the daimyo, and decide who gets close.", need: { rank: 4, standing: 55 }, favour: 12 },
-  { id: "envoy", n: "Court Envoy", d: "You travel to other countries and speak there for the daimyo.", need: { rank: 3, int: 60 }, favour: 9 },
-  { id: "advisor", n: "Military Advisor", d: "You explain to the court how shinobi work, and what they can and cannot do.", need: { rank: 5, int: 75 }, favour: 16 },
+  { id: "guard", n: "Captain of the Guard", d: "You lead the guards who protect the daimyo, and decide who gets close.", need: { rank: 4, standing: 55 }, favor: 12 },
+  { id: "envoy", n: "Court Envoy", d: "You travel to other countries and speak there for the daimyo.", need: { rank: 3, int: 60 }, favor: 9 },
+  { id: "advisor", n: "Military Advisor", d: "You explain to the court how shinobi work, and what they can and cannot do.", need: { rank: 5, int: 75 }, favor: 16 },
 ];
 
 export const DAIMYO_ACTS = [
-  { id: "stipend", n: "Set the village stipend", d: "Every hidden village in your country is funded out of your treasury. Generous buys loyalty. Miserly buys resentment and a cheaper war." },
-  { id: "tax", n: "Raise the land tax", d: "The farmers pay it and the merchants pass it on. Your treasury grows and so does the muttering." },
-  { id: "appoint", n: "Appoint the Kage", d: "The village chooses and you sign. Or you do not sign, and they choose again." },
-  { id: "court", n: "Hold court", d: "Petitions, disputes, executions. A day of it does more for your standing than a year of anything else." },
-  { id: "levy", n: "Raise a standing army", d: "Samurai, not shinobi. Expensive, slow, and answerable to you alone." },
-  { id: "decree", n: "Issue an edict", d: "Law across the whole country, whether the villages like it or not." },
+  { id: "stipend", n: "Set the village stipend", d: "The hidden villages in your country live on your money. If you pay well, they are loyal. If you do not, they are angry with you." },
+  { id: "tax", n: "Raise the land tax", d: "You have more money then, and more people are angry with you." },
+  { id: "appoint", n: "Appoint the Kage", d: "The village suggests somebody, and you have to agree." },
+  { id: "court", n: "Hold court", d: "You listen to petitions and settle quarrels for a whole day, and people like you more for it." },
+  { id: "levy", n: "Raise a standing army", d: "Samurai, and not shinobi. They are expensive and slow, but they only obey you." },
+  { id: "decree", n: "Issue an edict", d: "A law for the whole country. The villages have to obey it as well." },
 ];
 
 export function daimyoTick(c, L) {
@@ -114,15 +116,15 @@ export function daimyoTick(c, L) {
   if (roll(14)) {
     const bad = roll(50);
     if (bad) { ds.unrest = cl((ds.unrest || 20) + rr(5, 14)); P(L, pick([
-      "A minister you barely know has been briefing against you all season. You found out from a servant.",
-      "The merchant houses have written jointly about the tax. The letter is polite and it is a threat.",
-      "A province stopped sending its share and sent an excuse instead.",
+      "A minister has been telling everybody for months that you rule badly. You heard about it from a servant.",
+      "The merchants have written to you about the tax. They will move to another country if it stays like this.",
+      "One of the provinces has not paid its taxes this year.",
     ]), "b"); }
-    else { ds.unrest = cl((ds.unrest || 20) - rr(5, 12)); P(L, "A good harvest, a quiet border and nothing on fire. The court is calm and the treasury is full.", "g"); }
+    else { ds.unrest = cl((ds.unrest || 20) - rr(5, 12)); P(L, "The harvest was good, and it was quiet at the border. There is enough money, and nobody at court is complaining.", "g"); }
   }
   if ((ds.unrest || 20) >= 80 && roll(22)) {
-    P(L, "There were men in the corridor outside your chamber tonight. They were not yours.", "b");
-    newsItem(c, "An attempt was made on the Daimyo of the " + ds.land + " in their own residence. The court is not saying by whom.", "THE COURTS", true);
+    P(L, "Strangers got into the residence tonight to kill you, and the guards stopped them. Too many people are angry with you.", "b");
+    newsItem(c, "Somebody has tried to kill the Daimyo of the " + ds.land + ". The court does not say who it was.", "THE COURTS", true);
     ds.unrest = cl(ds.unrest - 20);
     c.health = cl(c.health - rr(8, 20));
   }
@@ -200,57 +202,30 @@ export function rollTick(c, L) {
       list.splice(i, 1);
       if (p2.rank === "Jonin" && roll(30)) {
         newsItem(c, pick([
-          p2.name + " has stood down after " + (p2.age - 12) + " years on the roll. " + vName2(vid) + " is one jonin short and everybody under thirty noticed.",
-          "After " + (p2.age - 12) + " years, " + p2.name + " has handed in the vest. " + vName2(vid) + " has not named a replacement yet.",
-          p2.name + " is retiring from active duty at " + p2.age + ". The genin who trained under them are, by now, mostly jonin themselves.",
-          "The Kage's office has confirmed " + p2.name + "'s retirement. " + (p2.age - 12) + " years on the roll ends with a desk, not a headstone, which counts as a good outcome.",
+          p2.name + ", a Jonin of " + vName2(vid) + ", has retired at " + p2.age + ", after " + (p2.age - 12) + " years as a shinobi.",
+          p2.name + ", a Jonin of " + vName2(vid) + ", has retired at " + p2.age + ". Many Jonin of today learned from " + firstName(p2.name) + ".",
         ]), "THE VILLAGES");
       }
       continue;
     }
     if (roll(risk)) {
       list.splice(i, 1);
-      if (roll(24)) {
-        newsItem(c, pick([
-          p2.name + ", " + p2.rank + " of " + vName2(vid) + ", has been struck off the roll. The Kage's office has not said which of the reasons it was.",
-          vName2(vid) + " has quietly removed " + p2.name + " from the active roll. No cause was given and none was asked for.",
-          p2.name + ", " + p2.rank + ", did not report for the spring muster. " + vName2(vid) + " has listed them as struck off.",
-          "The roll at " + vName2(vid) + " is one " + p2.rank.toLowerCase() + " shorter. " + p2.name + " will not be replaced this season.",
-        ]), "OBITUARIES");
-      }
+      const foe = c.war ? c.war.name : null;
+      if (p2.rank !== "Academy Student" && roll(foe ? 24 : 12)) newsItem(c, p2.name + ", a " + p2.rank + " of " + vName2(vid) + ", was killed " + (foe ? "in " + foe.replace(/^The /, "the ") : "on a mission") + " at the age of " + p2.age + ".", "OBITUARIES");
     }
   }
   /* and the Academy keeps feeding it */
   if (roll(80)) { const n = rr(1, 3); for (let i = 0; i < n; i++) list.push(makeVillager(c, "Academy Student")); }
-  if (promoted.length && roll(45)) {
-    if (promoted.length > 1 && roll(35)) {
-      const lead = promoted[0];
-      newsItem(c, promoted.length + " shinobi were raised in rank across " + vName2(vid) + " this season, " + lead.name + " to " + lead.rank + " among them.", "THE VILLAGES");
-    } else {
-      const p2 = pick(promoted);
-      newsItem(c, pick([
-        p2.name + " has been raised to " + p2.rank + " in " + vName2(vid) + " at " + p2.age + ".",
-        vName2(vid) + " has raised " + p2.name + " to " + p2.rank + ". They are " + p2.age + ".",
-        "The Kage's office has confirmed " + p2.name + "'s promotion to " + p2.rank + ", at " + p2.age + ", on schedule, for once.",
-        p2.name + ", " + p2.age + ", is " + p2.rank + " now. Nobody outside their own squad will remember the ceremony.",
-        "One more name for the " + p2.rank + " roll at " + vName2(vid) + ": " + p2.name + ", " + p2.age + ".",
-      ]), "THE VILLAGES");
-    }
-  }
+  /* only what people talk about: somebody becomes a Jonin */
+  const up = promoted.filter((p2) => p2.rank === "Jonin" || p2.rank === "Jonin Commander");
+  if (up.length && roll(40)) newsItem(c, (up.length === 1 ? up[0].name + " is " + (up[0].rank === "Jonin" ? "a Jonin" : "the Jonin Commander") + " of " + vName2(vid) + " now, at the age of " + up[0].age : up.map((p2) => p2.name).slice(0, 3).join(", ").replace(/, ([^,]+)$/, " and $1") + " are Jonin of " + vName2(vid) + " now") + ".", "THE VILLAGES");
 }
 
 
 /* a full life, assembled from every table in the file that mentions them —
    so a dossier can never say something the world does not also say */
-export const NAMED_ERA_ID = {};
-
-(function () {
-  const order = ["warring", "founding", "wars", "third", "interwar", "boruto"];
-  Object.keys(NAMED_ERA || {}).forEach((k) => { NAMED_ERA_ID[k] = order[NAMED_ERA[k]] || null; });
-})();
-
 export function dossierLife(c, id, out) {
-  out.life = ((c.lives || {})[id] || []).map((x) => ({ k: String(x.y), v: cap(x.t) + "." }));
+  out.life = ((c.lives || {})[id] || []).filter((x) => x.k === "wed" || /carried off the field|as the commander of/.test(x.t)).map((x) => ({ k: String(x.y), v: cap(x.t) + "." }));
   try { dossierV11(c, id, out); } catch (e) { /* a file with a page missing is still a file */ }
 }
 
@@ -266,8 +241,8 @@ export function dossier(c, id) {
   const born = cs && cs.born ? cs.born : null;
   const died = DEATH_YEAR[id];
   if (born) add("Born", AH(born) + (died && c.year >= died ? ", and was " + (died - born) + " when they died" : c.year >= born ? ", making them " + (c.year - born) + " now" : ""));
-  if (died && c.year >= died) add("Died", AH(died) + (DEATH_HOW[id] ? ": " + DEATH_HOW[id] : ""));
-  else add("Status", isGone(c, id) ? "Unaccounted for" : "Alive as far as anybody knows");
+  if (died && c.year >= died) add("Died", AH(died) + (howDied(c, id) ? ": " + howDied(c, id) : ""));
+  else if (isGone(c, id)) add("Now", "Nobody knows where they are");
 
   /* where they sat */
   const seats = [];
@@ -278,53 +253,45 @@ export function dossier(c, id) {
     const vid = seats[0].vid;
     const ln = c.line && c.line[vid];
     const held = ln ? (ln.past || []).concat(ln.current ? [ln.current] : []).filter((k) => k.id === id) : [];
-    add("The seat", held.length
-      ? held.map((k) => k.name && k.from ? "Held " + kageWordFor(c, vid) + " " + k.from + "–" + (k.to != null ? k.to : "present") : "").filter(Boolean).join(", ")
-      : "In the line of " + vName2(vid) + ", " + (c.year < (VILLAGE_FOUNDED[vid] || 890) ? "in a village not yet founded" : "not yet seated"));
+    /* who will hold it one day is not written down anywhere */
+    if (held.length) add("Office", held.map((k) => k.name && k.from ? kageWordFor(c, vid) + (k.to != null && k.to <= c.year ? " from " + k.from + " to " + k.to : " since " + k.from) : "").filter(Boolean).join(", "));
   }
 
   /* who taught them and who they taught */
   Object.keys(SQUADS || {}).forEach((sid) => {
-    const sq = SQUADS[sid];
-    if (sq.sensei === n.name) add("Taught", (sq.mates || []).join(", ") + ": " + sq.n);
-    if ((sq.mates || []).includes(n.name)) add("Taught by", sq.sensei + ", on " + sq.n);
+    const sq = SQUADS[sid], from = Math.max(0, ...(sq.mates || []).map((m) => BORN_YEAR[NAMED_ID_BY_NAME[m]] || 0)) + 12; if (c.year < from) return; /* they are not a squad yet */
+    if (sq.sensei === n.name) add("Taught", (sq.mates || []).join(", ").replace(/, ([^,]+)$/, " and $1") + ", in " + sq.n);
+    if ((sq.mates || []).includes(n.name)) add("Taught by", sq.sensei + ", in " + sq.n);
   });
 
   /* what they carried */
   Object.keys(CANON_HOSTS).forEach((bid) => {
-    (CANON_HOSTS[bid] || []).forEach((r2) => {
-      if (r2.id === id || r2.n === n.name) {
+    hostRows(c, bid).forEach((r2) => {
+      if ((r2.id === id || r2.n === n.name) && r2.from <= c.year) {
         const bd = BEASTS.find((x) => x.id === +bid);
-        add("Jinchuriki", "Carried the " + (bd ? bd.tails : bid) + "-Tails from " + AH(r2.from) + (r2.to ? " until " + AH(r2.to) : " onward"));
+        add("Jinchuriki", "Host of the " + tailed(bd && bd.tails) + " " + (r2.to && r2.to <= c.year ? "from " + r2.from + " to " + r2.to : "since " + r2.from));
       }
     });
   });
 
   /* what they made */
-  const made = Object.keys(JUTSU_ORIGIN).filter((j) => (JUTSU_ORIGIN[j].by || "").includes(n.name.split(" ")[0]));
-  if (made.length) add("Made", made.map((j) => j + " (" + AH(JUTSU_ORIGIN[j].year) + ")").join(", "));
+  const made = Object.keys(JUTSU_ORIGIN).filter((j) => (JUTSU_ORIGIN[j].by || "").includes(n.name) && JUTSU_ORIGIN[j].year <= c.year);
+  if (made.length) add("Invented", made.map((j) => j + ", in " + JUTSU_ORIGIN[j].year).join("; "));
   if (n.sig) add("Known for", n.sig);
 
   /* their house */
   if (out.clan) {
     const heads = (CANON_HEADS[out.clan] || []).filter((h) => h.id === id);
-    if (heads.length) add("Their house", "Head of the " + out.clan + (heads[0].from ? " from " + AH(heads[0].from) : "") + (heads[0].to ? " until " + AH(heads[0].to) : ""));
-    else add("Their house", "Of the " + out.clan);
+    const h = heads[0]; if (h && (h.from || 0) <= c.year) add("Clan", "Head of the " + out.clan + (h.to && h.to <= c.year ? (h.from ? " from " + h.from + " to " + h.to : " until " + h.to) : h.from ? " since " + h.from : ""));
   }
 
   /* the wars they were alive for */
-  /* only wars they could actually have been in — if we have no birth year, fall back to
-     the era they belong to rather than claiming they fought in all of them */
-  const eraRow = TIMELINE.find((t) => t.id === (NAMED_ERA_ID ? NAMED_ERA_ID[id] : null));
-  const firstYear = born || (eraRow ? eraRow.from : null);
-  const wars = GREAT_WARS.filter((g) => firstYear !== null && firstYear <= g.to && (!died || died >= g.from));
-  if (wars.length) add("Wars", wars.map((g) => "the " + ORDINALS[g.no - 1] + (died && died >= g.from && died <= g.to ? " (died in it)" : "")).join(", "));
+  const firstYear = born || (WINDOW[id] ? WINDOW[id][0] : null);
+  const wars = GREAT_WARS.filter((g) => g.from <= c.year && firstYear !== null && firstYear + 10 <= g.to && (!died || died >= g.from));
+  if (wars.length) add("Wars", wars.map((g) => "the " + ORDINALS[g.no - 1] + (died && died <= c.year && died >= g.from && died <= g.to ? " (died in it)" : "")).join(", "));
 
   /* what the book says about them right now */
-  if (isGone(c, id)) add("The book", "Entry closed.");
-  else if (lvlOf(c, id) >= 88) add("The book", "S-rank. Flee on sight.");
-  else if (lvlOf(c, id) >= 75) add("The book", "A-rank. Approach with a jonin cell, or do not approach.");
-  else add("The book", "Listed.");
+  if (!isGone(c, id)) add("Bingo Book", { S: "S-rank. Nobody should fight them alone.", A: "A-rank. Only a squad of Jonin should attack them.", B: "B-rank. A Jonin can deal with them.", C: "C-rank. A Chunin can deal with them." }[tierOf(lvlOf(c, id))]);
 
   /* anything you did to them */
   if ((c.defeated || []).includes(n.name)) add("Between you", "You beat them and let them live.");

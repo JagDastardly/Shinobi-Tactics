@@ -80,7 +80,7 @@ export function eyeFlashOverlay(game) {
         </svg>
       </span>
       <div className="sl-pop" style={{ position: "relative", textAlign: "center" }}>
-        <div style={{ color: T.blood, fontSize: 12, letterSpacing: ".38em", fontWeight: 800 }}>MANGEKYO SHARINGAN</div>
+        <div style={{ color: T.blood, fontSize: 12, letterSpacing: ".06em", fontWeight: 700 }}>MANGEKYO SHARINGAN</div>
         <div style={{ fontFamily: SERIF, fontSize: 40, lineHeight: 1.05, textShadow: "0 0 40px " + T.blood + "88" }} className="font-bold">{c.eyeFlash}</div>
       </div>
     </div>
@@ -95,7 +95,7 @@ export function momentOverlay(game) {
       <div style={{ position: "fixed", inset: 0, zIndex: 65, pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "center", background: "radial-gradient(ellipse at center, rgba(4,5,10,.72), rgba(4,5,10,.2) 70%)" }} className="sl-moment">
         <div className="sl-pop" style={{ textAlign: "center", padding: "0 24px", maxWidth: 640 }}>
           <div style={{ width: 120, height: 1, background: "linear-gradient(90deg, transparent, " + col + ", transparent)", margin: "0 auto 12px" }} />
-          <div style={{ color: col, fontSize: 12, letterSpacing: ".4em", fontWeight: 800 }}>{AH(c.moment.y)}</div>
+          <div style={{ color: col, fontSize: 12, letterSpacing: ".06em", fontWeight: 700 }}>{AH(c.moment.y)}</div>
           <div style={{ fontFamily: SERIF, fontSize: "clamp(24px,4.6vw,40px)", lineHeight: 1.1, marginTop: 6, textShadow: "0 0 40px " + col + "88" }} className="font-bold">{c.moment.t}</div>
           <div style={{ color: T.soft, fontSize: 13.5, marginTop: 8, fontFamily: SERIF }}>{c.moment.sub}</div>
           <div style={{ width: 120, height: 1, background: "linear-gradient(90deg, transparent, " + col + ", transparent)", margin: "14px auto 0" }} />
@@ -116,7 +116,7 @@ export function uiOverlay(game) {
       <div className="v13-toast-wrap">
         <div className="v13-toast sl-pop" role="status" aria-live="polite" style={{ borderColor: col + "88", background: THEME.light ? T.ink + "f7" : "rgba(10,12,17,.95)", boxShadow: "0 14px 36px rgba(0,0,0,.45)" }}>
           <span className="v13-toast-bar" style={{ background: col }} />
-          <div className="v13-toast-k" style={{ color: col }}>{k ? (k.tier >= 2 ? "NAMED KILL" : "BINGO BOOK ENTRY CLOSED") : AH(m.y)}</div>
+          <div className="v13-toast-k" style={{ color: col }}>{k ? (k.tier >= 2 ? "Somebody well known is dead" : "Crossed out in the Bingo Book") : AH(m.y)}</div>
           <div className="v13-toast-t" style={{ color: T.text }}>{k ? k.name : m.t}</div>
           <div className="v13-toast-s" style={{ color: T.soft }}>{k ? k.title + " · +" + money(k.ryo) + (k.count > 1 ? " · kill no. " + k.count : "") : m.sub}</div>
         </div>
@@ -130,8 +130,8 @@ export function killFlashOverlay(game) {
   return (c.killFlash && (ui !== "life" || c.killFlash.tier >= 3) && (
     <div style={{ position: "fixed", inset: 0, zIndex: 66, pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div className="sl-pop" style={{ position: "relative", textAlign: "center", padding: "0 24px" }}>
-        <div style={{ color: c.killFlash.tier >= 4 ? T.gold : c.killFlash.tier >= 3 ? T.epic : T.blood, fontSize: 12, letterSpacing: ".38em", fontWeight: 800 }}>
-          {c.killFlash.tier >= 4 ? "LEGENDARY KILL" : c.killFlash.tier >= 3 ? "S-RANK KILL" : c.killFlash.tier >= 2 ? "NAMED KILL" : "BINGO BOOK ENTRY CLOSED"}
+        <div style={{ color: c.killFlash.tier >= 4 ? T.gold : c.killFlash.tier >= 3 ? T.epic : T.blood, fontSize: 12, letterSpacing: ".06em", fontWeight: 700 }}>
+          {c.killFlash.tier >= 4 ? "A legend is dead" : c.killFlash.tier >= 3 ? "An S-rank shinobi is dead" : c.killFlash.tier >= 2 ? "Somebody well known is dead" : "Crossed out in the Bingo Book"}
         </div>
         <div style={{ fontFamily: SERIF, fontSize: "clamp(26px,5vw,44px)", lineHeight: 1.1, marginTop: 4,
           textShadow: "0 0 40px " + (c.killFlash.tier >= 3 ? T.gold : T.blood) + "88" }} className="font-bold">
@@ -174,7 +174,7 @@ export function arrivalOverlay(game) {
           <div className="arr-line" style={{ width: "min(40vmin,320px)", height: 1, marginTop: 16,
             background: "linear-gradient(90deg, transparent, " + ainfo.sun + ", transparent)" }} />
           <div className="arr-sub" style={{ color: "#cdd0d8", fontSize: FS(12, 14), marginTop: 14, maxWidth: 480, textAlign: "center", lineHeight: 1.5 }}>
-            {av ? av.hidden + ", " + av.land + "." : ""}
+            {av ? av.hidden.replace(/^./, (q) => q.toUpperCase()) + (av.hidden.includes(av.land) ? "" : ", " + av.land) + "." : ""}
           </div>
           <div className="arr-sub" style={{ color: "#8b8f9a", fontSize: FS(12, 12), marginTop: 18, letterSpacing: ".08em" }}>
             tap anywhere to continue

@@ -5,8 +5,9 @@ import { vName2 } from "../world/incidents.js";
 import { FOREST, PAPER, PAPER_ACTS, PASS_MARK, ROUND, chuninFight, closeChunin, forestAct, forestRest, mercy, opponent, paperAct, tenth, verdict } from "../systems/exams.js";
 import { val } from "../systems/scenes.js";
 import { Bar, ON, glass } from "../ui/art.jsx";
-import { Row } from "../ui/pieces.jsx";
+import { Row, Lbl } from "../ui/pieces.jsx";
 import { Bracket, examModal } from "./exam.jsx";
+import { firstName } from "../core/text.js";
 
 export function chuninModal(game) {
   const { c, accent, commit, bt, startBattle, finishExam } = game;
@@ -21,7 +22,7 @@ export function chuninModal(game) {
   let body = null;
   if (E.stage === "brief") body = (<>
     <H>{vName2(E.host)} is hosting this year</H>
-    <Txt>You go in as three: you, {E.mates[0].name} and {E.mates[1].name}{E.mates.some((m) => m.lent) ? " (borrowed, because the rules say three)" : ""}. There is a paper, then five days in a forest, then a ring with a great many people watching it. The judges mark all of it. Nobody will tell you what they are looking for.</Txt>
+    <Txt>You go in as three: you, {E.mates[0].name} and {E.mates[1].name}{E.mates.some((m) => m.lent) ? " (borrowed, because the rules say three)" : ""}. There is a written exam, then five days in a forest, and then fights in front of a crowd. The judges look at all of it, and do not say what matters to them.</Txt>
     <Row label="Begin the written test" sub="The whole exam takes one Duty action." tone={accent} onClick={act((c2) => { c2.chunin.stage = "paper"; })} />
     <Row label="Not this year" sub="You can still enter later in the year." onClick={act((c2) => { c2.chunin = null; })} />
   </>);
@@ -32,8 +33,8 @@ export function chuninModal(game) {
   </>); }
   if (E.stage === "tenth") body = (<>
     <H>The tenth question</H>
-    <Txt>“Before I ask it,” the examiner says, “you may leave, and come back next year. If you stay and get it wrong, you will be a genin until you die.” Hands are going up all over the room. {E.mates[0].name.split(" ")[0]} is looking straight ahead, very hard.</Txt>
-    <Row label="Stay" onClick={act((c2) => tenth(c2, true))} tone={accent} /><Row label="Put your hand up" sub="All three of you go home." onClick={act((c2) => tenth(c2, false))} />
+    <Txt>“Before I ask it,” the examiner says, “you may leave, and come back next year. If you stay and get it wrong, you'll be a Genin for the rest of your life.” Many people raise their hands and leave. {firstName(E.mates[0].name)} looks straight ahead and does not move.</Txt>
+    <Row label="Stay" onClick={act((c2) => tenth(c2, true))} tone={accent} /><Row label="Raise your hand and leave" sub="All three of you go home." onClick={act((c2) => tenth(c2, false))} />
   </>);
   if (E.stage === "forest") { if (!E.card) return <Deal game={game} />; const f = FOREST[E.card]; body = (<>
     <div className="cx-stats">
@@ -44,17 +45,17 @@ export function chuninModal(game) {
     </div>
     <H>{f.t}</H><Txt>{val(f.d, c, E)}</Txt>
     {f.a.map((a, i) => <Row key={i} label={a.t} sub={val(a.s, c, E)} tone={a.fight ? T.blood : null} onClick={a.fight ? fight : act((c2) => forestAct(c2, i))} />)}
-    <Row label="Lie up for the day" sub="Everybody recovers. The day is gone." onClick={act((c2) => forestRest(c2))} />
+    <Row label="Rest for a day" sub="Everybody recovers. The day is gone." onClick={act((c2) => forestRest(c2))} />
   </>); }
   if (E.stage === "ring") { const o = opponent(E); body = (<>
     <H>{ROUND[E.round]}: {o.name}</H>
-    <Txt>{vName2(o.v)}. {o.rival ? "You have been waiting for this since you were children. So has " + o.name.split(" ")[0] + "." : o.mate ? "You have eaten out of the same pot for five days. There is nothing in the rules about that." : o.name.split(" ")[0] + " " + o.st + "."}</Txt>
+    <Txt>{vName2(o.v)}. {o.rival ? "You have been waiting for this since you were children. So has " + firstName(o.name) + "." : o.mate ? "You have eaten out of the same pot for five days. There is nothing in the rules about that." : firstName(o.name) + " " + o.st + "."}</Txt>
     <Bracket E={E} me={c.name} />
     <Row label="Step into the ring" tone={T.blood} onClick={fight} />
   </>); }
   if (E.stage === "mercy") body = (<>
-    <H>It is not over until he says so</H>
-    <Txt>{opponent(E).name} is trying to stand, and cannot. The proctor is looking at you. So are four thousand people, and a row of judges who have not written anything down for some time.</Txt>
+    <H>The fight is not over yet</H>
+    <Txt>{opponent(E).name} tries to stand up, and cannot. The proctor has not ended the fight yet. He, the judges and four thousand people are looking at you.</Txt>
     <Row label="Step back" onClick={act((c2) => mercy(c2, true))} /><Row label="Hit them again" onClick={act((c2) => mercy(c2, false))} />
   </>);
   if (E.stage === "result") { const pass = verdict(E); body = (<>
@@ -66,7 +67,7 @@ export function chuninModal(game) {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 cx-root" style={{ background: T.bg + "f2" }}>
       <div role="dialog" aria-modal="true" style={{ ...glass(accent), maxWidth: 640, width: "100%", maxHeight: "94dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise">
-        <div style={{ color: accent, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mb-2">THE CHUNIN EXAMS</div>
+        <Lbl c={accent}>The Chunin Exams</Lbl>
         <div className="cx-parts">{["The paper", "The forest", "The ring"].map((n, i) => <span key={n} style={{ color: i === part ? T.text : T.dim, borderTop: "3px solid " + (i < part ? accent : i === part ? accent + "aa" : T.line) }}>{n}</span>)}</div>
         {(E.last || []).map((l, i) => <p key={i} style={{ fontFamily: SERIF, fontSize: 15.5, lineHeight: 1.5, color: l.k === "b" ? T.bad : l.k === "e" ? T.epic : l.k === "g" ? T.good : T.text, borderLeft: "2px solid " + T.line, paddingLeft: 12 }} className="mb-4">{l.txt}</p>)}
         {body}

@@ -13,10 +13,10 @@ export function attemptStep(game) {
   /* the third time you sit it, you know what is coming */
   const again = q.kind === "academy" ? Math.max(0, (c.gradFails || 0) - 1) * 20 : 0; const ok = roll(cl(45 + (c.stats[st.stat] - st.dc) * 2.4 + again, 10, 95));
   const passes = q.passes + (ok ? 1 : 0);
-  const L = [{ txt: st.n + ": " + (ok ? "passed." : "failed."), k: ok ? "g" : "b", age: c.age }];
+  const did = (q.did || []).concat([[st.n, ok]]); const L = [{ txt: st.n + ": " + (ok ? "passed." : "failed."), k: ok ? "g" : "b", age: c.age }];
   setLog((p) => [...p, ...L]);
   if (q.step + 1 >= q.steps.length) { commit((c2, L2) => finishExam(c2, L2, q.kind, passes, q.steps.length)); setQuest(null); }
-  else setQuest({ ...q, step: q.step + 1, passes });
+  else setQuest({ ...q, step: q.step + 1, passes, did });
 }
 
 /* the headband, and the people that come with it */

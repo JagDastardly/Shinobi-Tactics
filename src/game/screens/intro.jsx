@@ -1,7 +1,8 @@
 /* The creation screen: the picture behind it, the steps on top, one step at a time, and the bar at the bottom. What a step looks like is
    in create/, one file each, and the talents are in gifts.jsx. Every step can be left as it is */
+import { makersModal } from "../modals/makers.jsx";
 import React from "react";
-import { freshLook } from "../core/home.js";
+import { fitBlood, freshLook } from "../core/home.js";
 import { Studio } from "./creator.jsx";
 import { HintLayer } from "../ui/hints.jsx";
 import { NewStyles } from "../ui/styles.jsx";
@@ -23,8 +24,11 @@ export function introScreen(game) {
   const LAST = STEPS.length - 1, okay = giftsOk(draft), ORDER = canon ? [0, LAST] : STEPS.map((x, i) => i); /* somebody from the story has made most of these choices already */
   /* what a step changes. Starting skills are rolled again, unless this has nothing to do with them */
   const set = (p, keep) => { setDraft((d) => ({ ...d, ...p })); if (!keep) setPreview(null); };
-  const goFace = () => { if (!draft.look) setDraft({ ...draft, look: freshLook(draft.name.trim() || "face" + Math.random(), { vid: draft.village, clan: draft.clan, gender: draft.gender }) }); setSetupStep(5); };
-  const goTo = (i) => { window.scrollTo(0, 0); return i === 5 ? goFace() : i > 4 && !okay && !canon ? setSetupStep(4) : setSetupStep(i); };
+  /* the face belongs to a clan, a village and a gender. If one of them has changed since, a new one is drawn, or the one that somebody has worked on is fitted to the family */
+  const whose = [draft.clan, draft.village, draft.gender].join(), who = { vid: draft.village, clan: draft.clan, gender: draft.gender, name: draft.name.trim() };
+  const faced = () => (draft.look && draft.lookOf === whose ? {} : { lookOf: whose, look: draft.look && draft.touched ? fitBlood(draft.look, who) : freshLook(draft.name.trim() || "face" + Math.random(), who) });
+  const goFace = () => { const n = faced(); if (n.look) setDraft({ ...draft, ...n }); setSetupStep(5); };
+  const goTo = (i) => { window.scrollTo(0, 0); if (i > 5 && draft.look && draft.lookOf !== whose) setDraft({ ...draft, ...faced() }); return i === 5 ? goFace() : i > 4 && !okay && !canon ? setSetupStep(4) : setSetupStep(i); };
   const next = () => goTo(ORDER[ORDER.indexOf(step) + 1] || LAST), stuck = step === 4 && !okay, [, ask, why] = STEPS[step];
   const soFar = [canon ? cs.n : null, dEra.n, dEra.hideVillages ? dV.land : dV.name, draft.clan === "__random" ? null : draft.clan === "Civilian-born" ? "No clan" : draft.clan, canon ? null : fullName(draft.name, draft.clan, draft.single)].filter(Boolean).join(", ");
   return (
@@ -43,7 +47,7 @@ export function introScreen(game) {
       {chakraCanvas}
       {dropSheet}
       <NewStyles accent={T.gold} />
-      <HintLayer />
+      <HintLayer />{makersModal(game)}
       {!engineOn && (
         <div style={{ position: "fixed", inset: 0, zIndex: 0 }}>
           <div style={{ position: "absolute", inset: 0 }}><EraArt era={draft.era} height="100%" /></div>
@@ -62,28 +66,28 @@ export function introScreen(game) {
       </div>
 
       <div style={{ position: "relative", zIndex: 1 }} className="min-h-screen flex flex-col">
-        <div className="px-5 sm:px-10 pt-4 max-w-5xl mx-auto w-full">
+        <div className={"px-5 sm:px-10 pt-4 mx-auto w-full " + (step === 3 ? "cr-broad" : "max-w-5xl")}>
           <button className="in-back" data-do="title" onClick={() => game.toTitle()}>← Main menu</button>
           <nav className="cr-rail" aria-label="Steps">{STEPS.map(([lb], i) => ORDER.includes(i) && <button key={lb} type="button" onClick={() => goTo(i)} data-step={i} aria-current={i === step ? "step" : undefined} aria-label={lb} style={{ color: i === step ? ON_DARK : DIM_DARK }}>
             <i style={{ background: i === step ? dSkin.key : i < step ? dSkin.key + "33" : "rgba(255,255,255,.06)", color: i === step ? "#06070c" : i < step ? dSkin.key : DIM_DARK, borderColor: i <= step ? dSkin.key + "88" : "rgba(255,255,255,.14)" }}>{i < step ? "✓" : ORDER.indexOf(i) + 1}</i><span>{lb}</span></button>)}</nav>
           <header className="cr-ask-top" key={step}><h1 style={{ fontFamily: SERIF, color: ON_DARK }}>{ask}</h1><p style={{ color: SOFT_DARK }}>{why}</p></header>
         </div>
 
-        <div className="px-5 sm:px-10 pb-6 max-w-5xl mx-auto w-full flex-1">
+        <div className={"px-5 sm:px-10 pb-6 mx-auto w-full flex-1 " + (step === 3 ? "cr-broad" : "max-w-5xl")}>
           {step === 0 && <StartAs draft={draft} set={set} accent={dSkin.key} />}
           {step === 1 && <Era draft={draft} set={set} accent={dSkin.key} />}
           {step === 2 && <Home draft={draft} set={set} accent={dSkin.key} />}
-          {step === 3 && <Clan draft={draft} set={set} accent={dSkin.key} options={clanOptions} />}
+          {step === 3 && <Clan draft={draft} set={set} accent={dSkin.key} options={clanOptions} open={(k) => game.setModal("makers:born" + (k ? ":" + k : ""))} />}
           {step === 4 && <div className="in-rise"><Gifts draft={draft} setDraft={setDraft} accent={dSkin.key} canon={canon} /></div>}
-          {step === 5 && draft.look && <div className="in-rise" style={{ color: T.text, ...glass(dSkin.key), padding: 14 }}><Studio art={2} vid={draft.village} look={draft.look} onChange={(look) => setDraft((d) => ({ ...d, look }))} accent={dSkin.key} clan={draft.clan} firstEye={draft.otsuEye || "byakugan"} gender={draft.gender} still={motion === "reduced"} /></div>}
+          {step === 5 && draft.look && <div className="in-rise" style={{ color: T.text, ...glass(dSkin.key), padding: 14 }}><Studio art={3} vid={draft.village} look={draft.look} onChange={(look) => setDraft((d) => ({ ...d, look, touched: true }))} accent={dSkin.key} clan={draft.clan} firstEye={draft.otsuEye || "byakugan"} gender={draft.gender} still={motion === "reduced"} /></div>}
           {step === LAST && <Ready draft={draft} set={set} accent={dSkin.key} goTo={goTo} game={game} okay={okay} />}
         </div>
 
         {/* the way back, what is chosen so far, and the way on. The gold button goes one step on, and a life only begins from the last one */}
-        <div className="cr-bar"><div className="max-w-5xl mx-auto cr-bar-in">
+        <div className="cr-bar"><div className={"mx-auto cr-bar-in " + (step === 3 ? "cr-broad" : "max-w-5xl")}>
           {step > 0 && <button data-do="back" onClick={() => goTo(ORDER[ORDER.indexOf(step) - 1] || 0)} style={{ color: SOFT_DARK }}>Back</button>}
           <span className="cr-sofar" style={{ color: DIM_DARK }}>{soFar}</span>
-          {step < LAST && step > 1 && !canon && <button className="cr-rest" data-do="rest" onClick={() => goTo(LAST)} style={{ color: SOFT_DARK }}>Leave the rest to chance</button>}
+          {step < LAST && step > 1 && !canon && <button className="cr-rest" data-do="rest" onClick={() => goTo(LAST)} style={{ color: SOFT_DARK }}>Choose the rest for me</button>}
           {step < LAST ? <button className="cr-go" onClick={next} data-do="next" disabled={stuck} style={{ background: stuck ? "rgba(255,255,255,.08)" : "linear-gradient(140deg," + dSkin.key + "," + dSkin.key2 + ")", color: stuck ? SOFT_DARK : "#06070c", borderColor: dSkin.key }}>{stuck ? "Too many points" : "Continue →"}</button>
             : <button className="cr-go" onClick={() => (okay || canon ? begin() : setSetupStep(4))} data-do="begin" style={{ background: "linear-gradient(140deg," + dSkin.key + "," + dSkin.key2 + ")", color: "#06070c", borderColor: dSkin.key }}>Begin life</button>}
         </div></div>

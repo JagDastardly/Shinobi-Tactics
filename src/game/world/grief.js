@@ -26,7 +26,7 @@ export function whoMinds(c, id, name) {
 }
 export function thanks(c, L, id) {
   const w = WRONGED[id]; if (!w) return; const own = w.clan && w.clan === c.clan;
-  if (w.clan && !own && id === "itachi") { P(L, "The Uchiha who are left have stopped looking for him. One of them left a jar of plums on your step.", "g"); }
+  if (w.clan && !own && id === "itachi") { P(L, "The Uchiha who are left do not want revenge for the death of Itachi. One of them left a jar of plums on your step.", "g"); }
   else P(L, w.say, "g");
-  if (own) c.clanStanding = cl((c.clanStanding || 0) + 12); if (w.vid && w.vid !== c.village) rememberVillage(c, w.vid, c.name + " dealt with somebody they had been looking for", 6); if (c.rogue) c.infamy = Math.max(0, (c.infamy || 0) - 3); else c.standing = cl(c.standing + 5); const g = rr(20000, 90000); c.ryo += g; c.thanked = (c.thanked || 0) + 1;
+  if (own) c.clanStanding = cl((c.clanStanding || 0) + 12); if (w.vid && w.vid !== c.village) rememberVillage(c, w.vid, c.name + " dealt with somebody they had been looking for", 6); if (c.rogue) c.infamy = Math.max(0, (c.infamy || 0) - 3); else c.standing = cl(c.standing + 5); const g = rr(20000, 90000); c.ryo += g;
 }

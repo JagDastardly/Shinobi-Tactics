@@ -1,4 +1,8 @@
 /* What a finished fight changes */
+import { overBounty } from "../world/wanted.js";
+import { moved } from "../core/mind.js";
+import { heard } from "../systems/book.js";
+import { commandOf } from "../world/figures.js";
 import { sigOf, witness } from "../systems/shown.js";
 import { ask } from "../systems/registry.js";
 import { hidden } from "../data/looks.js";
@@ -7,27 +11,26 @@ import { spoils } from "../systems/spoils.js";
 import { challenged } from "../systems/register.js";
 import { provingDone, stairFoe, stairLevel } from "../systems/proving.js";
 import { chuninFought } from "../systems/exams.js";
-import { BEASTS, VILLAGES } from "../data/villages.js";
-import { MOVES } from "../data/jutsu.js";
+import { BEASTS, VILLAGES, tailed } from "../data/villages.js";
+import "../data/jutsu.js";
 import { NAMED, TT, eraOf, freshName, killFeat, killNamed, newsItem, setClanHead } from "../data/shinobi.js";
-import { TERROR, canBurnVillage, champsLeft, hasDestructive, isDead, namedVillage, news } from "../world/named.js";
+import { hasDefected, TERROR, canBurnVillage, champsLeft, hasDestructive, isDead, namedVillage, news } from "../world/named.js";
 import { namedAge, summitReport, lvlOf } from "../world/calendar.js";
 import { summitLive } from "../law/summit.js";
 import { isAkatsukiId, namedRank, vaultAdmit, vaultResolve } from "../law/vault.js";
 import { ironNations } from "../law/scales.js";
 import { chron, missionStake } from "../world/chronicle.js";
 import { landPayMult } from "../world/lands.js";
-import { akaLeader, clearName } from "../world/organisations.js";
+import { akaLeader, clearName } from "../world/organizations.js";
 import { injure } from "../life/wholelife.js";
 import { battleFront } from "../war/warroom.js";
 import { beatenOffer } from "../clans/clanwar.js";
 import { addTitle, buildLine, cap, handOverSeat, kageOrdinal, kageWordFor, namedName } from "../world/kagelines.js";
 import { focusFoe, joinList, knockFoeOut, liveFoes, lowerName } from "../war/greatwars.js";
-import { claimBeast, homeName, revealBeast, vName2 } from "../world/incidents.js";
+import { homeName, revealBeast, vName2 } from "../world/incidents.js";
 import { initVillage } from "../world/village.js";
-import { ANBU_OPS } from "../data/changelog.js";
 import { P, STAT_KEYS, cl, learn, money, pick, power, randName, roll, rr } from "../core/helpers.js";
-import { copyable, eyeBattle, vNameOf, wayFinish, wayTick } from "../powers/eyes.js";
+import { eyeBattle, vNameOf, wayFinish, wayTick } from "../powers/eyes.js";
 import { madaraBeat, madaraTick } from "../story/madara.js";
 import { fieldDuelResult } from "../war/field.js";
 import { patrolPick } from "../adventure/patrol.js";
@@ -38,7 +41,7 @@ import { door } from "../core/growth.js";
 import { raidDone } from "../clans/realm.js";
 import { battleNote } from "../systems/nature.js";
 import { fromFight, scrollFrom } from "../systems/practice.js";
-import { lucky, unlucky } from "../core/luck.js";
+import { unlucky } from "../core/luck.js";
 import { act as doAffair } from "../systems/affairs.js";
 import { holds } from "../systems/nindo.js";
 import { deadly } from "./battle.js";
@@ -47,13 +50,16 @@ import { fallen, dies, ownBeaten } from "../systems/cellScenes.js";
 import { fought, warm, wrong } from "../systems/cell.js";
 import { circle } from "../systems/party.js";
 import { beaten } from "../systems/beaten.js";
+import { firstName } from "../core/text.js";
 
 /* the teammates who were there for it */
 const hereWith = (c, b) => { const n = b.units ? b.units.filter((u) => u.team === "p" && !u.hero).map((u) => u.name) : b.ally ? [b.ally.n] : []; return circle(c).map((m) => m.p).filter((p) => n.includes(p.name)); };
 export function finishBattle(game) {
   const { finishBattle, bt, commit, spend, availableJutsu, die, endWar, setModal, startBattle, removeFromRoll,
-    ATROCITIES, V, stageInvestiture, killedBy, finishExam, setQuest, setC, setBt } = game;
+    V, stageInvestiture, killedBy, finishExam, setQuest, setC, setBt } = game;
   const b = bt; const ctx = b.ctx;
+  /* a bloodline that asks for temper: every third fight in which it is used leaves something behind */
+  if (b.temper && ctx.type !== "proving") commit((c, L) => { c.heat = (c.heat || 0) + 1; if (c.heat % 3) return; const k = roll(60) ? "kind" : "wait"; moved(c, k, -0.8, "You used the power of your family in several fights"); if (c.heat === 3) P(L, "You have used the power of your family in three fights now, and you get angry faster than before. Under Inner Mind you can work against it.", "n"); });
   if (ctx.type === "proving") {
     commit((c, L) => { provingDone(c, L, b); });
     const up = ctx.kind === "stair" && b.win ? ctx.n + 1 : null;
@@ -77,13 +83,13 @@ export function finishBattle(game) {
         c.ryo += pay; c.wins += 1; if (!alive1 && !away) c.kills += 1;
         const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(2, 4));
         c.health = cl(c.health - rr(3, 12));
-        if (ctx.type === "mission") { const here = hereWith(c, b), hurt = here.filter((p) => b.units && b.units.some((u) => u.name === p.name && u.down)); if (here.length && ctx.story && roll(hurt.length ? 34 : ["A", "S"].includes(ctx.key) ? 6 : 0)) fallen(c, L, pick(hurt.length ? hurt : here), ctx.story.t, "job"); c.missions += 1; if (ctx.key === "S") c.sMissions += 1; c.standing = cl(c.standing + (ctx.key === "S" ? 16 : ctx.key === "A" ? 11 : ctx.key === "B" ? 7 : 4)); if (ctx.story && ctx.story.stake) missionStake(c, L, ctx.story, true); }
+        if (ctx.type === "mission") { const here = hereWith(c, b), hurt = here.filter((p) => b.units && b.units.some((u) => u.name === p.name && u.down)); ask("studentsCame", c, L, here, hurt, true); if (here.length && ctx.story && roll(hurt.length ? 34 : ["A", "S"].includes(ctx.key) ? 6 : 0)) fallen(c, L, pick(hurt.length ? hurt : here), ctx.story.t, "job"); c.missions += 1; if (ctx.key === "S") c.sMissions += 1; c.standing = cl(c.standing + (ctx.key === "S" ? 16 : ctx.key === "A" ? 11 : ctx.key === "B" ? 7 : 4)); if (ctx.story && ctx.story.stake) missionStake(c, L, ctx.story, true); }
         else {
           const inf = ctx.key === "High" ? 22 : ctx.key === "Mid" ? 12 : 5; c.infamy = cl(c.infamy + (hidden(c.look) ? Math.ceil(inf * 0.6) : inf)); if (hidden(c.look)) P(L, "Nobody at the place where it happened saw your face, because you wore the ANBU mask.", "n");
           /* the work gets into the paper whether you want it there or not */
           if (roll(55)) newsItem(c, pick([
-            "A " + String(ctx.key).toLowerCase() + "-risk contract in the " + ((VILLAGES.find((v) => v.id === c.village) || {}).land || "border country") + " ended with no witnesses.",
-            "Somebody has been taking work no village would sign off on. The description matches a name in the book" + (c.epithet ? ": they are saying " + c.epithet + "." : "."),
+            "There has been a killing in the " + ((VILLAGES.find((v) => v.id === c.village) || {}).land || "border country") + ", and nobody is left who could say who did it.",
+            "Somebody takes jobs that no village would give out. The description fits a page in the Bingo Book" + (c.epithet ? ": " + c.epithet + "." : "."),
             (c.epithet ? cap(c.epithet) : "A missing-nin") + " has been placed at the scene. The bounty has not been raised yet.",
           ]), "BINGO BOOK");
         }
@@ -101,14 +107,14 @@ export function finishBattle(game) {
         P(L, ctx.beastId
           ? ctx.story.t + ": failed. " + b.e.name + " was stronger than the seal, threw you through a rock wall and got away. It is still free. −" + d + " health."
           : ctx.story.t + ": failed. " + (b.how === "lost" ? questSaid(b) + "." : b.e.name + pick([" beat you, left you on the ground and walked away.", " beat you, and did not stay to kill you.", " broke through your guard twice and got away before help came.", " was stronger than you. You crawled as far as the road, where somebody found you."])) + " −" + d + " health. It will not look good in your file.", "b");
-        if (unlucky(c, 24)) { const al = hereWith(c, b); if (al.length) fallen(c, L, pick(al), ctx.story.t, "lost"); }
+        ask("studentsCame", c, L, hereWith(c, b), [], false); if (unlucky(c, 24)) { const al = hereWith(c, b); if (al.length) fallen(c, L, pick(al), ctx.story.t, "lost"); }
         if (ctx.type === "mission" && ctx.story && ctx.story.stake) missionStake(c, L, ctx.story, false);
         if (d >= 32 && unlucky(c, 22)) injure(c, L, "It happened on " + ctx.story.t + ".");
         if (c.health <= 0) die(c, L, "was killed in the field");
       }
     }
     if (ctx.contract) ask("contractFought", c, L, b);
-    if (ctx.caseQ) ask("caseFought", c, L, b, ctx); else if (ctx.type === "mission" && ctx.story && ctx.story.t) { c.jobs = { ...(c.jobs || {}), ["s:" + ctx.story.t]: c.year }; }
+    if (ctx.caseQ) ask("caseFought", c, L, b, ctx); else if (["mission", "crime"].includes(ctx.type) && ctx.story && ctx.story.t) { c.jobs = { ...(c.jobs || {}), ["s:" + ctx.story.t]: c.year }; }
     if (ctx.type === "mission" && ctx.story) c.jobNow = { t: ctx.story.t, r: ctx.key, pl: (ctx.caseQ || {}).pl, foe: b.e && b.e.name };
     if (ctx.type === "war" && c.war && ctx.headDuel) {
       spend(c); c.war.intel = false;
@@ -185,14 +191,13 @@ export function finishBattle(game) {
         P(L, b.e.name + " falls on the front line. Momentum " + c.war.momentum + "%.", "g");
         if (ctx.boss) {
           c.defeated.push(b.e.name);
-          const bossId = ctx.id || eraOf(c).bosses[c.war.stage];
-          killNamed(c, bossId, L, "was cut down by " + c.name + " in " + c.war.name);
-          killFeat(c, L, bossId);
-          const sig = NAMED[eraOf(c).bosses[c.war.stage]] ? NAMED[eraOf(c).bosses[c.war.stage]].sig : null;
+          const lords = commandOf(c), bossId = ctx.id || null;
+          if (bossId) { killNamed(c, bossId, L, "was cut down by " + c.name + " in " + c.war.name); killFeat(c, L, bossId); }
+          const sig = NAMED[bossId] ? NAMED[bossId].sig : null, left = lords.filter((x) => !isDead(c, x)).length;
           if (sig && c.canonId) learn(c, L, sig);
           c.war.stage += 1;
-          if (c.war.stage >= eraOf(c).bosses.length) { c.war.momentum = 100; c.war.contribution += 10; addTitle(c, "Ended " + c.war.name); P(L, "You beat the last of them. The war is over, and you ended it.", "e"); endWar(c, L); }
-          else P(L, "You beat one of their commanders, and their army is falling back. There is one more to beat.", "e");
+          if (!left) { c.war.momentum = 100; c.war.ended = c.year; if (c.greatWar && c.war.great) c.greatWar.ended = c.year; c.war.contribution += 10; addTitle(c, "Ended " + c.war.name); P(L, "You beat " + (lords.length ? "the last of them" : b.e.name) + ". The war is over, and you ended it.", "e"); endWar(c, L); }
+          else P(L, "You beat one of their commanders, and their army is falling back. There " + (left === 1 ? "is one more of them." : "are " + left + " more of them."), "e");
         }
         if (ctx.champion) {
           c.defeated.push(b.e.name); addTitle(c, "Beat " + b.e.name);
@@ -201,7 +206,7 @@ export function finishBattle(game) {
           /* that is one fewer champion they have, which is the whole point of answering one */
           if (ctx.champU && tgt && tgt.champRoster) tgt.champRoster.gen = tgt.champRoster.gen.filter((x) => x.u !== ctx.champU);
           const f4 = tgt && tgt.champRoster ? champsLeft(c, tgt) : -1;
-          if (f4 === 0) P(L, "You killed the last person whom " + (tgt ? tgt.name : "they") + " could send after you.", "e");
+          if (f4 === 0) P(L, "You killed the last person " + (tgt ? tgt.name : "they") + " could send after you.", "e");
         }
       } else {
         c.war.momentum = cl(c.war.momentum - (ctx.boss ? 20 : 10));
@@ -218,14 +223,14 @@ export function finishBattle(game) {
         c.wins += 1; c.standing = cl(c.standing + 14);
         c.ryo += rr(120000, 420000);
         addTitle(c, "Answered " + (b2 ? b2.targetName : "the attack"));
-        P(L, "You put " + b.e.name + " in front of the cameras. The whole country saw it.", "e");
-        newsItem(c, c.name + " intercepted " + b.e.name + " leaving " + (b2 ? b2.targetName : "the attack") + " and put them on the ground. It was broadcast live.", "WAR", true);
+        P(L, "You beat " + b.e.name + " in the middle of the street, and hundreds of people saw it.", "e");
+        newsItem(c, c.name + " stopped " + b.e.name + " after " + (b2 ? "the attack on " + b2.targetName : "the attack") + " and won the fight. Hundreds of people saw it.", "WAR", true);
         beaten(c, L, { id: ctx.id, how: "was killed by " + c.name + " leaving " + (b2 ? b2.targetName : "an attack") + ", on a day the whole country was watching" });
         if (c.world && c.world.stability && b2) c.world.stability[b2.vid] = cl((c.world.stability[b2.vid] || 50) + 8);
       } else {
         const d = rr(25, 50); c.health = cl(c.health - d); c.standing = cl(c.standing - 5);
-        P(L, b.e.name + " left you on " + (b2 ? b2.site : "the road") + " and walked on. The whole country saw it. −" + d + " health.", "b");
-        newsItem(c, c.name + " tried to intercept " + b.e.name + " and was left in the road. " + (b2 ? b2.org : "They") + " did not stop moving.", "WAR", true);
+        P(L, b.e.name + " left you lying on the ground and went away. The whole country saw it. −" + d + " health.", "b");
+        newsItem(c, c.name + " tried to stop " + b.e.name + " after the attack, and lost the fight. " + (b2 ? b2.org : "The attackers") + " got away.", "WAR", true);
         if (c.health <= 0) die(c, L, "was killed by " + b.e.name + " on the day of " + (b2 ? b2.targetName : "the attack"));
       }
       if (c.broadcast) c.broadcast = null;
@@ -273,11 +278,11 @@ export function finishBattle(game) {
     if (holds(c, "life") && c.kills > kills0 && !deadly(ctx)) c.kills = kills0;
     if (b.yielded) { const lost = Math.min(120000, Math.round((c.ryo || 0) * 0.25)); c.ryo -= lost; if (c.rogue) c.infamy = cl(c.infamy - 4); else c.standing = cl(c.standing - 6); c.yields = (c.yields || 0) + 1; P(L, "You surrendered to " + b.e.name + ". " + (lost ? money(lost) + " of yours went with them. " : "") + "By the evening everybody in the district had heard about it.", "b"); }
     /* the Sharingan is fed in fights: the near-deaths, the first kill, the ones you lose and live */
-    eyeBattle(c, L, b, kills0); ask("eyeSpoils", c, b, kills0);
+    eyeBattle(c, L, b, kills0); ask("eyeSpoils", c, b, kills0, L);
     wayTick(c, L);
     madaraTick(c, L);
     /* what they did, seen from the front: systems/shown.js */
-    witness(c, L, b); if (c.copyMark) { const n = c.copyMark; delete c.copyMark; if (c.copyNin && [25, 100, 500, 1000].includes(n)) { addTitle(c, "Copy Ninja of " + n); newsItem(c, c.name + " is credited with " + n + " copied techniques. The Bingo Book entry now reads: do not let him see it twice.", "BINGO BOOK", true); } }
+    witness(c, L, b); if (c.copyMark) { const n = c.copyMark; delete c.copyMark; if (c.copyNin && [25, 100, 500, 1000].includes(n)) { addTitle(c, "Copy Ninja of " + n); newsItem(c, c.name + " is said to have copied " + n + " techniques. The Bingo Book of three villages warns people not to use the same technique twice against somebody who can do that.", "BINGO BOOK", true); } }
     if (ctx.type === "canon") {
       spend(c);
       const m = CANON_MISSIONS.find((x) => x.id === ctx.id);
@@ -313,7 +318,7 @@ export function finishBattle(game) {
         const d = rr(20, 45); c.health = cl(c.health - d); c.standing = cl(c.standing - 6);
         c.canonRun = null;
         P(L, m.t + ", you were pulled out of it. " + b.e.name + " beat you, but the mission is still open. −" + d + " health.", "b");
-        if (unlucky(c, 24)) { const al = hereWith(c, b); if (al.length) fallen(c, L, pick(al), m.t, "lost"); }
+        ask("studentsCame", c, L, hereWith(c, b), [], false); if (unlucky(c, 24)) { const al = hereWith(c, b); if (al.length) fallen(c, L, pick(al), m.t, "lost"); }
         if (c.health <= 0) die(c, L, "was killed during " + m.t);
       }
     }
@@ -325,13 +330,13 @@ export function finishBattle(game) {
         const d2 = rr(25, 55); c.health = cl(c.health - d2);
         c.descent = null;
         P(L, "You could not get past all of the guards. −" + d2 + " health.", "b");
-        newsItem(c, cap(v.name) + " has held. The thing that came down is gone and the casualty lists are being read out in three countries.", "WAR", true);
+        newsItem(c, cap(v.name) + " was attacked from the sky, and has won. The names of the dead are being read out in three countries.", "WAR", true);
         if (c.health <= 0) die(c, L, "was brought down over " + v.name);
       } else {
         const STAGES = [
-          { n: "the gate", next: "jonin", line: "The gate detail is finished. The jonin are coming across the rooftops now, in threes." },
-          { n: "the jonin", next: "kage", line: "Forty of them and you are still standing where you landed. The Kage is already on the Kage's office." },
-          { n: "the Kage", next: null, line: "The hat is on the ground. The rest of the village is still behind it." },
+          { n: "the gate", next: "jonin", line: "You have beaten the guards at the gate. The Jonin are coming over the roofs now, in groups of three." },
+          { n: "the Jonin", next: "kage", line: "You have beaten forty Jonin. The Kage is standing on the roof of the office." },
+          { n: "the Kage", next: null, line: "The Kage is dead. There is nobody left who could defend the village." },
         ];
         const st = STAGES[stage] || STAGES[2];
         c.kills += rr(6, 30);
@@ -342,17 +347,17 @@ export function finishBattle(game) {
           P(L, st.line, "e");
           setTimeout(() => startBattle(st.next === "kage" ? "kage" : "hunter",
             { type: "descent", vid: ctx.vid, stage: stage + 1 }, 0,
-            st.next === "kage" ? (c.kages[ctx.vid] && c.kages[ctx.vid].name ? c.kages[ctx.vid].name + " came down from the Kage's office to meet you." : "The Kage came down from the Kage's office to meet you.")
-              : "The rooftops are full of them."), 140);
+            st.next === "kage" ? (c.kages[ctx.vid] && c.kages[ctx.vid].name ? c.kages[ctx.vid].name + " has come down to fight you." : "The Kage has come down to fight you.")
+              : "There are Jonin on all the roofs."), 140);
         } else {
           c.descent = null;
           addTitle(c, "Came down on " + v.name);
           if (!c.razed.includes(v.name)) c.razed.push(v.name);
           c.ryo += rr(400000, 1200000);
-          P(L, st.line + " " + v.name + " does not exist as a village any more. It took one afternoon.", "e");
-          newsItem(c, cap(v.name) + " HAS FALLEN TO ONE PERSON. It has never happened before. The remaining Kage are meeting inside the week.", "WAR", true);
+          P(L, st.line + " " + v.name + " does not exist anymore. It took you one afternoon.", "e"); ask("villageGone", c, L, ctx.vid, "you");
+          newsItem(c, cap(v.name) + " has been destroyed by one single attacker. The other Kage will meet this week and decide what to do.", "WAR", true);
           if (c.news[0]) c.news[0].kage = true;
-          newsItem(c, "Every village has recalled its people. Whatever came down on " + v.name + " is described the same way by every witness, and none of them think it was a shinobi.", "THE COURTS", true);
+          newsItem(c, "Every village has called its people home. The witnesses from " + v.name + " all describe the same attacker, and none of them believes that it was a shinobi.", "THE COURTS", true);
         }
       }
     }
@@ -365,12 +370,12 @@ export function finishBattle(game) {
         const d2 = rr(30, 60); c.health = cl(c.health - d2);
         c.warpath = null;
         P(L, v.name + " did not fall. The remaining Kage have not offered to surrender. −" + d2 + " health.", "b");
-        newsItem(c, v.name + " has held against the declaration. The war goes on elsewhere.", "WAR", true);
+        newsItem(c, v.name + " has beaten off the attack. The other villages are still in danger.", "WAR", true);
         if (c.health <= 0) die(c, L, "was brought down over " + v.name + " during the war on the five nations");
       } else {
         const STAGES = [
-          { n: "the gate", next: "jonin", line: "The gate at " + v.name + " is finished. The jonin are coming now." },
-          { n: "the jonin", next: "kage", line: v.name + "'s jonin corps is spent. Only the Kage is left." },
+          { n: "the gate", next: "jonin", line: "The gate at " + v.name + " is finished. The Jonin are coming now." },
+          { n: "the Jonin", next: "kage", line: "You have beaten the Jonin of " + v.name + ". Only the Kage is left." },
           { n: "the Kage", next: null, line: "The hat is on the ground." },
         ];
         const st = STAGES[stage] || STAGES[2];
@@ -383,7 +388,7 @@ export function finishBattle(game) {
           setTimeout(() => startBattle(st.next === "kage" ? "kage" : "hunter",
             { type: "warpath", vid: ctx.vid, stage: stage + 1, queue }, 0,
             st.next === "kage" ? (c.kages[ctx.vid] && c.kages[ctx.vid].name ? c.kages[ctx.vid].name + " came off the Kage's office to meet you." : "The Kage came down to meet you.")
-              : "The rooftops are full of them."), 140);
+              : "There are Jonin on all the roofs."), 140);
         } else {
           const kn = c.kages[ctx.vid] ? c.kages[ctx.vid].named : null;
           if (kn && NAMED[kn]) { sigOf(c, L, kn); killNamed(c, kn, L, "was killed by " + c.name + " when " + v.name + " fell in the war on the five nations"); killFeat(c, L, kn); }
@@ -391,8 +396,8 @@ export function finishBattle(game) {
           if (!c.destroyed.includes(v.name)) c.destroyed.push(v.name);
           c.ryo += rr(500000, 1500000);
           addTitle(c, "Ended " + v.name);
-          P(L, st.line + " " + v.name + " does not exist as a village any more. " + (queue.length ? "There are " + queue.length + " more to go." : "You have destroyed every hidden village there was."), "e");
-          newsItem(c, cap(v.name) + " HAS FALLEN IN THE WAR ON THE FIVE NATIONS. " + (queue.length ? "The remaining Kage are calling for a summit that may not happen in time." : "Every hidden village that has ever stood is gone. There is no precedent for what happens now."), "WAR", true);
+          P(L, st.line + " " + v.name + " does not exist anymore. " + (queue.length ? (queue.length === 1 ? "One village is left." : queue.length + " villages are left.") : "You have destroyed every hidden village."), "e"); ask("villageGone", c, L, ctx.vid, "you");
+          newsItem(c, cap(v.name) + " has been destroyed. " + (queue.length ? "The other Kage want to meet, and do not know whether they have enough time for it." : "There are no hidden villages anymore."), "WAR", true);
           if (queue.length) {
             const nextVid = queue[0];
             const nv = VILLAGES.find((x) => x.id === nextVid) || {};
@@ -402,8 +407,7 @@ export function finishBattle(game) {
           } else {
             c.warpath = null;
             addTitle(c, "Ended the Age of Shinobi");
-            c.wonWarpath = true;
-            newsItem(c, "THE FIVE GREAT NATIONS ARE GONE. There is no council left to convene, no Kage left to summon it, and no army left to send.", "THE COURTS", true);
+            newsItem(c, "None of the five great villages exists anymore. There is no Kage, no council and no army that could do anything about it.", "THE COURTS", true);
           }
         }
       }
@@ -413,7 +417,7 @@ export function finishBattle(game) {
       const e = (c.booked || []).find((x) => x.name === ctx.name);
       if (e) {
         if (b.win) {
-          c.wins += 1; c.ryo += e.bounty || 0; if (ownBeaten(c, e.name, ctx.mode !== "capture")) P(L, "You had known " + e.name.split(" ")[0] + " well, and now you have arrested them.", "n");
+          c.wins += 1; c.ryo += e.bounty || 0; if (ownBeaten(c, e.name, ctx.mode !== "capture")) P(L, "You had known " + firstName(e.name) + " well, and now you have arrested them.", "n");
           if (ctx.mode === "capture") {
             e.captured = true;
             vaultAdmit(c, L, { name: e.name, named: e.named, from: e.from, rank: e.rank, pw: e.pw, age: e.age, crime: e.warrant === "protect" ? "protective detention" : e.why, kage: e.kage, ring: e.warrant === "protect" ? 0 : undefined });
@@ -451,11 +455,11 @@ export function finishBattle(game) {
       if (ak) {
         if (b.win) {
           if (ctx.mode === "strike") {
-            killNamed(c, ctx.foe, L, "was killed in the cave by a member of their own organisation"); killFeat(c, L, ctx.foe);
+            killNamed(c, ctx.foe, L, "was killed in the cave by a member of their own organization"); killFeat(c, L, ctx.foe);
             ak.order = null; ak.leads = true; ak.aim = "beasts";
             addTitle(c, "Leader of the Akatsuki");
-            chron(c, { cat: "outlaws", line: c.name, big: true, txt: c.name + " kills the leader of the Akatsuki in the cave and takes the organisation." });
-            newsItem(c, "The Akatsuki has a new leader. Nobody outside the organisation knows the face.", "BINGO BOOK", true);
+            chron(c, { cat: "outlaws", line: c.name, big: true, txt: c.name + " kills the leader of the Akatsuki in the cave and takes the organization." });
+            newsItem(c, "The Akatsuki has a new leader. Nobody outside the organization knows the face.", "BINGO BOOK", true);
             P(L, "You beat the leader, and the others accept you. You lead the Akatsuki now.", "e");
           } else {
             ak.order = null; const ld = akaLeader(c); if (ld.id) ak.trust[ld.id] = cl((ak.trust[ld.id] || 20) + 10);
@@ -463,8 +467,8 @@ export function finishBattle(game) {
           }
         } else {
           const d = rr(25, 45); c.health = cl(c.health - d);
-          c.exAkatsuki = { ring: ak.ring, left: c.year }; c.akatsuki = null;
-          P(L, "You lost, and they took the ring from you. You are not a member of the Akatsuki any more, but you are alive. −" + d + " health.", "b");
+          ask("akaLeft", c, "beaten"); c.exAkatsuki.came = c.year;
+          P(L, "You lost, and they took the ring from you. You are not a member of the Akatsuki anymore, but you are alive. −" + d + " health.", "b");
           if (c.health <= 0) die(c, L, "was killed by the Akatsuki");
         }
       }
@@ -502,7 +506,7 @@ export function finishBattle(game) {
           I.trust[ctx.nation] = cl((I.trust[ctx.nation] || 0) + 3);
           ironNations(c).forEach((v) => { if (v !== ctx.nation) I.trust[v] = cl((I.trust[v] || 0) + 2); });
           addTitle(c, "Enforced the Scales by hand");
-          P(L, "You walked into " + vName2(ctx.nation) + " past the guard whom they had sent, and read the ruling aloud at their gate. They agreed to obey it.", "e");
+          P(L, "You walked into " + vName2(ctx.nation) + " past the guard they had sent, and read the ruling aloud at their gate. They agreed to obey it.", "e");
           newsItem(c, "The Arbiter of the Iron Scales enforced a ruling against " + vName2(ctx.nation) + " in person, at its own gate. " + vName2(ctx.nation) + " has complied.", "THE COURTS", true);
         } else {
           const d = rr(20, 42); c.health = cl(c.health - d);
@@ -528,18 +532,18 @@ export function finishBattle(game) {
           bn.executed = (bn.executed || 0) + 1;
           bn.fear = cl((bn.fear || 0) + rr(8, 16));
           bn.fair = cl((bn.fair == null ? 50 : bn.fair) + (cs2 && cs2.truth ? rr(0, 4) : -rr(4, 10)));
-          bn.precedents = (bn.precedents || []).concat([{ y: c.year, txt: ctx.name + " answered the charge by the old way, and did not answer it." }]).slice(-40);
+          bn.precedents = (bn.precedents || []).concat([{ y: c.year, txt: ctx.name + " asked for a trial by combat, and lost it." }]).slice(-40);
           P(L, ctx.name + " lost the duel, and by the old custom that proves the charge.", "b");
-          newsItem(c, "A charge in " + homeName(c) + " was answered by trial by combat. " + ctx.name + " is dead and " + c.name + " is the one who is not.", "THE COURTS", true);
-          if (cs2 && !cs2.truth) P(L, "It was found out afterwards that they had been innocent.", "b");
+          newsItem(c, ctx.name + " asked for a trial by combat in " + homeName(c) + ", and was killed by the judge, " + c.name + ".", "THE COURTS", true);
+          if (cs2 && !cs2.truth) P(L, "It was found out afterward that they had been innocent.", "b");
         } else {
           bn.acquitted = (bn.acquitted || 0) + 1;
           bn.fair = cl((bn.fair == null ? 50 : bn.fair) + rr(1, 5));
           c.standing = cl(c.standing - rr(6, 14));
           const d = rr(20, 44); c.health = cl(c.health - d);
-          bn.precedents = (bn.precedents || []).concat([{ y: c.year, txt: ctx.name + " answered the charge by the old way, and answered it." }]).slice(-40);
+          bn.precedents = (bn.precedents || []).concat([{ y: c.year, txt: ctx.name + " asked for a trial by combat, and won it." }]).slice(-40);
           P(L, "You lost the duel. By the old custom that proves that " + ctx.name + " is innocent. −" + d + " health.", "b");
-          newsItem(c, ctx.name + " has been cleared by trial by combat in " + homeName(c) + ", having beaten the bench that listed them. The old way is being discussed again in four other villages.", "THE COURTS", true);
+          newsItem(c, ctx.name + " asked for a trial by combat in " + homeName(c) + ", beat the judge, and is free. In other villages people are asking whether this old custom should still be allowed.", "THE COURTS", true);
           if (c.health <= 0) die(c, L, "was killed in a trial by combat they had ordered themselves");
         }
       }
@@ -556,6 +560,10 @@ export function finishBattle(game) {
           bn.incoming = null;
           P(L, nm + " attacked the judges to take revenge, and was killed.", "e");
           newsItem(c, nm + ", struck from " + homeName(c) + "'s roll by its own court, was killed inside its borders by " + c.name + ".", "OBITUARIES");
+        } else if (b.fled) {
+          const d = rr(4, 12); c.health = cl(c.health - d); bn.incoming = null; c.standing = cl(c.standing - 4);
+          P(L, "You got away from " + nm + ", who had come to take revenge on the judges. −" + d + " health.", "b");
+          if (c.health <= 0) die(c, L, "died of the wounds from a fight against " + nm);
         } else {
           const d = rr(22, 48); c.health = cl(c.health - d);
           bn.incoming = null;
@@ -570,7 +578,7 @@ export function finishBattle(game) {
       if (b.win) {
         const bd = BEASTS.find((x) => x.id === ctx.beast);
         c.kills += 1; c.infamy = cl(c.infamy + 22); c.ryo += rr(300000, 700000);
-        if (c.akatsuki && !(bd && (c.akatsuki.taken || []).some((t) => t.startsWith(bd.tails + "-")))) c.akatsuki.taken = (c.akatsuki.taken || []).concat([bd ? bd.tails + "-Tails (" + bd.name + ", " + vNameOf(ctx.vid || bd.v) + ")" : "a beast"]);
+        if (c.akatsuki && !(bd && (c.akatsuki.taken || []).some((t) => t.startsWith(bd.tails + "-")))) c.akatsuki.taken = (c.akatsuki.taken || []).concat([bd ? tailed(bd.tails) + " (" + bd.name + ", " + vNameOf(ctx.vid || bd.v) + ")" : "a beast"]);
         if (bd && c.world) {
           c.world.akTaken = (c.world.akTaken || []).concat([bd.id]).filter((x, i, a) => a.indexOf(x) === i);
           if (c.world.akTaken.length >= 9) {
@@ -581,41 +589,18 @@ export function finishBattle(game) {
             newsItem(c, "That is " + c.world.akTaken.length + " of the nine gone.", "THE BEASTS", c.world.akTaken.length >= 6);
           }
         }
-        addTitle(c, "Took the " + (bd ? bd.tails + "-Tails" : "beast"));
+        addTitle(c, "Took the " + (bd ? tailed(bd.tails) + "" : "beast"));
         if (c.world && c.world.hosts && bd) { const h = c.world.hosts[bd.id]; if (h && !h.you) { h.alive = false; } }
         P(L, "The host is dead, and the beast is sealed in a jar. Your partner has not said a word for two days.", "e");
-        newsItem(c, "A jinchuriki has been taken. The " + (bd ? bd.tails + "-Tails" : "beast") + " is gone and the village it belonged to is not saying which one it was.", "THE BEASTS", true);
+        newsItem(c, "A jinchuriki has been taken. The " + (bd ? tailed(bd.tails) + "" : "beast") + " is gone and the village it belonged to is not saying which one it was.", "THE BEASTS", true);
       } else {
         const d = rr(25, 50); c.health = cl(c.health - d);
         P(L, "The host was much stronger than you had been told. Your partner got you out. −" + d + " health.", "b");
         if (c.health <= 0) die(c, L, "was killed trying to take a jinchuriki");
       }
     }
-    if (ctx.type === "atrocity") {
-      spend(c);
-      const a = ATROCITIES.find((x) => x.id === ctx.id);
-      if (b.win) {
-        const pay = rr(a.pay[0], a.pay[1]);
-        if (pay) c.ryo += pay;
-        c.infamy = cl(c.infamy + a.inf);
-        c.bingo = c.infamy > 80 ? "S" : c.infamy > 55 ? "A" : c.infamy > 30 ? "B" : "C";
-        c.kills += rr(1, 6);
-        c.darkDeeds = (c.darkDeeds || 0) + (a.dark ? 2 : 1);
-        if (a.id === "orphan") { c.cell = (c.cell || 0) + rr(2, 5); P(L, "You took " + rr(4, 9) + " children. In ten years nobody will be able to prove that you did it.", "e"); }
-        if (a.id === "hostage") { c.leverage = true; P(L, "You are holding somebody's family in a place that nobody knows. That village has to be polite to you now.", "e"); }
-        if (a.id === "frame") { const other = pick(VILLAGES.filter((v) => v.id !== c.village)); if (c.world && c.world.stability) c.world.stability[other.id] = cl((c.world.stability[other.id] || 50) - rr(10, 20)); P(L, "You did it in the colors of " + other.name + ". Two countries are blaming each other for it, and nobody suspects you.", "e"); }
-        P(L, a.n + ": done." + (pay ? " +" + money(pay) : "") + " Infamy " + c.infamy + ".", a.dark ? "b" : "g");
-        newsItem(c, pick([
-          "Something was done in the " + (VILLAGES.find((v) => v.id === c.village) || { land: "border country" }).land + " this week that the villages are not describing in detail.",
-          "A missing-nin is being blamed for " + a.n.toLowerCase() + ". The bounty has been raised and the description is vague.",
-        ]), "BINGO BOOK", a.dark);
-        if (a.dark) { c.health = cl(c.health - rr(2, 6)); P(L, "You could not sleep for a while afterwards.", "b"); }
-      } else {
-        const d = rr(18, 42); c.health = cl(c.health - d); c.infamy = cl(c.infamy + 6);
-        P(L, "It went wrong, and somebody saw your face. −" + d + " health, and they can describe you.", "b");
-        if (c.health <= 0) die(c, L, "was killed doing something the histories will not name");
-      }
-    }
+    /* secret work for ANBU, and what a missing-nin lives from: systems/ops.js */
+    if (ctx.type === "op") { spend(c); ask("opFought", c, L, b, ctx, die); }
     if (ctx.type === "clanwar") { spend(c); if (ctx.kind === "end" || ctx.kind === "hold") ask("ruinFought", c, L, b, ctx.kind); else raidDone(c, L, b); }
     if (ctx.type === "clanchallenge") {
       spend(c);
@@ -629,22 +614,6 @@ export function finishBattle(game) {
         P(L, b.e.name + " beat you in front of your whole clan.", "b");
       }
     }
-    if (ctx.type === "anbu") {
-      spend(c);
-      const op = ANBU_OPS.find((x) => x.id === ctx.op);
-      if (b.win) {
-        const pay = rr(op.pay[0], op.pay[1]);
-        c.ryo += pay; c.anbu.missions += op.ms; c.kills += rr(1, 3); c.wins += 1; c.missions += 1;
-        c.standing = cl(c.standing + op.rep); c.health = cl(c.health - rr(4, 14));
-        const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(2, 4));
-        P(L, op.n + ": done. There is no record of it, and there never will be. +" + money(pay), "g");
-        if (op.dark) { P(L, "You could not sleep for a while afterwards.", "b"); c.health = cl(c.health - rr(2, 6)); }
-      } else {
-        const d = rr(20, 45); c.health = cl(c.health - d); c.standing = cl(c.standing - 5);
-        P(L, op.n + ": failed. You got out alive, and the village says that it does not know you. −" + d + " health.", "b");
-        if (c.health <= 0) die(c, L, "was killed on an operation that officially never happened");
-      }
-    }
     if (ctx.type === "terror") {
       spend(c);
       const tg = TERROR.find((x) => x.id === ctx.tid); const v = VILLAGES.find((x) => x.id === ctx.vid);
@@ -653,9 +622,9 @@ export function finishBattle(game) {
         c.infamy = cl(c.infamy + tg.inf); c.bingo = c.infamy > 80 ? "S" : c.infamy > 55 ? "A" : c.infamy > 30 ? "B" : "C";
         c.kills += rr(1, 4); c.wins += 1; c.health = cl(c.health - rr(4, 14));
         const pay = rr(tg.pay[0], tg.pay[1]); if (pay) c.ryo += pay;
-        if (!c.titles.includes(tg.t + " of " + v.name)) addTitle(c, tg.t + " of " + v.name);
+        if (!c.titles.includes(tg.t + " of " + v.name)) addTitle(c, tg.t + " of " + v.name); if (tg.id === "academy") ask("school", c, v.id, -32, "It was burned down");
         P(L, tg.n + ": done. " + v.name + " is still standing, but it has been badly damaged." + (pay ? " +" + money(pay) : ""), "e");
-        P(L, v.name + " damage is now " + c.vdamage[ctx.vid] + "%. They have fewer defenders now.", "b");
+        P(L, v.name + " is damaged to " + c.vdamage[ctx.vid] + " of 100. The more it is damaged, the fewer defenders it has.", "n"); ask("struck", c, L, ctx.vid, tg.id);
       } else {
         const d = rr(20, 42); c.health = cl(c.health - d); c.infamy = cl(c.infamy + 8);
         P(L, "The strike on " + v.name + " failed. They knew you were coming. -" + d + " health.", "b");
@@ -669,8 +638,8 @@ export function finishBattle(game) {
         const live = alive1 ? Math.round(bt2.pay * 0.25) : 0; c.ryo += bt2.pay + live; if (!alive1) c.kills += 1; c.wins += 1; c.health = cl(c.health - rr(4, 14));
         if (c.rogue) c.infamy = cl(c.infamy + 8); else c.standing = cl(c.standing + 6);
         const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(1, 4));
-        c.bounties = c.bounties.filter((x, i2) => i2 !== ctx.i);
-        P(L, bt2.name + " was brought in. " + bt2.rank + "-rank, formerly of " + bt2.from + ". +" + money(bt2.pay) + (live ? ", and " + money(live) + " more for alive" : ""), "g");
+        c.bounties = c.bounties.filter((x, i2) => i2 !== ctx.i); overBounty(c, bt2, alive1 ? "taken" : "dead");
+        P(L, (alive1 ? "You brought " + bt2.name + " in alive" : "You killed " + bt2.name) + ", and got the bounty of " + money(bt2.pay) + (live ? ", and " + money(live) + " more because " + firstName(bt2.name) + " is alive" : "") + ".", "g");
       } else {
         const d = rr(15, 35); c.health = cl(c.health - d);
         P(L, bt2.name + " got away, and you were hurt. -" + d + " health.", "b");
@@ -689,8 +658,8 @@ export function finishBattle(game) {
           if (!c.extinct.includes(ctx.clan)) c.extinct.push(ctx.clan);
           c.broken = c.broken.filter((x) => x !== ctx.clan);
           addTitle(c, "Ended the " + ctx.clan);
-          P(L, "You killed the last of them. The " + ctx.clan + " do not exist any more.", "e");
-          newsItem(c, "The " + ctx.clan + " clan is extinct. " + c.name + " hunted the last of them down over " + rr(2, 6) + " years.", "OBITUARIES", true);
+          P(L, "You killed the last of them. The " + ctx.clan + " do not exist anymore.", "e");
+          newsItem(c, "The " + ctx.clan + " clan does not exist anymore. " + c.name + " has killed the last of them.", "OBITUARIES", true);
         } else {
           P(L, "You killed another group of the " + ctx.clan + ". " + (3 - c.hunted[ctx.clan]) + " more groups are still in hiding.", "g");
         }
@@ -806,12 +775,12 @@ export function finishBattle(game) {
           const loot = rr(900000, 2600000); c.ryo += loot;
           c.destroyed.push(v.name); addTitle(c, "Destroyer of " + v.name);
           c.infamy = 100; c.standing = 0;
-          P(L, v.name + " has fallen. The Kage is dead and the Kage's office is burning, and the other four villages have joined together against you. +" + money(loot), "e");
+          P(L, v.name + " has fallen. The Kage is dead and the Kage's office is burning, and the other four villages have joined together against you. +" + money(loot), "e"); ask("villageGone", c, L, ctx.vid, "stormed");
           const kn = c.kages[ctx.vid] ? c.kages[ctx.vid].named : null;
           if (kn && NAMED[kn]) { if (!c.defeated.includes(NAMED[kn].name)) c.defeated.push(NAMED[kn].name); sigOf(c, L, kn); killNamed(c, kn, L, "was killed by " + c.name + " defending " + v.name); killFeat(c, L, kn); }
           else c.defeated.push(c.kages[ctx.vid].name);
           if (!c.canRaze.includes(ctx.vid)) c.canRaze.push(ctx.vid);
-          if (canBurnVillage(c)) P(L, "Nobody is defending it any more. With " + (hasDestructive(c) ? "your nature" : "Fury") + " you could burn what is left.", "b");
+          if (canBurnVillage(c)) P(L, "Nobody is defending it anymore. With " + (hasDestructive(c) ? "your nature" : "Fury") + " you could burn what is left.", "b");
           c.raid = null;
         } else P(L, b.e.name + " was killed. Nobody has ever got this far into " + v.name + " before.", "g");
       } else {
@@ -823,6 +792,7 @@ export function finishBattle(game) {
     if (ctx.type === "named") {
       spend(c);
       const nm = NAMED[ctx.id];
+      heard(c, L, { id: ctx.id, n: nm.name, vid: namedVillage(ctx.id), lvl: lvlOf(c, ctx.id), st: hasDefected(c, ctx.id) ? "rogue" : "free" }, ctx.duel ? "duel" : !b.win ? "lost" : c.captureThem ? "take" : "kill"); delete c.bookHow;
       if (b.win) {
         if (c.captureThem) {
           c.captureThem = false; c.wins += 1;
@@ -858,9 +828,13 @@ export function finishBattle(game) {
         c.health = cl(c.health - rr(5, 18));
         P(L, nm.name + " is dead, and will be taken out of the Bingo Book. +" + money(pay), "e");
         if (c.canonId) sigOf(c, L, ctx.id); if (ask1) beaten(c, L, { id: ctx.id, how: "was killed in a duel with " + killedBy(c) });
+      } else if (b.fled) {
+        const d = rr(4, 12); c.health = cl(c.health - d); if (!c.rogue) c.standing = cl(c.standing - 2);
+        P(L, "You broke off the fight against " + nm.name + " and got away. −" + d + " health.", "n");
+        if (c.health <= 0) die(c, L, "died of the wounds from a fight against " + nm.name);
       } else {
         const d = rr(25, 50); c.health = cl(c.health - d);
-        P(L, nm.name + " beat you and let you live." + " -" + d + " health.", "b");
+        P(L, nm.name + " beat you and let you live. −" + d + " health.", "b");
         if (c.health <= 0) die(c, L, "was killed by " + nm.name);
       }
     }
@@ -868,6 +842,7 @@ export function finishBattle(game) {
       if (c.field && !c.field.done) {
         const site = c.field.site;
         fieldDuelResult(c, L, b.win, ctx.id, b.e.name, "was killed by " + c.name + " in the middle of the battle at " + site);
+        if (ctx.foe && b.win) { c.kills = Math.max(0, c.kills - 1); c.wins = Math.max(0, c.wins - 1); } /* your nemesis: systems/bitter.js says what becomes of them */
         if (!b.win && !b.fled) { const d = rr(10, 24); c.health = cl(c.health - d); P(L, "-" + d + " health.", "b"); if (c.health <= 0) die(c, L, "was killed in single combat with " + b.e.name + " at " + site); }
         if (c.war && c.war.momentum <= 0) endWar(c, L);
       }
@@ -915,19 +890,19 @@ export function finishBattle(game) {
           if (b.fled) P(L, "You broke it off and got away. " + H.tgt + " knows your face now.", "b");
           else { const d = rr(22, 42); c.health = cl(c.health - d); P(L, b.e.name + " beat you, and you got away. −" + d + " health.", "b"); }
           c.infamy = cl(c.infamy + 4);
-          newsItem(c, H.tgt + (H.kind === "group" ? " fought off " : " survived an attempt by ") + killedBy(c) + "." + ((H.beat || []).length ? " " + joinList(H.beat) + " did not." : ""), "BINGO BOOK", H.stages.some((x) => stageLvl(x) >= 85));
+          newsItem(c, killedBy(c) + " attacked " + H.tgt + " and had to flee." + ((H.beat || []).length ? " " + joinList(H.beat) + ((H.beat || []).length === 1 ? " was" : " were") + " killed." : ""), "BINGO BOOK", H.stages.some((x) => stageLvl(x) >= 85));
           if (c.health <= 0) die(c, L, "was killed going after " + H.tgt);
         }
       }
     }
-    if (c.alive !== false) spoils(c, L, b);
+    if (c.alive !== false) { spoils(c, L, b); ask("fightOver", c, L, b, { die }); }
     if (ctx.type === "chunin") chuninFought(c, b.win);
     if (ctx.type === "exam") {
       const q = ctx.quest;
       const passes = q.passes + (b.win ? 1 : 0);
       P(L, b.win ? "You won your match." : "You lost your match.", b.win ? "g" : "b");
       if (q.step + 1 >= q.steps.length) finishExam(c, L, q.kind, passes, q.steps.length);
-      else setTimeout(() => setQuest({ ...q, step: q.step + 1, passes }), 60);
+      else setTimeout(() => setQuest({ ...q, step: q.step + 1, passes, did: (q.did || []).concat([[q.steps[q.step].n, b.win]]) }), 60);
     }
   });
   setTimeout(() => setC((prev) => (prev && prev.killFlash ? { ...prev, killFlash: null } : prev)), 3400);

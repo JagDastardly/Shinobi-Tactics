@@ -45,7 +45,7 @@ function give(c, L, k, x) {
 EVENTS.forEach((E) => scenes({ ["kidway:" + E.id]: { head: "YOUR CHILD", t: (c, s, p) => say(E.t, p), d: (c, s, p) => say(E.d, p),
   a: (c, s, p) => E.o.map((o, i) => ({ t: say(o.t, p), s: note(c, p, o), e: (c2, L, s2, q) => {
     const yes = roll(listens(c2, q, o.w)), u = upOf(q); if (o.w === wayNow(c2)) leanTo(q, o.l, 1);
-    if (yes) { leanTo(q, o.l, 2); bond(q, 4); give(c2, L, q, o.x); P(L, say(o.y, q), "g"); if (LATER[E.id] && (!LATER[E.id][2] || LATER[E.id][2].includes(i))) (u.later = u.later || []).push(E.id); if (o.hurt && roll(o.hurt)) hurtKid(c2, L, q, F(q) + " was injured while practicing."); }
+    if (yes) { leanTo(q, o.l, 2); bond(q, 4); give(c2, L, q, o.x); P(L, say(o.y, q), "g"); if (LATER[E.id] && (!LATER[E.id][2] || LATER[E.id][2].includes(i))) (u.later = u.later || []).push(E.id); if (E.id === "scroll" && o.w === "safe") u.scroll = c2.year; if (o.hurt && roll(o.hurt)) hurtKid(c2, L, q, F(q) + " was injured while practicing."); }
     else { leanTo(q, E.nl, 2); bond(q, -3); if (E.nx) give(c2, L, q, E.nx); P(L, F(q) + " did not listen to you. " + say(E.no, q), "n"); if (E.nh && roll(E.nh)) hurtKid(c2, L, q, F(q) + " was injured because of it."); } } })) } }));
 
 /* a technique that a child of 16 could have worked out alone: an easy one of a release they were born with, or one that needs no release */
@@ -66,6 +66,8 @@ onYear("teaching", (c, L) => {
   /* about every second year something happens to one of them */
   const free = l.filter((k) => !(upOf(k).at > c.year - 2)); if (free.length && roll(60)) { const k = free[rr(0, free.length - 1)], u = upOf(k), seen = u.saw || (u.saw = []), can = EVENTS.filter((E) => k.age >= E.a[0] && k.age <= E.a[1] && !seen.includes(E.id) && (!E.at || E.at.includes(c.village))); if (can.length) { const E = can[rr(0, can.length - 1)]; if (queueScene(c, "kidway:" + E.id, { name: k.name })) { seen.push(E.id); u.at = c.year; } } }
 });
+/* what was locked away until they are grown up */
+onYear("a scroll that was promised", (c, L) => { (c.kids || []).forEach((k) => { const u = k.up || {}; if (!u.scroll || k.dead || k.estranged || k.age < 18) return; const a = k.age - (c.year - u.scroll); u.scroll = null; teachKid(c, k, rr(4, 7)); bond(k, 8); P(L, say("{n} is grown up now, and you gave {him} the scroll that you had locked away when {he} was " + a + ". {He} had asked about it every year. It took {him} one winter to learn what is written in it, and {he} has become much stronger.", k), "e"); }); });
 /* years later, when they are grown up */
 onYear("what they did as children", (c, L) => { (c.kids || []).forEach((k) => { const l = (k.up || {}).later; if (!l || !l.length || k.dead || k.age < 26 || !roll(9)) return; const id = l.shift(), [t, n] = LATER[id]; c.standing = cl(c.standing + n); P(L, say(t, k), "e"); }); });
 

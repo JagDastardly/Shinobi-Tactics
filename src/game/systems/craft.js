@@ -46,7 +46,7 @@ recipes({
 });
 
 /* a good blade outlives the person who bought it */
-onHeir("the armoury", (old, nc) => {
+onHeir("the armory", (old, nc) => {
   const all = Object.values(old.gear || {}).filter(Boolean).concat(old.bag || []).filter((g) => g.slot && (g.legend || ["fine", "master", "legend"].includes(g.q) || (g.rank || 0) >= 4)).slice(0, 8);
   nc.bag = all.map((g) => ({ ...clone(g), q: g.q || "plain", from: g.from || old.name }));
   nc.mats = Object.fromEntries(Object.entries(old.mats || {}).map(([k, n]) => [k, Math.ceil(n / 2)]));

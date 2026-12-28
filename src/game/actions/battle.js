@@ -1,6 +1,7 @@
 /* Between the game and a fight: who you are, who they are, what is in your pockets.
    The rules of the fight itself are in combat/, and combat/fight.js is the way in. */
 
+import { sibsOf } from "../core/kin.js";
 import { lvlOf } from "../world/calendar.js";
 import { personFor } from "../combat/foes.js";
 import { ENEMIES, NAMED, eraOf } from "../data/shinobi.js";
@@ -8,7 +9,7 @@ import { homeOf, homes } from "../world/homes.js";
 import { STORIES } from "../data/lore.js";
 import { ask } from "../systems/registry.js";
 import { grade } from "../core/grades.js";
-import { pick, cl, clone, givenName, power, roll, rr } from "../core/helpers.js";
+import { pick, cl, clone, power, roll, rr, clanName } from "../core/helpers.js";
 import { HAND_SEALS, enemyFighter, playerFighter, sealSeqFor } from "../battle/engine.jsx";
 import { FORMS } from "../battle/forms.js";
 import { begin, step } from "../combat/fight.js";
@@ -21,12 +22,12 @@ import { faceFor, lookOfLife } from "../ui/figures.js";
 import { canRest } from "../ui/eyeArt.js";
 import { kgMoves } from "../clans/founding.js";
 import { holds } from "../systems/nindo.js";
-import { PERFECTS, filled, practise, quality, remembers, stepOf } from "../core/seals.js";
+import { PERFECTS, filled, practice, quality, remembers, stepLine, stepOf } from "../core/seals.js";
 
 export const EASE = { easy: ["Gentle", 0.86, "Opponents are weaker. For when you came for the story."], std: ["Standard", 1, "As written."], hard: ["Unforgiving", 1.12, "Opponents are stronger. Read them, or lose."] };
 
 /* fights somebody goes into meaning to kill. Every other win is as many dead as the person who won it wants */
-const DEADLY = ["anbu", "hit", "raid", "remnant", "terror", "atrocity", "coup", "waytop", "waykage", "warpath", "akaorder", "akhunt", "descent", "clearname"];
+const DEADLY = ["hit", "raid", "remnant", "terror", "coup", "waytop", "waykage", "warpath", "akaorder", "akhunt", "descent", "clearname"];
 export const deadly = (cx) => DEADLY.includes(cx.type) || (cx.type === "named" && !!cx.mean) || (cx.type === "register" && cx.terms === "death") || (cx.type === "feud" && cx.act === "strike") || (cx.type === "war" && !!(cx.decap || cx.kagevkage || cx.headDuel));
 
 const LOWEST = { C: 0.84, B: 0.84, A: 0.91, S: 0.95 };
@@ -37,9 +38,11 @@ export function dangerOf(c, key) {
   const lo = Math.min(...l), hi = Math.max(...l), mid = l.reduce((a, n) => a + n, 0) / l.length - pw; return [grade(lo), grade(hi), mid > 20 ? "far too much for you alone" : mid > 9 ? "dangerous" : mid > -4 ? "a fair fight" : "easy work"];
 }
 export const dangerLine = (c, key) => { const d = dangerOf(c, key); return d ? " Opponents are likely " + (d[0] === d[1] ? "about " + d[0] : d[0] + " to " + d[1]) + ", and you are " + grade(power(c)) + ": " + d[2] + "." : ""; };
+/* the hardest rank of missions that is a fair fight for this person, for the suggestions on the main page: { k, d } */
+export function fairJob(c) { const l = ["S", "A", "B", "C"].filter((k) => c.rank >= (k === "S" || k === "A" ? 4 : k === "B" ? 3 : 2)).map((k) => [k, dangerOf(c, k)]).find(([, d]) => d && ["a fair fight", "easy work"].includes(d[2])); return l ? { k: l[0], d: l[1][2] === "easy work" ? "weaker than you are" : "about as strong as you are" } : { k: "D", d: null }; }
 /* what there is to do besides fighting. If it is about somebody of yours, it is really them */
 function goalOf(c, cx, key) {
-  const q = pickQuest(cx, key, c.year); if (!q || !q.kin) return q; const n = (c.hostage || {}).n, p = [].concat(c.sibling || [], c.kids || []).find((x) => x.name === n);
+  const q = pickQuest(cx, key, c.year); if (!q || !q.kin) return q; const n = (c.hostage || {}).n, p = sibsOf(c).concat(c.kids || []).find((x) => x.name === n);
   return n ? { ...q, n, look: p ? faceFor(c, p) : undefined, young: p && p.age < 13 } : q;
 }
 /* carry: a fighter from the fight before, for fights that follow straight on */
@@ -53,7 +56,7 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   if (holds(c, "life") && !cx.sworn && deadly(cx)) { game.guard("life", () => startBattle({ ...game, c: game.cRef.current }, enemyKey, { ...cx, sworn: true }, adv, opener, forced, carry)); return; }
   if (cx.type === "war" && c.war && c.war.intel) adv = Math.max(adv, 1);
   if (!forced && !NAMED[enemyKey] && cx.type === "war" && c.war && c.war.foeClan) {
-    forced = { name: givenName(roll(50) ? "m" : "f") + " " + c.war.foeClan, title: null };
+    forced = { name: clanName(roll(50) ? "m" : "f", c.war.foeClan), title: null };
   }
   if (cx.lvl) tpl = { ...tpl, lvl: cx.lvl };
   /* the desk does not send somebody on their first B-rank against the worst of what is out there */
@@ -63,6 +66,8 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   /* anybody without a name of their own gets one here, with a family, a nature and techniques that go with how strong they are */
   const abroad = homes(c).filter((v) => ["konoha", "suna", "kiri", "kumo", "iwa"].includes(v)), near = cx.vid || (cx.type === "patrol" || cx.type === "mission" ? pick(abroad.length ? abroad : ["konoha", "suna", "kiri", "kumo", "iwa"]) : null), who = personFor(enemyKey, { ...tpl, lvl: tpl.lvl * scale }, { name: forced && forced.name, village: near, plain: (forced && forced.auto) || cx.type === "chunin" });
   const e = enemyFighter(who.tpl, 1, false, who.name ? { ...(forced || {}), name: who.name } : forced, eraOf(c).hideVillages, enemyKey);
+  if (forced && forced.same) { const k = e.kit.length, f = forced.same; if (f.kit && k) e.kit = f.kit.map((m) => ({ ...m, pow: m.pow ? Math.round(m.pow * e.lvl / Math.max(1, f.lvl || e.lvl)) : m.pow })); if (f.nature) e.nature = f.nature; if (f.traits) e.traits = f.traits.slice(); who.traits = null; who.special = f.special; }
+  if (forced && forced.look) e.lookData = forced.look; if (forced && forced.saw) e.knows = forced.saw;
   if (who.traits && who.traits.length) e.traits = who.traits; if (who.tpl.rated) e.rated = who.tpl.rated; if (who.special) e.special = who.special;
   /* what is on their headband, and whether they have put a scratch through it */
   { const h = homeOf(c, enemyKey, cx, near, e.name); e.band = h.band; e.cut = h.cut; }
@@ -71,10 +76,11 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   { const rests = canRest(c); p.lookData = lookOfLife({ ...c, look: { ...(c.look || {}), eyesOn: undefined } }, !rests); if (rests) { p.lookAwake = lookOfLife(c, true); p.eyeMoves = c.myClan && c.clan === c.myClan.name && c.myClan.kg ? kgMoves(c.myClan.kg).map((m) => m.name) : []; } }
   if (cx.type === "proving") p.hp = p.max;
   if (carry) { p.hp = Math.min(p.max, Math.round(carry.hp + p.max * 0.33)); p.ck = Math.min(p.ckMax, Math.round(carry.ck + p.ckMax * 0.5)); }
-  const close = ["anbu", "terror", "raid"].includes(cx.type);
+  const close = ["op", "terror", "raid"].includes(cx.type);
   const lines = [];
   if (opener) lines.push({ t: opener, k: adv > 0 ? "g" : adv < 0 ? "b" : "n" });
   lines.push({ t: e.name + ": " + e.title + ". " + e.desc, k: "e" });
+  if (e.knows) lines.push({ t: e.name + " has fought you before and has prepared for " + e.knows + ".", k: "b" });
   if (close) lines.push({ t: "You are already on top of each other. No room for long-range work.", k: "n" });
   if (p.hp < p.max * 0.9 && cx.type !== "proving") lines.push({ t: "You came into this hurt, at " + Math.round(p.hp) + " of " + p.max + " health.", k: "b" });
   setQuest(null);
@@ -167,17 +173,18 @@ export function answerSealQTE(game, pickedId) {
 
 /* one of your turns. `move` is a technique or { kind: guard | focus | kai | release | together | call | range } */
 export function act(game, move0, itemId, hand) {
-  let move = move0, qteAcc = hand ? hand.acc : undefined;
+  let move = move0, qteAcc = hand ? hand.acc : undefined, up = ""; /* up: this technique has just become easier */
   if (move && move.full > 0 && game.bt && !game.bt.over) {
     const nm = move.base || move.name, { c: who, setC: put } = game; if (qteAcc === undefined) qteAcc = quality(who, move);
     if (hand && hand.gift === "thrift") move = { ...move, cost: Math.round((move.cost || 0) * 0.67) };
-    if ((move.cost || 0) <= game.bt.p.ck) put((p0) => { if (!p0) return p0; const n = { ...p0 }; const up = practise(n, nm, hand && hand.clean ? 2 : 1); if (up) n.sealUp = { n: nm, s: up }; return n; });
+    if ((move.cost || 0) <= game.bt.p.ck) { const k = hand && hand.clean ? 2 : 1; up = stepLine(nm, practice({ ...who }, nm, k)); put((p0) => { if (!p0) return p0; const n = { ...p0 }; practice(n, nm, k); return n; }); }
     if (stepOf(who, nm) >= 4) move = { ...move, sealed: true };
   }
   const { bt, setTsukuFx, setBt, c, ITEM_DEF, setC, evadeCost } = game;
   if (!bt || bt.over || (!move && !itemId)) return;
-  if (bt.mode === "grid") { gridCast(game, move, qteAcc, hand); return; }
+  if (bt.mode === "grid") { gridCast(game, move, qteAcc, hand, up); return; }
   const b = clone(bt); const { p, e } = b; if (hand && hand.gift) { b.perfect = (b.perfect || 0) + 1; if (hand.gift === "quick") p.fx.quick = Math.max(p.fx.quick || 0, 2); }
+  if (up) b.log.push({ t: up, k: "g" });
   const cheats = c.cheats || {};
   const env = { god: cheats.god, oneShot: cheats.oneShot, extra: (x) => souls(game, x) };
   /* the moon, in the middle of a fight: anyone short of a legend is simply asleep */
@@ -209,9 +216,9 @@ export function act(game, move0, itemId, hand) {
 export const beastOf = (c) => (c.summon ? "One of the " + String(c.summon).split(" of ")[0].toLowerCase() : "Something with too many teeth");
 
 /* the same technique, aimed at a tile. bt.pend is where */
-function gridCast(game, move, acc, hand) {
+function gridCast(game, move, acc, hand, up) {
   const { bt, setBt, c, evadeCost, setTsukuFx } = game; const b = Grid.openGrid(bt); const at = b.pend || { x: b.p.x, y: b.p.y }; b.pend = null; b.fx = []; if (hand && hand.gift) { b.perfect = (b.perfect || 0) + 1; if (hand.gift === "quick") b.p.fx.quick = Math.max(b.p.fx.quick || 0, 2); }
-  if (b.active !== "hero") return;
+  if (b.active !== "hero") return; if (up) b.log.push({ t: up, k: "g" });
   if (move.name === "Infinite Tsukuyomi" && b.p.ck >= (move.cost || 0) && b.e.lvl < 100) {
     setTsukuFx(Date.now()); setTimeout(() => setTsukuFx(null), 4300); b.p.ck -= move.cost || 0;
     b.log.push({ t: "The moon turns red. Everybody looks up, and nobody looks down again.", k: "e" }); b.units.forEach((u) => { if (u.team === "e") u.gone = true; }); Grid.judge(b); setBt(b); return;
@@ -257,7 +264,7 @@ function gridFlee(game) {
   if (!game.leaving && holds(c, "comrades") && bt.units.some((q) => q.team === "p" && q.down && !q.bound && !q.hero && !q.ghost && q.id !== bt.p.carry && (c.team || []).some((t) => t.name === q.name && t.alive))) { game.guard("comrades", () => gridFlee({ ...game, leaving: true, c: game.cRef.current })); return; } const b = Grid.openGrid(bt), u = b.p; b.fx = []; if (b.active !== "hero" || b.acted) return;
   if (u.fx.pin > 0) { b.log.push({ t: "You turn to run, and your feet do not come with you.", k: "b" }); setBt(b); return; }
   const edge = u.x === 0 || u.y === 0 || u.x === b.w - 1 || u.y === b.h - 1; const close = Math.min(...Grid.team(b, "e").map((q) => Math.abs(q.x - u.x) + Math.abs(q.y - u.y)));
-  if (roll(edge ? (close > 1 ? 100 : 80) : cl(12 + c.stats.spd * 0.4 + close * 6, 10, 75))) { b.over = true; b.win = false; b.fled = true; b.active = null; b.leftBehind = b.units.filter((q) => q.team === "p" && q.down && !q.bound && !q.hero && q.id !== u.carry).map((q) => q.name); if (u.carry) b.brought = (b.units.find((q) => q.id === u.carry) || {}).name; b.log.push({ t: "You are over the edge of it and gone before they have turned round. The fight is over, for now.", k: "n" }); }
+  if (roll(edge ? (close > 1 ? 100 : 80) : cl(12 + c.stats.spd * 0.4 + close * 6, 10, 75))) { b.over = true; b.win = false; b.fled = true; b.active = null; b.leftBehind = b.units.filter((q) => q.team === "p" && q.down && !q.bound && !q.hero && q.id !== u.carry).map((q) => q.name); if (u.carry) b.brought = (b.units.find((q) => q.id === u.carry) || {}).name; b.log.push({ t: "You are over the edge of it and gone before they have turned around. The fight is over, for now.", k: "n" }); }
   else { b.acted = true; b.log.push({ t: "You look for a way out, and they are standing in it.", k: "b" }); Grid.float(b, u, "NO WAY OUT", "word"); }
   setBt(b);
 }

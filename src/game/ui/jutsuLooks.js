@@ -1,6 +1,24 @@
 /* Looks given by hand, for techniques whose names do not say it or which would otherwise look like each other.
-   name: [material, form or -, colour or -, second colour]. Anything left out is worked out in jutsuFx.js */
+   name: [material, form or -, color or -, second color]. Anything left out is worked out in jutsuFx.js */
 const L = `
+Tongue Catch|thread|-|#d96a7a
+Deep Croak|sound|orb|#8fa35a
+Mouthful of Oil|mud|-|#c9973a|#e6c26a
+Venom Bite|poison|serpent|#7fae5a
+Shed Skin|light|serpent|#e6ead0
+Stare of the Snake|mind|serpent|#b3a83a
+Claws Out|blade|hand|#f2e6d0
+Land on Your Feet|wind|-|#e6d6b8
+Blue Cat Fire|fire|-|#4f8fd9|#a9dcf5
+Without a Sound|wind|wings|#8b9096
+Night Cry|sound|wings|#5a6490
+Storm of Feathers|wind|needles|#e9e2d2
+Ears Up|wind|-|#c9a877
+Antler Charge|fist|boar|#bd8a52
+Rest of the Forest|wood|tree|#7fae6a
+Slippery Skin|water|-|#f0c8c2
+Grow It Back|light|hand|#f0a6b4
+Salamander's Breath|poison|wave|#9a6fc0
 Let It Pass|smoke|-|#b4aebc
 Nobody in the Room|smoke|-|#6b6474
 Heavy Blood|poison|-|#8f1f24
@@ -97,7 +115,7 @@ Butcher's Cleaver|blade|blade|#8b8078
 Twin Rising Blades|blade|needles|#dfe8ee
 Kubikiribocho Cleave|blade|blade|#6b7a86
 Severing Wire|thread|cage|#dfe6f2
-Samurai Sabre Storm|light|needles|#bfe6ff
+Samurai Saber Storm|light|needles|#bfe6ff
 Silent Killing|smoke|blade|#5a6470
 Water Style: Hiding in Mist|smoke|-|#cfe4ee
 Water Style: Water Mirror|water|orb
@@ -253,7 +271,7 @@ White Cut|light|blade|#ffffff
 White Storm|light|blade|#e6ecff
 Silver Tooth|lightning|wolf|#dfe8ee
 Monkey Staff|wood|spear|#3a3040
-Theatre of Knives|thread|needles|#c6d0d8
+Theater of Knives|thread|needles|#c6d0d8
 Hidden Compartment|thread|mask|#b98f60
 Thousand Threads|thread|cage
 Web Line|thread|-
@@ -273,7 +291,7 @@ Fire Style: Phoenix Flower|fire|crow
 Chidori|lightning|crow
 Lightning Style: Lightning Blade|lightning|hawk
 `;
-/* a colour that is only for one or two of them */
+/* a color that is only for one or two of them */
 const BLOOD = "mind";
 export const LOOKS_OF = {};
 L.trim().split("\n").forEach((l) => { const [n, el, form, c, c2] = l.split("|"); LOOKS_OF[n] = { ...(el && el !== "-" ? { el: el === "blood" ? BLOOD : el } : {}), form: form && form !== "-" ? form : "none", ...(c && c !== "-" ? { c } : {}), ...(c2 ? { c2 } : {}) }; });

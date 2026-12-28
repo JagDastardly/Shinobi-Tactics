@@ -1,6 +1,6 @@
 /* screens/scroll */
 import React from "react";
-import { SERIF, T, THEME } from "../core/theme.js";
+import { SERIF, T, THEME, inkOf } from "../core/theme.js";
 import { IRON } from "../law/scales.js";
 import { villageExists } from "../world/kagelines.js";
 import { CAT_COL } from "../world/news.js";
@@ -14,7 +14,7 @@ import { grade } from "../core/grades.js";
 import { TimeBar } from "../ui/timebar.jsx";
 
 export function scrollScreen(game) {
-  const { ui, c, owner, setModal, taps, setTaps, setOwner, accent, pw, V, ironTaps, openIron, acts, ripple, feedRef,
+  const { ui, c, owner, ownerTap, setModal, accent, pw, V, ironTaps, openIron, acts, ripple, feedRef,
     feed, recent, ageUp, skin } = game;
   return (ui === "scroll" && (() => {
     const arc = (r2, v, col, w2) => {
@@ -37,7 +37,7 @@ export function scrollScreen(game) {
 
         {/* the band: everything the old header said, in one strip */}
         <div className="sc-band">
-          <button className="sc-sigil" onClick={() => { if (owner) { setModal("owner"); return; } const n = taps + 1; setTaps(n); if (n >= 5) { setOwner(true); setModal("owner"); } }}
+          <button className="sc-sigil" onClick={() => { ownerTap(); }}
             aria-label="Vitals" style={{ color: accent }}>
             <svg viewBox="0 0 100 100" width="62" height="62">
               <circle cx="50" cy="50" r="46" fill="none" stroke={T.line} strokeWidth="3" />
@@ -62,7 +62,7 @@ export function scrollScreen(game) {
           <div className="sc-year" style={{ userSelect: "none" }}
             onClick={() => { const now = Date.now(), tp = ironTaps.current; tp.n = now - tp.t < 700 ? tp.n + 1 : 1; tp.t = now; if (tp.n >= 3) { tp.n = 0; openIron(); } }}>
             <div style={{ fontFamily: SERIF, fontSize: 26, lineHeight: 1, color: T.text }}>
-              {c.iron && c.iron.seated ? <span title="Tetsu" onClick={(e) => { e.stopPropagation(); openIron(); }} style={{ color: IRON, fontSize: 14, marginRight: 6, cursor: "pointer", verticalAlign: "middle", opacity: .8 }}>{"\u2696"}</span> : null}
+              {c.iron && c.iron.seated ? <span title="Tetsu" onClick={(e) => { e.stopPropagation(); openIron(); }} style={{ color: inkOf(IRON), fontSize: 14, marginRight: 6, cursor: "pointer", verticalAlign: "middle", opacity: .8 }}>{"\u2696"}</span> : null}
               {c.year}
             </div>
             <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".2em" }}>AH</div>
@@ -92,23 +92,23 @@ export function scrollScreen(game) {
         {/* the record: no card, just the life */}
         <div className="sc-rule">
           <span>THE RECORD</span><span className="sc-hr" />
-          <button onClick={() => setModal("history")} style={{ color: accent }}>all of it →</button>
+          <button onClick={() => setModal("history")} style={{ color: accent }}>Everything</button>
         </div>
         <div ref={feedRef} className="sc-log sl-scroll">{feed(recent)}</div>
 
         {/* one wire story, the rest behind the link */}
         {lead && (
           <>
-            <div className="sc-rule"><span>THE WIRE</span><span className="sc-hr" /><button onClick={() => setModal("news")} style={{ color: accent }}>{c.news.length} stories →</button></div>
+            <div className="sc-rule"><span>THE WIRE</span><span className="sc-hr" /><button onClick={() => setModal("news")} style={{ color: accent }}>{c.news.length} stories</button></div>
             <div className="sc-wire">
-              <div style={{ color: CAT_COL[lead.cat] || T.dim, fontSize: 12, letterSpacing: ".22em" }} className="font-bold mb-1">{lead.cat}</div>
+              <div style={{ color: (CAT_COL[lead.cat] ? inkOf(CAT_COL[lead.cat]) : T.dim), fontSize: 12, letterSpacing: ".22em" }} className="font-bold mb-1">{lead.cat}</div>
               <div style={{ fontFamily: SERIF, fontSize: 15, lineHeight: 1.25 }}>{lead.txt}</div>
             </div>
           </>
         )}
 
         {/* the body, as columns rather than a stack of bars */}
-        <div className="sc-rule"><span>SHINOBI OVERVIEW</span><span className="sc-hr" /><button data-do="self" onClick={() => setModal("self")} style={{ color: accent }}>skills →</button></div>
+        <div className="sc-rule"><span>SHINOBI OVERVIEW</span><span className="sc-hr" /><button data-do="self" onClick={() => setModal("self")} style={{ color: accent }}>Skills</button></div>
         <StatWeb stats={c.stats} could={Object.fromEntries(STAT_KEYS.map(([k]) => [k, potential(c, k)]))} col={accent} size={340} />
         <TimeBar c={c} />
         <div className="sc-vitals">

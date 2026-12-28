@@ -10,7 +10,7 @@ const has = (c, id) => (c.traits || []).some((t) => (t.id || t) === id);
 export function earlyOf(c) {
   const why = [], add = (n, t) => why.push([n, t]), d = destinyOf(c); if (has(c, "prodigy")) add(3, "you are a talent that is seen once in a generation"); else if (has(c, "genius")) add(2, "you are a genius");
   else if (c.later && c.age >= 5) add(2, "you learn faster than anybody had expected");
-  if (d >= 90) add(2, "your Destiny is very high"); else if (d >= 75) add(1, "your Destiny is high"); if (c.house && ["dojo", "library", "pond"].some((r) => !(c.house.hurt || {})[r] && roomOf(c, r) >= 2)) add(1, "your family has a good place to train");
+  if (d >= 90) add(2, "you learn much faster than other children"); else if (d >= 75) add(1, "you learn faster than other children"); if (c.house && ["dojo", "library", "pond"].some((r) => !(c.house.hurt || {})[r] && roomOf(c, r) >= 2)) add(1, "your family has a good place to train");
   if (strLevel(c, "arts") >= 4) add(1, "your family is good at teaching"); if ((c.taughtSteps || []).length >= 6) add(1, "a parent has shown you a lot"); if (((ask("villageFx", c) || {}).all || 0) >= 6) add(1, "the schools of your village are good");
   return { n: Math.min(7, why.reduce((a, [n]) => a + n, 0)), why: why.map(([, t]) => t) };
 }

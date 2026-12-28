@@ -1,6 +1,6 @@
 /* Labels on hover, for anything in the game.
    Put data-skill="Rasengan", data-form="sage", data-stat="nin" or data-hint="Title|What it does"
-   on an element and it is labelled: on hover with a mouse, on focus with a keyboard, and on
+   on an element and it is labeled: on hover with a mouse, on focus with a keyboard, and on
    press-and-hold with a finger. Nothing else is needed at the call site. */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SERIF, T, THEME } from "../core/theme.js";

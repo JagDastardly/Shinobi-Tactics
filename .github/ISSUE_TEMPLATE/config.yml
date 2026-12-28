@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How reports are judged
+    url: https://github.com/JagDastardly/Shinobi-Tactics/blob/main/docs/FEEDBACK.md
+    about: What happens with a report, what we know already, and how to report something without an account

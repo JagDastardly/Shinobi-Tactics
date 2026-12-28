@@ -18,6 +18,7 @@ import { pactHolds } from "../war/greatwars.js";
 import { bond } from "./arcs.js";
 import { senseiShare } from "./geninYears.js";
 import { judgedBy, openRing } from "./exams.js";
+import { firstName } from "../core/text.js";
 
 const V = (id) => VILLAGES.find((v) => v.id === id), hash = (a, b) => { let h = 7; for (const x of a + "|" + b) h = Math.imul(h ^ x.charCodeAt(0), 16777619) >>> 0; return h; };
 const clansOf = (c, id) => CLANS.filter((k) => k.v === id && !k.celestial && k.n !== "Civilian-born").map((k) => ({ n: k.n, cares: CLAN_CARES[k.n] || [], s: ((c.realm || {}).k || {})[k.n] ? c.realm.k[k.n].p || 0 : hash(k.n, id) % 50 })).sort((a, b) => b.s - a.s);
@@ -29,7 +30,7 @@ export function beginExam(c) { c.exams = (c.exams || 0) + 1;
   const host = !joint || !away.length || roll(45) ? c.village : away[Math.floor(Math.random() * away.length)], guests = open.filter((v) => v !== host).map((v) => ({ ...side(c, v), bond: bondOf(c, host, v) })).sort((a, b) => (a.v === c.village ? -1 : b.v === c.village ? 1 : hash(a.v, c.year) - hash(b.v, c.year))).slice(0, 5);
   const ex = makeExam({ year: c.year, host: side(c, host), guests, seed: c.year + host + c.name, used: c.examUsed || [] });
   const mates = (c.team || []).filter((t) => t.alive !== false).slice(0, 2).map((t) => ({ name: t.name, ours: true })); while (mates.length < 2) { const g = roll(50) ? "m" : "f"; mates.push({ name: randName(g), g, ours: true, lent: true }); }
-  const [a, b] = mates.map((m) => m.name.split(" ")[0]), fill = (o) => (typeof o === "string" ? (c.sensei && c.sensei.alive !== false ? o : o.replace(/your (own )?sensei/g, "your team")).replace(/\{a\}/g, a).replace(/\{b\}/g, b) : Array.isArray(o) ? o.map(fill) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, x]) => [k, k === "ask" ? x : fill(x)])) : o);
+  const [a, b] = mates.map((m) => firstName(m.name)), fill = (o) => (typeof o === "string" ? (c.sensei && c.sensei.alive !== false ? o : o.replace(/your (own )?sensei/g, "your team")).replace(/\{a\}/g, a).replace(/\{b\}/g, b) : Array.isArray(o) ? o.map(fill) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, x]) => [k, k === "ask" ? x : fill(x)])) : o);
   const st = c.stats, one = (n) => Math.max(0, Math.min(1, (n - 22) / 40)), rivals = ex.guests.filter((v) => v !== c.village), rv = rivals[0] || (host !== c.village ? host : c.village), names = [0, 1].map((i) => { const g = i ? "m" : "f"; return { name: randName(g), g }; });
   c.chunin = { v: 2, stage: "brief", host, y: c.year, seed: hash(c.year + host, c.name) % 9973, ex: fill(ex), ans: [], mates, rivals: { v: rv, names }, prep: 0, know: [], able: Math.round((100 * (one(st.int) + one((st.spd + st.con) / 2) + one(Math.max(st.nin, st.tai, st.gen)))) / 3) / 100, home: host === c.village ? null : { v: c.village, n: V(c.village).name, cares: caresOf(c, c.village) }, teach: c.sensei && c.sensei.alive ? senseiShare(c) : null, by: (c.sensei || {}).name || null, notes: (c.reports || []).slice(-6).map((r) => r.t), score: 0, wins: 0, kind: 0, line: [] };
 }

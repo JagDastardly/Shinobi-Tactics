@@ -2,7 +2,8 @@
    GROUPS sorts the notes in changelog.js by their place in the list. DETAILS is written out in full where a version
    needs more than its notes: { version: [[heading, [[name, what, where or why], ...]], ...] } */
 export const GROUPS = {
-  "22.0": { why: "You could learn a technique, and then there was nothing left to do with it. Villages, exams and people were also more alike than they should be. Now what you practice grows with you, and where you live and whom you know decides more.", New: [0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 24, 28], Changed: [26, 27, 29, 4, 5, 6, 7, 17, 22, 23, 25, 30, 31, 33], Fixed: [32] },
+  "23.0": { why: "Many parts of the game did not know each other. People existed for one event and were never seen again, and things happened without a reason. Now everything begins with something that has happened, and people remember it.", New: [0, 1, 2, 3, 8, 4, 9, 5, 67, 44, 7, 10, 11, 12, 13, 45, 14, 6, 15, 16, 17, 18, 19, 20, 48, 22, 60, 23, 50, 56, 64, 68, 80, 81], Changed: [21, 69, 70, 73, 74, 49, 52, 57, 58, 24, 25, 26, 27, 28, 29, 30, 46, 31, 61, 32, 33, 34, 35, 51, 59, 65, 36, 37, 43, 71, 77, 79, 83], Fixed: [38, 39, 40, 41, 42, 47, 53, 62, 63, 66, 54, 55, 72, 75, 76, 78, 82] },
+  "22.0": { why: "You could learn a technique, and then there was nothing left to do with it. Villages, exams and people were also more alike than they should be. Now what you practice grows with you, and where you live and who you know decides more.", New: [0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 24, 28], Changed: [26, 27, 29, 4, 5, 6, 7, 17, 22, 23, 25, 30, 31, 33], Fixed: [32] },
   "21.1": { why: "You could found a clan late in a life, but you could not begin in one that you had made, or change the world around it.", New: [0, 1, 2, 3], Changed: [4, 5], Fixed: [6] },
   "21.0": { why: "The villages were different on the map, but life in them was the same. Now you can tell where somebody comes from by how they look and what they care about, how you raise a child decides who it becomes, and what happens in the world has a reason that you can look up.", New: [0, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18], Changed: [1, 4, 16, 17, 19, 20, 21, 22, 23] },
   "20.1": { why: "A game that is easier to start and to keep safe, and more time for the people in a life.", New: [0, 1, 2], Changed: [3, 4] },
@@ -24,8 +25,8 @@ export const DETAILS = {
       ["What each clan keeps", "The eight large clans each have a system of their own, and the others share four simpler ones. A clan that you found chooses one.", "Character, Clan"],
       ["Clan goals", "Three to five steps, worked on once a year. Legacy points can count for a year of it.", "Character, Clan"],
       ["Handing over", "You choose who goes on, what the older character does from then on, and what they say to the younger one.", "Character, Relationships, at the bottom"],
-      ["Family tree", "Press a child to see whom it takes after.", "Character, Clan, or the Family window"],
-      ["The end of a clan", "Three won wars, a year in which nothing comes through to them, and a last fight. Then you decide about the people who are left. Your own clan is only in danger after losing just as badly, and never by chance.", "Character, Clan, Clan Relations"],
+      ["Family tree", "Press a child to see who it takes after.", "Character, Clan, or the Family window"],
+      ["The end of a clan", "Three won wars, a year when nothing comes through to them, and a last fight. Then you decide about the people who are left. Your own clan is only in danger after losing just as badly, and never by chance.", "Character, Clan, Clan Relations"],
       ["Hostages", "Children or adults. You can visit them, and there is a mission to bring them home.", "Character, Clan"],
       ["Battlefields", "All of them used to be the same size, which was tight for two full squads. The size goes by how many come with you now. Getting through to the far edge of a large one brings one enemy less.", "Any fight on a battlefield"],
     ]],
@@ -59,7 +60,7 @@ export const DETAILS = {
   "19.0": [
     ["New", [
       ["Paths", "Fifteen of them: the Gates, Sage Mode, the Curse Mark, rare releases, dojutsu and more. Each has steps, a trial with several ways through, and a cost. At least one way never needs a fight.", "Character, Hidden Arts"],
-      ["Destiny modes", "Destiny only decides the rarest powers now: the Rinnegan, the Tenseigan, the Six Paths and the God Tree. For everything else, work matters more.", "Chosen at creation. Shown at the end of the life"],
+      ["Destiny modes", "Destiny only decides the rarest powers now: the Rinnegan, the Tenseigan, the Six Paths and the God Tree. For everything else, work matters more.", "Chosen at creation. Shown when the life ends"],
       ["Family secrets", "People without a bloodline may find a letter, a crest or an old story. Follow it, wait, or leave it buried for good.", "It finds you"],
       ["Teachers", "Retired Kage, hermits, clan elders and missing-nin. Each asks for something first: money, a job, time, proof or a promise.", "Character, Hidden Arts"],
       ["Mangekyo Sharingan", "Amaterasu, Kagutsuchi, Tsukuyomi, both kinds of Kamui, Kotoamatsukami, Ohirume and eight more. How your path ends, what kind of person you are and which powers your parents had all make some more likely. Each power has a second technique for people who have had it for years.", "Character, Hidden Arts"],
@@ -78,8 +79,8 @@ export const DETAILS = {
       ["Effects", "More than forty materials and twenty-two forms. Reduced motion shows only the result.", "In battle"],
     ]],
     ["Changed", [
-      ["Hand seals", "Automatic by default. Practised techniques need fewer seals. If you form them yourself, choose the bonus: stronger, cheaper or harder to interrupt.", "Options, Gameplay"],
-      ["Releases", "Every release has an opening move, a defence, a main attack and a strong finisher, and something it is best at.", "Study Techniques"],
+      ["Hand seals", "Automatic by default. Practiced techniques need fewer seals. If you form them yourself, choose the bonus: stronger, cheaper or harder to interrupt.", "Options, Gameplay"],
+      ["Releases", "Every release has an opening move, a defense, a main attack and a strong finisher, and something it is best at.", "Study Techniques"],
       ["Rare powers and Power Capacity", "A power you cannot carry says so before you begin, not at the end.", "Character, Hidden Arts"],
       ["Names of traits and perks", "Many were hard to understand. What they do has not changed.", "Creation, and Character"],
       ["Extra Power Slot", "It stays with a family for good, as before.", "Creation"],
@@ -102,10 +103,10 @@ export const DETAILS = {
   "18.0": [
     ["New", [
       ["Your squad", "Two teammates and a sensei, each with a role, a nature, a temperament, a Ninja Way they tell you once they trust you, and often a clan. They train, rise in rank and have their own strength.", "Character, Relationships"],
-      ["Trust and Respect", "Trust is whether they like you, and moves with time spent and what you choose. Respect is whether they would follow you, and moves towards how capable you look. Both fade if nobody keeps them up.", "Character, Relationships"],
+      ["Trust and Respect", "Trust is whether they like you, and moves with time spent and what you choose. Respect is whether they would follow you, and moves toward how capable you look. Both fade if nobody keeps them up.", "Character, Relationships"],
       ["Who comes", "Will come, Reluctant or Will not come, with the reason. Somebody reluctant hangs back in a fight. You can insist, and it will cost you.", "The mission board, and Relationships"],
       ["Who goes with you", "Two places, and a third for your sensei while you are new. Anybody in your life who can fight may be asked, and everybody who cannot come says why. Somebody who falls beside you is really at risk, whoever they are.", "The mission board, Relationships, or More"],
-      ["Their techniques", "Somebody brings two to four, by how strong they are. On the field you use them on their turn. In a duel they use the one that suits the opponent best, and a healing technique makes Mend work better.", "Who Goes With You, Techniques"],
+      ["Their techniques", "Somebody brings two to four, by how strong they are. On the field you use them on their turn. In a duel they use the one that suits the opponent best, and a healing technique makes “Heal” work better.", "Who Goes With You, Techniques"],
       ["Teaching a technique", "Show somebody one of yours, if it suits their nature and they can manage it. They keep it for good.", "Their techniques"],
       ["Six things to do about it", "Advise, teach, push, ask what is wrong, make amends, or give them room. Each shows its odds and what it costs.", "Press a teammate"],
       ["Something to live with", "Two people who do not get on, an injury nobody mentioned, reports to the Kage's office, money missing from the box, a clan that wants somebody home, and six more. Nearly half of squads have none of them.", "During a squad's years"],
@@ -149,7 +150,7 @@ export const DETAILS = {
       ["A Guide", "Every word the game uses, explained, with a search box. Pointing at a word shows the same text.", "More"],
       ["Twenty-two new Deeds", "Six are hidden. They show a name and a hint until somebody in the family earns one.", "Chronicle, Deeds of the Age"],
       ["Start at four", "Skip the first years for new lives. They are answered for you and written into your Personal History.", "Options, Gameplay"],
-      ["Accessibility", "Three text sizes. Every window works from a keyboard and is announced to a screen reader. Nothing relies on colour alone.", "Options, Accessibility"],
+      ["Accessibility", "Three text sizes. Every window works from a keyboard and is announced to a screen reader. Nothing relies on color alone.", "Options, Accessibility"],
     ]],
     ["Changed", [
       ["Hidden Arts", "Special and Powers were two windows for the same thing. Bloodlines, tailed beasts, curse marks, Sage Mode and forbidden techniques are together now.", "Character, Hidden Arts"],

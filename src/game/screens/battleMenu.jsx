@@ -16,6 +16,7 @@ import { techSlots } from "../core/slots.js";
 import { ROLES, rolesOf } from "../data/skillRoles.js";
 import { CAT_ORDER, catInfo, catOf } from "../battle/skills.js";
 import { Icon } from "../ui/art.jsx";
+import { Sure } from "../ui/pieces.jsx";
 
 const CAT_ICON = { nin: "jutsu", tai: "train", gen: "powers", sup: "rule", med: "people", form: "live", move: "compass", item: "shop" };
 
@@ -98,8 +99,8 @@ export function BattleMenu({ game }) {
       {p.fx.held > 0 && big("is-kai", () => act({ kind: "kai" }), false, "Break the illusion|Stop your chakra and start it again. About " + kaiChance(p) + "% to work. It uses your turn.", T.epic, "Break free", kaiChance(p) + "%")}
       {c.summon && big("is-call", () => act({ kind: "call" }), !!bt.called || p.ck < callCost, "Call your summons|" + (al && al.up ? "It hits once, hard, and is gone, because somebody is already beside you." : "It stays and fights beside you.") + " Once a fight.", T.gold, "Summon", bt.called ? "already came" : callCost + " chakra")}
       {al && al.up && big("is-pair", () => act({ kind: "together" }), (bt.link || 0) < TOGETHER, pairName(bt) + "|A joint technique with " + al.n + ". It cannot miss, and shakes them badly. It needs four turns side by side first.", T.gold, pairName(bt), (bt.link || 0) < TOGETHER ? bt.link + " of " + TOGETHER : "ready")}
-      <button className="bt-act" onClick={flee} data-hint={"Withdraw|Try to break off. Speed helps, and so do long range and mist. If it fails they hit you on the way."} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft }}>Withdraw</button>
-      {canYield(bt) && <button className="bt-act" data-do="surrender" onClick={surrender} data-hint={"Surrender|Put your hands up. The fight ends, you are not killed, and it costs you money and standing. Some opponents will not accept it."} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft }}>Surrender</button>}
+      <Sure className="bt-act" data-do="flee" onSure={flee} ask="Really withdraw?" data-hint={"Withdraw|Try to break off. Speed helps, and so do long range and mist. If it fails they hit you on the way."} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft }}>Withdraw</Sure>
+      {canYield(bt) && <Sure className="bt-act" data-do="surrender" onSure={surrender} ask="Really surrender?" data-hint={"Surrender|Put your hands up. The fight ends, you are not killed, and it costs you money and standing. Some opponents will not accept it."} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft }}>Surrender</Sure>}
       {owner && <button onClick={() => { const b = clone(bt); b.e.hp = 0; b.over = true; b.win = true; b.log.push({ t: b.e.name + " goes down.", k: "e" }); setBt(b); }} style={{ background: T.panel2, border: "1px solid " + T.epic + "77", color: T.epic }}>◆ Instant win</button>}
     </div>
   );
@@ -114,7 +115,7 @@ export function BattleMenu({ game }) {
   if (p.weaving && btCat !== "item") {
     return (
       <div className="bt-menu">
-        <button className="bt-release" onClick={() => act({ kind: "release" })} style={{ background: "linear-gradient(120deg," + T.gold + "44," + T.panel + ")", border: "1px solid " + T.gold, color: T.text }} data-hint={"Release|" + p.weaving.move.name + ", with a whole turn behind it."}><b>Release {p.weaving.move.name}</b><span style={{ color: T.soft }}>It is formed. Doing anything else lets it go and gives back half the chakra.</span></button>
+        <button className="bt-release" onClick={() => act({ kind: "release" })} style={{ background: "linear-gradient(120deg," + T.gold + "44," + T.panel + ")", border: "1px solid " + T.gold, color: T.text }} data-hint={"Release|" + p.weaving.move.name + " has been prepared for a whole turn, and is half as strong again."}><b>Release {p.weaving.move.name}</b><span style={{ color: T.soft }}>It is formed. Doing anything else lets it go and gives back half the chakra.</span></button>
         {ally}{bar}
         {items.length > 0 && !ban("item") && <button className="bt-act" style={{ marginTop: 8, width: "100%", minHeight: 42, borderRadius: 10, background: T.panel2, border: "1px solid " + T.line, color: T.text }} onClick={() => setBtCat("item")}>Use an item and keep it formed</button>}
       </div>
@@ -140,10 +141,10 @@ export function BattleMenu({ game }) {
     return (
       <div className="bt-menu">
         <SealSwitch mode={sealMode} set={setSealMode} />
-        <div className="bt-lab" style={{ color: T.dim }}>{picked.length ? "QUICK SKILLS" : "BEST RIGHT NOW"}</div>
+        <div className="bt-lab" style={{ color: T.text }}>{picked.length ? "Quick Skills" : "Best Right Now"}</div>
         <div className="bt-grid">{quick.map((m) => skill(m))}</div>
         {bar}
-        <div className="bt-lab" style={{ color: T.dim, marginTop: 12 }}>CHOOSE A SKILL</div>
+        <div className="bt-lab" style={{ color: T.text, marginTop: 12 }}>Choose a Skill</div>
         <div className="bt-cats">
           {cats.filter((x) => x.list.length || ["nin", "gen", "sup"].includes(x.k)).map((x) => cat({ ...x, count: x.list.length, off: !x.list.length }))}
           {forms.length > 0 && cat({ k: "form", n: "Transform", d: "States you hold, and pay for.", count: forms.length })}

@@ -24,7 +24,7 @@ export const HOUSES = {
 };
 /* the furniture that goes with a house. In the same words as HOUSES, because it can be read next to it */
 export const ROOMS = {
-  wood: ["Mats and Paper Doors", "A low table, cushions, and a cupboard for the beds"],
+  wood: ["Mats and Paper Doors", "A low table, cushions, and a closet for the beds"],
   clay: ["Carpets and Niches", "Cushions on the floor, and shelves cut into the wall"],
   drum: ["Driftwood and Glass", "A round window, a bunk, and lamps made of glass floats"],
   rock: ["Stone Benches", "A heavy table, and a fire in the wall"],

@@ -27,7 +27,7 @@ Stronger Bodies|Strength,Secrecy|shield 5|The village lets its doctors make bodi
 #What should medicine do in the future?
 Grown Organs|Knowledge,Freedom|heal 6|Organs are grown from a person's own cells. You recover from injuries that used to stay for life.
 Illnesses Found Early|Order,Compassion|heal 4,kids 1|Every child is examined once a year. Illnesses are found before they are dangerous, and the children in your family grow up stronger.
-Copied Bloodlines|Strength,Knowledge|ck 8,name -1|Doctors give people parts of bloodlines that they were not born with. Your body holds more chakra, and other villages think badly of yours.
+Copied Bloodlines|Strength,Knowledge|ck 8,name -1|Doctors give people parts of bloodlines that they were not born with. Your body holds more chakra, and the other villages think worse of your village.
 @Sealing|Storing, blocking and binding with written seals.
 #What are seals used for?
 Storage Scrolls|Trade,Craft|pay 5,Sealer 6|Large objects fit into a scroll. Squads carry more home from a mission, and it is easier to learn sealing.
@@ -82,7 +82,7 @@ Files on Everybody|Order,Secrecy|first 6,Archivist 8|The village keeps a file on
 Tracking Animals|Craft,Freedom|Summoner 8,safe 6|Dogs, insects and birds follow a trail for days. Animals are easier to work with, and people who are after you are found sooner.
 #What happens to prisoners?
 Reading Memories|Knowledge,Secrecy|safe 18,name -1|Specialists read the memories of prisoners. You learn in time who is after you, and people outside are afraid of your village.
-Fair Trials|Order,Compassion|name 1,Speaker 6|A court decides what happens to each prisoner. The village is respected for it, and speaking for others is easier to learn.
+Fair Trials|Order,Compassion|name 1,Speaker 6|A court decides what happens to each prisoner. The village is respected for it, and it is easier to learn how to speak for others.
 Exchange|Trade,Community|name 1,medic 10|Prisoners are exchanged. Teammates who are lost abroad come home more often.
 #Who may know what?
 Only the Leader Knows|Secrecy,Duty|safe 15|Only the leader of a squad knows what a mission is really for. Hardly anything gets out.
@@ -98,7 +98,7 @@ Apprentices|Craft,Freedom|kids 1,all 2|A child follows one shinobi from the age 
 Survival Tests|Strength,Endurance|young:str,kids 1|At 8, children spend a month in the wild. Those who come back are stronger than others.
 #How is a squad put together?
 One of Each Kind|Community,Knowledge|medic 15,first 5|A squad gets one fighter, one thinker and one medic. Fewer teammates die, and squads react sooner.
-Friends Together|Freedom,Compassion|bond 2|You choose for yourself with whom you form a squad. Squads grow close much faster.
+Friends Together|Freedom,Compassion|bond 2|You choose for yourself who you form a squad with. Squads grow close much faster.
 Rivals Together|Strength,Order|all 3|The best and the worst of a class share a squad, and drive each other on. Practice goes better for everybody.
 #Who gets promoted?
 Promotion by Judges|Community,Knowledge|young:int,name 1|Several Jonin watch how somebody decides in an exam. Children learn to think things through, and people trust the result.

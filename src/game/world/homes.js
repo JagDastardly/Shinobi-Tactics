@@ -17,10 +17,10 @@ const TOLD = { "Blade of the Mist": () => ["kiri", 1], "The Puppet Workshop": ()
 const idOf = (x) => (VILLAGES.find((v) => v.id === x || v.name === x || "the " + v.land === x) || {}).id;
 export const homes = (c, own) => VILLAGES.map((v) => v.id).filter((v) => villageExists(c, v) && (own || v !== c.village));
 /* everybody you know, by name */
-const known = (c, n) => (n ? [].concat(c.team || [], c.gone || [], c.formerStudents || [], c.students || [], c.sensei || [], c.rival || [], c.sibling || [], c.spouse || [], c.kids || [], c.booked || []).find((p) => p && p.name === n) : null);
+const known = (c, n) => (n ? [].concat(c.team || [], c.gone || [], c.formerStudents || [], c.students || [], c.sensei || [], c.rival || [], c.sibling || [], c.sibs || [], c.spouse || [], c.kids || [], c.booked || []).find((p) => p && p.name === n) : null);
 /* → { band: a key of data/marks.js, "blank" before there were villages, or null for no headband, cut: scratched } */
 export function homeOf(c, key, cx, near, name) {
-  const out = (v, cut) => ({ band: v === c.village && c.founded ? "own" : v && MARKS[v] ? (villageExists(c, v) ? v : "blank") : null, cut: !!cut }), T = cx || {};
+  const out = (v, cut) => ({ band: v === c.village && c.founded ? (c.founded.sign ? "sign:" + c.founded.sign : "own") : v && MARKS[v] ? (villageExists(c, v) ? v : "blank") : null, cut: !!cut }), T = cx || {};
   if (NAMED[key]) return out(namedVillage(key), leftHome(c, key)); if (NONE.includes(key)) return out(null);
   const p = known(c, name); if (p) return out(p.vid || p.fromVid || c.village, p.rogue || p.rogueY || (c.booked || []).includes(p));
   const b = T.type === "bounty" ? (c.bounties || [])[T.i] : null; if (b && idOf(b.from)) return out(idOf(b.from), true);

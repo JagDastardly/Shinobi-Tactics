@@ -7,16 +7,17 @@ import { lookFor, noteEarned } from "../data/looks.js";
 import { talentOf } from "../core/grown.js";
 import { onHeir, onYear, provide } from "./registry.js";
 import { queueScene, scenes } from "./scenes.js";
+import { firstName } from "../core/text.js";
 
-const F = (n) => String(n).split(" ")[0];
+const F = (n) => firstName(n);
 const TAG = "Nobody had told you his name. You said the first one that came to you, and he looked up: Falkor.";
 function stays(c, L, say, by) { if (!c.falkor) c.falkor = { y: c.year, by: by || null, told: 0 }; noteEarned(c); c.look = { ...lookFor(c), pet: "falkor" }; c.health = cl(c.health + 10); P(L, say + " " + TAG, "e"); P(L, "Falkor will go where you go. He is under Appearance, in Accessories.", "n"); }
 scenes({
   "falkor:gate": { who: false, head: "AT THE GATE", t: "A puppy", d: (c, s) => (s.by ? F(s.by) + " walked the last mile with both arms folded. At the gate they came unfolded, and there was a puppy in there." : "He is sitting in the exact middle of your step, and there is nobody else in the street.") + " He is white, with ears the color of toast. He looked at everybody who was there, one at a time, and then he looked at you.",
     a: [
       { t: "Pick him up", e: (c, L, s) => stays(c, L, "He put his chin on your arm and was asleep before you had finished standing up.", s.by) },
-      { t: "Sit down next to him", e: (c, L, s) => stays(c, L, "He thought about it. Then he climbed into your lap, turned round three times, and sighed.", s.by) },
-      { t: "“I cannot keep a dog.”", e: (c, L, s) => stays(c, L, "He followed you home, four steps behind. When you opened the door he went in first.", s.by) },
+      { t: "Sit down next to him", e: (c, L, s) => stays(c, L, "He thought about it. Then he climbed into your lap, turned around three times, and sighed.", s.by) },
+      { t: "“I can't keep a dog.”", e: (c, L, s) => stays(c, L, "He followed you home, four steps behind. When you opened the door he went in first.", s.by) },
     ] },
 });
 provide("someoneHome", (c, p) => { if (!c.falkor && !(c.fam || {}).falkor) queueScene(c, "falkor:gate", { by: p.name }); });
@@ -39,7 +40,7 @@ const DAYS = [
   "It thundered all night. Falkor slept on your feet, and neither of you mentioned it.",
   "Falkor has learned which floorboard is outside the kitchen, and what it means when somebody stands on it.",
   "You trained until it was dark. Falkor watched all of it from under the bench, with one eye.",
-  "A child stopped you in the street to ask what he was called. She told Falkor her name as well, so that it was fair.",
+  "A little girl stopped you in the street to ask what your dog was called. Then she told Falkor her own name, so that it was fair.",
   "Falkor got into the river after a duck. The duck was fine. The bath was not.",
   "You had a bad week, and did not tell anybody. Falkor brought you one of your own sandals.",
   "Falkor has a place on the wall in the evening sun. A cat used to have it. They have come to an arrangement.",

@@ -15,13 +15,14 @@ import { onHeir, onYear } from "./registry.js";
 import { levelOf } from "../data/house.js";
 import { addTitle } from "../world/kagelines.js";
 import { newsItem } from "../data/shinobi.js";
+import { firstName } from "../core/text.js";
 
 const has = (c, ...n) => n.every((x) => (c.natures || []).includes(x)), fam = (c, x) => has(c, x) || (c.famNats || []).includes(x), half = (c, x) => !!(c.disc || {})[x] || !!(c.famDisc || {})[x];
 const shrine = (c) => levelOf(c, "shrine"), near = (c) => !!c.sibling && !!c.sibling.twin && c.sibling.alive !== false && !c.sibling.dead;
 /* the checks behind `asks`, in the same order */
 export const CHECKS = {
-  typhoon: [(c) => has(c, "Wind"), (c) => !!c.myClan], tempest: [(c) => ["Wind", "Water", "Lightning"].filter((n) => has(c, n)).length >= 2, (c) => ["Wind", "Water", "Lightning"].every((n) => fam(c, n))],
-  glass: [(c) => has(c, "Fire", "Earth"), (c) => !!c.career && c.career.id === "smith" && c.famTrade === "smith"], meteor: [(c) => has(c, "Fire") || has(c, "Earth"), (c) => shrine(c) >= 3],
+  typhoon: [(c) => has(c, "Wind", "Water"), (c) => !!c.myClan], tempest: [(c) => has(c, "Wind", "Water", "Lightning"), (c) => ["Wind", "Water", "Lightning"].filter((n) => (c.famNats || []).includes(n)).length >= 2],
+  glass: [(c) => has(c, "Fire", "Earth", "Water"), (c) => !!c.career && c.career.id === "smith" && c.famTrade === "smith"], meteor: [(c) => has(c, "Fire", "Earth", "Lightning"), (c) => shrine(c) >= 3],
   yinyang: [(c) => half(c, "yin"), (c) => half(c, "yang")], smoke: [(c) => !!(c.farOk || {}).smoke], ketsu: [(c) => !!(c.farOk || {}).ketsu], wild: [(c) => !!(c.farOk || {}).wild],
   wound: [(c) => !!(c.farOk || {}).wound], twin: [(c) => !!c.sibling && !!c.sibling.twin, (c) => near(c) && c.rank >= 2],
 };
@@ -57,7 +58,7 @@ const heavy = (c, s) => c.farSeen && c.farSeen[s];
 onYear("what comes to the door", (c, L) => {
   if (c.canonId || c.alive === false) return;
   /* now and then a brother or sister turns out to be a twin. Decided once, while they are small */
-  if (c.age === 3 && c.sibling && c.sibling.alive !== false && c.sibling.twin === undefined) { c.sibling.twin = roll(7); if (c.sibling.twin) { if (c.sibling.g === c.gender) c.sibling.genes = selfGenes(c); P(L, "People have begun to mix up you and " + c.sibling.name.split(" ")[0] + ". You are twins" + (c.sibling.g === c.gender ? ", and even your parents look twice." : ", and you finish each other's sentences."), "g"); } } const ok = c.farOk || {};
+  if (c.age === 3 && c.sibling && c.sibling.alive !== false && c.sibling.twin === undefined) { c.sibling.twin = roll(7); if (c.sibling.twin) { if (c.sibling.g === c.gender) c.sibling.genes = selfGenes(c); P(L, "People have begun to mix up you and " + firstName(c.sibling.name) + ". You are twins" + (c.sibling.g === c.gender ? ", and even your parents look twice." : ", and you finish each other's sentences."), "g"); } } const ok = c.farOk || {};
   if (c.age === 9 && !ok.wound && (c.stats.gen || 0) >= 12 && roll(2)) { c.farOk = { ...ok, wound: c.year }; queueScene(c, "far:born", {}); return; }
   for (const id of Object.keys(FITS)) if (!ok[id] && !heavy(c, id) && !before(c, id) && FITS[id](c) && Math.random() < 0.0016) { if (queueScene(c, "far:" + id, {})) { c.farSeen = { ...(c.farSeen || {}), [id]: c.year }; return; } }
   /* when everything is true, the family hears of it within a few years without having to ask the right people */
@@ -66,5 +67,5 @@ onYear("what comes to the door", (c, L) => {
 function pay(c, e) { if (e.h) c.health = cl(c.health + e.h, 5); if (e.st) c.standing = cl((c.standing || 0) + e.st); if (e.inf) c.infamy = cl((c.infamy || 0) + e.inf); if (e.y) c.ryo = Math.max(0, c.ryo + e.y); }
 const defs = {}; Object.entries(FOUND).forEach(([id, S]) => { defs["far:" + id] = { who: false, head: S.head, t: S.t, d: () => S.d, a: (c) => S.a.map(([t, s, txt, e]) => ({ t, s, can: !e.y || c.ryo >= -e.y, e: (x, L) => { pay(x, e); if (e.yes) { x.farOk = { ...(x.farOk || {}), [id]: x.year }; } P(L, txt, e.yes || e.st > 0 ? "g" : "n"); if (e.yes) P(L, "Your family may be able to learn something from this later. It is under Hidden Arts.", "g"); } })) }; });
 defs["far:born"] = { who: false, head: "AT NIGHT", t: "You dreamed of fire", d: () => "You dreamed that the house was burning. In the morning whoever sleeps in the next room had a burn on the arm, and there had been no fire. It is not the first time that something like this has happened.",
-  a: [{ t: "Tell your parents", s: "They will look for somebody who knows about it", e: (c, L) => { P(L, "You told your parents. They asked a medic, and the medic said that your illusions are so strong that a body believes them. You can learn to control it when you are a little older.", "g"); } }, { t: "Say nothing, and sleep in the shed", s: "Nobody will be hurt: −6 health", e: (c, L) => { c.health = cl(c.health - 6, 5); P(L, "You slept in the shed until the winter. Then your parents found you there with a fever, and you had to tell them after all. A medic says that your illusions are so strong that a body believes them, and that you can learn to control it.", "n"); } }] };
+  a: [{ t: "Tell your parents", s: "They will look for somebody who knows about it", e: (c, L) => { P(L, "You told your parents. They asked a medic, and the medic said that your illusions are so strong that a body believes them. You can learn to control it when you are a little older.", "g"); } }, { t: "Say nothing, and sleep in the shed", s: "Nobody will be hurt: −6 health", e: (c, L) => { c.health = cl(c.health - 6, 5); P(L, "You slept in the shed until winter. Then your parents found you there with a fever, and you had to tell them after all. A medic says that your illusions are so strong that a body believes them, and that you can learn to control it.", "n"); } }] };
 scenes(defs);

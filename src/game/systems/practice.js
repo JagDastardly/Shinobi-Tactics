@@ -9,8 +9,9 @@ import { chron } from "../world/chronicle.js";
 import { vName2 } from "../world/incidents.js";
 import { newsItem } from "../data/shinobi.js";
 import { onYear } from "./registry.js";
+import { firstName } from "../core/text.js";
 
-const told = (L, n, r, c) => { if (r && r.up && r.now >= 6) { P(L, n + " is unrivaled now. Nobody alive does it the way you do.", "e"); chron(c, { cat: "people", line: c.name, big: true, txt: c.name + " takes " + n + " further than anybody before." }); newsItem(c, "Shinobi from several countries talk about " + c.name + " of " + vName2(c.village) + ", who does " + n + " better than anybody they have ever seen.", "THE VILLAGES"); return; } if (r && r.up && r.now === 2 && giftFor(c, n)) P(L, "You have a gift for " + n + ". It comes to you as if you had always known it, and you will be able to take it further than other people.", "e"); if (r && r.up) P(L, n + " is " + LEVELS[r.now].toLowerCase() + " now." + (waiting(c, n) ? " You can choose how it changes, under Skills." : r.now >= 4 ? " It is stronger, and costs less chakra." : ""), "e"); };
+const told = (L, n, r, c) => { if (r && r.up && r.now >= 6) { P(L, n + " is unrivaled now. Nobody alive does it better than you.", "e"); chron(c, { cat: "people", line: c.name, big: true, txt: c.name + " takes " + n + " further than anybody before." }); newsItem(c, "Shinobi from several countries talk about " + c.name + " of " + vName2(c.village) + ", who does " + n + " better than anybody they have ever seen.", "THE VILLAGES"); return; } if (r && r.up && r.now === 2 && giftFor(c, n)) P(L, "You have a gift for " + n + ". You learn it faster than anything else, and you can take it further than other people.", "e"); if (r && r.up) P(L, n + " is " + LEVELS[r.now].toLowerCase() + " now." + (waiting(c, n) ? " You can choose how it changes, under Skills." : r.now >= 4 ? " It is stronger, and costs less chakra." : ""), "e"); };
 /* after a fight: whatever you used, up to three of them. A fight that was hard teaches more */
 export function fromFight(c, L, b) {
   const did = b && (b.cast || (b.p || {}).cast); if (!did) return; const free = ["proving"].includes((b.ctx || {}).type), hard = b.e && (b.e.lvl || 0) >= 40;
@@ -39,7 +40,7 @@ onYear("practice", (c, L) => {
 });
 /* with the squad: everything that you bring to a fight gets a little better, and sometimes a teammate shows you something */
 export function withSquad(c, L, load, mates, show, teachable) {
-  (load || []).slice(0, 6).forEach((n) => told(L, n, practice(c, n, 1.5), c)); const mate = pick(mates); if (!mate || !roll(30 + (mate.rel || 40) * 0.2)) return; const nat = (mate.mind || {}).nature || mate.nature, l = teachable(c, Math.max(2, c.rank)).filter((n) => !(c.shown || {})[n]), own = l.filter((n) => (MOVES[n] || {}).nature === nat), n = pick(own.length ? own : l); if (n) show(c, L, n, mate.name, mate.name.split(" ")[0] + " showed you how " + n + " begins.");
+  (load || []).slice(0, 6).forEach((n) => told(L, n, practice(c, n, 1.5), c)); const mate = pick(mates); if (!mate || !roll(30 + (mate.rel || 40) * 0.2)) return; const nat = (mate.mind || {}).nature || mate.nature, l = teachable(c, Math.max(2, c.rank)).filter((n) => !(c.shown || {})[n]), own = l.filter((n) => (MOVES[n] || {}).nature === nat), n = pick(own.length ? own : l); if (n) show(c, L, n, mate.name, firstName(mate.name) + " showed you how " + n + " begins.");
 }
 /* a scroll as part of the reward. Harder missions have better ones. What you cannot use yourself can be sold */
 const ODDS = { D: 8, C: 12, B: 16, A: 20, S: 26 };

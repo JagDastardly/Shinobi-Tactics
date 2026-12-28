@@ -33,7 +33,7 @@ const YOUNG = 17, S = 75;
 function heard(c, L, p, age, yours) {
   if (p.early || age >= YOUNG) return; p.early = age; const who = yours === "you" ? c.name : p.name, txt = who + " is an S-rank shinobi at the age of " + age + ". Most people never become one at all.";
   chron(c, { cat: "people", big: true, line: c.name, txt }); newsItem(c, txt, "THE VILLAGES", true); P(L, yours === "you" ? "You are an S-rank shinobi at the age of " + age + ". People from other villages have started asking about you." : p.name + " is " + age + " and already an S-rank shinobi. You have never seen anybody that good at that age.", "e");
-  if (!c.moment) momentOf(c, "S AT " + age, who);
+  if (!c.moment) momentOf(c, who, "An S-rank shinobi at the age of " + age + ".");
 }
 export const youngOnes = (c) => (c.kids || []).filter((k) => !k.dead && k.alive !== false).concat((c.students || []).filter((x) => x.alive !== false), (c.rule || {}).apprentice || []);
 onYear("strength by age", (c, L) => {

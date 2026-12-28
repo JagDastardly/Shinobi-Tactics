@@ -119,7 +119,8 @@ deidara|sasori|team
 itachi|kisame|team
 kurenai|anko|friend
 `;
-const TWO = { parent: ["Child", "Parent"], teacher: ["Student", "Teacher"], sibling: ["Brother or sister", "Brother or sister"], married: ["Married to", "Married to"], team: ["Teammate", "Teammate"], friend: ["Friend", "Friend"], rival: ["Rival", "Rival"] };
-/* { id: [{ id, as, from }] }, from both sides */
+const W = (f, m) => (she) => (she ? f : m), one = (t) => () => t;
+const TWO = { parent: [W("Daughter", "Son"), W("Mother", "Father")], teacher: [one("Student"), one("Teacher")], sibling: [W("Sister", "Brother"), W("Sister", "Brother")], married: [W("Wife", "Husband"), W("Wife", "Husband")], team: [one("Teammate"), one("Teammate")], friend: [one("Friend"), one("Friend")], rival: [one("Rival"), one("Rival")] };
+/* { id: [{ id, as, from }] }, from both sides. as(she): the word for them, for a woman or a man */
 export const TIES = {};
 LINES.trim().split("\n").forEach((l) => { const [a, b, k, y] = l.split("|"), from = y ? +y : 0; (TIES[a] = TIES[a] || []).push({ id: b, as: TWO[k][0], k, from }); (TIES[b] = TIES[b] || []).push({ id: a, as: TWO[k][1], k, from }); });

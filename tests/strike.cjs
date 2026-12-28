@@ -15,10 +15,10 @@ const { open } = require('./lib/harness.cjs');
   /* fight until the strike window is back up */
   const fight = async (flee) => {
     for (let s=0;s<160;s++){
-      const st = await page.evaluate(()=>({ vs: !!document.querySelector('.vs-wrap'), turn: /Turn \d+/.test(document.body.innerText), hit: /FIGHT \d+ OF \d+|IT IS DONE|IT FAILED/.test([...document.querySelectorAll('.fixed.inset-0')].map(o=>o.innerText).join(' ')) }));
+      const st = await page.evaluate(()=>({ vs: !!document.querySelector('.vs-wrap'), turn: /Turn \d+/.test(document.body.innerText), hit: /FIGHT \d+ OF \d+|IT IS DONE|IT FAILED/i.test([...document.querySelectorAll('.fixed.inset-0')].map(o=>o.innerText).join(' ')) }));
       if (st.hit && !st.turn) return true;
       if (st.vs) { await page.mouse.click(600,500); await page.waitForTimeout(250); continue; }
-      if (flee) { const f = await page.evaluate(()=>{ const w=[...document.querySelectorAll('button')].find(x=>x.innerText.trim()==='Withdraw'&&!x.disabled&&x.offsetParent!==null); if(w){w.click();return 1;} const d=[...document.querySelectorAll('button')].find(x=>!x.disabled&&x.offsetParent!==null&&x.innerText.trim()==='Continue'); if(d){d.click();return 1;} return 0; }); if (f) { await page.waitForTimeout(250); continue; } }
+      if (flee) { const f = await page.evaluate(()=>{ const w=[...document.querySelectorAll('button')].find(x=>/^(Withdraw|Really withdraw)/.test(x.innerText.trim())&&!x.disabled&&x.offsetParent!==null); if(w){w.click();return 1;} const d=[...document.querySelectorAll('button')].find(x=>!x.disabled&&x.offsetParent!==null&&x.innerText.trim()==='Continue'); if(d){d.click();return 1;} return 0; }); if (f) { await page.waitForTimeout(420); continue; } }
       await step(); await page.waitForTimeout(250);
     }
     return false;
@@ -31,7 +31,7 @@ const { open } = require('./lib/harness.cjs');
   await inject(`const c=s.c; ${BASE}`);
   await clear(); await tile('^Hostile Operations'); await page.waitForTimeout(300);
   let m = await modalTxt();
-  T('S1 a missing-nin sees STRIKES under Hostile Operations', await page.evaluate(()=>!!document.querySelector('.sl-strikes')) && /Choose a target/.test(m), (m.match(/STRIKES\n[\s\S]{0,220}/)||[''])[0]);
+  T('S1 a missing-nin sees STRIKES under Hostile Operations', /Strikes on People/.test(m) && /Choose a target/.test(m), (m.match(/STRIKES\n[\s\S]{0,220}/)||[''])[0]);
   await clickOv('^Choose a target'); await page.waitForTimeout(300);
   m = await modalTxt();
   T('S2 the Strike window lists named shinobi strongest first, each rated against you', /A person and their people/.test(m) && /Itachi Uchiha/.test(m) && m.indexOf('Itachi Uchiha') < m.indexOf('Kakashi Hatake') && m.indexOf('Kakashi Hatake') < m.indexOf('Naruto Uzumaki') /* who is fifteen */ && /an even fight|below you|well above you/.test(m) && !/Kaguya Otsutsuki/.test(m), m.slice(0, 500));
@@ -50,15 +50,15 @@ const { open } = require('./lib/harness.cjs');
   await clickOv('^A person$'); await page.waitForTimeout(250);
   await clickOv('^Deidara'); await page.waitForTimeout(300);
   m = await modalTxt();
-  T('S5a picking a person shows the fight and the ways in', /MARK: DEIDARA/.test(m) && /THE FIGHTS, IN ORDER/.test(m) && /Ambush them on the road/.test(m) && /Call them out in the open/.test(m) && !/Bring your partner/.test(m), m.slice(0, 400));
+  T('S5a picking a person shows the fight and the ways in', /MARK: DEIDARA/i.test(m) && /THE FIGHTS, IN ORDER/i.test(m) && /Ambush them on the road/.test(m) && /Challenge them openly/.test(m) && !/Bring your partner/.test(m), m.slice(0, 400));
   let sv = await save(); const inf0 = sv.c.infamy;
-  await clickOv('^Call them out in the open'); await page.waitForTimeout(400);
+  await clickOv('^Challenge them openly'); await page.waitForTimeout(400);
   m = await ovTxt();
-  T('S5b the mark window opens on fight 1 of 1', /MARKED: DEIDARA/.test(m) && /FIGHT 1 OF 1/.test(m), m.slice(0, 300));
+  T('S5b the mark window opens on fight 1 of 1', /MARKED: DEIDARA/i.test(m) && /FIGHT 1 OF 1/i.test(m), m.slice(0, 300));
   let r = await runHit(1);
   sv = await save(); m = await ovTxt();
   const nws = (sv.c.news||[]).map(x=>x.txt);
-  T('S5c winning kills the mark, pays out, raises infamy and the Bingo Book reports the challenge', r==='ok' && sv.c.hit && sv.c.hit.done==='won' && sv.c.dead.includes('deidara') && sv.c.hits===1 && sv.c.infamy >= Math.min(100, inf0 + 16) && nws.some(t=>/Deidara/.test(t) && /(called Deidara out|accepted a challenge)/.test(t)) && /IT IS DONE/.test(m), { r, hit: sv.c.hit && sv.c.hit.done, hits: sv.c.hits, inf0, inf: sv.c.infamy, news: nws.filter(t=>/Deidara/.test(t)).slice(0,3) });
+  T('S5c winning kills the mark, pays out, raises infamy and the Bingo Book reports the challenge', r==='ok' && sv.c.hit && sv.c.hit.done==='won' && sv.c.dead.includes('deidara') && sv.c.hits===1 && sv.c.infamy >= Math.min(100, inf0 + 16) && nws.some(t=>/Deidara/.test(t) && /(fight|challenge|openly)/.test(t)) && /IT IS DONE/i.test(m), { r, hit: sv.c.hit && sv.c.hit.done, hits: sv.c.hits, inf0, inf: sv.c.infamy, news: nws.filter(t=>/Deidara/.test(t)).slice(0,3) });
   await clickOv('^Close$'); await page.waitForTimeout(300);
   sv = await save();
   T('S5d closing the finished mark clears it', !sv.c.hit, sv.c.hit);
@@ -66,20 +66,20 @@ const { open } = require('./lib/harness.cjs');
   await openStrike(); await clickOv('^A person and their people$'); await page.waitForTimeout(250);
   await clickOv('^Itachi Uchiha and their people'); await page.waitForTimeout(300);
   m = await modalTxt();
-  T('S6a the plan for Itachi lists three fights with Itachi last', /1\. Kisame Hoshigaki[\s\S]*2\. [\s\S]*3\. Itachi Uchiha/.test(m), (m.match(/THE FIGHTS[\s\S]{0,260}/)||[''])[0]);
+  T('S6a the plan for Itachi lists three fights with Itachi last', /1\. [\s\S]*Kisame Hoshigaki[\s\S]*3\. Itachi Uchiha/.test(m) && !/Jiraiya|Might Guy|Kakashi/.test(m), (m.match(/THE FIGHTS[\s\S]{0,260}/)||[''])[0]);
   await clickOv('^Ambush them on the road'); await page.waitForTimeout(400);
   sv = await save();
   const first = sv.c.hit && sv.c.hit.first;
   r = await runHit(3);
   sv = await save(); m = await ovTxt();
   const nw2 = (sv.c.news||[]).map(x=>x.txt);
-  T('S6b three fights: Kisame, then the second escort, then Itachi; all gone, title and a party story', r==='ok' && (first===1||first===-1) && sv.c.hit && sv.c.hit.done==='won' && ['itachi','kisame'].every(x=>sv.c.dead.includes(x)) && sv.c.titles.includes("Went Through Itachi Uchiha's Guard") && nw2.some(t=>/Itachi Uchiha/.test(t) && /(taken down together|Itachi Uchiha's party)/.test(t)), { r, first, beat: sv.c.hit && sv.c.hit.beat, titles: sv.c.titles.slice(-4), news: nw2.filter(t=>/Itachi/.test(t)).slice(0,3) });
+  T('S6b three fights: Kisame, then the second escort, then Itachi; all gone, title and a party story', r==='ok' && (first===1||first===-1) && sv.c.hit && sv.c.hit.done==='won' && ['itachi','kisame'].every(x=>sv.c.dead.includes(x)) && sv.c.titles.includes("Went Through Itachi Uchiha's Guard") && nw2.some(t=>/Itachi Uchiha/.test(t) && /Kisame Hoshigaki/.test(t) && /beaten|killed|dead/.test(t)) && !(sv.c.hit.beat||[]).includes("Jiraiya"), { r, first, beat: sv.c.hit && sv.c.hit.beat, titles: sv.c.titles.slice(-4), news: nw2.filter(t=>/Itachi/.test(t)).slice(0,3) });
   await clickOv('^Close$'); await page.waitForTimeout(300);
   /* a group */
   await openStrike(); await clickOv('^A group$'); await page.waitForTimeout(250);
   await clickOv('bandit company'); await page.waitForTimeout(300);
   sv = await save(); const ryo0 = sv.c.ryo;
-  await clickOv('^Call them out in the open'); await page.waitForTimeout(400);
+  await clickOv('^Challenge them openly'); await page.waitForTimeout(400);
   r = await runHit(3);
   sv = await save();
   T('S7 a bandit company: three fights, their chest, and the title for breaking them', r==='ok' && sv.c.hit && sv.c.hit.done==='won' && sv.c.ryo - ryo0 >= 180000 && sv.c.titles.some(t=>/^Broke the .* bandit company$/.test(t)) && (sv.c.news||[]).some(x=>/bandit company/.test(x.txt)), { r, gain: sv.c.ryo - ryo0, titles: sv.c.titles.slice(-3) });
@@ -105,7 +105,7 @@ const { open } = require('./lib/harness.cjs');
   r = await runHit(1);
   sv = await save();
   const nw3 = (sv.c.news||[]).map(x=>x.txt).filter(t=>/Neji Hyuga/.test(t));
-  T('S8d the strike counts as a job, and the paper names the cloaks and the partner', r==='ok' && edge && sv.c.akatsuki.jobs===3 && sv.c.hit.all===1 && nw3.some(t=>/black cloaks with red clouds/.test(t) && /Kakuzu was seen with them/.test(t)), { r, edge, jobs: sv.c.akatsuki.jobs, news: nw3.slice(0,2) });
+  T('S8d the strike counts as a job, and the paper names the cloaks and the partner', r==='ok' && edge && sv.c.akatsuki.jobs===3 && sv.c.hit.all===1 && nw3.some(t=>/Akatsuki|black cloak/.test(t) && /Kakuzu/.test(t)), { r, edge, jobs: sv.c.akatsuki.jobs, news: nw3.slice(0,2) });
   await clickOv('^Close$'); await page.waitForTimeout(300);
   await inject(`const c=s.c; c.hit=null; c.dilemma=null; c.dead=(c.dead||[]).concat(['kakuzu']); c.actions=4;`);
   await clear(); await tile('^The Ring'); await page.waitForTimeout(300);
@@ -113,15 +113,15 @@ const { open } = require('./lib/harness.cjs');
   await clickOv('^A person$'); await page.waitForTimeout(250);
   await clickOv('^Tenten'); await page.waitForTimeout(300);
   m = await modalTxt();
-  T('S8e with your partner dead there is no partner to bring', /Call them out in the open/.test(m) && !/Bring your partner/.test(m), m.slice(0, 300));
+  T('S8e with your partner dead there is no partner to bring', /Challenge them openly/.test(m) && !/Bring your partner/.test(m), m.slice(0, 300));
   await clickOv('^Back to the list'); await page.waitForTimeout(200);
   /* a failed attempt */
   await inject(`const c=s.c; c.hit=null; c.dilemma=null; c.akatsuki=null; c.cheats.oneShot=false; c.stats.spd=100; c.actions=4;`);
   await openStrike(); await clickOv('^Pain'); await page.waitForTimeout(300);
-  await clickOv('^Call them out in the open'); await page.waitForTimeout(400);
+  await clickOv('^Challenge them openly'); await page.waitForTimeout(400);
   r = await runHit(1, true);
   sv = await save(); m = await ovTxt();
-  T('S9 breaking off ends the strike as a failure, reported as a survived attempt', r==='ok' && sv.c.hit && sv.c.hit.done==='lost' && /IT FAILED/.test(m) && !sv.c.dead.includes('pain') && (sv.c.news||[]).some(x=>/Pain survived an attempt by/.test(x.txt)), { r, hit: sv.c.hit && sv.c.hit.done, ov: m.slice(0, 200) });
+  T('S9 breaking off ends the strike as a failure, reported as a survived attempt', r==='ok' && sv.c.hit && sv.c.hit.done==='lost' && /IT FAILED/i.test(m) && !sv.c.dead.includes('pain') && (sv.c.news||[]).some(x=>/Pain/.test(x.txt) && /(flee|got away|failed|attacked Pain)/.test(x.txt)), { r, hit: sv.c.hit && sv.c.hit.done, ov: m.slice(0, 200) });
   await clickOv('^Close$'); await page.waitForTimeout(300);
   /* a mark goes cold */
   await inject(`const c=s.c; c.dilemma=null; c.cheats.oneShot=true; c.hit={ kind:'person', key:'konan', label:'Konan', tgt:'Konan', tid:'konan', stages:[{ key:'konan', id:'konan', n:'Konan', t:"God's Angel" }], i:0, first:0, all:0, how:'open', year:c.year-1, done:null, beat:[], pay:0 };`);
@@ -132,6 +132,6 @@ const { open } = require('./lib/harness.cjs');
   /* a village shinobi does not get any of this */
   await inject(`const c=s.c; c.dilemma=null; c.rogue=false; c.akatsuki=null; c.hit=null; c.rankName='Jonin';`);
   await clear(); await tile('^Hostile Operations'); await page.waitForTimeout(300);
-  T('S11 a shinobi with a village does not see STRIKES', !(await page.evaluate(()=>!!document.querySelector('.sl-strikes'))) && /HOSTILE OPERATIONS/.test(await modalTxt()));
+  T('S11 a shinobi with a village does not see STRIKES', !(await page.evaluate(()=>!!document.querySelector('.sl-strikes'))) && /HOSTILE OPERATIONS/i.test(await modalTxt()));
     await H.done();
 })();

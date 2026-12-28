@@ -15,19 +15,19 @@ onYear("destiny", (c) => {
 onHeir("destiny mode", (old, nc) => { nc.fateMode = old.nextFate || fateMode(old); nc.destiny0 = nc.destiny; });
 
 /* What a number between 1 and 100 is called, ten at a time, and what it comes to say about a life. The first line is for
-   somebody who went further than they had to, the second for somebody who lived quietly. Neither is a judgement: a low
+   somebody who went further than they had to, the second for somebody who lived quietly. Neither is a judgment: a low
    number is something they were up against, and a quiet life is a life */
 export const BRACKETS = [
-  [10, "Karmic Curse", "The odds were against you from the day you were born. Everything you have, you won against them.", "The odds were against you from the day you were born. You lived to # in spite of them."],
-  [20, "Bland Fate", "Nothing was written down for you, so you wrote it yourself.", "Not much was written down for you, and you let it be. A village stands on quiet lives."],
-  [30, "Uphill Road", "Luck was rarely on your side. You got further than it meant you to.", "Luck was rarely on your side. You took the slow road, and it held."],
-  [40, "Small Mercies", "Luck helped you now and then, with small things. The rest was work.", "Luck helped you now and then, with small things. Small things were enough."],
-  [50, "Even Odds", "Luck went with you about as often as against you, and you did a good deal with it.", "As much went your way as went against you. It was a steady life."],
-  [60, "Fair Wind", "A little more went your way than not, and you made something of it.", "A little more went your way than not. You never pushed it."],
-  [70, "Kind Stars", "Things tended to turn out well for you. You went further than that would have carried you.", "Things tended to turn out well for you. You did not ask for more."],
-  [80, "Open Doors", "Doors opened for you that stayed shut for other people. You still had to walk through them.", "Doors opened for you that stayed shut for other people. You looked in, and went home for dinner."],
-  [90, "Fate's Favor", "Fate had plans for you, and you met them halfway.", "Fate had plans for you. You chose a quieter life, which takes some doing."],
-  [100, "Child of Prophecy", "Most people with a number like yours end up in the histories. You did the kind of thing that puts them there.", "Most people with a number like yours end up in the histories. You could have had anything, and you picked this."],
+  [10, "Karmic Curse", "You had the worst luck of all, and achieved a great deal in spite of it.", "You had the worst luck of all, and lived to # in spite of it."],
+  [20, "Bland Fate", "Luck hardly ever helped you. You achieved a great deal without it.", "Luck hardly ever helped you, and you had a quiet life."],
+  [30, "Uphill Road", "You had bad luck more often than good luck, and got far in spite of it.", "You had bad luck more often than good luck, and had a quiet life."],
+  [40, "Small Mercies", "Luck helped you now and then with small things. The rest was your own work.", "Luck helped you now and then with small things, and you were content with that."],
+  [50, "Even Odds", "You had good luck about as often as bad luck, and achieved a great deal.", "You had good luck about as often as bad luck, and had a quiet life."],
+  [60, "Fair Wind", "You had good luck a little more often than bad luck, and achieved a great deal.", "You had good luck a little more often than bad luck, and had a quiet life."],
+  [70, "Kind Stars", "Most things turned out well for you, and you achieved a great deal.", "Most things turned out well for you, and you did not ask for more."],
+  [80, "Open Doors", "You got chances that other people never get, and you used them.", "You got chances that other people never get, and did not use most of them."],
+  [90, "Fate's Favor", "You were meant for great things, and you achieved them.", "You were meant for great things, and chose a quiet life."],
+  [100, "Child of Prophecy", "You were one of the few who can change the world, and you did.", "You were one of the few who can change the world, and chose a quiet life."],
 ];
 const bracket = (d) => BRACKETS.find((b) => d <= b[0]) || BRACKETS[BRACKETS.length - 1];
 export const fateName = (d) => bracket(d)[1];

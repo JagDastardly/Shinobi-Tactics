@@ -1,6 +1,6 @@
 /* The techniques you bring, and how hard fights are */
 import React from "react";
-import { SERIF, T } from "../core/theme.js";
+import { T } from "../core/theme.js";
 import { MOVES, NC } from "../data/jutsu.js";
 import { ROLES, rolesOf } from "../data/skillRoles.js";
 import { CAT_ORDER, catInfo, catOf } from "../battle/skills.js";
@@ -26,9 +26,9 @@ export const CombatMark = ({ k, col }) => (
 
 /* how fights are played, and how hard they are. Here, and under Options */
 export function BattleOptions({ game }) {
-  const { c, setC, accent } = game; return <><div className="bt-lab" style={{ color: T.dim, marginTop: 14 }}>BATTLE MODE</div>
+  const { c, setC, accent } = game; return <><div className="bt-lab" style={{ color: T.text, marginTop: 14 }}>Battle Mode</div>
         <div className="ld-grid">{Object.entries(COMBAT).map(([k, m]) => { const on = (c.combat === "grid" ? "grid" : "duel") === k; return <button key={k} className="ld-row" data-combat={k} aria-pressed={on} onClick={() => setC((p) => ({ ...p, combat: k }))} style={{ background: on ? accent + "26" : T.panel, border: "1px solid " + (on ? accent : T.line), color: T.text }}><b>{m.n}</b><span style={{ color: T.soft }}>{m.d}</span></button>; })}</div>
-        <div className="bt-lab" style={{ color: T.dim, marginTop: 14 }}>DIFFICULTY</div>
+        <div className="bt-lab" style={{ color: T.text, marginTop: 14 }}>Difficulty</div>
         <div className="ld-grid">{Object.entries(EASE).map(([k, [n, , d]]) => <button key={k} className="ld-row" aria-pressed={(c.fightEase || "std") === k} onClick={() => setC((p) => ({ ...p, fightEase: k }))} style={{ background: (c.fightEase || "std") === k ? accent + "26" : T.panel, border: "1px solid " + ((c.fightEase || "std") === k ? accent : T.line), color: T.text }}><b>{n}</b><span style={{ color: T.soft }}>{d}</span></button>)}</div></>;
 }
 
@@ -44,11 +44,11 @@ export function loadoutModal(game) {
       <b>{S && S.j === n && S.n ? S.n : n} <Pips lv={lv} col={col} /></b><span style={{ color: T.soft }}>{m.cost} chakra{m.pow && !["buff"].includes(m.kind) ? " · power " + (m.pow >= 900 ? "full" : m.pow) : ""}{rolesOf(m).length ? " · " + rolesOf(m).map((r) => ROLES[r].t).join(", ") : ""}</span></button>; };
   return (
     <Modal wide title="BATTLE TECHNIQUES" accent={accent} onClose={() => { setOut(null); setModal(null); }}>
-      <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-3">You bring {LOAD_MAX} techniques to a fight. Strike, guard, focus and movement are always there.{nx && nx.n > 0 ? " " + nx.n + " more at " + rankLabel(c, nx.rank) + "." : ""} {known.length <= LOAD_MAX ? "You know " + known.length + ", so all of them come with you." : out ? "Now choose what replaces " + out + "." : "Press one you have chosen, then the one to replace it with."}</p>
-      <div className="bt-lab" style={{ color: T.dim }}>CHOSEN {load.length}/{LOAD_MAX}</div>
+      <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">You bring {LOAD_MAX} techniques to a fight. Strike, guard, focus and movement are always there.{nx && nx.n > 0 ? " " + nx.n + " more at " + rankLabel(c, nx.rank) + "." : ""} {known.length <= LOAD_MAX ? "You know " + known.length + ", so all of them come with you." : out ? "Now choose what replaces " + out + "." : "Press one you have chosen, then the one to replace it with."}</p>
+      <div className="bt-lab" style={{ color: T.text }}>Chosen {load.length}/{LOAD_MAX}</div>
       <div className="ld-grid">{load.map(row)}</div>
       {known.length > LOAD_MAX && <div className="ar-acts" style={{ margin: "10px 0" }}><button className="ar-b" onClick={() => put(bestLoad(c, []))} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Choose for me</button></div>}
-      {known.length > LOAD_MAX && CAT_ORDER.map((k) => { const l = known.filter((n) => !load.includes(n) && catOf(MOVES[n]).k === k); return l.length ? <div key={k}><div className="bt-lab" style={{ color: T.dim, marginTop: 10 }}>{catInfo(k).n.toUpperCase()}</div><div className="ld-grid">{l.map(row)}</div></div> : null; })}
+      {known.length > LOAD_MAX && CAT_ORDER.map((k) => { const l = known.filter((n) => !load.includes(n) && catOf(MOVES[n]).k === k); return l.length ? <div key={k}><div className="bt-lab" style={{ color: T.text, marginTop: 10 }}>{catInfo(k).n}</div><div className="ld-grid">{l.map(row)}</div></div> : null; })}
       {!bt && <BattleOptions game={game} />}
     </Modal>
   );

@@ -8,8 +8,9 @@ import { NAMED } from "../data/shinobi.js";
 
 import { NINDO } from "../data/nindo.js";
 import { powersOf } from "../core/growth.js";
+import { firstName } from "../core/text.js";
 
-const F = (n) => String(n || "").split(" ")[0], and = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const F = (n) => firstName(n || ""), and = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
 const WAY = { nin: "from a distance, with ninjutsu", tai: "close up, with fists and feet", ken: "close up, with a blade", gen: "with illusions", wep: "with thrown weapons and tools", heal: "defensively, and heals between blows", buff: "defensively" };
 const release = (n) => (/Release$/.test(n) ? n : n + " Release"), he = (g) => (g === "f" ? ["She", "her", "her"] : g === "m" ? ["He", "him", "his"] : ["They", "them", "their"]);
 const leans = (kinds) => { const n = {}; kinds.forEach(([k, w]) => { if (k !== "buff" || kinds.length < 2) n[k] = (n[k] || 0) + w; }); return Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 2); };

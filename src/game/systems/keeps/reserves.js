@@ -3,7 +3,7 @@
      c.keep.pills   { y, green, yellow, red } used this year      c.keep.weak   the year in which you grew too often */
 import { P, cl, pick, roll } from "../../core/helpers.js";
 import { note } from "../../core/facts.js";
-import { addRespect, mend, warm } from "../cell.js";
+import { mend, warm } from "../cell.js";
 import { gain } from "../strength.js";
 import { line, lines } from "../lines.js";
 import { ask } from "../registry.js";
@@ -20,7 +20,7 @@ export function feast(c, L, names) {
   l.forEach((n) => { const p = personBy(c, n); if (!p) return; const sore = (p.rel !== undefined ? p.rel : p.bond || 50) < 45 || ((p.f || {}).s || 0) > 20; if (sore && !k.fed.includes(n)) { k.fed.push(n); warm(c, p, 22); if (p.f) mend(p, 0.7); healed.push(F(n)); } else warm(c, p, 6); if (p.bond !== undefined && p.rel === undefined && p.role) p.bond = cl(p.bond + 6); note(c, "fed", { who: n }); });
   if (k.r !== undefined) k.r = cl(k.r + 30); c.health = cl(c.health + 6); gain(c, L, "name", 2);
   const out = folks(c).filter((x) => x.rel >= 55 && !l.includes(x.k)).slice(0, 6); out.forEach((x) => warm(c, x.p, -2)); const teller = pick(l);
-  P(L, "You held a feast for " + list(l.map(F)) + ". " + (healed.length ? list(healed) + " had been angry with you, and " + (healed.length > 1 ? "are" : "is") + " not any more. " : "") + pick(NEWS)(teller), "e");
+  P(L, "You held a feast for " + list(l.map(F)) + ". " + (healed.length ? list(healed) + " had been angry with you, and " + (healed.length > 1 ? "are" : "is") + " not anymore. " : "") + pick(NEWS)(teller), "e");
   if (out.length && roll(60)) P(L, F(pick(out).n) + " has heard about the feast, and asked you whether the invitation had been lost.", "n");
 }
 export const feastAct = (c, d) => { const l = folks(c, { more: true, adults: true }).slice(0, 9); return { id: "feast", n: "Hold a feast", d, cost: "people", pay: FEAST, main: true, multi: 4, no: c.age < 10 ? "From ten years old" : l.length < 1 ? "You do not know anybody well enough yet" : null, pick: l.map((x) => ({ k: x.k, n: x.n, d: x.rel < 45 && !(c.keep.fed || []).includes(x.k) ? x.d + ". You could make peace" : x.d })), go: feast }; };
@@ -28,11 +28,11 @@ const pills = (c) => (c.keep.pills && c.keep.pills.y === c.year ? c.keep.pills :
 
 keeper("reserves", {
   from: 5, scene: "keep:kitchen",
-  n: "Your reserves", one: "Eating with other people builds up your reserves. In a fight you use them to grow, and afterwards you are weaker until you have eaten properly again.",
+  n: "Your reserves", one: "Eating with other people builds up your reserves. In a fight you use them to grow, and afterward you are weaker until you have eaten properly again.",
   need: (c) => (c.keep.r < 40 ? "Your reserves are low. Hold a feast." : "Hold a feast, and decide who is invited."),
   make: () => ({ r: 45, fed: [], notes: 0 }), late(c, L) { P(L, "You are an Akimichi, and you have learned to eat for the bad days. Your reserves are on the clan page. You use them to grow in a fight.", "e"); },
   level: (c) => (c.keep.r || 0) / 20,
-  show: (c) => [["Reserves", "bar:" + Math.round(c.keep.r), c.keep.r >= 75 ? "Enough for everything" : c.keep.r >= 45 ? "Enough to grow in a fight, and for a pill" : c.keep.r >= 25 ? "Enough to grow in one fight" : "Too low to grow in a fight"], ["The red pill", c.keep.safe ? "Nobody in your family dies of it any more" : redRisk(c) + "% that it kills you"], ["Quarrels ended by a feast", (c.keep.fed || []).length]],
+  show: (c) => [["Reserves", "bar:" + Math.round(c.keep.r), c.keep.r >= 75 ? "Enough for everything" : c.keep.r >= 45 ? "Enough to grow in a fight, and for a pill" : c.keep.r >= 25 ? "Enough to grow in one fight" : "Too low to grow in a fight"], ["The red pill", c.keep.safe ? "Nobody in your family dies of it anymore" : redRisk(c) + "% that it kills you"], ["Quarrels ended by a feast", (c.keep.fed || []).length]],
   acts: (c) => [feastAct(c, "Up to four guests. Your reserves go up by 30, and a feast can end a quarrel, once for each person. People you leave out hear about it."),
     { id: "eat", n: "Eat properly for a season", d: "Your reserves go up by 20.", cost: "own", no: c.keep.r >= 100 ? "Your reserves are full" : null, go(c2, L) { c2.keep.r = cl(c2.keep.r + 20); c2.stats.str = cl(c2.stats.str + 1); P(L, "You spent a season training, sleeping and eating five meals a day, as your family has always done before a war. Your reserves are fuller.", "g"); } }],
   moves(c) { const r = c.keep.r || 0, p = pills(c); if (c.age < 10) return []; return [r >= 25 ? { name: "Expansion" } : null, r >= 15 && !p.green ? { name: "Green Pill" } : null, c.age >= 13 && !p.yellow ? { name: "Yellow Pill" } : null, c.age >= 15 && !p.red ? { name: "Red Pill", risk: redRisk(c) } : null]; },
@@ -46,13 +46,13 @@ keeper("reserves", {
 });
 keepMove("Expansion", { kind: "buff", eff: "grow", cost: 6 }, "You use your reserves and grow to three times your size. Everything you hit moves.", { once: 1 });
 keepMove("Green Pill", { kind: "buff", eff: "ckback" }, "The first of the three pills. It turns what you have eaten into chakra.", { once: 1 });
-keepMove("Yellow Pill", { kind: "buff", eff: "sage" }, "The second pill. It is stronger, and afterwards you are hurt by it.", { once: 1 });
+keepMove("Yellow Pill", { kind: "buff", eff: "sage" }, "The second pill. It is stronger, and afterward you are hurt by it.", { once: 1 });
 keepMove("Red Pill", { kind: "buff", eff: "red" }, "The third pill. It makes you a hundred times as strong for a few minutes, and it can kill you when they are over.", { once: 1 });
 
 clanScenes("reserves", { "keep:kitchen": { who: false, head: "IN THE KITCHEN", t: "Your grandmother lets you help", d: "In your family every child cooks for the whole house once, at five. There are nineteen people at the table, and they have all promised to eat whatever you make.",
   a: [
     { t: "Make what you like best", s: "Health goes up.", e: (c, L) => { begin(c, L); c.health = cl(c.health + 10); P(L, "You made pancakes for nineteen people, and it took until ten in the evening. Nobody left the table before you had sat down as well.", "e"); } },
-    { t: "Ask each of them what they like", s: "Everybody in the family will remember it.", e: (c, L) => { begin(c, L, { r: 55 }); c.clanStanding = cl((c.clanStanding || 0) + 5); P(L, "You went around the table and asked everybody what they like. Your grandfather likes burnt rice, and nobody had known that in forty years of marriage.", "e"); } },
+    { t: "Ask each of them what they like", s: "Everybody in the family will remember it.", e: (c, L) => { begin(c, L, { r: 55 }); c.clanStanding = cl((c.clanStanding || 0) + 5); P(L, "You went around the table and asked everybody what they like. Your grandfather likes burned rice, and nobody had known that in forty years of marriage.", "e"); } },
     { t: "Follow your grandmother's recipe exactly", s: "Control goes up a little.", e: (c, L) => { begin(c, L); c.stats.con = cl(c.stats.con + 3); P(L, "You weighed everything twice. Your grandmother tasted it and said that it is exactly as her own mother used to make it, and then she needed a moment.", "e"); } },
   ] } });
 lines("food:day", [

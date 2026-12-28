@@ -10,7 +10,7 @@ await build({
   format: "iife",
   minify: true,
   sourcemap: false,
-  loader: { ".jsx": "jsx", ".js": "jsx" },
+  loader: { ".jsx": "jsx", ".js": "jsx", ".css": "text" }, /* style.css as text: only for the picture in a report (ui/pagePicture.js) */
   define: { "process.env.NODE_ENV": '"production"' },
   logLevel: "info",
 });

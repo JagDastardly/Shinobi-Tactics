@@ -1,5 +1,5 @@
 /* Habits: things you no longer have to think about. They are always on, and you keep a few at a time.
-   need: [words, (c) => true when you have earned it]. spec: only that speciality can use it.
+   need: [words, (c) => true when you have earned it]. spec: only that specialty can use it.
    fx: anything gearVal understands. gp: a gear perk (data/gear.js). Anything else is read by combat/passives.js. */
 import { power } from "../core/helpers.js";
 const st = (c, k, n) => ((c.stats || {})[k] || 0) >= n;
@@ -19,7 +19,7 @@ export const PASSIVES = [
   { id: "second", n: "Second Nature Expert", d: "Techniques of any release but your strongest hit 12% harder.", need: ["Two chakra releases", (c) => (c.natures || []).length >= 2] },
   { id: "stubborn", n: "Hard to Fool", d: "You break out of illusions much more easily.", need: ["Intellect at C", (c) => st(c, "int", 30)] },
   { id: "old", n: "Second Wind", d: "Once a fight, below a quarter health, you find a breath of chakra and speed.", need: ["35 years old, and 20 fights won", (c) => c.age >= 35 && (c.wins || 0) >= 20], fx: { second: 1 } },
-  /* the specialities, two each */
+  /* the specialties, two each */
   S("nin_short", "Short Seals", "Ninjutsu costs a tenth less chakra.", 2, "nin", 30, "Ninjutsu at C"),
   S("nin_over", "Stronger Big Techniques", "Whatever takes you a turn to form lands 15% harder.", 4, "nin", 60, "Jonin, and Ninjutsu at A"),
   S("tai_shins", "Iron Shins", "Your hits cost them more composure.", 2, "tai", 30, "Taijutsu at C", { gp: { weight: 1 } }),

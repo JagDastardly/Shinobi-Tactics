@@ -759,9 +759,10 @@ export function atmosphere(game) {
       @media (max-width: 1000px) { .rd-head, .rd-way { grid-template-columns: minmax(0, 1fr); } }
       @media (max-width: 720px) { .rd-poster { grid-template-columns: minmax(0, 1fr); padding: 20px; } .rd-seal, .rd-band { display: none; } .rd-paths { grid-template-columns: minmax(0, 1fr); } .rd-wanted { font-size: 36px; } }
       .v13-toast-wrap { position: fixed; left: 0; right: 0; bottom: 22px; z-index: 66; display: flex; justify-content: flex-end; padding: 0 22px; pointer-events: none; }
+      body:has([role="dialog"]) .v13-toast-wrap { visibility: hidden; }
       .v13-toast { position: relative; width: 100%; max-width: 460px; border: 1px solid; border-radius: 14px; padding: 11px 16px 12px 20px; overflow: hidden; }
       .v13-toast-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
-      .v13-toast-k { font-size: 12px; letter-spacing: .3em; font-weight: 800; }
+      .v13-toast-k { font-size: 12.5px; letter-spacing: .03em; font-weight: 700; }
       .v13-toast-t { font-family: Georgia,'Times New Roman',serif; font-size: 18px; font-weight: 700; line-height: 1.2; margin-top: 3px; }
       .v13-toast-s { font-family: Georgia,'Times New Roman',serif; font-size: 13px; line-height: 1.4; margin-top: 3px; }
       .v13-feed { position: relative; padding: 0 12px 12px; max-height: 64vh; overflow-y: auto; }
@@ -802,6 +803,7 @@ export function atmosphere(game) {
       * { -webkit-tap-highlight-color: transparent; }
       @media (max-width: 640px) {
         .sl-row, .sl-deck .sl-ab { min-height: 52px; }        /* thumb-sized targets */
+        .sl-row .sl-right { white-space: normal; max-width: 36%; text-align: right; flex-shrink: 0; }
         .sl-deck { gap: 8px !important; }
         .sl-scroll { -webkit-overflow-scrolling: touch; }
         .sl-modal-sheet { max-height: 92vh !important; border-radius: 18px 18px 0 0 !important; }

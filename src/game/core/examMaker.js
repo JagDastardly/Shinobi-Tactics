@@ -1,4 +1,4 @@
-/* Puts a Chunin Exam together from the deck in data/examParts.js. Ground for 22: nothing in the game calls it yet.
+/* Puts a Chunin Exam together from the deck in data/examParts.js. systems/chuninExam.js plays it.
      makeExam({ year, host, guests, seed, used })   host and guests: { v, n, cares: [3 values], where, bond, clans }
                 clans: { n, cares } of the village, the strongest first. One of them guards a post in the second part
                 bond of a guest: from -100 (enemy) to 100 (ally). A close ally holds a part of its own, others bring a rule or a judge

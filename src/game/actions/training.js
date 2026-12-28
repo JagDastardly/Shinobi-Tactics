@@ -1,4 +1,5 @@
 /* actions/training */
+import { ask } from "../systems/registry.js";
 import { lvlOf } from "../world/calendar.js";
 import { lift, studentAge } from "../core/grown.js";
 import { dies } from "../systems/cellScenes.js";
@@ -11,7 +12,7 @@ import { NAMED, newsItem } from "../data/shinobi.js";
 import { settleFoe } from "../world/pulse.js";
 import { VILLAGE_FOUNDED, addTitle, cap } from "../world/kagelines.js";
 import { joinList, lowerName } from "../war/greatwars.js";
-import { revealBeast, vName2, worldEnsure } from "../world/incidents.js";
+import { calledNow, incidentNames, revealBeast, vName2, worldEnsure } from "../world/incidents.js";
 import { SUMMONS } from "../data/lore.js";
 import { P, STAT_KEYS, cl, learn, money, pick, power, roll, rr, trainNature } from "../core/helpers.js";
 import { FORBIDDEN } from "../battle/forms.js";
@@ -82,31 +83,32 @@ export function doDuty(game, d) {
     if (o.intel) {
       /* knowing where the enemy actually is only has somewhere to go if
          there is a war on; otherwise it is filed, and filed is standing */
-      if (c.war && !c.war.intel) { c.war.intel = true; tail += " The front has their order of battle because of you."; }
-      else { c.standing = cl(c.standing + 2); tail += " It went up the chain and somebody remembered the name on it."; }
+      if (c.war && !c.war.intel) { c.war.intel = true; tail += " Because of you, the army knows where the enemy stands."; }
+      else { c.standing = cl(c.standing + 2); tail += " The Kage's office has read your report."; }
     }
     if (o.war && c.war) {
       c.war.momentum = cl(c.war.momentum + rr(3, 8));
       c.war.contribution += 1;
-      tail += " The line moved. Momentum " + c.war.momentum + "%.";
+      tail += " Your side has gained ground. Momentum " + c.war.momentum + "%.";
     }
+    if (d.id === "teach") ask("school", c, c.village, 2.4, "You taught there", 1);
     if (o.scout) {
       /* you saw something in one of them. If you already hold a cell it goes
          into them now; if you do not, it waits for the cell you are given. */
       const live = (c.students || []).filter((x) => x.alive);
-      if (live.length) { const st2 = pick(live); lift(st2, rr(6, 12), studentAge(c, st2), { by: power(c) }); tail += " You started working on " + st2.name + " privately."; }
-      else { c.scouted = (c.scouted || 0) + 1; tail += " You wrote the name down for when you are given a cell."; }
+      if (live.length) { const st2 = pick(live); lift(st2, rr(6, 12), studentAge(c, st2), { by: power(c) }); tail += " You gave " + st2.name + " extra lessons."; }
+      else { c.scouted = (c.scouted || 0) + 1; tail += " You wrote down the name, for the day you lead a squad."; }
     }
 
     if (!c.dutyLog) c.dutyLog = {};
     c.dutyLog[d.id] = (c.dutyLog[d.id] || 0) + 1;
     const served = Object.values(c.dutyLog).reduce((a, b) => a + b, 0);
-    if (served === 8) { addTitle(c, "Carried the Rank"); P(L, "You have now taken eight extra duties on top of your missions, and the Kage's office counts on you.", "e"); }
+    if (served === 8) { addTitle(c, "The Reliable"); P(L, "You have now taken eight extra duties on top of your missions, and the Kage's office counts on you.", "e"); }
 
     c.health = cl(c.health - rr(0, 2));
     P(L, d.n + ": " + parts.join(", ") + ", +" + pay.toLocaleString() + " ryo" + (st ? ", " + (st > 0 ? "+" : "") + st + " standing" : "") + ".", "n");
     P(L, o.t + tail, o.k);
-    if (o.k === "g" && d.stand >= 5 && roll(30)) newsItem(c, c.name + " is being spoken about well in the Kage's office: " + d.n.toLowerCase() + " went the way it should have.", "THE VILLAGES");
+    if (o.k === "g" && d.stand >= 5 && roll(30)) newsItem(c, "The Kage's office has praised " + c.name + " for this duty: " + d.n.toLowerCase() + ".", "THE VILLAGES");
   });
   setModal(null);
 }
@@ -123,7 +125,7 @@ export function buy(game, it) {
     else {
       if (it.id === "medic") { c.health = 100; P(L, "A week in the hospital. Back to full health.", "g"); }
       if (it.id === "bribe") { c.standing = cl(c.standing + 18); P(L, "You paid the right people in the right offices. +18 standing.", "g"); }
-      if (it.id === "guard") { c.guardBattles += 3; P(L, "You hired a sword. He fights beside you for three battles.", "g"); }
+      if (it.id === "guard") { c.guardBattles += 3; P(L, "You hired a samurai. He fights beside you in three battles.", "g"); }
       if (it.id === "contract") { c.summon = pick(SUMMONS); learn(c, L, "Summoning: Combat Beast", "You bought a contract with the " + c.summon + "."); }
       if (it.id === "retreat") {
         if (!spend(c, "own")) { c.ryo += it.cost; P(L, "You had no Training actions left this year.", "n"); return; }
@@ -134,7 +136,7 @@ export function buy(game, it) {
       if (it.id === "tutor") {
         if (!spend(c, "own")) { c.ryo += it.cost; P(L, "You had no Training actions left this year.", "n"); return; }
         ["nin", "tai", "con", "int"].forEach((k) => { const g = Math.max(2, Math.round(7 * (1 - c.stats[k] / 145))); c.stats[k] = cl(c.stats[k] + g); });
-        P(L, "A retired jonin trained you for a full year, and all of your stats have improved.", "e");
+        P(L, "A retired Jonin trained you for a full year, and all of your stats have improved.", "e");
       }
       if (it.id === "scroll") {
         const opts = availableJutsu(c);
@@ -203,30 +205,30 @@ export function settle(game, kind) {
     st.foes.forEach((f) => settleFoe(c, L, f, kind));
     if (kind === "reparations") {
       c.standing = cl(c.standing + 8); c.infamy = cl(c.infamy + 6);
-      P(L, names + " will pay, this year and every year for a decade. Their genin are taking D-ranks to cover it.", "g");
-      newsItem(c, names + " has agreed to pay reparations to " + cap(c.founded ? c.founded.name : vName2(c.village)) + ". Mission rates rose in both countries the same week.", "THE MARKETS", true);
+      P(L, names + " will pay you for ten years.", "g");
+      newsItem(c, names + " has to pay for the war damage of " + cap(c.founded ? c.founded.name : vName2(c.village)) + ". Missions cost more in both countries now.", "THE MARKETS", true);
     } else if (kind === "disarm") {
       c.standing = cl(c.standing + 12);
-      P(L, names + " has been made to stand down. Their walls come down, their ANBU roll is halved and they cannot march on anyone for a generation.", "e");
-      newsItem(c, names + " has been demilitarised under the terms ending " + lowerName(st.war) + ". Their defences are gone and the border is being watched by somebody else's people.", "THE COURTS", true);
+      P(L, names + " had to give up its army. The walls are being torn down, half of the ANBU have been dismissed, and there will be no attack from there for a long time.", "e");
+      newsItem(c, names + " had to give up its army in the peace after " + lowerName(st.war) + ". Its border is guarded by soldiers from another village now.", "THE COURTS", true);
     } else if (kind === "puppet") {
       c.standing = cl(c.standing + 4); c.infamy = cl(c.infamy + 18);
       P(L, "You chose who leads them. " + names + " has a new Kage, and you chose them.", "e");
-      newsItem(c, "A new Kage has been installed in " + names + " under the terms ending " + lowerName(st.war) + ". The country was not asked.", "THE COURTS", true);
+      newsItem(c, "The winners of the war have chosen a new Kage for " + names + " after " + lowerName(st.war) + ". Nobody there was asked.", "THE COURTS", true);
     } else if (kind === "land") {
       c.standing = cl(c.standing + 6); c.infamy = cl(c.infamy + 14);
       const mine2 = c.founded ? c.founded.name : vName2(c.village);
       const annexedV = VILLAGES.find((v) => v.id === st.foes[0].key) || {};
-      P(L, names + " is not a country any more. The seat is empty, the roll has been folded into yours, and everything that was theirs answers to " + mine2 + " from this morning. +" + money(c.annexIncome || 0) + " a year.", "e");
-      newsItem(c, cap(names) + " HAS BEEN ANNEXED. The seat is dissolved, the roll folded into " + mine2 + ", and a village that existed for " + Math.max(1, c.year - (VILLAGE_FOUNDED[st.foes[0].key] || 890)) + " years is now an administrative district.", "THE COURTS", true);
+      P(L, names + " belongs to " + mine2 + " now. It has no Kage anymore, and its shinobi take orders from you. +" + money(c.annexIncome || 0) + " a year.", "e");
+      newsItem(c, cap(names) + " belongs to " + mine2 + " now, after " + Math.max(1, c.year - (VILLAGE_FOUNDED[st.foes[0].key] || 890)) + " years as a village of its own. There will be no Kage there anymore.", "THE COURTS", true);
       if (c.news[0]) c.news[0].kage = true;
-      newsItem(c, "Every other village has recalled its envoys. None of the five had ever annexed another.", "THE COURTS", true);
-      newsItem(c, "The former shinobi of " + names + " are being registered under " + mine2 + "'s roll. Some of them have not turned up to register.", "THE VILLAGES", true);
-      newsItem(c, "Land prices in the " + (annexedV.land || "annexed country") + " have collapsed. Anybody who could leave already has.", "THE MARKETS");
+      newsItem(c, "The other villages have called their envoys home. Never before has one village taken another one.", "THE COURTS", true);
+      newsItem(c, "The former shinobi of " + names + " have to sign up with " + mine2 + ". Some of them have disappeared.", "THE VILLAGES", true);
+      newsItem(c, "Houses in the " + (annexedV.land || "annexed country") + " cost almost nothing now, because so many people have left.", "THE MARKETS");
     } else if (kind === "hostage") {
       c.standing = cl(c.standing + 3); c.infamy = cl(c.infamy + 10);
-      P(L, "Their heirs are living in your village now. Officially, they are guests.", "n");
-      newsItem(c, names + " has handed over children of its ruling houses as guarantee under the terms ending " + lowerName(st.war) + ". They are being called students.", "THE COURTS", true);
+      P(L, "The children of their leaders live in your village now, as hostages. Officially, they are guests.", "n");
+      newsItem(c, names + " had to send the children of its leading families away as hostages, in the peace after " + lowerName(st.war) + ". Officially, they are students.", "THE COURTS", true);
     } else if (kind === "scrolls") {
       c.standing = cl(c.standing + 5); c.infamy = cl(c.infamy + 6);
       const learned = [];
@@ -234,24 +236,24 @@ export function settle(game, kind) {
         const pool2 = Object.keys(MOVES).filter((m) => MOVES[m].tier >= 3 && MOVES[m].tier <= 5 && !c.jutsu.includes(m));
         if (pool2.length) { const g = pick(pool2); c.jutsu.push(g); learned.push(g); }
       }
-      P(L, "Their archive is open to you. " + (learned.length ? "You took " + joinList(learned) + " out of it." : "You took what was worth taking.") + " They do not know how much else you copied.", "e");
-      newsItem(c, names + " has surrendered technique archives under the terms ending " + lowerName(st.war) + ". Several of their jonin refused to be in the room.", "THE COURTS", true);
+      P(L, "Their archive is open to you. " + (learned.length ? "You took " + joinList(learned) + " out of it." : "You took what was worth taking.") + " They do not know how much you have copied.", "e");
+      newsItem(c, names + " had to open its archive of techniques in the peace after " + lowerName(st.war) + ". Several of its Jonin left the room before it was opened.", "THE COURTS", true);
     } else if (kind === "conscript") {
       c.standing = cl(c.standing + 4); c.infamy = cl(c.infamy + 12);
-      P(L, names + " will field shinobi under your command in the next war whether they agree with it or not. It is in the treaty.", "e");
-      newsItem(c, names + " is bound to fight under " + cap(c.founded ? c.founded.name : vName2(c.village)) + "'s banner in any war it enters.", "WAR", true);
+      P(L, names + " has to send you soldiers in the next war. It is in the treaty.", "e");
+      newsItem(c, names + " has to fight for " + cap(c.founded ? c.founded.name : vName2(c.village)) + " in its next war.", "WAR", true);
     } else if (kind === "beast") {
       c.standing = cl(c.standing - 4); c.infamy = cl(c.infamy + 20);
-      P(L, "They handed over their jinchuriki. The terms list a person between the reparations and the border.", "b");
-      newsItem(c, "A jinchuriki has been transferred to " + cap(c.founded ? c.founded.name : vName2(c.village)) + " under the terms ending " + lowerName(st.war) + ". Three other villages have protested.", "THE BEASTS", true);
+      P(L, "They handed over their jinchuriki, who was not asked.", "b");
+      newsItem(c, "A jinchuriki had to go to " + cap(c.founded ? c.founded.name : vName2(c.village)) + " in the peace after " + lowerName(st.war) + ". Three other villages have protested.", "THE BEASTS", true);
     } else if (kind === "trial") {
       c.standing = cl(c.standing + 14); c.infamy = cl(c.infamy + 8);
-      P(L, "Their commanders will answer for what was done at the front. You chose the judges.", "e");
-      newsItem(c, "Officers of " + names + " will stand trial under the terms ending " + lowerName(st.war) + ". It has never been done before.", "THE COURTS", true);
+      P(L, "Their commanders will be put on trial, and you have chosen the judges.", "e");
+      newsItem(c, "Officers of " + names + " will be put on trial, in the peace after " + lowerName(st.war) + ". It is the first time that this has happened.", "THE COURTS", true);
     } else {
       c.standing = cl(c.standing + 18);
-      P(L, "You wrote terms they could live with. " + names + " signed. Half your council thinks you gave too much back.", "g");
-      newsItem(c, "Terms have been signed ending " + lowerName(st.war) + ". " + names + " keeps its walls and its Kage.", "THE COURTS", true);
+      P(L, "You asked for little. " + names + " signed. Half of your council thinks that you gave too much away.", "g");
+      newsItem(c, "There is peace after " + lowerName(st.war) + ". " + names + " keeps its walls and its Kage.", "THE COURTS", true);
     }
     addTitle(c, "Dictated the peace");
     c.settlement = null;
@@ -272,35 +274,35 @@ export function answerBroadcast(game, kind) {
   if (kind === "go") {
     const id = b.ids.map((x) => x).sort((x, y) => lvlOf(c, y) - lvlOf(c, x))[0];
     startBattle(id, { type: "incident", id, all: b.ids }, 0,
-      "You caught them on " + b.site + " with the smoke still up behind them. " + NAMED[id].name + " turned around first.");
+      "You caught up with them on " + b.site + ". Behind them you could still see the smoke. " + NAMED[id].name + " turned around first.");
     setModal(null); return;
   }
   commit((c, L) => {
     spend(c);
     const b2 = c.broadcast; if (!b2) return;
     b2.answered = true;
-    const who = b2.ids.map((id) => NAMED[id].name);
+    const who = b2.ids.map((id) => calledNow(c, id)), press = incidentNames(c, b2);
     const calm = (n) => { if (c.world && c.world.stability) c.world.stability[b2.vid] = cl((c.world.stability[b2.vid] || 50) + n); };
     const odds = broadcastOdds(c, b2);
     if (kind === "send" || kind === "sendtake") {
       const take = kind === "sendtake", id = b2.ids[b2.ids.length - 1];
       if (roll(take ? odds.sendtake : odds.send)) {
         c.standing = cl(c.standing + (take ? 13 : 9)); calm(5);
-        if (take) { c.broadcast = null; vaultAdmit(c, L, { name: NAMED[id].name, named: id, from: namedVillage(id), rank: namedRank(c, id), pw: lvlOf(c, id), crime: "membership of " + b2.org }); c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(2, 4)); P(L, "They came back on the third day carrying a box made for one person, and " + NAMED[id].name + " was in it. The box is on its way to Tetsu.", "e"); newsItem(c, "A squad sent by " + c.name + " has taken " + NAMED[id].name + " alive.", "WAR", true); }
-        else { P(L, "Your squad reached " + b2.site + " in time to stop most of it. " + joinList(who) + " saw how many of you there were and left.", "g"); newsItem(c, cap(c.founded ? c.founded.name : vName2(c.village)) + " put a team on the ground at " + b2.targetName + " within the day. " + joinList(who) + " broke off and withdrew.", "WAR", true); }
+        if (take) { c.broadcast = null; vaultAdmit(c, L, { name: NAMED[id].name, named: id, from: namedVillage(id), rank: namedRank(c, id), pw: lvlOf(c, id), crime: "membership of " + b2.org }); c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(2, 4)); P(L, "They came back on the third day with " + NAMED[id].name + ", tied up and sealed. " + NAMED[id].name + " is on the way to the Iron Vault.", "e"); newsItem(c, "A squad sent by " + c.name + " has taken " + NAMED[id].name + " alive.", "WAR", true); }
+        else { P(L, "Your squad reached " + b2.site + " in time to stop most of it. " + joinList(who) + " saw how many there were, and left.", "g"); newsItem(c, cap(c.founded ? c.founded.name : vName2(c.village)) + " sent a squad to " + b2.targetName + " on the same day. " + joinList(who) + " had to stop the attack and leave.", "WAR", true); }
       } else {
         c.standing = cl(c.standing - 6);
         const lost = take ? rr(3, 6) : rr(1, 3);
-        P(L, "You sent them and " + lost + " were killed. " + joinList(who) + " had already gone when the others arrived.", "b");
-        newsItem(c, "A squad sent after " + joinList(who) + " was cut apart short of " + b2.targetName + ". " + lost + " dead, no contact made.", "OBITUARIES", true);
-        { const al = cellOf(c); if (al.length && unlucky(c, take ? 40 : 22)) { const d = pick(al); P(L, d.name + " was one of them.", "b"); dies(c, L, d, "on the road you sent them down", "mission"); } }
+        P(L, "Your squad was ambushed on the way to " + b2.targetName + ", and " + lost + (lost === 1 ? " of them was" : " of them were") + " killed. When the others arrived, " + joinList(who) + " had already left. Nobody was caught.", "b");
+        newsItem(c, "A squad sent after " + press + " was ambushed before it reached " + b2.targetName + ". " + lost + (lost === 1 ? " person was killed." : " people were killed."), "OBITUARIES", true);
+        { const al = cellOf(c); if (al.length && unlucky(c, take ? 40 : 22)) { const d = pick(al); P(L, d.name + " was one of them.", "b"); dies(c, L, d, "on a mission you had chosen them for", "mission"); } }
       }
     } else if (kind === "track") {
-      if (roll(odds.track)) { c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(4, 8)); c.standing = cl(c.standing + 8); const g = rr(60000, 220000); c.ryo += g; P(L, "You followed them for eleven days until you knew where they sleep, and gave the Kage's office a map. " + b2.org + " will have to find new hiding places. +" + money(g), "e"); newsItem(c, "Four safe houses belonging to " + b2.org + " have been found and burned. The Kage's office will not say who found them.", "WAR", true); }
+      if (roll(odds.track)) { c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(4, 8)); c.standing = cl(c.standing + 8); const g = rr(60000, 220000); c.ryo += g; P(L, "You followed them for eleven days until you knew where they sleep, and gave the Kage's office a map. " + b2.org + " will have to find new hiding places. +" + money(g), "e"); newsItem(c, "Four safe houses belonging to " + b2.org + " have been found and burned down. The Kage's office does not say who found them.", "WAR", true); }
       else { const d = rr(4, 12); c.health = Math.max(1, cl(c.health - d)); P(L, "You followed them to a river and walked into a trap that they had left there. −" + d + " health.", "b"); }
     } else if (kind === "help") {
       c.standing = cl(c.standing + 6); c.mercy = (c.mercy || 0) + 1; calm(b2.stab); c.health = Math.max(1, cl(c.health - 3));
-      P(L, "You went to " + b2.targetName + " instead and helped the wounded, day and night. You carried " + rr(4, 19) + " people who are alive because of it.", "g"); if (b2.vid !== c.village) rememberVillage(c, b2.vid, c.name + " came, and stayed until the last one was out", 6);
+      P(L, "You went to " + b2.targetName + " and helped the wounded, day and night. " + rr(4, 19) + " people are alive because of you.", "g"); if (b2.vid !== c.village) rememberVillage(c, b2.vid, c.name + " helped our wounded until the last one was in bed", 6);
     } else if (kind === "talk") {
       if (roll(odds.talk)) { c.orgSuppressed = Math.max(c.orgSuppressed || 0, c.year + rr(2, 4)); c.akaContact = c.year; c.infamy = cl(c.infamy + 4); P(L, "You sat down in the middle of the road and waited. " + who[0] + " sat down as well. You talked for a long time, and in the end they agreed to leave the country alone for a while.", "e"); }
       else { const d = rr(8, 20); c.health = Math.max(1, cl(c.health - d)); P(L, who[0] + " listened politely to the first half of what you had to say, and then attacked you. −" + d + " health.", "b"); }
@@ -325,10 +327,10 @@ export function kageJutsu(game, name) {
     if (c2.jutsu.includes(name)) return;
     const odds = cl(30 + (power(c2) - 70) * 1.4 + c2.stats.int * 0.25 - (m.tier - 5) * 18, 6, 88);
     if (roll(odds)) {
-      learn(c2, L2, name, "The archive under the Kage's office opened for you. " + name + " is yours. About nine people alive know it.");
+      learn(c2, L2, name, "You were let into the archive under the Kage's office. " + name + " is yours now. Only nine living people know it.");
       if (m.tier >= 6) {
         addTitle(c2, "Keeper of " + name);
-        newsItem(c2, c2.name + " has been seen using something the Kage's office does not admit exists. Two other villages have asked about it and had no answer.", "THE VILLAGES", true);
+        newsItem(c2, c2.name + " has used a technique that is supposed to be sealed away. Two villages have asked about it, and were given no answer.", "THE VILLAGES", true);
       }
     } else {
       c2.health = cl(c2.health - rr(6, 16));
@@ -350,7 +352,7 @@ export function learnForbidden(game, name) {
       ? cl(9 + (power(c2) - 88) * 0.6 + c2.stats.int * 0.15 - (c2.forbidden || []).length * 2, 2, 35)
       : cl(24 + (power(c2) - 72) * 1.5 + c2.stats.int * 0.3 - (c2.forbidden || []).length * 6, 5, 82);
     if (roll(odds)) {
-      learn(c2, L2, name, "You learned something that is on a list with a line through it. " + name + ".");
+      learn(c2, L2, name, "You have learned a technique that is forbidden. " + name + ".");
       c2.forbidden = (c2.forbidden || []).concat([name]);
       c2.infamy = cl(c2.infamy + (f.cost === "dark" ? 14 : 6));
       if (f.cost === "life") { c2.lifespan = (c2.lifespan || 0) - rr(3, 8); P(L2, "You learned it without a teacher, and it has cost you years of your life.", "b"); }
@@ -359,7 +361,7 @@ export function learnForbidden(game, name) {
       if (f.cost === "eye" && c2.eye) { c2.eye.blind = cl((c2.eye.blind || 0) + 20); }
       if ((c2.forbidden || []).length >= 4) {
         addTitle(c2, "Student of the Forbidden");
-        newsItem(c2, c2.name + " is being investigated for what they are known to have read. The archive has been re-sealed and two people have been removed.", "THE VILLAGES", true);
+        newsItem(c2, c2.name + " has read forbidden scrolls. The archive has a new seal, and two of the guards have lost their posts.", "THE VILLAGES", true);
       }
     } else if (f.rare) {
       c2.health = cl(c2.health - rr(25, 45));
@@ -393,7 +395,7 @@ export function beastAct(game, id) {
     else if (id === "pull") { c2.health = cl(c2.health - rr(4, 12)); P(L2, "You took the chakra that you needed, and it could not stop you. The seal held. Bond " + b.rel + ".", "b"); }
     else if (id === "argue") P(L2, pick([
       "You argued about the villages for hours. " + cap(nm) + " has seen every village lie to a child about the thing that was sealed inside them.",
-      "It asked you what you would call it if somebody locked you up inside a person. You did not have a good answer.",
+      "It asked you what you would call it if somebody locked you up inside a person. You did not have an answer.",
     ]), "g");
     else if (id === "name") { if (bd) { b.named = true; revealBeast(c2, bd.id); P(L2, "It told you. " + bd.name + ". It watched your face while you repeated it.", "e"); } }
     else if (id === "share") P(L2, "You told it something that you have never told anybody. It did not laugh.", "e");

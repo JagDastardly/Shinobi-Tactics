@@ -4,6 +4,12 @@
 
 If you find a way to harm players with the game or the launcher, please do not write it into a public issue. Use **Security, Report a vulnerability** on this page if you see it, or open an issue that only says that you have found something, and you will be asked for the details in private.
 
+## Reporting something from inside the game
+
+The window that opens with F8 makes a report on your own computer: the version, the page that is open, the situation of the life, the last lines of its story, errors, the kind of browser, and a picture of the page. It shows all of it, and **nothing is sent by itself**. You copy it, save it as a file, or open the form on GitHub, where you can still change everything before you send it. Folders of your computer are cut out of errors.
+
+If this project ever puts up a relay for players without an account, a button called “Send It” appears in that window. It sends exactly what the window shows, and only when you press it. [docs/FEEDBACK.md](docs/FEEDBACK.md) says how it works. The key for GitHub is not in the game.
+
 ## Getting the real one
 
 Download the game from this repository and nowhere else.

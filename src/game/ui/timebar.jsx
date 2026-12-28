@@ -1,6 +1,6 @@
 /* What is left of the year, and by who it belongs to. Said in the same words everywhere it matters. */
 import React, { createContext, useContext } from "react";
-import { T, THEME } from "../core/theme.js";
+import { T, THEME, onGold } from "../core/theme.js";
 import { TIME, hasTime, timeOf } from "../core/time.js";
 import { nudge } from "./nudge.js";
 
@@ -20,9 +20,11 @@ export function TimeBar({ c, onPick, onTrees }) {
 }
 /* at the top of a window that spends it: how many are left, and what to do when there are none */
 export function TimeLeft({ kind = "own", what = ["Training action", "Training actions"] }) {
-  const y = useContext(YearCtx); if (!y || !y.c) return null; const c = y.c; if (c.cheats && c.cheats.infActions) return null; const n = leftFor(c, kind), t = timeOf(c); const spare = kind === "own" && t.any > 0 && t.any < n ? " " + (t.any === 1 ? "One of them is" : t.any + " of them are") + " Spare, so anything else can use it too." : "";
-  return n > 0 ? <p className="tl" data-timeleft={n} style={{ color: T.soft, borderLeft: "3px solid " + T[COL[kind]] }}><b style={{ color: T.text }}>{n} {n === 1 ? what[0] : what[1]} left this year.</b>{spare}</p>
-    : <div className="tl is-out" data-timeleft="0" role="status" style={{ color: T.text, background: T.gold + (THEME.light ? "26" : "1c"), border: "1px solid " + T.gold }}><div><b>No {what[1]} left this year.</b><span style={{ color: T.soft }}>You get more when the year turns.{leftFor(c, "duty") > 0 ? " You still have other actions." : ""}</span></div>{y.turn && <button data-do="turn" onClick={y.turn} style={{ background: T.gold, color: (THEME.light ? "#f6f0e0" : "#1a1208"), border: 0 }}>End the year</button>}</div>;
+  const y = useContext(YearCtx); if (!y || !y.c) return null; const c = y.c; if (c.cheats && c.cheats.infActions) return null; const n = leftFor(c, kind), t = timeOf(c);
+  /* the bar at the top counts Training and Spare apart, so this says both numbers and never one that stands nowhere else */
+  const both = kind === "own" && t.any > 0, line = !both ? n + " " + (n === 1 ? what[0] : what[1]) + " left this year." : t.own > 0 ? t.own + " " + (t.own === 1 ? what[0] : what[1]) + " and " + t.any + " Spare left this year." : "No " + what[1] + " left, but " + t.any + " Spare.";
+  return n > 0 ? <p className="tl" data-timeleft={n} style={{ color: T.soft, borderLeft: "3px solid " + T[COL[both && !t.own ? "any" : kind]] }}><b style={{ color: T.text }}>{line}</b>{both ? " Spare actions can be used for anything, also for this." : ""}</p>
+    : <div className="tl is-out" data-timeleft="0" role="status" style={{ color: T.text, background: T.gold + (THEME.light ? "26" : "1c"), border: "1px solid " + T.gold }}><div><b>No {what[1]} left this year.</b><span style={{ color: T.soft }}>You get more when the year turns.{leftFor(c, "duty") > 0 ? " You still have other actions." : ""}</span></div>{y.turn && <button data-do="turn" onClick={y.turn} style={{ background: T.gold, color: (THEME.light ? "#f6f0e0" : onGold()), border: 0 }}>End the year</button>}</div>;
 }
 /* said once, the moment it runs out */
 export function tellTime(c, had) {

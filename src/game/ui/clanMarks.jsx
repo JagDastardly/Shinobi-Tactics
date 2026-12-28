@@ -1,7 +1,7 @@
-/* A mark for every clan, drawn by what they do and not after any crest from the story. 24 by 24, in the colour of the text */
+/* A mark for every clan, drawn by what they do and not after any crest from the story. 24 by 24, in the color of the text */
 import React from "react";
 import { CLANS } from "../data/villages.js";
-import { CRESTS } from "../data/blood.js";
+import { CRESTS, crestOf } from "../data/blood.js";
 
 const S = (d) => <path key={d} d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />, B = (d) => <path key={d} d={d} fill="currentColor" />, O = (x, y, r, f) => <circle key={x + "," + y + "," + r} cx={x} cy={y} r={r} fill={f ? "currentColor" : "none"} stroke={f ? "none" : "currentColor"} strokeWidth="1.6" />;
 const EYE = "M2.5 12C6 6.5 18 6.5 21.5 12 18 17.5 6 17.5 2.5 12Z";
@@ -18,5 +18,5 @@ export const MARKS = {
   Doroki: [S("M8 4h8M9 4c0 3-3.500 5-3.500 9.500C5.500 18 8 20.500 12 20.500s6.500-2.500 6.500-7C18.500 9 15 7 15 4"), S("M6 12.500c2 1.500 4-1 6 0s4 1.500 6.300 0")], Tsuchigumo: [S("M12 3v18M4 7.500l16 9M20 7.500l-16 9"), S("M12 8 8.500 10v4l3.500 2 3.500-2v-4ZM12 4.800 5.700 8.400v7.200L12 19.200l6.300-3.600V8.400Z")],
   "Civilian-born": [S("M4 11 12 4l8 7M6 9.500V20h12V9.500"), S("M10 20v-6h4v6")], __random: [S("M5 5h14v14H5Z"), O(9, 9, 1.200, 1), O(15, 15, 1.200, 1), O(12, 12, 1.200, 1)],
 };
-const madeMark = (n) => { const k = CLANS.find((x) => x.n === n); return k && k.made ? <path d={CRESTS[k.made.crest][1]} transform="translate(2.4 2.4) scale(.192)" fill="currentColor" stroke="none" /> : null; };
+const madeMark = (n) => { const k = CLANS.find((x) => x.n === n); return k && k.made ? <path d={CRESTS[crestOf(k.made.crest).id][1]} transform="translate(2.4 2.4) scale(.192)" fill="currentColor" stroke="none" /> : null; };
 export const ClanMark = ({ n, size = 26 }) => <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden style={{ flex: "none", display: "block" }}>{MARKS[n] || madeMark(n) || MARKS["Civilian-born"]}</svg>;

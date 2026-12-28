@@ -1,11 +1,12 @@
 /* Dojutsu, natures, and the ways */
+import { here } from "../world/figures.js";
 import "../battle/forms.js"; /* load order: keep this line first */
-import { BEASTS, VILLAGES } from "../data/villages.js";
+import { BEASTS, VILLAGES, tailed } from "../data/villages.js";
 import { MOVES, NATURES } from "../data/jutsu.js";
-import { NAMED, NAMED_ERA, eraIndex, newsItem } from "../data/shinobi.js";
+import { NAMED, newsItem } from "../data/shinobi.js";
 import { isGone, namedAge, lvlOf } from "../world/calendar.js";
 import { chron } from "../world/chronicle.js";
-import { addTitle, villageExists } from "../world/kagelines.js";
+import { addTitle } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { yoursBeast, there } from "../world/incidents.js";
 import { learn, P, STAT_KEYS, cl, natureBlock, natureOdds, pick, power, roll, rr } from "../core/helpers.js";
@@ -21,22 +22,22 @@ import { lucky } from "../core/luck.js";
 /* a Sharingan is not a stat. it is three tomoe, then a pattern nobody else has,
    then a price, and then — for about four people ever — something else entirely. */
 export const TOMOE = [
-  { n: "One tomoe", d: "You are reading movement a fraction before it happens and it is exhausting.", gen: 4, acc: 1 },
-  { n: "Two tomoe", d: "You can follow hand seals well enough to copy them if you are quick.", gen: 7, acc: 2 },
-  { n: "Three tomoe", d: "Fully matured. Nothing done in front of you is done unseen.", gen: 10, acc: 3 },
+  { n: "One tomoe", d: "You can see what somebody is going to do a moment before it happens. It is very tiring.", gen: 4, acc: 1 },
+  { n: "Two tomoe", d: "You can follow hand seals well enough to copy a technique, if you are quick.", gen: 7, acc: 2 },
+  { n: "Three tomoe", d: "Your Sharingan is complete. You see everything that is done in front of you.", gen: 10, acc: 3 },
 ];
 
 /* every Mangekyo is different. yours is rolled once and it is yours. */
 export const MANGEKYO_POWERS = EYE_POWERS.concat(OLD_POWERS);
 
 export const RINNEGAN_PATHS = [
-  { id: "deva", n: "Deva Path", d: "Push and pull at everything in front of you, on a count you can feel.", j: "Almighty Push" },
-  { id: "asura", n: "Asura Path", d: "Your own body opens and there is machinery in it.", j: "Asura Mechanised Limb" },
-  { id: "human", n: "Human Path", d: "Take a mind out through the forehead and read it. They do not survive it.", j: "Human Path: Mind Reading" },
-  { id: "animal", n: "Animal Path", d: "Summon anything, anywhere, without a contract.", j: "Summoning: Rinnegan Beasts" },
-  { id: "preta", n: "Preta Path", d: "Absorb any technique made of chakra, which is nearly all of them.", j: "Preta Path Absorption" },
-  { id: "naraka", n: "Naraka Path", d: "The King of Hell asks a question and takes the answer out of them.", j: "Naraka Path: King of Hell" },
-  { id: "outer", n: "Outer Path", d: "Bring back the dead. It costs you the years they get.", j: "Outer Path: Rinne Rebirth" },
+  { id: "deva", n: "Deva Path", d: "You can push everything away from you, or pull it toward you, with a short pause in between.", j: "Almighty Push" },
+  { id: "asura", n: "Asura Path", d: "Parts of your body turn into machines and weapons.", j: "Asura Mechanised Limb" },
+  { id: "human", n: "Human Path", d: "You can pull the thoughts out of somebody's head and read them. It kills them.", j: "Human Path: Mind Reading" },
+  { id: "animal", n: "Animal Path", d: "You can summon any animal, anywhere, without a contract.", j: "Summoning: Rinnegan Beasts" },
+  { id: "preta", n: "Preta Path", d: "You can absorb every technique that is made of chakra.", j: "Preta Path Absorption" },
+  { id: "naraka", n: "Naraka Path", d: "The King of Hell asks somebody a question, and takes the life of anybody who lies.", j: "Naraka Path: King of Hell" },
+  { id: "outer", n: "Outer Path", d: "You can bring back the dead. It costs you years of your own life.", j: "Outer Path: Rinne Rebirth" },
 ];
 
 [...MANGEKYO_POWERS.map((m) => ({ n: m.j, t: 6, k: "gen", p: 132, c: 46, e: m.eff })),
@@ -44,7 +45,7 @@ export const RINNEGAN_PATHS = [
   if (!MOVES[m.n]) MOVES[m.n] = { name: m.n, tier: m.t, kind: m.k, nature: null, pow: m.p, cost: m.c, eff: m.e || null };
 });
 
-/* ---- the eye opens. every tomoe is a day you could name afterwards. ----
+/* ---- the eye opens. every tomoe is a day you could name afterward. ----
    Three ways in, and the eye remembers which one it was: years of genjutsu work catching
    up with the blood (mastery), a run of fights you should not have walked out of (the
    edge), or somebody you could not save. What you do in the second after it opens — aim
@@ -63,8 +64,8 @@ export const EYE_STAT_WORD = { gen: "Genjutsu", con: "Control", spd: "Speed", ni
 
 export const EYE_STAGE = {
   1: { title: "Sharingan (1-tomoe)", head: "YOUR BLOOD REMEMBERS", gains: { gen: 4, con: 2 }, unlock: ["Sharingan: Copy", "Copy Wheel Eye", "Hell Viewing Illusion"] },
-  2: { title: "Sharingan (2-tomoe)", head: "THE EYE SHARPENS", gains: { gen: 7, spd: 3 }, unlock: ["Genjutsu: Sharingan", "Sharingan: Copy (up to tier 3)"] },
-  3: { title: "Sharingan (3-tomoe)", head: "FULLY MATURED", gains: { gen: 10, spd: 3, con: 2 }, unlock: ["Mirror Heaven Illusion", "Sharingan: Copy (up to tier 5)"] },
+  2: { title: "Sharingan (2-tomoe)", head: "A SECOND TOMOE", gains: { gen: 7, spd: 3 }, unlock: ["Genjutsu: Sharingan", "Sharingan: Copy (up to tier 3)"] },
+  3: { title: "Sharingan (3-tomoe)", head: "THE THIRD TOMOE", gains: { gen: 10, spd: 3, con: 2 }, unlock: ["Mirror Heaven Illusion", "Sharingan: Copy (up to tier 5)"] },
 };
 
 if (!MOVES["Genjutsu: Sharingan"]) MOVES["Genjutsu: Sharingan"] = { name: "Genjutsu: Sharingan", tier: 3, kind: "gen", nature: null, pow: 56, cost: 16, eff: "stun", seals: 0 };
@@ -73,9 +74,9 @@ if (MOVES["Copy Wheel Eye"]) MOVES["Copy Wheel Eye"] = { ...MOVES["Copy Wheel Ey
 
 /* the eye can be trained like a muscle, and genjutsu is what feeds it when nothing is going wrong */
 export const EYE_DRILLS = [
-  { id: "eyewatch", n: "Clan Eye Drills", d: "The clan makes its children watch: falling leaves, thrown kunai, the elders' hands. Nothing happens. It is not supposed to, yet.", s: { gen: 3, int: 2 }, min: 1, eye: 0 },
-  { id: "eyeread", n: "Read the Spin", d: "Your sensei throws and you call the spin before it lands. Then two at once. Then ten, in the dark.", s: { gen: 5, spd: 2 }, min: 1, eye: 1 },
-  { id: "eyecast", n: "Cast Through the Eye", d: "Put a genjutsu on a clan elder by eye contact alone, then take the one they put back on you.", s: { gen: 7, int: 3, con: 2 }, min: 2, eye: 2 },
+  { id: "eyewatch", n: "Clan Eye Drills", d: "The children of the clan learn to watch: falling leaves, thrown kunai, the hands of the elders. The eyes do not wake up from it yet.", s: { gen: 3, int: 2 }, min: 1, eye: 0 },
+  { id: "eyeread", n: "Read the Spin", d: "Your sensei throws a kunai, and you say how it is spinning before it lands. Then with two at once, and then with ten in the dark.", s: { gen: 5, spd: 2 }, min: 1, eye: 1 },
+  { id: "eyecast", n: "Cast Through the Eye", d: "You put an elder of the clan under a genjutsu only by looking at each other, and then break the one that the elder puts on you.", s: { gen: 7, int: 3, con: 2 }, min: 2, eye: 2 },
 ];
 
 /* Madara's eyes keep to his story: nothing opens before the chapter that opens it */
@@ -88,45 +89,49 @@ export const eyeUp = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 export function eyeNext(c) {
   const e = c.eye;
   if (!e) return "";
-  if (e.rinnegan) return (e.paths || []).length + " of the seven paths are open. Each one after this is harder to reach.";
+  if (e.rinnegan) return (e.paths || []).length + " of the seven paths are open. Each one is harder to learn than the last.";
   if (e.eternal) return "Your sight is safe now. The next stage is the Rinnegan, which is a path of its own.";
   if (e.mangekyo) return "Every use costs sight: " + (e.blind || 0) + "% gone so far. Only another pair of Mangekyo eyes stops it, best from your own family.";
   if ((e.lv || 0) >= 3) return "Training has nothing more to give it. The next change comes from losing someone.";
   const at = EYE_GEN_AT[e.lv || 0];
   if (c.stats.gen >= at) return "Your Genjutsu (" + grade(c.stats.gen) + ") is past the mark of " + grade(at) + ". The " + (e.lv ? "next tomoe" : "eye") + " can open on its own any year now, or sooner through danger and loss.";
-  if (!e.lv) return "Dormant. Wakes with Genjutsu mastery (at " + grade(at) + ", now " + grade(c.stats.gen) + "), or the first time your life, or someone you love, is on the line.";
+  if (!e.lv) return "They have not opened yet. They open when your Genjutsu is good enough (at " + grade(at) + ", now " + grade(c.stats.gen) + "), or when you or somebody you love is in great danger.";
   return "Trains with Genjutsu mastery (next tomoe at " + grade(at) + ", now " + grade(c.stats.gen) + "), or awakens early through danger and loss.";
 }
 
 export function eyeStory(lv, cz) {
   const who = cz.who || "someone you love", Who = eyeUp(who), foe = cz.foe || "them", nat = cz.how === "natural";
-  const T3 = { loss: nat
-      ? [Who + " is gone. At the graveside the world narrows to a single point of red. One tomoe burns into each eye.",
-         "You sat with " + who + " at the end and the eye kept every second of it, whether you wanted it or not. A second tomoe joins the first.",
-         Who + " is gone. The third tomoe locks into place and the eye is complete."]
-      : [Who + " falls and the world narrows to a single point of red. One tomoe burns into each eye.",
-         "You watch " + who + " go down, and this time you see every frame of it. A second tomoe joins the first. You will never be able to stop seeing it.",
-         Who + " is gone. The third tomoe locks into place and the eye is complete."],
-    near: [eyeUp(foe) + "'s blow should have ended it. In the half-second before it lands you see it coming, slowly, in red. One tomoe burns into each eye.",
-         "Bleeding out against " + foe + ", you read the next move before they make it. A second tomoe spins up out of the dark.",
-         "You were dead against " + foe + " and refused it. The third tomoe locks in while you are still on your knees."],
-    kill: [eyeUp(foe) + " stops moving and you are the reason. You watch the light leave their eyes, and your own catch it. One tomoe.",
-         "Another one down, and the eye keeps all of it. A second tomoe.", "The third tomoe comes with the blood still on your hands."],
-    edge: ["Fight after fight you should not have walked away from. One morning the world is too sharp to look at. One tomoe burns into each eye.",
-         "Too many close calls, too many blows read a beat late. The eye stops waiting for you to catch up. A second tomoe.",
-         "Years of living one mistake away from death. The third tomoe arrives without ceremony, in the middle of a fight, and stays."],
-    mastery: ["Years of genjutsu work, and then one quiet evening the blood catches up with it. One tomoe turns over in each eye. Nobody had to die for this one.",
-         "The illusions you cast have started to feel like rooms you live in. A second tomoe settles in: earned, not torn out of you.",
-         "The last of it comes from practice alone, which the clan elders say is not possible. Three tomoe. Fully matured."] };
+  const T3 = { loss: cz.how === "away"
+      ? [Who + " was killed. When you heard of it, your eyes turned red, with one tomoe in each of them. You have the Sharingan.",
+         Who + " was killed, and you could not do anything about it. Your eyes have a second tomoe now.",
+         Who + " was killed. Your eyes have a third tomoe now, and your Sharingan is complete."]
+      : nat
+      ? [Who + " is dead. At the funeral your eyes turned red, with one tomoe in each of them. You have the Sharingan.",
+         "You sat next to " + who + " until the end, and your eyes will never forget it. They have a second tomoe now.",
+         Who + " is dead. Your eyes have a third tomoe now, and your Sharingan is complete."]
+      : [Who + " was killed in front of you, and your eyes turned red, with one tomoe in each of them. You have the Sharingan.",
+         "You had to watch how " + who + " was killed, and saw every moment of it. Your eyes have a second tomoe now.",
+         Who + " was killed in front of you. Your eyes have a third tomoe now, and your Sharingan is complete."],
+    near: [eyeUp(foe) + " had nearly killed you, and suddenly you could see the blow coming, as if it were slow. Your eyes had turned red, with one tomoe in each of them. You have the Sharingan.",
+         "You were losing a lot of blood in the fight against " + foe + ", and knew the next attack before it came. Your eyes have a second tomoe now.",
+         "You had nearly lost your life in the fight against " + foe + ", and got up again. Your eyes have a third tomoe now, and your Sharingan is complete."],
+    kill: [eyeUp(foe) + " is dead, and you did it. It shook you so much that your eyes turned red, with one tomoe in each of them. You have the Sharingan.",
+         "You have killed again, and your eyes will not let you forget it. They have a second tomoe now.", "You have killed again. Your eyes have a third tomoe now, and your Sharingan is complete."],
+    edge: ["You have survived many fights where you could have died. One morning your eyes had turned red, with one tomoe in each of them. You have the Sharingan.",
+         "You have survived many fights where you could have died. Your eyes have a second tomoe now.",
+         "You have been in danger for years. In the middle of a fight your eyes got their third tomoe, and your Sharingan is complete."],
+    mastery: ["You have practiced genjutsu for years, and this evening your eyes turned red, with one tomoe in each of them. You have the Sharingan, and nobody had to die for it.",
+         "You have become so good at genjutsu that your eyes have a second tomoe now. You got it by practicing, and not because somebody died.",
+         "Your eyes have a third tomoe now, only from practice. The elders of the clan had said that this is impossible. Your Sharingan is complete."] };
   return (T3[cz.k] || T3.edge)[lv - 1];
 }
 
 export function eyeButtons(cz, mk) {
   const pr = cz.g === "m" ? "HIM" : cz.g === "f" ? "HER" : "THEM", pl = pr.toLowerCase();
-  if (cz.k === "loss") return cz.how === "natural" ? (mk ? ["NEVER FORGIVE IT", "Carry it", 22] : ["HOLD ON TO IT", "Let " + pl + " rest", 12])
-    : mk ? ["MAKE THEM PAY", "Carry it", 22] : ["AVENGE " + pr, "Bury " + pl + " first", 16];
-  if (cz.k === "grief") return ["LET IT BURN", "Carry it", 20];
-  if (cz.k === "near") return ["FINISH IT", "Get up for the ones behind you", 12];
+  if (cz.k === "loss") return cz.how === "natural" ? (mk ? ["I will never forgive this", "Accept it", 22] : ["I will never forget them", "Say goodbye to " + pl, 12])
+    : mk ? ["They will pay for this", "Accept it", 22] : ["I will avenge " + pr, "Bury " + pl + " first", 16];
+  if (cz.k === "grief") return ["I will never forgive this", "Accept it", 20];
+  if (cz.k === "near") return ["Finish the fight", "Get up for the others", 12];
   if (cz.k === "kill") return ["DON'T LOOK AWAY", "Close your eyes", 10];
   if (cz.k === "edge") return ["KEEP FIGHTING", "Go home for a while", 8];
   return ["OPEN YOUR EYES", null, 0];
@@ -170,14 +175,14 @@ export function mangekyoOpen(c, L, cz) {
   c.stats.gen = cl(c.stats.gen + 12);
   addTitle(c, "Mangekyo: " + mk.n);
   const who = cz.who || "someone you love", Who = eyeUp(who);
-  const open = cz.open ? cz.open : cz.k === "loss" ? (cz.how === "natural" ? Who + " is gone and the grief has nowhere left to go but the eyes." : Who + " dies in front of you, and something behind your eyes breaks along a line that was always there.")
-    : "Everyone you have lost catches up with you at once.";
-  const story = open + " The three tomoe spin, stretch and fuse into a pattern nobody in the clan records has seen. It opens in your " + (e.side === "right" ? "right" : "left") + " eye first. " + mk.n + ": " + mk.d;
+  const open = cz.open ? cz.open : cz.k === "loss" ? (cz.how === "natural" ? Who + " is dead, and you cannot bear it." : Who + (cz.how === "away" ? " was killed" : " was killed in front of you") + ", and you cannot bear it.")
+    : "You have lost too many people, and you cannot bear it anymore.";
+  const story = open + " Your three tomoe have joined into a new pattern: you have the Mangekyo Sharingan. It is in your " + (e.side === "right" ? "right" : "left") + " eye first. " + mk.n + ": " + mk.d;
   P(L, story, "e");
-  newsItem(c, c.name + " has been seen with a pattern in the eyes that nobody in the clan records recognises.", "BINGO BOOK", true);
+  newsItem(c, c.name + " has the Mangekyo Sharingan. Nobody in the clan has ever seen this pattern before.", "BINGO BOOK", true);
   chron(c, { txt: c.name + " awakened the Mangekyo Sharingan" + (cz.k === "loss" ? " when " + who + " died" : "") + ". Its power: " + mk.n + ".", cat: "legend", big: true, line: c.name });
   const [btn, btn2, dh] = eyeButtons(cz, true);
-  eyeShow(c, { stage: "mk", lv: 3, mk: e.pattern || mk.id, k: cz.k, head: "SOMETHING BREAKS", title: "Mangekyo Sharingan", story, gains: [["Genjutsu", 12]], unlock: [mk.j], seed: e.seed, btn, btn2, dh });
+  eyeShow(c, { stage: "mk", lv: 3, mk: e.pattern || mk.id, k: cz.k, head: "YOUR EYES CHANGE", title: "Mangekyo Sharingan", story, gains: [["Genjutsu", 12]], unlock: [mk.j], seed: e.seed, btn, btn2, dh });
   return true;
 }
 
@@ -201,11 +206,11 @@ export function eyeChoose(c, L, side) {
   if (h) h.choice = hate ? a.btn : a.btn2;
   if (hate) {
     c.stats.gen = cl(c.stats.gen + 1);
-    P(L, "You chose the anger. It sits behind the eyes now and it makes them sharper. " + eyeHeartWord(e.heart) + " (" + e.heart + ").", "b");
+    P(L, "You are angry, and your eyes have become stronger because of it. " + eyeHeartWord(e.heart) + " (" + e.heart + ").", "b");
   } else {
     (c.team || []).forEach((t) => { if (t.alive) t.rel = cl(t.rel + 5); });
     if (a.k === "edge") c.health = cl(c.health + 8);
-    P(L, "You chose to carry it rather than aim it. The eyes are no weaker for it. " + eyeHeartWord(e.heart) + " (" + e.heart + ").", "g");
+    P(L, "You have accepted it, and your eyes are as strong as before. " + eyeHeartWord(e.heart) + " (" + e.heart + ").", "g");
   }
 }
 
@@ -227,19 +232,19 @@ export function eyeBattle(c, L, b, kills0) {
 export function eyeCheatNext(c, L) {
   if (!c.eye || c.eye.t !== "Sharingan") { c.kg = "Sharingan"; c.eye = { t: "Sharingan", lv: 0, mangekyo: false, eternal: false, rinnegan: false, blind: 0, heart: 0, edge: 0, hist: [] }; }
   const e = c.eye;
-  if (c.age < 6) { P(L, "Too young. The eye does not open before six.", "n"); return; }
+  if (c.age < 6) { P(L, "You are too young. The eyes cannot wake up before you are six.", "n"); return; }
   e.lastAt = null;
   const cz = { k: "loss", who: "your brother", g: "m" };
   if ((e.lv || 0) < 3) { eyeAwaken(c, L, cz); return; }
   if (!e.mangekyo) { mangekyoOpen(c, L, cz); return; }
   if (!e.eternal) {
     e.eternal = true; e.blind = 0; if (!c.jutsu.includes("Perfect Susanoo")) c.jutsu.push("Perfect Susanoo"); addTitle(c, "Eternal Mangekyo");
-    eyeShow(c, { stage: "emk", lv: 3, mk: e.power || null, k: "eternal", head: "TWO PAIRS, ONE SIGHT", title: "Eternal Mangekyo Sharingan", story: "Your brother's eyes, and yours. The patterns lock together and the dark that was closing in from the edges pulls back for good.", gains: [], unlock: ["Perfect Susanoo"], btn: "SEE WITH BOTH", btn2: null, dh: 0 });
+    eyeShow(c, { stage: "emk", lv: 3, mk: e.power || null, k: "eternal", head: "TWO PAIRS, ONE SIGHT", title: "Eternal Mangekyo Sharingan", story: "You have your brother's eyes now. You will never go blind, and your Susanoo is complete.", gains: [], unlock: ["Perfect Susanoo"], btn: "Open your eyes", btn2: null, dh: 0 });
     return;
   }
   if (!e.rinnegan) { rinneganOpen(c, L, "sage"); return; }
   if (!e.rinne) { rinneOpen(c, L, true); return; }
-  P(L, "There is nothing further for these eyes to become.", "n");
+  P(L, "These eyes cannot become any stronger.", "n");
 }
 
 /* the eye grows on its own when the life is hard enough */
@@ -266,7 +271,7 @@ export function eyeTick(c, L) {
   if (e.mangekyo && (e.power2 || c.canonId) && !c.jutsu.includes("Susanoo") && e.mkAt !== c.age && !c.eyeAwake && c.stats.gen >= 55 && lucky(c, 30)) {
     c.jutsu.push("Susanoo"); const arm = ask("giantArm", c, L);
     c.stats.con = cl(c.stats.con + 4);
-    const story = "Both eyes open at once and something enormous stands up around you: ribs of chakra, then muscle, then armour. It moves when you move." + (arm ? " It is " + arm.glow + ", and it carries a " + arm.n.toLowerCase() + "." : "");
+    const story = "You used both eyes at once, and a giant warrior made of chakra stood up around you. It is your Susanoo, and it moves when you move." + (arm ? " It is " + arm.glow + ", and it carries a " + arm.n.toLowerCase() + "." : "");
     P(L, story, "e");
     eyeShow(c, { stage: "sus", lv: 3, mk: e.power || null, k: "sus", head: "THE GIANT WAKES", title: "Susanoo", story, gains: [["Control", 4]], unlock: ["Susanoo"].concat(arm ? [arm.j] : []), btn: "STAND INSIDE IT", btn2: null, dh: 0 });
   }
@@ -274,9 +279,9 @@ export function eyeTick(c, L) {
   if (e.mangekyo && !e.eternal && !e.rinnegan) {
     if (roll(40)) {
       e.blind = cl((e.blind || 0) + (e.heart >= 25 ? rr(3, 7) : e.heart <= -25 ? rr(1, 5) : rr(2, 6)));
-      if (e.blind >= 40 && e.blind < 70 && roll(40)) P(L, "The edges of things have gone soft. You have started turning your head to see what you used to see straight on.", "b");
-      if (e.blind >= 70) { c.stats.gen = cl(c.stats.gen - 2); if (roll(30)) P(L, "You are going blind. Everyone who has ever had these eyes went blind and you knew that when you started.", "b"); }
-      if (e.blind >= 100 && !e.blindDone) { e.blindDone = true; c.stats.gen = cl(c.stats.gen - (e.trained ? 6 : 20)); addTitle(c, "Went blind"); P(L, "It is dark now. You can still fight, you have been fighting by sound for two years, but the eyes are finished.", "b"); }
+      if (e.blind >= 40 && e.blind < 70 && roll(40)) P(L, "You do not see as well as before, because you have used your Mangekyo so often. You have to turn your head now to see what is next to you.", "b");
+      if (e.blind >= 70) { c.stats.gen = cl(c.stats.gen - 2); if (roll(30)) P(L, "You are going blind, as everybody does who uses the Mangekyo for a long time. Only the eyes of another Uchiha can stop it.", "b"); }
+      if (e.blind >= 100 && !e.blindDone) { e.blindDone = true; c.stats.gen = cl(c.stats.gen - (e.trained ? 6 : 20)); addTitle(c, "Went blind"); P(L, "You are blind now. You can still fight, because you have learned to listen, but you cannot use the power of your eyes anymore.", "b"); }
     }
   }
 }
@@ -299,12 +304,12 @@ export function natureAll(c, L, why) {
   if (!add.length) return;
   c.natures = (c.natures || []).concat(add);
   addTitle(c, "Master of Five Natures");
-  P(L, (why || "All five releases answer you now.") + " " + joinList(add) + " Release " + (add.length === 1 ? "is" : "are") + " yours.", "e");
+  P(L, (why || "You can use all five of the basic releases now.") + " " + joinList(add) + " Release " + (add.length === 1 ? "is" : "are") + " yours.", "e");
 }
 
 export const KEKKEI_TOTA = [
   { n: "Dust Release", of: ["Fire", "Wind", "Earth"], need: { nin: 70, cha: 60, con: 60 }, v: "iwa", teach: ["onoki", "mu"],
-    d: "Fire, wind and earth held in one shape at once. What it touches is taken apart, down to nothing at all.",
+    d: "You can join fire, wind and earth in one technique. Whatever it hits turns to dust.",
     j: ["Dust Style: Particle Cube", "Dust Style: Primitive World", "Dust Style: Detachment of the Primitive World"] },
 ];
 
@@ -326,7 +331,7 @@ export function totaForge(c, L, name) {
   if (!k) return;
   if ((c.natures || []).includes(k.n)) { P(L, k.n + " is already yours.", "n"); return; }
   const miss = k.of.filter((x) => !(c.natures || []).includes(x));
-  if (miss.length) { P(L, "Three at once means holding all three. You would need " + joinList(miss) + " first.", "b"); return; }
+  if (miss.length) { P(L, "You cannot do this yet, because it needs three releases at once. You have to learn " + joinList(miss) + " first.", "b"); return; }
   if (!door(c, L, "tota")) return; const t = totaTeacher(c, k);
   if (!roll(worn(c, "tota", totaOdds(c, k)))) {
     tried(c, "tota");
@@ -334,10 +339,10 @@ export function totaForge(c, L, name) {
     c.health = cl(c.health - d);
     c.totaTries = (c.totaTries || 0) + 1;
     P(L, pick([
-      "The three would not hold one shape. The cube came apart in your hands and took a strip of skin with it.",
-      "Fire and earth held. Wind slipped, and the whole thing went off sideways into a hillside that is not there any more.",
-      "A season of trying to keep three releases in one breath. Closer than last time. Not close enough.",
-    ]) + (t ? " " + NAMED[t].name + " watched, and said it was closer than they had been at your age." : "") + " −" + d + " health.", "b");
+      "You could not hold the three releases together. The cube broke, and burned the skin of your hands.",
+      "You held fire and earth together, but not the wind. The technique hit a hill, and nobody was hurt.",
+      "You tried for a whole season to hold three releases together. It did not work, but you were closer than last time.",
+    ]) + (t ? " " + NAMED[t].name + " watched you, and said that you are better at it than most people of your age." : "") + " −" + d + " health.", "b");
     return;
   }
   totaGrant(c, L, name);
@@ -349,11 +354,11 @@ export function totaGrant(c, L, name) {
   k.j.forEach((j) => { if (MOVES[j] && !c.jutsu.includes(j)) c.jutsu.push(j); });
   c.stats.nin = cl(c.stats.nin + 8); c.stats.con = cl(c.stats.con + 6);
   addTitle(c, "Kekkei Tota: " + k.n);
-  const story = (t ? NAMED[t].name + " stood over you for the last of it. " : "") + "Fire, wind and earth stop being three things. For a moment there is a small, bright cube between your hands, and then there is nothing where the boulder was.";
+  const story = (t ? NAMED[t].name + " helped you with the last step. " : "") + "You joined fire, wind and earth for the first time. There was a small, bright cube between your hands, and it turned a rock into dust.";
   P(L, story, "e");
-  newsItem(c, c.name + " has been seen using " + k.n + ". It is a Kekkei Tota, three releases at once, and the list of people who have ever held one is very short.", "BINGO BOOK", true);
+  newsItem(c, c.name + " has been seen using " + k.n + ". It joins three releases at once, and hardly anybody has ever been able to do that.", "BINGO BOOK", true);
   chron(c, { txt: c.name + " forged the Kekkei Tota " + k.n + " out of fire, wind and earth.", cat: "legend", big: true, line: c.name });
-  powerShow(c, { stage: "tota", nat: k.of, head: "THREE BECOME ONE", title: "Kekkei Tota: " + k.n, story, gains: [["Ninjutsu", 8], ["Control", 6]], unlock: k.j.slice(), next: "There is nothing past this but the Kekkei Mora, and nobody alive holds one.", btn: "HOLD IT", btn2: null, dh: 0, k: "tota" });
+  powerShow(c, { stage: "tota", nat: k.of, head: "THREE RELEASES IN ONE", title: "Kekkei Tota: " + k.n, story, gains: [["Ninjutsu", 8], ["Control", 6]], unlock: k.j.slice(), next: "There is only one thing that is harder: to join all of the releases.", btn: "Close your hands", btn2: null, dh: 0, k: "tota" });
 }
 
 
@@ -375,21 +380,21 @@ export function rinneganOpen(c, L, how) {
   grant.forEach((j) => { if (MOVES[j] && !c.jutsu.includes(j)) c.jutsu.push(j); });
   c.stats.nin = cl(c.stats.nin + 12); c.stats.cha = cl(c.stats.cha + 10);
   addTitle(c, "Rinnegan");
-  natureAll(c, L, "The rings go all the way down.");
+  natureAll(c, L, "Your eyes have rings now, and with them you can use all five releases.");
   const story = how === "sage"
-    ? "Somewhere between one heartbeat and the next, an old man with horns and a staff stands over you and puts half of something into your open hand. When you wake, one eye has rings in it, and six tomoe."
+    ? "You were dying, and met an old man with horns and a staff: the Sage of the Six Paths. He gave you a part of his power. When you woke up, you had the Rinnegan in one of your eyes, with six tomoe."
     : how === "late"
-    ? "Years after the Senju cells went in and did nothing, you wake one morning and the red is gone. Rings, like a stone dropped into still water. Madara waited most of his life for the same thing."
-    : "The Senju cells take. The red drains out of your eyes and rings spread through them like a stone dropped into still water. Four people in history have looked out through these.";
+    ? "You have had cells of the Senju in your body for years, and nothing had happened. This morning your eyes were different: you have the Rinnegan. It was the same with Madara."
+    : "The cells of the Senju have become a part of your body, and your eyes have changed: you have the Rinnegan. Only a few people have ever had it.";
   P(L, story, "e");
-  newsItem(c, c.name + " has been seen with the Rinnegan. An Uchiha with those eyes is the thing every village has a contingency for and none of them think will work.", "BINGO BOOK", true);
+  newsItem(c, c.name + " has the Rinnegan. Every village is worried, because nobody knows how somebody with these eyes could be stopped.", "BINGO BOOK", true);
   chron(c, { txt: c.name + " awakened the Rinnegan" + (how === "sage" ? ", touched by the Sage of Six Paths" : how === "late" ? ", years after the Senju cells" : " through Senju cells") + ".", cat: "legend", big: true, line: c.name });
-  eyeShow(c, { stage: "rin", lv: 3, mk: null, k: how, uchiha: true, head: "THE EYE OF THE SAGE", title: "Rinnegan", story, gains: [["Ninjutsu", 12], ["Chakra", 10]], unlock: grant.concat(["All five releases"]), btn: how === "sage" ? "TAKE WHAT HE GAVE YOU" : "STAND UP", btn2: null, dh: 0 });
+  eyeShow(c, { stage: "rin", lv: 3, mk: null, k: how, uchiha: true, head: "THE EYE OF THE SAGE", title: "Rinnegan", story, gains: [["Ninjutsu", 12], ["Chakra", 10]], unlock: grant.concat(["All five releases"]), btn: how === "sage" ? "Take what he gives you" : "Get up", btn2: null, dh: 0 });
   return true;
 }
 
 /* the Byakugan, gone as far as it goes */
-export function tenseiganOpen(c, L) { if (!c.eye || c.eye.t !== "Byakugan" || c.eye.tenseigan) return false; c.eye.tenseigan = true; addTitle(c, "Tenseigan"); ["Tenseigan Chakra Mode", "Truth-Seeking Orbs"].forEach((j) => learn(c, L, j)); c.stats.nin = cl(c.stats.nin + 10); c.stats.cha = cl(c.stats.cha + 10); P(L, "Your eyes turned. They are pale blue, and ringed, and older than your clan.", "e"); newsItem(c, c.name + " has been seen with eyes that the Hyuga elders will not discuss. They did all stand up.", "BINGO BOOK", true); chron(c, { txt: c.name + " awakened the Tenseigan.", cat: "legend", big: true, line: c.name }); return true; }
+export function tenseiganOpen(c, L) { if (!c.eye || c.eye.t !== "Byakugan" || c.eye.tenseigan) return false; c.eye.tenseigan = true; addTitle(c, "Tenseigan"); ["Tenseigan Chakra Mode", "Truth-Seeking Orbs"].forEach((j) => learn(c, L, j)); c.stats.nin = cl(c.stats.nin + 10); c.stats.cha = cl(c.stats.cha + 10); P(L, "Your eyes have changed: they are pale blue now. You have the Tenseigan, which no Hyuga has ever had.", "e"); newsItem(c, c.name + " has eyes that no Hyuga has ever had before. The elders of the clan do not want to say anything about it.", "BINGO BOOK", true); chron(c, { txt: c.name + " awakened the Tenseigan.", cat: "legend", big: true, line: c.name }); return true; }
 
 export const beastsHeld = (c) => {
   const s = new Set();
@@ -405,19 +410,19 @@ export function rinneOpen(c, L, force) {
   const e = c.eye;
   if (!e || e.t !== "Sharingan" || e.rinne || (!force && (!rinneReady(c) || !door(c, L, "six")))) return false;
   e.rinne = true; e.rinnegan = true; e.blind = 0; e.lastAt = c.age;
-  c.sixPaths = true; c.tenTails = true;
+  c.sixPaths = true;
   const grant = ["Infinite Tsukuyomi", "Rinne Sharingan: Reflection", "Truth-Seeking Orbs", "Six Paths Sage Mode"];
   grant.forEach((j) => { if (MOVES[j] && !c.jutsu.includes(j)) c.jutsu.push(j); });
   c.stats.nin = cl(c.stats.nin + 20); c.stats.cha = cl(c.stats.cha + 22); c.stats.gen = cl(c.stats.gen + 20);
   natureAll(c, L);
   addTitle(c, "Jinchuriki of the Ten-Tails"); addTitle(c, "Rinne Sharingan");
   const story = c.fruit && beastsHeld(c) < 9
-    ? "You eat the fruit of the God Tree. A third eye opens in the middle of your forehead, red and ringed, with nine tomoe on the rings. Somewhere very far above you the moon looks back."
-    : "All nine go into you at once, and what comes out the other side is the Ten-Tails with your face on it. A third eye opens in your forehead: red, ringed, nine tomoe. The moon is very close tonight.";
+    ? "You ate the fruit of the God Tree, and a third eye has opened in the middle of your forehead, red, with nine tomoe. You have the Rinne Sharingan."
+    : "You have taken all nine of the tailed beasts into yourself, and they have become the Ten-Tails. A third eye has opened in your forehead, red, with nine tomoe. You have the Rinne Sharingan.";
   P(L, story, "e");
-  newsItem(c, "Every sensor in every village registered the same thing on the same night. The Ten-Tails has a jinchuriki, and the jinchuriki is " + c.name + ".", "THE BEASTS", true);
+  newsItem(c, "Everybody who can feel chakra noticed it that same night. There is a host for the Ten-Tails, and it is " + c.name + ".", "THE BEASTS", true);
   chron(c, { txt: c.name + " became the jinchuriki of the Ten-Tails and opened the Rinne Sharingan.", cat: "legend", big: true, line: c.name });
-  eyeShow(c, { stage: "rinne", lv: 3, mk: null, k: "rinne", head: "THE EYE OF THE TEN-TAILS", title: "Rinne Sharingan", story, gains: [["Ninjutsu", 20], ["Chakra", 22], ["Genjutsu", 20]], unlock: grant, btn: "LOOK UP AT THE MOON", btn2: null, dh: 0 });
+  eyeShow(c, { stage: "rinne", lv: 3, mk: null, k: "rinne", head: "THE EYE OF THE TEN-TAILS", title: "Rinne Sharingan", story, gains: [["Ninjutsu", 20], ["Chakra", 22], ["Genjutsu", 20]], unlock: grant, btn: "Look up at the moon", btn2: null, dh: 0 });
   return true;
 }
 
@@ -425,7 +430,6 @@ export function rinneOpen(c, L, force) {
 /* ============================ THE NINE, BY NAME ============================ */
 export const vNameOf = (vid) => (VILLAGES.find((v) => v.id === vid) || {}).name || "no village";
 
-export const tailsWord = (n) => ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"][n] + "-Tails";
 
 /* where a beast is right now: in a person, loose, in the statue, or in you */
 export function beastWhere(c, b) {
@@ -445,7 +449,7 @@ export const legendaryPower = (c) => !!(c.sage || (c.gates || 0) >= 6 || (c.eye 
 export function strongestAlive(c) {
   /* the same names the Bingo Book would show: nobody from an age that has not come, nobody already beaten, nobody pulled back from the dead */
   return (c.roster || []).filter((id) => NAMED[id] && !isGone(c, id) && !isPlayerNamed(c, id) && (namedAge(c, id) == null || namedAge(c, id) >= 14)
-    && !(c.defeated || []).includes(NAMED[id].name) && (NAMED_ERA[id] === undefined || NAMED_ERA[id] <= eraIndex(c)) && !/Reanimated/.test(NAMED[id].title || ""))
+    && !(c.defeated || []).includes(NAMED[id].name) && here(c, id) && !/Reanimated/.test(NAMED[id].title || ""))
     .sort((a, b) => lvlOf(c, b) - lvlOf(c, a))[0] || null;
 }
 
@@ -461,26 +465,26 @@ export function kageTargets(c) {
 const topSkill = (c) => Math.max(...Object.values(c.stats || { a: 0 }));
 export const WAYS = {
   strongest: { n: "The Strongest Shinobi", tag: "THE WAY OF THE STRONGEST", col: "#e2b553",
-    d: "Not the Kage, not the richest, not the most loved. The one nobody alive can beat.",
+    d: "You want to be the strongest shinobi who is alive.",
     steps: [
-      { id: "s1", n: "Stand out from your year", d: "Reach power B.", ok: (c) => power(c) >= 45, now: (c) => "power " + grade(power(c)) + ", needs B", gain: { tai: 3, nin: 3 } },
-      { id: "s2", n: "One thing better than anybody", d: "Bring one skill to A.", ok: (c) => topSkill(c) >= 60, now: (c) => "best skill " + grade(topSkill(c)) + ", needs A", gain: { nin: 4, cha: 3 } },
-      { id: "s3", n: "A name in the book", d: "Kill someone the Bingo Book lists by name.", ok: (c) => (c.legendaryKills || []).length >= 1, now: (c) => (c.legendaryKills || []).length + "/1", gain: { spd: 4, str: 3 } },
-      { id: "s4", n: "A power nobody teaches", d: "Sage Mode, the Sixth Gate, a Mangekyo or Rinnegan, a beast you can talk to, a Kekkei Tota, or the Curse Mark's second state.", ok: legendaryPower, now: () => "", gain: { cha: 6, con: 4 } },
-      { id: "s5", n: "Win when you should lose", d: "Win 25 fights against people who are at least as strong as you.", ok: (c) => (c.upsets || 0) >= 25, now: (c) => Math.min(25, c.upsets || 0) + "/25", gain: { nin: 6, con: 4 } },
-      { id: "s6", n: "Power SS", d: "Strong enough that the top of the Bingo Book is a list of people you could beat.", ok: (c) => power(c) >= 88, now: (c) => "power " + grade(power(c)) + ", needs SS", gain: { tai: 4, nin: 4, gen: 4 } },
-      { id: "s7", n: "Beat the strongest alive", d: "Challenge whoever stands highest in the Bingo Book, in front of witnesses, and win.", ok: (c) => !!(c.way && c.way.top), now: () => "", final: true },
+      { id: "s1", n: "Be better than your classmates", d: "Reach power B.", ok: (c) => power(c) >= 45, now: (c) => "power " + grade(power(c)) + ", needs B", gain: { tai: 3, nin: 3 } },
+      { id: "s2", n: "One great strength", d: "Bring one skill to A.", ok: (c) => topSkill(c) >= 60, now: (c) => "best skill " + grade(topSkill(c)) + ", needs A", gain: { nin: 4, cha: 3 } },
+      { id: "s3", n: "Beat somebody famous", d: "Kill somebody who is in the Bingo Book under their own name.", ok: (c) => (c.legendaryKills || []).length >= 1, now: (c) => (c.legendaryKills || []).length + "/1", gain: { spd: 4, str: 3 } },
+      { id: "s4", n: "A rare power", d: "Sage Mode, the sixth Gate, a Mangekyo or Rinnegan, a tailed beast that talks to you, a Kekkei Tota, or the second state of the Curse Mark.", ok: legendaryPower, now: () => "", gain: { cha: 6, con: 4 } },
+      { id: "s5", n: "Win against stronger people", d: "Win 25 fights against people who are at least as strong as you.", ok: (c) => (c.upsets || 0) >= 25, now: (c) => Math.min(25, c.upsets || 0) + "/25", gain: { nin: 6, con: 4 } },
+      { id: "s6", n: "Power SS", d: "Hardly anybody in the Bingo Book could beat you then.", ok: (c) => power(c) >= 88, now: (c) => "power " + grade(power(c)) + ", needs SS", gain: { tai: 4, nin: 4, gen: 4 } },
+      { id: "s7", n: "Beat the strongest one", d: "Challenge the strongest person in the Bingo Book in front of witnesses, and win.", ok: (c) => !!(c.way && c.way.top), now: () => "", final: true },
     ] },
   rogue: { n: "The Missing-Nin", tag: "THE WAY OF THE MISSING-NIN", col: "#e0313a",
-    d: "No village, no orders, no one to answer to. A name every village keeps a page for.",
+    d: "You want to belong to no village and take orders from nobody, and every village should know your name.",
     steps: [
-      { id: "r1", n: "Cut the headband", d: "Leave your village, or your clan, and go.", ok: (c) => !!c.rogue, now: () => "", gain: { spd: 3, tai: 2 } },
-      { id: "r2", n: "Outlive the hunter-nin", d: "Survive three hunter-nin teams sent after you.", ok: (c) => (c.huntersBeaten || 0) >= 3, now: (c) => (c.huntersBeaten || 0) + "/3", gain: { spd: 4, int: 3 } },
-      { id: "r3", n: "A page in the Bingo Book", d: "Reach A-rank: infamy 60.", ok: (c) => (c.infamy || 0) >= 60, now: (c) => "infamy " + (c.infamy || 0) + "/60", gain: { nin: 3, gen: 3 } },
-      { id: "r4", n: "Take a famous head", d: "Kill someone the Bingo Book lists by name.", ok: (c) => (c.legendaryKills || []).length >= 1, now: (c) => (c.legendaryKills || []).length + "/1", gain: { str: 4, tai: 3 } },
-      { id: "r5", n: "Under a cloak", d: "Join the Akatsuki, or an organisation of your own choosing.", ok: (c) => !!(c.akatsuki || c.org), now: () => "", gain: { cha: 4, int: 3 } },
+      { id: "r1", n: "Leave", d: "Leave your village, or your clan, without permission.", ok: (c) => !!c.rogue, now: () => "", gain: { spd: 3, tai: 2 } },
+      { id: "r2", n: "Escape from the hunter-nin", d: "Survive three hunter-nin teams sent after you.", ok: (c) => (c.huntersBeaten || 0) >= 3, now: (c) => (c.huntersBeaten || 0) + "/3", gain: { spd: 4, int: 3 } },
+      { id: "r3", n: "Become wanted", d: "Reach A-rank: infamy 60.", ok: (c) => (c.infamy || 0) >= 60, now: (c) => "infamy " + (c.infamy || 0) + "/60", gain: { nin: 3, gen: 3 } },
+      { id: "r4", n: "Beat somebody famous", d: "Kill somebody who is in the Bingo Book under their own name.", ok: (c) => (c.legendaryKills || []).length >= 1, now: (c) => (c.legendaryKills || []).length + "/1", gain: { str: 4, tai: 3 } },
+      { id: "r5", n: "Join an organization", d: "The Akatsuki, or another one of your own choice.", ok: (c) => !!(c.akatsuki || c.org), now: () => "", gain: { cha: 4, int: 3 } },
       { id: "r6", n: "S-rank", d: "Flee on sight. Infamy 80.", ok: (c) => (c.infamy || 0) >= 80, now: (c) => "infamy " + (c.infamy || 0) + "/80", gain: { nin: 5, spd: 4 } },
-      { id: "r7", n: "A Kage's head", d: "Walk into a village and kill the one wearing the hat.", ok: (c) => !!(c.way && c.way.kage), now: () => "", final: true },
+      { id: "r7", n: "Kill a Kage", d: "Go into a village and kill its Kage.", ok: (c) => !!(c.way && c.way.kage), now: () => "", final: true },
     ] },
 };
 
@@ -489,7 +493,7 @@ export function wayChoose(c, L, id) {
   if (!w) return;
   const prev = c.way && c.way.id !== id ? c.way : null;
   c.way = { id, since: c.year, done: {}, top: null, kage: null };
-  P(L, prev ? "You turned off the road you were on. " + w.n + ": " + w.d : "You have decided what this life is for. " + w.n + ": " + w.d, "e");
+  P(L, prev ? "You have changed your mind. " + w.n + ": " + w.d : "You have decided what you want to become. " + w.n + ": " + w.d, "e");
   wayTick(c, L);
 }
 
@@ -521,12 +525,12 @@ export function wayFinish(c, L, id, who) {
   addTitle(c, strongest ? "The Strongest Shinobi Alive" : "The Shadow Over the Five Villages");
   STAT_KEYS.forEach(([k]) => { c.stats[k] = cl(c.stats[k] + 3); });
   const story = strongest && !who
-    ? "There is nobody left alive in the Bingo Book who could stand in front of you, and every village has worked that out on its own. Nobody alive stands above you now."
+    ? "Nobody in the Bingo Book could beat you, and every village knows it. You are the strongest shinobi who is alive."
     : strongest
-    ? "You beat " + who + " in front of people who will spend the rest of their lives describing it. Nobody alive stands above you now. The Bingo Book moves your page to the front and leaves the line under your name blank."
-    : who + " is dead in their own office, under their own portrait, and you walked out the way you came in. Every village has a page for you now, and every one of them says the same thing at the top.";
+    ? "You beat " + who + " in front of many people, and all of them will talk about it for the rest of their lives. You are the strongest shinobi who is alive."
+    : who + " is dead, and you walked out of the village without being stopped. Every village is afraid of you now.";
   P(L, story, "e");
-  newsItem(c, strongest && !who ? "No village will put a name forward against " + c.name + " any more. The Bingo Book has stopped printing a rank on that page." : strongest ? c.name + " has beaten " + who + ". There is a new name at the top of every list that ranks shinobi, and it is not a Kage." : c.name + " has killed " + who + ". A Kage, in their own village, by a missing-nin who was not stopped at the gate.", strongest ? "BINGO BOOK" : "OBITUARIES", true);
-  chron(c, { txt: strongest && !who ? c.name + " was called the strongest shinobi alive, with nobody left to dispute it." : strongest ? c.name + " beat " + who + " and was called the strongest shinobi alive." : c.name + ", a missing-nin, killed " + who + " in their own village.", cat: "legend", big: true, line: c.name });
-  powerShow(c, { stage: "way", way: id, head: W.tag, title: strongest ? "The Strongest Shinobi Alive" : "The Shadow Over the Five Villages", story, gains: [["to every stat", 3]], unlock: [strongest ? "Title: The Strongest Shinobi Alive" : "Title: The Shadow Over the Five Villages"], next: strongest ? "Stay there. Everybody who has ever held this has been challenged for it." : "There is no next. There is only who comes for you.", btn: strongest ? "STAY ON TOP" : "WALK OUT", btn2: null, dh: 0, k: "way" });
+  newsItem(c, strongest && !who ? "No village believes that anybody can beat " + c.name + " anymore." : strongest ? c.name + " has beaten " + who + ", and is the strongest shinobi who is alive. It is not one of the Kage." : c.name + " has killed " + who + ". Nobody was able to stop the missing-nin.", strongest ? "BINGO BOOK" : "OBITUARIES", true);
+  chron(c, { txt: strongest && !who ? c.name + " is the strongest shinobi who is alive." : strongest ? c.name + " beat " + who + " and was called the strongest shinobi alive." : c.name + ", a missing-nin, killed " + who + " in their own village.", cat: "legend", big: true, line: c.name });
+  powerShow(c, { stage: "way", way: id, head: W.tag, title: strongest ? "The Strongest Shinobi Alive" : "The Shadow Over the Five Villages", story, gains: [["to every stat", 3]], unlock: [strongest ? "Title: The Strongest Shinobi Alive" : "Title: The Shadow Over the Five Villages"], next: strongest ? "Other people will challenge you for it from now on." : "There is no higher goal than this. Everybody will be looking for you now.", btn: strongest ? "Stay the strongest" : "Go on", btn2: null, dh: 0, k: "way" });
 }

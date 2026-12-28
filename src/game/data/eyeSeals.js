@@ -1,5 +1,5 @@
-/* PROTOTYPE, not connected: seals that protect the eyes of a clan. The Hyuga have one from the start (systems/keeps/house.js). Any other clan with a
-   dojutsu can work toward its own: the Uchiha, a clan somebody has founded, or a family that carries stolen eyes.
+/* Seals that protect the eyes of a clan. The one of the Hyuga is connected (systems/keeps/house.js, sealedEyes in systems/graft.js). The rest is a PROTOTYPE:
+   any other clan with a dojutsu can work toward its own: the Uchiha, a clan somebody has founded, or a family that carries stolen eyes.
      family.eyeSeal = { kind, who, where, color, level: 1 to 3, command: true | false, y, by }
      person.eyeSealed = true | undefined      a seal is given to a person. It is not in the genes, only the eyes are
    What each kind does is said by three questions: what a thief gets, whether a relative can be given the eyes, and what it leaves on the person */

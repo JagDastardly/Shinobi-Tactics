@@ -12,7 +12,7 @@ const hole = (a, b, y, up, low, e) => { const T = arc(a, b, y, up, e), L = arc(a
 const fang = (k, a, y, w, h) => { const f = (g) => smooth([[a - w - g, y - 0.012, 1], [a + w + g, y - 0.012, 1], [a + w * 0.62 + g, y + h * 0.5], [a + w * 0.1, y + h + g * 1.8, 1], [a - w * 0.72 - g, y + h * 0.42]]); k.I(f(0.009), k.lip, { plain: 1 }); k.I(f(0), TOOTH, { plain: 1 }); };
 const corner = (k, a, y, s, d) => k.bar(arc(a - 0.004 * s, a + 0.014 * s, y - 0.02 * d, 0.01 * d, 0, 5), [0.004, 0.011, 0.004], mix(k.sk, k.lip, 0.55));
 const under = (k, w, y) => k.bar(arc(k.x - w, k.x + w, y, 0.008, 0, 5), FINE, dk(k.sk, 0.15));
-/* a mouth with something in it: an edge in the colour of the lips, then what is inside */
+/* a mouth with something in it: an edge in the color of the lips, then what is inside */
 const open = (k, p, inside) => { k.C(limbs(p, 0.02), k.lip, { hold: 0.3 }); k.I(p, DARK, { plain: 1 }); k.S.inside(k.H(p), inside); };
 const limbs = (p, d) => { const cx = p.reduce((a, q) => a + q[0], 0) / p.length, cy = p.reduce((a, q) => a + q[1], 0) / p.length; return smooth(p.map(([a, b, c]) => { const l = Math.hypot(a - cx, b - cy) || 1; return [a + ((a - cx) / l) * d, b + ((b - cy) / l) * d, c]; })); };
 const row = (k, a, b, y, d, h, e) => k.I(arc(a, b, y, d, e).concat(arc(a, b, y + h, d, e).reverse()), TOOTH, { plain: 1 });

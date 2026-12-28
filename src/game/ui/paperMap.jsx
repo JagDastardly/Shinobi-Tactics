@@ -1,5 +1,5 @@
 /* The world, cut out of paper: a sea of strips, a coast of stacked card, and one sheet for each country.
-   Everything here is only scenery; what the colours mean is decided in modals/world.jsx. */
+   Everything here is only scenery; what the colors mean is decided in modals/world.jsx. */
 import React from "react";
 import { cloud, rnd, smooth } from "./paper.js";
 

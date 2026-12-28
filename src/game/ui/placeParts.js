@@ -12,13 +12,13 @@ export function tower(C, x, y, w, col, wall) { [0, 1, 2].forEach((k) => { const 
 export const pine = (C, x, y, h, col) => [0, 1, 2].forEach((k) => C.cut([[x, y - h * (0.5 + k * 0.25)], [x + h * (0.3 - k * 0.06), y - h * k * 0.24], [x - h * (0.3 - k * 0.06), y - h * k * 0.24]], k % 2 ? lt(col, 0.07) : col, { hold: 0.6 }));
 
 /* ---------- a cliff with faces cut into it ---------- */
-/* one face, in stone: whoever it is, as they are drawn everywhere else, turned to the colours of the rock */
+/* one face, in stone: whoever it is, as they are drawn everywhere else, turned to the colors of the rock */
 const stone = new Map();
 function inStone(L0, px, col) {
   const key = [JSON.stringify(L0), px | 0, col].join(); if (stone.has(key)) return stone.get(key); const hairs = Object.keys(L0).filter((k) => /^(hair|beard|brow).*C\d?$/.test(k)), L = { ...L0, skin: lt(col, 0.14), eyeC: dk(col, 0.5) }; hairs.forEach((k) => { L[k] = dk(col, 0.36); });
   const c = document.createElement("canvas"), n = Math.max(8, Math.round(px)); c.width = c.height = n; const x = c.getContext("2d"), hd = headOf(L), u = n / (2.3 * hd), chin = n * 0.5 + 0.47 * hd * u;
   x.save(); x.beginPath(); x.rect(0, 0, n, chin - n * 0.1); x.ellipse(n / 2, chin - n * 0.1, n * 0.25, n * 0.115, 0, 0, 7); x.clip(); x.translate(n / 2 - 0.02 * hd * u, n * 0.5 + (1 - hd / 2) * u); drawLook(x, L, u / heightOf(L, 1), { up: false, right: true }, { bust: true }); x.restore();
-  /* what is still another colour, the whites of the eyes and the lips, is only a lighter or darker rock */
+  /* what is still another color, the whites of the eyes and the lips, is only a lighter or darker rock */
   const d = x.getImageData(0, 0, n, n), p = d.data, v = parseInt(col.slice(1), 16), R = v >> 16, G = (v >> 8) & 255, B = v & 255; for (let i = 0; i < p.length; i += 4) if (p[i + 3]) { const l = (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) / 255, k = 0.5 + 0.86 * Math.min(0.82, l); p[i] = Math.min(255, R * k); p[i + 1] = Math.min(255, G * k); p[i + 2] = Math.min(255, B * k); } x.putImageData(d, 0, 0);
   if (stone.size > 60) stone.clear(); stone.set(key, c); return c;
 }

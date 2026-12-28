@@ -16,7 +16,7 @@ export const WANTS = {
   home: { n: "you at home", mem: "You stayed at home for a whole season because I had asked", d: "Wants you to be at home more often than away.", act: "Be home for the whole of a season", said: "You came home before dark every evening for a whole season, and you spent all of them together." },
   craft: { n: "a workshop, and work of one's own", mem: "You built me a workshop", d: "Wants a workshop and to be known for good work.", act: "Build them the workshop", cost: 30000, said: "You built the workshop, and put up the shelves yourself. They are not level, but nobody wants them changed." },
   road: { n: "to see the sea", mem: "You took me to see the sea", d: "Has never been further than the second bridge and has a list of places to see.", act: "Cross something off the list", cost: 20000, said: "You traveled to the sea together for nine days. Neither of you had seen it before." },
-  quiet: { n: "somewhere quiet", mem: "You bought the old house by the river for me", d: "Wants a house from which you cannot see the village wall.", act: "Look at a house by the river", cost: 45000, said: "You bought an old house by the river. It needs a new floor, and you have started to repair it together." },
+  quiet: { n: "somewhere quiet", mem: "You bought the old house by the river for me", d: "Wants a house where you cannot see the village wall.", act: "Look at a house by the river", cost: 45000, said: "You bought an old house by the river. It needs a new floor, and you have started to repair it together." },
   family: { n: "a full house", mem: "You invited thirty people because I wanted a full house", d: "Wants a house full of people.", act: "Fill the house for a festival", cost: 12000, said: "You invited thirty people for a festival. It was loud, a door was broken, and everybody stayed until morning." },
 };
 const isF = (c) => c.gender !== "f"; /* the game writes a husband or a wife by who you are */
@@ -42,7 +42,7 @@ export const HOME_ACTS = {
 export function homeAct(c, L, k) { spouseSetup(c); c.spouse.last = c.year; c.spouse.home = (c.spouse.home || 0) + 1; HOME_ACTS[k].go(c, L); }
 
 /* why there is not going to be another one this year, or null */
-export function kidBlock(c) { const live = (c.kids || []).filter((k) => !k.dead); return c.age < 16 ? "You are too young" : c.age > 55 || (c.spouse && c.spouse.age > 55) ? "You are too old for another child" : live.length >= 6 ? "Six children are enough for one house" : live.some((k) => k.age < 2 && !k.relative) ? "Your youngest is not two years old yet" : null; }
+export function kidBlock(c) { const live = (c.kids || []).filter((k) => !k.dead); return c.spouse && c.spouse.gender && c.spouse.gender === c.gender ? "The two of you can take in a child, under Wards" : c.age < 16 ? "You are too young" : c.age > 55 || (c.spouse && c.spouse.age > 55) ? "You are too old for another child" : live.length >= 6 ? "Six children are enough for one house" : live.some((k) => k.age < 2 && !k.relative) ? "Your youngest is not two years old yet" : null; }
 
 /* ---------- mending things with a grown child ---------- */
 export function kidMend(c, L, i) {
@@ -63,7 +63,7 @@ scenes({
     a: (c) => [
       { t: "“Somewhere to come back to.”", e: (c2, L, s, p) => { bond(p, 8); P(L, F(p) + " liked that answer, and told you what " + they(c2) + " would like most: " + WANTS[spouseSetup(c2).want].n + ".", "g"); } },
       { t: "“What do you want it to be?”", e: (c2, L, s, p) => { bond(p, 14); P(L, F(p) + " wants " + WANTS[spouseSetup(c2).want].n + ". " + F(p) + " had been thinking about it for a long time, and was very glad that you had asked.", "e"); } },
-      { t: "“I had not thought about it.”", e: (c2, L, s, p) => { bond(p, -6); P(L, "You were honest about it. " + F(p) + " was disappointed, and told you what the answer should have been: " + WANTS[spouseSetup(c2).want].n + ".", "n"); } },
+      { t: "“I hadn't thought about it.”", e: (c2, L, s, p) => { bond(p, -6); P(L, "You were honest about it. " + F(p) + " was disappointed, and told you what the answer should have been: " + WANTS[spouseSetup(c2).want].n + ".", "n"); } },
     ],
   },
   "sp:dark": {
@@ -72,7 +72,7 @@ scenes({
     a: [
       { t: "“Want.”", s: "It is the truth, and you have never admitted it.", e: (c, L, s, p) => { bond(p, 6); c.spouse.knows = true; P(L, "“Thank you for telling me the truth,” " + F(p) + " said. It did not solve anything, but you both know now what you are talking about.", "n"); } },
       { t: "Promise to take fewer", s: "Your standing goes down a little, and your marriage gets better.", e: (c, L, s, p) => { bond(p, 18); c.standing = cl(c.standing - 5); c.health = cl(c.health + 10); c.spouse.last = c.year; P(L, "You turned down the next two missions and stayed at home. " + F(p) + " noticed it and was grateful.", "g"); } },
-      { t: "“Somebody has to.”", e: (c, L, s, p) => { bond(p, -14); P(L, "“Yes,” " + F(p) + " said. “But it does not always have to be you.” You did not agree, and you went to bed without talking.", "b"); } },
+      { t: "“Somebody has to.”", e: (c, L, s, p) => { bond(p, -14); P(L, "“Yes,” " + F(p) + " said. “But it doesn't always have to be you.” You did not agree, and you went to bed without talking.", "b"); } },
     ],
   },
   "sp:letter": {
@@ -89,20 +89,20 @@ scenes({
     d: (c, s, p) => "You had wanted to go out for dinner to celebrate it, but it is raining hard. You and " + F(p) + " are standing under the roof of a shop and waiting, " + (c.kids.length ? "with a child between you" : "without an umbrella") + ".",
     a: [
       { t: "Dance", s: "There is no music.", e: (c, L, s, p) => { bond(p, 16); chron(c, { cat: "people", line: c.name, txt: c.name + " and " + p.name + ", ten years married, are seen dancing in the rain." }); P(L, "You danced in the rain in front of the shop until the owner came out to look. " + F(p) + " laughed the whole time.", "e"); } },
-      { t: "Tell them something you have never told anybody", e: (c, L, s, p) => { bond(p, 14); c.health = cl(c.health + 6); P(L, "You told the story of the first person you ever killed. " + F(p) + " had always known that there was something you could not talk about, and was glad that you finally did.", "g"); } },
+      { t: "Tell {him} something you have never told anybody", e: (c, L, s, p) => { bond(p, 14); c.health = cl(c.health + 6); P(L, "You told the story of the first person you ever killed. " + F(p) + " had always known that there was something you could not talk about, and was glad that you finally did.", "g"); } },
       { t: "Wait for the rain to stop", e: (c, L, s, p) => { bond(p, 3); P(L, "You waited so long that the restaurant had closed. You bought dumplings on the way home and ate them together.", "n"); } },
     ],
   },
   "sp:end": {
-    head: "AT HOME", t: "They want to leave you",
-    d: (c, s, p) => "There is a packed bag by the door. “I am not angry,” " + F(p) + " says. “But you were at home for only nineteen evenings this year. I counted them.”",
+    head: "AT HOME", t: "{He} wants to leave you",
+    d: (c, s, p) => "There is a packed bag by the door. “I'm not angry,” " + F(p) + " says. “But you were at home for only nineteen evenings this year. I counted them.”",
     a: [
-      { t: "Ask them to stay, and mean what it costs", s: (c, s, p) => oddsWord(odds(c, "int", 45, 20)), e: (c, L, s, p) => { const w = tryOdds(odds(c, "int", 45, 20)); if (w) { p.rel = 46; c.spouse.last = c.year; c.standing = cl(c.standing - 8); P(L, "You gave back two postings on the same day and promised to be at home more often. " + them(c) + " stayed, and unpacked the bag a week later.", "e"); } else part(c, L, p, F(p) + " listened to you and said that it came too late. “You should have said that three years ago,” " + they(c) + " told you, and left."); } },
-      { t: "Carry the bag to the gate", e: (c, L, s, p) => { remember(c, p.name, "You let me go kindly", 5); part(c, L, p, "You carried the bag to the corner of the street. " + F(p) + " thanked you for not making it harder, " + they(c) + " said goodbye and left."); } },
-      { t: "Let them go without a word", e: (c, L, s, p) => { remember(c, p.name, "You did not say anything", -6); c.health = cl(c.health - 8); part(c, L, p, "You did not say anything, and went on working. When you looked up, you were alone in the house."); } },
+      { t: "Ask {him} to stay, and mean what it costs", s: (c, s, p) => oddsWord(odds(c, "int", 45, 20)), e: (c, L, s, p) => { const w = tryOdds(odds(c, "int", 45, 20)); if (w) { p.rel = 46; c.spouse.last = c.year; c.standing = cl(c.standing - 8); P(L, "You gave back two postings on the same day and promised to be at home more often. " + F(p) + " stayed, and unpacked the bag a week later.", "e"); } else part(c, L, p, F(p) + " listened to you and said that it came too late. “You should have said that three years ago,” " + they(c) + " told you, and left."); } },
+      { t: "Carry the bag to the gate", e: (c, L, s, p) => { remember(c, p.name, "You carried my bag to the gate on the day I left you", 5); part(c, L, p, "You carried the bag to the corner of the street. " + F(p) + " thanked you for not making it harder, " + they(c) + " said goodbye and left."); } },
+      { t: "Let {him} go without a word", e: (c, L, s, p) => { remember(c, p.name, "I told you that I was leaving, and you did not say a word", -6); c.health = cl(c.health - 8); part(c, L, p, "You did not say anything, and went on working. When you looked up, you were alone in the house."); } },
     ],
   },
-  "sp:grey": {
+  "sp:gray": {
     head: "AT HOME", t: (c, s, p) => F(p) + " is losing memories",
     d: (c, s, p) => "It is worse on some days than on others. This morning " + F(p) + " asked you twice when you would be back from the war, which ended long ago. The medics say that it will get worse.",
     a: [
@@ -115,20 +115,20 @@ scenes({
   /* ---------- children ---------- */
   "kid:why": {
     head: "YOUR CHILD", t: (c, s, p) => F(p) + " asks what a headband is for",
-    d: (c, s, p) => F(p) + " is " + p.age + ", " + TEMPERS[p.temper] + ", and is holding your headband. “Is it so that people know who you are,” " + kT(p) + " asks, “or so that they know whom you belong to?”",
+    d: (c, s, p) => F(p) + " is " + p.age + ", " + TEMPERS[p.temper] + ", and is holding your headband. “Is it so that people know who you are,” " + kT(p) + " asks, “or so that they know who you belong to?”",
     a: [
       { t: "“So that people know who will come if somebody hurts me.”", e: (c, L, s, p) => { bond(p, 8); p.lean = "duty"; P(L, F(p) + " asked whether you would come as well if somebody hurt a child. You said yes at once.", "g"); } },
       { t: "“Whom I belong to. Think about that before you want one.”", e: (c, L, s, p) => { bond(p, 6); p.lean = "own"; P(L, F(p) + " put the headband down again, and has asked about other jobs since then.", "n"); } },
-      { t: "“That is not a toy. Give it back.”", e: (c, L, s, p) => { bond(p, -6); P(L, F(p) + " gave it back. The next day you found a doll with a paper headband that looked like yours.", "b"); } },
+      { t: "“That isn't a toy. Give it back.”", e: (c, L, s, p) => { bond(p, -6); P(L, F(p) + " gave it back. The next day you found a doll with a paper headband that looked like yours.", "b"); } },
     ],
   },
   "kid:grad": {
     head: "YOUR CHILD", t: (c, s, p) => (gradAge(c) <= 9 ? "Your child may graduate now" : F(p) + " may graduate now"),
     d: (c, s, p) => "Children here become Genin at the age of " + ageWord(gradAge(c)) + ", and " + F(p) + " is " + p.age + ". The Academy has sent a letter. " + (p.lean === "own" ? F(p) + " has read it, does not look happy, and wants to know what you think about it." : F(p) + " has read it aloud to you twice and is very excited."),
     a: [
-      { t: "Tie it on for them", e: (c, L, s, p) => { p.path = "shinobi"; p.grad = c.year; ask("teachKid", c, p, rr(4, 9)); bond(p, p.lean === "own" ? -2 : 12); P(L, "You tied the headband on for the first time. It was too large. " + F(p) + " walked down the street with " + kR(p) + " head held high so that it would not slip over " + kR(p) + " eyes.", "e"); chron(c, { cat: "people", line: c.name, txt: p.name + ", child of " + c.name + ", graduates at " + p.age + "." }); } },
-      { t: "“You do not have to do this.”", e: (c, L, s, p) => { const out = p.lean === "own" || roll(30); p.grad = c.year; p.path = out ? "civilian" : "shinobi"; bond(p, 14); P(L, out ? "You could see that it was a relief for " + kM(p) + ". " + F(p) + " is learning to be a bookbinder now, and comes home with glue in " + kR(p) + " hair." : "“I know,” " + F(p) + " said. “But I want to.” " + F(p) + " put on the headband without your help.", "g"); } },
-      { t: "Hold them back a year", s: "The council will ask you why.", e: (c, L, s, p) => { p.hold = c.year + 1; bond(p, p.lean === "duty" ? -10 : 6); c.standing = cl(c.standing - 3); P(L, p.lean === "duty" ? F(p) + " did not speak to you for a week." : "You told the Academy that " + F(p) + " was ill. " + F(p) + " was relieved, and has one more year.", "n"); } },
+      { t: "Tie it on for {him}", e: (c, L, s, p) => { p.path = "shinobi"; p.grad = c.year; ask("teachKid", c, p, rr(4, 9)); bond(p, p.lean === "own" ? -2 : 12); P(L, "You tied the headband on for the first time. It was too large. " + F(p) + " walked down the street with " + kR(p) + " head held high so that it would not slip over " + kR(p) + " eyes.", "e"); chron(c, { cat: "people", line: c.name, txt: p.name + ", child of " + c.name + ", graduates at " + p.age + "." }); } },
+      { t: "“You don't have to do this.”", e: (c, L, s, p) => { const out = p.lean === "own" || roll(30); p.grad = c.year; p.path = out ? "civilian" : "shinobi"; bond(p, 14); P(L, out ? "You could see that it was a relief for " + kM(p) + ". " + F(p) + " is learning to be a bookbinder now, and comes home with glue in " + kR(p) + " hair." : "“I know,” " + F(p) + " said. “But I want to.” " + F(p) + " put on the headband without your help.", "g"); } },
+      { t: "Hold {him} back a year", s: "The council will ask you why.", e: (c, L, s, p) => { p.hold = c.year + 1; bond(p, p.lean === "duty" ? -10 : 6); c.standing = cl(c.standing - 3); P(L, p.lean === "duty" ? F(p) + " did not speak to you for a week." : "You told the Academy that " + F(p) + " was ill. " + F(p) + " was relieved, and has one more year.", "n"); } },
     ],
   },
   "kid:blood": {
@@ -137,7 +137,7 @@ scenes({
     a: [
       { t: "“Yes. Be glad it does.”", e: (c, L, s, p) => { bond(p, 14); ask("teachKid", c, p, 3); P(L, F(p) + " cried, and slept in your room that night.", "e"); } },
       { t: "Talk about the first time you killed somebody", e: (c, L, s, p) => { bond(p, 18); c.health = cl(c.health - 3); P(L, "You had never told anybody in the family about it. " + F(p) + " listened to all of it and felt less alone.", "e"); } },
-      { t: "“You will get used to it.”", e: (c, L, s, p) => { bond(p, -8); ask("teachKid", c, p, 8); p.hard = true; P(L, "And " + kT(p) + " did get used to it, more quickly than you had expected. You are not sure that this is good.", "b"); } },
+      { t: "“You'll get used to it.”", e: (c, L, s, p) => { bond(p, -8); ask("teachKid", c, p, 8); p.hard = true; P(L, "And " + kT(p) + " did get used to it, more quickly than you had expected. You are not sure that this is good.", "b"); } },
     ],
   },
   "kid:leave": {
@@ -145,7 +145,7 @@ scenes({
     d: (c, s, p) => (p.path === "civilian" ? F(p) + " has been offered a shop two countries away by somebody " + kT(p) + " is in love with. " : F(p) + " has been asked to join the ANBU. It is supposed to be a secret, but " + kT(p) + " wanted you to know. ") + F(p) + " is " + p.age + ", and has already decided. " + F(p) + " hopes that you will agree.",
     a: [
       { t: "Be all right about it", e: (c, L, s, p) => { bond(p, 16); if (p.path === "civilian") p.away = true; else { p.anbu = true; ask("teachKid", c, p, 8); } P(L, "You gave your blessing, although you were worried. " + F(p) + " hugged you for a long time and left happy.", "e"); } },
-      { t: "Say what you are afraid of", e: (c, L, s, p) => { bond(p, 8); const stay = roll(35); if (!stay) { if (p.path === "civilian") p.away = true; else { p.anbu = true; ask("teachKid", c, p, 8); } } P(L, stay ? F(p) + " thought about it for a week and stayed. You are not sure that this was right." : "“I am afraid of that too,” " + F(p) + " said, and went.", "n"); } },
+      { t: "Say what you are afraid of", e: (c, L, s, p) => { bond(p, 8); const stay = roll(35); if (!stay) { if (p.path === "civilian") p.away = true; else { p.anbu = true; ask("teachKid", c, p, 8); } } P(L, stay ? F(p) + " thought about it for a week and stayed. You are not sure that this was right." : "“I'm afraid of that too,” " + F(p) + " said, and went.", "n"); } },
       { t: "Forbid it", e: (c, L, s, p) => { bond(p, -28); if (p.path === "civilian") p.away = true; else { p.anbu = true; ask("teachKid", c, p, 8); } P(L, F(p) + " went anyway, and you parted in anger.", "b"); } },
     ],
   },
@@ -153,7 +153,7 @@ scenes({
 
 const mark = (c, txt, big) => chron(c, { cat: "people", line: c.name, big: !!big, txt });
 function part(c, L, p, txt) {
-  c.exes = (c.exes || []).concat([p.name]); c.parted = { ...(c.parted || {}), [p.name]: c.year }; c.spouse = null; c.health = cl(c.health - 6);
+  c.exes = (c.exes || []).concat([p.name]); c.parted = { ...(c.parted || {}), [p.name]: c.year }; c.spouse = null; ask("parted", c, p); c.health = cl(c.health - 6);
   mark(c, c.name + " and " + p.name + " part, after " + Math.max(1, c.year - (p.since || c.year)) + " years.");
   P(L, txt, "b");
 }
@@ -173,7 +173,7 @@ onYear("the marriage", (c, L) => {
   if (once("sp:first", yrs >= 1 && yrs <= 4)) return;
   if (once("sp:ten", yrs >= 10 && yrs <= 13 && s.rel >= 35)) return;
   if (once("sp:dark", c.health <= 42 && c.rank >= 2 && c.age < 60)) return;
-  if (once("sp:grey", s.age >= 64 && roll(18))) return;
+  if (once("sp:gray", s.age >= 64 && roll(18))) return;
   if (once("sp:letter", yrs >= 3 && s.rel < 70 && roll(14))) return;
 });
 

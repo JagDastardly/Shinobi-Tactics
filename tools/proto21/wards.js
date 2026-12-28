@@ -61,7 +61,7 @@ export const EVENTS = [
   { id: "death", a: [7, 12], t: "Will You Come Back?", d: "A man from the house across the street has been killed in a fight. {n} asks whether you will always come back.", o: [
     { w: "show", t: "Say that you do not know, and that it frightens you too", y: "{n} is quiet for a long time. Then {he} says that {he} will practice more, so that you are not alone out there.", l: "Blunt", x: "practice" },
     { w: "safe", t: "Promise that you will", y: "{n} believes you and sleeps well again. From now on {he} waits at the gate each time.", l: "Loyal" },
-    { w: "bond", t: "Go to the funeral together", y: "{n} stands next to the man's children the whole time, and takes them to your house afterwards.", l: "Merciful", x: "friend" }], no: "{n} says that it does not matter, and leaves the room.", nl: "Suspicious" },
+    { w: "bond", t: "Go to the funeral together", y: "{n} stands next to the man's children the whole time, and takes them to your house afterward.", l: "Merciful", x: "friend" }], no: "{n} says that it does not matter, and leaves the room.", nl: "Suspicious" },
   { id: "better", a: [8, 12], t: "Somebody Is Better", d: "Another child has learned in one week what {n} has been practicing for months. {n} does not come to dinner.", o: [
     { w: "hard", t: "Wake {him} an hour earlier from tomorrow on", y: "{n} complains every morning for a month, and then can do it too.", l: "Stubborn", x: "practice" },
     { w: "ask", t: "Ask what the other child does differently", y: "{n} goes there and sees that the other child puts the feet differently. {He} tries it the same way, and it works.", l: "Curious", x: "practice" },

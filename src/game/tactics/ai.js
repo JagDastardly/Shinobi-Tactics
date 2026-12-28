@@ -1,5 +1,5 @@
 /* Everybody who is not you. For each tile they could reach and each thing they could do from it, they
-   guess what would happen and take the best, coloured by how they like to fight. The board is small
+   guess what would happen and take the best, colored by how they like to fight. The board is small
    enough that they can simply try everything. */
 import { STYLES } from "../data/fighters.js";
 import { rolesOf } from "../data/skillRoles.js";

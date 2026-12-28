@@ -9,12 +9,13 @@ import { gain } from "../strength.js";
 import { line, lines } from "../lines.js";
 import { provide } from "../registry.js";
 import { begin, keepIs, keepMove, keeper, clanScenes } from "../keep.js";
+import { firstName } from "../../core/text.js";
 
-const F = (n) => String(n || "").split(" ")[0];
+const F = (n) => firstName(n || "");
 export const houseOf = (c) => (keepIs(c, "house") ? c.keep.h : null);
 const word = (n) => (n >= 80 ? "The branch house hates the main house" : n >= 60 ? "The branch house could turn against the main house" : n >= 40 ? "The branch house obeys, and resents it" : n >= 20 ? "The branch house puts up with it" : "Both houses live together as one family");
 const ORDERS = {
-  work: { n: "Do one of your duties for you", ask: "to do a duty for somebody in the main house", d: "You have one action more this year.", g: 12 },
+  work: { n: "Take over a duty", ask: "to do a duty for somebody in the main house", d: "You have one action more this year.", g: 12 },
   guard: { n: "Guard your family", ask: "to guard a child of the main house", d: "Your children are much harder to kidnap this year.", g: 8 },
   quiet: { n: "Keep quiet about something", ask: "to keep quiet about something that you have seen", d: "Your bad name goes down, and your standing goes up by 3.", g: 10 },
 };
@@ -47,9 +48,9 @@ keeper("house", {
   },
   moves: (c) => (c.keep.h === "main" ? (c.keep.grudge < 75 ? [{ name: "A Cousin Steps In" }] : []) : [{ name: "Stand in Front" }]),
   year(c, L) {
-    const k = c.keep; if (c.age >= 10 && c.rank >= 1 && k.h === "branch" && !c.rogue) { if (k.order && k.order.y < c.year) { k.order = null; k.grudge = cl(k.grudge + 2); c.clanStanding = cl((c.clanStanding || 0) - 3); P(L, "You did not answer the main house's last order at all, and the elders have written it down.", "n"); } const by = (c.clanHeads && c.clanHeads.Hyuga && !c.clanHeadIsYou && roll(50)) ? c.clanHeads.Hyuga : (k.elder = k.elder || bornName(roll(50) ? "f" : "m", "Hyuga")); k.order = { y: c.year, k: pick(["work", "guard", "quiet"]), by }; }
+    const k = c.keep; if (c.age >= 10 && c.rank >= 1 && k.h === "branch" && !c.rogue) { if (k.order && k.order.y < c.year) { k.order = null; k.grudge = cl(k.grudge + 2); c.clanStanding = cl((c.clanStanding || 0) - 3); k.mute = (k.mute || 0) + 1; if (k.mute <= 2 || k.mute % 6 === 0) P(L, k.mute > 2 ? "You have not answered an order of the main house for " + k.mute + " years. The elders have it in writing, and your standing in the clan goes down every time." : "You did not answer the main house's last order at all, and the elders have written it down.", "n"); } const by = (c.clanHeads && c.clanHeads.Hyuga && !c.clanHeadIsYou && roll(50)) ? c.clanHeads.Hyuga : (k.elder = k.elder || bornName(roll(50) ? "f" : "m", "Hyuga")); k.order = { y: c.year, k: pick(["work", "guard", "quiet"]), by }; }
     k.grudge = cl(k.grudge + (k.grudge > 45 ? -2 : k.grudge < 30 ? 1 : 0));
-    if (k.h === "main" && k.grudge >= 75 && roll((k.grudge - 65) * 1.2)) { const g = Math.min(c.ryo, 90000); c.ryo -= g; c.clanStanding = cl((c.clanStanding || 0) - 6); k.grudge = cl(k.grudge - 18); P(L, "Somebody from the branch house left the back gate open one night, and thieves took " + (g ? "¥" + g.toLocaleString("en-US") : "what they could carry") + " from your house. The guard on the gate was the cousin whom you had ordered around last year. Nobody could prove anything.", "b"); }
+    if (k.h === "main" && k.grudge >= 75 && roll((k.grudge - 65) * 1.2)) { const g = Math.min(c.ryo, 90000); c.ryo -= g; c.clanStanding = cl((c.clanStanding || 0) - 6); k.grudge = cl(k.grudge - 18); P(L, "Somebody from the branch house left the back gate open one night, and thieves took " + (g ? "¥" + g.toLocaleString("en-US") : "what they could carry") + " from your house. The guard on the gate was the cousin you had ordered around last year. Nobody could prove anything.", "b"); }
     else if (k.h === "main" && k.grudge >= 60 && !k.warned) { k.warned = c.year; P(L, "An old servant told you that the branch house has begun to meet without the main house. If you go on like this, somebody will do something.", "b"); }
     else if (roll(14)) P(L, line(c, "house:day", {}), "n");
   },
@@ -75,10 +76,10 @@ clanScenes("house", { "keep:seal": { who: false, head: "THE HYUGA COMPOUND", t: 
   ]) } });
 lines("house:day", [
   ["brow", ({ c }) => c.keep.sealed, () => "A merchant asked you what the bandage on your brow is for. You said that you had hit your head."],
-  ["heir", ({ c }) => c.keep.h === "main", () => "A cousin from the branch house, who is older than your father, bowed to you in the street. Your squad saw it, and asked you about it afterwards."],
+  ["heir", ({ c }) => c.keep.h === "main", () => "A cousin from the branch house, who is older than your father, bowed to you in the street. Your squad saw it, and asked you about it afterward."],
   ["train", ({ c }) => c.keep.h === "branch", () => "The main house has techniques that it does not teach to the branch house. You watched them train from the roof, and learned part of one."],
   ["child", ({ c }) => kids(c).length > 0 && c.keep.h === "branch" && c.keep.sealed, ({ c }) => F(kids(c)[0].name) + " asked you when it stops hurting. You said that it had stopped years ago, and that was not true."],
-  ["quiet", ({ c }) => c.keep.grudge < 25, () => "The two houses ate together at New Year. It has not happened in your lifetime before."],
+  ["quiet", ({ c }) => c.keep.grudge < 25, () => "The two houses ate together at New Year. That has never happened before in your lifetime."],
   ["wall", ({ c }) => c.keep.grudge > 60, () => "Somebody has scratched a bird in a cage into the wall of the main house. It was painted over the same day."],
 ], ["The elders of the Hyuga met this year, and nothing was changed."]);
 

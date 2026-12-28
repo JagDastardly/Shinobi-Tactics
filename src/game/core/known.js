@@ -8,6 +8,7 @@
      pastsOf(c)                 the pasts of a life, the heaviest first: { id, n, t, w, y, a, lean, from: [facts] }
    An entry may carry more than it has today, and none of it has to be there:
      by: [names] who saw it · told: { name: year } · shut: 1 nobody may talk about it · tale: "what people say instead" · sign: "what gives it away" */
+import { firstName } from "./text.js";
 const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
 export const CIRCLE = ["you", "whoever was there", "the people close to you", "your street and your unit", "the village", "other villages", "the history books"];
 /* w: how large it is, from 1 to 5. at: how far it is known on the day itself */
@@ -40,7 +41,7 @@ export function knows(f, p, year, fame) {
 export function tell(f, name, year, talks) { f.told = { ...(f.told || {}), [name]: year }; const n = Object.keys(f.told).length; if (talks || n >= 5) f.out = Math.min(farthest(f, 0), Math.max(f.out || 0, talks ? 3 : 2) + (talks && n >= 5 ? 1 : 0)); return f; }
 
 /* ---- pasts: what several entries together say about somebody ---- */
-const F = (n) => String(n || "").split(" ")[0], list = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+const F = (n) => firstName(n || ""), list = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
 /* some things stand only in c.marks (systems/lookback.js), the other record of the same life. In 22 they become one */
 const ALIAS = { wander: "left", found: "village", vow2: "broke" };
 const PASTS = [
@@ -59,6 +60,6 @@ const PASTS = [
   (c, X) => { const by = {}; const n = (l) => l.reduce((a, f) => a + (f.n || 1), 0); X("jobs").concat(X("job")).forEach((f) => { if (f.pl) (by[f.pl] = by[f.pl] || []).push(f); }); const [pl, l] = Object.entries(by).sort((a, b) => n(b[1]) - n(a[1]))[0] || []; return pl && n(l) >= 12 ? { id: "road", n: "Knows " + pl.charAt(0).toUpperCase() + pl.slice(1), w: 2, y: l[0].y, a: l[0].a, lean: { wonder: 1 }, t: "You have been sent to " + pl + " " + n(l) + " times.", from: l } : null; },
   (c, X) => { const l = X("wander").filter((m) => m.w); return l.length ? { id: "left", n: "Left the Village", w: 5, y: l[0].y, a: l[0].a, lean: { bold: 1, trust: -1 }, t: "You walked out of the gate of " + (l[0].n || "your village") + " at " + l[0].a + ".", from: l } : null; },
   (c, X) => { const l = X("friend"); return l.length ? { id: "friend", n: "Old Friend of " + F(l[0].n), w: 2, y: l[0].y, a: l[0].a, lean: { trust: 1 }, t: "You have known " + F(l[0].n) + " since you were " + l[0].a + ".", from: l } : null; },
-  (c, X) => { const l = X("war").concat(X("siege")); return l.length ? { id: "war", n: "Veteran", w: 4, y: l[0].y, a: l[0].a, lean: { bold: 1, kind: -1 }, t: "You were " + l[0].a + " when the war came to you.", from: l } : null; },
+  (c, X) => { const l = X("war").concat(X("siege")); return l.length ? { id: "war", n: "Veteran", w: 4, y: l[0].y, a: l[0].a, lean: { bold: 1, kind: -1 }, t: "You were " + l[0].a + " when you lived through your first war.", from: l } : null; },
 ];
 export function pastsOf(c) { const M = c.marks || [], X = (k) => (c.facts || []).filter((f) => f.k === k).concat(["war", "wander", "vow2", "moved", "found", "friend"].includes(k) ? M.filter((m) => m.k === (ALIAS[k] || k)).map((m) => ({ ...m, who: m.n })) : []); return PASTS.map((p) => p(c, X)).filter(Boolean).sort((a, b) => b.w - a.w || a.y - b.y); }

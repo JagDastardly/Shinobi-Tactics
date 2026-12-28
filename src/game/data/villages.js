@@ -9,10 +9,10 @@ export const VILLAGES = [
   { id: "kiri", hidden: "the Village Hidden in the Mist", name: "Kirigakure", short: "Mist", land: "Land of Water", kage: "Mizukage", accent: "#5b9fc4", bias: "Water", d: "An island village in thick fog. It was cut off from the world for years, and children had to kill each other in the exam." },
   { id: "kumo", hidden: "the Village Hidden in the Clouds", name: "Kumogakure", short: "Cloud", land: "Land of Lightning", kage: "Raikage", accent: "#9b8fd6", bias: "Lightning", d: "Towers high in the mountains, where there are thunderstorms on most days. The village has a large army and collects techniques from other countries." },
   { id: "iwa", hidden: "the Village Hidden in the Stones", name: "Iwagakure", short: "Stone", land: "Land of Earth", kage: "Tsuchikage", accent: "#b8794a", bias: "Earth", d: "A village carved out of the rock. It is known for its walls, and has fought several wars against Konohagakure." },
-  { id: "ame", hidden: "the Village Hidden in the Rain", name: "Amegakure", short: "Rain", land: "Land of Rain", kage: "Leader of Ame", accent: "#5f7d8c", bias: "Water", d: "A small village where it nearly always rains. Bigger countries have fought two of their wars here." },
+  { id: "ame", hidden: "the Village Hidden in the Rain", name: "Amegakure", short: "Rain", land: "Land of Rain", kage: "Village Leader", accent: "#5f7d8c", bias: "Water", d: "A small village where it nearly always rains. Bigger countries have fought two of their wars here." },
   { id: "taki", hidden: "the Village Hidden in the Waterfall", name: "Takigakure", short: "Waterfall", land: "Land of Waterfalls", kage: "Village Head", accent: "#4fa892", bias: "Water", d: "A small village behind a waterfall, beside a very old tree. No enemy has ever got in." },
   { id: "kusa", hidden: "the Village Hidden in the Grass", name: "Kusagakure", short: "Grass", land: "Land of Grass", kage: "Village Head", accent: "#7fa05a", bias: "Earth", d: "A small village between larger countries. It makes its living from trade, and from knowing what its neighbors are doing." },
-  { id: "oto", hidden: "the Village Hidden in the Sound", name: "Otogakure", short: "Sound", land: "Land of Sound", kage: "Otokage", accent: "#8a6fa8", bias: "Lightning", d: "A young village without a daimyo, founded by Orochimaru. It takes in people whom nobody else wants, and experiments on some of them." },
+  { id: "oto", hidden: "the Village Hidden in the Sound", name: "Otogakure", short: "Sound", land: "Land of Sound", kage: "Otokage", accent: "#8a6fa8", bias: "Lightning", d: "A young village without a daimyo, founded by Orochimaru. It takes in people nobody else wants, and experiments on some of them." },
   { id: "uzu", hidden: "the Village Hidden in the Whirlpools", name: "Uzushiogakure", short: "Whirlpool", land: "Land of Whirlpools", kage: "Uzukage", accent: "#c9603f", bias: "Water", d: "An island village surrounded by whirlpools. Its people know more about seals than anybody else." },
   { id: "yuki", hidden: "the Village Hidden Among Snow", name: "Yukigakure", short: "Snow", land: "Land of Snow", kage: "Village Head", accent: "#7fa9c4", bias: "Water", d: "A village in the mountains of the north, where it is winter for most of the year. People there know more about machines than anybody else, and its shinobi fight with ice and snow." },
   { id: "yu", hidden: "the Village Hidden in the Hot Water", name: "Yugakure", short: "Hot Water", land: "Land of Hot Water", kage: "Village Head", accent: "#c07d92", bias: "Fire", d: "A village of hot springs and inns. It has nearly given up its shinobi, and earns its living from the guests who come for the baths." },
@@ -22,13 +22,15 @@ export const VILLAGES = [
 export const GREAT_VILLAGES = ["konoha", "suna", "kiri", "kumo", "iwa"];
 
 
+/* what a beast is called when nobody says its name: the One-Tail, the Two-Tails and so on */
+export const tailed = (n) => ["", "One-Tail", "Two-Tails", "Three-Tails", "Four-Tails", "Five-Tails", "Six-Tails", "Seven-Tails", "Eight-Tails", "Nine-Tails", "Ten-Tails"][n] || "tailed beast";
 export const BEASTS = [
   { id: 1, name: "Shukaku", tails: 1, v: "suna", nat: "Magnet Release", j: ["Sand Shield", "Wind Style: Drilling Air Bullet", "Magnet Style: Sand Binding Coffin"], t: "a one-tailed tanuki made of sand and insomnia" },
   { id: 2, name: "Matatabi", tails: 2, v: "kumo", nat: "Fire", j: ["Blue Flame Cloak", "Fire Style: Cat Claw Blaze"], t: "a two-tailed cat wrapped in blue fire" },
   { id: 3, name: "Isobu", tails: 3, v: "kiri", nat: "Water", j: ["Coral Palm", "Water Style: Shell Shockwave"], t: "a three-tailed turtle that would rather be left alone" },
   { id: 4, name: "Son Goku", tails: 4, v: "iwa", nat: "Lava Release", j: ["Lava Style: Molten Fist", "Lava Style: Scorching Torrent"], t: "a four-tailed ape who calls himself a king" },
   { id: 5, name: "Kokuo", tails: 5, v: "iwa", nat: "Boil Release", j: ["Boil Style: Steam Ram", "Boil Style: Pressure Burst"], t: "a five-tailed dolphin-horse with the patience of stone" },
-  { id: 6, name: "Saiken", tails: 6, v: "kiri", nat: "Corrosion", j: ["Corrosive Slime Spray", "Acid Mist Barrier"], t: "a six-tailed slug that apologises before it dissolves you" },
+  { id: 6, name: "Saiken", tails: 6, v: "kiri", nat: "Corrosion", j: ["Corrosive Slime Spray", "Acid Mist Barrier"], t: "a six-tailed slug that apologizes before it dissolves you" },
   { id: 7, name: "Chomei", tails: 7, v: "taki", nat: "Wind", j: ["Scale Powder", "Wind Style: Wing Cutter", "Chakra Wings"], t: "a seven-tailed beetle that never stops talking" },
   { id: 8, name: "Gyuki", tails: 8, v: "kumo", nat: "Lightning", j: ["Ink Clone", "Lariat", "Tentacle Bind"], t: "an eight-tailed ox-octopus with a temper" },
   { id: 9, name: "Kurama", tails: 9, v: "konoha", nat: "Chakra", j: ["Nine-Tails Chakra Cloak", "Tailed Beast Rasengan", "Mini Tailed Beast Bomb"], t: "the nine-tailed fox, oldest grudge in the world" },
@@ -40,7 +42,7 @@ export const BEAST_STAGES = [
   { n: "Version Two", d: "The cloak takes shape. You are not fully driving.", j: ["Version Two Transformation"] },
   { n: "Partnership", d: "You know its name and it knows yours.", j: ["Chakra Mode", "Chakra Arms"] },
   { n: "Tailed Beast Mode", d: "Full transformation, fully in control.", j: ["Tailed Beast Mode", "Tailed Beast Bomb"] },
-  { n: "Perfect Jinchuriki", d: "Two minds, one body, no seams.", j: ["Tailed Beast Bomb Barrage", "Chakra Sharing"] },
+  { n: "Perfect Jinchuriki", d: "The beast and its host act as one.", j: ["Tailed Beast Bomb Barrage", "Chakra Sharing"] },
 ];
 
 
@@ -49,7 +51,7 @@ export const BEAST_STAGES = [
 export const SHUT = new Set();
 export const clansIn = (vid, any) => CLANS.filter((x) => !SHUT.has(x.n) && (x.v === vid || (vid === "uzu" && x.n === "Uzumaki") || (any && x.v === "any")));
 /* s: how they fight, on the card. d: one fact about who they are, then what you do in a fight. No closing line that only sounds good.
-   how: the same in two or three words. col: their colour.
+   how: the same in two or three words. col: their color.
    Their mark is drawn in ui/clanMarks.jsx, and their techniques come from data/who.js */
 export const CLANS = [
   { n: "Otsutsuki", v: "any", kg: "Byakugan", celestial: true, b: { nin: 26, tai: 18, gen: 14, cha: 32, con: 20, spd: 16, str: 14, int: 20 },
@@ -98,7 +100,7 @@ export const CLAN_LORE = {
   Senju: { seat: "Konohagakure, which they founded", past: "For generations the Senju were at war with the Uchiha. They ended it by founding a village together. Since then many of them have died in wars or married into other families, and few still use the name.",
     names: [["Hashirama", "the First Hokage, the only one who could really use Wood Release"], ["Tobirama", "the Second Hokage, who invented the Shadow Clone and founded the Academy"], ["Tsunade", "the Fifth Hokage, and the best healer of her time"]] },
   Uzumaki: { seat: "Uzushiogakure, in the Land of Whirlpools", past: "They are distant relatives of the Senju. Other countries were afraid of their seals, and destroyed their village. The survivors live in many countries now, and Konohagakure still wears their spiral on its vests.",
-    names: [["Mito", "was the first person in whom the Nine-Tails was sealed"], ["Kushina", "was the second, and died on the night when it got out"], ["Nagato", "grew up in Amegakure, and later led the Akatsuki"]] },
+    names: [["Mito", "was the first person to carry the Nine-Tails"], ["Kushina", "was the second, and died on the night when it got out"], ["Nagato", "grew up in Amegakure, and later led the Akatsuki"]] },
   Nara: { seat: "Konohagakure, beside the forest", past: "They look after the forest and the deer in it, and nobody else may go there. Many of them have planned the village's wars. They have a reputation for being lazy, and most of them do not mind it.",
     names: [["Shikaku", "planned the defense of the allied villages in the Fourth Great Ninja War"], ["Shikamaru", "his son, who did the same work after him"]] },
   Akimichi: { seat: "Konohagakure, with several restaurants", past: "The Akimichi, the Nara and the Yamanaka have fought side by side for sixteen generations. Three pills make an Akimichi much stronger for a short time. The third, the red one, has killed most of those who took it.",
@@ -129,13 +131,13 @@ export const CLAN_LORE = {
     names: [["Mei", "the Fifth Mizukage, who put an end to those years"]] },
   Yotsuki: { seat: "Kumogakure", past: "Many of the Raikage's guards come from this family. They train their bodies first, and learn techniques second.",
     names: [] },
-  Kurogane: { seat: "Kumogakure, the high towers", past: "A small family. Many of the shinobi whom Kumogakure sends after missing-nin come from it.",
+  Kurogane: { seat: "Kumogakure, the high towers", past: "A small family. Many of the shinobi Kumogakure sends after missing-nin come from it.",
     names: [] },
   Kamizuru: { seat: "Iwagakure, near the old hives", past: "They once fought the Aburame, bees against insects, and lost. The First Tsuchikage came from their family, but today they have little influence in the village.",
     names: [["Suzumebachi", "tried to win back the clan's good name, and failed"]] },
   Gansaku: { seat: "Iwagakure, outside the walls", past: "The village uses them for mining in peacetime and for breaking down walls in wars. They live outside the walls because of the noise, and because of accidents.",
     names: [] },
-  Tsuchigumo: { seat: "A valley in the Land of Water", past: "The founder of the clan invented the Fury, a technique that can destroy a whole village, and then forbade it. Ever since, the family has argued about whether to destroy it as well. Other people keep trying to steal it.",
+  Tsuchigumo: { seat: "A village of their own, with a small fort on Mount Katsuragi", past: "The founder of the clan invented the Fury, a technique that can destroy a whole village, and then forbade it. Ever since, the family has argued about whether to destroy it as well. Other people keep trying to steal it.",
     names: [["En no Gyoja", "invented the Fury, and forbade it"], ["Hotaru", "had it sealed into her back as a child"], ["Tonbee", "looked after her"], ["Utakata", "a missing-nin who became her teacher"]] },
   Akabane: { seat: "Sunagakure, by the south wall", past: "They were glassmakers, and still are. With Scorch Release they need no wood for the furnaces.",
     names: [] },

@@ -90,11 +90,11 @@ export const CANON_STARTS = [
 /* relationships were a number. now they have a state, they drift when neglected,
    and they do things on their own. */
 export const REL_STATES = [
-  { at: 0,  n: "estranged", d: "does not seek you out any more" },
-  { at: 20, n: "cool", d: "civil, and nothing past that" },
-  { at: 40, n: "steady", d: "you can rely on them for what you would ask anybody" },
-  { at: 62, n: "close", d: "would go out of their way, and has" },
-  { at: 80, n: "would die for you", d: "and both of you know it, and neither says it" },
+  { at: 0,  n: "distant", d: "does not seek you out anymore" },
+  { at: 20, n: "polite", d: "is polite to you, and no more than that" },
+  { at: 40, n: "friendly", d: "helps when you ask" },
+  { at: 62, n: "close", d: "goes out of their way for you" },
+  { at: 80, n: "devoted", d: "would risk everything for you" },
 ];
 
 export const relState = (v) => REL_STATES.filter((r) => (v || 0) >= r.at).pop() || REL_STATES[0];
@@ -111,18 +111,18 @@ export function relationTick(c, L) {
     if (alive.length) {
       const t = pick(alive);
       const st = relState(t.rel);
-      if (t.rel >= 70 && roll(50)) { c.health = cl(c.health + rr(3, 8)); P(L, t.name + " turned up at your door with food and did not explain why. They knew.", "g"); }
-      else if (t.rel <= 22 && roll(45)) { P(L, "You have not spoken to " + t.name + " properly in two years. Neither of you has decided that, it has just happened.", "b"); }
+      if (t.rel >= 70 && roll(50)) { c.health = cl(c.health + rr(3, 8)); P(L, t.name + " noticed that you were not well, and brought you something to eat. You feel better.", "g"); }
+      else if (t.rel <= 22 && roll(45)) { P(L, "You and " + t.name + " have hardly talked to each other for two years. There was no quarrel. Neither of you has asked the other one.", "b"); }
       else if (roll(25)) P(L, pick([
-        t.name + " asked you to stand at their wedding. You said yes before they finished.",
-        t.name + " has started requesting the same missions you take. Neither of you has mentioned it.",
-        "You and " + t.name + " got drunk and said the things people say once. Both of you were fine about it in the morning.",
+        t.name + " asked you to be a witness at the wedding, and you said yes.",
+        t.name + " has started to ask for the same missions as you.",
+        "You and " + t.name + " were drunk, and told each other things that you had never told anybody. You trust each other more now.",
       ]), "g");
     }
   }
   if ((c.kids || []).some((k) => k.bond <= 15 && !k.dead) && roll(10)) {
     const k = c.kids.find((x) => x.bond <= 15 && !x.dead);
-    if (k && !k.estranged) { k.estranged = true; P(L, k.name + " has stopped coming by. They are old enough now to make that choice and they have made it.", "b"); }
+    if (k && !k.estranged) { k.estranged = true; P(L, k.name + " does not visit you anymore, because you had so little time for " + (k.gender === "f" || k.g === "f" ? "her." : "him."), "b"); }
   }
 }
 
@@ -131,36 +131,36 @@ export function relationTick(c, L) {
 /* They are not shinobi. They are what shinobi are made out of, and they came back for it. */
 /* the blood before you. all of them are long dead — that is the point of listing them. */
 export const OTSUTSUKI_ANCESTORS = [
-  { id: "kaguya", n: "Kaguya Otsutsuki", d: "The one who ate the fruit first. Mother of the clan as the world came to know it, and the reason there is a moon." },
-  { id: "hagoromo", n: "Hagoromo Otsutsuki", d: "The Sage of the Six Paths. Split the Ten-Tails apart rather than let the world die with him, and gave it ninjutsu on the way out." },
-  { id: "hamura", n: "Hamura Otsutsuki", d: "The quieter brother. Took the Byakugan line to the far side of the moon and founded the branch of the clan that still watches from there." },
-  { id: "ashura", n: "Ashura Otsutsuki", d: "Hagoromo's younger son. Chosen for his heart rather than his gift. The root of every will-of-fire clan since." },
-  { id: "indra", n: "Indra Otsutsuki", d: "Hagoromo's elder son. Chosen for nothing, and resented it his whole life. The root of the Sharingan line." },
+  { id: "kaguya", n: "Kaguya Otsutsuki", d: "The first one who ate the fruit of the God Tree, and the mother of Hagoromo and Hamura. Her sons sealed her away, and the seal became the moon." },
+  { id: "hagoromo", n: "Hagoromo Otsutsuki", d: "The Sage of the Six Paths. He carried the Ten-Tails inside him, divided it into the nine tailed beasts before he died, and taught people to use chakra." },
+  { id: "hamura", n: "Hamura Otsutsuki", d: "The brother of Hagoromo. He went to the moon to guard what is sealed there, and his descendants have the Byakugan." },
+  { id: "ashura", n: "Ashura Otsutsuki", d: "The younger son of Hagoromo. People followed him because he asked them for help, and his father chose him. The Senju and the Uzumaki descend from him." },
+  { id: "indra", n: "Indra Otsutsuki", d: "The elder son of Hagoromo. He was the more talented one, and his father did not choose him. The Uchiha descend from him." },
 ];
 
 export const DOJUTSU_PATHS = [
   { id: "byakugan", n: "Byakugan", tier: 1,
-    d: "Three hundred and sixty degrees, through walls, down to the chakra in a person's arm.",
+    d: "You see in nearly every direction, through walls, and even the chakra inside a body.",
     needs: () => true,
     grants: ["Eight Trigrams Sixty-Four Palms", "Gentle Fist: Vacuum Palm"],
     stats: { int: 8, spd: 6 } },
   { id: "tenseigan", n: "Tenseigan", tier: 3,
-    d: "Byakugan and Otsutsuki blood in the same skull. It bends what things weigh.",
+    d: "A Byakugan that has changed because of the blood of the Otsutsuki. With it you can pull things closer, push them away, and make them heavy.",
     needs: (c) => c.eye && c.eye.t === "Byakugan" && (c.otsu || 0) >= 30,
     grants: ["Tenseigan Chakra Mode", "Golden Wheel Reincarnation Explosion", "Gravity Seal: Pull"],
     stats: { nin: 14, cha: 16, spd: 10 }, form: "tenseigan" },
   { id: "rinnegan", n: "Rinnegan", tier: 4,
-    d: "The eye at the root of it. Seven paths, and life and death treated as a filing problem.",
+    d: "The strongest of the great eyes. With it you can push and pull whatever you look at, swallow techniques, and call back the dead.",
     needs: (c) => ((c.eye && c.eye.mangekyo) || (c.otsu || 0) >= 45),
     grants: ["Almighty Push", "Universal Pull", "Preta Path Absorption"],
     stats: { nin: 18, cha: 14, int: 10 } },
   { id: "rinnesharingan", n: "Rinne Sharingan", tier: 5,
-    d: "One eye, in the middle of the forehead, older than any clan that claims a piece of it.",
+    d: "A third eye in the middle of the forehead, as Kaguya had it.",
     needs: (c) => (c.otsu || 0) >= 70 && c.fruit,
     grants: ["Infinite Tsukuyomi", "Rinne Sharingan: Reflection"],
     stats: { nin: 20, cha: 22, gen: 20 }, form: "rinnesharingan" },
   { id: "jogan", n: "Jogan", tier: 3,
-    d: "Nobody knows what it is. It sees the places between one world and another and opens them.",
+    d: "It sees the places where one world touches another, and can open them. Nobody knows what else it can do.",
     needs: (c) => (c.clan === "Otsutsuki" || c.karmaHost) && c.age >= 8 && (c.otsu || 0) >= 20,
     grants: ["Jogan: Dimensional Sight", "Vanishing Rasengan"],
     stats: { int: 16, gen: 12 } },
@@ -190,11 +190,10 @@ export function otsutsukiTick(c, L) {
   if (c.clan === "Otsutsuki") {
     /* a century is a season to them */
     if (c.age > 30 && roll(70)) c.health = cl(c.health + rr(1, 4));
-    if (c.age === 40) P(L, "You have stopped changing. Everybody who was your age is grey and you are not, and they have started to notice.", "e");
+    if (c.age === 40) P(L, "You have stopped growing older. Everybody of your age is gray by now, and people have begun to ask about it.", "e");
   }
-  if (c.otsu === 20) P(L, "The chakra in you has stopped behaving like chakra. It does not run out the way it did.", "e");
-  if (c.otsu === 45) P(L, "You can feel the tree in the ground somewhere under all this, waiting to be planted.", "e");
-  if (c.karma && !c.karmaBack && !c.alive) { /* handled at death */ }
+  if (c.otsu === 20) P(L, "Your chakra does not run out in the way it used to.", "e");
+  if (c.otsu === 45) P(L, "You can feel the roots of a God Tree, deep under the ground.", "e");
 }
 
 export const otsuAvailable = (c) => c.clan === "Otsutsuki" || c.karmaHost || (c.otsu || 0) >= 20 || c.karma;

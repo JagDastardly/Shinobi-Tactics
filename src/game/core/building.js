@@ -13,7 +13,7 @@ const done = (o, year, since, x) => ({ ...o, stage: stageFor(year, since), weath
 export function builtOf(c, vid) {
   const v = vid || (c || {}).village || "konoha", year = (c || {}).year || 996, f = (c || {}).founded;
   if (f && v === c.village) return done(builtFor(f.like || (c.cult || {}).vid || c.homeland || "konoha", f.spot || spotFor(f.land), f.built || {}), year, f.y || year, { small: 1 });
-  const m = c && placeIn(c, v); if (m) return done(builtFor(m.like, m.spot, m.built || {}), year, VILLAGE_FOUNDED[v] || m.y || 893, { small: 1, flag: m.colour });
+  const m = c && placeIn(c, v); if (m) return done(builtFor(m.like, m.spot, m.built || {}), year, VILLAGE_FOUNDED[v] || m.y || 893, { small: 1, flag: m.color });
   return done(builtFor(v), year, VILLAGE_FOUNDED[v] || 890, { small: GREAT.includes(v) ? 0 : 1 });
 }
 export function livesAs(c, spot) {

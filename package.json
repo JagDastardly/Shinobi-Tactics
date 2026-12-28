@@ -1,6 +1,6 @@
 {
   "name": "shinobi-tactics",
-  "version": "22.0.0",
+  "version": "23.0.0",
   "private": true,
   "license": "MIT",
   "author": "JagDastardly",
@@ -21,6 +21,7 @@
     "ruin": "node tools/ruin.mjs",
     "endings": "node tools/endings.mjs",
     "clanfights": "node tools/clanfights.mjs",
+    "ownclans": "node tools/ownclans.mjs",
     "genes": "node tools/genes.mjs",
     "far": "node tools/farArts.mjs",
     "banner": "node tools/banner.mjs",
@@ -31,6 +32,7 @@
     "lines": "node tools/lines.mjs",
     "clans": "node tools/clans.mjs",
     "families": "node tools/families.mjs",
+    "specialties": "node tools/specialties.mjs",
     "inventions": "node tools/inventions.mjs",
     "build": "npm run build:css && npm run build:js",
     "test": "node tests/run.cjs",

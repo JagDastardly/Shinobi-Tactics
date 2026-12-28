@@ -1,10 +1,11 @@
-/* The world in one line, grudges, where organisations came from */
+/* The world in one line, grudges, where organizations came from */
 import "../life/road.js"; /* load order: keep this line first */
-import { VILLAGES } from "../data/villages.js";
 import { NAMED, freshName } from "../data/shinobi.js";
 import { isDead } from "./named.js";
-import { safeTick } from "./organisations.js";
-import { ageNameTick, currentAgeName, grudgesOf, placesTick } from "./memory.js";
+import { akaIsThere } from "./figures.js";
+import { safeTick } from "./organizations.js";
+import { grudgesOf, placesTick } from "./memory.js";
+import { ageNameTick, calledNow } from "./ages.js";
 import { greatWarAt, kageOrdinal, kageWordFor } from "./kagelines.js";
 import { vName2, worldEnsure } from "./incidents.js";
 import { cl, roll, rr } from "../core/helpers.js";
@@ -28,8 +29,8 @@ export function worldStateOf(c) {
   if (crises) tags.push(crises + " ACTIVE CRIS" + (crises === 1 ? "IS" : "ES"));
   const I = c.iron || {};
   const tv = Object.values(I.trust || {}); const trust = tv.length ? Math.round(tv.reduce((a, b) => a + b, 0) / tv.length) : null;
-  const aka = ["naruto", "third", "sannin"].includes(c.era) ? ((W.akTaken || []).length ? (W.akTaken || []).length + " beasts taken" : "active") : null;
-  return { tags, age: currentAgeName(c), ind: [
+  const aka = akaIsThere(c) ? ((W.akTaken || []).length ? (W.akTaken || []).length + " beasts taken" : "active") : null;
+  return { tags, age: calledNow(c), ind: [
     ["trust", "World trust", trust != null ? trust : "—", "law"], ["war", "War", wars ? wars : "none", "world"],
     ["econ", "Economy", Ld ? Ld.price + (Ld.price > 110 ? "↑" : Ld.price < 98 ? "↓" : "") : "—", "world"],
     ["court", "Court", I.legit != null ? I.legit : "—", "law"], aka ? ["aka", "Akatsuki", aka, "power"] : null,
@@ -48,29 +49,29 @@ export function grudgeTick(c, L) {
 export const NAMED_ID_OF = (name) => Object.keys(NAMED).find((id) => NAMED[id].name === name) || null;
 
 
-/* ---- organisations remember why they exist ---- */
+/* ---- organizations remember why they exist ---- */
 export const ORG_ORIGINS = {
-  samurai: "Founded when the Land of Iron refused to take a side in the first war between the villages, and has refused every one since",
-  guild: "Founded by harbour masters who were tired of paying three villages for the same protection",
-  stations: "Founded after the first Bingo Book, by people who saw a price list and saw a business",
-  medics: "Founded by a medic-nin who was court-martialled for treating the enemy, and would not apologise",
-  monks: "Older than the villages. Its founding is a story the monks tell differently every time",
-  mercs: "Founded by the survivors of a village militia that was disbanded after a war it had won",
-  syndicate: "Founded in a gambling house in Tanzaku, over a debt nobody could collect by force",
-  seals: "Founded by what was left of the Uzumaki craft after Uzushio fell",
-  network: "Founded by a teahouse owner who noticed that everybody talks to the woman who pours the tea",
-  root: "Founded by Danzo Shimura, who believed the village needed a root nobody could see",
+  samurai: "Older than the villages. The samurai guard the Land of Iron, and have never taken a side in a war between shinobi",
+  guild: "Founded by harbor masters who did not want to pay three villages for protection anymore",
+  stations: "Founded after the first Bingo Book had been printed, by people who wanted to earn the bounties",
+  medics: "Founded by a medic who had been put on trial because she had treated enemies",
+  monks: "Older than the villages. The monks tell the story of the founding in many ways",
+  mercs: "Founded by soldiers of a village militia that had been dissolved after a war",
+  syndicate: "Founded in a gambling house in Tanzaku, over a debt that nobody could collect",
+  seals: "Founded by those of the Uzumaki who could still make seals after Uzushiogakure had fallen",
+  network: "Founded by the owner of a teahouse, who had noticed how much people say in front of the waitress",
+  root: "Founded by Danzo Shimura, who believed that a village needs people who do in secret what nobody wants to see",
 };
 
 export function orgOriginTick(c) {
   (c.orgs || []).forEach((o) => {
     if (o.origin) return;
     if (ORG_ORIGINS[o.id]) o.origin = ORG_ORIGINS[o.id];
-    else if (o.splitFrom) o.origin = "Split from " + o.splitFrom + " in " + o.founded + ", under " + (o.founder || o.leader) + ", who would not keep its old doctrine";
+    else if (o.splitFrom) o.origin = "Split from " + o.splitFrom + " in " + o.founded + ", under " + (o.founder || o.leader) + ", who does not want to follow the old rules anymore";
     else if (o.custom) {
       const e = (c.booked || []).find((x) => x.name === o.leader || x.name === o.founder);
-      o.origin = e ? "Founded by " + e.name + ", a fugitive the Bingo Book would not let go of" + (e.by && /Arbiter|Tetsu|Iron/.test(e.why || "") ? ", after the Iron Scales put their name in it" : "") : "Founded by " + (o.founder || o.leader) + ", with nobody else to go to";
-      if (e && !o.doctrineSet && roll(50)) { o.doctrine = "We answer to no court, least of all Tetsu"; o.doctrineSet = true; }
+      o.origin = e ? "Founded by " + e.name + ", who is in the Bingo Book" + (e.by && /Arbiter|Tetsu|Iron/.test(e.why || "") ? " because of the Iron Scales" : "") : "Founded by " + (o.founder || o.leader) + ", who had nowhere else to go";
+      if (e && !o.doctrineSet && roll(50)) { o.doctrine = "We do not accept any court, and Tetsu least of all"; o.doctrineSet = true; }
     }
   });
 }
@@ -91,7 +92,7 @@ export function settleFoe(c, L, f, kind) {
     const take = rr(180000, 520000);
     c.ryo += take;
     c.tribute = c.tribute || {};
-    c.tribute[f.key] = { name: f.name, until: c.year + rr(8, 16), yearly: rr(30000, 90000) };
+    c.tribute[f.key] = { name: f.name, until: c.year + 10, yearly: rr(30000, 90000) };
     if (stab) stab[f.key] = cl((stab[f.key] || 50) - rr(8, 14));
   } else if (kind === "disarm") {
     c.vdamage[f.key] = cl((c.vdamage[f.key] || 0) + rr(25, 45));
@@ -113,8 +114,6 @@ export function settleFoe(c, L, f, kind) {
     if (stab) stab[f.key] = cl((stab[f.key] || 50) + rr(3, 8));
   } else if (kind === "land") {
     /* annexation is not a line in a treaty. the country stops being a country. */
-    const av = VILLAGES.find((v) => v.id === f.key);
-    c.territory = (c.territory || []).concat([{ from: f.key, name: f.name, land: av ? av.land : f.name, since: c.year }]);
     c.annexed = (c.annexed || []).concat([f.key]).filter((x, i2, a2) => a2.indexOf(x) === i2);
     /* their line ends here, and the record says why */
     const aln = c.line && c.line[f.key];
@@ -132,7 +131,7 @@ export function settleFoe(c, L, f, kind) {
     if (stab) stab[f.key] = cl((stab[f.key] || 50) - rr(25, 40));
     if (c.world) c.world.annexed = (c.world.annexed || []).concat([f.key]);
   } else if (kind === "hostage") {
-    c.hostages = (c.hostages || []).concat([{ from: f.key, name: freshName(c, null), until: c.year + rr(10, 20) }]);
+    c.hostages = (c.hostages || []).concat([{ from: f.key, name: freshName(c, null), since: c.year, until: c.year + rr(10, 20) }]); /* systems/promises.js */
     c.pacts[f.key] = c.year + rr(10, 20);
     if (stab) stab[f.key] = cl((stab[f.key] || 50) - rr(6, 12));
   } else if (kind === "scrolls") {

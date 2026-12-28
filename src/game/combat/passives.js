@@ -8,7 +8,7 @@ const ok = (p, c) => { try { return !!p.need[1](c); } catch (e) { return false; 
 export const earned = (c) => PASSIVES.filter((p) => ok(p, c));
 export function habitsOf(c) {
   const n = habitSlots(c); if (!n) return []; const have = earned(c).map((p) => p.id); const out = (c.habits || []).filter((id) => have.includes(id)).slice(0, n);
-  /* your own speciality first, then whatever does most for the way you fight */
+  /* your own specialty first, then whatever does most for the way you fight */
   const s = c.stats || {}, body = (s.tai || 0) + (s.str || 0) >= (s.nin || 0) + (s.cha || 0); const LIKE = { opening: 8, patience: 7, second: body ? 2 : 6, wheel: body ? 2 : 5, hands: body ? 6 : 1, feet: 5, breath: 4, fresh: 4, old: 5 }; const worth = (id) => (PAS[id].spec ? 20 : 0) + (LIKE[id] || 1);
   if (out.length < n && !c.habitsOff) have.filter((id) => !out.includes(id)).sort((a, b) => worth(b) - worth(a)).slice(0, n - out.length).forEach((id) => out.push(id));
   return out;

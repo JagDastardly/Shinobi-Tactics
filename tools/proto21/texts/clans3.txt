@@ -126,7 +126,7 @@ A Threads
 1 F Stitch :: Black threads grow in your body. You sew up a wound of your own during a fight, and the bleeding stops.
 2 F Long Arm :: Your forearm flies off on threads and grabs an enemy up to four tiles away. You pull them to you.
 B Water of the Tree
-1 F A Sip of Water :: You drink water from Takigakure's great tree. For three turns your techniques also reach the tiles next to their target, and afterwards you lose health.
+1 F A Sip of Water :: You drink water from Takigakure's great tree. For three turns your techniques also reach the tiles next to their target, and afterward you lose health.
 2 M Under the Falls :: You know the caves behind the waterfall. Your squad can leave the village and return to it without being seen.
 M F Second Heart :: You carry the heart of somebody who has died. You can use their chakra release, and you survive one deadly hit, which destroys this heart.
 1 Y Forbidden Scrolls :: Your family keeps the scrolls that are left. You can teach one of them to somebody you trust, or burn it so that nobody can steal it.

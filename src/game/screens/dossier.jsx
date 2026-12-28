@@ -1,7 +1,7 @@
 /* screens/dossier */
 import React from "react";
-import { SERIF, T, THEME } from "../core/theme.js";
-import { BEASTS, BEAST_STAGES, VILLAGES } from "../data/villages.js";
+import { SERIF, T, THEME, inkOf } from "../core/theme.js";
+import { BEASTS, BEAST_STAGES, VILLAGES, tailed } from "../data/villages.js";
 import { NC, SPECIALTIES } from "../data/jutsu.js";
 import { NAMED, TT, eraOf } from "../data/shinobi.js";
 import { AH } from "../world/calendar.js";
@@ -25,16 +25,17 @@ import { StatWeb } from "../ui/web.jsx";
 import { atWall, potential } from "../core/growth.js";
 import { Gr } from "../ui/grade.jsx";
 import { TimeBar } from "../ui/timebar.jsx";
+import { firstName } from "../core/text.js";
 
 export function dossierPart(game) {
-  const { ui, owner, setModal, taps, setTaps, setOwner, accent, Headband, c, V, ironTaps, openIron, pw, ripple, ageUp,
+  const { ui, owner, ownerTap, setModal, accent, Headband, c, V, ironTaps, openIron, pw, ripple, ageUp,
     bt, setHub, summitAct, goTo, skin, feedRef, feed, recent, acts, AB } = game;
   return (ui === "dossier" && (<>
   {/* ---------- THE DOSSIER ---------- */}
   <div style={{ position: "sticky", top: 0, zIndex: 20, background: THEME.light ? "linear-gradient(180deg, " + T.ink + "f2, " + T.panel + "e0)" : "linear-gradient(180deg, rgba(13,16,21,.96), rgba(7,8,12,.88))", borderBottom: "1px solid " + (THEME.light ? T.line : "rgba(255,255,255,.07)"), backdropFilter: "blur(14px)" }} className="px-3 sm:px-4 pt-2 pb-1.5">
     <div className="sl-wrap max-w-7xl mx-auto">
       <div className="flex items-center gap-2 sm:gap-4 sl-tight-sm">
-        <div onClick={() => { if (owner) { setModal("owner"); return; } const n = taps + 1; setTaps(n); if (n >= 5) { setOwner(true); setModal("owner"); } }}
+        <div onClick={() => { ownerTap(); }}
           style={{ cursor: "pointer", position: "relative", flexShrink: 0 }}>
           <div style={{ position: "absolute", inset: -7, borderRadius: 99, background: "radial-gradient(circle," + accent + "33, transparent 70%)" }} />
           <div style={{ position: "relative" }}><Headband size={40} slashed={c.rogue} /></div>
@@ -42,7 +43,7 @@ export function dossierPart(game) {
         <div className="min-w-0 flex-1">
           <div style={{ fontFamily: SERIF, fontSize: 23, lineHeight: 1.05, letterSpacing: "-.02em" }} className="font-bold truncate">{c.name}</div>
           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-            <span style={{ background: accent + "1f", border: "1px solid " + accent + "55", color: accent, fontSize: 12, fontWeight: 800, letterSpacing: ".08em", borderRadius: 99 }} className="px-2 py-0.5">{c.rankName}</span>
+            <span style={{ background: accent + "1f", border: "1px solid " + accent + "55", color: accent, fontSize: 12, fontWeight: 800, borderRadius: 99 }} className="px-2 py-0.5">{c.rankName}</span>
             <span style={{ color: T.dim, fontSize: 12 }} className="truncate">
               {c.founded ? c.founded.name : c.rogue ? "no village" : villageExists(c, c.village) ? V.name : "the " + c.land}
               {c.clan !== "Civilian-born" ? " · " + c.clan : ""}
@@ -58,10 +59,10 @@ export function dossierPart(game) {
             if (tp.n >= 3) { tp.n = 0; openIron(); }
           }}>
           <div style={{ fontFamily: SERIF, fontSize: 27, letterSpacing: "-.02em", color: T.text, fontVariantNumeric: "tabular-nums" }} className="font-bold">
-            {c.iron && c.iron.seated ? <span title="Tetsu" onClick={(e) => { e.stopPropagation(); openIron(); }} style={{ color: IRON, fontSize: 15, marginRight: 8, cursor: "pointer", verticalAlign: "middle", opacity: .8 }}>{"\u2696"}</span> : null}
+            {c.iron && c.iron.seated ? <span title="Tetsu" onClick={(e) => { e.stopPropagation(); openIron(); }} style={{ color: inkOf(IRON), fontSize: 15, marginRight: 8, cursor: "pointer", verticalAlign: "middle", opacity: .8 }}>{"\u2696"}</span> : null}
             {c.year}
           </div>
-          <div style={{ color: accent, fontSize: 12, letterSpacing: ".26em", fontWeight: 800, marginTop: 2 }}>AH · AGE {c.age}</div>
+          <div style={{ color: accent, fontSize: 12, fontWeight: 800, marginTop: 2 }}>AH · Age {c.age}</div>
         </div>
         {/* power ring */}
         <div className="shrink-0 hidden sm:block" style={{ position: "relative", width: 54, height: 54 }}>
@@ -73,12 +74,12 @@ export function dossierPart(game) {
           </svg>
           <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
             <span style={{ fontSize: 15, fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{grade(pw)}</span>
-            <span style={{ color: T.dim, fontSize: 12, letterSpacing: ".2em" }}>PWR</span>
+            <span style={{ color: T.dim, fontSize: 12 }}>Pwr</span>
           </div>
         </div>
         {owner && (
           <button onClick={() => setModal("owner")} aria-label="Owner panel"
-            style={{ background: "#1a1420", border: "1px solid " + T.epic + "88", color: T.epic, borderRadius: 12 }}
+            style={{ background: T.epic + "1c", border: "1px solid " + T.epic + "88", color: T.epic, borderRadius: 12 }}
             className="px-3 py-2.5 text-sm font-bold shrink-0 sl-ab">◆</button>
         )}
       </div>
@@ -88,7 +89,7 @@ export function dossierPart(game) {
         {[["HEALTH", c.health, c.health > 60 ? T.good : c.health > 30 ? T.gold : T.bad],
           [c.rogue ? "INFAMY" : "STANDING", Math.round((c.rogue ? c.infamy : c.standing) || 0), c.rogue ? T.blood : T.gold]].map(([l, v2, col]) => (
           <div key={l} className="flex items-center gap-2" style={{ flex: "1 1 130px", minWidth: 118 }}>
-            <span style={{ color: T.dim, fontSize: 12, letterSpacing: ".16em", width: 52 }}>{l}</span>
+            <span style={{ color: T.dim, fontSize: 12, width: 52 }}>{l}</span>
             <div style={{ flex: 1, height: 6, background: "rgba(0,0,0,.5)", borderRadius: 99, overflow: "hidden", border: "1px solid rgba(255,255,255,.05)" }}>
               <div className="sl-fill" style={{ width: cl(v2) + "%", height: "100%", background: "linear-gradient(90deg," + col + "88," + col + ")", borderRadius: 99, boxShadow: "0 0 12px " + col + "77" }} />
             </div>
@@ -98,7 +99,7 @@ export function dossierPart(game) {
         <div className="flex items-center gap-2 shrink-0">
           <span style={{ color: T.gold, fontSize: 12, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{money(c.ryo)}</span>
           <span style={{ width: 1, height: 14, background: "rgba(255,255,255,.1)" }} />
-          <span style={{ color: T.dim, fontSize: 12, letterSpacing: ".16em" }}>ACTIONS</span>
+          <span style={{ color: T.dim, fontSize: 12 }}>Actions</span>
           <span className="flex gap-1">
             {[0, 1, 2, 3].map((i) => (
               <span key={i} style={{ width: 10, height: 10, borderRadius: 3, transform: "rotate(45deg)", transition: "all .3s ease", background: i < c.actions ? accent : "transparent", border: "1px solid " + (i < c.actions ? accent : "rgba(255,255,255,.16)"), boxShadow: i < c.actions ? "0 0 9px " + accent + "88" : "none" }} />
@@ -129,7 +130,7 @@ export function dossierPart(game) {
         const ws = worldStateOf(c);
         const icon = { trust: "\u25CE", war: "\u2694", econ: "\u2197", court: "\u2696", aka: "\u2601" };
         return (
-          <div className="sl-worldstate flex items-center gap-2 mt-1.5 overflow-x-auto sl-quick" style={{ scrollbarWidth: "none", fontSize: 12, letterSpacing: ".14em", whiteSpace: "nowrap" }}>
+          <div className="sl-worldstate flex items-center gap-2 mt-1.5 overflow-x-auto sl-quick" style={{ scrollbarWidth: "none", fontSize: 12, whiteSpace: "nowrap" }}>
             <button onClick={() => setModal("story")} style={{ color: T.soft, fontWeight: 800 }}>{c.year} AH{ws.age ? " · " + ws.age.toUpperCase() : ""}</button>
             {ws.tags.map((t2) => <span key={t2} style={{ color: /WAR|CRISIS|SHORTAGE|FALLING|CRISES/.test(t2) && t2 !== "PEACE" ? T.blood : T.dim, fontWeight: 700 }}>· {t2}</span>)}
             <span style={{ flex: 1, minWidth: 8 }} />
@@ -167,11 +168,11 @@ export function dossierPart(game) {
           otsuAvailable(c) ? { k: "otsu", n: "The Celestial", i: "powers", on: () => setModal("otsu"), tone: T.epic } : null,
           { k: "bingo", n: "Bingo Book", i: "bingo", on: () => setModal("bingo") },
           { k: "people", n: "People You Know", i: "people", on: () => setModal("people") },
-          c.beast ? { k: "beast", n: (BEASTS.find((b) => b.id === c.beast.id) || {}).tails + "-Tails", i: "powers", on: () => setModal("beast"), tone: T.epic } : null,
+          c.beast ? { k: "beast", n: tailed((BEASTS.find((b) => b.id === c.beast.id) || {}).tails), i: "powers", on: () => setModal("beast"), tone: T.epic } : null,
           c.akatsuki ? { k: "akatsuki", n: "Ring " + c.akatsuki.ring, i: "bingo", on: () => setModal("akatsuki"), tone: T.blood } : null,
           c.war ? { k: "war", n: "The War", i: "war", on: () => setModal("war"), tone: T.blood } : null,
           (c.summit || (c.summitOpen && !c.summitOpen.raided)) && c.rogue && c.age >= 14 ? { k: "summitraid", n: "The Summit", i: "war", on: () => summitAct("open"), tone: T.blood } : null,
-          c.students ? { k: "students", n: c.studentSquad || "Your cell", i: "people", on: () => setModal("students"), tone: T.gold } : null,
+          c.students ? { k: "students", n: "Your Students", i: "people", on: () => setModal("students"), tone: T.gold } : null,
           RITUALS.some((r2) => r2.needs(c)) ? { k: "rituals", n: "Rituals", i: "powers", on: () => setModal("rituals"), tone: T.blood } : null,
           { k: "look", n: "Options", i: "rule", on: () => setModal("look") },
         ].filter(Boolean).map((q) => (
@@ -194,8 +195,8 @@ export function dossierPart(game) {
     <button onClick={() => setModal("war")} style={{ width: "100%", background: "linear-gradient(90deg, rgba(192,57,43,.16), rgba(7,8,12,.4) 62%)", borderBottom: "1px solid " + T.blood + "44" }} className="px-4 py-2 text-left sl-card">
       <div className="sl-wrap max-w-7xl mx-auto flex items-center gap-2">
         <Icon name="war" size={14} color={T.blood} />
-        <span style={{ color: T.blood, fontSize: 12, letterSpacing: ".2em", fontWeight: 800 }}>AT WAR</span>
-        <span style={{ color: T.soft, fontFamily: SERIF }} className="text-xs truncate flex-1">
+        <span style={{ color: T.blood, fontSize: 12, fontWeight: 800 }}>At War</span>
+        <span style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="truncate flex-1">
           {c.war.name}: {liveFoes(c.war).length > 1 ? liveFoes(c.war).length + " fronts against ": "against "}{foeSummary(c.war, 2)}
         </span>
         <span style={{ color: c.war.momentum >= 60 ? T.good : c.war.momentum >= 35 ? T.gold : T.bad, fontSize: 12, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{c.war.momentum}%</span>
@@ -206,21 +207,21 @@ export function dossierPart(game) {
     <button onClick={() => setModal("news")} style={{ background: "rgba(255,255,255,.028)", borderBottom: "1px solid rgba(255,255,255,.06)", width: "100%" }} className="px-4 py-2 text-left sl-card">
       <div className="sl-wrap max-w-7xl mx-auto flex items-center gap-2">
         <Icon name="times" size={13} color={T.dim} />
-        <span className={c.news[0].kage ? "news-kage" : ""} style={{ background: c.news[0].kage ? T.gold : CAT_COL[c.news[0].cat] || accent, color: ON(), fontSize: 12, fontWeight: 800, letterSpacing: ".12em", borderRadius: 4, padding: "2px 6px", whiteSpace: "nowrap" }}>{c.news[0].kage ? "THE SEAT" : c.news[0].cat}</span>
-        <span style={{ color: T.soft, fontFamily: SERIF }} className="text-xs truncate flex-1">{c.news[0].txt}</span>
+        <span className={c.news[0].kage ? "news-kage" : ""} style={{ background: c.news[0].kage ? T.gold : CAT_COL[c.news[0].cat] || accent, color: ON(), fontSize: 12, fontWeight: 800, borderRadius: 4, padding: "2px 6px", whiteSpace: "nowrap" }}>{c.news[0].kage ? "The Seat" : c.news[0].cat}</span>
+        <span style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="truncate flex-1">{c.news[0].txt}</span>
         <span style={{ color: T.dim, fontSize: 12 }}>{c.news.length}</span>
       </div>
     </button>
   )}
   {(() => {
-    /* the command centre: everything still happening, worst first, one press from where it lives */
+    /* the command center: everything still happening, worst first, one press from where it lives */
     const items = situationOf(c);
     if (!items.length) return null;
     const SC = SEV_COL(T);
     return (
       <div style={{ background: "rgba(0,0,0,.22)", borderBottom: "1px solid rgba(255,255,255,.05)" }} className="px-4 py-1.5 sl-alerts">
         <div className="sl-wrap max-w-7xl mx-auto flex items-center gap-1.5 overflow-x-auto sl-quick" style={{ scrollbarWidth: "none" }}>
-          <button onClick={() => setModal("board")} style={{ color: T.text, fontSize: 12, letterSpacing: ".2em", fontWeight: 800, flexShrink: 0, border: "1px solid " + T.line, borderRadius: 4, padding: "2px 7px", background: "rgba(255,255,255,.04)" }}>ONGOING: {items.length}</button>
+          <button onClick={() => setModal("board")} style={{ color: T.text, fontSize: 12, fontWeight: 800, flexShrink: 0, border: "1px solid " + T.line, borderRadius: 4, padding: "2px 7px", background: "rgba(255,255,255,.04)" }}>Ongoing: {items.length}</button>
           {items.slice(0, 6).map((a) => (
             <button key={a.k} onClick={() => goTo(a.go)} title={a.lines.join(" ") + " " + a.status} style={{ flexShrink: 0, border: "1px solid " + SC[a.sev] + "66", color: SC[a.sev], background: SC[a.sev] + "12", borderRadius: 99, padding: "2px 10px", fontSize: 12, fontWeight: 700, whiteSpace: "nowrap" }}>
               <span className="sl-live" style={{ display: "inline-block", width: 6, height: 6, borderRadius: 99, background: SC[a.sev], marginRight: 6, verticalAlign: "middle" }} />{a.chip || cap(a.title.toLowerCase())}<span style={{ color: T.dim, fontWeight: 600 }}> · {a.status}</span>
@@ -235,7 +236,7 @@ export function dossierPart(game) {
       <div style={{ ...glass(skin.key) }} className="p-3.5">
         <div className="flex items-center gap-2 mb-3">
           <Icon name="profile" size={13} color={accent} />
-          <div style={{ color: T.soft, fontSize: 12, letterSpacing: ".24em" }} className="font-bold">SHINOBI OVERVIEW</div>
+          <div style={{ color: T.soft, fontSize: 12 }} className="font-bold">Shinobi Overview</div>
         </div>
         <StatWeb stats={c.stats} could={Object.fromEntries(STAT_KEYS.map(([k]) => [k, potential(c, k)]))} col={accent} />
         {STAT_KEYS.map(([k, l]) => (
@@ -244,7 +245,7 @@ export function dossierPart(game) {
               <span style={{ color: T.dim }}>{l}</span>
               <b style={{ fontVariantNumeric: "tabular-nums", color: T.text }}><Gr n={c.stats[k]} size={14} />{atWall(c, k) ? " · wall" : ""}</b>
             </div>
-            <div style={{ height: 4, background: "#0b0e13", borderRadius: 99, overflow: "hidden" }}>
+            <div style={{ height: 4, background: T.line, borderRadius: 99, overflow: "hidden" }}>
               <div className="sl-fill" style={{ width: gradeSpan(c.stats[k]) + "%", height: "100%", borderRadius: 99, background: c.stats[k] >= 90 ? "linear-gradient(90deg," + accent + "," + T.gold + ")" : "linear-gradient(90deg," + accent + "99," + accent + ")" }} />
             </div>
           </div>
@@ -255,18 +256,18 @@ export function dossierPart(game) {
             [c.rogue ? "Infamy" : "Standing", c.rogue ? c.infamy : c.standing, c.rogue ? T.blood : T.gold]].map(([l, v2, col]) => (
             <div key={l}>
               <div className="flex justify-between text-xs mb-1"><span style={{ color: T.dim }}>{l}</span><b style={{ color: col, fontVariantNumeric: "tabular-nums" }}>{v2}</b></div>
-              <div style={{ height: 4, background: "#0b0e13", borderRadius: 99, overflow: "hidden" }}>
+              <div style={{ height: 4, background: T.line, borderRadius: 99, overflow: "hidden" }}>
                 <div className="sl-fill" style={{ width: cl(v2) + "%", height: "100%", borderRadius: 99, background: "linear-gradient(90deg," + col + "99," + col + ")" }} />
               </div>
             </div>
           ))}
           <div className="flex gap-2 pt-1.5">
             <div style={{ flex: 1, background: T.ink, border: "1px solid " + T.line, borderRadius: 8 }} className="px-2 py-1.5">
-              <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".14em" }}>BATTLE HP</div>
+              <div style={{ color: T.dim, fontSize: 12 }}>Battle HP</div>
               <div style={{ fontVariantNumeric: "tabular-nums" }} className="text-sm font-bold">{maxHP(c)}</div>
             </div>
             <div style={{ flex: 1, background: T.ink, border: "1px solid " + T.ck + "44", borderRadius: 8 }} className="px-2 py-1.5">
-              <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".14em" }}>CHAKRA</div>
+              <div style={{ color: T.dim, fontSize: 12 }}>Chakra</div>
               <div style={{ color: T.ck, fontVariantNumeric: "tabular-nums" }} className="text-sm font-bold">{maxCK(c)}</div>
             </div>
           </div>
@@ -275,13 +276,13 @@ export function dossierPart(game) {
       <div style={{ ...glass() }} className="p-3.5 text-xs space-y-1.5">
         <div className="flex items-center gap-2 mb-2">
           <Icon name="records" size={13} color={T.soft} />
-          <div style={{ color: T.soft, fontSize: 12, letterSpacing: ".24em" }} className="font-bold">THE RECORD</div>
+          <div style={{ color: T.soft, fontSize: 12 }} className="font-bold">The Record</div>
         </div>
         <div><span style={{ color: T.dim }}>Clan </span>{c.clan}</div>
-        {c.kg && <div><span style={{ color: T.dim }}>Bloodline </span><span style={{ color: (c.myClan && c.myClan.kg.name === c.kg ? c.myClan.kg.colour : NC[c.kg]) || T.epic }}>{c.kg}</span>{c.myClan && c.myClan.kg.name === c.kg ? <span style={{ color: T.dim }}> · {kgStageName(c.myClan.kg)}</span> : null}</div>}
-        {c.natures && c.natures.length > 1 && <div><span style={{ color: T.dim }}>Natures </span>{c.natures.map((n) => <span key={n} style={{ color: NC[n] || T.soft }}>{n}{c.natures[c.natures.length - 1] === n ? "" : ", "}</span>)}{c.polymath ? <span style={{ color: T.gold }}> · can hold all five</span> : null}</div>}
-        {c.students && <div><span style={{ color: T.dim }}>Your cell </span>{c.studentSquad} · <b style={{ color: T.soft }}>{c.students.filter((x) => x.alive).map((x) => x.name).join(", ")}</b></div>}
-        {c.squad && <div><span style={{ color: T.dim }}>Squad </span>{c.squad.name} · sensei <b style={{ color: T.soft }}>{c.squad.sensei}</b>{c.team ? <span style={{ color: T.dim }}> · with {c.team.filter((t) => t.alive).map((t) => t.name.split(" ")[0]).join(", ")}</span> : null}</div>}
+        {c.kg && <div><span style={{ color: T.dim }}>Bloodline </span><span style={{ color: (c.myClan && c.myClan.kg.name === c.kg ? c.myClan.kg.color : NC[c.kg]) || T.epic }}>{c.kg}</span>{c.myClan && c.myClan.kg.name === c.kg ? <span style={{ color: T.dim }}> · {kgStageName(c.myClan.kg)}</span> : null}</div>}
+        {c.natures && c.natures.length > 1 && <div><span style={{ color: T.dim }}>Natures </span>{c.natures.map((n) => <span key={n} style={{ color: (NC[n] ? inkOf(NC[n]) : T.soft) }}>{n}{c.natures[c.natures.length - 1] === n ? "" : ", "}</span>)}{c.polymath ? <span style={{ color: T.gold }}> · can hold all five</span> : null}</div>}
+        {c.students && <div><span style={{ color: T.dim }}>Your students </span>{c.studentSquad} · <b style={{ color: T.soft }}>{c.students.filter((x) => x.alive !== false).map((x) => x.name).join(", ")}</b></div>}
+        {c.squad && <div><span style={{ color: T.dim }}>Squad </span>{c.squad.name} · sensei <b style={{ color: T.soft }}>{c.squad.sensei}</b>{c.team ? <span style={{ color: T.dim }}> · with {c.team.filter((t) => t.alive).map((t) => firstName(t.name)).join(", ")}</span> : null}</div>}
         {c.akatsuki && <div><span style={{ color: T.blood }}>Akatsuki </span>ring {c.akatsuki.ring} · with {c.akatsuki.partner}</div>}
         {c.transmigrant && <div><span style={{ color: T.epic }}>Transmigrant </span>{TRANSMIGRANTS[c.transmigrant].n}{c.transMet ? <span style={{ color: T.dim }}> · met {c.transMet}</span> : null}</div>}
         {c.myClan && <div><span style={{ color: T.gold }}>Founded the {c.myClan.name} </span><span style={{ color: T.dim }}>in {AH(c.myClan.founded)}</span></div>}
@@ -295,8 +296,8 @@ export function dossierPart(game) {
         {c.beast && <div><span style={{ color: T.dim }}>Sealed </span><span style={{ color: T.epic }}>{c.beast.name} ({c.beast.tails}-Tails) · {BEAST_STAGES[c.beast.stage].n}</span></div>}
         {c.bingo && <div><span style={{ color: T.dim }}>Bingo Book </span><span style={{ color: T.blood }}>{c.bingo}-rank</span></div>}
         {c.gear.weapon && <div><span style={{ color: T.dim }}>Weapon </span>{c.gear.weapon.n}</div>}
-        {c.gear.armor && <div><span style={{ color: T.dim }}>Armour </span>{c.gear.armor.n}</div>}
-        {c.team && !c.squad && <div><span style={{ color: T.dim }}>Squad </span>{c.team.filter((t) => t.alive).map((t) => t.name.split(" ")[0]).join(", ") || "gone"}</div>}
+        {c.gear.armor && <div><span style={{ color: T.dim }}>Armor </span>{c.gear.armor.n}</div>}
+        {c.team && !c.squad && <div><span style={{ color: T.dim }}>Squad </span>{c.team.filter((t) => t.alive).map((t) => firstName(t.name)).join(", ") || "gone"}</div>}
         <div><span style={{ color: T.dim }}>Era </span>{eraOf(c).n} ({eraSpan(c.era).from}–{eraSpan(c.era).to} AH)</div>
         <div><span style={{ color: T.dim }}>Born </span>{AH(c.birthYear)}</div>
         {villageExists(c, c.village) && <div><span style={{ color: T.dim }}>Home </span>{V.hidden}</div>}
@@ -321,9 +322,9 @@ export function dossierPart(game) {
       <div className="flex items-center justify-between mb-2 px-1">
         <div className="flex items-center gap-2">
           <span style={{ width: 5, height: 5, borderRadius: 99, background: accent, boxShadow: "0 0 10px " + accent }} />
-          <div style={{ color: T.soft, fontSize: 12, letterSpacing: ".24em", fontWeight: 700 }}>THE LIFE SO FAR</div>
+          <div style={{ color: T.soft, fontSize: 12, fontWeight: 700 }}>The Life So Far</div>
         </div>
-        <button onClick={() => setModal("history")} style={{ color: accent }} className="text-xs font-semibold sl-card">Full history →</button>
+        <button onClick={() => setModal("history")} style={{ color: accent }} className="text-xs font-semibold sl-card">Full history</button>
       </div>
       <div ref={feedRef} className="px-3 pb-3 flex-1 sl-scroll sl-feed-sm sl-feed" style={{ ...glass(skin.key), minHeight: 200, maxHeight: "52vh", overflowY: "auto", position: "relative" }}>
         <div style={{ position: "absolute", left: 15, top: 12, bottom: 12, width: 1, background: "linear-gradient(180deg,transparent," + T.line + " 12%," + T.line + " 88%,transparent)" }} />
@@ -345,7 +346,7 @@ export function dossierPart(game) {
           const knowing = acts.filter((a) => a.grp === "know");
           const Head = ({ t, n }) => (
             <div className="flex items-center gap-2 mb-1.5 mt-1" style={{ gridColumn: "1 / -1" }}>
-              <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".26em", fontWeight: 800 }}>{t}</div>
+              <div style={{ color: T.dim, fontSize: 12, fontWeight: 800 }}>{t}</div>
               <span style={{ flex: 1, height: 1, background: T.line }} />
               {n ? <div style={{ color: T.dim, fontSize: 12 }}>{n}</div> : null}
             </div>
@@ -355,17 +356,17 @@ export function dossierPart(game) {
             <>
               {urgent.length ? (
                 <div className="sl-deck mb-2.5" style={grid}>
-                  <Head t="NEEDS YOU NOW" />
+                  <Head t="Needs You Now" />
                   {urgent.map((a) => <AB key={a.id} icon={a.icon} label={a.label} sub={a.sub} onClick={a.onClick} disabled={a.disabled} tone={a.tone || T.blood} badge={a.badge} />)}
                 </div>
               ) : null}
               <div className="sl-deck mb-2.5" style={grid}>
-                <Head t="THIS YEAR" n={c.actions + (c.actions === 1 ? " action" : " actions") + " left"} />
+                <Head t="This Year" n={c.actions + (c.actions === 1 ? " action" : " actions") + " left"} />
                 {doing.map((a) => <AB key={a.id} icon={a.icon} label={a.label} sub={a.sub} onClick={a.onClick} disabled={a.disabled} tone={a.tone} badge={a.badge} />)}
               </div>
               {knowing.length ? (
                 <div className="sl-deck mb-2.5" style={grid}>
-                  <Head t="THE WORLD" />
+                  <Head t="The World" />
                   {knowing.map((a) => <AB key={a.id} icon={a.icon} label={a.label} sub={a.sub} onClick={a.onClick} disabled={a.disabled} tone={a.tone} badge={a.badge} />)}
                 </div>
               ) : null}
@@ -387,7 +388,7 @@ export function dossierPart(game) {
           {/* These two sat on glass() while every tile above them sat on the
               warm surface tokens, so side by side they read as two different
               materials. the tiles picked up the background and these went
-              grey. Same surface as the deck now, just without the accent. */}
+              gray. Same surface as the deck now, just without the accent. */}
           {[["people", "People"], ["profile", "Profile"]].map(([k, lab]) => (
             <button key={k} onClick={() => setModal(k)}
               style={{
@@ -403,7 +404,7 @@ export function dossierPart(game) {
           {/* the dock keeps the two things you press most within thumb reach on a phone */}
           {c.broadcast && !c.broadcast.answered && (
             <button onClick={() => setModal("broadcast")}
-              style={{ background: "#1a0c10", border: "1px solid " + T.blood, color: T.blood, borderRadius: 10 }}
+              style={{ background: T.blood + "18", border: "1px solid " + T.blood, color: T.blood, borderRadius: 10 }}
               className="sl-ab col-span-2 py-2.5 font-bold text-xs tracking-widest">
 <span className="sl-live" style={{ display: "inline-flex", verticalAlign: "-2px", marginRight: 6 }}><Icon name="live" size={13} color={T.blood} /></span>LIVE — {c.broadcast.org.toUpperCase()} AT {c.broadcast.targetName.toUpperCase()}
             </button>
@@ -421,13 +422,13 @@ export function dossierPart(game) {
               <Icon name="age" size={17} color="#0b0d11" w={2} />
               <span style={{ fontSize: 16, lineHeight: 1.1 }}>Advance Year → {c.age + 1}</span>
             </span>
-            <span style={{ position: "relative", display: "block", fontSize: 12, letterSpacing: ".18em", opacity: .75, marginTop: 2 }}>
-              {AH((c.birthYear || 0) + c.age + 1)}{c.actions > 0 ? " · " + c.actions + " ACTION" + (c.actions === 1 ? "" : "S") + " UNSPENT" : " · THE YEAR IS SPENT"}
+            <span style={{ position: "relative", display: "block", fontSize: 12, opacity: .75, marginTop: 2 }}>
+              {AH((c.birthYear || 0) + c.age + 1)}{c.actions > 0 ? " · " + c.actions + " Action" + (c.actions === 1 ? "" : "S") + " UNSPENT" : " · THE YEAR IS SPENT"}
             </span>
           </button>
         </div>
         {owner && (
-          <button onClick={() => setModal("owner")} style={{ background: "#1a1420", border: "1px solid " + T.epic + "77", color: T.epic, borderRadius: 10 }} className="w-full mt-2 py-2.5 font-bold text-xs tracking-widest">
+          <button onClick={() => setModal("owner")} style={{ background: T.epic + "1c", border: "1px solid " + T.epic + "77", color: T.epic, borderRadius: 10 }} className="w-full mt-2 py-2.5 font-bold text-xs tracking-widest">
             ◆ OWNER PANEL {c.cheats && c.cheats.god ? "· GOD" : ""}{c.cheats && c.cheats.infActions ? " · ∞ACT" : ""}{c.cheats && c.cheats.oneShot ? " · 1HIT" : ""}
           </button>
         )}
@@ -437,37 +438,37 @@ export function dossierPart(game) {
     <div className="sl-a-news sl-stagger space-y-3">
       <div style={{ ...glass(), borderTop: "3px double rgba(255,255,255,.16)" }} className="p-3.5">
         <div className="text-center" style={{ borderBottom: "2px solid " + T.line, paddingBottom: 7, marginBottom: 3 }}>
-          <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".35em" }}>ESTABLISHED IN THE AGE OF FIRE</div>
+          <div style={{ color: T.dim, fontSize: 12 }}>Established in the Age of Fire</div>
           <div style={{ fontFamily: SERIF, fontSize: 24, letterSpacing: "-.01em", lineHeight: 1.05 }} className="font-bold">The Shinobi Times</div>
         </div>
         <div className="flex justify-between items-center" style={{ borderBottom: "1px solid " + T.line, paddingBottom: 5, marginBottom: 8 }}>
-          <span style={{ color: T.dim, fontSize: 12, letterSpacing: ".12em" }}>{AH(c.year)} · NO. {c.news.length}</span>
-          <span style={{ color: accent, fontSize: 12, letterSpacing: ".12em", fontWeight: 700 }}>
-            {(c.founded ? c.founded.name : eraOf(c).hideVillages ? c.land : V.name).toUpperCase()}
+          <span style={{ color: T.dim, fontSize: 12 }}>{AH(c.year)} · No. {c.news.length}</span>
+          <span style={{ color: accent, fontSize: 12, fontWeight: 700 }}>
+            {(c.founded ? c.founded.name : eraOf(c).hideVillages ? c.land : V.name)}
           </span>
         </div>
 
         {c.news.length === 0 ? (
-          <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs italic">The presses are set but nothing has happened yet. Advance the year and the world will start without you.</div>
+          <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="italic">Nothing has been printed yet. The first newspaper comes when a year has passed.</div>
         ) : (() => {
           const lead = c.news.find((n) => n.big) || c.news[0];
           const rest = c.news.filter((n) => n !== lead);
           const bySection = NEWS_CATS.map((cat) => [cat, rest.filter((n) => n.cat === cat).slice(0, 3)]).filter((x) => x[1].length);
           return (
             <>
-              <div style={{ color: CAT_COL[lead.cat] || T.dim, fontSize: 12, letterSpacing: ".22em" }} className="font-bold mb-1">{lead.cat}</div>
+              <div style={{ color: (CAT_COL[lead.cat] ? inkOf(CAT_COL[lead.cat]) : T.dim), fontSize: 12 }} className="font-bold mb-1">{lead.cat}</div>
               <div style={{ fontFamily: SERIF, fontSize: 16, lineHeight: 1.22 }} className="font-bold mb-1">{lead.txt}</div>
               <div style={{ color: T.dim, fontSize: 12, fontStyle: "italic" }}>{lead.year != null ? AH(lead.year) : "year " + lead.age} · you were {lead.age}</div>
               <div style={{ borderTop: "1px solid " + T.line, margin: "10px 0" }} />
               {bySection.map(([cat, items]) => (
                 <div key={cat} className="mb-3">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span style={{ color: CAT_COL[cat], fontSize: 12, letterSpacing: ".22em" }} className="font-bold">{cat}</span>
+                    <span style={{ color: inkOf(CAT_COL[cat]), fontSize: 12 }} className="font-bold">{cat}</span>
                     <span style={{ flex: 1, height: 1, background: T.line }} />
                   </div>
                   {items.map((n, i) => (
                     <div key={i} className="mb-2" style={{ paddingLeft: 8, borderLeft: "2px solid " + (CAT_COL[cat] || T.line) + "55" }}>
-                      <div style={{ fontFamily: SERIF, fontSize: 12, lineHeight: 1.32 }}>{n.txt}</div>
+                      <div style={{ fontSize: 14, lineHeight: 1.32 }}>{n.txt}</div>
                       <div style={{ color: T.dim, fontSize: 12 }}>{n.year != null ? AH(n.year) : "year " + n.age}</div>
                     </div>
                   ))}
@@ -483,7 +484,7 @@ export function dossierPart(game) {
         <div style={{ ...glass() }} className="p-3.5">
           <div className="flex items-center gap-2 mb-2.5">
             <Icon name="clans" size={13} color={accent} />
-            <div style={{ color: T.soft, fontSize: 12, letterSpacing: ".22em" }} className="font-bold">THE WORLD AT A GLANCE</div>
+            <div style={{ color: T.soft, fontSize: 12 }} className="font-bold">The World at a Glance</div>
           </div>
           <div className="text-xs space-y-1.5">
             <div className="flex justify-between"><span style={{ color: T.dim }}>Great Ninja Wars fought</span><b>{greatWarsFought(c.year)} of 4</b></div>
@@ -492,18 +493,18 @@ export function dossierPart(game) {
             {c.world.loose.length > 0 && <div style={{ color: T.epic, fontSize: 12 }}>Loose: {c.world.loose.map((id) => { const bb = BEASTS.find((b) => b.id === id); return bb ? beastLabel(c, bb) : null; }).filter(Boolean).join(", ")}</div>}
           </div>
           <div style={{ borderTop: "1px solid " + T.line, margin: "8px 0" }} />
-          <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".22em" }} className="mb-2 font-bold">{c.year < 900 ? "THE NINE, STILL WILD" : "JINCHURIKI OF THE AGE"}</div>
+          <div style={{ color: T.dim, fontSize: 12 }} className="mb-2 font-bold">{c.year < 900 ? "The Nine, Still Wild" : "Jinchuriki of the Age"}</div>
           <div className="text-xs space-y-1">
             {BEASTS.map((b) => {
               const h = c.world.hosts[b.id];
               return (
                 <div key={b.id} className="flex justify-between gap-2">
-                  <span style={{ color: NC[b.nat] || T.soft }}>{b.tails}· {beastLabel(c, b)}</span>
+                  <span style={{ color: (NC[b.nat] ? inkOf(NC[b.nat]) : T.soft) }}>{b.tails}· {beastLabel(c, b)}</span>
                   <span style={{ color: h.you ? accent : c.year < 900 ? T.dim : h.alive ? T.soft : T.bad, textAlign: "right" }}>
                     {h.you ? "you"
                       : c.year < 900 ? "unsealed"
                       : h.taken ? "taken"
-                      : h.alive && h.name ? h.name.split(" ")[0] + " of " + ((VILLAGES.find((v) => v.id === h.village) || {}).short || "?")
+                      : h.alive && h.name ? firstName(h.name) + " of " + ((VILLAGES.find((v) => v.id === h.village) || {}).short || "?")
                       : "loose"}
                   </span>
                 </div>
@@ -514,7 +515,7 @@ export function dossierPart(game) {
       )}
 
       <div style={card} className="p-3">
-        <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".22em" }} className="mb-2 font-bold">SHINOBI TACTICS</div>
+        <div style={{ color: T.dim, fontSize: 12 }} className="mb-2 font-bold">Shinobi Tactics</div>
         <div style={{ color: T.dim }} className="text-xs mb-2">Version {CHANGELOG[0].v}: {CHANGELOG[0].n}</div>
         <button onClick={(e) => { ripple(e); setModal("look"); }} style={{ background: T.panel2, border: "1px solid " + accent + "55", color: accent, borderRadius: 8, position: "relative", overflow: "hidden" }} className="sl-tap w-full py-2 text-xs font-bold mb-2">Options</button>
         <button onClick={() => setModal("changelog")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: 8 }} className="w-full py-2 text-xs font-semibold">Changelog</button>
@@ -548,7 +549,7 @@ export function dossierPart2(game) {
         lineHeight: 1.05, cursor: "pointer", backdropFilter: "blur(8px)",
       }}>
       <span style={{ fontSize: 16, fontWeight: 800 }}>{c.age + 1}</span>
-      <span style={{ fontSize: 12, letterSpacing: ".14em", opacity: .8 }}>ADVANCE YEAR</span>
+      <span style={{ fontSize: 12, opacity: .8 }}>Advance Year</span>
       {c.actions > 0 && (
         <span style={{ position: "absolute", top: 5, right: 5, width: 15, height: 15, borderRadius: "50%",
           background: T.gold, color: ON(), fontSize: 12, fontWeight: 800,

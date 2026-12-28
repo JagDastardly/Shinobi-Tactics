@@ -8,8 +8,9 @@ import { ROUND, chuninFight, closeChunin, mercy, opponent } from "../systems/exa
 import { ON, glass } from "../ui/art.jsx";
 import { Row } from "../ui/pieces.jsx";
 import { SceneView } from "../ui/sceneView.jsx";
+import { firstName } from "../core/text.js";
 
-const NAMES = ["Thinking", "Outside", "In Front of Everybody"], first = (n) => n.split(" ")[0];
+const NAMES = ["Thinking", "Outside", "In Front of Everybody"], first = (n) => firstName(n);
 const RING = { stage: "arena", place: undefined, time: "day", back: "", front: "", who: [{ id: "me", x: 320, tall: 280, left: false }, { id: "rival", x: 680, tall: 280, left: true }, { id: "chief", x: 500, tall: 210, left: false }] };
 const HALL = { stage: "hall", time: "day", back: "", front: "", who: [{ id: "a", x: 330, tall: 250 }, { id: "me", x: 450, tall: 250 }, { id: "b", x: 570, tall: 250 }, { id: "chief", x: 830, tall: 265, left: true }] };
 export function examModal(game) {

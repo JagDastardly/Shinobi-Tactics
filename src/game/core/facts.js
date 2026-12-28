@@ -1,22 +1,36 @@
 /* What has happened, kept so that people can talk about it. A line may only mention what is in here, or what is true of the life
-   right now (docs/WRITING.md, 17).
+   right now (docs/WRITING.md, 19).
      note(c, k, data)     writes one down: { k: kind, y: year, a: your age, ...data }
      seen(c, k, years)    the ones of a kind, newest first, no older than so many years
-     placeOf(c)           a town or a road in your country, for something that happened outside the walls
+     placeOf(c)           a town or a road in your country, for something that happened outside the walls. townOf(village) a place where people live
    Kinds: job (pl, who, t, r) · jobs (pl, n, to) · hurt (pl, who) · kill (who, first, n) · death (who, how) · wed (who) · born (who) · rank (to) · broke (who) ·
    kept (who) · spared (who) · refused (what) · fed (who) · taught (who, what) · hostage (who, where) · rescue (who) · dog (who, what) */
 export const PLACES = {
   konoha: ["Tanzaku", "Shukuba", "Otafuku", "the Naka river", "the southern post road", "Hikage pass", "the Tani border", "Degarashi harbor"],
-  suna: ["the salt road", "Kagero wells", "the eastern dunes", "Tenchi bridge", "the glass flats", "Roran", "the canyon post", "Sasori springs"],
+  suna: ["the salt road", "the Kagero wells", "the eastern dunes", "Karekawa", "the glass flats", "Roran", "the canyon post", "the Sasori springs"],
   kiri: ["Kasumi harbor", "the outer islands", "Nagi strait", "the lighthouse at Uzu", "Jiro island", "the mangrove road", "Moya village", "the northern reef"],
-  kumo: ["the Genbu ridge", "Tetsuno mines", "the cable bridge", "Raiko pass", "the terraces at Inazuma", "the northern pines", "Hibari village", "the cloud road"],
-  iwa: ["the quarry at Doto", "Kikyo pass", "the red canyon", "Ganseki village", "the old rail tunnel", "Tsuchi ford", "the western wall", "Hokori station"],
+  kumo: ["the Genbu ridge", "the Tetsuno mines", "the cable bridge", "Raiko pass", "the terraces at Inazuma", "the northern pines", "Hibari village", "the cloud road"],
+  iwa: ["the quarry at Doto", "Kikyo pass", "the red canyon", "Ganseki village", "the old mine tunnel", "Tsuchi ford", "the western wall", "Hokori post"],
+  /* the bridges Kannabi and Tenchi are in the Land of Grass in the series as well */
+  kusa: ["Kannabi bridge", "the Tenchi bridge", "Kayano", "the high grass", "the mushroom woods", "Susuki ford", "Ogihara"],
+  ame: ["Shigure", "Amagasa", "the iron bridge", "the flooded fields", "Tsuyu pass", "the pipe road", "the old front line"],
+  taki: ["Takitsubo", "Mizuochi", "the lower falls", "the rope bridge", "the moss stairs", "Kawase ford", "the north gorge"],
+  oto: ["Suzuna", "Tanbo", "the rice fields at Inaho", "the bell road", "Fue pass", "the border woods", "the old mill"],
+  uzu: ["Shiomi", "Isobe", "the shrine on the cliff", "the red bridge", "the salt gardens", "the reef lights", "the western bay"],
+  yuki: ["Shirasato", "Yukimi", "the frozen lake", "Tsurara pass", "the coal mine", "the glacier", "the sledge road"],
+  yu: ["Yunohana", "Yumoto", "the steam road", "the sulfur hills", "the lantern stairs", "the border inn", "the lower springs"],
 };
+/* a village that somebody has made has no list of its own */
+const PLAIN = ["the lower town", "the market town", "the old crossing", "the border village", "the upper pass", "the river road"];
+/* where people live, for everything that needs a well, a market or a roof */
+export const TOWNS = { konoha: ["Tanzaku", "Shukuba", "Otafuku", "Degarashi harbor"], suna: ["Kagero", "Karekawa"], kiri: ["Kasumi harbor", "Moya village", "Nagi"], kumo: ["Hibari village", "Raiko", "Tetsuno"], iwa: ["Ganseki village", "Hokori", "Doto"], kusa: ["Kayano", "Ogihara"], ame: ["Shigure", "Amagasa"], taki: ["Takitsubo", "Mizuochi"], oto: ["Suzuna", "Tanbo"], uzu: ["Shiomi", "Isobe"], yuki: ["Shirasato", "Yukimi"], yu: ["Yunohana", "Yumoto"] };
 const KEEP = 170;
 /* these are what a life is told by, so they are never thrown away */
 const BIG = ["kill", "death", "wed", "born", "rank", "broke", "hostage", "rescue"];
 const draw = (l) => l[Math.floor(Math.random() * l.length)];
-export const placeOf = (c) => draw(PLACES[c.village] || PLACES.konoha);
+export const placeOf = (c) => draw(PLACES[c.village] || (c.village ? PLAIN : PLACES.konoha)), townOf = (vid) => draw(TOWNS[vid] || PLAIN.slice(0, 2));
+/* the country in which a place lies, or null */
+export const VILLAGE_OF_PLACE = (pl) => (pl ? Object.keys(PLACES).find((v) => PLACES[v].includes(pl)) || Object.keys(TOWNS).find((v) => TOWNS[v].includes(pl)) || null : null);
 /* A long life has hundreds of missions and fights. They are kept in few lines: the people you killed in one year are one entry with a
    number (n), and missions that are older than ten years are one entry for each place (k: "jobs"). Before 22 they pushed out weddings and
    childhood, because the oldest entry went first when there was no room left */

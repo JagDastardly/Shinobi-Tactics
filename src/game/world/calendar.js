@@ -6,6 +6,7 @@ import { AGELESS, cap } from "./kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { vName2 } from "./incidents.js";
 import { P } from "../core/helpers.js";
+import { onPast } from "../core/made.js";
 
 
 
@@ -21,6 +22,8 @@ export const TIMELINE = [
   { id: "boruto", from: 1001, to: 1120, n: "The New Era" },
 ];
 
+/* in a world with a past of its own the ages have other names (data/shinobi.js) */
+const OWN = { sannin: "The Age of the First Villages", third: "The Third Generation", naruto: "The Age of Contracts" }; onPast((put) => TIMELINE.forEach((t) => { if (OWN[t.id]) put(t, "n", OWN[t.id]); }));
 export const AH = (y) => y + " AH";
 
 /* the four Great Ninja Wars happen on the calendar, nowhere else */
@@ -46,12 +49,12 @@ export const BORN_YEAR = {
   gengetsu: 890, thirdMizukage: 906, hiruzen: 898, onoki: 900, chiyo: 902, danzo: 900,
   hanzo: 915, thirdKazekage: 920, thirdRaikage: 918,
   jiraiya: 930, tsunade: 930, orochimaru: 930,
-  sakumo: 935, sasori: 940, rasa: 940, pain: 945, konan: 945, jigen: 950,
+  sakumo: 935, sasori: 950, rasa: 940, pain: 945, konan: 945, jigen: 950,
   minato: 948, kushina: 948, kakuzu: 910,
-  kisame: 953, killerb: 953, ay: 955, zabuza: 955,
+  kisame: 968, killerb: 953, ay: 955, zabuza: 970,
   kakashiYoung: 958, obitoYoung: 958, guyYoung: 958, kakashi: 958, guy: 958, obito: 958,
-  mei: 960, koji: 960, yagura: 962, darui: 962, kabuto: 962, kimimaro: 978,
-  zetsu: 930, itachi: 968, chojuro: 968, kurotsuchi: 968, haku: 972, deidara: 976, hidan: 978,
+  mei: 960, koji: 960, yagura: 962, darui: 962, kabuto: 973, kimimaro: 981,
+  zetsu: 900, itachi: 978, chojuro: 968, kurotsuchi: 968, haku: 981, deidara: 981, hidan: 978,
   naruto: 983, sasuke: 983, sakura: 983, gaara: 983, lee: 983, shikamaru: 983, neji: 982,
   narutoAdult: 983, sasukeAdult: 983,
   kawaki: 1004, boruto: 1005, sarada: 1005, mitsuki: 1005, shikadai: 1005,
@@ -80,95 +83,106 @@ export const DEATH_YEAR = {
   hashirama: 926, madara: 927, toka: 930,
   tobirama: 930, mu: 940, secondRaikage: 940, gengetsu: 958,
   sakumo: 975, minato: 983, kushina: 983, byakuren: 924,
-  mito: 952, pakura: 968, rin: 971, yugito: 1000, fu: 1000, tayuya: 999,
+  mito: 952, pakura: 968, rin: 971, yugito: 1000, fu: 1000, tayuya: 996, kimimaro: 996, zabuza: 996, haku: 996, kisame: 1000,
   thirdRaikage: 986, rasa: 988, yagura: 992, hiruzen: 996,
   reto: 916, shamon: 944, thirdKazekage: 968, firstRaikage: 926, ishikawa: 926, thirdMizukage: 974,
   hanzo: 995, sasori: 1000, deidara: 1000, kakuzu: 1000, hidan: 1000,
   itachi: 1000, jiraiya: 1000, chiyo: 1000, danzo: 1000, pain: 1000,
   zetsu: 1001, konan: 1001, neji: 1001, obito: 1001, madaraRe: 1001, kaguya: 1001,
-  koji: 1006, delta: 1006, isshiki: 1005,
+  koji: 1019, jigen: 1019, isshiki: 1019, momoshiki: 1018,
 };
 
 export const DEATH_HOW = {
-  kawarama: "was killed in a border skirmish at eleven, which is what started his brother thinking",
-  izuna: "died of wounds taken against the Senju, and gave his eyes to his brother before he went",
-  butsuma: "was killed leading the Senju line, having buried three of his own sons first",
-  tajima: "was killed across the field from Butsuma Senju, both of them at the same hour",
-  madara: "walked out of the village he founded and was written down as dead, which suited everybody",
-  toka: "died in the First Great War, holding a genjutsu on a hundred men until the retreat was finished",
-  mu: "was killed at the Kannabi front, and his own people could not find the body",
-  secondRaikage: "was killed with the Gold and Silver Brothers at his side, which the record does not fully explain",
-  gengetsu: "died of the wounds he took holding the Mist border, laughing, which everybody found unsettling",
-  byakuren: "died old, in the village he had made out of a country that kept drowning",
-  reto: "was assassinated on the road back from the first summit of the five",
-  shamon: "died of the illness he had been hiding through two years of council meetings",
-  thirdKazekage: "vanished. Sasori of the Red Sand is not named in the report and is the answer",
-  firstRaikage: "died in office, having given every Raikage after him the same name",
-  ishikawa: "died old, having taught the man who replaced him",
-  thirdMizukage: "was killed in the water off Sanshu Beach and the Mist never released the details",
-  thirdRaikage: "held ten thousand shinobi for three days and died on the third",
-  rasa: "was killed on the road to a summit, and it was three years before anybody proved by whom",
-  yagura: "died in the water, and Kirigakure has never explained what had been living behind his eyes",
-  hanzo: "died in Amegakure, having outlived his own legend by twenty years",
-  sasori: "let a grandmother he had loved put a blade through the one part of him that was still flesh",
-  deidara: "took himself and half a valley apart, on his own terms, calling it art",
-  kakuzu: "died with the last of five hearts stopped, still arguing about the bounty",
-  hidan: "was cut apart and buried in the Nara forest, alive",
-  zetsu: "was sealed away inside the one it had served since before there were villages to serve",
-  chiyo: "gave her life to bring back a boy from Sunagakure, and did not make a speech about it",
-  danzo: "died by his own hand rather than be taken, still certain he had been right",
-  konan: "died defending the country she had spent her life holding together with paper",
-  madaraRe: "was ended in the field, having got everything he planned for and none of what he wanted",
-  kaguya: "was sealed again, by the descendants of the sons who did it the first time",
-  koji: "burned out doing the one decent thing he had left",
-  delta: "was destroyed rather than captured, which was always the arrangement",
-  isshiki: "ran out of the time he had been counting down for a thousand years",
-  minato: "died sealing the Nine-Tails into their own newborn son",
-  kushina: "died the same night, holding the beast still long enough for the seal to take",
-  hashirama: "died of old age in the village he had built, the only one of the founders who lived long enough to grow old",
-  tobirama: "died covering the retreat of their own squad against the Gold and Silver Brothers",
-  jiraiya: "was killed in Amegakure, and got a message out first",
-  itachi: "died on their own terms, at the end of a fight they arranged",
-  neji: "died in the open, in front of the people they were shielding",
-  obito: "died giving away what was left of their chakra",
-  mito: "died of old age, having carried the Nine-Tails for fifty years and handed it on herself",
-  pakura: "was handed to the enemy by her own country as the price of a truce, and told nothing about it",
-  rin: "died on her own terms rather than let what had been sealed into her reach the village",
-  yugito: "was taken by the Akatsuki and did not give them the Two-Tails quietly",
-  fu: "was taken for the Seven-Tails, a long way from anybody who would have come for her",
-  tayuya: "was crushed under a forest she had pulled down herself, and went on playing",
-  sakumo: "took their own life after the village turned on them",
+  hiruzen: "was killed when Orochimaru attacked Konohagakure during the Chunin Exams. Before he died, he took the use of both arms from Orochimaru",
+  pain: "died after his attack on Konohagakure. He gave his life to bring back the people he had killed there",
+  kawarama: "was killed in a border fight between the Senju and the Uchiha when he was eleven",
+  izuna: "died of the wounds that Tobirama Senju had given him, and left his eyes to his brother Madara",
+  butsuma: "was killed in a battle against the Uchiha. He had led the Senju for thirty years",
+  tajima: "was killed in a battle against the Senju. His son Madara leads the Uchiha now",
+  madara: "has left Konohagakure after a fight against Hashirama Senju. The village believes that he is dead",
+  toka: "was killed in the First Great Ninja War, while her illusion kept the enemy from following the retreat",
+  mu: "was killed in a duel with the Second Mizukage at the border. Both of them died of it",
+  secondRaikage: "was killed when the Gold and Silver Brothers attacked the peace talks",
+  gengetsu: "died after a duel with the Second Tsuchikage at the border",
+  byakuren: "died of old age, in the village that he had founded",
+  reto: "was assassinated on the way home from the first Kage Summit",
+  shamon: "died of an illness that he had kept secret from the council",
+  thirdKazekage: "has disappeared. Sunagakure is looking for him in every country and suspects its neighbors",
+  firstRaikage: "died in office. His successors take the same name, A",
+  ishikawa: "died of old age. His student Mu had taken over the office from him",
+  thirdMizukage: "was killed at sea. Kirigakure does not say by whom",
+  thirdRaikage: "was killed after he had held up ten thousand enemies for three days, so that his people could get away",
+  rasa: "was murdered on the way to a meeting. Orochimaru took his place without anybody noticing",
+  yagura: "has died, and Kirigakure gives no reason. It becomes known later that somebody had controlled him for years",
+  hanzo: "was killed in Amegakure by the leader of the Akatsuki",
+  sasori: "was killed in a fight against his grandmother Chiyo and Sakura Haruno",
+  deidara: "was killed by his own explosion in a fight against Sasuke Uchiha",
+  kakuzu: "was killed by a team from Konohagakure, which destroyed all five of his hearts",
+  hidan: "was buried alive in the forest of the Nara by Shikamaru Nara",
+  zetsu: "was destroyed at the end of the Fourth Great Ninja War",
+  chiyo: "gave her life to bring the Kazekage Gaara back",
+  danzo: "was killed in a fight against Sasuke Uchiha, on the way home from a Kage Summit",
+  konan: "was killed by the masked man of the Akatsuki when she would not hand over Nagato's body",
+  madaraRe: "died at the end of the Fourth Great Ninja War, after Kaguya had come back through his body",
+  kaguya: "was sealed away again by Naruto Uzumaki and Sasuke Uchiha",
+  koji: "was killed in a fight against Isshiki Otsutsuki",
+  isshiki: "died because he had no body left that could hold him",
+  jigen: "died when Isshiki Otsutsuki came out of his body",
+  momoshiki: "was killed by Naruto Uzumaki, Sasuke Uchiha and Boruto Uzumaki after an attack on Konohagakure",
+  minato: "was killed by the Nine-Tails, after he had sealed one half of it into his newborn son",
+  kushina: "was killed by the Nine-Tails on the night her son was born",
+  hashirama: "has died, and his brother Tobirama is the Second Hokage",
+  tobirama: "was killed by the Gold and Silver Brothers, while his students got away. One of them, Hiruzen Sarutobi, is the Third Hokage",
+  jiraiya: "was killed in Amegakure by the leader of the Akatsuki. He got a message about him out in time",
+  itachi: "died in a fight against his brother Sasuke. He had been ill for years",
+  neji: "was killed in the Fourth Great Ninja War when he protected Hinata Hyuga and Naruto Uzumaki",
+  obito: "was killed in the Fourth Great Ninja War, after he had changed sides",
+  mito: "died of old age. The Nine-Tails, which she had held for fifty years, has been sealed into Kushina Uzumaki",
+  pakura: "was betrayed by her own village and killed in an ambush by Kirigakure. It was the price of a truce",
+  rin: "was killed at the border, after Kirigakure had sealed the Three-Tails inside her",
+  yugito: "was caught by the Akatsuki, who took the Two-Tails from her",
+  fu: "was caught by the Akatsuki, who took the Seven-Tails from her",
+  tayuya: "was killed in a fight against Shikamaru Nara and Temari",
+  kimimaro: "died of his illness in the middle of a fight against Gaara and Rock Lee",
+  zabuza: "was killed in the Land of Waves, where he had turned against the man who had hired him",
+  haku: "was killed in the Land of Waves when he protected Zabuza Momochi",
+  kisame: "died after he had been caught by Killer B and Might Guy. He told them nothing",
+  sakumo: "has died. His village had blamed him for a mission that failed because he had saved his team instead",
 };
+
+/* the same where only the Kage come from the story: nobody else can be named */
+const ALONE = { minato: "was killed by the Nine-Tails when he sealed it", hiruzen: "was killed when Konohagakure was attacked during the Chunin Exams", rasa: "was murdered on the way to a meeting" };
+export const howDied = (c, id) => (c && c.noStory && ALONE[id]) || DEATH_HOW[id];
 
 /* has this person died, either at your hands or on the historical schedule */
 export const isGone = (c, id) => (c.dead || []).includes(id) || (DEATH_YEAR[id] !== undefined && c.year >= DEATH_YEAR[id]);
 
-/* what the world reads afterwards */
+/* what the world reads afterward */
 export function summitReport(c, L, routed) {
   const s2 = c.summit;
   if (!s2 || !s2.kills.length) {
-    if (s2 && s2.started) P(L, "You broke contact and went out through the roof with nothing to show for it.", "n");
+    if (s2 && s2.started) P(L, "You broke off the attack and got away through the roof. Nobody was killed.", "n");
     return;
   }
   const kageDead = s2.kills.filter((k) => k.kind === "kage");
   const guardDead = s2.kills.filter((k) => k.kind === "guard");
   const bits = [];
   if (kageDead.length) bits.push(joinList(kageDead.map((k) => k.name + " of " + vName2(k.vid))));
-  if (guardDead.length) bits.push(guardDead.length + " of their guard");
-  P(L, "You went out through the same hole you came in by. Behind you: " + joinList(bits) + ".", "e");
+  if (guardDead.length) bits.push(guardDead.length + (guardDead.length > 1 ? " guards" : " guard"));
+  P(L, "You attacked the summit, and got away. You killed " + joinList(bits) + ".", "e");
   const head = kageDead.length >= 3
-    ? "THE SUMMIT AT " + s2.site.toUpperCase() + " IS A GRAVE"
+    ? "Almost all of the Kage have been killed at the summit at " + s2.site
     : kageDead.length
     ? cap(joinList(kageDead.map((k) => k.title + " " + k.name))) + " killed at the summit"
-    : "Blood at the summit";
+    : "The summit was attacked";
   newsItem(c, head + ". " + (kageDead.length
       ? joinList(kageDead.map((k) => k.name + ", " + k.title + " of " + vName2(k.vid))) + " "
         + (kageDead.length > 1 ? "are" : "is") + " dead, killed inside the hall at " + s2.site + " by " + c.name + "."
-      : "The guard of five villages took losses inside the hall at " + s2.site + ".")
-    + (guardDead.length ? " " + guardDead.length + " of the bodyguard died with them." : "")
-    + (routed ? " The killer was driven off before it was finished." : " The killer walked out.")
-    + " Every village that had a seat at that table is now at war with one person.", "WAR", true);
+      : "Guards of the five villages were killed at the summit at " + s2.site + ".")
+    + (guardDead.length ? " " + guardDead.length + (guardDead.length > 1 ? " guards" : " guard") + " died with them." : "")
+    + (routed ? " The killer was driven away." : " The killer got away.")
+    + " All of the villages that were there are at war with one person now.", "WAR", true);
   if (kageDead.length) {
-    newsItem(c, "The surviving seats have suspended the summit and gone home under escort. No date has been set for another.", "THE COURTS", true);
+    newsItem(c, "The others have broken off the summit and gone home with their guards. Nobody knows when there will be another one.", "THE COURTS", true);
   }
 }

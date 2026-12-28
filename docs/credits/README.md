@@ -11,4 +11,4 @@ clothes, redrawn from scratch in `src/game/ui/figures.js`, and the ideas of payi
 fallen, tying people up, and knowing strangers by their description.
 
 **Skin tones** were chosen with the Monk Skin Tone Scale as a guide to the range: Ellis Monk, "Monk Skin Tone Scale", 2019,
-skintone.google, CC BY 4.0. The colours here are our own.
+skintone.google, CC BY 4.0. The colors here are our own.

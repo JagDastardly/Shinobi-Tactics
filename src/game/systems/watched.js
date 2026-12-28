@@ -3,8 +3,12 @@
      c.hostage   { n, rel, at, since, until, good: 0 to 100, taken: by force }   the person grows up somewhere else (p.hostage = 1)
    Every threat comes with a warning, a choice, and the chance that is rolled. After three years at Hunted and three warnings answered
    badly somebody attacks. Losing that night counts as a war lost. It does not end the clan: only systems/ruin.js and history do. */
-import { P, bornName, cl, money, pick, power, roll, rr } from "../core/helpers.js";
+import { partnerOf } from "../core/drawn.js";
+import { sibsOf } from "../core/kin.js";
+import { ownPast } from "../core/made.js";
+import { bornName, cl, clanName, money, P, pick, power, roll, rr } from "../core/helpers.js";
 import { ask, onHeir, onYear, provide } from "./registry.js";
+import { leads } from "../core/leads.js";
 import { eraOf, killClanFolk, newsItem } from "../data/shinobi.js";
 import { CLANS } from "../data/villages.js";
 import { note } from "../core/facts.js";
@@ -14,11 +18,12 @@ import { queueScene, scenes } from "./scenes.js";
 import { hasTime, spendTime } from "../core/time.js";
 import { hasClan } from "./goals.js";
 import { damage } from "../clans/realm.js";
+import { firstName } from "../core/text.js";
 
 export const STEPS = [["Unknown", "Nobody outside the village thinks about your clan."], ["Noticed", "People have heard of your clan. Some want to marry into it, and some want a favor."], ["Watched", "The village and the other clans keep an eye on you. Missions pay more, and smaller clans want your protection. Somebody may ask for a hostage."], ["Hunted", "Somebody wants what your clan has. Missions pay the most, and thieves or an attack are possible."]];
-const LINE = [0, 26, 52, 76], F = (n) => String(n || "").split(" ")[0], list = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
-export const office = (c) => (eraOf(c).hideVillages ? "the lord who hires your clan" : "the Kage's office"), Office = (c) => office(c).replace(/^./, (x) => x.toUpperCase());
-const live = (p) => p && p.alive !== false && !p.dead; const near = (c) => [].concat(c.sibling || [], c.spouse || [], (c.kids || []).filter((k) => !k.relative)).filter(live);
+const LINE = [0, 26, 52, 76], F = (n) => firstName(n || ""), list = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+export const office = (c) => (eraOf(c).hideVillages ? "the lord who hires your clan" : leads(c) ? "the council" : "the Kage's office"), Office = (c) => office(c).replace(/^./, (x) => x.toUpperCase());
+const live = (p) => p && p.alive !== false && !p.dead; const ageOf = (c, p) => (p.by ? c.year - p.by : p.age), near = (c) => [].concat(sibsOf(c), c.spouse || [], (c.kids || []).filter((k) => !k.relative)).filter(live);
 const lvlWorth = (n) => (n >= 96 ? 56 : n >= 88 ? 44 : n >= 75 ? 28 : n >= 60 ? 13 : n >= 45 ? 4 : 0);
 /* why, in rows: the clan page shows the largest ones */
 export function reasons(c) {
@@ -27,7 +32,7 @@ export function reasons(c) {
   const e = c.eye || {}; add("Your eyes", e.rinnegan || e.tenseigan ? 26 : e.mangekyo ? 18 : e.t && e.t !== "None" ? 7 : 0); if (c.beast) add("The tailed beast", 13); if (c.kg && !e.t) add("Your bloodline", 6); if (c.myClan) add("Your clan's bloodline", ((c.myClan.kg || {}).stage || 0) * 4);
   add("Money", c.ryo > 5e6 ? 11 : c.ryo > 1.2e6 ? 5 : 0); const owe = (c.eyeDebts || []).filter((d) => !d.paid).length; add("Stolen eyes", Math.min(30, owe * 11)); if (c.rank >= 6) add("The seat you hold", 8);
   const t = ask("uchihaTrust", c); if (t !== null && t !== undefined) add(t >= 50 ? "The village trusts the clan" : "The village does not trust the clan", (50 - t) * (t >= 50 ? 0.35 : 0.8));
-  if (c.clan === "Uchiha" && !c.myClan && c.year >= 984 && c.year <= 991) add("What the village fears", 30);
+  if (!ownPast(c) && c.clan === "Uchiha" && !c.myClan && c.year >= 984 && c.year <= 991) add("What the village fears", 30);
   if ((c.standing || 0) >= 70) add("Your good name", -7); const w = c.watch || {}; if (w.promised && c.year - w.promised < 8) add("The promise you gave", -12); if (c.hostage) add("The hostage you gave", -16); if (c.watch && c.watch.hid && c.year - c.watch.hid < 4) add("You are keeping quiet", -12); return out.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
 }
 export const aim = (c) => cl(reasons(c).reduce((a, r) => a + r[1], 6));
@@ -38,8 +43,8 @@ const badly = (c) => { c.watch.bad = (c.watch.bad || 0) + 1; };
 provide("clanStep", (c) => (c.watch ? c.watch.step : null)); provide("clanPay", (c) => (c.watch && !c.rogue ? [1, 1.03, 1.1, 1.2][c.watch.step] : 1));
 
 /* ---------- a hostage ---------- */
-export const canGo = (c) => (c.hostage ? [] : near(c).filter((p) => p !== c.spouse && !p.host && (p.age === undefined || p.age >= 5) && !p.away).slice(0, 3).map((p) => ({ p, rel: p === c.sibling ? "sibling" : "child" })));
-export function give(c, who, at, years, taken) { const p = near(c).find((q) => q.name === who); if (!p) return null; p.hostage = 1; c.hostage = { n: who, rel: p === c.sibling ? "sibling" : "child", at, since: c.year, until: taken ? null : c.year + years, good: taken ? 25 : 60, taken: taken ? 1 : 0, clan: taken || null }; note(c, "hostage", { who, where: at }); return p; }
+export const canGo = (c) => (c.hostage ? [] : near(c).filter((p) => p !== c.spouse && !p.host && (ageOf(c, p) === undefined || ageOf(c, p) >= 5) && !p.away).slice(0, 3).map((p) => ({ p, rel: sibsOf(c).includes(p) ? "sibling" : "child" })));
+export function give(c, who, at, years, taken) { const p = near(c).find((q) => q.name === who); if (!p) return null; p.hostage = 1; c.hostage = { n: who, rel: sibsOf(c).includes(p) ? "sibling" : "child", at, since: c.year, until: taken ? null : c.year + years, good: taken ? 25 : 60, taken: taken ? 1 : 0, clan: taken || null }; note(c, "hostage", { who, where: at }); return p; }
 const person = (c) => (c.hostage ? near(c).find((p) => p.name === c.hostage.n) || null : null);
 export function home(c, L, how) {
   const h = c.hostage, p = person(c); if (!h) return; c.hostage = null; if (!p) return; delete p.hostage; const yrs = c.year - h.since, g = h.good + (how === "rescued" ? 15 : 0), k = p.bond !== undefined && p.rel === undefined ? "bond" : "rel"; p[k] = cl((p[k] === undefined ? 55 : p[k]) + (g >= 60 ? 6 : g >= 35 ? -8 : -26)); p.was = "hostage"; if (h.rel === "child") p.pw = Math.max(p.pw || 0, (p.pw || 0) + Math.min(4, yrs)); note(c, "rescue", { who: p.name });
@@ -51,7 +56,7 @@ export const visitBlock = (c) => { const h = c.hostage; return !h ? "nobody" : h
 
 /* ---------- what can happen, by step ---------- */
 const rivals = (c) => { const l = CLANS.filter((x) => x.v === c.village && x.n !== c.clan && !(c.extinct || []).includes(x.n) && !(c.broken || []).includes(x.n)).map((x) => x.n); return l.sort(() => Math.random() - 0.5).slice(0, 2); };
-const single = (c) => [].concat(live(c.sibling) && (c.sibling.age || 25) >= 17 && !c.sibling.wed ? [c.sibling] : [], (c.kids || []).filter((k) => live(k) && k.age >= 17 && !k.wed && !k.relative && !k.hostage));
+const single = (c) => [].concat(sibsOf(c, 18).filter((s) => !s.wed && !s.hostage), (c.kids || []).filter((k) => live(k) && k.age >= 18 && !k.wed && !k.relative && !k.hostage));
 export const EVENTS = [
   { k: "watch:match", at: 1, w: 3, ok: (c) => single(c).length > 0, d: (c) => ({ who: pick(single(c)).name, clan: rivals(c)[0] || "Sarutobi" }) },
   { k: "watch:student", at: 1, w: 2, ok: (c) => c.rank >= 3, d: () => { const g = roll(50) ? "f" : "m"; return { who: bornName(g, null), g, a: rr(8, 12) }; } },
@@ -64,8 +69,10 @@ export const EVENTS = [
   { k: "watch:warned", at: 3, w: 6, ok: () => true, d: () => ({}) },
 ];
 export const threat = (k) => ["watch:hostage", "watch:rivals", "watch:thieves", "watch:warned", "watch:attack"].includes(k);
-/* the debts of 19.0: the clan whose eyes were taken comes to collect */
-const debts = (c) => (c.eyeDebts || []).filter((d) => !d.paid && !d.sent && c.year - d.y >= 2);
+/* the debts of 19.0: the clan whose eyes were taken comes to collect, as long as there is such a clan */
+const debts = (c) => (c.eyeDebts || []).filter((d) => !d.paid && !d.sent && c.year - d.y >= 2 && !ask("clanOver", c, d.clan)), whose = (s) => s.from || "one of theirs", spot = (c) => (c.rogue ? "your camp" : "your house");
+/* it also finds somebody who has no clan, or no village */
+onYear("eyes that are missed", (c) => { if (c.watching || c.alive === false || c.canonId || c.age < 14 || (hasClan(c) && !c.rogue) || (c.scenes || []).length >= 2) return; const d = debts(c)[0]; if (d && roll(30) && queueScene(c, "watch:debt", { clan: d.clan, from: d.from, camp: c.rogue ? 1 : 0 })) d.sent = c.year; });
 
 onYear("what others think of the clan", (c, L) => {
   if (c.watching || c.alive === false || !hasClan(c)) return; if (!c.watch) c.watch = { n: Math.min(38, aim(c)), step: 0, since: 0, bad: 0, y: c.year }; const w = c.watch, was = w.step; const to = aim(c); const d = to - w.n; w.n = cl(w.n + (d ? Math.sign(d) * Math.min(9, Math.max(1, Math.round(Math.abs(d) * 0.4))) : 0)); w.step = stepFor(w.n, was);
@@ -86,21 +93,21 @@ const lostTech = (c) => { const l = (c.jutsu || []).slice(-6); return l.length ?
 const WATCH = {
   "watch:match": { who: false, head: "A PROPOSAL", t: (c, s) => "The " + s.clan + " ask for " + F(s.who), d: (c, s) => "An older woman from the " + s.clan + " has come to tea. After the second cup she says that " + F(s.who) + " is not married, and that somebody in her family is not married either. Everybody knows that it is about your clan's blood, and she does not pretend that it is not.",
     a: (c, s) => [
-      { t: "Say that you would be glad", s: "65% that " + F(s.who) + " agrees. The two clans become friends.", e: (c2, L) => { const p = single(c2).find((q) => q.name === s.who); if (roll(65)) { if (p) p.wed = c2.year; c2.watch.ally = s.clan; nudge(c2, -4); gain(c2, L, "people", 5); P(L, s.who + " has married into the " + s.clan + ". The two families ate together for three days, and will not let anybody touch the other from now on.", "e"); } else P(L, F(s.who) + " met them twice, and then said no. The " + s.clan + " were polite about it.", "n"); } },
+      { t: "Say that you would be glad", s: "65% that " + F(s.who) + " agrees. The two clans become friends.", e: (c2, L) => { const p = single(c2).find((q) => q.name === s.who); if (roll(65)) { if (p) { const g = p.g || p.gender || "m"; p.wed = clanName(partnerOf(p.name, g), s.clan); (p.log = p.log || []).push({ y: c2.year, t: "married " + p.wed, k: "wed" }); } c2.watch.ally = s.clan; nudge(c2, -4); gain(c2, L, "people", 5); P(L, s.who + " has married into the " + s.clan + ". The two families ate together for three days, and will not let anybody touch the other from now on.", "e"); } else P(L, F(s.who) + " met them twice, and then said no. The " + s.clan + " were polite about it.", "n"); } },
       { t: "Say no", s: "They will be offended.", e: (c2, L) => { nudge(c2, 3); P(L, "You told the " + s.clan + " that nobody in your house is for sale. The woman finished her tea, and has told it to everybody.", "n"); } },
       { t: "Ask " + F(s.who) + " before you say anything", s: "It costs you nothing, and " + F(s.who) + " will not forget it.", e: (c2, L) => { const p = single(c2).find((q) => q.name === s.who); if (p) { const k = p.rel === undefined ? "bond" : "rel"; p[k] = cl((p[k] === undefined ? 50 : p[k]) + 10); } P(L, "You asked " + F(s.who) + " first. " + F(s.who) + " laughed, then thought about it for a week, and asked you to say no in a way that hurts nobody.", "g"); } },
     ] },
   "watch:student": { who: false, head: "AT THE GATE", t: (c, s) => "A child wants to learn from your clan", d: (c, s) => s.who + " is " + s.a + ", has walked for four days, and wants to learn what your clan can do. There are no parents. There is a letter from a village teacher, who writes that the child is the best one she has ever had, and that she has nothing left to teach.",
     a: (c, s) => [
-      { t: "Take the child in", s: "Your clan becomes larger, and people hear about it.", e: (c2, L) => { gain(c2, L, "people", 8); nudge(c2, 2); if ((c2.keep || {}).people) c2.keep.people.push({ n: s.who, g: s.g, y: c2.year, age: s.a, tech: "Clone Jutsu", stat: "nin", knows: "Leaf Whirlwind", rel: 60 }); else if (c2.myClan) (c2.myClan.members = c2.myClan.members || []).push({ name: s.who.split(" ")[0] + " " + c2.clan, role: "Student", pw: 14, alive: true }); P(L, "You took " + s.who + " in. " + F(s.who) + " sleeps in the room next to the kitchen, and is up before everybody else.", "e"); } },
+      { t: "Take the child in", s: "Your clan becomes larger, and people hear about it.", e: (c2, L) => { gain(c2, L, "people", 8); nudge(c2, 2); if ((c2.keep || {}).people) c2.keep.people.push({ n: s.who, g: s.g, y: c2.year, age: s.a, tech: "Clone Jutsu", stat: "nin", knows: "Leaf Whirlwind", rel: 60 }); else if (c2.myClan) (c2.myClan.members = c2.myClan.members || []).push({ name: firstName(s.who) + " " + c2.clan, role: "Student", pw: 14, alive: true }); P(L, "You took " + s.who + " in. " + F(s.who) + " sleeps in the room next to the kitchen, and is up before everybody else.", "e"); } },
       { t: "Find a place at the Academy", s: "Standing goes up.", e: (c2, L) => { c2.standing = cl(c2.standing + 3); P(L, "You brought " + s.who + " to the Academy and paid for the first year. The clan's techniques stay in the clan.", "g"); } },
       { t: "Send the child back", s: "The clan's techniques stay in the clan.", e: (c2, L) => { nudge(c2, -1); P(L, "You sent " + s.who + " back with food for the way and a letter to the teacher. Somebody saw the child leave through the gate, and asked you about it.", "n"); } },
     ] },
   "watch:favor": { who: false, head: "A FAVOR", t: (c, s) => "The " + s.clan + " ask you for something", d: (c, s) => "The " + s.clan + " have a man in prison in another country, and nobody there talks to them. They think that people would talk to somebody from the " + c.clan + ".",
     a: (c, s) => [
-      { t: "Go there and talk to them", s: "It costs an action. " + o(c, "int", 40, 0.5) + "% that he comes home.", can: hasTime(c, "duty"), e: (c2, L) => { const ok = roll(o(c2, "int", 40, 0.5)); spendTime(c2, "duty"); if (ok) { c2.watch.ally = s.clan; c2.standing = cl(c2.standing + 4); nudge(c2, -3); P(L, "You talked for two days, and brought the man home. The " + s.clan + " have sent word that they owe you something.", "e"); } else P(L, "You talked for two days, and they did not let him go. The " + s.clan + " thanked you for trying.", "n"); } },
+      { t: "Go there and talk to them", s: "It costs an action. " + o(c, "int", 40, 0.5) + "% that he comes home.", can: hasTime(c, "duty"), e: (c2, L) => { const ok = roll(o(c2, "int", 40, 0.5)); spendTime(c2, "duty"); if (ok) { c2.watch.ally = s.clan; c2.standing = cl(c2.standing + 4); nudge(c2, -3); ask("clanHears", c2, s.clan, "You brought one of us home", 10); P(L, "You talked for two days, and brought the man home. The " + s.clan + " have sent word that they owe you something.", "e"); } else P(L, "You talked for two days, and they did not let him go. The " + s.clan + " thanked you for trying.", "n"); } },
       { t: "Send money for a lawyer", s: money(40000), can: c.ryo >= 40000, e: (c2, L) => { pay(c2, 40000); nudge(c2, -1); P(L, "You sent the " + s.clan + " " + money(40000) + " for a lawyer. The man came home after a year.", "g"); } },
-      { t: "Say that you cannot help", s: "They will remember it.", e: (c2, L) => { nudge(c2, 2); P(L, "You told the " + s.clan + " that you cannot help. They had thought so, and said it.", "n"); } },
+      { t: "Say that you cannot help", s: "They will remember it.", e: (c2, L) => { nudge(c2, 2); ask("clanHears", c2, s.clan, "You did not help us when we asked you", -8); P(L, "You told the " + s.clan + " that you cannot help. They had thought so, and said it.", "n"); } },
     ] },
   "watch:hostage": { who: false, head: "WHAT IS EXPECTED OF YOU", t: (c) => Office(c) + " asks for a hostage", d: (c, s) => "Your clan has become stronger than " + office(c) + " likes. It is said politely: somebody from your family is invited to live in another house for " + s.years + " years. As long as they are there, nobody has to worry about you. If you would rather not, you can sign a promise instead, and they may or may not think that it is enough.",
     a: (c, s) => canGo(c).map(({ p, rel }) => ({ t: "Let " + F(p.name) + " go", s: "Your " + rel + ". " + F(p.name) + " comes home in " + s.years + " years. You can visit once a year, and it matters whether you do.", e: (c2, L) => { give(c2, p.name, eraOf(c2).hideVillages ? "the lord's household" : "the household of a councilor", s.years); nudge(c2, -10); P(L, "You let " + p.name + " go to live in another house for " + s.years + " years. " + F(p.name) + " asked you why it had to be " + (rel === "sibling" ? "somebody from the family at all" : "them") + ", and you told the truth.", "b"); } })).concat([
@@ -111,7 +118,7 @@ const WATCH = {
     a: (c, s) => [
       { t: "Give them something, so that they feel safe", s: money(90000) + ". They leave you alone.", can: c.ryo >= 90000, e: (c2, L) => { pay(c2, 90000); nudge(c2, -11); P(L, "You paid for a bridge between the lands of the " + s.a + " and the " + s.b + " and did not put your clan's name on it. They know who paid for it, and have stopped meeting.", "g"); } },
       { t: "Talk to the " + s.a + " alone", s: o(c, "int", 28, 0.6) + "% that they leave the agreement", e: (c2, L) => { if (roll(o(c2, "int", 28, 0.6))) { nudge(c2, -9); P(L, "You talked to the head of the " + s.a + " alone. The agreement is over, and the " + s.b + " do not know why.", "e"); } else { badly(c2); c2.watch.badY = c2.year; nudge(c2, 3); P(L, "You talked to the head of the " + s.a + " alone, and the " + s.b + " heard about it the same evening. It has only brought the two of them closer together.", "b"); } } },
-      { t: "Hide how strong you are for a while", s: "Nobody in the clan fights in public for four years. Your standing goes down.", e: (c2, L) => { c2.watch.hid = c2.year; nudge(c2, -8); c2.standing = cl(c2.standing - 5); P(L, "You told everybody in the clan not to fight in public any more. People have begun to say that the " + c2.clan + " are not what they used to be, and that is what you want them to say.", "n"); } },
+      { t: "Hide how strong you are for a while", s: "Nobody in the clan fights in public for four years. Your standing goes down.", e: (c2, L) => { c2.watch.hid = c2.year; nudge(c2, -8); c2.standing = cl(c2.standing - 5); P(L, "You told everybody in the clan not to fight in public anymore. People have begun to say that the " + c2.clan + " are not what they used to be, and that is what you want them to say.", "n"); } },
       { t: "Let them", s: "It counts as a warning that you did not listen to.", e: (c2, L) => { badly(c2); c2.watch.badY = c2.year; nudge(c2, 3); P(L, "You did nothing about the agreement between the " + s.a + " and the " + s.b + ". They have invited a third clan.", "b"); } },
     ] },
   "watch:protect": { who: false, head: "A SMALL CLAN", t: (c, s) => "The " + s.clan + " want your protection", d: (c, s) => "The " + s.clan + " are nineteen people with a farm and one good technique. Somebody has begun to burn their fields. They would like to be able to say that they belong to you, and they would pay for it every year.",
@@ -147,14 +154,14 @@ const WATCH = {
         { t: "Give them what they came for", s: money(Math.round(c.ryo * 0.45)) + ", a technique out of the archive, and your standing goes down. Nobody is hurt.", e: (c2, L) => { const t = lostTech(c2); pay(c2, Math.round(c2.ryo * 0.45)); c2.standing = cl(c2.standing - 10); c2.watch.bad = 0; c2.watch.since = 0; nudge(c2, -32); P(L, "You opened the gate and gave them what they asked for" + (t ? ". " + t + " is being taught in two other clans now" : "") + ". They counted the money in front of you, and left. Nobody was hurt, and everybody has heard about it.", "n"); } },
         { t: "Send for help, and hold out until it comes", s: H + "% that " + (c.watch.ally ? "the " + c.watch.ally + " and " : "") + office(c) + " come in time", e: (c2, L) => night(c2, L, roll(H), "help", s) },
       ]; } },
-  "watch:debt": { who: false, head: "A DEBT", t: (c, s) => "The " + s.clan + " want their eyes back", d: (c, s) => "The eyes of " + s.from + " were taken, and the " + s.clan + " have found out who has them, or had them. Three of them are standing in front of your house. The oldest one says that it can be settled in a decent way or in another way.",
+  "watch:debt": { who: false, head: "A DEBT", t: (c, s) => "The " + s.clan + " want their eyes back", d: (c, s) => "The eyes of " + whose(s) + " were taken, and the " + s.clan + " have found out who has them, or had them. Three of them are standing in front of " + spot(c) + ". The oldest one says that it can be settled in a decent way or in another way.",
     a: (c, s) => { const has = (c.vials || []).find((v) => v.clan === s.clan), W = Math.round(cl(18 + power(c) * 0.75, 12, 88)); const done = (c2) => { (c2.eyeDebts || []).filter((d) => d.clan === s.clan && d.from === s.from).forEach((d) => { d.paid = c2.year; }); }; return [
-      has ? { t: "Give the eyes back", s: "The debt is settled.", e: (c2, L) => { c2.vials = (c2.vials || []).filter((v) => v !== (c2.vials || []).find((q) => q.clan === s.clan)); done(c2); nudge2(c2, -8); P(L, "You gave the eyes of " + s.from + " back to the " + s.clan + ". The oldest one held the jar in both hands and did not say thank you.", "g"); } } : null,
-      { t: "Pay for them", s: money(180000), can: c.ryo >= 180000, e: (c2, L) => { pay(c2, 180000); done(c2); nudge2(c2, -5); P(L, "You paid the " + s.clan + " " + money(180000) + " for the eyes of " + s.from + ". They have built a grave with it.", "n"); } },
-      { t: "Fight all three", s: W + "% that you win. They will send more another time.", e: (c2, L) => { if (roll(W)) { nudge2(c2, 6); c2.health = cl(c2.health - 10, 5); (c2.eyeDebts || []).filter((d) => d.clan === s.clan && d.from === s.from).forEach((d) => { d.sent = null; d.y = c2.year; }); P(L, "You beat all three of them in front of your house. The oldest one got up last, and said that there are sixty more at home. −10 health.", "n"); } else { c2.health = cl(c2.health - 38, 5); done(c2); if (c2.eye && c2.eye.graft) { c2.eye = null; } P(L, "They were stronger than you, and took back what belonged to them. −38 health.", "b"); } } },
+      has ? { t: "Give the eyes back", s: "The debt is settled.", e: (c2, L) => { c2.vials = (c2.vials || []).filter((v) => v !== (c2.vials || []).find((q) => q.clan === s.clan)); done(c2); nudge2(c2, -8); P(L, "You gave the eyes of " + whose(s) + " back to the " + s.clan + ". The oldest one held the jar in both hands and did not say thank you.", "g"); } } : null,
+      { t: "Pay for them", s: money(180000), can: c.ryo >= 180000, e: (c2, L) => { pay(c2, 180000); done(c2); nudge2(c2, -5); P(L, "You paid the " + s.clan + " " + money(180000) + " for the eyes of " + whose(s) + ". They have built a grave with it.", "n"); } },
+      { t: "Fight all three", s: W + "% that you win. They will send more another time.", e: (c2, L) => { if (roll(W)) { nudge2(c2, 6); c2.health = cl(c2.health - 10, 5); (c2.eyeDebts || []).filter((d) => d.clan === s.clan && d.from === s.from).forEach((d) => { d.sent = null; d.y = c2.year; }); P(L, "You beat all three of them in front of " + spot(c2) + ". The oldest one got up last, and said that there are sixty more at home. −10 health.", "n"); } else { c2.health = cl(c2.health - 38, 5); done(c2); if (c2.eye && c2.eye.graft) { c2.eye = null; } P(L, "They were stronger than you, and took back what belonged to them. −38 health.", "b"); } } },
     ].filter(Boolean); } },
 };
-Object.values(WATCH).forEach((d) => { d.ok = (c) => !!c.watch && hasClan(c); }); scenes(WATCH);
+Object.entries(WATCH).forEach(([k, d]) => { d.ok = (c) => k === "watch:debt" || (!!c.watch && hasClan(c)); }); scenes(WATCH);
 const nudge2 = (c, n) => { if (c.watch) nudge(c, n); };
 /* the attack itself */
 function night(c, L, won, how, s) {

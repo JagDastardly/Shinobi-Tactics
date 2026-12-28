@@ -13,10 +13,10 @@ import { isLike } from "./nature.js";
 
 export const COST = 100, FULL = 200, YOUNG = 140;
 export const GAINS = {
-  year: [30, "Every year that you live, from six on"], own: [10, "Training, studying and practicing, each time"], people: [5, "Time with people, each time"], duty: [6, "Duty, each time, whatever it is"],
-  D: [8, "A D-rank mission"], C: [14, "A C-rank mission"], B: [22, "A B-rank mission"], A: [32, "An A-rank mission"], S: [50, "An S-rank mission"], win: [8, "A fight that you win"],
-  report: [20, "A year in a team that your sensei writes about"], command: [30, "A mission that you led and wrote the report for"], level: [10, "A technique that reaches a new level"], wall: [50, "Going past a limit"], own1: [60, "A technique that you invented"],
-  r2: [180, "Becoming a Genin"], r3: [160, "Passing the Chunin Exams"], r4: [220, "Becoming a Jonin"], r5: [220, "Becoming an elite Jonin"], r6: [300, "Becoming the head of a village"], exam: [50, "Taking part in the Chunin Exams, whether you pass or not"], anbu: [120, "Being called to the ANBU"], slate: [25, "Winning a challenge at the harbor of Kirigakure"],
+  year: [30, "A year of your life"], own: [10, "Training or studying"], people: [5, "Time with people"], duty: [6, "Duty"],
+  D: [8, "A D-rank mission"], C: [14, "A C-rank mission"], B: [22, "A B-rank mission"], A: [32, "An A-rank mission"], S: [50, "An S-rank mission"], win: [8, "A fight won"],
+  report: [20, "A sensei's report"], command: [30, "A mission you led"], level: [10, "A technique's next level"], wall: [50, "A breakthrough used"], own1: [60, "A technique invented"],
+  r2: [180, "Becoming a Genin"], r3: [160, "Passing the Chunin Exams"], r4: [220, "Becoming a Jonin"], r5: [220, "Becoming an elite Jonin"], r6: [300, "Leading a village"], exam: [50, "Entering the Chunin Exams"], anbu: [120, "Joining the ANBU"], slate: [25, "A harbor challenge won"],
 };
 /* everything that is counted, as it stands now */
 const levels = (c) => Object.keys(c.jl || {}).reduce((a, n) => a + Math.max(0, levelOf(c, n) - 1), 0);
@@ -31,6 +31,13 @@ export function paceOf(c) {
   if (isLike(c, "curious")) add(6, "you are curious"); if (isLike(c, "patient")) add(6, "you are patient"); const V = ask("villageFx", c) || {}, v = Math.min(12, Math.round((V.all || 0) * 0.8)); if (v) add(v, "your village knows how to teach"); const e = earlyOf(c).n; if (c.age < 13 && e >= 2) add(Math.min(25, e * 5), "people support you, and it shows early"); if ((c.health || 0) < 40) add(-15, "you are not well");
   const p = Math.max(60, Math.min(160, 100 + why.reduce((a, [n]) => a + n, 0))), [m, t2] = ageOf(c); if (t2) why.unshift([m - 100, t2]); return { p: Math.min(180, Math.round((p * m) / 100)), why };
 }
+/* how much one of these brings this person now, so that nobody has to work out percents */
+export const worthNow = (c, k) => Math.max(1, Math.round((GAINS[k][0] * paceOf(c).p) / 100));
+/* how much of it still counts: everything, half, or a quarter once a year has been very full */
+export function fullness(c) { const S = pointsOf(c), n = S.y === c.year ? S.in || 0 : 0, full = c.age >= 8 && c.age <= 16 ? FULL * 1.4 : FULL; return n < full ? 1 : n < full * 1.6 ? 0.5 : 0.25; }
+/* what has brought experience this year, the most first: [[key, how much]] */
+export const thisYear = (c) => { const g = pointsOf(c).log; return g && g.y === c.year ? Object.entries(g.by).sort((a, b) => b[1] - a[1]) : []; };
+const wrote = (c, k, n) => { const S = pointsOf(c); if (!S.log || S.log.y !== c.year) S.log = { y: c.year, by: {} }; S.log.by[k] = Math.round((S.log.by[k] || 0) + (n * paceOf(c).p) / 100); };
 /* the experience of one step of life. Returns how many points came of it */
 export function earn(c, L, amount) {
   if (!(amount > 0) || c.age < 4 || c.alive === false) return 0; const S = pointsOf(c); if (S.y !== c.year) { S.y = c.year; S.in = 0; } const full = c.age >= 8 && c.age <= 16 ? FULL * 1.4 : FULL; let rest = (amount * paceOf(c).p) / 100, plus = 0;
@@ -38,11 +45,11 @@ export function earn(c, L, amount) {
   S.xp += plus; let n = 0; while (S.xp >= COST) { S.xp -= COST; n += 1; } S.xp = Math.round(S.xp * 10) / 10; if (n) { S.n += n; S.got += n; if (L && !ask("spentAtOnce", c, L)) P(L, "You have earned " + (n > 1 ? n + " skill points" : "a skill point") + ". You have " + S.n + " to spend, under Character, Skills, Your Trees.", "e"); } return n;
 }
 export function gains(c, L) {
-  if (c.watching || c.alive === false) return 0; if (!c.sp) { pointsOf(c); return 0; } const S = c.sp, a = S.seen || countOf(c), b = countOf(c); let x = 0; const up = (k, g) => { const n = b[k] - (a[k] || 0); if (n > 0) x += n * GAINS[g][0]; };
-  if (b.m > (a.m || 0)) x += GAINS[(GAINS[(c.jobNow || {}).r] && c.jobNow.r) || "C"][0] * Math.min(3, b.m - a.m); up("w", "win"); up("own", "own"); up("people", "people"); up("duty", "duty"); up("lv", "level"); up("wall", "wall"); up("own1", "own1"); up("cmd", "command"); up("ex", "exam"); up("anbu", "anbu"); up("slate", "slate"); if (b.rep > (a.rep || 0)) x += GAINS.report[0];
-  for (let r = Math.max(2, (a.r || 0) + 1); r <= Math.min(6, b.r); r++) x += GAINS["r" + r][0]; S.seen = b; return x ? earn(c, L, x) : 0;
+  if (c.watching || c.alive === false) return 0; if (!c.sp) { pointsOf(c); return 0; } const S = c.sp, a = S.seen || countOf(c), b = countOf(c); let x = 0; const up = (k, g) => { const n = b[k] - (a[k] || 0); if (n > 0) { x += n * GAINS[g][0]; wrote(c, g, n * GAINS[g][0]); } };
+  if (b.m > (a.m || 0)) { const r = (GAINS[(c.jobNow || {}).r] && c.jobNow.r) || "C", n = GAINS[r][0] * Math.min(3, b.m - a.m); x += n; wrote(c, r, n); } up("w", "win"); up("own", "own"); up("people", "people"); up("duty", "duty"); up("lv", "level"); up("wall", "wall"); up("own1", "own1"); up("cmd", "command"); up("ex", "exam"); up("anbu", "anbu"); up("slate", "slate"); if (b.rep > (a.rep || 0)) { x += GAINS.report[0]; wrote(c, "report", GAINS.report[0]); }
+  for (let r = Math.max(2, (a.r || 0) + 1); r <= Math.min(6, b.r); r++) { x += GAINS["r" + r][0]; wrote(c, "r" + r, GAINS["r" + r][0]); } S.seen = b; return x ? earn(c, L, x) : 0;
 }
 /* somebody who has no limit to go past can put what they have learned into the trees instead */
 export function tradeWall(c, L) { if (!c.bt || (c.bt.n || 0) < 1) return false; const S = pointsOf(c); c.bt.n -= 1; S.n += 1; S.got += 1; if (!ask("spentAtOnce", c, L)) P(L, "You turned a breakthrough into a skill point. You have " + S.n + " to spend.", "g"); return true; }
 provide("points", gains);
-onYear("points", (c, L) => { if (c.watching || c.alive === false || c.age < 6) return; gains(c, L); earn(c, L, GAINS.year[0]); });
+onYear("points", (c, L) => { if (c.watching || c.alive === false || c.age < 6) return; gains(c, L); wrote(c, "year", GAINS.year[0]); earn(c, L, GAINS.year[0]); });

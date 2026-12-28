@@ -1,12 +1,12 @@
-/* A picture for every step: a frame that says where the step is used, a colour that says whose tree it is, and a few pieces of paper that say what it does.
-     icon(name, size, { w: F M or Y, bg: colour, big: mastery }) gives a canvas, kept for the next time
+/* A picture for every step: a frame that says where the step is used, a color that says whose tree it is, and a few pieces of paper that say what it does.
+     icon(name, size, { w: F M or Y, bg: color, big: mastery }) gives a canvas, kept for the next time
    A step without a line in pictures.json gets the mark of its tree, so that a new step can be tried before somebody has drawn for it. */
 import { dk, limb as L, lt, oval as O, scissors, smooth as S, star, toothOver } from "../../src/game/ui/paper.js";
 import { COL, PIECES } from "./pieces21.js";
 import PICTURES from "./pictures.json";
 const P = Math.PI, F = { flat: 1 }, CREAM = "#fbf1dc";
 export const parse = (t) => t.split("|").map((q) => { const [n, x, y, s, r] = q.trim().split(/\s+/), [k, c] = n.split(":"); return { k, c: c ? COL[c] : null, x: +x || 0, y: +y || 0, s: s === undefined ? 1 : +s, r: +r || 0 }; });
-/* the colour of the paper behind the picture */
+/* the color of the paper behind the picture */
 export const TREE = { Uchiha: "#4a5f8f", Hyuga: "#7f86b0", Senju: "#5f8a5c", Uzumaki: "#c2705a", Nara: "#6f8f6a", Akimichi: "#b98a4c", Yamanaka: "#8f7aa8", Inuzuka: "#a87a52", Aburame: "#7f8a5a", Sarutobi: "#b36a45", Hatake: "#6f8098", Yuki: "#6fa0b8", Hozuki: "#4f8aa8", Hoshigaki: "#3f7f92", Terumi: "#b5654f", Kamizuru: "#8a7f45", Gansaku: "#a86f5a", Kanagi: "#76808c", Doroki: "#8f7358", Sabaku: "#b0804f", Kazekari: "#94705f", Akabane: "#c0764a", Hoki: "#7f9a7a", Yotsuki: "#5d6fa0", Kurogane: "#55648a", Kazama: "#6f9a9a", "Vault Keepers": "#8a6f45", Kaguya: "#8f6f6a", Chinoike: "#8f7088", Fuma: "#5f8088", Shiin: "#8a84a0", "Jugo's Clan": "#7a7f66", Suisho: "#94789c", Tsuchigumo: "#7a6f8a", Otsutsuki: "#6a6a9a", "Elders' Families": "#5f8f80", Wardens: "#7f8458",
   Fire: "#a8503c", Wind: "#5f9a86", Lightning: "#5f6aa0", Earth: "#94785a", Water: "#4f7fae",
   Ninjutsu: "#5a6fa0", Taijutsu: "#a8674a", Genjutsu: "#86709c", Chakra: "#4a7f9c", Control: "#5f8a8a", Speed: "#6a9270", Strength: "#9c7050", Intellect: "#6f7a94",

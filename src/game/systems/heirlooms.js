@@ -18,7 +18,10 @@ export const KEEPSAKES = {
   band: { can: (c) => c.rank >= 2 && !c.rogue, n: (c) => F(c) + "'s headband", d: "The village remembers who wore it. Standing holds up better.", yr: (c) => { if (c.standing < 60) c.standing = cl(c.standing + 2); } },
   cut: { can: (c) => !!c.rogue, n: (c) => F(c) + "'s headband, cut through", d: "People get out of the way of it. Attack +4.", v: { atk: 4 } },
   notes: { can: (c) => c.jutsu.length >= 5, n: (c) => F(c) + "'s field notebook", d: "Half technique and half shopping lists. Intellect and Control grow while you keep it.", yr: (c) => { if (c.age < 40) { c.stats.int = cl(c.stats.int + 1); if (c.year % 2) c.stats.con = cl(c.stats.con + 1); } } },
-  coat: { can: () => true, n: (c) => F(c) + "'s winter coat", d: "It has been mended by four different people. Defence +5, and you are ill less often.", v: { def: 5 }, yr: (c) => { if (c.health < 80) c.health = cl(c.health + 2); } },
+  coat: { can: () => true, n: (c) => F(c) + "'s winter coat", d: "It has been mended by four different people. Defense +5, and you are ill less often.", v: { def: 5 }, yr: (c) => { if (c.health < 80) c.health = cl(c.health + 2); } },
+  slate: { can: (c) => !!c.keepsSlate, n: () => "a piece of the slate of Kirigakure", d: "There is half a name on it. Whoever has it knows how the village used to treat its children, and is not easily frightened. Composure +5.", v: { poise: 5 } },
+  glove: { can: (c) => !!c.keptGlove, n: () => "a glove without its pair", d: "It belonged to somebody who died in a sealing ritual. Whoever has it is more careful with seals. Control grows while you keep it.", yr: (c) => { if (c.age < 40 && c.year % 2) c.stats.con = cl(c.stats.con + 1); } },
+  earrings: { can: (c) => !!c.oath3, n: (c) => F(c) + "'s earrings", d: "The children of the Nara, the Akimichi and the Yamanaka wear them until they are Chunin. Your squad gets closer to you every year.", yr: (c) => { (c.team || []).forEach((p) => { if (p && p.alive !== false && typeof p.rel === "number") p.rel = cl(p.rel + 1); }); } },
   cup: { can: (c) => (c.gone || []).some((p) => p.shop) || !!(c.spouse || c.widowed), n: (c) => "the cup " + F(c) + " always used", d: "There is a chip in the rim. Health comes back faster at home.", yr: (c) => { c.health = cl(c.health + 3); } },
 };
 
@@ -92,7 +95,7 @@ onYear("what you were left", (c, L) => {
   if (o && !o.kept && OATHS[o.k] && c.year - o.y >= 2 && OATHS[o.k].done(c, o)) {
     o.kept = c.year; c.standing = cl(c.standing + 10); c.health = cl(c.health + 10); addTitle(c, "Kept the Promise");
     chron(c, { cat: "people", line: c.name, big: true, txt: c.name + " keeps a promise made to " + o.from + ": “" + o.t + ".”" });
-    newsItem(c, "In " + (villageExists(c, c.village) ? vName2(c.village) : "the old country") + ", " + c.name + " was seen at a grave this week, telling it something.", "THE VILLAGES");
+    newsItem(c, "In " + (villageExists(c, c.village) ? vName2(c.village) : "the old country") + ", people have seen " + c.name + " at a grave this week, telling somebody that a promise has been kept.", "THE VILLAGES");
     P(L, "“" + o.t + ",” " + o.from + " had made you promise. You have kept that promise, and went to the grave to say so. " + pick(["Somebody else had left an orange there.", "Somebody had swept it.", "You stayed there until the evening."]), "e");
   }
 });

@@ -1,8 +1,9 @@
 /* What stands behind everything: sheets of paper hills, trees and roofs, one behind the other, with whatever
    hangs in the sky on threads. Each sky names its sheets from the furthest to the nearest. */
+import { store } from "./canvases.js";
 import { cloud, dk, lock, lt, mix, oval, rnd, scissors, smooth, star } from "./paper.js";
 
-/* top, bottom, [disc x, y, size, colour], what hangs, then [kind, colour, how far down, how rough] */
+/* top, bottom, [disc x, y, size, color], what hangs, then [kind, color, how far down, how rough] */
 const SET = {
   leaf: { c: ["#c9d8a8", "#5d8a66"], disc: [0.72, 0.2, 0.09, "#fbeeb8"], hang: "cloud", s: [["hills", "#93b78e", 0.34, 0.16], ["pines", "#5f9070", 0.46, 0.1], ["hills", "#42705a", 0.62, 0.08], ["pines", "#2d5247", 0.74, 0.08]] },
   mist: { c: ["#cfd9da", "#7f98a3"], disc: [0.3, 0.2, 0.08, "#f6f2e0"], hang: "cloud", s: [["peaks", "#a9bcc3", 0.34, 0.2], ["peaks", "#829aa5", 0.48, 0.16], ["pines", "#5b7682", 0.62, 0.08], ["reeds", "#3e5662", 0.8, 0.06]] },
@@ -38,7 +39,7 @@ export function sheets(w, h, sky, z) {
   T.s.forEach((s, i) => out.push(make((x) => { sheet(scissors(x, size, { edge: 0.42 }), w, h, s, i); }))); return { list: out, pad };
 }
 /* the small stage somebody stands on in the mirror */
-const kept = {};
+const kept = store(60e6);
 export function stageFor(x, W, H, sky) {
-  const k = sky + W + "x" + H; if (!kept[k]) { const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); const s = sheets(W, H, sky, 1); s.list.forEach((q) => g.drawImage(q, -s.pad, 0)); const S = scissors(g, Math.min(W, H) * 1.1); S.cut(smooth([[-20, H * 0.87], [W * 0.3, H * 0.85], [W * 0.7, H * 0.865], [W + 20, H * 0.85], [W + 20, H + 20, 1], [-20, H + 20, 1]]), "#c99a62"); S.cut(smooth([[-20, H * 0.95], [W * 0.4, H * 0.965], [W + 20, H * 0.945], [W + 20, H + 20, 1], [-20, H + 20, 1]]), "#a87848"); kept[k] = c; if (Object.keys(kept).length > 24) delete kept[Object.keys(kept)[0]]; } x.drawImage(kept[k], 0, 0);
+  x.drawImage(kept.get(sky + W + "x" + H, () => { const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); const s = sheets(W, H, sky, 1); s.list.forEach((q) => g.drawImage(q, -s.pad, 0)); const S = scissors(g, Math.min(W, H) * 1.1); S.cut(smooth([[-20, H * 0.87], [W * 0.3, H * 0.85], [W * 0.7, H * 0.865], [W + 20, H * 0.85], [W + 20, H + 20, 1], [-20, H + 20, 1]]), "#c99a62"); S.cut(smooth([[-20, H * 0.95], [W * 0.4, H * 0.965], [W + 20, H * 0.945], [W + 20, H + 20, 1], [-20, H + 20, 1]]), "#a87848"); return { c }; }).c, 0, 0);
 }

@@ -12,13 +12,13 @@ import { WayPick } from "../screens/character.jsx";
 import { TraitCard, traitSay } from "./self.jsx";
 import { ON, glass } from "../ui/art.jsx";
 import { TourAsk } from "../ui/tour.jsx";
-import { Modal, useDialog } from "../ui/pieces.jsx";
+import { Modal, useDialog, Lbl } from "../ui/pieces.jsx";
 
 function Ask({ head, title, children, tone, k, wide }) {
   const ref = useDialog(null);
   return <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sl-ask" data-ask={k} style={{ background: T.bg + "ee" }}>
     <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="p-5 sl-rise" style={{ ...glass(tone), outline: "none", maxWidth: wide ? 760 : 580, width: "100%", maxHeight: "calc(92dvh / var(--zoom, 1))", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }}>
-      <div style={{ color: tone, letterSpacing: ".18em", fontSize: 12 }} className="font-bold mb-2">{head}</div><h2 style={{ fontFamily: SERIF, fontSize: 25, lineHeight: 1.12, color: T.text }} className="font-bold mb-2">{title}</h2>{children}
+      <Lbl c={tone}>{head}</Lbl><h2 style={{ fontFamily: SERIF, fontSize: 25, lineHeight: 1.12, color: T.text }} className="font-bold mb-2">{title}</h2>{children}
     </div></div>;
 }
 const Say = ({ children }) => <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.5 }} className="mb-3">{children}</p>;
@@ -27,9 +27,9 @@ const Go = ({ l, on, tone, quiet, k }) => <button data-do={k} className="ch-b is
 function Temper({ game }) {
   const { c, commit } = game; const [id, setId] = useState(null); const late = c.age > 6, two = !!c.temperTwo;
   return <Ask k="temper" head={two ? "ANOTHER SIDE OF YOU" : late ? "WHO YOU ARE" : "YOU ARE FOUR"} title={two ? "What else are you like?" : "What are you like?"} tone={T.gold}>
-    <Say>{two ? "You are " + TRAITS[temperOf(c)].n.toLowerCase() + ", and everybody knows it. People who know you well have noticed something else. What you have done so far made some of these more likely." : late ? "Everybody has a temperament now. Choose the one that fits the life you have been living." : "People have started to describe you, and they all say the same thing."} You keep it for life. It opens choices that other people do not get.</Say>
+    <Say>{two ? "People know you as " + TRAITS[temperOf(c)].n.toLowerCase() + ". Those who are close to you have noticed something else. What you have done so far makes some of these more likely." : late ? "Everybody has a temperament now. Choose the one that fits the life you have been living." : "People have started to describe you, and they all say the same thing."} You keep it for life. It opens choices that other people do not get.</Say>
     <div className="nd-grid is-3" role="radiogroup" aria-label="Temperament">{c.temperAsk.map((k) => <button key={k} role="radio" aria-checked={id === k} data-temper={k} onClick={() => setId(k)} style={{ border: "1px solid " + (id === k ? T.gold : T.line), background: id === k ? T.gold + "22" : T.panel, color: T.text }}><b style={{ fontFamily: SERIF }}>{TRAITS[k].n}</b><span style={{ color: T.text }}>{traitSay(k, 0)}</span><span style={{ color: T.dim, fontFamily: SERIF, fontStyle: "italic" }}>{TRAITS[k].d}</span></button>)}</div>
-    <div className="ch-acts">{id ? <Go k="temper-go" l={(two ? "You are also " : "You are ") + TRAITS[id].n.toLowerCase()} tone={T.gold} on={() => commit((c2, L) => chooseTemper(c2, L, id))} /> : <span style={{ color: T.dim }}>Choose one of the three.</span>}{two && <Go k="temper-no" quiet l={"Only " + TRAITS[temperOf(c)].n.toLowerCase()} on={() => commit((c2, L) => chooseTemper(c2, L, null))} />}</div>
+    <div className="ch-acts">{id ? <Go k="temper-go" l={(two ? "I Am Also " : "I Am ") + TRAITS[id].n} tone={T.gold} on={() => commit((c2, L) => chooseTemper(c2, L, id))} /> : <span style={{ color: T.dim }}>Press one of the three.</span>}{two && <Go k="temper-no" quiet l={"No, Only " + TRAITS[temperOf(c)].n} on={() => commit((c2, L) => chooseTemper(c2, L, null))} />}</div>
   </Ask>;
 }
 function Born({ game }) {
@@ -51,7 +51,8 @@ export function waysOverlay(game) {
   if (bt || quest || arrival || yearFlash != null || c.dilemma || c.scene || c.investiture || c.eyeAwake || c.chunin || c.raid || c.hit || c.sceneOut) return null;
   if (c.bornAsk) return <Born game={game} />;
   if (c.tourAsk) return <TourAsk game={game} Ask={Ask} Say={Say} Go={Go} />;
-  if ((c.temperAsk || []).length) return <Temper game={game} />;
+  /* after whatever has happened this year, so that two questions never lie one over the other */
+  if ((c.temperAsk || []).length && !c.pending) return <Temper game={game} />;
   if (c.nindoAsk && canChoose(c) && !c.pending) return <Ask k="way" head="YOU HAVE THE HEADBAND" title="Your Ninja Way" tone={T.gold} wide><WayPick game={game} /><button data-do="way-later" onClick={() => commit((c2) => { c2.nindoAsk = null; })} style={{ color: T.soft, textDecoration: "underline", fontSize: 13, marginTop: 10, minHeight: 32 }}>Decide later, on the Character page</button></Ask>;
   return null;
 }
@@ -59,7 +60,7 @@ export function waysOverlay(game) {
 /* ---------- the Guide ---------- */
 export function guideModal(game) { return game.modal === "guide" ? <Guide game={game} /> : null; }
 function Guide({ game }) {
-  const { accent, setModal, setCharTab, setDest, ui } = game; const [q, setQ] = useState(game.guideAt || ""); const words = q.trim().toLowerCase();
+  const { accent, setModal, setCharTab, setDest, ui } = game; const [q, setQ] = useState(""); const words = q.trim().toLowerCase();
   const hit = Object.entries(TERMS).filter(([, t]) => !words || (t.n + " " + t.d + " " + (t.up || "") + " " + (t.down || "")).toLowerCase().includes(words)).sort((a, b) => (b[1].n.toLowerCase().includes(words) ? 1 : 0) - (a[1].n.toLowerCase().includes(words) ? 1 : 0));
   const go = (g) => { if (g[0] === "modal") { setModal(g[1]); return; } setCharTab(g[0]); if (ui === "life") { setModal(null); setDest("character"); } else setModal("char"); };
   const one = ([id, t]) => <div key={id} className="gd-t" data-guide={id} style={{ border: "1px solid " + T.line, background: T.panel }}><div className="tr-h"><b style={{ fontFamily: SERIF, color: T.text }}>{t.n}</b>{t.go && game.c && <button onClick={() => go(t.go)} style={{ color: T.gold }}>Show me</button>}</div><p style={{ color: T.soft }}>{t.d}</p>{t.up && <p style={{ color: T.soft }}><i style={{ color: T.good }}>▲ Goes up with:</i> {t.up}</p>}{t.down && <p style={{ color: T.soft }}><i style={{ color: T.bad }}>▼ Goes down with:</i> {t.down}</p>}</div>;

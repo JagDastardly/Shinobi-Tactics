@@ -1,37 +1,37 @@
 /* actions/world */
+import { PersonFile } from "../modals/personFile.jsx";
+import { setStory } from "../world/figures.js";
 import { FEUD_ACTS, feudAct, feudFight } from "../systems/feud.js";
 import React from "react";
 import { SERIF, T } from "../core/theme.js";
 import { NAMED, eraOf, freshName } from "../data/shinobi.js";
 import { isDead } from "../world/named.js";
-import { chron, crisisBack, relOf } from "../world/chronicle.js";
-import { CAREERS, careerWork, closeCase, investigate, retireLife, treatInjury } from "../life/wholelife.js";
-import { RUMOUR_STATUS, agendaExpose, agendaWatch, caseBoard, disasterRelief, movementBack, secretDig,
-  secretPublish, vendettaEnd } from "../world/consequences.js";
+import { chron, crisisBack } from "../world/chronicle.js";
+import { CAREERS, careerWork, retireLife, treatInjury } from "../life/wholelife.js";
+import { closeCase, investigate } from "../systems/inquiry.js";
+import { agendaExpose, agendaWatch, disasterRelief, movementBack, secretDig, secretPublish, vendettaEnd } from "../world/consequences.js";
 import { placeVisit } from "../world/memory.js";
 import { ASSETS, DOCTRINES_WAR, PRIORITIES, councilDecide, crisisDecide, fieldAct, incidentDecide, occDecide,
   opStart, peaceTable, roomFix, roomRole, routeAct, useAsset, warAftermath, warMonth, warRole } from "../war/warroom.js";
-import { TEMPER_LINE, planAct, planTraj } from "../world/minds.js";
+import { planAct } from "../world/minds.js";
 import { instReform, succBack, vacuumSteady } from "../world/institutions.js";
 import { SOFT_KINDS, civilSide, distOf, softPower } from "../world/legacy.js";
 import { PRISONER_KIND, PRISONER_VAL, prisonerAct, prisonerWhose } from "../clans/clanwar.js";
 import { cap } from "../world/kagelines.js";
-import { joinList, liveFoes } from "../war/greatwars.js";
+import { liveFoes } from "../war/greatwars.js";
 import { P, cl, money, roll } from "../core/helpers.js";
-import { ON } from "../ui/art.jsx";
-import { Row } from "../ui/pieces.jsx";
 import { act as doAffair, fightOf } from "../systems/affairs.js";
 
 export function lifeUi(game, kind, a, b2) {
   const { lifeUi, commit, spend } = game;
   commit((c2, L) => {
     if (kind === "treat") { spend(c2); treatInjury(c2, L, a, b2); }
-    else if (kind === "career") { const Cd = CAREERS.find((x) => x.id === a); if (!Cd || !Cd.need(c2)) return; spend(c2); c2.career = { id: a, xp: 0, since: c2.year }; P(L, "You took up work as " + (/^[aeiou]/i.test(Cd.n) ? "an " : "a ") + Cd.n.toLowerCase() + ". " + Cd.d, "e"); chron(c2, { cat: "villages", line: c2.name, txt: c2.name + " takes up work as " + Cd.n.toLowerCase() + "." }); }
+    else if (kind === "career") { const Cd = CAREERS.find((x) => x.id === a); if (!Cd || !Cd.need(c2)) return; spend(c2); c2.career = { id: a, xp: 0, since: c2.year }; P(L, "You work as " + (/^[aeiou]/i.test(Cd.n) ? "an " : "a ") + Cd.n.toLowerCase() + " now. " + Cd.d, "e"); chron(c2, { cat: "villages", line: c2.name, txt: c2.name + " works as " + (/^[aeiou]/i.test(Cd.n) ? "an " : "a ") + Cd.n.toLowerCase() + " now." }); }
     else if (kind === "work") { spend(c2); careerWork(c2, L); }
-    else if (kind === "quit") { if (c2.career) P(L, "You put that work down. The people who relied on it found somebody else, eventually.", "n"); c2.career = null; }
+    else if (kind === "quit") { if (c2.career) P(L, "You have given up your profession, and somebody else has taken your place.", "n"); c2.career = null; }
     else if (kind === "retire") { spend(c2); retireLife(c2, L, a); }
     else if (kind === "investigate") { spend(c2); investigate(c2, L, a); }
-    else if (kind === "close") { spend(c2); closeCase(c2, L, a, b2.how, b2.guess); }
+    else if (kind === "close") { closeCase(c2, L, a, b2.how, b2.guess); }
   });
 }
 
@@ -40,7 +40,7 @@ export function lifeUi(game, kind, a, b2) {
 export function v12Act(game, kind, a, b2) {
   const { v12Act, commit, spend, endWar } = game;
   commit((c2, L) => {
-    if (kind === "sim") { c2.simMode = a; return; }
+    if (kind === "sim") { c2.simMode = a; return; } if (kind === "story") { setStory(c2, a); return; }
     spend(c2);
     if (kind === "plan") planAct(c2, L, a, b2);
     else if (kind === "reform") instReform(c2, L, c2.village, a, b2);
@@ -62,7 +62,7 @@ export function v11Act(game, kind, a, b2) {
     else if (kind === "relief") { spend(c2); disasterRelief(c2, L, a, "help"); }
     else if (kind === "peace") { spend(c2); vendettaEnd(c2, L, a, "price", b2); }
     else if (kind === "visit") { spend(c2); placeVisit(c2, L, a); }
-    else if (kind === "reopen") { const cs = (c2.cases || []).find((x) => x.id === a && x.cold); if (!cs) return; spend(c2); cs.cold = null; cs.reopened = c2.year; caseBoard(cs); P(L, "You took the file on " + cs.t.toLowerCase() + " back out of the basement.", "n"); investigate(c2, L, a); }
+    else if (kind === "reopen") { const cs = (c2.cases || []).find((x) => x.id === a && x.cold); if (!cs) return; spend(c2); cs.cold = null; cs.reopened = c2.year; investigate(c2, L, a); }
   });
 }
 
@@ -115,11 +115,11 @@ export function warRoomAct(game, kind, a, b2) {
       let need = -d; const others = Object.keys(R.alloc).filter((k) => k !== a).sort((x, y) => (d > 0 ? R.alloc[y] - R.alloc[x] : R.alloc[x] - R.alloc[y]));
       for (const k of others) { if (!need) break; const room = d > 0 ? R.alloc[k] : 40 - R.alloc[k]; const take = Math.min(Math.abs(need), room); R.alloc[k] += need < 0 ? -take : take; need += need < 0 ? take : -take; }
     }
-    else if (kind === "priority" && boss) { R.priority = a; P(L, a ? "National priority: " + PRIORITIES[a].n.toLowerCase() + ". " + PRIORITIES[a].d : "No national priority. The country goes on as it was.", "n"); }
-    else if (kind === "doctrine" && boss) { R.doctrine = a; P(L, "The armies adopt " + DOCTRINES_WAR[a].n.toLowerCase() + " as doctrine.", "n"); }
+    else if (kind === "priority" && boss) { R.priority = a; P(L, a ? "Your country puts something first from now on: " + PRIORITIES[a].n.toLowerCase() + ". " + PRIORITIES[a].d : "Your country puts nothing first anymore, and goes on as it was.", "n"); }
+    else if (kind === "doctrine" && boss) { R.doctrine = a; P(L, "Your armies fight in a new way now: " + DOCTRINES_WAR[a].n.toLowerCase() + ".", "n"); }
     else if (kind === "op" && boss) opStart(c2, L, a);
     else if (kind === "asset") { const A = ASSETS.find((x) => x.id === a); if (A && (A.id !== "strike" || boss)) useAsset(c2, L, a, b2); }
-    else if (kind === "spies") { R.spyMonth = R.month + "/" + c2.year; if (roll(80)) { R.intel = cl(R.intel + 12); P(L, "The agents came back. You know more about what is across the line than you did.", "g"); } else P(L, "One of the agents did not come back, and the others learned nothing worth the loss.", "b"); }
+    else if (kind === "spies") { R.spyMonth = R.month + "/" + c2.year; if (roll(80)) { R.intel = cl(R.intel + 12); P(L, "The agents came back, and you know more about the enemy's army than before.", "g"); } else P(L, "One of the agents did not come back, and the others found out nothing useful.", "b"); }
     else if (kind === "peace" && boss) { const ok = peaceTable(c2, L, a, b2 || []); if (ok && c2.war && !liveFoes(c2.war).length) endWar(c2, L); }
     else if (kind === "role") { if (R.part === R.month) return; roomRole(c2, L, a, b2); }
     else if (kind === "council" && boss) councilDecide(c2, L, a);
@@ -232,69 +232,8 @@ export function softEl(game, vid) {
   );
 }
 
-/* one file, four ways in: what is on record, how they have lived, what the
-   Chronicle says about them, and what they might be hiding */
-export function fileBody(game, f) {
-  const { fileBody, setFileTab, fileTab, accent, c, v11Act } = game;
-  const tabs = [["file", "File"], ["life", "Life" + (f.life && f.life.length ? " " + f.life.length : "")], ["memory", "Memory" + (f.memory && f.memory.length ? " " + f.memory.length : "")], ["record", "Record" + (f.record && f.record.length ? " " + f.record.length : "")], ["agenda", "Agenda"]].concat(f.plan ? [["plan", "Plan"]] : []);
-  const RS = { confirmed: T.good, suspected: T.gold, classified: T.dim };
-  const Ln = ({ k, v, i2 }) => (
-    <div className="flex gap-2 py-1" style={{ borderTop: i2 ? "1px solid rgba(255,255,255,.04)" : "none" }}>
-      <span style={{ color: T.dim, fontSize: 12, letterSpacing: ".08em", minWidth: 92, flexShrink: 0 }}>{String(k).toUpperCase()}</span>
-      <span style={{ color: T.text, fontFamily: SERIF, fontSize: 12, lineHeight: 1.4 }}>{v}</span>
-    </div>
-  );
-  return (
-    <>
-      <div className="flex gap-1 mb-2 flex-wrap">
-        {tabs.map(([k2, n2]) => <button key={k2} onClick={() => setFileTab(k2)} style={{ background: fileTab === k2 ? accent : "transparent", color: fileTab === k2 ? ON() : T.dim, border: "1px solid " + (fileTab === k2 ? accent : T.line), borderRadius: 6, padding: "1px 9px", fontSize: 12, fontWeight: 700 }}>{n2}</button>)}
-      </div>
-      {fileTab === "file" && f.lines.map((l, i2) => <Ln key={i2} k={l.k} v={l.v} i2={i2} />)}
-      {fileTab === "life" && (!(f.life || []).length ? <div style={{ color: T.dim, fontFamily: SERIF, fontSize: 12 }}>Nothing about their private life has reached anybody who writes things down.</div> : f.life.map((l, i2) => <Ln key={i2} k={l.k} v={l.v} i2={i2} />))}
-      {fileTab === "memory" && (
-        <>
-          {!(f.memory || []).length && <div style={{ color: T.dim, fontFamily: SERIF, fontSize: 12 }}>They have no particular memory of you or your family. That can change in an afternoon.</div>}
-          {(f.memory || []).map((m2, i2) => <div key={i2} className="flex gap-2 py-0.5"><span style={{ color: m2.w > 0 ? T.good : m2.w < 0 ? T.blood : T.dim, width: 12, flexShrink: 0 }}>{m2.w > 0 ? "+" : m2.w < 0 ? "−" : "·"}</span><span style={{ color: T.text, fontFamily: SERIF, fontSize: 12.5 }}>“{m2.t}.” <span style={{ color: T.dim, fontSize: 12 }}>{m2.y}{m2.by && m2.by !== c.name ? " · your " + (relOf(c, m2.by) || "family") : ""}</span></span></div>)}
-          {f.grudge && !f.grudge.settled && <div style={{ color: T.blood, fontSize: 12, marginTop: 6 }} className="font-bold">GRUDGE {f.grudge.lvl}/10 · {f.grudge.age} years · forgiveness {f.grudge.forgive.toLowerCase()}</div>}
-          {f.trust && <div style={{ color: f.trust.v >= 62 ? T.good : f.trust.v < 45 ? T.blood : T.soft, fontSize: 12, marginTop: 6 }} className="font-bold">TRUST {f.trust.v} · {f.trust.word.toUpperCase()}</div>}
-          {f.decisions && f.decisions.list.length > 0 && (
-            <>
-              <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".18em", marginTop: 8 }} className="font-bold">DECISIONS · accepted {f.decisions.accepted} · rejected {f.decisions.rejected} · compromised {f.decisions.compromised}</div>
-              {f.decisions.list.slice().reverse().slice(0, 8).map((d2, i2) => <div key={i2} style={{ color: T.soft, fontFamily: SERIF, fontSize: 12 }}>{d2.y}: {d2.t}.</div>)}
-            </>
-          )}
-        </>
-      )}
-      {fileTab === "record" && (
-        <>
-          {f.death && (
-            <div className="mb-2 grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))" }}>
-              {[["PEOPLE SAY", f.death.pub], ["OFFICIALLY", f.death.off], ["ACTUALLY", f.death.act], ["LATER", f.death.later || "Too soon to say."]].map(([h2, t2]) => <div key={h2}><div style={{ color: T.dim, fontSize: 12, letterSpacing: ".16em" }} className="font-bold">{h2}</div><div style={{ color: T.soft, fontFamily: SERIF, fontSize: 12 }}>{t2}</div></div>)}
-            </div>
-          )}
-          {!(f.record || []).length && <div style={{ color: T.dim, fontFamily: SERIF, fontSize: 12 }}>Nothing about them has happened during your life that the Chronicle would mention.</div>}
-          {(f.record || []).map((x) => <div key={x.id} style={{ fontFamily: SERIF, fontSize: 12, color: T.soft }} className="mb-1"><span style={{ color: T.dim, fontSize: 12 }}>{x.y} AH</span> {x.txt}</div>)}
-        </>
-      )}
-      {fileTab === "plan" && f.plan && (
-        <div className="sl-file-plan">
-          {[["Trying to", f.plan.t + " (" + f.plan.prog + "%, " + planTraj(f.plan) + ")"], ["Long-term", f.plan.long || "—"], ["Fear", f.plan.fear || "—"], ["Values", joinList(f.plan.v) + ", " + (TEMPER_LINE[f.plan.tm] || "")], ["Trusts", f.plan.trusts.length ? joinList(f.plan.trusts) : "nobody much"], ["Rival", f.plan.rival || "nobody in particular"], ["Legacy", f.plan.legacy || "Not decided yet"], ["Trust in you", f.trust ? f.trust.v + " · " + f.trust.word : "—"]].map(([k2, v2], i2) => <Ln key={k2} k={k2} v={v2} i2={i2} />)}
-          {(f.plan.hist || []).slice().reverse().map((h2, i2) => <div key={i2} style={{ color: T.soft, fontFamily: SERIF, fontSize: 12 }}><span style={{ color: T.dim, fontSize: 12 }}>{h2.y}</span> {h2.t}</div>)}
-        </div>
-      )}
-      {fileTab === "agenda" && (
-        f.agenda ? (
-          <>
-            <span style={{ color: RS[f.agenda.s] || T.dim, fontSize: 12, letterSpacing: ".2em", border: "1px solid " + (RS[f.agenda.s] || T.line), borderRadius: 3, padding: "1px 5px" }} className="font-bold">{(RUMOUR_STATUS[f.agenda.s] || "CLASSIFIED")}</span>
-            <div style={{ color: T.text, fontFamily: SERIF, fontSize: 12.5, marginTop: 4 }}>{f.agenda.t}</div>
-            {f.agendaOpen && f.agenda.s !== "confirmed" && <Row label="Watch them" sub="A season of paying attention." right="Watch" onClick={() => v11Act("watch", f.agendaId)} disabled={c.actions < 1} />}
-            {f.agendaOpen && f.agenda.s === "confirmed" && <Row label="Expose them" sub="Make it public." right="Expose" onClick={() => v11Act("expose", f.agendaId)} disabled={c.actions < 1} tone={T.blood} />}
-          </>
-        ) : <div style={{ color: T.dim, fontFamily: SERIF, fontSize: 12 }}>Nothing anybody has noticed. Everybody wants something.</div>
-      )}
-    </>
-  );
-}
+/* what is written down about somebody (modals/personFile.jsx). short: the page around it already says how you stand with them */
+export function fileBody(game, f, short) { return <PersonFile game={game} f={f} short={short} />; }
 
 /* you go into the battle yourself: the War Room drops into the fight */
 export function fightFront(game, key) {

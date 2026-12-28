@@ -1,34 +1,41 @@
 /* modals/missions */
+import { Mug } from "./person.jsx";
+import { orgNow } from "../world/figures.js";
 import { offerOf, targetById } from "../systems/contract.js";
 import { lvlOf } from "../world/calendar.js";
 import { Coming } from "./squad.jsx";
 import { BeastPicture } from "../ui/fxStage.jsx";
 import React from "react";
-import { SERIF, T } from "../core/theme.js";
-import { BEASTS, VILLAGES } from "../data/villages.js";
+import { SERIF, T, readable } from "../core/theme.js";
+import { BEASTS, VILLAGES, tailed } from "../data/villages.js";
 import { NAMED, TT, eraOf, rankLabel } from "../data/shinobi.js";
-import { ORGS, TERROR, hasDestructive, namedVillage } from "../world/named.js";
-import { boardLine } from "../data/lore.js";
+import { TERROR, hasDestructive, namedVillage } from "../world/named.js";
+import { CRIME_LINE, RISK, boardLine } from "../data/lore.js";
 import { askedOf } from "../systems/cases.js";
 import { startAsked } from "../actions/missions.js";
 import { dangerLine } from "../actions/battle.js";
 import { SEV_COL, situationOf } from "../world/memory.js";
-import { namedTitle, villageExists } from "../world/kagelines.js";
+import { saidOf, namedTitle, villageExists } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { vName2, there, ledBy } from "../world/incidents.js";
-import { ANBU_OPS } from "../data/changelog.js";
+import { SecretWork } from "./ops.jsx";
+import { PlacePicture } from "../ui/places.jsx";
+import { Figure } from "../ui/look.jsx";
+import { lookOfLife } from "../ui/figures.js";
+import { maskOf } from "../ui/decisionPic.jsx";
+import { everybody } from "../systems/people.js";
 import { P, STAT_KEYS, cl, money } from "../core/helpers.js";
-import { beastWhere, tailsWord } from "../powers/eyes.js";
-import { patrolEnc, patrolOdds } from "../adventure/patrol.js";
+import { beastWhere } from "../powers/eyes.js";
+import { patrolEnc, patrolOdds, patrolSum } from "../adventure/patrol.js";
 import { STRIKE_HOW, akPartnerUp, stNamed, stageLvl, strikeAlive, strikeEscorts, strikeGroups, strikeTargets } from "../adventure/strikes.js";
 import { CANON_MISSIONS, RANK_MIN, missionOpen } from "../data/missions.js";
 import { Bar, ON, glass } from "../ui/art.jsx";
-import { Modal, Row } from "../ui/pieces.jsx";
+import { Modal, Row, Lbl } from "../ui/pieces.jsx";
 import { grade } from "../core/grades.js";
 import { Annexed } from "../ui/annexed.jsx";
 
 export function missionModal(game) {
-  const { modal, c, accent, setModal, startCanonMission, startMission, startCrime, ATROCITIES, atrocity } = game;
+  const { modal, c, accent, setModal, startCanonMission, startMission, startCrime } = game;
   return (modal === "mission" && (
     <Modal title={c.rogue ? "CONTRACTS" : "MISSION BOARD"} accent={accent} onClose={() => setModal(null)}>
       <Coming game={game} />
@@ -37,9 +44,9 @@ export function missionModal(game) {
         if (!open2.length) return null;
         return (
           <>
-            <div style={{ color: T.gold, letterSpacing: ".22em", fontSize: 12 }} className="mb-1 font-bold">ASSIGNED BY NAME</div>
-            <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">
-              The Kage's office asked for you specifically. These run in stages and the last stage has a name on it.
+            <Lbl c={T.gold}>Assigned to You</Lbl>
+            <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mb-2">
+              The Kage's office has asked for you. These missions have several stages, and in the last one you meet somebody well known.
             </div>
             {open2.map((m) => {
               const locked = c.rank < (RANK_MIN[m.rank] || 2);
@@ -52,7 +59,7 @@ export function missionModal(game) {
                   tone={locked ? null : m.rank === "S" ? T.blood : T.gold} />
               );
             })}
-            <div style={{ color: T.dim, letterSpacing: ".22em", fontSize: 12 }} className="mt-4 mb-1 font-bold">STANDING BOARD</div>
+            <Lbl>Standing Board</Lbl>
           </>
         );
       })()}
@@ -63,20 +70,8 @@ export function missionModal(game) {
         const locked = c.rank < req;
         return <Row key={k} label={eraOf(c).hideVillages ? k + "-rank contract" : k + "-rank mission"} sub={locked ? "Requires " + rankLabel(c, req) : boardLine(k) + dangerLine(c, k)} right={locked ? "Locked" : "Take it"} onClick={() => startMission(k)} disabled={locked} />;
       })}
-      {c.rogue && ["Low", "Mid", "High"].map((k) => <Row key={k} label={k + "-risk contract"} sub="No backup, no extraction, no questions." right="Go" onClick={() => startCrime(k)} />)}
-      {c.rogue && (
-        <>
-          <div style={{ color: T.blood, letterSpacing: ".22em", fontSize: 12 }} className="mt-4 mb-1 font-bold">THE OTHER WORK</div>
-          <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">
-            Nobody contracts this out. You do it because it moves something, and the Bingo Book entry gets longer either way. ◆ marks the ones that cost you something other than health.
-          </div>
-          {ATROCITIES.map((a) => (
-            <Row key={a.id} label={a.n + (a.dark ? " ◆" : "")} sub={a.d}
-              right={a.pay[1] ? "+" + a.inf + " infamy" : "+" + a.inf + " infamy"}
-              onClick={() => atrocity(a.id)} disabled={c.actions < 1} tone={a.dark ? T.blood : null} />
-          ))}
-        </>
-      )}
+      {c.rogue && ["Low", "Mid", "High"].map((k) => <Row key={k} label={RISK[k]} sub={CRIME_LINE[k]} right="Take it" onClick={() => startCrime(k)} />)}
+      {c.rogue && <SecretWork game={game} />}
     </Modal>
   ));
 }
@@ -85,10 +80,10 @@ export function huntModal(game) {
   const { modal, accent, setModal, c, huntBeast } = game;
   return (modal === "hunt" && (
     <Modal wide title="TAILED BEASTS" accent={accent} onClose={() => setModal(null)}>
-      <p style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-3">Find one and beat it in a fight, and you can hold it for a while. Where it is sealed after that is up to you.</p>
+      <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">You have to find one and beat it in a fight. Then you can hold it for a while. Where it is sealed after that is up to you.</p>
       <div className="bn-grid">{BEASTS.map((b) => {
         const w = beastWhere(c, b), held = w.k === "yours", gone = w.k === "statue", off = held || gone;
-        return <button key={b.id} className="bn" data-beast={b.id} disabled={off} onClick={() => huntBeast(b.id)} style={{ background: T.panel, border: "1px solid " + (held ? T.gold : T.line), color: T.text, opacity: gone ? 0.5 : 1 }}><BeastPicture id={b.id} h={132} /><b style={{ fontFamily: SERIF }}>{tailsWord(b.tails)} {"\u00b7"} {b.name}</b><span style={{ color: T.soft }}>{b.t.replace(/^./, (x) => x.toUpperCase())}.</span><em style={{ color: held ? T.gold : gone ? T.dim : T.blood }}>{held ? "Already yours" : gone ? "In the Akatsuki's statue. Nobody is getting it back" : w.t}</em></button>;
+        return <button key={b.id} className="bn" data-beast={b.id} disabled={off} onClick={() => huntBeast(b.id)} style={{ background: T.panel, border: "1px solid " + (held ? T.gold : T.line), color: T.text, opacity: gone ? 0.5 : 1 }}><BeastPicture id={b.id} h={132} /><b style={{ fontFamily: SERIF }}>{tailed(b.tails)} {"\u00b7"} {b.name}</b><span style={{ color: T.soft }}>{b.t.replace(/^./, (x) => x.toUpperCase())}.</span><em style={{ color: held ? T.gold : gone ? T.dim : T.blood }}>{held ? "Already yours" : gone ? "Sealed in the Akatsuki's statue" : w.t}</em></button>;
       })}</div>
     </Modal>
   ));
@@ -98,11 +93,11 @@ export function akhuntModal(game) {
   const { modal, setModal, c, akHunt } = game;
   return (modal === "akhunt" && (
     <Modal title="HUNT A JINCHURIKI" accent={T.epic} onClose={() => setModal("akatsuki")}>
-      <p style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-3">Pick the beast. The file says where it is and who is carrying it.</p>
+      <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">Pick the beast. The file says where it is and who is carrying it.</p>
       {BEASTS.map((b) => {
         const w = beastWhere(c, b);
         const off = w.k === "statue" || w.k === "yours";
-        return <Row key={b.id} label={tailsWord(b.tails) + " \u00b7 " + b.name} sub={w.k === "statue" ? "Already in the statue." : w.k === "yours" ? "Inside you. The organisation has noticed." : w.t}
+        return <Row key={b.id} label={tailed(b.tails) + " \u00b7 " + b.name} sub={w.k === "statue" ? "Already in the statue." : w.k === "yours" ? "Inside you. The organization has noticed." : w.t}
           right={w.k === "statue" ? "Sealed" : w.k === "yours" ? "Yours" : "Hunt"} onClick={() => akHunt(b.id)} disabled={off || c.actions < 1} tone={off ? null : T.blood} />;
       })}
     </Modal>
@@ -110,36 +105,30 @@ export function akhuntModal(game) {
 }
 
 export function anbuModal(game) {
-  const { modal, c, setModal, leaveAnbu, anbuCapt, anbuComm, anbuPromote, anbuOp } = game;
+  const { modal, c, setModal, leaveAnbu, anbuCapt, anbuComm, anbuPromote } = game;
   return (modal === "anbu" && c.anbu && (
     <Modal wide title={TT(c, "anbuName").toUpperCase() + " \u00b7 OPERATIVE " + c.anbu.code.toUpperCase()} accent={T.epic} onClose={() => setModal(null)}>
-      <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 8 }} className="p-3 mb-3">
-        <div className="flex justify-between items-baseline">
-          <div>
-            <div className="text-lg font-bold" style={{ color: T.epic }}>{c.anbu.code}{c.anbu.alias ? <span style={{ color: T.dim, fontWeight: 500, fontSize: 13 }}>, {c.anbu.alias}</span> : null}</div>
-            <div style={{ color: T.dim }} className="text-xs">Squad {c.anbu.squad} · {c.anbu.commander ? "Commander" : c.anbu.captain ? "Squad Captain" : "Operative"} · sworn in at {c.anbu.joined != null ? c.anbu.joined : c.age}</div>
-          </div>
-          <div className="text-right"><div style={{ color: T.gold }} className="text-sm font-bold">{c.anbu.missions}</div><div style={{ color: T.dim }} className="text-xs">operations</div></div>
-        </div>
-        <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mt-2">Nothing here is filed under your own name. Nothing here counts toward your public record either.</div>
-      </div>
-      <Row label={"Hand back the mask"} sub={"Leave " + TT(c, "anbuName") + " for good. You keep what you learned and lose what it got you."} right="Retire" onClick={() => leaveAnbu("choice")} />
+      <div className="pr-pic"><PlacePicture place="village" /></div>
+      <section className="an-me" style={{ background: T.panel2, border: "1px solid " + T.line }}>
+        <span aria-hidden style={{ border: "1px solid " + T.line }}><Figure look={{ ...lookOfLife(c), mask: maskOf(c.anbu.code) }} w={74} h={82} crop="bust" still /></span>
+        <div><h3 style={{ fontFamily: SERIF, color: T.text }}>{c.anbu.code}{c.anbu.alias ? <i style={{ color: T.soft }}>, who is called {c.anbu.alias}</i> : null}</h3>
+          <p style={{ color: T.soft }}>{c.anbu.commander ? "You command ANBU." : c.anbu.captain ? "You lead Squad " + c.anbu.squad + "." : "You belong to Squad " + c.anbu.squad + "."} You have worn the mask since you were {c.anbu.joined != null ? c.anbu.joined : c.age}{c.anbu.missions ? ", on " + c.anbu.missions + (c.anbu.missions === 1 ? " mission" : " missions") : ""}.</p>
+          <p style={{ color: T.dim }}>Nothing that you do here is written down under your name, so it does not make you better known.</p></div>
+      </section>
       {(anbuCapt || anbuComm) && (
         <>
-          <div style={{ color: T.gold, letterSpacing: ".2em", fontSize: 12 }} className="mb-2 font-bold">PROMOTION AVAILABLE</div>
-          {anbuCapt && <Row label="Take command of your squad" sub="Four masks answering to yours." right="Captain" onClick={() => anbuPromote("captain")} tone={T.gold} />}
-          {anbuComm && <Row label={"Take command of " + TT(c, "anbuName")} sub={"Every black operation in the village crosses your desk. You are " + c.age + "."} right="Commander" onClick={() => anbuPromote("commander")} tone={T.gold} />}
+          <Lbl c={T.gold}>Promotion Available</Lbl>
+          {anbuCapt && <Row label="Take command of your squad" sub="Four members of ANBU take orders from you." right="Captain" onClick={() => anbuPromote("captain")} tone={T.gold} />}
+          {anbuComm && <Row label={"Take command of " + TT(c, "anbuName")} sub={"You decide about every secret operation of the village. You are " + c.age + "."} right="Commander" onClick={() => anbuPromote("commander")} tone={T.gold} />}
         </>
       )}
-      <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mt-3 mb-2 font-bold">OPEN OPERATIONS</div>
-      {ANBU_OPS.map((op) => (
-        <Row key={op.id} label={op.n + (op.dark ? " \u25c6" : "")} sub={op.d} right={money(op.pay[0]) + "+"} onClick={() => anbuOp(op)} tone={op.dark ? T.blood + "55" : null} />
-      ))}
-      <div style={{ color: T.dim }} className="text-xs mt-2">◆ marks work that costs you something other than chakra.</div>
-      <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-2 font-bold">PROGRESSION</div>
-      <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs">
-        Squad Captain at 3 operations and power B. Commander at 8 operations and power A. Both are reachable before you are fourteen if you were recruited early enough. It has been done.
+      <SecretWork game={game} />
+      <Lbl>Progression</Lbl>
+      <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }}>
+        You become a Squad Captain after 3 missions with power B, and Commander after 8 missions with power A. A few people have done that before they were fourteen.
       </div>
+      <Lbl>Leaving</Lbl>
+      <Row sure="You cannot take the mask up again." label={"Hand back the mask"} sub={"Leave " + TT(c, "anbuName") + " for good. You keep what you have learned, and lose your rank and your pay in ANBU."} right="Retire" onClick={() => leaveAnbu("choice")} />
     </Modal>
   ));
 }
@@ -147,82 +136,71 @@ export function anbuModal(game) {
 export function boardModal(game) {
   const { modal, c, setModal, goTo, whyEl } = game;
   return (modal === "board" && (() => {
-    const items = situationOf(c);
-    const SC = SEV_COL(T);
-    return (
-      <Modal wide title={"ONGOING: " + items.length} accent={T.blood} onClose={() => setModal(null)}>
-        <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-3">Everything that is still happening, worst first. Press one to go to it.</p>
-        {!items.length && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">Nothing. A quiet year. Enjoy it; they do not last.</div>}
-        <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
-          {items.map((it) => (
-            <div key={it.k} style={{ background: T.panel2, border: "1px solid " + SC[it.sev] + "55", borderLeft: "4px solid " + SC[it.sev], borderRadius: 10 }} className="p-3 sl-board-card">
-              <button onClick={() => goTo(it.go)} className="w-full text-left">
-                <div className="flex items-center gap-2"><span className="sl-live" style={{ width: 8, height: 8, borderRadius: 99, background: SC[it.sev], flexShrink: 0 }} /><span style={{ color: SC[it.sev], fontSize: 12, letterSpacing: ".14em", fontWeight: 800 }}>{it.title}</span></div>
-                {it.lines.map((l, i) => <div key={i} style={{ color: T.soft, fontFamily: SERIF, fontSize: 12.5, marginTop: 3 }}>{l}</div>)}
-                <div style={{ color: T.text, fontSize: 12, fontWeight: 700, marginTop: 5 }}>{it.status} {"→"}</div>
-              </button>
-              {it.why && whyEl("board" + it.k, it.why)}
-            </div>
-          ))}
+    const items = situationOf(c), SC = SEV_COL(T), mine = items.filter((it) => !it.fyi), rest = items.filter((it) => it.fyi);
+    const List = (l) => <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
+      {l.map((it) => (
+        <div key={it.k} data-matter={it.k} style={{ background: T.panel2, border: "1px solid " + SC[it.sev] + "55", borderLeft: "4px solid " + SC[it.sev], borderRadius: 10 }} className="p-3 sl-board-card">
+          <button onClick={() => goTo(it.go)} className="w-full text-left">
+            <div className="flex items-center gap-2"><span className="sl-live" style={{ width: 8, height: 8, borderRadius: 99, background: SC[it.sev], flexShrink: 0 }} /><span style={{ color: readable(SC[it.sev]), fontSize: 12, fontWeight: 800 }}>{it.title}</span></div>
+            {it.lines.map((l2, i) => <div key={i} style={{ color: T.soft, fontSize: 14, marginTop: 3, lineHeight: 1.45 }}>{l2}</div>)}
+            <div style={{ color: T.text, fontSize: 12, fontWeight: 700, marginTop: 5 }}>{it.status}</div>
+          </button>
+          {it.why && whyEl("board" + it.k, it.why)}
         </div>
+      ))}
+    </div>;
+    return (
+      <Modal wide title="ONGOING MATTERS" accent={T.blood} onClose={() => setModal(null)}>
+        {!items.length && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }}>Nothing is waiting for you this year.</div>}
+        {mine.length > 0 && <><Lbl>You can do something about it</Lbl>{List(mine)}</>}
+        {rest.length > 0 && <><Lbl>Elsewhere in the world</Lbl><p style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }} className="mb-2">There is nothing for you to decide here, but prices, roads and moods can change because of it.</p>{List(rest)}</>}
       </Modal>
     );
   })());
 }
 
-export function terrorModal(game) {
-  const { modal, setModal, c, terrorStrike } = game;
-  return (modal === "terror" && (
-    <Modal wide title="TERROR STRIKES" accent={T.blood} onClose={() => setModal(null)}>
-      <p style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-3">Pick the village, then pick what you take from it. Striking your own village makes you a missing-nin the moment you move.</p>
-      {VILLAGES.filter((v) => !c.razed.includes(v.name)).map((v) => (
-        <div key={v.id} style={{ background: T.panel, border: "1px solid " + T.line, borderRadius: 8 }} className="p-3 mb-2">
-          <div className="flex justify-between items-baseline mb-1">
-            <div className="text-sm font-bold">{v.name}{v.id === c.village ? " (yours)" : ""}</div>
-            <div style={{ color: T.blood }} className="text-xs font-bold">{c.vdamage[v.id] || 0}% damaged</div>
-          </div>
-          <Bar v={c.vdamage[v.id] || 0} max={100} col={T.blood} h={4} />
-          <div className="flex flex-wrap gap-1 mt-2">
-            {TERROR.map((tg) => {
-              const blocked = tg.fire && !hasDestructive(c);
-              return <button key={tg.id} onClick={() => terrorStrike(v.id, tg.id)} disabled={blocked}
-                title={tg.d}
-                style={{ background: T.panel2, border: "1px solid " + (blocked ? T.line : T.blood + "66"), color: blocked ? T.dim : T.text, opacity: blocked ? .45 : 1, borderRadius: 99, fontSize: 12 }}
-                className="px-2.5 py-1.5 font-semibold">{tg.n}{tg.fire ? " 🔥" : ""} +{tg.dmg}%</button>;
-            })}
-          </div>
-        </div>
-      ))}
-    </Modal>
-  ));
+/* attacks on a village without taking it. Everything that a line promises is done in systems/downfall.js */
+function Attack({ game }) {
+  const { c, terrorStrike } = game, l = VILLAGES.filter((v) => there(c, v.id) && !c.razed.includes(v.name)), [vid, pick] = React.useState((l.find((v) => v.id === c.village) || l[0] || {}).id), v = l.find((q) => q.id === vid), hit = c.vdamage[vid] || 0, who = v ? Object.values(everybody(c)).filter((x) => x.alive && !x.id && !x.line && !x.court && (x.vid || c.village) === vid && x.p && !x.p.st && (x.p.rank || 0) >= 2) : [];
+  if (!v) return <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }}>There is no village left that you could attack.</p>;
+  return (
+    <>
+      <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">You go in at night and do one thing. The village still stands afterward, but it is weaker when somebody attacks it openly.{c.rogue ? "" : " If you do this to your own village, you are a missing-nin from then on."}</p>
+      <div className="flex flex-wrap gap-1.5 mb-3">{l.map((q) => <button key={q.id} type="button" data-on={q.id === vid ? 1 : 0} aria-pressed={q.id === vid} onClick={() => pick(q.id)} className="jc-chip" style={{ background: q.id === vid ? T.blood + "33" : T.panel2, borderColor: q.id === vid ? T.blood : T.line, color: T.text }}>{q.name}{q.id === c.village ? " (yours)" : ""}{c.vdamage[q.id] ? " · " + c.vdamage[q.id] : ""}</button>)}</div>
+      <div className="flex justify-between items-baseline mb-1"><b style={{ fontFamily: SERIF, fontSize: 18 }}>{v.name}</b><span style={{ color: T.soft, fontSize: 13 }}>Damage {hit} of 100</span></div><Bar v={hit} max={100} col={T.blood} h={5} />
+      {who.length > 0 && <p style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }} className="mt-2">You know {who.length === 1 ? "somebody who serves" : who.length + " people who serve"} there: {joinList(who.slice(0, 4).map((x) => x.n))}{who.length > 4 ? " and others" : ""}. One of them may be on guard.</p>}
+      <div className="mt-3">{TERROR.map((tg) => { const no = tg.fire && !hasDestructive(c); return <Row key={tg.id} label={tg.n} sub={tg.d + (no ? " You would need a release that burns or explodes." : "")} right={"Damage +" + tg.dmg} disabled={no || c.actions < 1} onClick={() => terrorStrike(v.id, tg.id)} tone={no ? null : T.blood + "66"} />; })}</div>
+    </>
+  );
 }
+export function terrorModal(game) { const { modal, setModal } = game; return modal === "terror" && <Modal wide title="ATTACK A VILLAGE" accent={T.blood} onClose={() => setModal(null)}><Attack game={game} /></Modal>; }
 
 export function bountyModal(game) {
   const { modal, c, accent, setModal, pw, huntBounty, huntOrg } = game;
   return (modal === "bounty" && (() => {
-    const org = ORGS[c.era];
+    const org = orgNow(c);
     return (
       <Modal wide title="BOUNTY BOARD" accent={accent} onClose={() => setModal(null)}>
-        <p style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-3">
-          Missing-nin worth money to somebody. {c.rogue ? "You are on a board like this one yourself." : "Collecting raises your standing as well as your purse."} Your power: {grade(pw)}.
+        <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">
+          These people have left their villages and are wanted. Bring them in, dead or alive, and you are paid. {c.rogue ? "You are on a board like this one yourself." : "It also improves your standing."} Your strength is {grade(pw)}.
         </p>
-        <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="mb-2 font-bold">OPEN BOUNTIES</div>
-        {c.bounties.length === 0 && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-3">The board is empty this year. Advance the year and new names go on it.</div>}
+        <Lbl>Open Bounties</Lbl>
+        {c.bounties.length === 0 && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">Nobody is on the board this year.</div>}
         {c.bounties.map((b, i) => (
-          <Row key={i} label={b.name + " · " + b.rank + "-rank"} sub={"Formerly of " + b.from + " · level " + grade(b.lvl)}
+          <Row key={i} art={<Mug c={c} n={b.name} h={{ rogue: 1, age: b.age, g: b.g, vid: b.vid }} size={48} />} label={b.name + ", " + b.rank + "-rank"} sub={(b.why || "Once of " + b.from + ".") + (b.who ? " You know each other." : "") + " Strength " + grade(b.lvl) + "."}
             right={money(b.pay)} onClick={() => huntBounty(i)} tone={b.lvl > pw + 15 ? T.blood + "55" : null} />
         ))}
         {org && (
           <>
-            <div style={{ color: T.blood, letterSpacing: ".2em", fontSize: 12 }} className="mt-4 mb-1 font-bold">{org.n.toUpperCase()}</div>
-            <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">
-              {c.akatsuki ? "You wear the same cloak. Hunting your own is how people leave." : "They travel in pairs and nobody has managed to bring one in alive."}
+            <Lbl c={T.blood}>{org.n}</Lbl>
+            <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mb-2">
+              {c.akatsuki ? "You are one of them. If you attack another member, you have left the group." : "They travel in pairs, and nobody has brought one of them in alive yet."}
             </div>
             {org.ids.filter((id) => !c.dead.includes(id)).map((id) => {
-              const nm = NAMED[id]; const done = false;
+              const nm = NAMED[id];
               const odds = cl(50 + (pw - lvlOf(c, id)) * 2.2, 3, 97);
-              return <Row key={id} label={nm.name + " · " + namedTitle(c, id)} sub={nm.desc} right={done ? "Killed" : "Lvl " + grade(lvlOf(c, id)) + " · ~" + Math.round(odds) + "%"}
-                onClick={() => huntOrg(id)} disabled={done} tone={odds < 25 ? T.blood + "55" : null} />;
+              return <Row key={id} art={<Mug c={c} n={nm.name} h={{ id }} size={48} />} label={nm.name + ", " + namedTitle(c, id)} sub={saidOf(c, id) + " You would win about " + (Math.round(odds) === 1 ? "once" : Math.round(odds) + " times") + " in 100."} right={"Power " + grade(lvlOf(c, id))}
+                onClick={() => huntOrg(id)} tone={odds < 25 ? T.blood + "55" : null} />;
             })}
           </>
         )}
@@ -241,20 +219,20 @@ export function canonmissionModal(game) {
     const who = last ? m.villain : st === m.beats.length - 2 && m.second ? m.second : null;
     return (
       <Modal wide title={(m.rank + "-RANK · " + m.t).toUpperCase()} accent={m.rank === "S" ? T.blood : T.gold} onClose={() => setModal(null)}>
-        <p style={{ fontFamily: SERIF, color: T.soft, lineHeight: 1.55 }} className="text-sm mb-3">{m.brief}</p>
+        <p style={{ color: T.soft, lineHeight: 1.55, fontSize: 14.5 }} className="mb-3">{m.brief}</p>
         <div className="flex gap-1.5 mb-3">
           {m.beats.map((_, i) => (
             <span key={i} style={{ flex: 1, height: 4, borderRadius: 99, background: i < st ? T.good : i === st ? (m.rank === "S" ? T.blood : T.gold) : T.line }} />
           ))}
         </div>
         <div style={{ ...glass(m.rank === "S" ? T.blood : T.gold) }} className="p-4 mb-3">
-          <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".22em" }} className="font-bold mb-1.5">STAGE {st + 1} OF {m.beats.length}</div>
+          <div style={{ color: T.dim, fontSize: 12 }} className="font-bold mb-1.5">Stage {st + 1} Of {m.beats.length}</div>
           <p style={{ fontFamily: SERIF, fontSize: 15, lineHeight: 1.5 }}>{m.beats[st]}</p>
           {who && NAMED[who] && (
             <div style={{ borderTop: "1px solid rgba(255,255,255,.08)", marginTop: 10, paddingTop: 10 }}>
-              <div style={{ color: T.blood, fontSize: 12, letterSpacing: ".2em" }} className="font-bold">ACROSS THE FIELD</div>
+              <div style={{ color: T.blood, fontSize: 12 }} className="font-bold">Across the Field</div>
               <div className="text-sm font-bold mt-0.5">{NAMED[who].name}: {NAMED[who].title}</div>
-              <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs">{NAMED[who].desc}</div>
+              <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }}>{saidOf(c, who)}</div>
               <div style={{ color: T.dim, fontSize: 12, marginTop: 4 }}>Level {grade(lvlOf(c, who))} against your {grade(pw)}.</div>
             </div>
           )}
@@ -280,8 +258,8 @@ export function patrolModal(game) {
         <div style={{ color: T.dim, fontSize: 12 }} className="mb-3">Along {p.where}</div>
         {!p.done && cur && cur.e && (
           <div className="sl-patrol-stop">
-            <div style={{ color: accent, fontSize: 12, letterSpacing: ".22em" }} className="font-bold mb-1">STOP {p.step + 1} OF {p.list.length}</div>
-            <p style={{ fontFamily: SERIF, color: T.soft }} className="text-sm mb-3">{cur.e.t(c, cur.it.x)}</p>
+            <div style={{ color: accent, fontSize: 12 }} className="font-bold mb-1">Stop {p.step + 1} Of {p.list.length}</div>
+            <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">{cur.e.t(c, cur.it.x)}</p>
             {cur.e.o.map((o, i) => (
               <Row key={i} label={o.n}
                 sub={o.d + (o.stat ? " " + statName(o.stat) + " " + grade(c.stats[o.stat]) + "." : o.fight ? " A fight." : "")}
@@ -292,16 +270,16 @@ export function patrolModal(game) {
         )}
         {p.done && (
           <div style={{ ...glass(accent) }} className="p-3.5 mb-3 sl-patrol-done">
-            <div style={{ color: accent, letterSpacing: ".22em", fontSize: 12 }} className="font-bold mb-1">PATROL DONE</div>
-            <div style={{ fontFamily: SERIF, color: T.soft, fontSize: 13 }}>
-              +{money(p.paid || 0)}{p.stand ? ", " + (p.stand > 0 ? "+" : "") + p.stand + " standing" : ""}, +1 Chakra, +1 Speed. {c.patrols ? "That is patrol number " + c.patrols + "." : ""}
+            <Lbl c={accent}>Patrol Done</Lbl>
+            <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>
+              {patrolSum(p)}{c.patrols > 1 ? " It was your patrol number " + c.patrols + "." : ""}
             </div>
             <button onClick={close} style={{ background: accent, color: ON(), borderRadius: 8 }} className="w-full py-2.5 mt-3 font-bold text-sm">Close</button>
           </div>
         )}
-        {p.log.length > 0 && <div style={{ color: T.dim, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mb-1.5 mt-2">SO FAR</div>}
+        {p.log.length > 0 && <Lbl>So Far</Lbl>}
         {p.log.map((x, i) => (
-          <div key={i} style={{ fontFamily: SERIF, fontSize: 12, color: x.k === "g" || x.k === "e" ? T.good : x.k === "b" ? T.bad : T.soft, borderLeft: "2px solid " + T.line, paddingLeft: 8 }} className="mb-1.5">{i + 1}. {x.t}</div>
+          <div key={i} style={{ fontSize: 14, color: x.k === "g" || x.k === "e" ? T.good : x.k === "b" ? T.bad : T.soft, borderLeft: "2px solid " + T.line, paddingLeft: 8, lineHeight: 1.45 }} className="mb-1.5">{i + 1}. {x.t}</div>
         ))}
       </Modal>
     );
@@ -322,18 +300,18 @@ export function strikeModal(game) {
       const title = sel.kind === "group" ? (g ? g.n : "") : NAMED[sel.key] ? NAMED[sel.key].name + (sel.kind === "crew" ? " and their people" : "") : "";
       return (
         <Modal wide title={"MARK: " + title.toUpperCase()} accent={T.blood} onClose={() => { setStrikeSel(null); setModal(null); }}>
-          {!live && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-3">That target is not there to go after any more.</div>}
+          {!live && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">You cannot go after this target anymore.</div>}
           {live && (
             <div style={{ ...glass(T.blood) }} className="p-3.5 mb-3 sl-strike-plan">
-              <div style={{ color: T.blood, fontSize: 12, letterSpacing: ".22em" }} className="font-bold mb-2">THE FIGHTS, IN ORDER</div>
+              <div style={{ color: T.blood, fontSize: 12 }} className="font-bold mb-2">The Fights, in Order</div>
               {stages.map((s, i) => (
                 <div key={i} className="flex justify-between gap-2 mb-1" style={{ fontSize: 12.5 }}>
                   <span style={{ color: T.text }}>{i + 1}. {stName(s)}{s.n ? <span style={{ color: T.dim }}> {"·"} {s.t}</span> : null}</span>
                   <b style={{ color: lvTone(stageLvl(s)), flexShrink: 0 }}>Lvl {stageLvl(s)}</b>
                 </div>
               ))}
-              <div style={{ color: T.dim, fontFamily: SERIF, fontSize: 12 }} className="mt-2">
-                One action a fight. Lose any one of them and it is over. Your power is {grade(pw)}.
+              <div style={{ color: T.dim, fontSize: 14, lineHeight: 1.45 }} className="mt-2">
+                Every fight takes one action. If you lose one of them, you have failed. Your power is {grade(pw)}.
               </div>
             </div>
           )}
@@ -343,7 +321,7 @@ export function strikeModal(game) {
               right={k === "partner" ? "Edge in every fight" : k === "ambush" ? "Edge or not" : "More infamy"}
               onClick={() => strikeGo(sel.kind, sel.key, k)} disabled={c.actions < 1 || !!(c.hit && !c.hit.done)} tone={T.blood} />
           ))}
-          {c.hit && !c.hit.done && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">You are already after {c.hit.label}. Finish that or call it off first.</div>}
+          {c.hit && !c.hit.done && <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mb-2">You are already after {c.hit.label}. Finish that or call it off first.</div>}
           <button onClick={() => setStrikeSel(null)} style={{ color: T.dim }} className="w-full text-xs mt-1 py-2">Back to the list</button>
         </Modal>
       );
@@ -354,16 +332,16 @@ export function strikeModal(game) {
     const groups = tab === "group" ? strikeGroups(c) : [];
     return (
       <Modal wide title="STRIKE" accent={T.blood} onClose={() => setModal(null)}>
-        <p style={{ color: T.soft, fontFamily: SERIF }} className="text-sm mb-3">
-          Pick who. Every target is a run of real fights, one action each, and the Bingo Book hears about all of it.
-          {c.akatsuki ? " Every strike you finish counts as a job for the organisation." : ""}
+        <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">
+          Choose somebody. For every target you have to win several fights, and each of them takes one action. Everybody will hear about it.
+          {c.akatsuki ? " Every strike you finish counts as a job for the organization." : ""}
         </p>
         <div className="flex gap-1.5 mb-3 overflow-x-auto sl-quick">
           {tabs.map(([k, n]) => {
             const on = tab === k;
             return (
               <button key={k} onClick={() => setStrikeTab(k)}
-                style={{ flexShrink: 0, background: on ? T.blood + "22" : "transparent", border: "1px solid " + (on ? T.blood : T.line), color: on ? T.blood : T.dim, borderRadius: 99, fontSize: 12, letterSpacing: ".1em" }}
+                style={{ flexShrink: 0, background: on ? T.blood + "22" : "transparent", border: "1px solid " + (on ? T.blood : T.line), color: on ? T.blood : T.dim, borderRadius: 99, fontSize: 12 }}
                 className="sl-card px-2.5 py-1 font-bold">{n}</button>
             );
           })}
@@ -373,7 +351,7 @@ export function strikeModal(game) {
           <Row key={id} label={NAMED[id].name}
             sub={namedTitle(c, id) + (namedVillage(id) && villageExists(c, namedVillage(id)) ? " · " + vName2(namedVillage(id)) : "") + " · " + odds(lvlOf(c, id))}
             right={"Lvl " + grade(lvlOf(c, id))} onClick={() => setStrikeSel({ kind: "person", key: id })} tone={lvTone(lvlOf(c, id))} />
-        )) : <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">Nobody worth the trouble is alive right now.</div>)}
+        )) : <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }}>Nobody worth the trouble is alive right now.</div>)}
         {tab === "crew" && (ids.length ? ids.map((id) => {
           const esc = strikeEscorts(c, id);
           return (
@@ -381,28 +359,28 @@ export function strikeModal(game) {
               sub={"With " + joinList(esc.map(stName)) + " · three fights, " + NAMED[id].name + " last"}
               right={"Lvl " + grade(lvlOf(c, id))} onClick={() => setStrikeSel({ kind: "crew", key: id })} tone={lvTone(Math.max(lvlOf(c, id), ...esc.map(stageLvl)))} />
           );
-        }) : <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">Nobody worth the trouble is alive right now.</div>)}
+        }) : <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }}>Nobody worth the trouble is alive right now.</div>)}
         {tab === "group" && (groups.length ? groups.map((g) => {
           const top = Math.max(...g.stages.map(stageLvl));
           return (
-            <Row key={g.key} label={g.n} sub={g.d + " " + g.stages.map(stName).join(" → ")}
+            <Row key={g.key} label={g.n} sub={g.d + " " + g.stages.map(stName).join(", ")}
               right={"Lvl " + top} onClick={() => setStrikeSel({ kind: "group", key: g.key })} tone={lvTone(top)} />
           );
-        }) : <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm">There is no group left worth going after.</div>)}
+        }) : <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }}>There is no group left that you could attack.</div>)}
         {tab === "village" && (
           <>
-            <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mb-2">
-              Two ways in. March on it and fight through the gate, their best and then their Kage to take it (power A). Or hit it once with a terror strike and leave.
+            <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mb-2">
+              There are two ways. You can take the village: then you have to beat the guards, their best fighters and the Kage, and need power A. Yours is {grade(pw)}. Or you attack once and leave.
             </div>
             {c.raid && <Row label={"Continue the assault on " + vName2(c.raid.vid)} sub={"Stage " + (c.raid.stage + 1) + " of 3"} right="Fight" onClick={() => setModal("raid")} tone={T.blood} />}
             {VILLAGES.filter((v) => there(c, v.id) && c.kages[v.id] && !c.destroyed.includes(v.name)).map((v) => (
               <Row key={v.id} label={"March on " + v.name}
                 sub={ledBy(c, v) + (v.id === c.village ? " (your old village)" : "")}
-                right="Invade" onClick={() => startRaid(v.id)} disabled={!!c.raid || pw < 70} tone={T.blood} />
+                right={pw < 70 ? "Needs power A" : "Invade"} onClick={() => startRaid(v.id)} disabled={!!c.raid || pw < 70} tone={T.blood} />
             ))}
             <Annexed c={c} />
-            {!VILLAGES.some((v) => villageExists(c, v.id)) && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-sm mb-2">There are no hidden villages yet. There are only clans.</div>}
-            <Row label="Hit a village once" sub="One fight, lasting damage that thins their defenders for when you do come for the Kage's office." right="Open" onClick={() => setModal("terror")} tone={T.blood + "88"} />
+            {!VILLAGES.some((v) => villageExists(c, v.id)) && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-2">There are no hidden villages yet. There are only clans.</div>}
+            <Row label="Hit a village once" sub="One fight. The village is weaker afterward, which helps you if you want to take it later." right="Open" onClick={() => setModal("terror")} tone={T.blood + "88"} />
           </>
         )}
       </Modal>
@@ -416,31 +394,31 @@ export function hitModal(game) {
     const H = c.hit;
     const s = H.stages[Math.min(H.i, H.stages.length - 1)];
     const close = () => { if (H.done) commit((c2) => { c2.hit = null; }); setModal(null); };
-    const edge = H.all ? (c.akatsuki ? c.akatsuki.partner + " is with you. You have the edge." : "You have the edge.")
-      : H.i === 0 && H.first > 0 ? "You have the jump on them."
-      : H.i === 0 && H.first < 0 ? "They saw you coming. This one starts against you."
+    const edge = H.all ? (c.akatsuki ? c.akatsuki.partner + " is with you, so you have the advantage." : "You have the advantage.")
+      : H.i === 0 && H.first > 0 ? "They have not seen you yet, so you attack first."
+      : H.i === 0 && H.first < 0 ? "They have seen you, so they attack first."
       : H.i > 0 ? "They know you are coming now." : "Even odds.";
     return (
       <Modal title={(H.kind === "group" ? "STRIKE: " : "MARKED: ") + H.label.toUpperCase()} accent={T.blood} onClose={close}>
         <div className="flex gap-2 mb-3">{H.stages.map((x, i) => <span key={i} style={{ flex: 1, height: 5, borderRadius: 99, background: i < H.i ? T.blood : T.line }} />)}</div>
         {!H.done && (
           <div className="sl-hit-live">
-            <div style={{ color: T.dim, fontSize: 12, letterSpacing: ".2em" }} className="font-bold mb-1">FIGHT {H.i + 1} OF {H.stages.length}</div>
+            <div style={{ color: T.dim, fontSize: 12 }} className="font-bold mb-1">Fight {H.i + 1} Of {H.stages.length}</div>
             <h2 className="text-lg font-bold">{s.n}</h2>
             <div style={{ color: T.dim, fontSize: 12 }} className="mb-2">{s.t} {"·"} Lvl {stageLvl(s)}</div>
-            <p style={{ fontFamily: SERIF, color: T.soft }} className="text-sm mb-4">{edge}</p>
+            <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-4">{edge}</p>
             <button onClick={hitFight} disabled={c.actions < 1} style={{ background: c.actions < 1 ? T.panel2 : T.blood, color: c.actions < 1 ? T.dim : ON(), borderRadius: 8 }} className="w-full py-3 font-bold">Fight</button>
-            {c.actions < 1 && <div style={{ color: T.dim, fontFamily: SERIF }} className="text-xs mt-2">No actions left this year. The mark holds through next year, and then the trail goes cold.</div>}
-            <button onClick={() => { commit((c2, L) => { if (c2.hit) P(L, "You called it off. " + c2.hit.tgt + " never knew how close it came.", "n"); c2.hit = null; }); setModal(null); }} style={{ color: T.dim }} className="w-full text-xs mt-2 py-2">Call it off</button>
+            {c.actions < 1 && <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mt-2">You have no actions left this year. You can still do it next year, and after that you lose the trail.</div>}
+            <button onClick={() => { commit((c2, L) => { if (c2.hit) P(L, "You called it off. " + c2.hit.tgt + " does not know that you were there.", "n"); c2.hit = null; }); setModal(null); }} style={{ color: T.dim }} className="w-full text-xs mt-2 py-2">Call it off</button>
           </div>
         )}
         {H.done && (
           <div className="sl-hit-done">
-            <div style={{ color: H.done === "won" ? T.gold : T.bad, letterSpacing: ".2em", fontSize: 12 }} className="font-bold mb-1">{H.done === "won" ? "IT IS DONE" : "IT FAILED"}</div>
-            <p style={{ fontFamily: SERIF, color: T.soft }} className="text-sm mb-4">
+            <Lbl c={H.done === "won" ? T.gold : T.bad}>{H.done === "won" ? "It Is Done" : "It Failed"}</Lbl>
+            <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-4">
               {H.done === "won"
-                ? ((H.beat || []).length > 1 ? joinList(H.beat) + " are down." : (H.beat || [H.tgt])[0] + " is down.") + (H.paid ? " +" + money(H.paid) + "." : "") + " The Bingo Book will have it by morning."
-                : ((H.beat || []).length ? "You got through " + joinList(H.beat) + " and no further. " : "") + H.tgt + " is still out there, and knows your face now."}
+                ? ((H.beat || []).length > 1 ? joinList(H.beat) + " are down." : (H.beat || [H.tgt])[0] + " is down.") + (H.paid ? " +" + money(H.paid) + "." : "") + " It will be in the Bingo Book tomorrow."
+                : ((H.beat || []).length ? "You got through " + joinList(H.beat) + " and no further. " : "") + H.tgt + " got away, and knows your face now."}
             </p>
             <button onClick={close} style={{ background: T.blood, color: ON(), borderRadius: 8 }} className="w-full py-3 font-bold">Close</button>
           </div>
@@ -459,7 +437,7 @@ export function raidModal(game) {
       <Modal title={("ASSAULT ON " + v.name).toUpperCase()} accent={T.blood} onClose={() => setModal(null)}>
         <div className="flex gap-2 mb-3">{[0, 1, 2].map((i) => <span key={i} style={{ flex: 1, height: 5, borderRadius: 99, background: i < c.raid.stage ? T.blood : T.line }} />)}</div>
         <h2 className="text-lg font-bold mb-1">{st.n}</h2>
-        <p style={{ fontFamily: SERIF, color: T.soft }} className="text-sm mb-4">{st.d}</p>
+        <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-4">{st.d}</p>
         <button onClick={() => { setModal(null); raidFight(); }} style={{ background: T.blood, color: ON(), borderRadius: 8 }} className="w-full py-3 font-bold">Push forward</button>
         <button onClick={() => { commit((c) => { c.raid = null; }); setModal(null); }} style={{ color: T.dim }} className="w-full text-xs mt-2 py-2">Call off the assault</button>
       </Modal>

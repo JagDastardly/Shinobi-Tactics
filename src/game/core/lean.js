@@ -3,7 +3,14 @@
      leanOf({ temper, also, cares, more })   what somebody or some place leans to: { bold: 2, wait: -1 }
      fit(lean, ask)                          how well something that asks for `ask` suits them. 0 is neutral, from about 3 on it is like them
    Whoever adds a temperament or a value gives it a line here. tests/exam.cjs fails if one is missing. */
-export const LEANS = { bold: ["Courage", "careful", "bold"], kind: ["Kindness", "hard", "kind"], trust: ["Trust", "guarded", "trusting"], thrift: ["Thrift", "open-handed", "careful with money"], wonder: ["Curiosity", "settled", "curious"], wait: ["Patience", "quick", "patient"] };
+export const LEANS = { bold: ["Courage", "cautious", "bold"], kind: ["Kindness", "stern", "kind"], trust: ["Trust", "guarded", "trusting"], thrift: ["Money", "generous", "thrifty"], wonder: ["Curiosity", "settled", "curious"], wait: ["Patience", "quick", "patient"] };
+/* the same as a comparison, and as something that somebody sets out to do */
+export const MORE = { bold: ["more cautious", "bolder"], kind: ["sterner", "kinder"], trust: ["more guarded", "more trusting"], thrift: ["more generous", "thriftier"], wonder: ["more settled", "more curious"], wait: ["quicker", "more patient"] };
+export const WANT = { bold: ["Take more care", "Be braver"], kind: ["Toughen up", "Be kinder"], trust: ["Be on your guard", "Trust more"], thrift: ["Give more", "Spend less"], wonder: ["Settle down", "Explore more"], wait: ["Act sooner", "Take your time"] };
+/* the same thing in somebody in whom it does harm: [word, the other leaning that turns it into that, in which direction]. A thrifty person who is stern as well is stingy */
+export const HARM = { bold: [["timid", "trust", -1], ["reckless", "wait", -1]], kind: [["cruel", "trust", -1], ["soft", "bold", -1]], trust: [["suspicious", "kind", -1], ["gullible", "wait", -1]], thrift: [["wasteful", "wait", -1], ["stingy", "kind", -1]], wonder: [["rigid", "trust", -1], ["restless", "wait", -1]], wait: [["hasty", "bold", 1], ["passive", "bold", -1]] };
+/* one word for one leaning of somebody, and, if it is the harmful one, what has made it so */
+export function wordIn(all, k) { const v = (all || {})[k] || 0, e = v < 0 ? 0 : 1; if (Math.abs(v) < 1.5) return { w: "balanced", even: true }; const [bad, by, d] = HARM[k][e], o = (all || {})[by] || 0; return Math.abs(v) >= 4 && o * d >= 2 ? { w: bad, by, why: LEANS[by][d < 0 ? 1 : 2], bad: true } : { w: LEANS[k][e + 1] }; }
 export const TEMPER_LEAN = {
   loyal: { trust: 2, kind: 1, bold: 1 }, stubborn: { bold: 1, wait: 1, wonder: -1, trust: -1 }, curious: { wonder: 2, wait: -1 }, merciful: { kind: 2 }, jealous: { kind: -1, trust: -1, thrift: 1 }, reckless: { bold: 2, wait: -2 },
   patient: { wait: 2, bold: -1 }, charming: { trust: 1, kind: 1, thrift: -1 }, blunt: { bold: 1, kind: -1, wait: -1 }, greedy: { thrift: 2, kind: -1 }, gentle: { kind: 2, wait: 1, bold: -1 }, suspicious: { trust: -2, wait: 1 },

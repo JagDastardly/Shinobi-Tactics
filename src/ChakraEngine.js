@@ -90,7 +90,7 @@ void main() {
        every word on the page and the next press started another before the
        first had gone. It is a disturbance where you touched it now. */
     float front = age * 0.26;
-    /* the packet: a gaussian window travelling outward */
+    /* the packet: a gaussian window traveling outward */
     float env = exp(-pow((dist - front) * 17.0, 2.0));
     /* main wave plus a shorter capillary train behind the crest */
     float osc = sin((dist - front) * 96.0 - age * 8.0)
@@ -143,9 +143,9 @@ void main() {
   /* a transformation pulses, slow and heavy, like something breathing through you */
   col *= 1.0 + uBody.w * 0.28 * (0.5 + 0.5 * sin(uTime * 2.1));
   col += uTone2 * uBody.w * band * 0.45;
-  /* near death: colour drains toward a cold red, and it flickers */
-  float grey = dot(col, vec3(0.299, 0.587, 0.114));
-  col = mix(col, vec3(grey * 1.1, grey * 0.35, grey * 0.32), uBody.y * 0.6);
+  /* near death: color drains toward a cold red, and it flickers */
+  float gray = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(col, vec3(gray * 1.1, gray * 0.35, gray * 0.32), uBody.y * 0.6);
   col *= 1.0 - uBody.y * 0.22 * step(0.82, hash(vec2(floor(uTime * 11.0), 3.0)));
   /* low chakra: the field is thinner, the threads go out first */
   col *= 1.0 - uBody.x * 0.5;
@@ -366,7 +366,7 @@ export function createChakraEngine(canvas) {
 
   const engine = {
     now: 0,
-    /* the two colours everything is drawn in */
+    /* the two colors everything is drawn in */
     tone(a, b) {
       if (a) toneT = hexRgb(a);
       if (b) tone2T = hexRgb(b);
@@ -450,7 +450,7 @@ void main() {
        and then get out of the way. Anything that rolls across the page is
        distracting by the third one, never mind the thousandth. */
     float front = age * 0.085;
-    /* a tight travelling band. Widen this envelope and the whole inside of the
+    /* a tight traveling band. Widen this envelope and the whole inside of the
        ring fills in, which stops being a wave and starts being a disc sitting
        on top of the interface. */
     float env = exp(-pow((dist - front) * 46.0, 2.0));
@@ -470,7 +470,7 @@ void main() {
   float trough = max(-h, 0.0);
   vec3 col = uTint * crest * 2.0 + vec3(1.0) * pow(crest, 2.5) * 1.5 + vec3(1.0) * rim * 0.85;
   /* Troughs get a little alpha for volume and almost none of the gain the crests
-     get. They carry hardly any colour, so letting them drive opacity the way the
+     get. They carry hardly any color, so letting them drive opacity the way the
      crests do just paints an opaque black hole where the drop landed. */
   float a = clamp(crest * 1.5 + rim * 1.05 + trough * 0.18, 0.0, 0.44);
   col -= vec3(0.10, 0.11, 0.15) * trough;

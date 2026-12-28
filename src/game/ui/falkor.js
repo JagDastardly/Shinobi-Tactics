@@ -16,7 +16,7 @@ export function drawFalkor(g, u, o) {
   /* one long hair, cut with patience: from, to, how wide, how far it bends, how much it waves. mv: moved with his head */
   const hair = (x0, y0, x1, y1, w, b, v, k) => { const n = 11, j = [], ws = [], dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l; for (let i = 0; i < n; i++) { const f = i / (n - 1), o2 = (b || 0) * l * Math.sin(f * Math.PI) + (v || 0) * l * Math.sin(f * Math.PI * 2.4 + (k || 0)) * f; j.push([x0 + dx * f + nx * o2, y0 + dy * f + ny * o2]); ws.push(w * (f < 0.35 ? 0.55 + f * 1.28 : Math.max(0.02, 1 - Math.pow((f - 0.35) / 0.65, 1.7)))); } return limb(j, ws); };
   const comb = (l, hold, mv) => l.forEach(([x0, y0, x1, y1, w, b, v, c], i) => F((mv || ((p) => p))(hair(x0, y0, x1, y1, w, b, v, i * 1.7)), c || FUR, { hold: hold || 0.3 }));
-  /* a row of locks: from, to, and what colour each one is */
+  /* a row of locks: from, to, and what color each one is */
   const row = (l, hold, mv) => l.forEach(([x0, y0, x1, y1, w, b, c]) => F((mv || ((p) => p))(lock(x0, y0, x1, y1, w, b)), c || FUR, { hold: hold || 0.35 }));
   /* hazel, and green when the light is on them. lid: how far down the upper lid is, 0 to 1 */
   const eye = (x, y, r, mv, shut, lid, wide) => {

@@ -1,7 +1,9 @@
 /* actions/war */
-import { NAMED, NAMED_ERA, eraIndex, eraOf, freshName, newsItem } from "../data/shinobi.js";
-import { champRoster, isDead, loyalTo, namedClan } from "../world/named.js";
+import { commandOf, here } from "../world/figures.js";
+import { NAMED, eraOf, freshName, newsItem } from "../data/shinobi.js";
+import { champRoster, isDead, loyalTo } from "../world/named.js";
 import { AH } from "../world/calendar.js";
+import { vName2 } from "../world/incidents.js";
 import { occupationCarry } from "../war/warroom.js";
 import { takeCaptives } from "../clans/clanwar.js";
 import { GREAT_WARS, addTitle, cap, postWarSeat } from "../world/kagelines.js";
@@ -18,7 +20,8 @@ import { wonOver } from "../systems/ruin.js";
 export function endWar(game, c, L) {
   const { endWar, setModal } = game;
   occupationCarry(c);
-  const w = c.war; const won = w.momentum >= 60;
+  /* a war can also end with nobody ahead */
+  const w = c.war; const won = w.momentum >= 60, even = !won && w.momentum >= 42;
   const clanFoes = (w.foes || []).filter((f) => f.kind === "clan").map((f) => f.key);
   if (won && clanFoes.length) {
     /* one lost war does not end a clan. It takes three, and then a decision: systems/ruin.js */
@@ -44,13 +47,16 @@ export function endWar(game, c, L) {
      front can still go badly without the paper printing that the alliance
      lost a war it is about to be written down as winning, so when the war is
      a canon one the report is about your front, not about the outcome. */
-  const canonWar = w.no && GREAT_WARS.some((g) => g.no === w.no && g.from <= c.year + 2);
+  const canonWar = !!w.story || (w.no && GREAT_WARS.some((g) => g.no === w.no && g.from <= c.year + 2));
+  /* your front can be decided years before the war is */
+  const goesOn = canonWar && !w.story && !w.ended && c.year < GREAT_WARS.find((g) => g.no === w.no).to, lead = c.rank >= 6 && !c.rogue;
   newsItem(c, canonWar
     ? cap(lowerName(w.name)) + " has closed on the " + lowerName(w.front).replace(/^the /, "") + " front. " + ourSide
-        + (committedAllies(w).length ? (won ? " held the ground they were sent to hold." : " gave up the ground they were sent to hold, and the accounting is still going on.")
-                                     : (won ? " held the ground it was sent to hold." : " gave up the ground it was sent to hold, and the accounting is still going on."))
+        + (committedAllies(w).length ? (won || even ? " held the ground they were sent to hold." : " gave up the ground they were sent to hold, and the accounting is still going on.")
+                                     : (won || even ? " held the ground it was sent to hold." : " gave up the ground it was sent to hold, and the accounting is still going on."))
     : cap(lowerName(w.name)) + " is over. "
       + (won ? ourSide + " held the field against " + shortList(allFoes, 3) + "."
+             : even ? ourSide + " and " + shortList(stillIn.length ? stillIn : allFoes, 3) + " have stopped fighting. Neither side has gained anything."
              : cap(shortList(stillIn.length ? stillIn : allFoes, 3)) + " broke " + lowerName(ourSide) + " at " + w.front + ".")
       + (quit.length ? " " + cap(shortList(quit, 2)) + " had already signed separately." : ""), "WAR", true);
   /* a war that changes nothing is not a war. beaten villages carry it for a generation. */
@@ -58,25 +64,35 @@ export function endWar(game, c, L) {
   if (won && beatenVillages.length) {
     c.settlement = { war: w.name, foes: beatenVillages.map((f) => ({ key: f.key, name: f.name, leader: f.leaderName })), taken: false };
     setTimeout(() => setModal("settlement"), 150);
-  } else if (!won && beatenVillages.length) {
+  } else if (!won && !even && !goesOn && beatenVillages.length) {
     /* you lost. they take from you. */
     const worst = beatenVillages[0];
-    c.reparations = { to: worst.key, name: worst.name, until: c.year + rr(6, 12) };
-    const bill = rr(120000, 400000);
+    c.reparations = { to: worst.key, name: worst.name, until: c.year + rr(6, 12), ...(lead ? {} : { part: 1 }) };
+    /* whoever leads the village pays for it. Everybody else pays higher taxes */
+    const bill = lead ? rr(120000, 400000) : Math.min(rr(12000, 36000), Math.round((c.ryo || 0) * 0.25));
     c.ryo = Math.max(0, c.ryo - bill);
     if (c.world && c.world.stability) c.world.stability[c.village] = cl((c.world.stability[c.village] || 50) - rr(10, 18));
-    P(L, "The terms were written by " + worst.name + ". You are paying " + money(bill) + " now and a share of the mission take every year until " + AH(c.reparations.until) + ".", "b");
-    newsItem(c, cap(w.side) + " has signed terms with " + worst.name + ", reparations, a demilitarised border, and their inspectors inside your gates.", "THE COURTS", true);
+    P(L, worst.name + " has decided on the terms. " + (lead ? "You have to pay " + money(bill) + " now, and a part of what the village earns every year until " + AH(c.reparations.until) + "." : vName2(c.village) + " has to pay every year until " + AH(c.reparations.until) + ", and has raised the taxes for it. Your part was " + money(bill) + "."), "b");
+    newsItem(c, cap(w.side) + " has signed the peace with " + worst.name + ". It has to pay, may not keep soldiers at the border, and has to let foreign inspectors into the village.", "THE COURTS", true);
   }
   if (won) postWarSeat(c, L, w.name);
-  if (won) {
+  if (goesOn) {
+    c.standing = cl(c.standing + (won ? 18 : even ? 4 : -8)); if (won) c.ryo += 40000 + w.contribution * 15000;
+    P(L, (won ? "Your side has won at " + w.front + "." : even ? "The fighting at " + w.front + " is over, and nobody has won it." : "Your side has lost the front at " + w.front + ".") + " You were sent home. " + cap(lowerName(w.name)) + " goes on without you.", won ? "g" : even ? "n" : "b");
+    if (w.contribution >= (won ? 8 : 3)) addTitle(c, (won ? "Hero of " : "Veteran of ") + w.name);
+  } else if (won) {
     c.standing = cl(c.standing + 25); c.ryo += 80000 + w.contribution * 25000;
-    P(L, w.name + " is over. Your side held. The villages count their dead and call it a victory.", "g");
-    if (w.contribution >= 8) { const t = "Hero of " + w.name; addTitle(c, t); c.warTitles.push(t); P(L, "They are calling you a hero of the war. You asked them to stop.", "e"); }
+    P(L, w.name + " is over, and your side has won. Many people on both sides are dead.", "g");
+    if (w.contribution >= 8) { const t = "Hero of " + w.name; addTitle(c, t); c.warTitles.push(t); P(L, "People call you a hero of the war, and your standing has improved.", "e"); }
     else if (w.contribution >= 3) addTitle(c, "Veteran of " + w.name);
+  } else if (even) {
+    c.standing = cl(c.standing + 6); if (c.world && c.world.stability) c.world.stability[c.village] = cl((c.world.stability[c.village] || 50) - 3);
+    P(L, w.name + " is over. " + (canonWar ? "Your side held the front at " + w.front + " until the end." : "Neither side has won anything by it, and both of them have lost people."), "n");
+    if (w.contribution >= 3) addTitle(c, "Veteran of " + w.name);
   } else {
-    c.standing = cl(c.standing - 18);
-    P(L, w.name + " is over. Your side lost ground, lost people, and signed anyway.", "b");
+    /* a war of the histories is not decided at your front alone */
+    c.standing = cl(c.standing - (canonWar ? 8 : 18));
+    P(L, w.name + " is over" + (canonWar ? ". By then, your side had lost the front at " + w.front + "." : ", and your side has lost."), "b");
     if (w.contribution >= 5) addTitle(c, "Veteran of " + w.name);
   }
   c.war = null;
@@ -91,7 +107,7 @@ export function warAct(game, kind) {
       spend(c);
       const w2 = c.war; if (!w2) return;
       const open = (w2.allies || []).filter((a) => !a.committed && !a.spent);
-      if (!open.length) { P(L, "There is nobody left sworn to you who has not already answered.", "b"); return; }
+      if (!open.length) { P(L, "All of your allies have already answered.", "b"); return; }
       w2.called = (w2.called || 0) + 1;
       let any = false;
       open.forEach((a) => {
@@ -100,15 +116,15 @@ export function warAct(game, kind) {
         if (roll(odds)) {
           a.committed = true; any = true;
           w2.momentum = cl(w2.momentum + rr(6, 13));
-          P(L, a.name + " has answered. They are marching for " + pick(liveFoes(w2)).front + " and they are not asking for terms.", "g");
+          P(L, a.name + " has agreed to help you, and is sending its soldiers to " + pick(liveFoes(w2)).front + ".", "g");
           newsItem(c, cap(a.name) + " has entered " + w2.name + " on the side of " + w2.side + ".", "WAR", true);
         } else {
           a.spent = true;
-          P(L, a.name + " read your letter out to their council and sent it back. The alliance holds on paper and nowhere else.", "b");
+          P(L, a.name + " has read your letter and refuses to help. The alliance still exists, but it did not help you this time.", "b");
         }
       });
       if (any) c.standing = cl(c.standing + 5);
-      else { c.standing = cl(c.standing - 4); newsItem(c, cap(w2.side) + " called on its allies and was answered by nobody. " + foeSummary(w2) + " have taken note.", "THE COURTS", true); }
+      else { c.standing = cl(c.standing - 4); newsItem(c, cap(w2.side) + " asked its allies for help, and nobody came. " + foeSummary(w2) + " know that now.", "THE COURTS", true); }
     });
     setModal(null); return;
   }
@@ -116,14 +132,14 @@ export function warAct(game, kind) {
     commit((c2, L2) => {
       spend(c2);
       const w2 = c2.war; if (!w2 || !c2.akatsuki) return;
-      if (w2.akHelp) { P(L2, "They are already in it.", "n"); return; }
+      if (w2.akHelp) { P(L2, "The Akatsuki are fighting for you already.", "n"); return; }
       if (roll(cl(35 + c2.infamy * 0.4 + (c2.akatsuki.jobs || 0) * 4, 10, 90))) {
         w2.akHelp = true;
         w2.momentum = cl(w2.momentum + rr(18, 30));
         liveFoes(w2).forEach((f) => { f.pressure = cl(f.pressure - 4, 2, 30); f.strength -= rr(10, 20); });
-        P(L2, "Two of them came. They did not take orders and the enemy line is gone.", "e");
-        newsItem(c2, "Figures in black cloaks have been seen on the " + w2.front + " front. No village has claimed them and both sides have stopped advancing.", "WAR", true);
-      } else P(L2, "You sent word and got nothing back. The organisation does not exist to win your wars.", "b");
+        P(L2, "Two members of the Akatsuki came, and destroyed the enemy line at " + w2.front + ". They did not take any orders from you.", "e");
+        newsItem(c2, "Two people in black cloaks have fought at " + w2.front + ". No village says that they belong to it, and both sides have stopped attacking there.", "WAR", true);
+      } else P(L2, "You asked the Akatsuki for help, and did not get an answer.", "b");
     });
     return;
   }
@@ -145,7 +161,7 @@ export function warAct(game, kind) {
       f.leaderId || (K && K.named) ? null : { name: f.leaderName, title: f.leaderTitle });
     setModal(null); return;
   }
-  if (kind === "switch") { commit((c, L) => { const w2 = c.war; const live = liveFoes(w2); const i = live.findIndex((f) => w2.foes.indexOf(f) === w2.active); const nx = live[(i + 1) % live.length]; focusFoe(w2, w2.foes.indexOf(nx)); P(L, "You have moved your command to the " + nx.front + " front against " + nx.name + ".", "n"); }); return; }
+  if (kind === "switch") { commit((c, L) => { const w2 = c.war; const live = liveFoes(w2); const i = live.findIndex((f) => w2.foes.indexOf(f) === w2.active); const nx = live[(i + 1) % live.length]; focusFoe(w2, w2.foes.indexOf(nx)); P(L, "You lead the soldiers at " + nx.front + " now, against " + nx.name + ".", "n"); }); return; }
   if (kind === "front") {
     startBattle(pick(pool), { type: "war" }, 0,
       "The line at " + w.front + " breaks and you are the closest one to the gap. " + w.enemyArmy + " are already through.");
@@ -155,7 +171,7 @@ export function warAct(game, kind) {
     const foeClan = w.foeClan || (eraOf(c).hideVillages ? w.enemyClan : null);
     if (foeClan) {
       /* clan war: the champion is one of theirs by blood, or nobody. no borrowed names. */
-      const namedFromClan = Object.keys(NAMED).filter((id) => loyalTo(c, id, foeClan) && (NAMED_ERA[id] === undefined || NAMED_ERA[id] <= eraIndex(c)));
+      const namedFromClan = Object.keys(NAMED).filter((id) => loyalTo(c, id, foeClan) && here(c, id));
       if (namedFromClan.length && roll(30)) {
         const id = pick(namedFromClan);
         startBattle(id, { type: "war", champion: true, id }, 0,
@@ -184,7 +200,7 @@ export function warAct(game, kind) {
       commit((c2, L) => {
         const w2 = c2.war; if (!w2) return;
         w2.momentum = cl(w2.momentum + 4);
-        P(L, w.enemyName + " has nobody left to put in front of you. Every name they had is buried and the line at " + w.front + " is being held by people who were never meant to hold it.", "g");
+        P(L, "All of the commanders of " + w.enemyName + " have been beaten. The soldiers who are left at " + w.front + " have hardly any training.", "g");
       });
       setModal(null); return;
     }
@@ -211,10 +227,9 @@ export function warAct(game, kind) {
         { name: cap.name, title: "War Captain of the " + foeClan2 });
       setModal(null); return;
     }
-    const id = (ERA.bosses || []).filter((x) => !isDead(c, x) && loyalTo(c, x, null, w.vid))[0]
-      || (ERA.bosses || []).find((x) => !isDead(c, x) && !namedClan(x))
-      || w.leader;
-    if (!id || !NAMED[id]) return;
+    /* the one that the page shows as the next. Before 23 a press on Kabuto began the fight with Kaguya */
+    const id = commandOf(c).find((x) => !isDead(c, x)) || (w.leader && NAMED[w.leader] && !isDead(c, w.leader) ? w.leader : null);
+    if (!id || !NAMED[id]) { startBattle("missing", { type: "war", boss: true, champName: w.leaderName }, 12, "You cut through to the enemy command at " + w.front + ". " + w.leaderName + " turns to face you.", { name: w.leaderName, title: "Commander of " + w.enemyName }); setModal(null); return; }
     startBattle(id, { type: "war", boss: true, id }, 0,
       "You cut through to the enemy command at " + w.front + ". " + NAMED[id].name + " turns to face you.");
     setModal(null); return;
@@ -224,25 +239,25 @@ export function warAct(game, kind) {
     const w2 = c.war;
     if (kind === "captives") takeCaptives(c, L);
     if (kind === "command") {
-      if (roll(cl(40 + c.stats.int * 0.7, 10, 92))) { w2.momentum = cl(w2.momentum + rr(6, 12)); w2.contribution += 1; P(L, "You took a division at " + w2.front + " and read " + w2.leaderName + "'s formation before it closed. The line advances.", "g"); }
-      else { w2.momentum = cl(w2.momentum - rr(4, 10)); P(L, "Your orders were a beat too slow and " + w2.enemyArmy + " turned the flank. The division paid for it.", "b"); }
+      if (roll(cl(40 + c.stats.int * 0.7, 10, 92))) { w2.momentum = cl(w2.momentum + rr(6, 12)); w2.contribution += 1; P(L, "You led a division at " + w2.front + ", and saw early enough what " + w2.leaderName + " was planning. Your line has moved forward.", "g"); }
+      else { w2.momentum = cl(w2.momentum - rr(4, 10)); P(L, "You gave your orders too late, and " + w2.enemyArmy + " attacked from the side. Many people from your division are dead.", "b"); }
     }
     if (kind === "raid") {
       if (roll(cl(38 + c.stats.spd * 0.7, 10, 92))) {
         w2.momentum = cl(w2.momentum + rr(7, 14)); w2.contribution += 1; c.ryo += rr(20000, 60000);
-        P(L, "You burned " + w2.enemyName + "'s supply camp behind " + w2.front + " and were gone before the alarm. " + w2.leaderName + " will hear your description by morning.", "g");
-      } else { const d = rr(10, 25); c.health = cl(c.health - d); P(L, "The camp was bait. " + w2.enemyArmy + " had it ringed. You got out with less than you went in with. -" + d + " health.", "b"); }
+        P(L, "You burned down the supply camp of " + w2.enemyName + " behind " + w2.front + ", and got away. " + w2.leaderName + " knows what you look like now.", "g");
+      } else { const d = rr(10, 25); c.health = cl(c.health - d); P(L, "The camp was a trap, and " + w2.enemyArmy + " had surrounded it. You got away wounded. −" + d + " health.", "b"); }
     }
     if (kind === "medic") {
       w2.momentum = cl(w2.momentum + rr(4, 9)); w2.contribution += 1; c.health = cl(c.health - rr(0, 3));
       c.stats.con = cl(c.stats.con + rr(1, 3));
-      P(L, "Three days in the field hospital behind " + w2.front + ". You lost four and kept nineteen.", "g");
+      P(L, "You worked in the field hospital behind " + w2.front + " for three days. Nineteen of your patients lived, and four died.", "g");
     }
     if (kind === "scout") {
       if (roll(cl(36 + c.stats.int * 0.4 + c.stats.spd * 0.4, 10, 92))) {
         w2.momentum = cl(w2.momentum + rr(4, 9)); w2.contribution += 1; w2.intel = true;
-        P(L, "You got inside " + w2.enemyName + "'s lines and came back with their order of battle. The next engagement will be on your terms.", "g");
-      } else { c.health = cl(c.health - rr(6, 16)); P(L, "You were seen on your way back across the border. You learned nothing over there, and you were wounded.", "b"); }
+        P(L, "You got behind the lines of " + w2.enemyName + ", and found out where all of its soldiers are. It will help you in the next battle.", "g");
+      } else { c.health = cl(c.health - rr(6, 16)); P(L, "You were seen at the border on the way back. You have found out nothing, and you are wounded.", "b"); }
     }
     if (w2.momentum <= 0) endWar(c, L);
   });
@@ -261,9 +276,9 @@ export function fieldUi(game, kind, arg) {
   if (kind === "duel") {
     const F = c.field; if (!F || F.done || F.dueled) return;
     const cm = F.cmdr; const named = cm.id && NAMED[cm.id] && !isDead(c, cm.id);
-    startBattle(named ? cm.id : "jonin", { type: "field", id: named ? cm.id : null }, F.mor >= F.fmor ? 1 : 0,
+    startBattle(named ? cm.id : "jonin", { type: "field", id: named ? cm.id : null, ...(cm.foe ? { foe: cm.foe } : {}) }, F.mor >= F.fmor ? 1 : 0,
       "You went through your own line and out the other side looking for " + cm.name + ". They saw you coming and stepped out to meet you.",
-      named ? null : { name: cm.name, title: cm.title });
+      named ? null : { name: cm.name, title: cm.title, ...(cm.foe ? ask("foeFight", c, cm.foe) || {} : {}) });
     setModal(null); return;
   }
   if (kind === "close") { commit((c2) => { if (c2.field && c2.field.done) c2.field = null; }); setModal(null); }
@@ -295,7 +310,7 @@ export function patrolUi(game, kind, arg) {
 /* ---------- the village ---------- */
 export function folkUi(game, kind, id, arg) {
   const { folkUi, commit, setModal, c, startBattle, spend } = game;
-  if (kind === "open") { commit((c2, L) => { folkEnsure(c2, L); }); setModal("folk"); return; }
+  if (kind === "open") { commit((c2, L) => { folkEnsure(c2, L); }); setModal(id ? "folk:" + id : "folk"); return; }
   if (kind === "visit") { commit((c2, L) => { folkVisit(c2, L, id); }); return; }
   if (kind === "meet") { commit((c2, L) => { meetAnswer(c2, L, id, arg); }); return; }
   if (kind === "help") {

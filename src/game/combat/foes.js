@@ -5,10 +5,12 @@
                               o: { name, clan, year, village, minor }
    The numbers stay where they were. What a special power is worth is taken off the rest of them, so a grade means the same with
    it as without. Everything here is data: add a row to SPECIAL or a family to HOUSE. */
+import { poolOfClan, tenderOfClan } from "../core/beastBlood.js";
 import { JUTSU, MOVES } from "../data/jutsu.js";
 import { CLANS } from "../data/villages.js";
 import { pick, randName } from "../core/helpers.js";
 import { gradeIdx } from "../core/grades.js";
+import { firstName } from "../core/text.js";
 
 const PEOPLE = ["genin", "chunin", "hunter", "jonin", "guard", "missing", "akatsuki", "kage"];
 const BASIC = ["Fire", "Wind", "Lightning", "Earth", "Water"]; export const LAND = { konoha: "Fire", suna: "Wind", kumo: "Lightning", iwa: "Earth", kiri: "Water" };
@@ -56,10 +58,10 @@ export function personFor(key, tpl, o = {}) {
   if (!PEOPLE.includes(key) || !tpl || tpl.named) return { tpl, name: o.name || null, special: null };
   const g = gradeIdx(tpl.lvl); let clan = o.clan || clanOfName(o.name), name = o.name;
   /* about one in four from B upwards comes from a family you would know */
-  let sp = o.minor ? null : specialFor(g, clan, !name && !o.plain && (!["guard", "kage"].includes(key) || o.village === "konoha")); if (!name && sp && SPECIAL[sp].clan) { clan = SPECIAL[sp].clan; name = randName(Math.random() < 0.5 ? "m" : "f").split(" ")[0] + " " + clan; }
-  if (!name) { const near = CLANS.filter((x) => HOUSE[x.n] && (!o.village || o.village === "any" || x.v === o.village)), born = g >= 3 && !o.plain && near.length && chance(26) ? pick(near).n : null; if (born) clan = born; name = randName(Math.random() < 0.5 ? "m" : "f"); if (born) name = name.split(" ")[0] + " " + born; }
+  let sp = o.minor ? null : specialFor(g, clan, !name && !o.plain && (!["guard", "kage"].includes(key) || o.village === "konoha")); if (!name && sp && SPECIAL[sp].clan) { clan = SPECIAL[sp].clan; name = firstName(randName(Math.random() < 0.5 ? "m" : "f")) + " " + clan; }
+  if (!name) { const near = CLANS.filter((x) => HOUSE[x.n] && (!o.village || o.village === "any" || x.v === o.village)), born = g >= 3 && !o.plain && near.length && chance(26) ? pick(near).n : null; if (born) clan = born; name = randName(Math.random() < 0.5 ? "m" : "f"); if (born) name = firstName(name) + " " + born; }
   const H = HOUSE[clan] || {}, S = sp ? SPECIAL[sp] : null, top = tierFor(g);
-  const nature = H.nature || (chance(45) && LAND[o.village]) || pick(BASIC), kg = (CLANS.find((x) => x.n === clan) || {}).kg, house = [...new Set([].concat(from(H.pool || "", top), from(clan || "", top), kg && kg !== H.pool ? from(kg, top) : []))].filter(hits);
+  const nature = H.nature || (chance(45) && LAND[o.village]) || pick(BASIC), kg = (CLANS.find((x) => x.n === clan) || {}).kg, house = [...new Set([].concat(from(H.pool || "", top), from(clan || "", top), kg && kg !== H.pool ? from(kg, top) : [], from(poolOfClan(clan) || "", top)))].filter(hits);
   const el = from(nature, top, Math.max(1, top - 2)).filter(hits), big = (g >= 4 && house.length && chance(65) ? pick(house) : null) || (S && S.nature && pick(from(S.nature, 5).filter(hits).concat("Dust Style: Primitive World"))) || (el.length ? el[el.length - 1 - (el.length > 1 && chance(35) ? 1 : 0)] : null);
   const rest = el.filter((n) => n !== big), hand = BODY.filter(([, t]) => t <= top && t >= Math.min(3, top - 2)), two = house.filter((n) => n !== big); const second = two.length && chance(60) ? pick(two) : chance(55) || !rest.length ? pick(hand)[0] : pick(rest);
   const third = g >= 3 && chance(6) ? ["Shadow Clone Jutsu", "buff"] : pick((SUPPORT[nature] || []).concat(SUPPORT[nature] || [], ANYONE));
@@ -69,5 +71,5 @@ export function personFor(key, tpl, o = {}) {
   if (S && S.move && g >= 6) moves.push([S.move[0], 1.1, S.move[1]]);
   const traits = o.minor ? [] : [...new Set([].concat(H.trait && g >= H.at ? H.trait : [], S ? S.traits : []))].slice(0, 2), worth = (S ? S.worth : 0) + (H.trait && g >= H.at && !o.minor ? 2 : 0);
   const desc = [S ? S.say : null, H.trait && g >= H.at && clan ? "Of the " + clan + "." : null].filter(Boolean).join(" ") || tpl.desc;
-  return { tpl: { ...tpl, lvl: tpl.lvl - worth, rated: Math.round(tpl.lvl), nature: S && S.nature ? S.nature : nature, moves, desc }, name, traits, special: sp, clan: clan || null };
+  const thin = tenderOfClan(clan); return { tpl: { ...tpl, ...(thin ? { tender: thin } : {}), lvl: tpl.lvl - worth, rated: Math.round(tpl.lvl), nature: S && S.nature ? S.nature : nature, moves, desc }, name, traits, special: sp, clan: clan || null };
 }

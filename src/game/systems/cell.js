@@ -9,7 +9,7 @@
      c.cell   { since, until, tension: { k, a, b, step, next }, over: { y, why } }
      c.pairs  [{ who, n, y }]                            techniques made by two people
    What happens because of all this is systems/cellScenes.js. The limits it keeps to are measured by tools/squads.mjs. */
-import { NAME_MAX } from "../core/text.js";
+import { NAME_MAX, firstName } from "../core/text.js";
 import { lvlOf } from "../world/calendar.js";
 import { aheadOf, mostAt } from "../core/grown.js";
 import { P, cl, pick, power, roll, rr } from "../core/helpers.js";
@@ -27,7 +27,8 @@ import { ask, onHeir, onYear, provide } from "./registry.js";
 import { hasTime } from "../core/time.js";
 import { NATURE_OF } from "../data/natures.js";
 
-const F = (p) => String(p.name).split(" ")[0]; const NAT = ["Fire", "Wind", "Lightning", "Earth", "Water"]; const RKEY = "shinobiLife.recent.v1";
+const F = (p) => firstName(p.name); const NAT = ["Fire", "Wind", "Lightning", "Earth", "Water"]; const RKEY = "shinobiLife.recent.v1";
+const SKILL_IS = { Blade: "blade", Healer: "medic", Scout: "scout", Trapper: "scout", Deceiver: "caster", Speaker: "caster" }; /* what a student is good at (systems/pupils.js) */
 const roleOf = (n) => ["blade", "medic", "caster", "scout"][String(n).split("").reduce((a, x) => a + x.charCodeAt(0), 0) % 4];
 const lerp = (T, x) => { for (let i = 1; i < T.length; i++) if (x <= T[i][0]) { const [a, b] = [T[i - 1], T[i]]; return b[0] === a[0] ? b[1] : a[1] + (b[1] - a[1]) * Math.max(0, x - a[0]) / (b[0] - a[0]); } return T[T.length - 1][1]; };
 /* most people of a clan have what the clan has */
@@ -39,8 +40,9 @@ const CURVE = [[6, 14], [12, 30], [16, 40], [20, 48], [30, 57], [40, 62], [50, 6
 /* the second side of somebody, with dice of its own so that nobody becomes another person because of it. About one in three has only one side */
 function second(c, p) { const m = p.mind; if (m.also !== undefined) return m; const d = dice("also" + p.name + (c.birthYear || 0)), l = TEMPERS.filter((k) => fits(m.temper, k)); m.also = d.p(66) ? l[Math.floor(d.f() * l.length)] : null; return m; }
 export function mindOf(c, p) {
-  if (p.mind) return second(c, p); const d = dice("mind" + p.name + (c.birthYear || 0)), one = (l) => l[Math.floor(d.f() * l.length)]; const last = String(p.name).split(" ").slice(1).pop(), clan = CLANS.some((x) => x.n === last && x.n !== "Civilian-born") ? last : "Civilian-born";
-  const t0 = one(TEMPERS), temper = PER_IS[p.per] || Object.keys(IS_PER).find((k) => IS_PER[k] === p.per) || t0; const x = d.f(); p.mind = { temper, way: one(Object.keys(NINDO)), tal: x > 0.96 ? 16 : Math.round((d.f() + d.f() + d.f() - 1.5) * 13), nature: matesOwn(d.f(), clan), role: p.k || roleOf(p.name), clan };
+  /* whoever has a temperament of their own already keeps it, also after a change of heart (systems/peers.js) */
+  const own = TEMPERS.includes(p.temper) ? p.temper : TEMPERS.includes(p.adult) ? p.adult : null; if (p.mind) { if (own) p.mind.temper = own; return second(c, p); } const d = dice("mind" + p.name + (c.birthYear || 0)), one = (l) => l[Math.floor(d.f() * l.length)]; const last = String(p.name).split(" ").slice(1).pop(), clan = CLANS.some((x) => x.n === last && x.n !== "Civilian-born") ? last : "Civilian-born";
+  const t0 = one(TEMPERS), temper = own || PER_IS[p.per] || Object.keys(IS_PER).find((k) => IS_PER[k] === p.per) || t0; const x = d.f(); p.mind = { temper, way: one(Object.keys(NINDO)), tal: x > 0.96 ? 16 : Math.round((d.f() + d.f() + d.f() - 1.5) * 13), nature: matesOwn(d.f(), clan), role: p.k || SKILL_IS[p.skill] || roleOf(p.name), clan };
   return second(c, p);
 }
 /* a child and an old student are written down with other words */
@@ -90,7 +92,7 @@ export function willing(c, p) {
 /* what they feel about it, for anybody */
 export function heart(c, p) {
   const m = mindOf(c, p), s = soreOf(p), sc = trustOf(p) * 0.5 + respectOf(p) * 0.32 - s * 0.62; if (p.madeY === c.year && sc < 30) return { k: "slow", why: "Here because you insisted" };
-  if (sc < 10) return { k: "no", sore: true, why: s >= 40 ? "Will not go anywhere with you at the moment" : respectOf(p) < 25 ? "Does not trust your judgement" : "Barely knows you" };
+  if (sc < 10) return { k: "no", sore: true, why: s >= 40 ? "Will not go anywhere with you at the moment" : respectOf(p) < 25 ? "Does not trust your judgment" : "Barely knows you" };
   if (sc < 30) return { k: "slow", why: s >= 25 ? "Coming because it is the job" : respectOf(p) < 35 ? "Not sure you know what you are doing" : like(m, ["suspicious"]) ? "Watching you" : "Has not made up their mind about you" }; return { k: "yes", why: sc >= 62 ? "Would follow you anywhere" : sc >= 42 ? "Glad to come" : "Will come" };
 }
 /* a sensei goes along while you are new to it */
@@ -113,15 +115,15 @@ export const INFLUENCE = {
   space: { n: "Give them some room", s: "It fades twice as fast this year. You see less of each other.", can: (c, p) => (soreOf(p) < 14 ? "They do not need it" : p.spaceY === c.year ? "You are" : null) },
 };
 const OUT = {
-  advise: { loyal: "listened to all of it, and did it", stubborn: "said no, and did it two weeks later", curious: "asked you eleven questions, and thanked you for nine of the answers", merciful: "had been thinking the same, and wanted somebody to say it", jealous: "asked whether you would have said that to anybody else", reckless: "was already halfway out of the door, and came back", patient: "nodded, and was still thinking about it in spring", charming: "made you laugh, and then took it seriously", blunt: "told you which half of it was wrong", greedy: "asked what it would cost, and wrote it down", gentle: "made you tea afterwards", suspicious: "asked who had told you to say it, and then believed you" },
+  advise: { loyal: "listened to all of it, and did it", stubborn: "said no, and did it two weeks later", curious: "asked you eleven questions, and thanked you for nine of the answers", merciful: "had been thinking the same, and wanted somebody to say it", jealous: "asked whether you would have said that to anybody else", reckless: "was already halfway out of the door, and came back", patient: "nodded, and was still thinking about it in spring", charming: "made you laugh, and then took it seriously", blunt: "told you which half of it was wrong", greedy: "asked what it would cost, and wrote it down", gentle: "made you tea afterward", suspicious: "asked who had told you to say it, and then believed you" },
 };
 export function influence(c, L, name, k) {
   ensureCell(c); const p = (c.team || []).concat(c.sensei || []).find((x) => x && x.name === name), A = INFLUENCE[k]; if (!p || !A || A.can(c, p)) return false; const f = F(p), m = mindOf(c, p), won = A.o ? roll(A.o(c, p)) : true;
   if (k === "advise") { p.advY = c.year; if (won) { addRespect(p, rr(4, 7)); warm(c, p, 4); calm(c, p, 1); P(L, "You gave them your honest advice. " + f + " " + OUT.advise[m.temper] + ".", "g"); } else { addRespect(p, -2); P(L, f + " listened to you, and then changed the subject.", "n"); } }
   else if (k === "teach") { p.teachY = c.year; const gap = power(c) - strengthOf(c, p); if (won) { const n = rr(10, 20) / 10; p.tr = Math.min(12, (p.tr || 0) + n); addRespect(p, rr(5, 9)); warm(c, p, 3); P(L, "You practiced one thing with " + f + " for a whole season, until both of you could do it without thinking.", "g"); if (m.temper === "jealous" && gap > 18) { wrong(c, p, "pushed", 0.6); P(L, f + " thanked you, but was not happy about it.", "n"); } } else P(L, "It did not work. " + f + " learns in a different way from you, and in the end both of you were tired of it.", "n"); }
-  else if (k === "push") { p.teachY = c.year; p.tr = Math.min(12, (p.tr || 0) + rr(20, 32) / 10); if (won) { addRespect(p, rr(6, 10)); P(L, f + " was exhausted and angry with you, but is better than " + (F(p) === f ? "anybody had expected a year ago" : "before") + ".", "g"); } else { wrong(c, p, "pushed"); warm(c, p, -5); P(L, f + " got better. " + f + " also does not sit with you at lunch any more.", "b"); } }
+  else if (k === "push") { p.teachY = c.year; p.tr = Math.min(12, (p.tr || 0) + rr(20, 32) / 10); if (won) { addRespect(p, rr(6, 10)); P(L, f + " was exhausted and angry with you, but is better than " + (F(p) === f ? "anybody had expected a year ago" : "before") + ".", "g"); } else { wrong(c, p, "pushed"); warm(c, p, -5); P(L, f + " got better. " + f + " also does not sit with you at lunch anymore.", "b"); } }
   else if (k === "ask") { if (won) { p.told = c.year; const x = (p.causes || []).slice().sort((a, b) => b.w - a.w)[0]; warm(c, p, 3); P(L, x ? f + " told you what is wrong. " + said(p, CAUSES[x.k][0]) + ", in " + x.y + "." : f + " says that nothing is wrong, and it seems to be true.", "n"); } else P(L, "“Nothing is wrong,” said " + f + ".", "n"); }
-  else if (k === "amends") { p.sorryY = c.year; if (won) { const x = mend(p, p.told ? 1 : 0.6); warm(c, p, 6); addRespect(p, 3); P(L, x && p.told ? "You apologised, and said exactly what for. " + f + " needed a moment, and then asked you to sit down." : "You apologised, although you were not sure what you had done. " + f + " is less angry with you now.", "g"); } else { P(L, f + " said that everything was fine, and it was not true.", "b"); p.f.s = cl(p.f.s + 2); } }
+  else if (k === "amends") { p.sorryY = c.year; if (won) { const x = mend(p, p.told ? 1 : 0.6); warm(c, p, 6); addRespect(p, 3); P(L, x && p.told ? "You apologized, and said exactly what for. " + f + " needed a moment, and then asked you to sit down." : "You apologized, although you were not sure what you had done. " + f + " is less angry with you now.", "g"); } else { P(L, f + " said that everything was fine, and it was not true.", "b"); p.f.s = cl(p.f.s + 2); } }
   else if (k === "space") { p.spaceY = c.year; warm(c, p, -2); P(L, "You stopped asking, and are leaving " + f + " alone for a year.", "n"); }
   return true;
 }
@@ -149,7 +151,7 @@ onYear("the squad", (c, L) => {
   if (c.alive === false || c.watching || !c.team || !c.team.length) return; ensureCell(c); const all = cellOf(c), rk = c.cell.rk === undefined ? c.rank : c.cell.rk;
   all.concat(c.sensei && c.sensei.alive !== false ? [c.sensei] : []).forEach((p) => {
     const m = mindOf(c, p), N = natureOf(m); feel(p); if (p !== c.sensei) career(c, L, p);
-    /* respect goes towards what they see: how good you are, and how people speak of you */
+    /* respect goes toward what they see: how good you are, and how people speak of you */
     const see = cl(46 + (power(c) - strengthOf(c, p)) * 0.9 + ((c.rogue ? 20 : c.standing || 50) - 50) * 0.18 + (p.with ? 5 : 0)); p.f.r = cl(p.f.r + (see - p.f.r) * 0.14);
     /* and time takes some of the weight off everything */
     const go = (p.spaceY === c.year - 1 || p.spaceY === c.year ? 0.3 : p.warned ? 0.02 : 0.12) * N.fade; p.f.s = cl(p.f.s * (1 - go) - 0.6); (p.causes || []).forEach((x) => { x.w = Math.round(x.w * (1 - go)); }); p.causes = (p.causes || []).filter((x) => x.w >= 3); if (p.f.s < 10) p.told = null;
@@ -161,7 +163,7 @@ onYear("the squad", (c, L) => {
   });
   c.cell.rk = c.rank;
 });
-/* what your lives have been through lately comes round less often. Kept with the browser, not with the life */
+/* what your lives have been through lately comes around less often. Kept with the browser, not with the life */
 export const recent = () => { try { const v = JSON.parse(localStorage.getItem(RKEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
 export const remind = (k) => { try { localStorage.setItem(RKEY, JSON.stringify([k].concat(recent()).slice(0, 14))); } catch (e) { /* it only means it may repeat */ } };
 export function weigh(list, w) { const seen = recent(); const L2 = list.map((k) => [k, w(k) * (seen.indexOf(k) < 0 ? 1 : seen.indexOf(k) < 5 ? 0.25 : 0.6)]).filter((x) => x[1] > 0); let x = Math.random() * L2.reduce((a, y) => a + y[1], 0); for (const [k, n] of L2) { x -= n; if (x <= 0) return k; } return L2.length ? L2[L2.length - 1][0] : null; }
@@ -176,11 +178,12 @@ export function postFor(c, p) { const m = mindOf(c, p), l = POSTS.filter((x) => 
 /* people who belong to a clan carry its name. Half of a new squad does */
 export function withClans(c) {
   if (c.squadLocked) return; const v = VILLAGES.find((x) => x.id === c.village), l = CLANS.filter((x) => v && x.v === v.id && !(c.extinct || []).includes(x.n) && !(c.broken || []).includes(x.n)).map((x) => x.n); if (!l.length) return;
-  (c.team || []).forEach((p) => { if (p.canon || p.mind || !roll(50)) return; const k = pick(l); if ((c.team || []).some((q) => q !== p && q.name.endsWith(" " + k)) || k === c.clan && roll(60)) return; p.name = String(p.name).split(" ")[0] + " " + k; });
+  (c.team || []).forEach((p) => { if (p.canon || p.mind || !roll(50)) return; const k = pick(l); if ((c.team || []).some((q) => q !== p && q.name.endsWith(" " + k)) || k === c.clan && roll(60)) return; p.name = firstName(p.name) + " " + k; });
 }
 export function newCell(c) { withClans(c); (c.team || []).forEach((p) => { const m = mindOf(c, p); if (!p.canon) p.per = IS_PER[m.temper]; }); c.cell = { since: c.year, until: c.year + rr(3, 5), over: null, tension: null }; ensureCell(c); }
 export const blurb = (c, p) => { const m = mindOf(c, p); return TRAITS[m.temper].n + (m.also ? " and " + TRAITS[m.also].n.toLowerCase() : ""); };
-onHeir("the squad", (old, nc) => { nc.cell = null; nc.pairs = []; if (nc.team && nc.team.length) newCell(nc); });
+/* whoever is grown has their squad already (systems/oldsquad.js) */
+onHeir("the squad", (old, nc) => { nc.pairs = []; if (nc.cell && nc.cell.had) return; nc.cell = null; if (nc.team && nc.team.length) newCell(nc); });
 /* somebody from your squad who has come far enough for the crowd to call their name when a seat is empty */
 export function risenMate(c, vid) { if (vid !== c.village || c.rogue) return null; const l = (c.team || []).concat(c.gone || []).filter((p) => p && p.alive !== false && !p.rogue && !p.shop && (p.rank || 2) >= 4 && strengthOf(c, p) >= 60); return l.length ? pick(l).name : null; }
 

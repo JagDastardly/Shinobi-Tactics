@@ -131,24 +131,24 @@ Object.assign(ECHOES, {
     const back = e.name === c.name && !c.rogue;
     const txt = back
       ? "Ten years after " + e.name + " walked out of " + V + ", the village tells it as the story of how they came home."
-      : "Ten years after " + e.name + " walked out of " + V + ", the village has its own version of why, and it is not theirs.";
+      : "Ten years after " + e.name + " walked out of " + V + ", people there tell the story in a way that nobody who was there would recognize.";
     chron(c, { cat: "villages", cause: e.root, txt });
-    echoSay(c, L, e, back ? "Ten years since you left " + V + ". They tell it now as the story of how you came home." : "Ten years since you left " + V + ". The story they tell about it there is not yours any more.", txt);
+    echoSay(c, L, e, back ? "Ten years since you left " + V + ". They tell it now as the story of how you came home." : "Ten years since you left " + V + ". People there tell the story in a way that you would not recognize.", txt);
   },
   /* the seat: what the village makes of you, and then what it cannot remember being without */
   seatFive: (c, L, e) => {
     const st = c.world && c.world.stability ? c.world.stability[e.vid] : null;
     const good = st != null ? st >= 55 : c.standing >= 60;
-    const txt = "Five years into " + e.name + "'s time as " + e.title + ", " + e.place + " is " + (good ? "steadier than it was, and says so." : "restless, and the council has started saying so.");
+    const txt = "Five years into " + e.name + "'s time as " + e.title + ", " + e.place + " is " + (good ? "in a better state than before." : "restless, and the council complains openly.");
     chron(c, { cat: "villages", cause: e.root, big: !good, txt });
     newsItem(c, txt, "THE VILLAGES", !good);
-    if (e.name === c.name && lifeStage(c) === "kage") { P(L, txt, good ? "g" : "b"); L[L.length - 1].echo = true; c.standing = cl(c.standing + (good ? 2 : -3)); }
+    if (e.name === c.name && lifeStage(c) === "kage") { P(L, "It is your fifth year as " + e.title + ", and " + e.place + " is " + (good ? "in a better state than before." : "restless. The council complains openly."), good ? "g" : "b"); L[L.length - 1].echo = true; c.standing = cl(c.standing + (good ? 2 : -3)); }
   },
   seatLegacy: (c, L, e) => {
     const txt = "The children born the year " + e.name + " took the seat of " + e.place + " start at the Academy this year. They have never known another " + e.title + ".";
     const still = e.name === c.name && lifeStage(c) === "kage";
     chron(c, { cat: "villages", cause: e.root, txt: still ? txt : "The children born the year " + e.name + " took the seat of " + e.place + " start at the Academy this year. They know the name from their lessons." });
-    if (still) { P(L, txt, "e"); L[L.length - 1].echo = true; }
+    if (still) { P(L, "The children who were born in the year you took office start at the Academy this year. They have never known another " + String(e.title).split(" ").pop() + ".", "e"); L[L.length - 1].echo = true; }
   },
   /* a battle you won: the ground remembers it */
   battlefield: (c, L, e) => {
@@ -157,17 +157,17 @@ Object.assign(ECHOES, {
     newsItem(c, txt, "HISTORY");
     echoSay(c, L, e, "They put up a memorial at " + e.site + ". Your name is on it, with the " + (e.lost || 0).toLocaleString() + " of yours who did not come home.", "They put up a memorial at " + e.site + ". Your " + (relOf(c, e.name) || "family") + "'s name is on it.", "e");
   },
-  /* the village honoured you once, and kept doing it */
+  /* the village honored you once, and kept doing it */
   festival: (c, L, e) => {
-    const txt = e.V + " still keeps its festival day for " + e.name + ", ten years on. The stalls have changed; the name on the banner has not.";
+    const txt = e.V + " still keeps its festival day for " + e.name + ", after ten years. Most of the stalls are new, and the name on the banner is still the same.";
     chron(c, { cat: "villages", cause: e.root, txt });
     newsItem(c, txt, "THE VILLAGES");
-    echoSay(c, L, e, txt, e.V + " still keeps its festival day for your " + (relOf(c, e.name) || "family") + ". You were taken to it as a child.", "e");
+    echoSay(c, L, e, e.V + " still has a festival day in your honor, after ten years. Most of the stalls are new, and your name is still on the banner.", e.V + " still keeps its festival day for your " + (relOf(c, e.name) || "family") + ". You were taken to it as a child.", "e");
   },
   /* the kid you taught, grown */
   apprenticeCell: (c, L, e) => {
-    const txt = e.ap + ", who learned from " + e.name + ", has a genin cell of their own now, and teaches them the way they were taught.";
+    const txt = e.ap + ", who learned from " + e.name + ", has a Genin cell of their own now, and teaches them the way they were taught.";
     chron(c, { cat: "villages", cause: e.root, txt });
-    echoSay(c, L, e, e.ap + " has a genin cell of their own now. You caught them teaching one of the kids your old throwing grip.", e.ap + " has a genin cell of their own now. They tell their students about your " + (relOf(c, e.name) || "family") + ".", "e");
+    echoSay(c, L, e, e.ap + " has a Genin cell of their own now. You caught them teaching one of the kids your old throwing grip.", e.ap + " has a Genin cell of their own now. They tell their students about your " + (relOf(c, e.name) || "family") + ".", "e");
   },
 });

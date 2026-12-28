@@ -5,10 +5,10 @@
      sk  skin       11 places, each 0 or 1, and they add up. People of the same tone have the same ones, so a family only ever varies
                     between the tones that are in it: two dark parents do not have a light child, and grandchildren of a light and a
                     dark grandparent can be anything from the one to the other
-     od  odd skin   a colour that is not a human one (the Hoshigaki), or 0. One copy is enough to show
+     od  odd skin   a color that is not a human one (the Hoshigaki), or 0. One copy is enough to show
      hm  hair       8 places that add up to how dark it is, in the same way
-     hr  red        0 or 1. Red needs two copies. One copy only warms the colour. Two parents without red hair can have a red-haired child
-     ht  hair tone  a colour that no human has (blue, pink, white from birth), or 0. One copy shows in light hair, and in about a third of people with dark hair
+     hr  red        0 or 1. Red needs two copies. One copy only warms the color. Two parents without red hair can have a red-haired child
+     ht  hair tone  a color that no human has (blue, pink, white from birth), or 0. One copy shows in light hair, and in about a third of people with dark hair
      im  eyes       4 places that add up to how dark they are      it  eye tone: as with hair, one copy hides behind dark eyes
      tx  curls      0 straight, 1 wavy, 2 curly, 3 tight. The middle of the two shows
      hg  height     4 places    bd  build  3 places
@@ -18,7 +18,7 @@
    founder(look, seed, o)  genes for somebody whose parents nobody knows, that fit how they look
    cross(a, b, seed)       a child of the two        express(genes, seed)  what can be seen        parentsOf(genes, seed)  the two before
    Nothing here is allowed to import a system or the world: the pictures need it. Who is related to whom is in systems/kin.js */
-import { EYES, HAIRS, ODD_SKINS, SKINS, dice, mend, mixHex, partOf, randomLook } from "../data/looks.js";
+import { EYES, HAIRS, SKINS, dice, mend, mixHex, partOf, randomLook } from "../data/looks.js";
 
 const ones = (n) => Array(n).fill(1), W = { sk: ones(11), hm: ones(8), im: ones(4), hg: ones(4), bd: ones(3) }, SK = 11, LOW = 3; /* LOW: the lightest and the darkest skin people have still leave room, so that they too carry something else */
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), far = (a, b) => { const x = rgb(a), y = rgb(b); return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2]); };
@@ -81,6 +81,6 @@ export function lookFrom(g, name, o, like) {
 /* anybody and anybody, when only their looks are known */
 export const childLook = (a, b, name, o) => lookFrom(cross(founder(a, "a:" + JSON.stringify([a.skin, a.hairC, a.hairF])), founder(b, "b:" + JSON.stringify([b.skin, b.hairC, b.hairF])), name), name, o, [a, b]);
 export const known = (l) => FEATURES.every((k) => partOf(k, l[k]));
-/* the plain word for a colour of hair, for sentences */
+/* the plain word for a color of hair, for sentences */
 export const hairWord = (h) => { const all = [["black", "#17151c"], ["dark brown", "#33261f"], ["brown", "#5e3b25"], ["light brown", "#96602f"], ["dark blond", "#c79a4a"], ["blond", "#e6cf8c"], ["white", "#ece8df"], ["silver", "#9aa0a8"], ["red", "#b5402c"], ["dark red", "#7d2430"], ["dark red", "#5a1a22"], ["ginger", "#e08a35"], ["copper", "#a8643c"], ["pink", "#d9789a"], ["purple", "#7a4d8f"], ["blue", "#3d4f94"], ["light blue", "#4f9ac2"], ["green", "#3f8a78"], ["green", "#5c7a3c"], ["gray", "#5d6470"]]; return all.reduce((b, x) => { const d = far(h, x[1]); return d < b[1] ? [x[0], d] : b; }, ["", 9999])[0]; };
 export const isRed = (g) => g.hr[0] + g.hr[1] === 2;

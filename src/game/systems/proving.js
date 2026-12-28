@@ -15,7 +15,7 @@ export const TRIALS = [
   t("guard", "The Closed Gate", "He will not come out. Break the guard, or outwait it.", "genin", 32, { style: "guardian" }, { ryo: 8000, m: { iron: 2, hide: 2 } }),
   t("quick", "Six Breaths", "Win within six turns.", "bandit", 30, { turns: 6 }, { ryo: 10000, m: { powder: 3 } }),
   t("dry", "Half a Lungful", "You begin with half your chakra.", "chunin", 40, { ck: 0.5 }, { ryo: 14000, m: { herb: 4 } }),
-  t("wet", "Ankle Deep", "The water never drains. Find out who it favours.", "swordsman", 46, { ground: "water" }, { ryo: 18000, m: { steel: 1, paper: 2 } }),
+  t("wet", "Ankle Deep", "The water never drains. Find out who it favors.", "swordsman", 46, { ground: "water" }, { ryo: 18000, m: { steel: 1, paper: 2 } }),
   t("hands", "Empty Hands", "No ninjutsu and no genjutsu.", "thug", 44, { ban: ["nin", "gen"] }, { ryo: 20000, g: "wraps", m: { hide: 3 } }),
   t("bleeding", "Already Hurt", "You begin at half your health, and there is no healing.", "hunter", 46, { hp: 0.5, ban: ["heal", "item"] }, { ryo: 26000, m: { silk: 2 } }),
   t("fire", "The Long Burn", "The ground is on fire, and stays that way.", "missing", 54, { ground: "fire" }, { ryo: 30000, m: { powder: 4, steel: 1 }, title: "Fireproof" }),
@@ -49,17 +49,17 @@ export const stairLevel = (n) => Math.round(18 + n * 3.4);
 
 export function provingDone(c, L, b) {
   const x = b.ctx, p = prove(c);
-  if (x.kind === "practice") { P(L, b.win ? "You helped " + b.e.name + " up afterwards. Practice." : "They stopped when you hit the ground.", "n"); return null; }
+  if (x.kind === "practice") { P(L, b.win ? "You won a practice fight against " + b.e.name + ", and helped them up afterward." : "You lost a practice fight against " + b.e.name + ", who stopped as soon as you were on the ground. It does not count.", "n"); return null; }
   if (x.kind === "trial") {
     const T = TRIALS.find((q) => q.id === x.id);
-    if (!b.win) { P(L, T.n + ": not today. They stopped it before it got serious.", "b"); return null; }
-    if (p.done[T.id]) { give(c, "iron", 1); give(c, "herb", 1); P(L, "You passed " + T.n + " again. It was easier, or you were better.", "g"); return null; }
+    if (!b.win) { P(L, "You did not pass " + T.n + ". The fight was stopped before anybody was badly hurt.", "b"); return null; }
+    if (p.done[T.id]) { give(c, "iron", 1); give(c, "herb", 1); P(L, "You passed " + T.n + " again, and it was easier than the last time.", "g"); return null; }
     p.done[T.id] = c.year; const w = T.win; c.ryo += w.ryo || 0; Object.entries(w.m || {}).forEach(([k, n]) => give(c, k, n)); if (w.g) stow(c, { ...gearById(w.g), q: "fine", from: "the trials" }); if (w.title) addTitle(c, w.title);
     c.standing = cl(c.standing + 2); P(L, "You passed " + T.n + ". " + winText(w) + ".", "e");
     const n = Object.keys(p.done).length; if (n === TRIALS.length) chron(c, { cat: "people", line: c.name, big: true, txt: c.name + " finishes all twenty-four trials. They have to carve a new line under the list." });
     return null;
   }
-  if (b.win) { const n = x.n; if (n > p.best) p.best = n; give(c, n % 5 === 0 ? (n >= 20 ? "core" : "steel") : n >= 12 ? "silk" : "iron", 1); if (n % 5 === 0) { c.ryo += n * 2500; P(L, "Step " + n + " of the stair. " + money(n * 2500) + ", and somebody has started keeping count.", "g"); if (n === 10) addTitle(c, "Stair-climber"); } return n + 1; }
-  P(L, "You came down off the stair at step " + x.n + (x.n > 1 && x.n - 1 >= p.best ? ". It is the furthest you have been." : "."), "n");
+  if (b.win) { const n = x.n; if (n > p.best) p.best = n; give(c, n % 5 === 0 ? (n >= 20 ? "core" : "steel") : n >= 12 ? "silk" : "iron", 1); if (n % 5 === 0) { c.ryo += n * 2500; P(L, "You have reached step " + n + " of the stair, and earned " + money(n * 2500) + ".", "g"); if (n === 10) addTitle(c, "Stair-climber"); } return n + 1; }
+  P(L, "You lost on step " + x.n + " of the stair" + (x.n > 1 && x.n - 1 >= p.best ? ". You have never been so high up before." : "."), "n");
   return null;
 }

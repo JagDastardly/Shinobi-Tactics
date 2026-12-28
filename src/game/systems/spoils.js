@@ -26,7 +26,7 @@ export function spoils(c, L, b) {
   P(L, "What was left on the field: " + Object.entries(got).map(([k, n]) => MATERIALS[k].n + (n > 1 ? " ×" + n : "")).join(", ") + ".", "n");
   if (found) {
     if (bag(c).length >= BAG_MAX && c.gear[found.slot]) P(L, "There was a " + found.n + " too, and nowhere to put it. Your bag is full.", "n");
-    else { stow(c, found); P(L, found.legend ? "And " + found.n + ". " + found.d : "And something worth carrying: " + found.n + " (" + Q_NAME[found.q].toLowerCase() + "). It is in your armoury.", "e"); if (found.legend) chron(c, { cat: "people", line: c.name, big: true, txt: c.name + " takes " + found.n + " from " + e.name + "." }); }
+    else { stow(c, found); P(L, found.legend ? "And " + found.n + ". " + found.d : "And something worth carrying: " + found.n + " (" + Q_NAME[found.q].toLowerCase() + "). It is in your armory.", "e"); if (found.legend) chron(c, { cat: "people", line: c.name, big: true, txt: c.name + " takes " + found.n + " from " + e.name + "." }); }
   }
   return { got, found };
 }

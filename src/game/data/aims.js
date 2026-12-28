@@ -3,7 +3,7 @@
      k     hold | escape | protect | rescue, see QUESTS in tactics/field.js, or null for a plain fight
      n, g  a name, and m or f, for whoever it is about. kin: somebody of yours who was taken
      job   who that is
-     say   what you are told when it begins      end   what happens when you have done it      done   what the log says afterwards
+     say   what you are told when it begins      end   what happens when you have done it      done   what the log says afterward
      lost  what the log says if whoever you protect goes down */
 export const AIMS = {
   "The Bridge Builder": [{ k: "protect", job: "the engineer you are escorting" }],
@@ -21,7 +21,7 @@ export const AIMS = {
   "defector:1": [{ k: "escape", say: () => "The clerk's daughter is on your back. Get to the far edge of the field.", end: "You are over the wall with the girl, and nobody is following you.", done: "You got away with the clerk's daughter" }],
   "auction:1": [{ k: "escape", say: () => "You have the scroll. Get to the far edge of the field with it.", end: "You are out of the door, and thirty people in masks are blaming each other.", done: "You got away with the scroll" }],
   "body:2": [{ k: "escape", say: () => "He is on your back, and the border is behind the far edge of the field. Carry him there.", end: "You are over the border with him.", done: "You carried him over the border" }],
-  "peace:2": [{ k: "hold", say: (n) => "The delegations need " + n + " turns to get away. Nobody may follow them until then.", end: "Both delegations are gone. The attackers have come for people who are not here any more, and leave.", done: "You held them up until both delegations had got away" }],
+  "peace:2": [{ k: "hold", say: (n) => "The delegations need " + n + " turns to get away. Nobody may follow them until then.", end: "Both delegations are gone. The attackers have come for people who are not here anymore, and leave.", done: "You held them up until both delegations had gotten away" }],
   "student:2": [{ k: "protect", g: "m", job: "the student you were asked to find", lost: "The hunter-nin got to the student before you could stop it" }],
   "boy:1": [{ k: "escape", say: () => "The boy is on your back, and the border is behind the far edge of the field. Carry him there.", end: "You are over the border with the boy, and the patrol has to stay where it is.", done: "You carried the boy over the border" }],
   "marriagehy:1": [{ k: "protect", g: "f", job: "the heiress of the Hyuga", lost: "They got to the heiress and carried her over the wall. The guards caught them at the gate" }],

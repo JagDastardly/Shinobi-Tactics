@@ -1,6 +1,6 @@
 /* The pieces that pictures for steps are put together from. Each is cut from paper around 0,0, about 80 high and wide.
-     PIECES.name(T, c): T are the scissors, c is a colour if somebody asks for another one than usual
-   A picture is a line of text (see pictures.txt): "flame 0 0 1 | hand:k 4 20 .7 .3" = piece[:colour] x y size turn. A minus in front of the size turns it over. */
+     PIECES.name(T, c): T are the scissors, c is a color if somebody asks for another one than usual
+   A picture is a line of text (see pictures.txt): "flame 0 0 1 | hand:k 4 20 .7 .3" = piece[:color] x y size turn. A minus in front of the size turns it over. */
 import { cloud, dk, limb as L, lt, oval as O, smooth as S, star } from "./paper.js";
 export const COL = { n: "#2c3c6e", d: "#2b2433", s: "#dbe3ee", g: "#8d99a6", r: "#c0402f", o: "#e2702f", y: "#f0b83c", w: "#fbf1dc", b: "#3f78b8", l: "#9fd0e6", v: "#7d5a9e", k: "#eab98f", e: "#4f8a55", t: "#7a4e34", p: "#e3a0a8", m: "#7d2c2c", c: "#3d8f8a", a: "#c9a46a", i: "#cfe6f0", j: "#5b6676", u: "#a9824f", f: "#e2cb98" };
 const C = COL, F = { flat: 1 }, FP = { flat: 1, plain: 1 }, P = Math.PI, ring = (r, n = 28) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * 2 * P) * r, Math.sin((i / n) * 2 * P) * r]);

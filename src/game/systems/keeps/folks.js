@@ -2,7 +2,8 @@
 import { circle } from "../party.js";
 import { trustOf } from "../cell.js";
 import { relState } from "../../life/starts.js";
-export const F = (n) => String(n || "").split(" ")[0];
+import { firstName } from "../../core/text.js";
+export const F = (n) => firstName(n || "");
 /* everybody you know well enough, closest first. more: true adds the people of your street */
 export function folks(c, o) {
   const O = o || {}; const l = circle(c).filter((m) => !(O.not || []).includes(m.p.name) && (!O.adults || (m.p.age === undefined || m.p.age >= 14))).map((m) => ({ k: m.p.name, n: m.p.name, d: m.who + ". " + relState(trustOf(m.p)).n, p: m.p, rel: trustOf(m.p) }));

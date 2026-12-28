@@ -19,7 +19,7 @@ const G = {
 const tooth = (x, w, h, a) => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-atop"; x.globalAlpha = a; x.fillStyle = x.createPattern(grain(), "repeat"); x.globalCompositeOperation = "source-atop"; x.fillRect(0, 0, w, h); x.restore(); };
 const layer = (g) => { const c = document.createElement("canvas"); c.width = g.canvas.width; c.height = g.canvas.height; const x = c.getContext("2d"); x.setTransform(g.getTransform()); return { c, x }; };
 const drop = (g, c, k) => { const z = Math.hypot(g.getTransform().a, g.getTransform().b); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.shadowColor = "rgba(18,8,28,.55)"; g.shadowBlur = 7 * k * z; g.shadowOffsetX = 2.5 * k * z; g.shadowOffsetY = 4 * k * z; g.drawImage(c, 0, 0); g.restore(); };
-/* one letter: a sheet of rim, the colour on it, a lighter half where the light comes from, and grain */
+/* one letter: a sheet of rim, the color on it, a lighter half where the light comes from, and grain */
 function letter(g, ch, x, y, s, o) {
   const O = o || {}, L = layer(g), c = L.x, k = s / 100; c.save(); c.translate(x, y); c.rotate(O.r || 0); c.scale(k, k); const ps = G[ch][1].map(path); c.lineJoin = "round";
   c.fillStyle = c.strokeStyle = O.rim || "#fbf1dc"; c.lineWidth = O.w || 9; ps.forEach((p) => { c.fill(p); c.stroke(p); }); c.restore(); tooth(c, L.c.width, L.c.height, 0.1); drop(g, L.c, O.lift || 1);

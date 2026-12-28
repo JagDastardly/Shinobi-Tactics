@@ -16,10 +16,11 @@ import { note } from "../core/facts.js";
 import { found, household } from "./clanfall.js";
 import { queueScene, scenes } from "./scenes.js";
 import { ask, onYear, provide } from "./registry.js";
+import { firstName } from "../core/text.js";
 
 export const WINS = 3, WEAK = 30, LOST = 3, YEARS = 30, SIEGE = 3, COST = 200000;
 export const ruin = (c) => { const r = realm(c); r.ruin = r.ruin || { won: {}, lost: [], gone: {}, hunt: null, siege: null, under: [] }; return r.ruin; };
-const F = (n) => String(n || "").split(" ")[0], office = (c) => (eraOf(c).hideVillages ? "the lord" : "the Kage's office");
+const F = (n) => firstName(n || ""), office = (c) => (eraOf(c).hideVillages ? "the lord" : "the Kage's office");
 const no = (n) => ["no", "one", "two", "three", "four", "five"][n] || n;
 
 /* ============================ ENDING ANOTHER CLAN ============================ */
@@ -46,8 +47,8 @@ function huntDone(c, L, b) {
 }
 const HOW = { all: 10, children: 14, go: 38 };
 function ended(c, L, n, how) {
-  const r = ruin(c), k = clanAt(c, n); r.hunt = null; r.gone[n] = { y: c.year, by: c.name, clan: c.clan, how, back: roll(HOW[how]) ? c.year + rr(14, 32) : null }; breakClan(c, n, "The " + n + " clan does not exist any more. The " + c.clan + " took their last compound this year, with " + c.name + " leading them."); if (k) { k.p = 3; k.off = 0; } addTitle(c, "Ended the " + n); note(c, "ended", { who: n, how });
-  chron(c, { cat: "war", big: true, line: c.name, txt: c.name + " destroys the " + n + ". " + { all: "Nobody who was in the compound was left alive.", children: "The children were taken into the " + c.clan + ".", go: "The people who were left were allowed to go." }[how] });
+  const r = ruin(c), k = clanAt(c, n); r.hunt = null; r.gone[n] = { y: c.year, by: c.name, clan: c.clan, how, back: roll(HOW[how]) ? c.year + rr(14, 32) : null }; breakClan(c, n, "The " + n + " clan does not exist anymore. The " + c.clan + " took their last compound this year, with " + c.name + " leading them."); if (k) { k.p = 3; k.off = 0; } addTitle(c, "Ended the " + n); note(c, "ended", { who: n, how });
+  chron(c, { cat: "war", big: true, line: c.name, txt: c.name + " destroys the " + n + ". " + { all: "Nobody who was in the compound was left alive.", children: "The children were taken into the " + c.clan + ".", go: "The people who were left were allowed to go." }[how] }); ask("clanFate", c, L, n, how);
 }
 /* the letter waits for a year with room for it */
 function letter(c, g) { if (!g.letter || c.age < 14 || !mineOf(c)) return; if (queueScene(c, "ruin:back", g.letter)) g.letter = null; }
@@ -85,7 +86,7 @@ function siegeDone(c, L, b) { const s = ruin(c).siege; if (!s) return; s.fought 
 function fall(c, L) {
   const r = ruin(c), f = r.siege.f, N = c.clan, plan = r.siege.plan; r.siege = null; r.lost = []; r.fell = (r.fell || []).concat([{ y: c.year, by: f }]); const t = "The " + f + " have taken the compound of the " + N + ". It was the third attack in three years, and nobody was left to hold the gate."; c.clanNight = { ...(c.clanNight || {}), plan: plan || "watch", risk: undefined };
   ask("clanNight", c, L, N, { t, most: t, intro: "You were at the gate when it gave way. ", safe: { out: "Your family was in another country. ", watch: "Your family got out through the stables. " } }); c.health = cl(c.health - 25, 5); damage(c, null, 9, "The " + f); killClanFolk(c, N, 9); if (c.myClan) { let kept = 0; (c.myClan.members || []).forEach((m) => { if (m.alive && kept >= 3) m.alive = false; else if (m.alive) kept += 1; }); } newsItem(c, t, "OBITUARIES", true); breakClan(c, N, null, null, true); c.fallen = { y: c.year, by: f }; const k = clanAt(c, N); if (k) { k.p = 4; k.off = Math.min(k.off || 0, -30); } setClanRel(c, N, f, "feud", "they destroyed the compound of the " + N); note(c, "fell", { who: f });
-  P(L, "The " + N + " are not a clan any more. What you know, what is in your blood, and the land are still yours. If the family lives and you rebuild two of the houses, there can be a clan of that name again in eight years.", "n");
+  P(L, "The " + N + " are not a clan anymore. What you know, what is in your blood, and the land are still yours. If the family lives and you rebuild two of the houses, there can be a clan of that name again in eight years.", "n");
 }
 export const REBUILD = 8;
 export const backIn = (c) => (c.fallen && (c.broken || []).includes(c.clan) ? { years: Math.max(0, REBUILD - (c.year - c.fallen.y)), rooms: Object.keys((c.house || {}).rooms || {}).filter((id) => c.house.rooms[id] > 0 && !(c.house.hurt || {})[id]).length, family: household(c).length } : null);
@@ -96,7 +97,7 @@ onYear("the end of a clan", (c, L) => {
   Object.keys(r.gone).forEach((n) => { if (r.gone[n].back && c.year >= r.gone[n].back) comeBack(c, L, n); else if (r.gone[n].letter) letter(c, r.gone[n]); });
   const h = r.hunt; if (h) { if (!me || clanGone(c, h.n)) r.hunt = null; else if (h.step === 1) { h.step = 2; push(c, h.n, -8); if (roll(55) && queueScene(c, "ruin:offer", { n: h.n })) { /* they ask first */ } else P(L, "The " + h.n + " have sold their horses. You can attack their compound now: under Clan Relations.", "n"); } else if (h.step === 2 && c.year - h.y >= 5) { P(L, "Nobody came for the " + h.n + " in the end. After " + (c.year - h.y) + " years traders sell to them again.", "n"); r.hunt = null; } else if (h.step === 3 && !(c.scenes || []).some((s) => s.k === "ruin:rest")) queueScene(c, "ruin:rest", { n: h.n }); }
   const s = r.siege; if (s) { if (!me || clanGone(c, s.f)) r.siege = null; else if (c.year - 1 > s.y && s.fought !== c.year - 1) { if (roll(cl(30 + power(c) * 0.35, 20, 65))) P(L, "The " + s.f + " came again. You were not there, and your people held the gate without you.", "n"); else siegeLost(c, L, "The " + s.f + " came again while you were busy elsewhere, and burned what they could reach."); } }
-  if (r.serves) { if (c.year >= r.serves.until) { P(L, "The twelve years are over. The " + c.clan + " do not serve the " + r.serves.f + " any more.", "e"); r.serves = null; } else if (c.ryo > 20000) c.ryo -= Math.round(c.ryo * 0.06); }
+  if (r.serves) { if (c.year >= r.serves.until) { P(L, "The twelve years are over. The " + c.clan + " do not serve the " + r.serves.f + " anymore.", "e"); r.serves = null; } else if (c.ryo > 20000) c.ryo -= Math.round(c.ryo * 0.06); }
   r.under = (r.under || []).filter((n) => !clanGone(c, n)); if (me && r.under.length) { c.ryo += 25000 * r.under.length; }
   const b = backIn(c); if (b && !b.years && b.rooms >= 2 && b.family >= 1) { c.broken = c.broken.filter((n) => n !== c.clan); c.fallen = null; const R0 = realm(c); if (!R0.saved.includes(c.clan)) R0.saved = R0.saved.concat([c.clan]); const k = clanAt(c, c.clan); if (k) { k.p = 14; k.off = Math.min(0, 14 - (c.myClan ? 30 : course(c, c.clan)[1])); } c.savedClan = (c.savedClan || 0) + 1; const t = "There is a clan called " + c.clan + " again. " + c.name + " has rebuilt the houses, and the name is back on the village's list."; P(L, t, "e"); chron(c, { cat: "people", big: true, line: c.name, txt: t }); newsItem(c, t, "THE VILLAGES", true); }
 });
@@ -111,7 +112,7 @@ scenes({
     ] },
   "ruin:rest": { who: false, ok: (c, s) => !!s.n && (ruin(c).hunt || {}).n === s.n, head: "THE LAST OF THEM", t: (c, s) => "What happens to the " + s.n + " who are left?", d: (c, s) => "Twenty-two people are sitting on the ground in the yard of the " + s.n + ". Seven of them are children. Your own people are waiting for you to say something.",
     a: (c, s) => [
-      { t: "Let them go", s: "Standing +4. They lose the name and the land. It is quite possible that they come back one day.", e: (c2, L) => { c2.standing = cl(c2.standing + 4); c2.infamy = cl(c2.infamy + 5); ended(c2, L, s.n, "go"); P(L, "You let them go, with what they could carry. The " + s.n + " do not exist any more. A boy looked back at the gate for a long time, and you know that he will not forget it.", "n"); } },
+      { t: "Let them go", s: "Standing +4. They lose the name and the land. It is quite possible that they come back one day.", e: (c2, L) => { c2.standing = cl(c2.standing + 4); c2.infamy = cl(c2.infamy + 5); ended(c2, L, s.n, "go"); P(L, "You let them go, with what they could carry. The " + s.n + " do not exist anymore. A boy looked back at the gate for a long time, and you know that he will not forget it.", "n"); } },
       { t: "Take the children into your clan, and send the others away", s: "Your clan becomes larger. Infamy +12. They will ask you about it when they are older.", e: (c2, L) => { c2.infamy = cl(c2.infamy + 12); others(c2).forEach((n) => like(c2, n, -10)); push(c2, c2.clan, 5); if (kids(c2)) for (let i = 0; i < 3; i++) kids(c2).push({ name: bornName(roll(50) ? "f" : "m", c2.clan), role: "Untested", age: rr(4, 10), pw: rr(8, 14), alive: true }); ended(c2, L, s.n, "children"); P(L, "Seven children of the " + s.n + " came home with you, and are called " + c2.clan + " now. Two of them are old enough to remember what happened.", "n"); } },
       { t: "Leave nobody alive", s: "Infamy +30, standing −12. Every other clan will know what you are. It is very unlikely that anybody comes back.", e: (c2, L) => { c2.infamy = cl(c2.infamy + 30); c2.standing = cl(c2.standing - 12); c2.kills = (c2.kills || 0) + 22; c2.darkDeeds = (c2.darkDeeds || 0) + 1; others(c2).forEach((n) => like(c2, n, -28)); ended(c2, L, s.n, "all"); P(L, "You gave the order, and it was carried out. Twenty-two people, seven of them children. Three of your own fighters refused, and have left the clan.", "b"); } },
     ] },

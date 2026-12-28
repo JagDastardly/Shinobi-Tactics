@@ -7,16 +7,16 @@ import { ON } from "../ui/art.jsx";
 import { AREAS, areasOf, LINKS } from "../data/stepAreas.js";
 import { quietly, STEPS, TREES } from "../data/trees.js";
 import { earlyOf } from "../core/early.js";
-import { GAINS, paceOf, tradeWall } from "../systems/points.js";
-import { bestFor, canPay, choose, costOf, doStep, gradeOfClan, has, known, learnStep, lockOf, notYet, pointsLeft, treeOf, treesFor, YEARLY } from "../systems/trees.js";
+import { GAINS, fullness, paceOf, thisYear, tradeWall, worthNow } from "../systems/points.js";
+import { bestFor, canPay, choose, costOf, doStep, gradeOfClan, has, learnStep, lockOf, notYet, pointsLeft, treeOf, treesFor, YEARLY } from "../systems/trees.js";
 import { VILLAGES } from "../data/villages.js";
 import { vNameOf } from "../powers/eyes.js";
-import { TREE as TINT } from "../ui/stepIcon.js";
+import { tintOfTree as TINT } from "../ui/stepIcon.js";
 import { TreeScroll } from "../ui/treeScroll.jsx";
 import { AREA_PIC, Icon, Wheel } from "../ui/treeWheel.jsx";
 import { Modal } from "../ui/pieces.jsx";
 
-const StepPic = ({ s, size, dim }) => <Icon n={s.n} size={size} dim={dim} o={{ w: s.w, bg: TINT[s.tree], big: s.p === "M" || s.p === "N", tree: s.tree }} />;
+const StepPic = ({ s, size, dim }) => <Icon n={s.n} size={size} dim={dim} o={{ w: s.w, bg: TINT(s.tree), big: s.p === "M" || s.p === "N", tree: s.tree }} />;
 export function treesModal(game) { return game.c && String(game.modal || "").split(":")[0] === "trees" ? <Trees game={game} /> : null; }
 const pts = (n) => n + (n === 1 ? " point" : " points"), and = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
 const NAMED = {}; Object.values(STEPS).forEach((s) => { if (!NAMED[s.n]) NAMED[s.n] = s; });
@@ -28,8 +28,20 @@ function Pairs({ s, mine, show }) {
 /* what earns experience, in the order in which a life meets it */
 const HOW = [["Missions", ["D", "C", "B", "A", "S", "win", "command"]], ["Rank", ["r2", "exam", "r3", "r4", "r5", "anbu", "r6"]], ["Every Year", ["year", "own", "people", "duty", "report"]], ["Getting Better", ["level", "wall", "own1", "slate"]]];
 const KEY = [["mine", "\u2713", "You have it"], ["ready", "2", "You can learn it now, for this many points"], ["open", "3", "It costs more points than you have"], ["locked", "", "Something else comes first"]];
+/* how points are earned: what has brought something this year, and what each thing is worth to this person now */
+function Earn({ c, pace }) {
+  const now = thisYear(c), full = fullness(c), [all, setAll] = useState(false), row = (k, n) => <p key={k}><span style={{ color: T.soft }}>{GAINS[k][1]}</span><b style={{ color: T.text }}>+{n}</b></p>, good = pace.why.filter((w) => w[0] > 0).map((w) => w[1]), bad = pace.why.filter((w) => w[0] < 0).map((w) => w[1]);
+  return <div className="tr-how" data-how style={{ background: T.panel, border: "1px solid " + T.line }}>
+    <p className="tr-say" style={{ color: T.text }}>What you do fills the bar. Missions and promotions fill it fastest, and every year fills some of it by itself.</p>
+    <h4 style={{ color: T.gold }}>This year</h4>{now.length ? now.slice(0, 5).map(([k, n]) => row(k, n)) : <p className="tr-say" style={{ color: T.soft }}>Nothing yet.</p>}
+    {full < 1 && <p className="tr-say" style={{ color: T.gold }}>You have learned a lot this year. What comes now counts {full === 0.5 ? "half" : "a quarter"}, until the year turns.</p>}
+    {HOW.slice(0, all ? 4 : 1).map(([n, l]) => <React.Fragment key={n}><h4 style={{ color: T.gold }}>{n}</h4>{l.map((k) => row(k, worthNow(c, k)))}</React.Fragment>)}
+    <button type="button" className="rg-link" data-do="earn-all" onClick={() => setAll(!all)} style={{ color: T.gold }}>{all ? "Show less" : "Rank, training, people and the rest"}</button>
+    {good.length > 0 && <p className="tr-say" style={{ color: T.soft }}>You learn faster because {and(good)}.</p>}{bad.length > 0 && <p className="tr-say" style={{ color: T.soft }}>You learn more slowly because {and(bad)}.</p>}
+  </div>;
+}
 function Trees({ game }) {
-  const { c, commit, setModal, accent, modal } = game, l = treesFor(c), X = treeOf(c), asked = String(modal).split(":")[1], [tree, setTree] = useState(() => (l.some((t) => t.n === asked) ? asked : "")), [id, setId] = useState(() => tree + ":0"), [want, setWant] = useState(""), left = pointsLeft(c), xp = Math.floor((c.sp || {}).xp || 0), pace = paceOf(c), card = useRef(null), top = useRef(null), t = TREES[tree], s = STEPS[id];
+  const [how, setHow] = useState(false), { c, commit, setModal, accent, modal } = game, l = treesFor(c), X = treeOf(c), asked = String(modal).split(":")[1], [tree, setTree] = useState(() => (l.some((t) => t.n === asked) ? asked : "")), [id, setId] = useState(() => tree + ":0"), [want, setWant] = useState(""), left = pointsLeft(c), xp = Math.floor((c.sp || {}).xp || 0), pace = paceOf(c), card = useRef(null), top = useRef(null), t = TREES[tree], s = STEPS[id];
   const near = (r) => setTimeout(() => { if (r.current && r.current.scrollIntoView) r.current.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 30), pick = (step) => { setId(step); near(card); }, show = (step) => { setTree(STEPS[step].tree); setId(step); near(top); }, go = (n) => { setTree(n); if (n) setId(X.on && STEPS[X.on].tree === n ? X.on : (TREES[n].steps.find((q) => canPay(c, q.id)) || { id: n + ":0" }).id); };
   useEffect(() => { if (top.current && top.current.scrollIntoView) top.current.scrollIntoView({ block: "nearest" }); }, [tree]);
   const act = (fn) => commit((x, L) => { fn(x, L); });
@@ -39,7 +51,9 @@ function Trees({ game }) {
   const Bank = () => <>
     <div className="tr-bank" data-points={left} style={{ background: T.panel, border: "1px solid " + (left ? T.gold : T.line) }}>
       <b style={{ fontFamily: SERIF, color: left ? T.gold : T.text }}>{left}</b>
-      <div><span style={{ color: T.text }}>{left === 1 ? "Skill point to spend" : "Skill points to spend"}</span><div className="tr-bar" style={{ background: T.line }} role="progressbar" aria-valuenow={xp} aria-valuemin={0} aria-valuemax={100} aria-label="Experience toward the next skill point"><i style={{ width: xp + "%", background: T.gold }} /></div><small style={{ color: T.soft }}>{xp} of 100 experience toward the next one. You know {known(c).length} {known(c).length === 1 ? "step" : "steps"}.</small></div></div>
+      <div><span style={{ color: T.text }}>{left === 1 ? "Skill point to spend" : "Skill points to spend"}</span><div className="tr-bar" style={{ background: T.line }} role="progressbar" aria-valuenow={xp} aria-valuemin={0} aria-valuemax={100} aria-label="Experience toward the next skill point"><i style={{ width: xp + "%", background: T.gold }} /></div><small style={{ color: T.soft }}>{xp} of 100 experience. At 100 you get a point.</small></div>
+      <button type="button" className="rg-link tr-earn" data-do="earn" aria-expanded={how} onClick={() => setHow(!how)} style={{ color: T.gold }}>{how ? "Close" : "How to earn more"}</button></div>
+    {how && <Earn c={c} pace={pace} />}
   </>;
   if (!t) {
     const groups = [l.filter((q) => q.k === "clan" || q.k === "release").sort((a, b) => (b.clan ? 1 : 0) - (a.clan ? 1 : 0)), l.filter((q) => q.k === "skill"), l.filter((q) => q.k === "work")], fits = (q) => q.steps.filter((x) => AREAS[want].ids.has(x.id)), had = (n) => ((TREES[n] || {}).steps || []).filter((x) => has(c, x.id)).length;
@@ -50,21 +64,19 @@ function Trees({ game }) {
     <div className="tr-two" ref={top}>
       <Wheel c={c} groups={groups} go={(n) => (n === V ? setModal("discover") : go(n))} count={had} mark={(q) => (want ? fits(q).length : q.steps.some((x) => canPay(c, x.id)) && (had(q.n) || best.some((b) => b.s.tree === q.n)) ? "+" : 0)} dim={(q) => !!want && !fits(q).length} note={(q) => [q.clan ? "Your clan" : q.k === "release" ? "Release" : q.k === "village" ? "Your village" : "", had(q.n) ? had(q.n) + " of " + q.steps.length : ""].filter(Boolean).join(", ")} />
       <div className="tr-side"><Bank />
-    {(c.bt || {}).n >= 1 && <p className="tr-trade" data-bt={c.bt.n} style={{ color: T.soft }}>You also have {c.bt.n} {c.bt.n === 1 ? "breakthrough" : "breakthroughs"}. They open limits on the page Skills, and one of them can become a skill point instead. <button type="button" className="rg-link" data-do="trade" style={{ color: T.gold }} onClick={() => act((x, L) => tradeWall(x, L))}>Trade one</button></p>}
-    {known(c).length < 2 && <ol className="tr-first" style={{ color: T.soft }}><li><b style={{ color: T.text }}>Everything you do teaches you something.</b> Missions, fights, exams, training and time with people bring experience, and 100 of it make a skill point.</li><li><b style={{ color: T.text }}>You spend the points here.</b> Each step gives you something new that you can do, in a fight or once a year. You earn the most between 8 and 16.</li><li><b style={{ color: T.text }}>A step opens the next one.</b> The last one in a tree is its mastery, and it takes years with one style.</li></ol>}
+    {(c.bt || {}).n >= 1 && <p className="tr-trade" data-bt={c.bt.n} style={{ color: T.soft }}>You also have {c.bt.n} {c.bt.n === 1 ? "breakthrough" : "breakthroughs"}. They raise a limit under Skills. One can also become a skill point. <button type="button" className="rg-link" data-do="trade" style={{ color: T.gold }} onClick={() => act((x, L) => tradeWall(x, L))}>Trade one</button></p>}
     {young && <p data-early style={{ color: T.gold, fontSize: 14, margin: "0 0 10px" }}>{lockOf(c, "Ninjutsu:0") ? "Most people begin at twelve, or when they become a Genin." + (early.why.length ? " You can begin earlier than others, because " + and(early.why) + "." : " Talent, a high Destiny and a family that can teach you bring that forward.") : "You can begin before others do, because " + and(early.why) + "."}</p>}
     <h4 className="tr-k" style={{ color: T.text, fontFamily: SERIF, fontSize: 18 }}>What do you want to be able to do?</h4>
     <div className="tr-want">{Object.keys(AREAS).map((a) => <button key={a} type="button" data-want={a} aria-pressed={want === a} onClick={() => setWant(want === a ? "" : a)} style={{ color: T.text, background: want === a ? accent + "2e" : T.panel, border: "1px solid " + (want === a ? accent : T.line) }}><Icon n={AREA_PIC(a)} size={30} o={{ bare: 1 }} />{a}</button>)}</div>
-    {want ? <><p style={{ color: T.soft, fontSize: 13.5 }}>{found.length} steps change something about {want.toLowerCase()}. The wheel shows in which trees they are.</p><div className="tr-found">{found.map(([q, S]) => <button key={q.id} type="button" data-found={q.id} onClick={() => show(q.id)} title={q.d} style={{ color: T.text, background: T.panel, border: "1px solid " + (S === "ready" ? T.good : T.line) }}><StepPic s={q} size={42} dim={S === "locked"} /><span>{q.n}<i style={{ color: S === "ready" ? T.good : T.dim }}>{q.tree}{S === "mine" ? ", you have it" : S === "locked" ? "" : ", " + pts(costOf(c, q.id).n)}</i></span></button>)}</div></> : <>
+    {want ? <><p style={{ color: T.soft, fontSize: 13.5 }}>{found.length} steps change something about {want.toLowerCase()}. The wheel shows which trees they are in.</p><div className="tr-found">{found.map(([q, S]) => <button key={q.id} type="button" data-found={q.id} onClick={() => show(q.id)} title={q.d} style={{ color: T.text, background: T.panel, border: "1px solid " + (S === "ready" ? T.good : T.line) }}><StepPic s={q} size={42} dim={S === "locked"} /><span>{q.n}<i style={{ color: S === "ready" ? T.good : T.dim }}>{q.tree}{S === "mine" ? ", you have it" : S === "locked" ? "" : ", " + pts(costOf(c, q.id).n)}</i></span></button>)}</div></> : <>
     {best.length > 0 && !(young && lockOf(c, "Ninjutsu:0")) && <><h4 className="tr-k" style={{ color: T.soft }}>Good Choices for You</h4><div className="tr-best">{best.map(({ s: q, p }) => <button key={q.id} type="button" data-best={q.id} onClick={() => show(q.id)} style={{ background: T.panel, border: "1px solid " + (p <= left ? T.good : T.line) }}><StepPic s={q} size={48} /><span><b style={{ color: T.text }}>{q.n}</b><i style={{ color: T.soft }}>{q.tree}</i><em style={{ color: p <= left ? T.good : T.dim }}>{p <= left ? "Learn it for " + pts(p) : pts(p) + ", " + (p - left) + " more"}</em></span></button>)}</div></>}
     </>}
       </div></div>
-    <details className="tr-how" data-how><summary style={{ color: T.gold }}>How you earn skill points</summary><div>{HOW.map(([n, k]) => <div key={n}><h4 style={{ color: T.soft }}>{n}</h4>{k.map((q) => <p key={q}><span style={{ color: T.soft }}>{GAINS[q][1]}</span><b style={{ color: T.text }}>{GAINS[q][0]}</b></p>)}</div>)}</div><p style={{ color: T.soft }}>{pace.p === 100 ? "You learn at the usual pace." : "You get " + Math.abs(pace.p - 100) + " percent " + (pace.p > 100 ? "more" : "less") + " from all of it, because " + and(pace.why.filter((w) => w[0] > 0 === pace.p > 100).map((w) => w[1])) + (pace.why.some((w) => w[0] > 0 !== pace.p > 100) ? ", although " + and(pace.why.filter((w) => w[0] > 0 !== pace.p > 100).map((w) => w[1])) : "") + "."} In a very busy year the last things teach you less than the first ones.</p></details>
   </Modal>; }
   const mine = has(c, id), lock = lockOf(c, id), on = X.on === id, cost = costOf(c, id), can = canPay(c, id), yearly = YEARLY[id], wait = mine && yearly ? notYet(c, id) : null;
   const Do = ({ k, l: label, f, off, main }) => <button type="button" className="ch-b is-big" data-do={k} disabled={!!off} onClick={f} style={main && !off ? { background: accent, color: ON(), border: "1px solid " + accent } : { background: "transparent", color: off ? T.dim : T.text, border: "1px solid " + T.line }}>{label}{off ? ". " + off : ""}</button>;
   return <Modal huge wide title="YOUR TREES" accent={accent} onClose={() => setModal(null)}>
-    <div className="tr-nav" ref={top}><button type="button" className="ch-b" data-do="wheel" onClick={() => go("")} style={{ color: T.text, border: "1px solid " + T.line }}>{"\u2190"} All Trees</button><Icon n={tree} size={52} o={{ w: "T", bg: TINT[tree], tree }} /><div><h3 style={{ fontFamily: SERIF, color: T.text }}>{tree}</h3><p style={{ color: T.soft }}>{t.d}{t.clan ? " Your clan has grade " + gradeOfClan(c) + "." : ""}</p></div><b className="tr-left" data-points={left} style={{ color: left ? T.gold : T.soft, border: "1px solid " + (left ? T.gold : T.line) }}>{pts(left)} to spend</b></div>
+    <div className="tr-nav" ref={top}><button type="button" className="ch-b" data-do="wheel" onClick={() => go("")} style={{ color: T.text, border: "1px solid " + T.line }}>{"\u2190"} All Trees</button><Icon n={tree} size={52} o={{ w: "T", bg: TINT(tree), tree }} /><div><h3 style={{ fontFamily: SERIF, color: T.text }}>{tree}</h3><p style={{ color: T.soft }}>{t.d}{t.clan ? " Your clan has grade " + gradeOfClan(c) + "." : ""}</p></div><b className="tr-left" data-points={left} style={{ color: left ? T.gold : T.soft, border: "1px solid " + (left ? T.gold : T.line) }}>{pts(left)} to spend</b></div>
     <div className="tr-page">
       <div><TreeScroll t={t} home={c.village} sel={id} state={state} word={word} price={(q) => costOf(c, q.id).n} pick={pick} />
         <div className="tr-key" style={{ color: T.soft }}>{KEY.map(([k, n, text]) => <span key={k}><u data-k={k}>{n}</u>{text}</span>)}<span><Icon n="blank" size={26} o={{ w: "F", bg: "#b9a57e" }} />In a fight</span><span><Icon n="blank" size={26} o={{ w: "Y", bg: "#b9a57e" }} />Once a year</span></div></div>

@@ -13,7 +13,7 @@ import { eraSpan } from "../../world/kagelines.js";
 export const STEPS = [
   ["Start as", "Who do you want to be?", "Make somebody of your own, or live the life of somebody from the story."],
   ["Era", "When are you born?", "The era decides which villages exist, who is alive, and which war is coming."],
-  ["Name", "What is your name, and where do you live?", "Your village decides which clans you can be born into, and whom you serve."],
+  ["Name", "What is your name, and where do you live?", "Your village decides which clans you can be born into, and who you serve."],
   ["Clan", "Which family are you born into?", "A clan teaches you techniques, and gives you something of its own to do every year. It also has enemies."],
   ["Talents", "What are you born with?", "Gifts and flaws, the elements of your chakra, and what you find easy. All of it can be left to chance."],
   ["Appearance", "What do you look like?", "You can change your hair and your clothes at any time during the game."],
@@ -38,3 +38,5 @@ export const Spread = ({ items, box, className, top, cols = 2 }) => {
   const l = items.filter(Boolean), at = l.findIndex((x) => x.on); let end = at; if (at >= 0) { let first = at; while (first > 0 && !l[first - 1].wide) first -= 1; const last = first + (Math.floor((at - first) / cols) + 1) * cols - 1; while (end < last && l[end + 1] && !l[end + 1].wide) end += 1; }
   return <div className={"cr-grid cr-spread " + className}>{l.map((x, i) => <div key={x.k} className={x.wide ? "cr-row" : undefined} style={{ order: i * 2 + 2 }}>{x.el}</div>)}{box && <div className="cr-row cr-about" style={{ "--at": end * 2 + 3, "--wide": top ? 1 : 999 }}>{box}</div>}</div>;
 };
+/* is the window at least this wide? A wide one has room for a list and for what is chosen in it, side by side */
+export function useWide(min) { const q = "(min-width: " + min + "px)", ask = () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(q).matches, [on, set] = React.useState(ask); React.useEffect(() => { if (!window.matchMedia) return undefined; const m = window.matchMedia(q), f = () => set(m.matches); f(); if (m.addEventListener) { m.addEventListener("change", f); return () => m.removeEventListener("change", f); } m.addListener(f); return () => m.removeListener(f); }, [min]); return on; }

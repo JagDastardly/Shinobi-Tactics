@@ -49,8 +49,8 @@ const BAD = /undefined|NaN|\[object|\bnull\b|\bthe the\b|  |\b[Yy]ou (is|has|tak
   T('C6 no technique wins an even fight on its own', alone.filter((x) => x[2] >= 90).length === 0 && alone.filter((x) => x[2] >= 75).length <= 14, alone.sort((a, b) => b[2] - a[2]).slice(0, 14)); Math.random = dice;
   const lock = (() => { let worst = 0; for (const n of ['Hell Viewing Illusion', 'Tsukuyomi', 'Universal Pull']) for (let i = 0; i < 60; i++) { const c = hero(80); const b = start(c, 'kage'); let run = 0; for (let t = 0; t < 14 && !b.over; t++) { b.p.ck = 999; b.p.hp = b.p.max; b.used = {}; b.cool = {}; const l0 = b.log.length; F.step(b, spam(n)(b), {}); if (b.log.slice(l0).some((x) => /still reeling/.test(x.t))) { run += 1; worst = Math.max(worst, run); } else run = 0; } } return worst; })();
   T('C7 nobody can be locked in place: never two lost turns in a row', lock <= 1, { worst: lock });
-  const hurtW = rate(hero(62, null, { health: 25 }), 'jonin', smart(hero(62)), 300).win, wellW = rate(hero(62), 'jonin', smart(hero(62)), 300).win; T('C8 going in hurt matters', hurtW < wellW - 15, { hurt: hurtW, well: wellW });
-  const specs = Object.keys(g.SPEC_COMBAT).map((s) => [s, rate(hero(66, s, s === 'sum' ? { summon: 'War Hawks' } : {}), 'missing', smart(hero(66, s)), 250).win]); T('C9 no speciality is hopeless', specs.every((x) => x[1] >= 45), specs);
+  const hurtW = rate(hero(62, null, { health: 25 }), 'jonin', smart(hero(62)), 1500).win, wellW = rate(hero(62), 'jonin', smart(hero(62)), 1500).win; T('C8 going in hurt matters', hurtW < wellW - 15, { hurt: hurtW, well: wellW });
+  const specs = Object.keys(g.SPEC_COMBAT).map((s) => [s, rate(hero(66, s, s === 'sum' ? { summon: 'War Hawks' } : {}), 'missing', smart(hero(66, s)), 250).win]); T('C9 no specialty is hopeless', specs.every((x) => x[1] >= 45), specs);
 
   /* ---------- rules ---------- */
   const set = (f) => { const b = start(hero(80), 'jonin'); b.e.traits = []; f(b); return b; }; const never = Math.random; Math.random = () => 0.5;

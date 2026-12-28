@@ -9,8 +9,9 @@ import { eraOf } from "../data/shinobi.js";
 import { onYear } from "./registry.js";
 import { bond } from "./arcs.js";
 import { queueScene, sceneSource } from "./scenes.js";
+import { firstName } from "../core/text.js";
 
-const first = (p) => String((p || {}).name || "").split(" ")[0], mates = (c) => (c.team || []).filter((t) => t.alive !== false).slice(0, 2);
+const first = (p) => firstName((p || {}).name || ""), mates = (c) => (c.team || []).filter((t) => t.alive !== false).slice(0, 2);
 export const canHaveDays = (c) => c.rank === 2 && !c.rogue && !c.akatsuki && c.age <= 24 && !!(c.sensei && c.sensei.alive) && mates(c).length === 2 && !eraOf(c).hideVillages;
 const words = (c, t) => { const [a, b] = mates(c); return t.replace(/\{a\}/g, first(a)).replace(/\{b\}/g, first(b)).replace(/\{s\}/g, first(c.sensei)); };
 /* which day it is: the first one begins, then the days of the village and those that fit everywhere, and now and then one from elsewhere. None comes twice */

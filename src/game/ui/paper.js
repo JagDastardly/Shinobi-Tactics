@@ -1,6 +1,7 @@
 /* Paper. Everything in the game that is a person or a place is cut out of it: a shape, a soft shadow under
    it, a little grain, and a pale line where the scissors went. Shapes are lists of points; a third value of 1
    makes a corner. Nothing here knows what is being drawn. */
+import { store } from "./canvases.js";
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const toHex = (a) => "#" + a.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
 export const mix = (a, b, f) => { const x = hex(a), y = hex(b); return toHex(x.map((v, i) => v + (y[i] - v) * f)); };
 export const dk = (c, f) => mix(c, "#170c20", f); export const lt = (c, f) => mix(c, "#fff3da", f);
@@ -34,18 +35,18 @@ export const path = (p) => { const q = new Path2D(); p.forEach(([a, b], i) => (i
 export const move = (p, x, y, k, r) => { const C = Math.cos(r || 0) * (k || 1), S = Math.sin(r || 0) * (k || 1); return p.map(([a, b, c]) => [x + a * C - b * S, y + a * S + b * C, c]); };
 
 /* the grain of it */
-let tooth = null;
+const tooth = store(4e6);
 export function grain() {
-  if (tooth) return tooth; const n = 256, c = document.createElement("canvas"), t = document.createElement("canvas"); c.width = c.height = t.width = t.height = n; const x = c.getContext("2d"), im = x.createImageData(n, n); let s = 41;
+  return tooth.get("tooth", () => { const n = 256, c = document.createElement("canvas"), t = document.createElement("canvas"); c.width = c.height = t.width = t.height = n; const x = c.getContext("2d"), im = x.createImageData(n, n); let s = 41;
   for (let i = 0; i < n * n; i++) { s = (s * 16807) % 2147483647; const v = 70 + (s % 116); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; } x.putImageData(im, 0, 0);
   const y = t.getContext("2d"); y.drawImage(c, 0, 0); y.globalAlpha = 0.5; y.drawImage(c, 0, 0, 96, 256, 0, 0, n, n); y.drawImage(c, 0, 0, 40, 40, 0, 0, n, n); y.globalAlpha = 0.35; y.lineWidth = 0.7; for (let i = 0; i < 90; i++) { y.strokeStyle = i % 2 ? "#fff" : "#333"; const a = rnd(i, 1) * n, b = rnd(i, 2) * n, q = rnd(i, 3) * 6; y.beginPath(); y.moveTo(a, b); y.quadraticCurveTo(a + Math.cos(q) * 8, b + Math.sin(q) * 8, a + Math.cos(q + 0.5) * 15, b + Math.sin(q + 0.5) * 15); y.stroke(); }
-  tooth = t; return t;
+  return { c: t }; }).c;
 }
 const deviceScale = (g) => { const m = g.getTransform ? g.getTransform() : null; return m ? Math.hypot(m.a, m.b) || 1 : 1; };
 
 /* scissors for one drawing. size: how tall the whole thing is, in the units g is using now; everything about
    the paper (how far the shadow falls, how wide the cut edge is) follows from it.
-     cut(points, colour, { flat: no shadow, plain: no grain, hold: how far off the sheet below, a: see-through })
+     cut(points, color, { flat: no shadow, plain: no grain, hold: how far off the sheet below, a: see-through })
    o.rim: another canvas, behind this one, that is given the pale edge round everything that is not a detail */
 export function scissors(g, size, o) {
   const O = o || {}, z = deviceScale(g), real = size * z; let within = 0; const fine = real > 150 && !O.rough; const u = O.unit || 1; let pat = null;
@@ -68,5 +69,5 @@ const drawer = {};
 export function sheetOf(name, w, h) { const c = drawer[name] || (drawer[name] = document.createElement("canvas")); if (c.width < w + 4 || c.height < h + 4) { c.width = Math.max(c.width, w + 4); c.height = Math.max(c.height, h + 4); } const x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, w + 4, h + 4); /* a little over, or the edge of the last thing shows */ return { c, x }; }
 /* a canvas that draws pale edges, w wide */
 export function rimOn(x, w) { x.fillStyle = x.strokeStyle = "#fbf1dc"; x.lineJoin = "round"; x.lineWidth = w * 2; return x; }
-/* grain over everything already on the sheet, and the colours a little less loud for it */
+/* grain over everything already on the sheet, and the colors a little less loud for it */
 export function toothOver(x, w, h, a) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-atop"; x.globalAlpha = a; x.fillStyle = x.createPattern(grain(), "repeat"); x.fillRect(0, 0, w, h); x.restore(); }

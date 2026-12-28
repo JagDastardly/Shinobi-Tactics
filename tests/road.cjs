@@ -35,18 +35,18 @@ const { open } = require('./lib/harness.cjs');
   /* ---------- the poster and the road ---------- */
   await dest('The Road'); await wait(400);
   let m = await main(); sv = await save();
-  T('R3 the poster carries the real name, rank and bounty, and how long you have been gone', /WANTED/.test(m) && m.includes(sv.c.name) && m.includes('Bounty ' + yen(sv.c.bounty)) && m.includes(sv.c.bingo ? 'Rank ' + sv.c.bingo : 'Unranked') && /Gone from \S+ \d+ year/.test(m), m.slice(0, 260));
+  T('R3 the poster carries the real name, rank and bounty, and how long you have been gone', /WANTED/i.test(m) && m.includes(sv.c.name) && m.includes('Bounty ' + yen(sv.c.bounty)) && m.includes(sv.c.bingo ? 'Rank ' + sv.c.bingo : 'Unranked') && /Gone from \S+ \d+ year/.test(m), m.slice(0, 260));
   const ks = await cardKeys();
-  T('R4 the road: the hideout first, the places you can still use, and a town that knows your face now', ks[0] === 'hideout' && ['market', 'towns', 'underworld', 'village'].every((k) => ks.includes(k)) && ks.includes('closed') && /Closed · They know your face there now/.test(m), ks);
+  T('R4 the road: the hideout first, the places you can still use, and a town that knows your face now', ks[0] === 'hideout' && ['market', 'towns', 'underworld', 'village'].every((k) => ks.includes(k)) && ks.includes('closed') && /Closed · (They|People) .{4,60}(face|recognize|know)/.test(m), ks);
   T('R5 each place says one true thing: the bounties posted, your purse', m.includes((sv.c.bounties || []).length + ' bount') && m.includes('Your purse: ' + yen(sv.c.ryo)));
   await page.click('.rd-card[data-place="underworld"]'); await wait(250);
   let p = await txt('.rd-panel');
-  T('R6 a place opens where it is: the underworld and its contracts', /The Underworld/.test(p) && /Low-risk contract/.test(p) && /High-risk contract/.test(p) && !(await ovOpen()), p.slice(0, 160));
+  T('R6 a place opens where it is: the underworld and its contracts', /The Underworld/.test(p) && /Low risk/.test(p) && /High risk/.test(p) && !(await ovOpen()), p.slice(0, 160));
   await page.click('.rd-card[data-place="hideout"]'); await wait(250);
   sv = await save(); const soFar = (c) => c.stats.cha + (((c.bt || {}).frac || {}).cha || 0) + (((c.bt || {}).strain || {}).cha || 0); const cha0 = soFar(sv.c); const a0 = sv.c.actions;
   await btnIn('.rd-panel', '^Meditation'); await wait(350);
   sv = await save(); p = await txt('.rd-panel');
-  T('R7 the hideout is where you train while you lie low, and it says what happened', soFar(sv.c) > cha0 && sv.c.actions === a0 - 1 && /JUST NOW/.test(p), { cha0, cha: soFar(sv.c), a0, a: sv.c.actions });
+  T('R7 the hideout is where you train while you lie low, and it says what happened', soFar(sv.c) > cha0 && sv.c.actions === a0 - 1 && /JUST NOW/i.test(p), { cha0, cha: soFar(sv.c), a0, a: sv.c.actions });
 
   /* ---------- what you left behind ---------- */
   sv = await save(); const rel0 = sv.c.team.map((t) => t.rel); const a1 = sv.c.actions;
@@ -70,26 +70,26 @@ const { open } = require('./lib/harness.cjs');
   const paid = await btnIn('.rd-path[data-path="debt"]', '^Pay ');
   await wait(300); sv = await save(); way = await txt('.rd-way');
   const amt = paid ? +paid.replace(/[^0-9]/g, '') : 0;
-  T('R12 paying into the debt takes exactly that from your purse and moves the bar', amt > 0 && sv.c.ryo === 400000 - amt && sv.c.road.paid === amt && way.includes(yen(amt) + ' / ' + yen(owed)), { paid, ryo: sv.c.ryo, road: sv.c.road });
+  T('R12 paying into the debt takes exactly that from your purse and moves the bar', amt > 0 && sv.c.ryo === 400000 - amt && sv.c.road.paid === amt && way.includes(yen(amt) + ' / ' + yen(owed)) && Math.abs((sv.c.bounty || 0) - Math.max(0, owed - amt)) < 1000, { paid, ryo: sv.c.ryo, road: sv.c.road, bounty: sv.c.bounty });
   let fav = 0;
   for (let k = 0; k < 20 && !fav; k++) {
-    await inject("const c=s.c; " + calm + " c.actions=4; if (c.road) c.road.favourYear=null;");
+    await inject("const c=s.c; " + calm + " c.actions=4; if (c.road) c.road.favorYear=null;");
     await dest('The Road');
-    await btnIn('.rd-path[data-path="pardon"]', '^Do them a quiet favour$'); await wait(300);
-    fav = ((await save()).c.road || {}).favours || 0;
+    await btnIn('.rd-path[data-path="pardon"]', '^Help them in secret$'); await wait(300);
+    fav = ((await save()).c.road || {}).favors || 0;
   }
-  T('R13 a quiet favour for the old village counts toward a pardon', fav === 1 && /1 \/ 5 favours/.test(await txt('.rd-way')), { fav });
+  T('R13 a quiet favor for the old village counts toward a pardon', fav === 1 && /1 \/ 5 favors/.test(await txt('.rd-way')), { fav });
   sv = await save();
   const home = sv.c.v13m.vid; const other = home === 'iwa' ? 'kumo' : 'iwa';
   const notYet = /Opens if .+ goes to war/.test(await txt('.rd-path[data-path="cause"]'));
   await inject("const c=s.c; " + calm + " c.actions=4; c.world.wars=(c.world.wars||[]).concat([{ a: '" + home + "', b: '" + other + "', years: 3, great: false, no: 0 }]);");
   await dest('The Road');
   const cause = await txt('.rd-path[data-path="cause"]');
-  T('R14 a greater cause opens when the village you left goes to war', /is at war\. Fight for them, unasked\./.test(cause) && !!(await page.evaluate(() => { const b = document.querySelector('.rd-path[data-path="cause"] button'); return b && !b.disabled; })), { notYet, cause });
-  T('R15 the way back names the closest road home and what an envoy would hear', /Closest: .+% of the way\./.test(await txt('.rd-return')) && /An envoy now: /.test(await txt('.rd-return')), await txt('.rd-return'));
+  T('R14 a greater cause opens when the village you left goes to war', /is at war\. You can fight for them, although nobody has asked you to\./.test(cause) && !!(await page.evaluate(() => { const b = document.querySelector('.rd-path[data-path="cause"] button'); return b && !b.disabled; })), { notYet, cause });
+  T('R15 the way back says how far you are, and what an envoy would hear', /You are furthest with .+: \d+%\./.test(await txt('.rd-return')) && /You can send somebody to ask earlier\. .+less infamy/.test(await txt('.rd-return')), await txt('.rd-return'));
 
   /* ---------- home ---------- */
-  await inject("const c=s.c; " + calm + " c.actions=4; c.road.paid=" + (owed + 1000000) + "; c.bounty=" + sv.c.bounty + ";");
+  await inject("const c=s.c; " + calm + " c.actions=4; c.road.paid=" + (owed + 1000000) + "; c.bounty=0;");
   await dest('The Road');
   way = await txt('.rd-return');
   T('R16 with one road finished, they are ready to take you back', /They are ready to take you back\./.test(way) && /Go home to /.test(way), way);

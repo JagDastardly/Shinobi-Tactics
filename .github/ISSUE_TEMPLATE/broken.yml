@@ -1,0 +1,31 @@
+name: Something is broken
+description: An error, a button that does nothing, a picture that is missing
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The quickest way is in the game: press **F8**, or the tab on the left edge, and then “Open on GitHub.” The version and everything about your situation is filled in then.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: It is in the game under More, Changelog. If it is not the newest one, please look into the changelog first. It may be mended already.
+      placeholder: "23.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: What should have happened?
+  - type: textarea
+    id: facts
+    attributes:
+      label: What the game adds
+      description: You can also drag a picture or the file of a report into this field.

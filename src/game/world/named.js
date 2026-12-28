@@ -1,9 +1,8 @@
 /* Who is dead, held, defected; terror targets and bounty tiers */
 import "../data/shinobi.js"; /* load order: keep this line first */
-import { VILLAGES } from "../data/villages.js";
 import { ENEMIES, NAMED, freshName, newsItem } from "../data/shinobi.js";
 import { villageExists } from "./kagelines.js";
-import { pick, randName, rr } from "../core/helpers.js";
+import { pick, rr } from "../core/helpers.js";
 
 
 
@@ -19,7 +18,7 @@ export const livingRoster = (c) => (c.roster || []).filter((x) => NAMED[x] && !i
 export const news = (c, txt) => newsItem(c, txt);
 
 
-/* ============================ TERROR STRIKES & ORGS ============================ */
+/* ============================ ATTACKS ON A VILLAGE, AND ORGANIZATIONS ============================ */
 export const DESTRUCTIVE = ["Fire", "Lava Release", "Explosion Release", "Scorch Release", "Boil Release", "Dust Release", "Storm Release"];
 
 export const hasDestructive = (c) => c.natures.some((n) => DESTRUCTIVE.includes(n));
@@ -28,24 +27,21 @@ export const canBurnVillage = (c) => hasDestructive(c) || c.jutsu.includes("Fury
 
 
 export const TERROR = [
-  { id: "faces", n: "Destroy the carved faces", d: "Every Kage they ever had, cut into the cliff above the village. Take their heads off.", dmg: 16, inf: 14, def: "hunter", pay: [0, 0], t: "Defaced the monument" },
-  { id: "academy", n: "Burn the Academy", d: "Empty at night. It is the building, not the children, but they will not tell it that way.", dmg: 18, inf: 20, def: "chunin", fire: true, pay: [10000, 40000], t: "Burned the Academy" },
-  { id: "armoury", n: "Blow the armoury", d: "Every sealing scroll and every crate of tags in one building.", dmg: 22, inf: 16, def: "hunter", fire: true, pay: [40000, 120000], t: "Destroyed the armoury" },
-  { id: "archive", n: "Burn the archive", d: "Take the forbidden scroll on the way out and leave the rest as ash.", dmg: 14, inf: 15, def: "hunter", pay: [80000, 260000], t: "Burned the archive" },
-  { id: "elder", n: "Assassinate a council elder", d: "One of the old ones who actually decides things. Quiet, and it will not stay quiet.", dmg: 12, inf: 22, def: "chunin", pay: [30000, 90000], t: "Killed an elder" },
-  { id: "prison", n: "Break open the holding cells", d: "Let out everyone they buried under the interrogation block.", dmg: 16, inf: 18, def: "hunter", pay: [20000, 70000], t: "Emptied the cells" },
-  { id: "gate", n: "Bring down the main gate", d: "The doors are older than the village. They will not go back up quickly.", dmg: 24, inf: 12, def: "chunin", pay: [0, 20000], t: "Broke the gate" },
+  { id: "faces", n: "Break the stone faces", d: "The faces of the Kage are cut into the cliff above the village. Nobody is hurt, and everybody sees it every day.", dmg: 16, inf: 14, def: "hunter", pay: [0, 0], t: "Broke the Faces" },
+  { id: "academy", n: "Burn the Academy", d: "At night, when it is empty. For a year nobody learns anything there.", dmg: 18, inf: 20, def: "chunin", fire: true, pay: [10000, 40000], t: "Burned the Academy" },
+  { id: "armory", n: "Blow up the armory", d: "The weapons and paper bombs of the village are all in one building.", dmg: 22, inf: 16, def: "hunter", fire: true, pay: [40000, 120000], t: "Blew up the Armory" },
+  { id: "archive", n: "Burn the archive", d: "You take one scroll for yourself, and burn the others.", dmg: 14, inf: 15, def: "hunter", pay: [80000, 260000], t: "Burned the Archive" },
+  { id: "elder", n: "Kill an elder", d: "One of the people who advise the Kage. The council will never forgive it.", dmg: 12, inf: 22, def: "chunin", pay: [30000, 90000], t: "Killed an Elder" },
+  { id: "prison", n: "Open the prison", d: "Everybody who sits there gets out. Some of them will remember who opened the door.", dmg: 16, inf: 18, def: "hunter", pay: [20000, 70000], t: "Opened the Prison" },
+  { id: "gate", n: "Bring down the gate", d: "Without its gate the village is much easier to attack.", dmg: 24, inf: 12, def: "chunin", pay: [0, 20000], t: "Brought down the Gate" },
 ];
 
 
-export const ORGS = {
-  warring: { n: "Clan renegades", ids: ["izuna", "butsuma"] },
-  founding: { n: "The exiles", ids: ["madara", "mu"] },
-  sannin: { n: "The shadow of the Sannin", ids: ["orochimaru", "danzo", "hanzo"] },
-  third: { n: "The Mist defectors", ids: ["zabuza", "kisame", "obitoYoung"] },
-  naruto: { n: "Akatsuki", ids: ["itachi", "kisame", "deidara", "sasori", "hidan", "kakuzu", "konan", "pain", "obito", "zetsu"] },
-  boruto: { n: "Kara", ids: ["delta", "koji", "jigen", "momoshiki"] },
-};
+/* the groups that a bounty can name. from: the year since which people speak of them. Who belongs to them this year: orgNow in figures.js */
+export const ORGS = [
+  { n: "Akatsuki", from: 985, to: 1000, ids: ["orochimaru", "itachi", "kisame", "deidara", "sasori", "hidan", "kakuzu", "konan", "pain", "obito", "zetsu"] },
+  { n: "Kara", from: 1016, to: 9999, ids: ["delta", "koji", "jigen", "code"] },
+];
 
 export const BOUNTY_TIERS = [
   { r: "C", key: "genin", pay: [40000, 90000] },
@@ -55,22 +51,6 @@ export const BOUNTY_TIERS = [
   { r: "S", key: "missing", pay: [500000, 1100000] },
   { r: "S", key: "puppet", pay: [420000, 900000] },
 ];
-
-export function rollBounties(c) {
-  const out = [];
-  const pool = VILLAGES.filter((v) => villageExists(c, v.id));
-  for (let i = 0; i < 4; i++) {
-    const t = pick(BOUNTY_TIERS);
-    const v = pool.length ? pick(pool) : pick(VILLAGES);
-    out.push({ name: randName(Math.random() < 0.5 ? "m" : "f"), rank: t.r, key: t.key, from: pool.length ? v.name : "the " + v.land, pay: rr(t.pay[0], t.pay[1]), lvl: ENEMIES[t.key].lvl });
-  }
-  return out;
-}
-
-
-
-
-
 
 /* which village each named shinobi belongs to — null means no village at all */
 export const NAMED_VILLAGE = {
@@ -93,6 +73,8 @@ export const NAMED_VILLAGE = {
   gengetsu: "kiri", zabuza: "kiri", kisame: "kiri", byakuren: "kiri",
   hanzo: "ame", pain: "ame", konan: "ame",
   kakuzu: "taki", hidan: "yu", kimimaro: "oto",
+  reto: "suna", shamon: "suna", thirdKazekage: "suna", firstRaikage: "kumo", darui: "kumo", ishikawa: "iwa", kurotsuchi: "iwa",
+  thirdMizukage: "kiri", yagura: "kiri", mei: "kiri", chojuro: "kiri", shikadai: "konoha",
   kaguya: null, jigen: null, koji: null, delta: null, isshiki: null, code: null,
   eida: null, urashiki: null, momoshiki: null, kawaki: null,
 };
@@ -108,7 +90,7 @@ export const NAMED_CLAN = {
   danzo: "Shimura", kimimaro: "Kaguya",
   gengetsu: "Hozuki",
   naruto: "Uzumaki", narutoAdult: "Uzumaki", kushina: "Uzumaki", boruto: "Uzumaki",
-  hiruzen: "Sarutobi", neji: "Hyuga", shikamaru: "Nara",
+  hiruzen: "Sarutobi", neji: "Hyuga", shikamaru: "Nara", shikadai: "Nara",
   kakashi: "Hatake", kakashiYoung: "Hatake", sakumo: "Hatake",
   gaara: "Sabaku", rasa: "Sabaku",
   kaguya: "Otsutsuki", isshiki: "Otsutsuki", momoshiki: "Otsutsuki", urashiki: "Otsutsuki",
@@ -120,9 +102,10 @@ export const namedClan = (id) => (NAMED_CLAN[id] !== undefined ? NAMED_CLAN[id] 
 /* the year each of the missing-nin actually left their village, on this calendar.
    Without it the rolls kept listing Sasori as a Suna jonin and Itachi as a
    Konoha one long after both were in the Akatsuki. */
-export const DEFECTED = { sasori: 960, kakuzu: 950, obito: 971, kisame: 978, orochimaru: 985, itachi: 991, deidara: 991, hidan: 993 };
+export const DEFECTED = { sasori: 968, kakuzu: 950, obito: 971, kisame: 990, zabuza: 990, haku: 990, orochimaru: 985, itachi: 991, deidara: 995, hidan: 993 };
 
-export const hasDefected = (c, id) => DEFECTED[id] != null && c && c.year >= DEFECTED[id];
+/* somebody who has been let out on your word (systems/second.js) is not a missing-nin any more */
+export const hasDefected = (c, id) => DEFECTED[id] != null && c && c.year >= DEFECTED[id] && !(c.pardon || {})[id];
 
 export const namedVillage = (id) => (NAMED_VILLAGE[id] !== undefined ? NAMED_VILLAGE[id] : null);
 
@@ -159,7 +142,7 @@ export const CHAMP_RANKS = [
   { t: "Jonin commander", tpl: "swordsman" },
   { t: "ANBU captain", tpl: "hunter" },
   { t: "Squad leader", tpl: "chunin" },
-  { t: "Elite jonin", tpl: "swordsman" },
+  { t: "Elite Jonin", tpl: "swordsman" },
   { t: "Front-line captain", tpl: "chunin" },
   { t: "Their best blade", tpl: "swordsman" },
   { t: "Seal corps veteran", tpl: "puppet" },

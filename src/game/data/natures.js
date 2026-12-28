@@ -6,7 +6,7 @@ export const NATURES = ["Fire", "Wind", "Lightning", "Earth", "Water"];
 export const BEATS = { Fire: "Wind", Wind: "Lightning", Lightning: "Earth", Earth: "Water", Water: "Fire" };
 export const MADE_OF = {
   "Ice Release": ["Water", "Wind"], "Lava Release": ["Earth", "Fire"], "Magnet Release": ["Wind", "Earth"], "Explosion Release": ["Earth", "Lightning"], "Storm Release": ["Water", "Lightning"],
-  "Boil Release": ["Fire", "Water"], "Scorch Release": ["Fire", "Wind"], "Wood Release": ["Earth", "Water"], "Dust Release": ["Earth", "Wind", "Fire"], "Crystal Release": ["Earth"], "Swift Release": ["Wind", "Lightning"], "Steel Release": ["Earth", "Lightning"], "Mud Release": ["Water", "Earth"], "Typhoon Release": ["Wind"], "Tempest Release": ["Wind", "Water", "Lightning"], "Glass Release": ["Fire", "Earth", "Water"], "Meteor Release": ["Fire", "Earth", "Lightning"], "Blaze Release": ["Fire", "Lightning"],
+  "Boil Release": ["Fire", "Water"], "Scorch Release": ["Fire", "Wind"], "Wood Release": ["Earth", "Water"], "Dust Release": ["Earth", "Wind", "Fire"], "Crystal Release": ["Earth", "Water"], "Swift Release": ["Wind", "Lightning"], "Steel Release": ["Earth", "Lightning"], "Mud Release": ["Water", "Earth"], "Typhoon Release": ["Wind", "Water"], "Tempest Release": ["Wind", "Water", "Lightning"], "Glass Release": ["Fire", "Earth", "Water"], "Meteor Release": ["Fire", "Earth", "Lightning"], "Blaze Release": ["Fire", "Lightning"],
 };
 /* the special releases of the world, without those that somebody makes later */
 export const JOINED = Object.keys(MADE_OF);
@@ -20,6 +20,8 @@ export const actsAs = (n) => (OWN[n] ? MADE_OF[n] : n ? [n] : []);
 export const pairName = (a, b) => [a, b].sort().join(" and ");
 /* the release that two natures make, if they make one */
 export const releaseOf = (list) => { const p = [...new Set((list || []).filter((x) => BEATS[x]))].sort().join(); return p.includes(",") ? Object.keys(MADE_OF).find((n) => !OWN[n] && MADE_OF[n].slice().sort().join() === p) || null : null; };
+/* every release that these natures can make together. Several can come out of the same two, and people have to decide which one they work on */
+export const madeFrom = (list) => { const l = [...new Set((list || []).filter((x) => BEATS[x]))]; return Object.keys(MADE_OF).filter((n) => !OWN[n] && MADE_OF[n].length > 1 && MADE_OF[n].every((x) => l.includes(x))); };
 /* above 0 the first is stronger, below 0 the second is */
 export function edge(a, d) { let n = 0; partsOf(a).forEach((x) => partsOf(d).forEach((y) => { if (BEATS[x] === y) n += 1; if (BEATS[y] === x) n -= 1; })); return n; }
 /* what a technique of nature a is worth against somebody of nature d. If they also have a nature (others) that beats

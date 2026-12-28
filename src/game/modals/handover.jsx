@@ -10,10 +10,12 @@ import { Figure } from "../ui/look.jsx";
 import { Modal } from "../ui/pieces.jsx";
 import { LastWords } from "../screens/lastWords.jsx";
 import { Reckoning } from "../screens/reckoning.jsx";
+import { lineOf } from "../systems/lived.js";
 import { mend } from "../data/looks.js";
 import { bank } from "../systems/nature.js";
+import { firstName } from "../core/text.js";
 
-const F = (n) => String(n || "").split(" ")[0]; const HE = (e) => (e.g === "f" ? "her" : "him");
+const F = (n) => firstName(n || ""); const HE = (e) => (e.g === "f" ? "her" : "him");
 const REL = (e) => (e.rel === "uncle" ? (e.g === "f" ? "aunt" : "uncle") : e.rel);
 const feels = (b) => (b >= 75 ? "Proud of you" : b >= 55 ? "Fond of you" : b >= 35 ? "Has some doubts about you" : "Disappointed in you");
 /* one elder: who they are, a visit, and what they can teach this year */
@@ -38,8 +40,8 @@ function Hand({ game }) {
   return <Modal wide title="HAND THE FAMILY OVER" accent={accent} onClose={() => setModal(null)}>
     <p style={{ fontFamily: SERIF, color: T.soft, fontSize: 15.5, lineHeight: 1.5 }} className="mb-3">You stop playing {c.name} and go on as somebody younger. {F(c.name)} lives on as an elder: with the same face, the same temperament and the same opinions, and can teach whoever comes next one thing a year.</p>
     <h3 className="ho-h" style={{ color: T.text }}>1. Who takes over?</h3>
-    <div className="cl-pick ho-who">{l.map(([k, i]) => <button key={i} data-heir={k.name} aria-pressed={who === i} onClick={() => setWho(i)} style={pick(who === i)}><Figure look={faceFor(c, k)} w={52} h={58} crop="bust" still /><b>{k.name}</b><span style={{ color: T.soft }}>{k.age}, {grade(k.pw || 0)}{k.relative ? ", your " + k.relative : ""}</span></button>)}</div>
-    <h3 className="ho-h" style={{ color: T.text }}>2. What will you do afterwards?</h3>
+    <div className="cl-pick ho-who">{l.map(([k, i]) => <button key={i} data-heir={k.name} aria-pressed={who === i} onClick={() => setWho(i)} style={pick(who === i)}><Figure look={faceFor(c, k)} w={52} h={58} crop="bust" still /><b>{k.name}</b><span style={{ color: T.soft }}>{k.age}, {grade(k.pw || 0)}{k.relative ? ", your " + k.relative : ""}{k.age >= 13 ? ". " + lineOf(c, k).replace(/\.$/, "") : ""}</span></button>)}</div>
+    <h3 className="ho-h" style={{ color: T.text }}>2. What will you do afterward?</h3>
     <div className="cl-pick">{ways.map((r) => <button key={r.id} data-ret={r.id} aria-pressed={ret === r.id} onClick={() => setRet(r.id)} style={pick(ret === r.id)}><b>{r.n}</b><span style={{ color: T.soft }}>{r.d}</span></button>)}</div>
     <h3 className="ho-h" style={{ color: T.text }}>3. What do you leave them one day?</h3>
     <p className="ch-note" style={{ color: T.soft }}>These go to them when you die, and not before.</p><LastWords game={game} />

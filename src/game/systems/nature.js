@@ -1,6 +1,8 @@
 /* What a person is made of, over a life and down a family: deeds that open walls, traits that sharpen or fade,
    Destiny, what children get, and the points a life leaves behind. The rules of growth are in core/growth.js,
    the lists in data/gifts.js. */
+import { fromStore } from "../core/american.js";
+import { near } from "../core/mind.js";
 import { aheadOf, topAt, skillAt } from "../core/grown.js";
 import { compare, note } from "../core/facts.js";
 import { usualTempers } from "../core/home.js";
@@ -8,7 +10,7 @@ import { P, assignNature, cl, learn, pick, power, roll, rr } from "../core/helpe
 import { BEASTS, CLANS } from "../data/villages.js";
 import { gradeIdx } from "../core/grades.js";
 import { KEYS, RULES, aptOf, bonds, capacity, destinyOf, fxOf, grow, openTo, powersOf, becoming } from "../core/growth.js";
-import { APT, BOONS, BUDGET, GREAT, MAX_BACK, MAX_TRAITS, PERKS, POWERS, TEMPERS, TRAITS, boonsCost, clanCost, greatNeeds, greatOf } from "../data/gifts.js";
+import { APT, BUDGET, GREAT, MAX_BACK, MAX_TRAITS, PERKS, POWERS, TEMPERS, TRAITS, boonsCost, clanCost, greatNeeds, greatOf } from "../data/gifts.js";
 import { CANON_TEMPER, CANON_WAY } from "../data/nindo.js";
 import { houseSum } from "../data/house.js";
 import { GEAR_BONUS, ask, onHeir, onYear } from "./registry.js";
@@ -27,58 +29,61 @@ const BT = (c) => { const b = (c.bt = c.bt || {}); b.n = b.n || 0; ["done", "ope
 /* ============================ DEEDS ============================ */
 const names = (c) => new Set([...(c.defeated || []), ...(c.legendaryKills || [])]).size;
 const steps = (id, at, pays, val, say) => at.map((n, i) => [id + n, pays[i], say(n), (c) => val(c) >= n]);
+/* Each one is a clause that answers "why": you have earned a breakthrough, because ...
+   The same words stand in the list of what is still open, on the page about breakthroughs */
 export const DEEDS = [
-  ["genin", 1, "You have a headband", (c) => c.rank >= 2],
-  ["chunin", 2, "Chunin", (c) => c.rank >= 3],
-  ["jonin", 3, "Jonin", (c) => c.rank >= 4],
-  ["elite", 2, "The highest rank under the hat", (c) => c.rank >= 5],
-  ["kage", 4, "The hat", (c) => c.rank >= 6],
-  ...steps("mis", [5, 15, 30, 50, 80, 120], [1, 1, 1, 1, 2, 2], (c) => c.missions || 0, (n) => n + " missions"),
-  ...steps("srank", [1, 5, 12], [1, 2, 2], (c) => c.sMissions || 0, (n) => (n === 1 ? "An S-rank mission" : n + " S-rank missions")),
-  ...steps("win", [3, 10, 25, 50, 90], [1, 1, 1, 1, 2], (c) => c.wins || 0, (n) => n + " fights won"),
-  ...steps("upset", [1, 3, 6, 10, 16, 24], [1, 1, 2, 2, 2, 3], (c) => c.upsets || 0, (n) => (n === 1 ? "You beat somebody at your own level" : n + " wins against somebody at your level or above it")),
-  ...steps("name", [1, 3, 6, 10], [2, 2, 2, 3], names, (n) => (n === 1 ? "A name everybody knows went down in front of you" : n + " famous names, beaten")),
-  ...steps("brink", [1, 4], [1, 1], (c) => c.brinks || 0, (n) => (n === 1 ? "You won a fight you were dying in" : "You keep on not dying")),
-  ["war", 1, "A year at war", (c) => (c.warYears || 0) >= 1],
-  ["war5", 1, "Five years at war", (c) => (c.warYears || 0) >= 5],
-  ["loss", 1, "Somebody who mattered is dead, and you are not", (c) => (c.lostSomeone || 0) >= 1],
-  ...steps("bond", [2, 4], [1, 1], (c) => bonds(c), (n) => (n === 2 ? "Two people who would come for you" : "Four people who would come for you")),
-  ["student", 1, "Somebody you taught stands on their own", (c) => (c.formerStudents || []).length >= 1],
-  ...steps("jutsu", [10, 25], [1, 1], (c) => (c.jutsu || []).length, (n) => n + " techniques"),
-  ...steps("infamy", [40, 80], [1, 2], (c) => (c.rogue ? c.infamy || 0 : 0), (n) => (n === 40 ? "They have a page for you" : "Flee on sight")),
-  ...steps("age", [30, 45], [1, 1], (c) => c.age || 0, (n) => "Still here at " + n),
-  ...steps("self", [1, 2, 3], [2, 2, 2], (c) => c.overcame || 0, (n) => (n === 1 ? "You are not what you were born as" : "Another thing about you that is no longer true")),
-  ["stair", 1, "Step ten", (c) => c.prove && c.prove.best >= 10],
-  ["stair25", 2, "Step twenty-five", (c) => c.prove && c.prove.best >= 25],
-  ["plot", 1, "Land with your name on it", (c) => !!(c.house && c.house.own)],
-  ["founder", 1, "There was no such clan before you", (c) => !!c.myClan && !c.myClan.heirs && c.myClan.good],
-  ["clanwar", 2, "Your clan won a war, and you were in front", (c) => (c.clanWins || 0) >= 1],
-  ["saved", 3, "They were meant to be gone by now, and they are not", (c) => (c.savedClan || 0) >= 1],
-  ["raised", 1, "A child you taught has a headband", (c) => (c.kids || []).some((k) => (k.trained || 0) >= 3 && k.grad)],
-  ["married", 1, "Twenty years married, to the same person", (c) => c.spouse && c.spouse.since && c.year - c.spouse.since >= 20],
-  ["oath", 2, "You did what they asked you to", (c) => c.oath && c.oath.kept],
-  ["late", 1, "Forty, and still winning", (c) => (c.lateWins || 0) >= 3],
-  ["react", 1, "You have seen what lightning does to somebody soaked", (c) => Object.values(c.combos || {}).reduce((a, n) => a + n, 0) >= 15],
-  ["way", 3, "The end of a road very few finish", (c) => c.way && c.way.finished],
+  ["genin", 1, "you became a Genin", (c) => c.rank >= 2],
+  ["chunin", 2, "you became a Chunin", (c) => c.rank >= 3],
+  ["jonin", 3, "you became a Jonin", (c) => c.rank >= 4],
+  ["elite", 2, "you reached the highest rank below the leader", (c) => c.rank >= 5],
+  ["kage", 4, "you became the leader", (c) => c.rank >= 6],
+  ...steps("mis", [5, 15, 30, 50, 80, 120], [1, 1, 1, 1, 2, 2], (c) => c.missions || 0, (n) => "you finished " + n + " missions"),
+  ...steps("srank", [1, 5, 12], [1, 2, 2], (c) => c.sMissions || 0, (n) => (n === 1 ? "you finished an S-rank mission" : "you finished " + n + " S-rank missions")),
+  ...steps("win", [3, 10, 25, 50, 90], [1, 1, 1, 1, 2], (c) => c.wins || 0, (n) => "you won " + n + " fights"),
+  ...steps("upset", [1, 3, 6, 10, 16, 24], [1, 1, 2, 2, 2, 3], (c) => c.upsets || 0, (n) => (n === 1 ? "you beat somebody who is as strong as you" : "you beat " + n + " people who were as strong as you or stronger")),
+  ...steps("name", [1, 3, 6, 10], [2, 2, 2, 3], names, (n) => (n === 1 ? "you beat somebody everybody knows by name" : "you beat " + n + " people everybody knows by name")),
+  ...steps("brink", [1, 4], [1, 1], (c) => c.brinks || 0, (n) => (n === 1 ? "you won a fight with hardly any health left" : "you won " + n + " fights with hardly any health left")),
+  ["war", 1, "you were in a war for a year", (c) => (c.warYears || 0) >= 1],
+  ["war5", 1, "you were in a war for five years", (c) => (c.warYears || 0) >= 5],
+  ["loss", 1, "you lost somebody who was close to you", (c) => (c.lostSomeone || 0) >= 1],
+  ...steps("bond", [2, 4], [1, 1], (c) => bonds(c), (n) => (n === 2 ? "two people would do anything for you" : "four people would do anything for you")),
+  ["student", 1, "one of your students has finished learning from you", (c) => (c.formerStudents || []).length >= 1],
+  ...steps("jutsu", [10, 25], [1, 1], (c) => (c.jutsu || []).length, (n) => "you learned " + n + " techniques"),
+  ...steps("infamy", [40, 80], [1, 2], (c) => (c.rogue ? c.infamy || 0 : 0), (n) => (n === 40 ? "you are in the Bingo Book" : "every village is looking for you")),
+  ...steps("age", [30, 45], [1, 1], (c) => c.age || 0, (n) => "you have reached the age of " + n),
+  ...steps("self", [1, 2, 3], [2, 2, 2], (c) => c.overcame || 0, (n) => (n === 1 ? "you got over a flaw" : "you got over " + n + " flaws")),
+  ["stair", 1, "you reached step ten of the Stair", (c) => c.prove && c.prove.best >= 10],
+  ["stair25", 2, "you reached step twenty-five of the Stair", (c) => c.prove && c.prove.best >= 25],
+  ["plot", 1, "you own land", (c) => !!(c.house && c.house.own)],
+  ["founder", 1, "you founded a clan", (c) => !!c.myClan && !c.myClan.heirs && c.myClan.good],
+  ["clanwar", 2, "you won a war for your clan", (c) => (c.clanWins || 0) >= 1],
+  ["saved", 3, "you saved a clan that would not exist anymore without you", (c) => (c.savedClan || 0) >= 1],
+  ["raised", 1, "a child you trained became a Genin", (c) => (c.kids || []).some((k) => (k.trained || 0) >= 3 && k.grad)],
+  ["married", 1, "you have been married for twenty years", (c) => c.spouse && c.spouse.since && c.year - c.spouse.since >= 20],
+  ["oath", 2, "you kept the promise you had made to your parents", (c) => c.oath && c.oath.kept],
+  ["late", 1, "you still won three fights after you had turned forty", (c) => (c.lateWins || 0) >= 3],
+  ["react", 1, "you used one element to make another one stronger fifteen times", (c) => Object.values(c.combos || {}).reduce((a, n) => a + n, 0) >= 15],
+  ["way", 3, "you reached the last step of your Ninja Way", (c) => c.way && c.way.finished],
 ];
+const because = (l) => { const own = l.every((t) => /^you /.test(t)), q = l.map((t, i) => (i && own ? t.slice(4) : t)); return q.length < 2 ? q.join("") : q.slice(0, -1).join(", ") + " and " + q[q.length - 1]; };
 export function deeds(c, L, quiet) {
   const B = BT(c); let n = 0; const got = [];
   DEEDS.forEach(([id, pay, say, ok]) => { if (B.done[id]) return; let y = false; try { y = ok(c); } catch (e) { y = false; } if (!y) return; B.done[id] = c.age || 1; if (!quiet) { n += pay; got.push(say); } });
   if (!n) return; B.n += n; B.earned = (B.earned || 0) + n;
-  P(L, got.join(". ") + ". " + (n === 1 ? "A breakthrough" : n + " breakthroughs") + (c.rank >= 2 ? " to spend on whatever is holding you back." : "."), "e");
+  P(L, "You have earned " + (n === 1 ? "a breakthrough" : n + " breakthroughs") + ", because " + because(got) + "." + (c.rank >= 2 ? " You can use " + (n === 1 ? "it" : "them") + " under Character, Skills." : ""), "e");
 }
 
 /* how quickly people come round to you, and what work pays: traits and a Ninja Way lean on both, whatever the action was */
-const near = (c) => [].concat(c.team || [], c.sensei || [], c.spouse || [], c.crush || [], c.kids || []).filter((p) => p && p.name);
+const kin = (c) => [].concat(c.team || [], c.sensei || [], c.spouse || [], c.crush || [], c.kids || []).filter((p) => p && p.name);
 function leanOn(was, c) {
-  const f = fxOf(c); if (f.bond) { const old = near(was); near(c).forEach((p) => { const q = old.find((x) => x.name === p.name), k = p.rel !== undefined ? "rel" : "bond"; if (!q || typeof q[k] !== "number" || !(p[k] > q[k])) return; p[k] = cl(p[k] + Math.round((p[k] - q[k]) * f.bond / 100)); }); }
+  const f = fxOf(c); if (f.bond) { const old = kin(was); kin(c).forEach((p) => { const q = old.find((x) => x.name === p.name), k = p.rel !== undefined ? "rel" : "bond"; if (!q || typeof q[k] !== "number" || !(p[k] > q[k])) return; p[k] = cl(p[k] + Math.round((p[k] - q[k]) * f.bond / 100)); }); }
   if (f.pay && (c.missions || 0) > (was.missions || 0) && c.ryo > was.ryo) c.ryo += Math.round((c.ryo - was.ryo) * f.pay / 100);
 }
 /* after every action: slow and stop what grew, then see what was earned */
 export function after(was, c, L) {
   if (!was || was.name !== c.name) return; BT(c);
   leanOn(was, c); noteEarned(c);
-  grow(was, c, (k, cost, at) => P(L, at ? STAT_N[k] + " is as good as it can be at your age. Half of what you train now is kept until you are " + at + "." : STAT_N[k] + " has stopped at a wall. Training will not get you through it. It needs " + (cost === 1 ? "a breakthrough" : cost + " breakthroughs") + ".", "n"));
+  grow(was, c, (k, cost, at) => P(L, at ? STAT_N[k] + " cannot get any better at your age. If you train it all the same, half of that is saved for you until you are " + at + "." : "Your " + STAT_N[k] + " cannot get any better by training alone. It takes " + (cost === 1 ? "a breakthrough" : cost + " breakthroughs") + ". You earn them by what you do in your life, and use them under Character, Skills.", "n"));
   becoming(c); const had = powersOf(was).length, now = powersOf(c).length; if (now > had && c.age > 0) { if (!c.myClan || was.myClan) BT(c).n += (now - had) * 2; c.yr = c.yr || {}; c.yr.power = 1; }
   deeds(c, L); compare(was, c); ask("note", was, c); ask("talk", c);
 }
@@ -106,8 +111,8 @@ function shift(c, L, t, better) {
   if (flaw ? better : !better) {
     if (t.lv > 0) { t.lv -= 1; P(L, flaw ? D.n + ": it has less of a hold on you than it did." : D.n + ": you have let it go a little. You can tell.", flaw ? "g" : "b"); return; }
     c.traits = c.traits.filter((x) => x !== t); c.hadTraits = (c.hadTraits || []).concat([t.id]);
-    if (flaw) { c.overcame = (c.overcame || 0) + 1; const T2 = D.turns; const ok = T2 && !has(c, T2) && !clash(c.traits.map((x) => x.id), T2); if (ok) c.traits.push({ id: T2, lv: 0, xp: 0, y: c.age, from: t.id }); P(L, "You are not “" + D.n.toLowerCase() + "” any more." + (ok ? " It left something behind: " + TRAITS[T2].n + "." : " Nobody can say which year it stopped being true."), "e"); }
-    else P(L, "You were “" + D.n.toLowerCase() + "” once. People have stopped saying it.", "b");
+    if (flaw) { c.overcame = (c.overcame || 0) + 1; const T2 = D.turns; const ok = T2 && !has(c, T2) && !clash(c.traits.map((x) => x.id), T2); if (ok) c.traits.push({ id: T2, lv: 0, xp: 0, y: c.age, from: t.id }); P(L, "You are not “" + D.n.toLowerCase() + "” anymore." + (ok ? " It left something behind: " + TRAITS[T2].n + "." : " Nobody can say which year it stopped being true."), "e"); }
+    else P(L, "Nobody says “" + D.n + "” about you anymore. You have lost that trait.", "b");
     return;
   }
   if (t.lv < 2) { t.lv += 1; P(L, D.n + (flaw ? ": it is getting worse." : ": it has grown with you."), flaw ? "b" : "e"); }
@@ -152,7 +157,7 @@ export function bornWith(traits, noFlaw) { const list = traits.slice(), kind = (
 /* what somebody is like: temperOf is the temperament from the age of four, secondOf the one that shows at fourteen, if there is one */
 export const temperOf = (c) => { const t = (c.traits || []).find((x) => TRAITS[x.id] && TRAITS[x.id].temper && x.from !== "second"); return t ? t.id : null; };
 export const secondOf = (c) => { const t = (c.traits || []).find((x) => TRAITS[x.id] && TRAITS[x.id].temper && x.from === "second"); return t ? t.id : null; };
-export const isLike = (c, id) => temperOf(c) === id || secondOf(c) === id;
+export const isLike = (c, id) => temperOf(c) === id || secondOf(c) === id || near(c, id);
 /* two that nobody can be at the same time */
 const CLASH = [["reckless", "patient"], ["blunt", "charming"]];
 export const fits = (a, b) => a !== b && !CLASH.some((p) => p.includes(a) && p.includes(b));
@@ -198,7 +203,7 @@ export function givePerks(ch, b) { const got = {}; PERKS.forEach((id) => { if (b
 export function hideProdigy(ch) { if ((ch.age || 0) >= 7 || !has(ch, "prodigy")) return; ch.traits = ch.traits.filter((t) => t.id !== "prodigy"); ch.later = { id: "prodigy", at: rr(7, 9) }; if (!ch.traits.some((t) => TRAITS[t.id].kind === "gift")) bornWith(ch.traits.map((t) => t.id)).forEach((id) => { if (!ch.traits.some((t) => t.id === id)) ch.traits.push({ id, lv: 1, xp: 0, y: 0, from: "birth" }); }); }
 /* children and whoever you married: what they were born with is written down once, and stays */
 onYear("what the children were born with", (c) => { settleGenes(c); if (c.spouse && !c.spouse.nats) c.spouse.nats = spouseNats(c.spouse, c.village); (c.kids || []).forEach((k) => { if (!k.nats && !k.dead) { const b = kidBirth(c, k); k.nats = b.nats; k.yy = b.lean; } }); });
-onYear("what nobody had noticed", (c, L) => { const w = c.later; if (!w || c.age < w.at) return; delete c.later; if (has(c, w.id)) return; c.traits = (c.traits || []).filter((t) => !clash([t.id], w.id)).concat([{ id: w.id, lv: 1, xp: 0, y: c.age, from: "birth" }]); P(L, "A visiting jonin watched you practise for a morning, sent for somebody else, and they both watched. You are a " + TRAITS[w.id].n + ". Nobody in the village has seen one since before you were born.", "e"); });
+onYear("what nobody had noticed", (c, L) => { const w = c.later; if (!w || c.age < w.at) return; delete c.later; if (has(c, w.id)) return; c.traits = (c.traits || []).filter((t) => !clash([t.id], w.id)).concat([{ id: w.id, lv: 1, xp: 0, y: c.age, from: "birth" }]); P(L, "A visiting Jonin watched you practice for a morning, sent for somebody else, and they both watched. You are a " + TRAITS[w.id].n + ". Nobody in the village has seen one since before you were born.", "e"); });
 /* a life that began before any of this. It keeps all it has */
 export function graft(c) {
   if (c.destiny) return; c.destiny = newDestiny(); c.apt = c.apt || {}; KEYS.forEach((k) => { const v = c.stats[k] || 0; c.apt[k] = v >= 88 ? 2 : v >= 62 ? 1 : 0; });
@@ -247,7 +252,7 @@ onHeir("nature", (old, nc) => {
 /* ============================ LEGACY POINTS ============================ */
 const KEY = "shinobiLife.legacy.v1";
 export const idOf = (c) => [c.name, c.birthYear, c.village, (c.lineage || []).length].join("|");
-export function ledger() { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); if (v && typeof v.n === "number") return { n: v.n, all: v.all || v.n, seen: v.seen || [] }; } catch (e) { /* a private window: points last as long as the page */ } return mem; }
+export function ledger() { try { const v = fromStore(localStorage.getItem(KEY) || "null"); if (v && typeof v.n === "number") return { n: v.n, all: v.all || v.n, seen: v.seen || [] }; } catch (e) { /* a private window: points last as long as the page */ } return mem; }
 let mem = { n: 0, all: 0, seen: [] };
 function put(v) { mem = { ...v, seen: v.seen.slice(-300) }; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* kept in mem */ } }
 export function spendPoints(n, key) { const v = ledger(); if (v.seen.includes(key)) return true; if (v.n < n) return false; put({ ...v, n: v.n - n, seen: v.seen.concat([key]) }); return true; }

@@ -16,7 +16,7 @@ import { inHand } from "../core/affinity.js";
 /* the battle menu, in order. `is` decides which techniques belong; the first match wins. */
 export const SKILL_CATS = [
   { k: "tai", n: "Taijutsu", d: "Fists, blades and thrown steel. Best up close. No seals.", is: (m) => ["tai", "ken", "wep"].includes(m.kind) },
-  { k: "gen", n: "Genjutsu", d: "Illusions. Ignore armour, and stack.", is: (m) => m.kind === "gen" },
+  { k: "gen", n: "Genjutsu", d: "Illusions. Ignore armor, and stack.", is: (m) => m.kind === "gen" },
   { k: "med", n: "Medical", d: "Closing your own wounds.", is: (m) => m.kind === "heal" },
   { k: "sup", n: "Support", d: "Guards, dodges, sensing and power.", is: (m) => m.kind === "buff" },
   { k: "nin", n: "Ninjutsu", d: "Elements and chakra. Best at range.", is: (m) => !["range", "focus"].includes(m.kind) },
@@ -67,7 +67,7 @@ export function skillFacts(name0, move, ctx) {
     if (m.eff === "stun" && !roles.includes("rattle")) does.push("Hits their composure hard.");
     if (m.kind === "gen") does.push("Traps them in an illusion, up to three layers. It hurts every turn, makes them miss, and ignores guards. A heavy hit can wake them.");
     if (m.eff === "burn") does.push("Sets them burning for three turns.");
-    if (m.pierce && !roles.includes("crack")) does.push("Goes through guards and most of their defence.");
+    if (m.pierce && !roles.includes("crack")) does.push("Goes through guards and most of their defense.");
     if (m.eff === "acc") does.push("Also sharpens your aim for a while.");
     if (m.eff === "def") does.push("Also raises your guard, with a shield.");
     if (m.eff === "evade") does.push("Also sets you up to slip their next attack.");
@@ -77,7 +77,7 @@ export function skillFacts(name0, move, ctx) {
     if (isBig(m)) warn.push("Takes a turn to form and lands on the next, half as hard again. A hard hit or an interruption can stop it.");
     does.push(cat.k === "tai" ? "Strongest at close range, weak at long." : cat.k === "gen" ? "Strongest at mid or long range." : m.kind === "nin" ? "Strongest at long range, awkward up close." : "Range makes no difference.");
     if (e && m.nature && e.nature) { const nm = natMult(m.nature, e.nature, e.natures); if (nm > 1.15) does.push(m.nature + " beats their " + e.nature + "."); else if (nm < 0.85) warn.push("Their " + e.nature + " blunts " + m.nature + "."); }
-    if (m.nature && m.kind === "nin" && p && p.hand) { const k = inHand(p.hand, m.nature); if (k > 1.005) does.push("You practise only one release, so it hits " + Math.round((k - 1) * 100) + "% harder."); else if (p.hand.late.some((x) => partsOf(m.nature).includes(x))) warn.push("You learned this release and were not born with it: " + Math.round((1 - k) * 100) + "% weaker."); else if (k < 0.995) warn.push("Your weak affinity makes it " + Math.round((1 - k) * 100) + "% weaker."); }
+    if (m.nature && m.kind === "nin" && p && p.hand) { const k = inHand(p.hand, m.nature); if (k > 1.005) does.push("You practice only one release, so it hits " + Math.round((k - 1) * 100) + "% harder."); else if (p.hand.late.some((x) => partsOf(m.nature).includes(x))) warn.push("You learned this release and were not born with it: " + Math.round((1 - k) * 100) + "% weaker."); else if (k < 0.995) warn.push("Your weak affinity makes it " + Math.round((1 - k) * 100) + "% weaker."); }
     if (m.nature && partsOf(m.nature).length) does.push(m.nature + ". " + matchLine(m.nature) + " Thrown at a nature it beats while they are still forming it, it puts it out.");
   } else if (m.kind === "heal") {
     does.push(m.pow >= 900 ? "Heals you completely." : "Heals you for up to " + (m.pow || 20) + " HP."); does.push("Stops bleeding and poison, and you go on mending for two turns.");
@@ -126,11 +126,11 @@ export function formFacts(k) {
 /* the eight stats, by what they actually change */
 export const STAT_TEXT = {
   nin: ["Ninjutsu", "How hard your ninjutsu hits. Also part of your overall power and of many exams and missions."],
-  tai: ["Taijutsu", "How hard fists, blades and thrown weapons hit, and part of your defence."],
+  tai: ["Taijutsu", "How hard fists, blades and thrown weapons hit, and part of your defense."],
   gen: ["Genjutsu", "How hard your illusions hit, and how well you resist and break out of theirs."],
   cha: ["Chakra", "The size of your chakra pool in a fight, a share of your ninjutsu damage, and some of your battle HP."],
   con: ["Control", "Composure in a fight, medical work, Sage Mode and exams that need precision. It also adds to your pool."],
   spd: ["Speed", "How often you dodge, how often you land a critical hit, and your odds of withdrawing."],
-  str: ["Strength", "Adds to taijutsu damage, defence and battle HP."],
+  str: ["Strength", "Adds to taijutsu damage, defense and battle HP."],
   int: ["Intellect", "Lets you read what an enemy is about to do. Adds to genjutsu and dodging, reads the enemy in field command, and carries most stat checks."],
 };

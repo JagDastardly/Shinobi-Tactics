@@ -21,6 +21,7 @@ import { SKILL_TEXT } from "../data/skillText.js";
 import { WHO } from "../data/who.js";
 import { ULT_RULES } from "../battle/forms.js";
 import { note } from "../core/facts.js";
+import { early } from "../core/oldwords.js"; /* a clan of the time before the villages has no village police */
 import { ask, onHeir, onYear, provide } from "./registry.js";
 import { queueScene, scenes } from "./scenes.js";
 
@@ -37,8 +38,8 @@ export const SIMPLE = ["animal", "book", "duty", "table"];
 export const kindFor = (c) => (c.myClan ? c.myClan.keep || null : CLAN_KEEP[c.clan] || null);
 export const keepIs = (c, k) => !!c.keep && c.keep.k === k;
 export const defOf = (c) => (c.keep && KEEPS[c.keep.k]) || null;
-export const oneOf = (c, k) => { const D = KEEPS[k || (c.keep || {}).k]; return D ? (typeof D.one === "function" ? D.one(c) : D.one) : ""; };
-export const nameOf = (c, k) => { const D = KEEPS[k || (c.keep || {}).k]; return D ? (typeof D.n === "function" ? D.n(c) : D.n) : ""; };
+export const oneOf = (c, k) => { const D = KEEPS[k || (c.keep || {}).k]; return D ? early(c, typeof D.one === "function" ? D.one(c) : D.one) : ""; };
+export const nameOf = (c, k) => { const D = KEEPS[k || (c.keep || {}).k]; return D ? early(c, typeof D.n === "function" ? D.n(c) : D.n) : ""; };
 export const levelOf = (c) => { const D = defOf(c); return D && D.level ? cl(Math.round(D.level(c)), 0, 5) : 0; };
 
 /* it starts, by the scene that belongs to it or by itself */

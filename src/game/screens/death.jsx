@@ -1,4 +1,5 @@
 /* screens/death */
+import { lineOf } from "../systems/lived.js";
 import React from "react";
 import { LastWords } from "./lastWords.jsx";
 import { HintLayer } from "../ui/hints.jsx";
@@ -37,7 +38,7 @@ export function deadScreen(game) {
         <LastWords game={game} />
         <Reckoning game={game} heirs={!!(c.vil || c.kids.length)} />
         </div><div>
-        <Lab id="fw-next">Who comes next</Lab>
+        <Lab id="fw-next">Who Comes Next</Lab>
         {c.vil && (() => {
           const nh = namedHeir(c), succ = c.line && c.line[c.village] && c.line[c.village].current, title = kageTitleFor(c.vil, c.vil.gen + 1);
           return <div style={{ ...card, borderLeft: "3px solid " + (nh ? T.gold : T.line) }} className="p-4 mb-3" data-next="seat">
@@ -49,7 +50,7 @@ export function deadScreen(game) {
         {kids.length > 0 && <div style={{ ...card, borderLeft: "3px solid " + T.gold }} className="p-4 mb-3" data-next="child">
           <h3 className="fw-next" style={{ color: T.gold }}>{kids.length === 1 ? "Your child" : "One of your children"}</h3>
           <p className="fw-say" style={{ color: T.soft }}>They start with {[c.clan !== "Civilian-born" ? "your clan" : null, c.house ? "your house" : null].filter(Boolean).map((x) => x + ", ").join("")}{money(Math.round(c.ryo * 0.35) + 50000)} and what you taught them. {c.vil ? "They do not get your rank or your seat." : "They do not get your rank."}</p>
-          {kids.map(([k, i]) => <Row key={i} label={k.name} sub={"Age " + k.age + ", power " + grade(k.pw || 0) + (k.gift && k.gift.traits.length ? ". " + k.gift.traits.map((q) => TRAITS[q.id].n).join(", ") : "") + (k.trained ? ". Taught by you for " + k.trained + (k.trained === 1 ? " year" : " years") : "")} right="Play on" onClick={() => nextGeneration(k.name, i)} tone={T.gold} />)}</div>}
+          {kids.map(([k, i]) => <Row key={i} label={k.name} sub={"Age " + k.age + ", power " + grade(k.pw || 0) + (k.age >= 13 ? ". " + lineOf(c, k).replace(/\.$/, "") : "") + (k.gift && k.gift.traits.length ? ". " + k.gift.traits.map((q) => TRAITS[q.id].n).join(", ") : "") + (k.trained ? ". Taught by you for " + k.trained + (k.trained === 1 ? " year" : " years") : "")} right="Play on" onClick={() => nextGeneration(k.name, i)} tone={T.gold} />)}</div>}
         {!kids.length && !c.vil && <div style={{ ...card, borderLeft: "3px solid " + accent }} className="p-4 mb-3" data-next="relative">
           <h3 className="fw-next" style={{ color: accent }}>A relative</h3><p className="fw-say" style={{ color: T.soft }}>You left no children. A niece or nephew carries the family name, and starts with what that name is worth.</p>
           <button onClick={() => playRelative()} style={{ background: accent, color: ON(), borderRadius: 8 }} className="w-full py-3 font-bold sl-ab">Play on as a relative</button></div>}
@@ -65,9 +66,9 @@ export function deadScreen(game) {
               <button onClick={() => setWatchOut(null)} style={{ color: T.soft, fontSize: 13 }}>Another number of years</button>
             </div>
             {watchAll && <div style={{ maxHeight: 300, overflowY: "auto", marginTop: 8 }} className="pr-1">
-              {watchOut.entries.map((x) => <div key={x.id} style={{ color: x.big ? T.text : T.soft, fontFamily: SERIF, fontSize: 13 }} className="mb-1"><span style={{ color: T.dim, fontSize: 12.5 }}>{x.y} AH</span> {x.txt}</div>)}
+              {watchOut.entries.map((x) => <div key={x.id} style={{ color: x.big ? T.text : T.soft, fontSize: 14, lineHeight: 1.45 }} className="mb-1"><span style={{ color: T.dim, fontSize: 12.5 }}>{x.y} AH</span> {x.txt}</div>)}
               <div style={{ color: T.dim, fontSize: 13, marginTop: 8 }} className="font-bold">Who leads the villages in {AH(watchOut.year)}</div>
-              <div style={{ color: T.soft, fontFamily: SERIF, fontSize: 13 }}>{watchOut.seats.map((sx) => vName2(sx.vid) + ": " + (sx.name || "nobody")).join(", ")}</div></div>}</>}
+              <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>{watchOut.seats.map((sx) => vName2(sx.vid) + ": " + (sx.name || "nobody")).join(", ")}</div></div>}</>}
         </div></details>
         </div></div>
         <button data-do="title" onClick={() => game.toTitle()} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line, borderRadius: 8 }} className="w-full py-3 font-bold">Main menu<span style={{ display: "block", fontWeight: 400, fontSize: 12.5, opacity: .8 }}>Start somebody new, or go back to another life. This one is kept until you delete it.</span></button>

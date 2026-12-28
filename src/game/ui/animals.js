@@ -1,11 +1,11 @@
 /* The animals a clan keeps, cut out of the same paper as everybody else.
-     drawAnimal(g, u, { sp, coat, stage: 0 young | 1 grown | 2 old, t: seconds, tag: a colour for the collar })
+     drawAnimal(g, u, { sp, coat, stage: 0 young | 1 grown | 2 old, t: seconds, tag: a color for the collar })
    u is how tall it is sitting up, its feet are at 0, and it looks to the right. */
 import { dk, limb, lock, lt, mix, oval, scissors, smooth } from "./paper.js";
 
-const COAT = { white: "#efe9de", grey: "#8d929b", brown: "#8a6244", black: "#3b3a42", red: "#a4532f", cream: "#e3cda4" };
+const COAT = { white: "#efe9de", gray: "#8d929b", brown: "#8a6244", black: "#3b3a42", red: "#a4532f", cream: "#e3cda4" };
 export function drawAnimal(g, u, o) {
-  const O = o || {}, t = O.t || 0, S = scissors(g, u, { unit: u, edge: 0.8 }), base = COAT[O.coat] || COAT.grey, old = O.stage === 2, C = old ? mix(base, "#c9c6c0", 0.28) : base, D = dk(C, 0.2), L = lt(C, 0.24), W = mix(C, "#fbf6ea", O.coat === "white" ? 0.5 : 0.62);
+  const O = o || {}, t = O.t || 0, S = scissors(g, u, { unit: u, edge: 0.8 }), base = COAT[O.coat] || COAT.gray, old = O.stage === 2, C = old ? mix(base, "#c9c6c0", 0.28) : base, D = dk(C, 0.2), L = lt(C, 0.24), W = mix(C, "#fbf6ea", O.coat === "white" ? 0.5 : 0.62);
   const F = (p, c, h) => S.cut(p, c, { hold: h === undefined ? 0.45 : h }), flat = (p, c) => S.cut(p, c, { flat: 1, plain: 1 }); const wag = Math.sin(t * 6) * (t ? 0.05 : 0), br = Math.sin(t * 1.8) * 0.006;
   const eye = (x, y, r, col) => { F(oval(x, y, r, r), "#1d1712", 0.1); flat(oval(x, y + r * 0.1, r * 0.72, r * 0.72), col || "#8b5a24"); flat(oval(x, y, r * 0.42, r * 0.48), "#17110d"); flat(oval(x + r * 0.28, y - r * 0.32, r * 0.2, r * 0.2), "#fdf8ec"); };
   ({ dog, cat, hawk, monkey, beetles: insect, bees: insect, shark }[O.sp] || dog)();

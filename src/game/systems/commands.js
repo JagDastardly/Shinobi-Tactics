@@ -9,8 +9,9 @@ import { COMMANDS } from "../data/commandDays.js";
 import { eraOf } from "../data/shinobi.js";
 import { onYear } from "./registry.js";
 import { queueScene, sceneSource } from "./scenes.js";
+import { firstName } from "../core/text.js";
 
-const F = (p) => String((p || {}).name || "").split(" ")[0], MOST = 6;
+const F = (p) => firstName((p || {}).name || ""), MOST = 6;
 export const leads = (c) => c.rank === 3 && !c.rogue && !c.akatsuki && c.alive !== false && c.age >= 13 && !eraOf(c).hideVillages && !(c.jail || c.retired);
 export function squadUnder(c) {
   if (!c.cmd) c.cmd = { team: [], done: [] }; while (c.cmd.team.length < 2) { const g = roll(50) ? "m" : "f"; c.cmd.team.push({ name: newName(c, g, c.cmd.team), gender: g, rel: rr(42, 58), age: rr(12, 14), y: c.year, alive: true }); } return c.cmd.team;
@@ -29,15 +30,15 @@ sceneSource((key) => {
   }
   if (key === "cr:good") return { who: false, ok: leads, head: "YOUR REPORT", t: "What Do You Write?", team: squadUnder, d: (c, s) => "The mission is over, and it went well: " + s.of + ". Nobody else will describe it. " + F(squadUnder(c)[0]) + " and " + F(squadUnder(c)[1]) + " are waiting in the corridor.",
     a: (c) => { const [a, b] = squadUnder(c); return [
-      { t: "Write what happened, one thing after the other", s: "The office likes reports that it can use.", e: (c2, L) => { write(c2, 1, "true"); c2.standing = cl((c2.standing || 0) + 3); both(c2, 2); P(L, "You wrote a page and a half. The clerk stamped it and said that it was the first one this week in which nobody was a hero.", "g"); } },
-      { t: "Write that it was the work of " + F(a) + " and " + F(b), s: "They will hear about it.", e: (c2, L) => { write(c2, 1, "shared"); c2.standing = cl((c2.standing || 0) + 1); both(c2, 9); P(L, F(a) + " read it over your shoulder and became very quiet. " + F(b) + " has kept a copy.", "g"); } },
-      { t: "Write what you did", s: "It helps you, and somebody always reads such things aloud.", e: (c2, L) => { write(c2, 1, "mine"); c2.standing = cl((c2.standing || 0) + 5); both(c2, -7); P(L, "Your name is in it eleven times. The office was impressed. " + F(b) + " asked whether there had been anybody else.", "n"); } },
+      { t: "Write what happened, one thing after the other", s: "The office likes reports that it can use.", e: (c2, L) => { write(c2, 1, "true"); c2.standing = cl((c2.standing || 0) + 3); both(c2, 2); P(L, "The office was pleased with the report, because it was short and clear. Your standing has improved.", "g"); } },
+      { t: "Write that it was the work of " + F(a) + " and " + F(b), s: "They will hear about it.", e: (c2, L) => { write(c2, 1, "shared"); c2.standing = cl((c2.standing || 0) + 1); both(c2, 9); P(L, F(a) + " and " + F(b) + " have read the report, and are proud of it. Both of them trust you more now.", "g"); } },
+      { t: "Write what you did", s: "It helps you, and somebody always reads such things aloud.", e: (c2, L) => { write(c2, 1, "mine"); c2.standing = cl((c2.standing || 0) + 5); both(c2, -7); P(L, "The office was impressed, and your standing has improved. " + F(a) + " and " + F(b) + " have read it too, and are hurt that they are not in it.", "n"); } },
     ]; } };
   if (key === "cr:bad") return { who: false, ok: leads, head: "YOUR REPORT", t: "What Do You Write?", team: squadUnder, d: (c, s) => "The mission is over, and it did not go well: " + s.of + ". Nobody else will describe it, and there are eight empty lines under “Mistakes”.",
     a: (c) => { const [a, b] = squadUnder(c), o = Math.round(cl(62 - (c.stats.int || 0) * 0.45, 18, 60)); return [
-      { t: "Write that it was your decision", s: "It costs you a little standing.", e: (c2, L) => { write(c2, 0, "true"); c2.standing = cl((c2.standing || 0) - 2); both(c2, 6); c2.stats.int = cl(c2.stats.int + 1); P(L, "You filled three of the eight lines and signed. The commander read it twice and said: “Good. The next one will be shorter.”", "n"); } },
-      { t: "Write down what each of you could do better", s: "The two of them will read it.", e: (c2, L) => { write(c2, 0, "shared"); both(c2, roll(60) ? 4 : -4); c2.stats.con = cl(c2.stats.con + 1); P(L, "You wrote one line for " + F(a) + ", one for " + F(b) + " and four for yourself. All three of you practiced exactly that until the winter.", "n"); } },
-      { t: "Leave the mistake out", s: o + "% that somebody finds out.", e: (c2, L) => { if (roll(o)) { write(c2, 0, "found"); c2.standing = cl((c2.standing || 0) - 9); both(c2, -5); P(L, "You left the lines empty. Three weeks later the client wrote a letter of his own, and the commander put both papers next to each other in front of you.", "b"); } else { write(c2, 0, "hidden"); both(c2, -2); P(L, "You left the lines empty, and nobody asked. " + F(pick([a, b])) + " has seen it, and has not said anything about it.", "n"); } } },
+      { t: "Write that it was your decision", s: "It costs you a little standing.", e: (c2, L) => { write(c2, 0, "true"); c2.standing = cl((c2.standing || 0) - 2); both(c2, 6); c2.stats.int = cl(c2.stats.int + 1); P(L, "You wrote that it had been your decision. Your standing has suffered a little, but " + F(a) + " and " + F(b) + " respect you for it, and you have learned something from it.", "n"); } },
+      { t: "Write down what each of you could do better", s: "The two of them will read it.", e: (c2, L) => { write(c2, 0, "shared"); both(c2, roll(60) ? 4 : -4); c2.stats.con = cl(c2.stats.con + 1); P(L, "You wrote down one point for " + F(a) + ", one for " + F(b) + " and four for yourself, and practiced exactly that until winter.", "n"); } },
+      { t: "Leave the mistake out", s: o + "% that somebody finds out.", e: (c2, L) => { if (roll(o)) { write(c2, 0, "found"); c2.standing = cl((c2.standing || 0) - 9); both(c2, -5); P(L, "You left the mistake out, but the client complained about it in a letter. Your standing has suffered badly, and " + F(a) + " and " + F(b) + " trust you less now.", "b"); } else { write(c2, 0, "hidden"); both(c2, -2); P(L, "You left the mistake out, and nobody at the office has noticed it. " + F(pick([a, b])) + " has, and has not said anything about it.", "n"); } } },
     ]; } };
   return null;
 });

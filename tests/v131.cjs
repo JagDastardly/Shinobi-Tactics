@@ -29,7 +29,7 @@ const { open } = require('./lib/harness.cjs');
   const fought = await fightTo('EXPLORE');
   await settle();
   sv = await save(); t = await card('desk');
-  T('X2 a mission from the card is the real mission, and what happened shows under the card', fought && (sv.c.missions || 0) === ms0 + 1 && /JUST NOW/.test(t), { fought, ms0, ms: sv.c.missions, t: t.slice(0, 260) });
+  T('X2 a mission from the card is the real mission, and what happened shows under the card', fought && (sv.c.missions || 0) === ms0 + 1 && /JUST NOW/i.test(t), { fought, ms0, ms: sv.c.missions, t: t.slice(0, 260) });
 
   /* ---------- the training ground ---------- */
   await inject("const c=s.c; c.actions=4; c.dilemma=null;");
@@ -42,7 +42,7 @@ const { open } = require('./lib/harness.cjs');
   T('X4 one place is open at a time, across the full width', (await page.$$('.v13-place.is-open')).length === 1 && !!(await page.$('.v13-place.is-open[data-place="train"]')));
 
   /* ---------- the streets ---------- */
-  if (!(await cardBtn('streets', '^See who is about$'))) { await cardBtn('streets', '^Take a walk$'); await wait(300); await clear(); await dest('Explore'); await cardBtn('streets', '^See who is about$'); }
+  if (!(await cardBtn('streets', '^See who needs help$'))) { await cardBtn('streets', '^Take a walk$'); await wait(300); await clear(); await dest('Explore'); await cardBtn('streets', '^See who needs help$'); }
   await wait(250);
   await cardBtn('streets', 'Stop by$'); await wait(300);
   sv = await save();
@@ -54,7 +54,7 @@ const { open } = require('./lib/harness.cjs');
   await page.click('[data-mate^="Kaito"]'); await wait(250); await clickOv('^(Spar with|Confide in) Kaito'); await wait(300);
   sv = await save();
   const ch = await H.ovTxt(); await page.keyboard.press('Escape'); await wait(200);
-  T('X6 sparring a teammate from Character moves the bond and shows what happened there', sv.c.team[0].rel > 30 && /JUST NOW/.test(ch) && /You sparred/.test(ch), { rel: sv.c.team[0].rel });
+  T('X6 sparring a teammate from Character moves the bond and shows what happened there', sv.c.team[0].rel > 30 && /JUST NOW/i.test(ch) && /You sparred/.test(ch), { rel: sv.c.team[0].rel });
 
   /* ---------- one war screen ---------- */
   const WAR = "c.war = { id: c.era, name: 'The war against Iwagakure', no: 0, years: 6, momentum: 50, contribution: 0, stage: 0, side: 'Konohagakure', great: false, allied: false, foes: [{ kind: 'village', key: 'iwa', name: 'Iwagakure', army: \"Iwagakure's forces\", leaderName: 'Onoki', leaderTitle: 'Third Tsuchikage', leaderId: 'onoki', strength: 52, pressure: 12, front: 'Kannabi Bridge', out: false, will: 70 }], allies: [], active: 0, pool: ['chunin'], champs: null, reinforced: 0, called: 0, joined: 0, blurb: '', enemyName: 'Iwagakure', enemyArmy: \"Iwagakure's forces\", leaderName: 'Onoki', leaderTitle: 'Third Tsuchikage', leader: 'onoki', front: 'Kannabi Bridge', vid: 'iwa' };";
@@ -62,13 +62,13 @@ const { open } = require('./lib/harness.cjs');
   await dest('World');
   t = await main();
   const doors = await page.evaluate(() => [...document.querySelectorAll('.v13-door')].map((d) => d.innerText.split('\n')[0]));
-  T('W1 World has one door for the war, not two', /YOUR WAR/.test(t) && doors.filter((d) => /war against Iwagakure|War Room/.test(d)).length === 1, doors);
+  T('W1 World has one door for the war, not two', /YOUR WAR/i.test(t) && doors.filter((d) => /war against Iwagakure|War Room/.test(d)).length === 1, doors);
   await press('^The war against Iwagakure'); await wait(400);
   let m = await modalTxt();
-  T('W2 for a jonin it opens on the War Room, with a switch to your own part', /THE WAR ROOM/.test(m) && /Your part in it/.test(m), m.slice(0, 200));
+  T('W2 for a jonin it opens on the War Room, with a switch to your own part', /THE WAR ROOM/i.test(m) && /Your part in it/.test(m), m.slice(0, 200));
   await clickOv('^Your part in it$'); await wait(300);
   m = await modalTxt();
-  T('W3 the switch shows your part in the war, and switches back', /THE WAR AGAINST IWAGAKURE/.test(m) && !/Open the War Room/.test(m) && !!(await clickOv('^The War Room$')) && /THE WAR ROOM/.test(await (async () => { await wait(300); return modalTxt(); })()), m.slice(0, 160));
+  T('W3 the switch shows your part in the war, and switches back', /THE WAR AGAINST IWAGAKURE/i.test(m) && !/Open the War Room/.test(m) && !!(await clickOv('^The War Room$')) && /THE WAR ROOM/i.test(await (async () => { await wait(300); return modalTxt(); })()), m.slice(0, 160));
   await clear();
   await press('^More$'); await wait(250);
   m = await modalTxt();
@@ -78,24 +78,24 @@ const { open } = require('./lib/harness.cjs');
   /* ---------- one law screen ---------- */
   await inject("const c=s.c; c.war=null; c.dilemma=null;");
   await dest('World');
-  await press('^The law'); await wait(300);
+  await press('^The Law'); await wait(300);
   m = await modalTxt();
-  T('J1 the law is one screen: the Iron Scales, the Vault and the standing orders', /The Iron Scales/.test(m) && /The Iron Vault/.test(m) && /The Standing Orders/.test(m), m.slice(0, 200));
+  T('J1 the law is one screen: the Iron Scales, the Vault and the standing orders', /The Iron Scales/.test(m) && /The Iron Vault/.test(m) && /The Rules/.test(m), m.slice(0, 200));
   await clear();
 
   /* ---------- notices sized to what happened ---------- */
   await inject("const c=s.c; c.dilemma=null; c.moment={ t: 'A NAMED CRISIS', sub: 'The Ash Road Affair', tone: 'gold', y: c.year };");
   await wait(200);
   let toast = await page.evaluate(() => (document.querySelector('.v13-toast') || {}).innerText || '');
-  T('N1 a moment is a notice at the edge of the screen, not a takeover', /A NAMED CRISIS/.test(toast) && !(await page.$('.sl-moment')), toast);
+  T('N1 a moment is a notice at the edge of the screen, not a takeover', /A NAMED CRISIS/i.test(toast) && !(await page.$('.sl-moment')), toast);
   await wait(3200);
   T('N2 and it goes away on its own', !(await page.$('.v13-toast')));
   await inject("const c=s.c; c.dilemma=null; c.killFlash={ name: 'Gozu', title: 'Demon Brother', tier: 1, count: 3, ryo: 4000 };");
   toast = await page.evaluate(() => (document.querySelector('.v13-toast') || {}).innerText || '');
-  T('N3 a small kill is a notice', /BINGO BOOK ENTRY CLOSED/.test(toast) && /Gozu/.test(toast), toast);
+  T('N3 a small kill is a notice', /Crossed out in the Bingo Book/.test(toast) && /Gozu/.test(toast), toast);
   await inject("const c=s.c; c.dilemma=null; c.killFlash={ name: 'Madara Uchiha', title: 'Ghost of the Uchiha', tier: 4, count: 9, ryo: 90000000 };");
   t = await bodyTxt();
-  T('N4 a legendary one still takes the whole screen', /LEGENDARY KILL/.test(t) && !(await page.$('.v13-toast')));
+  T('N4 a legendary one still takes the whole screen', /A legend is dead/.test(t) && !(await page.$('.v13-toast')));
   await inject("const c=s.c; c.killFlash=null; c.moment=null;");
 
   /* ---------- cause and effect: the seat ---------- */
@@ -114,11 +114,11 @@ const { open } = require('./lib/harness.cjs');
   const five = (sv.c.chron || []).find((x) => /Five years into/.test(x.txt));
   T('C2 five years on, the village answers, and the record says why', !!five && five.cause === (root && root.id), five && five.txt);
   t = await main();
-  T('C3 the year in review says what came back because of you', /CONSEQUENCES/.test(t) && /Five years into/.test(t) && /Your doing/.test(t), t.slice(0, 400));
+  T('C3 the year in review says what came back because of you', /CONSEQUENCES/i.test(t) && /Five years into/.test(t) && /Your doing/.test(t), t.slice(0, 400));
   await page.evaluate(() => { const b = document.querySelector('button[aria-label="Dismiss the year in review"]'); if (b) b.click(); });
   await wait(200);
   t = await main();
-  T('C4 Home keeps it under Consequences', /CONSEQUENCES/.test(t) && /Five years into/.test(t));
+  T('C4 Home keeps it under Consequences', /CONSEQUENCES/i.test(t) && /Five years into/.test(t));
   await page.evaluate(() => { const b = [...document.querySelectorAll('.v13-because')].find((x) => /Five years into/.test(x.innerText)); if (b) b.click(); });
   await wait(300);
   m = await modalTxt();
@@ -126,12 +126,12 @@ const { open } = require('./lib/harness.cjs');
   await clear();
   await dest('Chronicle');
   t = await main();
-  T('C6 the Chronicle shows what you set in motion, and what is still on its way', /CONSEQUENCES/.test(t) && /took the seat of/.test(t) && /still working its way through the world|still working their way through the world/.test(t), t.slice(t.indexOf('WHAT YOU SET'), t.indexOf('WHAT YOU SET') + 400));
+  T('C6 the Chronicle shows what you set in motion, and what is still on its way', /CONSEQUENCES/i.test(t) && /took the seat of/.test(t) && /still working its way through the world|still working their way through the world/.test(t), t.slice(t.indexOf('WHAT YOU SET'), t.indexOf('WHAT YOU SET') + 400));
 
   /* ---------- cause and effect: the kid you teach ---------- */
   await inject("const c=s.c; c.dilemma=null; c.actions=4; c.rank=4; c.rankName='Jonin'; const ap=(c.folk.list||[]).find((f) => f.role==='apprentice'); ap.req='teach'; ap.rank=0; ap.age=11; ap.bond=40; ap.root=null;");
   await dest('Explore');
-  await cardBtn('streets', '^See who is about$'); await wait(250);
+  await cardBtn('streets', '^See who needs help$'); await wait(250);
   const helped = await cardBtn('streets', '^Help .*show (him|her) a technique');
   await wait(300);
   sv = await save();

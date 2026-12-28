@@ -1,10 +1,10 @@
 /* Random rolls, stats, ranks, making a character */
+import { PATCHES } from "../data/patches.js";
 import "../data/lore.js"; /* load order: keep this line first */
 import { ask, gearBonus } from "../systems/registry.js";
 import { aheadOf, mostAt } from "./grown.js";
-import { releaseOf } from "../data/natures.js";
 import { BEASTS, CLANS, VILLAGES, clansIn } from "../data/villages.js";
-import { ADVANCED, MOVES, NATURES } from "../data/jutsu.js";
+import { MOVES, NATURES } from "../data/jutsu.js";
 import { ERAS, TT, newsItem } from "../data/shinobi.js";
 import { TIMELINE } from "../world/calendar.js";
 import { addTitle } from "../world/kagelines.js";
@@ -15,6 +15,7 @@ import { KEKKEI_TOTA, eyeAwaken, eyeEdge, madaraHold, mangekyoOpen, powerShow } 
 import { fxOf } from "./growth.js";
 import { namesHere, world } from "./home.js";
 import { basic, lateCap, lateOdds, paperLine, settleBirth, showBirth } from "./affinity.js";
+import { firstName } from "./text.js";
 
 
 /* ============================ HELPERS ============================ */
@@ -37,22 +38,30 @@ export const money = (n) => "\u00A5" + Math.round(n).toLocaleString();
 
 /* in a life with cultures, six of ten people have a name that is usual where they live */
 const called = (g) => { const h = namesHere(g); return h && roll(60) ? h : g === "f" ? F_NAMES : M_NAMES; };
-export const randName = (g) => pick(called(g)) + " " + pick(SURNAMES);
+/* the names of the people around you (systems/roots.js keeps the list). Nobody new gets one of them, or two people would share a page */
+let inUse = new Set(), firsts = new Set(); export const setInUse = (s) => { inUse = new Set(s); firsts = new Set([...s].map((n) => firstName(n))); };
+/* a name that has been given is taken at once, also by somebody who came along in the same year */
+export const takeName = (n) => { if (n) { inUse.add(n); firsts.add(firstName(n)); } return n; };
+/* the first name of somebody around you is only used again when nothing else comes up */
+const again = (n, i) => !n || (i < 25 && inUse.has(n)) || (i < 16 && firsts.has(n.split(" ")[0]));
+export const randName = (g) => { let n = ""; for (let i = 0; again(n, i); i++) n = pick(called(g)) + " " + pick(SURNAMES); return takeName(n); };
 
 export const givenName = (g, avoid) => {
-  const pool = called(g).filter((n) => !avoid || !avoid.includes(n));
-  return pick(pool.length ? pool : g === "f" ? F_NAMES : M_NAMES);
+  const pool = called(g).filter((n) => !avoid || !avoid.includes(n)), free = pool.filter((n) => !firsts.has(n));
+  return pick(free.length ? free : pool.length ? pool : g === "f" ? F_NAMES : M_NAMES);
 };
+/* a first name with the name of a family or a clan, not yet used around you */
+export const clanName = (g, sur) => { let n = ""; for (let i = 0; again(n, i); i++) n = givenName(g) + " " + sur; return takeName(n); };
 
 /* everybody whose name would be confusing a second time: the street, the slate at the harbor, the two who serve under you, and whoever has left */
 const around = (c) => [].concat((c.folk || {}).list || [], ((c.reg || {}).list || []).map((x) => ({ name: x.n })), (c.cmd || {}).team || [], c.gone || [], c.sensei || [], c.sibling || [], c.crush || [], c.students || [], Object.values((c.court || {}).folk || {}));
-export const takenGiven = (c) => [c.name.split(" ")[0]].concat(around(c).map((p) => String((p || {}).name || "").split(" ")[0])).concat((c.kids || []).map((k) => k.name.split(" ")[0])).concat(c.spouse ? [c.spouse.name.split(" ")[0]] : []);
+export const takenGiven = (c) => [firstName(c.name)].concat(around(c).map((p) => firstName((p || {}).name || ""))).concat((c.kids || []).map((k) => firstName(k.name))).concat(c.spouse ? [firstName(c.spouse.name)] : []);
 
 /* the name of somebody new who is going to be close to you: nobody else around you is called that */
-export const newName = (c, g, also) => { const no = takenGiven(c).concat((also || []).concat(c.team || [], c.child && c.child.friend ? [c.child.friend] : [], c.child && c.child.foe ? [c.child.foe] : [], c.rival ? [c.rival] : []).map((p) => String(p.name || "").split(" ")[0])); let n = randName(g); for (let i = 0; i < 12 && no.includes(n.split(" ")[0]); i++) n = randName(g); return n; };
+export const newName = (c, g, also) => { const no = takenGiven(c).concat((also || []).concat(c.team || [], c.child && c.child.friend ? [c.child.friend] : [], c.child && c.child.foe ? [c.child.foe] : [], c.rival ? [c.rival] : []).map((p) => firstName(p.name || ""))); let n = randName(g); for (let i = 0; i < 12 && no.includes(firstName(n)); i++) n = randName(g); return n; };
 
 /* born into a clan means you carry its name */
-export const bornName = (g, clan) => givenName(g) + " " + (clan && clan !== "Civilian-born" ? clan : pick(SURNAMES));
+export const bornName = (g, clan) => takeName(givenName(g) + " " + (clan && clan !== "Civilian-born" ? clan : pick(SURNAMES)));
 
 /* what the children are called: the name you decided on (c.family), your own last name, or the name of your clan if you only have a first
    name. A player had called herself Kanade and picked the Yuki, and her son was Goro Kanade */
@@ -110,8 +119,8 @@ export const maxHP = (c) => Math.round(90 + c.stats.str * 1.4 + c.stats.cha * 1.
 export const maxCK = (c) => Math.round(45 + c.stats.cha * 1.4 + c.stats.con * 0.5 + gearVal(c, "ck"));
 
 
-export function newChar(name, gender, vid, clanName, eraId, otsuEye) {
-  const v = VILLAGES.find((x) => x.id === vid), cult = { v: 1, vid }; world({ cult, art: 2 }); /* who lives here, from the first name on */
+export function newChar(name, gender, vid, clanName, eraId, otsuEye) { /* from: the version in which the life begins, for reports */
+  const v = VILLAGES.find((x) => x.id === vid), cult = { v: 1, vid }; world({ cult, art: 3 }); /* who lives here, from the first name on */
   let clan;
   if (clanName === "__random") {
     const pool = clansIn(vid);
@@ -161,7 +170,7 @@ export function newChar(name, gender, vid, clanName, eraId, otsuEye) {
   if (eraStart >= 927 && local.length && roll(3)) { const b = pick(local); beast = { id: b.id, name: b.name, tails: b.tails, nat: b.nat, stage: 0, rel: 0 }; }
 
   return {
-    name: name || bornName(gender, clan.n), gender, village: vid, cult, land: v.land, clan: clan.n, kg, eye, beast, era: eraId || "naruto",
+    from: PATCHES[0].v, name: name || bornName(gender, clan.n), gender, village: vid, cult, land: v.land, clan: clan.n, kg, eye, beast, era: eraId || "naruto",
     age: 0, rank: 0, rankName: (ERAS.find((e) => e.id === (eraId || "naruto")).ranks || RANKS)[0], specialty: null, natures: [], summon: null, sage: false, sageType: null,
     sixPaths: false, gates: 0, curse: 0, stats, health: 100, standing: 50, infamy: 0, ryo: rr(4000, 12000),
     jutsu: otsuBonusJutsu.slice(), jl: {}, otsu: otsuChakra, eyePaths: otsuEyePaths,
@@ -174,14 +183,14 @@ export function newChar(name, gender, vid, clanName, eraId, otsuEye) {
     actions: 4, examCooldown: 0, chuninYears: 0, joninYears: 0, warYears: 0,
     gear: { weapon: null, armor: null }, perks: [], items: {}, guardBattles: 0,
     cheats: { god: false, infActions: false, oneShot: false },
-    art: 2, hist: 2, homeland: vid, coalition: [], founded: null, pending: null, alive: true, cause: null, gradFails: 0,
+    art: 3, hist: 2, homeland: vid, coalition: [], founded: null, pending: null, alive: true, cause: null, gradFails: 0,
     war: null, warTitles: [], defeated: [], pendingAmbush: null, mastery: {}, raid: null, destroyed: [], lineage: [], spoils: null,
     kages: {},
     rule: { built: [], allies: [], apprentice: null, successor: null },
     vdamage: {}, canRaze: [], razed: [], bounties: [],
     dead: [], reanimated: [], news: [], anbu: null, vil: null, retired: false, world: null,
     birthYear: 0, year: 0, line: {}, daimyo: {}, clanHeads: {}, broken: [], extinct: [], hunted: {}, clanMembers: members,
-    roster: (ERAS.find((e) => e.id === (eraId || "naruto")).roster || []).slice(),
+    roster: [],
   };
 }
 
@@ -191,11 +200,11 @@ export const ownLog = (log) => { let i = log.length - 1; while (i >= 0 && !/^\u2
 export function P(L, txt, k = "n") { L.push({ txt, k }); }
 
 /* set by core/know.js, which knows whose blood a technique needs */
-export const GATE = { fit: null };
+export const GATE = { fit: null, eye: null };
 export function learn(c, L, name, why) {
   if (c.jutsu.includes(name)) return false;
   /* somebody else's blood. What you get instead is knowing what it looks like when it starts */
-  if (GATE.fit && !GATE.fit(c, name)) { if ((c.counters || []).includes(name)) return false; c.counters = (c.counters || []).concat([name]); P(L, "You understand " + name + " now, and you will never do it: it needs blood you do not have. You know how it begins, and it will hurt you less from here on.", "g"); return false; }
+  if (GATE.fit && !GATE.fit(c, name)) { if ((c.counters || []).includes(name)) return false; c.counters = (c.counters || []).concat([name]); P(L, "You understand " + name + " now, and you will never do it: it needs " + (GATE.eye && GATE.eye(name) ? "eyes" : "blood") + " that you do not have. You know how it begins, and it will hurt you less from here on.", "g"); return false; }
   c.jutsu.push(name); P(L, why || "Learned " + name + ".", "e"); return true; }
 
 
@@ -222,7 +231,7 @@ export function trainNature(c, L) {
     } else if (all >= 4) newsItem(c, c.name + " of " + (c.founded ? c.founded.name : vName2(c.village)) + " has been seen using a fourth release. The Kage's office has taken an interest.", "THE VILLAGES");
   } else {
     c.health = cl(c.health - rr(2, 6)); c.natureTries = (c.natureTries || 0) + 1; c.relAim = n;
-    P(L, pick(["You worked on " + n + " Release all year, and it did not take. The next try is a little easier.", "You practised " + n + " Release until your hands shook. Nothing came of it but a headache that lasted into the autumn. The next try is a little easier.", "You were close to " + n + " Release twice this year, and lost it both times. The next try is a little easier."]), "b");
+    P(L, pick(["You worked on " + n + " Release all year, and it did not take. The next try is a little easier.", "You practiced " + n + " Release until your hands shook. Nothing came of it but a headache that lasted into the autumn. The next try is a little easier.", "You were close to " + n + " Release twice this year, and lost it both times. The next try is a little easier."]), "b");
   }
 }
 const joinWords = (l) => (l.length < 2 ? (l[0] || "what you have") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);

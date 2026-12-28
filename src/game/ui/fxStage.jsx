@@ -1,4 +1,5 @@
 /* The effects engine on a page: one picture of a technique, and the stage laid over a duel */
+import { useLost } from "./canvases.js";
 import React, { useEffect, useRef } from "react";
 import { paint, specOf } from "./jutsuFx.js";
 import { drawBeast } from "./beasts.js";
@@ -23,15 +24,15 @@ export function FxPicture({ move, h }) {
 }
 
 /* one form, standing still, to choose from */
-export function FormPicture({ form, col, col2 }) {
-  const ref = useRef(null); useEffect(() => { const cv = ref.current; if (!cv || !FORMS_OF[form]) return; const { g, w, h } = fit(cv); g.clearRect(0, 0, w, h); FORMS_OF[form].draw(scissors(g, h, { rough: 1 }), w * 0.5 + (FORMS_OF[form].flat || FORMS_OF[form].still ? 0 : h * 0.14), h * (FORMS_OF[form].still ? 0.62 : 0.54), h * 0.38, FORMS_OF[form].flat ? 0 : -0.12, 0.6, [col, col2 || lt(col, 0.45), dk(col, 0.3)], 1); }, [form, col, col2]);
+export function FormPicture({ form, col, col2 }) { const lost = useLost();
+  const ref = useRef(null); useEffect(() => { const cv = ref.current; if (!cv || !FORMS_OF[form]) return; const { g, w, h } = fit(cv); g.clearRect(0, 0, w, h); FORMS_OF[form].draw(scissors(g, h, { rough: 1 }), w * 0.5 + (FORMS_OF[form].flat || FORMS_OF[form].still ? 0 : h * 0.14), h * (FORMS_OF[form].still ? 0.62 : 0.54), h * 0.38, FORMS_OF[form].flat ? 0 : -0.12, 0.6, [col, col2 || lt(col, 0.45), dk(col, 0.3)], 1); }, [form, col, col2, lost]);
   return <canvas ref={ref} aria-hidden className="iv-fp" />;
 }
 
 /* a tailed beast, breathing a little. small: only as a picture, with nothing behind it */
-export function BeastPicture({ id, h, held, bare, flip }) {
+export function BeastPicture({ id, h, held, bare, flip }) { const lost = useLost();
   const ref = useRef(null);
-  useEffect(() => { let raf = 0, dead = false, last = 0; const draw = (now) => { if (dead) return; if (now - last > 110 || quiet()) { last = now; const cv = ref.current; if (!cv) return; const { g, w, h: H } = fit(cv); g.clearRect(0, 0, w, H); const s = Math.min(H * 0.76, w * 0.43); if (held) paint(g, specOf({ name: "Seal", kind: "nin", roles: [] }), null, [[w / 2, H * 0.86, 0]], 0.5, s * 0.62, { still: true }); drawBeast(g, id, w / 2, H * 0.93, s, quiet() ? 1 : now / 1000, bare ? { ground: false, flip } : { flip }); } if (!quiet()) raf = requestAnimationFrame(draw); }; raf = requestAnimationFrame(draw); return () => { dead = true; cancelAnimationFrame(raf); }; }, [id, held]);
+  useEffect(() => { let raf = 0, dead = false, last = 0; const draw = (now) => { if (dead) return; if (now - last > 110 || quiet()) { last = now; const cv = ref.current; if (!cv) return; const { g, w, h: H } = fit(cv); g.clearRect(0, 0, w, H); const s = Math.min(H * 0.76, w * 0.43); if (held) paint(g, specOf({ name: "Seal", kind: "nin", roles: [] }), null, [[w / 2, H * 0.86, 0]], 0.5, s * 0.62, { still: true }); drawBeast(g, id, w / 2, H * 0.93, s, quiet() ? 1 : now / 1000, bare ? { ground: false, flip } : { flip }); } if (!quiet()) raf = requestAnimationFrame(draw); }; raf = requestAnimationFrame(draw); return () => { dead = true; cancelAnimationFrame(raf); }; }, [id, held, lost]);
   return <canvas ref={ref} className={bare ? "fx-bare" : "fx-pic"} aria-hidden style={{ height: h || 170, ...(bare ? { width: "100%", display: "block" } : { border: "1px solid " + T.line }) }} />;
 }
 
@@ -39,8 +40,8 @@ export function BeastPicture({ id, h, held, bare, flip }) {
 export const nineOf = (u) => (u && (u.look === "beastRaw" || u.key === "beastRaw") ? (BEASTS.find((q) => q.name === u.name) || {}).id || null : null);
 /* only its face, in a circle the size of a person's */
 const FACES = { 1: [0.5, -0.76], 2: [0.52, -0.74], 3: [0.6, -0.56], 4: [0.64, -0.76], 5: [0.56, -0.86], 6: [0.34, -0.84], 7: [0.42, -0.62], 8: [0.54, -0.72], 9: [0.58, -0.74] };
-export function BeastFace({ id, size }) {
-  const ref = useRef(null), n = size || 32; useEffect(() => { const cv = ref.current; if (!cv) return; const { g, w, h } = fit(cv), s = w * (id === 6 ? 1.35 : 1.75), [a, b] = FACES[id] || FACES[9]; g.clearRect(0, 0, w, h); drawBeast(g, id, w / 2 - a * s, h / 2 - b * s, s, 1, { ground: false, edge: false, air: false }); }, [id, n]);
+export function BeastFace({ id, size }) { const lost = useLost();
+  const ref = useRef(null), n = size || 32; useEffect(() => { const cv = ref.current; if (!cv) return; const { g, w, h } = fit(cv), s = w * (id === 6 ? 1.35 : 1.75), [a, b] = FACES[id] || FACES[9]; g.clearRect(0, 0, w, h); drawBeast(g, id, w / 2 - a * s, h / 2 - b * s, s, 1, { ground: false, edge: false, air: false }); }, [id, n, lost]);
   return <canvas ref={ref} aria-hidden style={{ width: n, height: n, borderRadius: "50%" }} />;
 }
 

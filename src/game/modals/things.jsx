@@ -9,12 +9,12 @@ import { ROOMS, levelOf } from "../data/house.js";
 import { KEEPSAKES } from "../systems/heirlooms.js";
 import { defOf, nameOf, oneOf } from "../systems/keep.js";
 import { Modal } from "../ui/pieces.jsx";
-import { Piece, statLine } from "./armoury.jsx";
+import { Piece, statLine } from "./armory.jsx";
 
 const Card = ({ n, d, x, col }) => <div className="th-c" style={{ background: T.panel, border: "1px solid " + T.line, borderLeft: "3px solid " + (col || T.line) }}><b style={{ color: T.text }}>{n}{x ? <em style={{ color: T.gold }}>{x}</em> : null}</b>{d && <span style={{ color: T.soft }}>{d}</span>}</div>;
 export function thingsModal(game) { return game.modal === "things" && game.c ? <Things game={game} /> : null; }
 function Things({ game }) {
-  const { c, setModal, setArmTab, accent, ITEM_DEF } = game, [q, setQ] = useState(""), hit = (t) => !q || String(t).toLowerCase().includes(q.toLowerCase()); const arm = (k) => () => { setArmTab(k); setModal("armoury"); };
+  const { c, setModal, setArmTab, accent, ITEM_DEF } = game, [q, setQ] = useState(""), hit = (t) => !q || String(t).toLowerCase().includes(q.toLowerCase()); const arm = (k) => () => { setArmTab(k); setModal("armory"); };
   const worn = SLOTS.map(([s, n]) => [c.gear[s], n, s]).filter(([g]) => g), bag = c.bag || [], used = Object.entries(c.items || {}).filter(([k, n]) => n > 0 && ITEM_DEF[k]), mats = Object.entries(c.mats || {}).filter(([k, n]) => n > 0 && MATERIALS[k]), heir = c.heirlooms || [], rooms = c.house ? Object.keys(ROOMS).filter((r) => levelOf(c, r)) : [], kp = c.keep && defOf(c);
   const G = [
     ["What You Wear", worn.length, "It works in every fight.", "Change It", arm("worn"), worn.filter(([g, n]) => hit(g.n + n)).map(([g, n, s]) => <Piece key={s} it={{ ...g, slot: s }} />)],
@@ -23,7 +23,7 @@ function Things({ game }) {
     ["Scrolls", (c.scrolls || []).length, "A scroll teaches you its technique at once.", "Read Them", () => setModal("study"), (c.scrolls || []).filter((s) => hit(s.n)).map((s, i) => <Card key={i} n={s.n} d={s.from ? "From the mission “" + s.from + "” in " + s.y + "." : ""} />)],
     ["Materials", mats.length, "For making and improving equipment.", "Go to the Workbench", arm("bench"), mats.filter(([k]) => hit(MATERIALS[k].n)).map(([k, n]) => <Card key={k} n={MATERIALS[k].n} x={" × " + n} d={MATERIALS[k].d} />)],
     ["Left to You", heir.length, "Things that somebody before you carried. They stay in the family.", null, null, heir.filter((h) => hit(h.n)).map((h, i) => <Card key={i} col={T.gold} n={h.n} d={((KEEPSAKES[h.k] || {}).d || "") + " From " + h.from + "."} />)],
-    ["Of Your Family", (kp ? 1 : 0) + rooms.length, "The house, and what your clan keeps.", c.house ? "Open the Family" : null, c.house ? () => setModal("family") : null, (kp ? [<Card key="keep" col={accent} n={nameOf(c)} d={"What your clan keeps: " + oneOf(c) + "."} />] : []).concat(rooms.filter((r) => hit(ROOMS[r].n)).map((r) => <Card key={r} n={ROOMS[r].n} x={" " + ["", "I", "II", "III"][levelOf(c, r)]} d={ROOMS[r].say[levelOf(c, r) - 1]} />))],
+    ["Of Your Family", (kp ? 1 : 0) + rooms.length, "The house, and what your clan keeps.", c.house ? "Open the Family" : null, c.house ? () => setModal("family") : null, (kp ? [<Card key="keep" col={accent} n={nameOf(c)} d={"What your clan keeps: " + oneOf(c).replace(/[.]?$/, ".")} />] : []).concat(rooms.filter((r) => hit(ROOMS[r].n)).map((r) => <Card key={r} n={ROOMS[r].n} x={" " + ["", "I", "II", "III"][levelOf(c, r)]} d={ROOMS[r].say[levelOf(c, r) - 1]} />))],
   ];
   const full = G.filter((g) => g[1] > 0), none = G.filter((g) => !g[1]);
   return <Modal wide title="YOUR THINGS" accent={accent} onClose={() => setModal(null)}>

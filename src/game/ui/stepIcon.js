@@ -1,12 +1,15 @@
-/* A picture for every step: a frame that says where the step is used, a colour that says whose tree it is, and a few pieces of paper that say what it does.
-     icon(name, size, { w: F M or Y, bg: colour, big: mastery }) gives a canvas, kept for the next time
+/* A picture for every step: a frame that says where the step is used, a color that says whose tree it is, and a few pieces of paper that say what it does.
+     icon(name, size, { w: F M or Y, bg: color, big: mastery }) gives a canvas, kept for the next time
    A step without a line in pictures.json gets the mark of its tree, so that a new step can be tried before somebody has drawn for it. */
+import { store } from "./canvases.js";
 import { dk, limb as L, lt, oval as O, scissors, smooth as S, star, toothOver } from "./paper.js";
 import { COL, PIECES } from "./stepPieces.js";
 import { PICTURES } from "../data/stepPictures.js";
+import "../data/powerPictures.js";
+import { OWN_TREES } from "../data/trees.js";
 const P = Math.PI, F = { flat: 1 }, CREAM = "#fbf1dc";
 export const parse = (t) => t.split("|").map((q) => { const [n, x, y, s, r] = q.trim().split(/\s+/), [k, c] = n.split(":"); return { k, c: c ? COL[c] : null, x: +x || 0, y: +y || 0, s: s === undefined ? 1 : +s, r: +r || 0 }; });
-/* the colour of the paper behind the picture */
+/* the color of the paper behind the picture */
 export const TREE = { Uchiha: "#4a5f8f", Hyuga: "#7f86b0", Senju: "#5f8a5c", Uzumaki: "#c2705a", Nara: "#6f8f6a", Akimichi: "#b98a4c", Yamanaka: "#8f7aa8", Inuzuka: "#a87a52", Aburame: "#7f8a5a", Sarutobi: "#b36a45", Hatake: "#6f8098", Yuki: "#6fa0b8", Hozuki: "#4f8aa8", Hoshigaki: "#3f7f92", Terumi: "#b5654f", Kamizuru: "#8a7f45", Gansaku: "#a86f5a", Kanagi: "#76808c", Doroki: "#8f7358", Sabaku: "#b0804f", Kazekari: "#94705f", Akabane: "#c0764a", Hoki: "#7f9a7a", Yotsuki: "#5d6fa0", Kurogane: "#55648a", Kazama: "#6f9a9a", "Vault Keepers": "#8a6f45", Kaguya: "#8f6f6a", Chinoike: "#8f7088", Fuma: "#5f8088", Shiin: "#8a84a0", "Jugo's Clan": "#7a7f66", Suisho: "#94789c", Tsuchigumo: "#7a6f8a", Otsutsuki: "#6a6a9a", "Elders' Families": "#5f8f80", Wardens: "#7f8458",
   Fire: "#a8503c", Wind: "#5f9a86", Lightning: "#5f6aa0", Earth: "#94785a", Water: "#4f7fae",
   Ninjutsu: "#5a6fa0", Taijutsu: "#a8674a", Genjutsu: "#86709c", Chakra: "#4a7f9c", Control: "#5f8a8a", Speed: "#6a9270", Strength: "#9c7050", Intellect: "#6f7a94",
@@ -24,11 +27,13 @@ const frame = (T, w, bg, big) => { const edge = big ? "#e9b94a" : CREAM, wood = 
   else if (w === "Y") { T.cut(O(0, -46, 6, 6), "#b23a2e"); T.cut([[-44, -24], [0, -46], [44, -24], [44, 45], [-44, 45]], big ? edge : "#d9b27c"); T.cut([[-38, -21], [0, -39], [38, -21], [38, 39], [-38, 39]], bg, F); T.cut(L([[-49, -22], [0, -47], [49, -22]], [8, 8, 8]), wood); }
   else if (w === "T") { T.cut(O(0, 0, 50, 50), edge); T.cut(O(0, 0, 45, 45), bg, F); }
   else { T.cut(star(0, 0, big ? 60 : 56, 4, 0.72, -P / 2), big ? edge : "#8d99a6"); T.cut(O(0, 0, 45, 45), edge); T.cut(O(0, 0, 40, 40), bg, F); if (big) for (let i = 0; i < 24; i++) T.cut(O(Math.cos((i / 24) * 2 * P) * 42.6, Math.sin((i / 24) * 2 * P) * 42.6, 1.4, 1.4), "#8a5a1e", { flat: 1, plain: 1 }); } };
+/* the sign and the color of a tree. A family that somebody has made brings its own */
+export const signOfTree = (k) => EMBLEM[k] || (OWN_TREES[k] || {}).pic || null, tintOfTree = (k) => TREE[k] || (OWN_TREES[k] || {}).col || null;
 export function drawPieces(g, list, size) { const T = scissors(g, size); list.forEach((p) => { if (!PIECES[p.k]) return; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(p.s, Math.abs(p.s)); PIECES[p.k](T, p.c); g.restore(); }); }
 /* what is drawn, with a pale edge around all of it */
 export function emblem(px, list, k, y) { const c = layer(px), g = c.getContext("2d"), z = (px / 120) * k; g.setTransform(z, 0, 0, z, px / 2, px / 2 + (y || 0) * (px / 120)); drawPieces(g, list, 90); const o = layer(px), x = o.getContext("2d"), r = (px / 120) * 2.6; for (let i = 0; i < 20; i++) x.drawImage(c, Math.cos((i / 20) * 2 * P) * r, Math.sin((i / 20) * 2 * P) * r); x.globalCompositeOperation = "source-in"; x.fillStyle = CREAM; x.fillRect(0, 0, px, px); x.globalCompositeOperation = "source-over"; x.drawImage(c, 0, 0); return o; }
-const kept = new Map();
-export function icon(name, size, o) { const O2 = o || {}, key = [name, size, O2.w, O2.bg, O2.big, O2.bare].join(); if (kept.has(key)) return kept.get(key); const c = layer(size), g = c.getContext("2d"), z = size / 120, t = PICTURES[name] || EMBLEM[name] || EMBLEM[O2.tree] || "scroll 0 0 1", list = name === "blank" ? [] : parse(PICTURES[t] || t), bg = O2.bg || "#6b7a80";
+const kept = store(80e6);
+export function icon(name, size, o) { const O2 = o || {}, key = [name, size, name === O2.tree || OWN_TREES[name] ? signOfTree(name) : "", O2.w, O2.bg, O2.big, O2.bare].join(); return kept.get(key, () => { const c = layer(size), g = c.getContext("2d"), z = size / 120, t = PICTURES[name] || signOfTree(name) || signOfTree(O2.tree) || "scroll 0 0 1", list = name === "blank" ? [] : parse(PICTURES[t] || t), bg = O2.bg || "#6b7a80";
   if (!O2.bare) { g.setTransform(z, 0, 0, z, size / 2, size / 2); frame(scissors(g, 120), O2.w || "F", bg, O2.big); g.setTransform(1, 0, 0, 1, 0, 0); }
-  const e = emblem(size, list, O2.bare ? 1.25 : O2.w === "M" ? 0.84 : O2.w === "Y" ? 0.9 : 0.92, !O2.bare && O2.w === "Y" ? 5 : 0); g.save(); g.shadowColor = "rgba(18,8,28,.5)"; g.shadowBlur = 3 * z; g.shadowOffsetX = 1 * z; g.shadowOffsetY = 2 * z; g.drawImage(e, 0, 0); g.restore(); toothOver(g, size, size, 0.1); kept.set(key, c); return c; }
+  const e = emblem(size, list, O2.bare ? 1.25 : O2.w === "M" ? 0.84 : O2.w === "Y" ? 0.9 : 0.92, !O2.bare && O2.w === "Y" ? 5 : 0); g.save(); g.shadowColor = "rgba(18,8,28,.5)"; g.shadowBlur = 3 * z; g.shadowOffsetX = 1 * z; g.shadowOffsetY = 2 * z; g.drawImage(e, 0, 0); g.restore(); toothOver(g, size, size, 0.1); return { c }; }).c; }
 void S; void lt; void dk;

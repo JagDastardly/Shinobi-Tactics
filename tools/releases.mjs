@@ -18,12 +18,12 @@ const SPEC = {
   nin: [NIN, ["Fire Style: Fireball Jutsu", "Fire Style: Phoenix Flower", "Fire Style: Dragon Flame Bomb", "Wind Style: Gale Palm", "Wind Style: Great Breakthrough", "Rasengan"]],
   tai: [TAI, ["Leaf Whirlwind", "Dancing Leaf Shadow", "Whirlwind Heel Drop", "Falling Heaven Kick", "Iron Fist Combination", "Pressure Point Strike"]],
   gen: [["gen", "int", "con"], ["Hell Viewing Illusion", "Temple of Nirvana", "Infinite Embrace", "Demonic Illusion: False Surroundings", "Bringer of Darkness", "Layered Illusion"]],
-  ken: [TAI, ["Iaido Draw", "Crescent Moon Dance", "Chakra Flow Blade", "Samurai Sabre Storm", "Leaf Whirlwind", "Falling Heaven Kick"]],
+  ken: [TAI, ["Iaido Draw", "Crescent Moon Dance", "Chakra Flow Blade", "Samurai Saber Storm", "Leaf Whirlwind", "Falling Heaven Kick"]],
   wep: [TAI, ["Shuriken Shadow Barrage", "Rising Twin Dragons", "Steel Rain", "Leaf Whirlwind", "Falling Heaven Kick", "Iron Fist Combination"]],
 };
 ["med", "sen", "sum", "fuin", "pup"].forEach((k) => { SPEC[k] = SPEC.nin; });
 /* what somebody of that age could know: the big ones come later */
-const LATE = { "Chakra Flow Blade": 20, "Samurai Sabre Storm": 27, "Steel Rain": 20, "Rasengan": 20, "Fire Style: Dragon Flame Bomb": 20, "Infinite Embrace": 20, "Layered Illusion": 20, "Pressure Point Strike": 20 };
+const LATE = { "Chakra Flow Blade": 20, "Samurai Saber Storm": 27, "Steel Rain": 20, "Rasengan": 20, "Fire Style: Dragon Flame Bomb": 20, "Infinite Embrace": 20, "Layered Illusion": 20, "Pressure Point Strike": 20 };
 export function person(o = {}) {
   const c = g.newChar("Tenka Mori", "m", "konoha", "Civilian-born", "naruto"); const top = o.stat || 60; Object.assign(c, { age: o.age || 25, rank: o.rank || 4, health: 100, natures: ["Fire", "Wind"], specialty: o.spec || null, perks: [], team: null, traits: [], load: null }); Object.keys(c.stats).forEach((k) => { c.stats[k] = o.focus ? (SPEC[o.focus][0].includes(k) ? top : Math.round(top * 0.57)) : top; }); if (o.focus) c.stats.con = Math.round(top * 0.8); /* everybody runs and breathes */
   c.jutsu = (o.focus ? SPEC[o.focus][1].filter((n) => !(LATE[n] > (o.age || 25))).concat(["Substitution Jutsu", "Mystical Palm Jutsu"]) : WIDE).concat(o.more || []).filter((n) => MOVES[n]); if (o.gear) { c.gear = { weapon: { slot: "weapon", v: { atk: 5 } }, armor: { slot: "armor", v: { def: 7, hp: 20 } } }; } return c;

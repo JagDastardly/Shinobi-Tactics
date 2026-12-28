@@ -1,13 +1,15 @@
 /* The great wars, running with or without you */
+import { here, storyOn } from "../world/figures.js";
 import "../world/news.js"; /* load order: keep this line first */
 import { VILLAGES } from "../data/villages.js";
 import { NAMED, clanGone, eraOf, freshName, newsItem } from "../data/shinobi.js";
 import { remember, rememberVillage } from "../world/memory.js";
 import { GREAT_WARS, cap, greatWarAt, villageExists } from "../world/kagelines.js";
 import { WAR_DEFS } from "../world/news.js";
-import { isAnnexed, worldEnsure, there } from "../world/incidents.js";
+import { isAnnexed, worldEnsure, there, vName2 } from "../world/incidents.js";
 import { ORDINALS, headIdOf, headOf, liveClans } from "../world/village.js";
 import { P, cl, pick, roll, rr } from "../core/helpers.js";
+import { leads } from "../core/leads.js";
 
 
 /* ============================ THE WAR SYSTEM ============================ */
@@ -81,7 +83,7 @@ export const foeWill = (f) => (f.will == null ? 70 : f.will);
 export function sideNames(c, w) {
   const mine = w.side;
   const withYou = committedAllies(w).map((a) => a.name);
-  return withYou.length ? cap(mine) + " and " + joinList(withYou) : cap(mine);
+  return joinList([cap(mine)].concat(withYou));
 }
 
 /* eight names in a sentence is not a headline, it is a list. */
@@ -105,6 +107,7 @@ export function warPressure(w) {
 
 export const countGreatWarsBefore = (c) => GREAT_WARS.filter((g) => g.from <= c.year).length;
 
+const bare = (n) => String(n).replace(/gakure$/, "");
 export function buildWar(c, L, opts) {
   const ERA = eraOf(c);
   const foes = opts.foes.filter(Boolean);
@@ -138,24 +141,26 @@ export function buildWar(c, L, opts) {
     name: opts.name || (canon ? "The " + ORDINALS[canon.no - 1] + " Great Ninja War"
       : declaredGreat ? "The " + (ORDINALS[((c.world && c.world.greatNo) || 1) - 1] || "Latest") + " Great " + (ERA.hideVillages ? "Clan" : "Ninja") + " War"
       : multi ? "The war against " + shortList(foes.map((f) => f.name), 2)
-      : ERA.hideVillages ? "The war with " + foes[0].name : "The border war with " + foes[0].name),
+      : ERA.hideVillages || foes[0].kind !== "village" || !villageExists(c, c.village) ? "The war with " + foes[0].name : "The " + bare(vName2(c.village)) + "–" + bare(foes[0].name) + " War of " + c.year),
     no: canon ? canon.no : declaredGreat ? ((c.world && c.world.greatNo) || 1) : 0,
     /* A canon great war runs to the year the histories close it, not to a
        private countdown. This is why the Second Great Ninja War could report
        itself "over" in 963 when it ran to 969: the player's war object rolled
-       its own 3-6 year span and then announced the end of the whole war. */
-    years: canon ? Math.max(1, canon.to - c.year) : rr(3, 6) + (multi ? foes.length - 1 : 0),
+       its own 3-6 year span and then announced the end of the whole war.
+       One more than the difference, because the year in which it begins counts
+       as well: the Fourth would be over in the same moment otherwise. */
+    years: canon ? Math.max(1, canon.to - c.year + 1) : rr(3, 6) + (multi ? foes.length - 1 : 0),
     momentum: cl(50 - (foes.length - 1) * 8), contribution: 0, stage: 0,
     side, great, allied: false,
     foes, allies: coalition.map((a) => allyEntry(c, a, true)).concat(sworn.map((a) => allyEntry(c, a))), active: 0,
     pool: ERA.hideVillages ? ["thug", "genin", "chunin"] : ERA.pool, champs: opts.champs || null,
     reinforced: 0, called: 0, joined: 0,
     blurb: opts.blurb || (multi
-      ? "You have taken on " + foes.length + " at once. They have already noticed each other, and they are talking."
-      : "They have called up every fighter they have. So has your side."),
+      ? "You are at war with " + foes.length + " of them at once, and they have joined together against you."
+      : "Both sides have called up everybody who can fight."),
   };
   w.foes.forEach((f) => { if (f.will == null) f.will = rr(58, 84); });
-  w.foes.forEach((f) => { if (f.kind === "village") { rememberVillage(c, f.key, cap(side) + " went to war with us", -4); if (c.rank >= 6 && f.leaderName) remember(c, f.leaderName, "You made war on my village in " + c.year, -5); } });
+  w.foes.forEach((f) => { if (f.kind === "village") { rememberVillage(c, f.key, cap(side) + " went to war with " + f.name, -4); if (c.rank >= 6 && f.leaderName) remember(c, f.leaderName, "You made war on my village in " + c.year, -5); } });
   /* no two fronts on the same ground */
   const used = [];
   w.foes.forEach((f) => {
@@ -166,31 +171,28 @@ export function buildWar(c, L, opts) {
     used.push(f.front);
   });
   focusFoe(w, 0);
+  (w.allies || []).forEach((a) => { if (a.committed) { a.front = null; a.front = pick(freeSites(w, a)); } });
   c.war = w;
   const joiningLate = canon && c.year > canon.from;
   P(L, joiningLate
-    ? w.name + " is in its " + (ORDINALS[Math.min(9, Math.max(1, c.year - canon.from + 1)) - 1] || "later") + " year and you are in it now. "
-      + cap(side) + " against " + foeSummary(w) + ". You have been sent to " + lowerName(w.front) + "."
-    : w.name + " has begun. " + cap(side) + " against " + foeSummary(w) + ". The fighting opens at " + w.front + ".", "e");
+    ? w.name + " is in its " + (ORDINALS[Math.min(9, Math.max(1, c.year - canon.from + 1)) - 1] || "later").toLowerCase() + " year, and now you have to fight in it as well. "
+      + cap(side) + " against " + foeSummary(w) + (leads(c) ? ". You lead your army at " : ". You have been sent to ") + lowerName(w.front) + "."
+    : w.name + " has begun. " + cap(side) + " against " + foeSummary(w) + ". The fighting begins at " + lowerName(w.front) + ".", "e");
   if (w.blurb) P(L, w.blurb, "n");
   const inFromTheStart = w.allies.filter((a) => a.committed);
   const notYet = w.allies.filter((a) => !a.committed);
-  if (inFromTheStart.length) P(L, joinList(inFromTheStart.map((a) => a.name)) + " " + (inFromTheStart.length > 1 ? "are" : "is") + " in it on your side, holding " + joinList(inFromTheStart.map((a) => a.front)) + ".", "g");
-  if (notYet.length) P(L, "Sworn to you and not yet committed: " + joinList(notYet.map((a) => a.name)) + ". They will have to be called.", "n");
+  if (inFromTheStart.length) P(L, joinList(inFromTheStart.map((a) => a.name)) + (inFromTheStart.length > 1 ? " fight" : " fights") + " on your side, at " + joinList(inFromTheStart.map((a) => lowerName(a.front))) + ".", "g");
+  if (notYet.length) P(L, "These have promised to help you, but are not fighting yet: " + joinList(notYet.map((a) => a.name)) + ". You have to ask them.", "n");
   /* one headline for the declaration, however many they are — but a canon Great War was
      already announced to the world on the calendar year it actually started (see HISTORIC).
      somebody posted to its front years late (too young at the outbreak, for instance) is
      not a fresh declaration, and saying so a second time, years off, is exactly the "the
      war doesn't happen in the year it's supposed to" bug: the headline that actually
      matters here is that this village has joined a war already in progress. */
-  newsItem(c, canon
-    ? cap(side) + " has been posted to the front of " + w.name + ". " + (multi
-      ? "Stands against " + foes.length + (ERA.hideVillages ? " clans" : " countries") + " at once: " + shortList(foes.map((f) => f.name), 3) + "."
-      : "Stands against " + foes[0].name + " under " + foes[0].leaderName + ".")
-    : w.name + " has been declared. " + cap(side) + (multi
-      ? " stands against " + foes.length + (ERA.hideVillages ? " clans" : " countries") + " at once: " + shortList(foes.map((f) => f.name), 3) + "."
-      : " stands against " + foes[0].name + " under " + foes[0].leaderName + "."), "WAR", true);
-  if (declaredGreat) P(L, "This is not a border war any more. " + foes.length + " at once is what the histories call a Great War, and this one has your name on the first page of it.", "e");
+  const against = shortList(foes.map((f) => f.name), 3) + (multi ? "" : ", led by " + foes[0].leaderName), many = ERA.hideVillages;
+  newsItem(c, canon ? cap(side) + (many ? " are" : " is") + " fighting in " + w.name + " now, against " + against + "."
+    : cap(w.name) + " has begun. " + cap(side) + (many ? " fight" : " fights") + " against " + against + ".", "WAR", true);
+  if (declaredGreat) P(L, "This is not a border war anymore. " + foes.length + " countries at once: this is a Great War, and it began with you.", "e");
 }
 
 
@@ -201,7 +203,7 @@ export function beginClanWar(c, L, foeArg) {
   if (asked) {
     /* you named your targets. if every one of them is already gone, there is no war to start
        — the world does not get to substitute somebody you never asked for. */
-    if (!clans.length) { if (L) P(L, wanted.length ? "There is nothing left of " + joinList(wanted.map((x) => "the " + x)) + " to make war on." : "There is nobody left to fight.", "n"); return; }
+    if (!clans.length) { if (L) P(L, wanted.length ? "There is nobody left who could fight for " + joinList(wanted.map((x) => "the " + x)) + "." : "There is nobody left to fight.", "n"); return; }
     buildWar(c, L, { foes: clans.map((x) => clanFoe(c, x)) });
     return;
   }
@@ -221,18 +223,18 @@ export function beginWar(c, L, forcedEnemy, great, withMe) {
     const clanTargets = targets.filter((t) => !VILLAGES.some((v) => v.id === t));
     if (clanTargets.length) { beginClanWar(c, L, clanTargets); return; }
   }
-  const def = WAR_DEFS[ERA.id] || WAR_DEFS.third;
+  const own = WAR_DEFS[ERA.id], def = own && c.year >= (own.since || 0) ? own : WAR_DEFS.third; /* before the Akatsuki and Kara make war openly, wars are between countries */
   worldEnsure(c);
   const canon = greatWarAt(c.year);
   if (def.fixed && !targets.length) {
     buildWar(c, L, {
-      name: canon ? "The " + ORDINALS[canon.no - 1] + " Great Ninja War" : ERA.id === "naruto" && c.year < 995 ? "The War against " + def.enemyName : ERA.war,
-      great: true, champs: def.champs, blurb: def.blurb,
+      name: canon ? "The " + ORDINALS[canon.no - 1] + " Great Ninja War" : "The War against " + def.enemyName,
+      great: true, champs: (def.champs || []).filter((id) => here(c, id)), blurb: def.blurb,
       withMe: (def.withMe || []).filter((k) => k !== c.village && villageExists(c, k)),
       foes: [{
         kind: "org", key: def.enemyName, name: def.enemyName, army: def.army,
-        leaderName: NAMED[def.leader] ? NAMED[def.leader].name : def.enemyName,
-        leaderTitle: "their command", leaderId: def.leader,
+        leaderName: !storyOn(c) ? freshName(c, null) : NAMED[def.leader] ? NAMED[def.leader].name : def.enemyName,
+        leaderTitle: "their command", leaderId: storyOn(c) ? def.leader : null,
         strength: rr(70, 90), pressure: rr(14, 20), front: pick(BATTLE_SITES), out: false,
       }],
     });
@@ -266,8 +268,8 @@ export function enemyReinforce(c, L) {
   f.pressure = Math.round(f.pressure * 0.85);
   w.foes.push(f); w.reinforced += 1;
   w.momentum = cl(w.momentum - rr(8, 15));
-  P(L, liveFoes(w)[0].name + " has called on " + f.name + " and been answered. They are coming in on a second front at " + f.front + ".", "b");
-  newsItem(c, f.name + " has entered " + w.name + " on the side of " + w.foes[0].name + ". What was one war is now " + liveFoes(w).length + " fronts.", "WAR", true);
+  P(L, liveFoes(w)[0].name + " has asked " + f.name + " for help, and gets it. There is a second front now, at " + f.front + ".", "b");
+  newsItem(c, f.name + " has entered " + w.name + " on the side of " + w.foes[0].name + ". There are " + liveFoes(w).length + " fronts now.", "WAR", true);
   return true;
 }
 
@@ -277,7 +279,7 @@ export const lowerName = (n) => (n || "").replace(/^The /, "the ");
 export function knockFoeOut(c, L, f, quiet) {
   f.out = true;
   const rest = liveFoes(c.war);
-  P(L, cap(f.name) + " has pulled out of " + lowerName(c.war.name) + ". " + f.leaderName + " signed rather than lose another season.", "g");
+  P(L, cap(f.name) + " has pulled out of " + lowerName(c.war.name) + ". " + f.leaderName + " has signed a peace, because the war had cost too much.", "g");
   if (!quiet) reportWithdrawals(c, [f]);
   if (rest.length) focusFoe(c.war, 0);
 }
@@ -293,12 +295,12 @@ export function reportWithdrawals(c, gone) {
     newsItem(c, cap(gone[0].name) + " has withdrawn from " + lowerName(c.war.name) + " after losing " + gone[0].front + ". " + tail, "WAR", true);
     return;
   }
-  newsItem(c, cap(shortList(gone.map((f) => f.name), 3)) + " have all withdrawn from " + lowerName(c.war.name) + " inside a year. " + tail, "WAR", true);
+  newsItem(c, cap(shortList(gone.map((f) => f.name), 3)) + " have all left " + lowerName(c.war.name) + " within one year. " + tail, "WAR", true);
 }
 
 
 /* ---------------- THE WAR, RUNNING WITHOUT YOU ----------------
-   The old model was one number on a random walk with the player at the centre
+   The old model was one number on a random walk with the player at the center
    of it. Every front was yours, every enemy was fighting you and nobody else,
    and the countries on your own side existed only as a button marked "call
    them" — so a great war read as five nations queueing up to fight one person.
@@ -310,8 +312,12 @@ export function reportWithdrawals(c, gone) {
    and the war can be going well nationally while you are losing your own
    ground, or the reverse. */
 
+/* places where nobody of your side stands yet */
+export function freeSites(w, a) { const used = [w.front].concat((w.allies || []).filter((x) => x !== a && x.committed).map((x) => x.front)), l = BATTLE_SITES.filter((x) => !used.includes(x)); return l.length ? l : BATTLE_SITES; }
 /* one off-screen engagement: somebody of ours against somebody of theirs */
 export function frontClash(c, L, w, a, f, news) {
+  /* two fronts in one year are not told with the same sentence */
+  const one = (l, k) => { const u = (news.used = news.used || {}); let i = (c.year + site.length) % l.length; for (let t = 0; t < l.length && u[k + i]; t++) i = (i + 1) % l.length; u[k + i] = 1; return l[i]; };
   const ours = a.strength / 8.5 + rr(-3, 6);
   const theirs = f.strength / 8.5 + f.pressure / 6.0 + rr(-3, 6);
   const site = a.front || f.front;
@@ -319,13 +325,13 @@ export function frontClash(c, L, w, a, f, news) {
     f.strength -= rr(5, 12);
     f.will = cl(foeWill(f) - rr(4, 10));
     a.strength = cl(a.strength + rr(0, 3), 4, 100);
-    news.push([cap(a.name) + " held " + site + " against " + f.name + ". You were nowhere near it and it went well anyway.", "g"]);
+    news.push([one([cap(a.name) + " held " + site + (site === w.front ? " together with you against " + f.name + "." : " against " + f.name + ", without your help."), cap(f.name) + " attacked " + site + " twice this year, and " + a.name + " drove them back both times.", cap(a.name) + " has taken back the road at " + site + ". " + cap(f.name) + " lost a whole company there."], "g"), "g"]);
     return 3;
   }
   a.strength = cl(a.strength - rr(5, 12), 0, 100);
   f.strength += rr(0, 5);
   f.will = cl(foeWill(f) + rr(1, 4));
-  news.push([cap(f.name) + " broke the line at " + site + ". " + cap(a.name) + " has pulled back and is not saying what it cost.", "b"]);
+  news.push([one([cap(f.name) + " broke through the line at " + site + ". " + cap(a.name) + " had to fall back, and does not say how many people it has lost.", cap(a.name) + " has lost another two miles at " + site + ". " + cap(f.name) + " holds the hill above the road now.", cap(f.name) + " attacked " + site + " at night. " + cap(a.name) + " has lost the " + (/Bridge/.test(site) ? "bridge" : "camp") + " there, and has asked everybody for medics.", "There was fighting at " + site + " until the first snow, and " + f.name + " had the better of it. " + cap(a.name) + " cannot send anybody to you this year."], "b"), "b"]);
   return -3;
 }
 
@@ -334,8 +340,8 @@ export function frontClash(c, L, w, a, f, news) {
 export function foeSuesForPeace(c, L, f) {
   const w = c.war;
   f.out = true;
-  P(L, cap(f.name) + " has sued for peace. " + f.leaderName + " signed without telling the rest of the coalition, and the rest of the coalition found out the way everyone else did.", "g");
-  newsItem(c, cap(f.name) + " has withdrawn from " + lowerName(w.name) + ". " + f.leaderName + " signed separately. The countries still in it are describing the terms as a betrayal.", "WAR", true);
+  P(L, cap(f.name) + " has asked for peace. " + f.leaderName + " signed it without telling the other allies.", "g");
+  newsItem(c, cap(f.name) + " has withdrawn from " + lowerName(w.name) + ". " + f.leaderName + " signed a peace alone. The others call it a betrayal.", "WAR", true);
   liveFoes(w).forEach((o) => { o.will = cl(foeWill(o) - rr(5, 14)); });
 }
 
@@ -352,11 +358,11 @@ export function enemyPlan(c, L, w, news) {
     const f = foes.slice().sort((x, y) => y.strength - x.strength)[0];
     weakestAlly.strength = cl(weakestAlly.strength - rr(6, 14), 0, 100);
     net -= 3;
-    news.push([cap(f.name) + " has turned its weight onto " + weakestAlly.name + " rather than onto you. They can read a map.", "b"]);
+    news.push([cap(f.name) + " is attacking " + weakestAlly.name + " now, and not you.", "b"]);
     if (weakestAlly.strength <= 0) {
       weakestAlly.committed = false; weakestAlly.spent = true; weakestAlly.front = null;
-      news.push([cap(weakestAlly.name) + " is out. What is left of their army went home and the front they were holding is nobody's now.", "b"]);
-      newsItem(c, cap(weakestAlly.name) + " has left " + lowerName(w.name) + " after losing the ground it was holding. " + cap(w.side) + " now covers that front alone.", "WAR", true);
+      news.push([cap(weakestAlly.name) + " has been beaten. Its soldiers have gone home, and there is nobody left at that front.", "b"]);
+      newsItem(c, cap(weakestAlly.name) + " has left " + lowerName(w.name) + ", because it had lost too much ground. " + cap(w.side) + " has to hold that front alone now.", "WAR", true);
       net -= 4;
     }
   }
@@ -394,16 +400,16 @@ export function neutralJoins(c, L, w, news) {
   if (w.momentum >= 53 && !pactBroken(c, v.id)) {
     const a = allyEntry(c, v.id, true);
     w.allies.push(a);
-    news.push([cap(a.name) + " has come in on your side. Nobody asked them. They have decided which way this is going.", "g"]);
-    newsItem(c, cap(a.name) + " has entered " + lowerName(w.name) + " alongside " + w.side + ". The declaration cites a treaty nobody had read in twenty years.", "WAR", true);
+    news.push([cap(a.name) + " is fighting on your side now, although you had not asked. They believe that you will win.", "g"]);
+    newsItem(c, cap(a.name) + " has entered " + lowerName(w.name) + " alongside " + w.side + ", because of an old treaty.", "WAR", true);
     return 5;
   }
   if (w.momentum <= 46) {
     const f = villageFoe(c, v);
     f.will = rr(55, 80);
     w.foes.push(f);
-    news.push([cap(f.name) + " has come in against you. They waited until they were sure, and now they are sure.", "b"]);
-    newsItem(c, cap(f.name) + " has entered " + lowerName(w.name) + " against " + w.side + ". That is " + liveFoes(w).length + " fronts open at once.", "WAR", true);
+    news.push([cap(f.name) + " is fighting against you now. They believe that you will lose.", "b"]);
+    newsItem(c, cap(f.name) + " has entered " + lowerName(w.name) + " against " + w.side + ". There are " + liveFoes(w).length + " fronts now.", "WAR", true);
     return -6;
   }
   return 0;
@@ -419,7 +425,7 @@ export function warYear(c, L, roomMode) {
   const news = [];
   let net = 0;
   liveFoes(w).forEach((f) => { if (f.will == null) f.will = rr(58, 84); });
-  (w.allies || []).forEach((a) => { if (a.committed && !a.front) a.front = pick(BATTLE_SITES); });
+  (w.allies || []).forEach((a) => { if (a.committed && !a.front) a.front = pick(freeSites(w, a)); });
 
   /* every ally holds a front, and it goes how it goes */
   const allies = committedAllies(w);

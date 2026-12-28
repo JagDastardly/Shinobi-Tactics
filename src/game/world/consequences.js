@@ -1,32 +1,38 @@
-/* Chains, rumours, agendas, secrets, disasters, movements */
+/* Chains, rumors, agendas, secrets, disasters, movements */
+import { akaIsThere, lives, renew } from "./figures.js";
 import "../life/wholelife.js"; /* load order: keep this line first */
 import { ask } from "../systems/registry.js";
 import { queueScene } from "../systems/scenes.js";
-import { CLANS, VILLAGES } from "../data/villages.js";
+import { CLANS, VILLAGES, tailed } from "../data/villages.js";
 import { ERAS, NAMED, freshName, newsItem } from "../data/shinobi.js";
 import { isDead } from "./named.js";
+import { DEATH_YEAR, howDied } from "./calendar.js";
 import { buildIronCase, ironNations } from "../law/scales.js";
 import { ECHOES, chron, chronById, echo, familyOf, isAncestor, lifeRecord, relOf } from "./chronicle.js";
 import { SETTLEMENT_NAMES, atWarWith, landAt, landOf } from "./lands.js";
-import { safeTick } from "./organisations.js";
-import { REOPEN_SRC, decisionsOf, grudgeOf, kageDecide, legacyStats, memoryOf, remember } from "./memory.js";
+import { many, safeTick } from "./organizations.js";
+import { decisionsOf, grudgeOf, kageDecide, legacyStats, memoryOf, remember } from "./memory.js";
 import { dossierV12 } from "./legacy.js";
-import { AGELESS, GREAT_WARS, HISTORIC, VILLAGE_FOUNDED, addTitle, advanceLines, cap, eraAtYear, kageWordFor,
+import { AGELESS, GREAT_WARS, historicOf, VILLAGE_FOUNDED, addTitle, advanceLines, cap, eraAtYear, kageWordFor,
   livingAge, villageExists } from "./kagelines.js";
 import { vName2, there } from "./incidents.js";
+import { gradAge, setGradLaw } from "../systems/gradlaw.js";
+import { shortTxt } from "./memory.js";
+import { BEASTS } from "../data/villages.js";
 import { worldTick } from "../clans/feuds.js";
 import { ORDINALS, greatWarTick } from "./village.js";
 import { P, R, cl, money, pick, roll, rr, familyName } from "../core/helpers.js";
 import { isPlayerNamed } from "./court.js";
+import { isWoman } from "../data/looks.js";
 
 
 /* ============================================================
    V11 — THE GREAT SHINOBI LIFE UPDATE
    Everything below reads from and writes to the same Chronicle. A disaster
    starts a chain, the chain names a crisis, the crisis shows up in the Times,
-   the Times prints a rumour, the rumour is somebody's hidden agenda, and the
+   the Times prints a rumor, the rumor is somebody's hidden agenda, and the
    agenda is in that person's file. None of it is decoration: every entry has
-   an id, a cause, and the people, villages, clans and organisations it is
+   an id, a cause, and the people, villages, clans and organizations it is
    about, so any of them can be looked up later.
    ============================================================ */
 
@@ -95,20 +101,20 @@ export function impactOf(c, name) {
 
 
 /* ---- consequences that come in stages ---- */
-export const CHAIN_NAMES = { vendetta: (d) => "The " + d.fam + " Affair", hunger: (d) => "The " + d.season + " Crossing Crisis", schism: (d) => "The " + String(d.org).replace(/^The /, "") + " Schism" };
+export const CHAIN_NAMES = { vendetta: (d) => "The " + d.fam + " Affair", hunger: (d) => "The " + d.season + " Border Crisis", schism: (d) => "The Split of " + String(d.org).replace(/^The /, "the ") };
 
 export function chainStart(c, kind, data, root) {
   if (!c.chains) c.chains = [];
   if (c.chains.filter((x) => !x.done).length >= 6) return null;
   const ch = { id: (c.chainNo = (c.chainNo || 0) + 1), kind, data: data || {}, stage: 0, next: c.year + rr(1, 3), last: root || null, ids: root ? [root] : [], done: null, y: c.year };
-  ch.name = CHAIN_NAMES[kind] ? CHAIN_NAMES[kind](ch.data) : "The Unnamed Affair";
+  ch.name = CHAIN_NAMES[kind] ? CHAIN_NAMES[kind](ch.data) : "The Unnamed Affair"; if (c.chains.some((x) => !x.done && x.name === ch.name)) return null; /* two at once with one name would look like the same thing twice */
   c.chains.push(ch);
   return ch;
 }
 
 export function chainStep(c, ch, txt, opts) {
-  const id = chron(c, { cat: (opts && opts.cat) || "villages", cause: ch.last, txt, big: !!(opts && opts.big), line: (opts && opts.line) || null });
-  if (id) { ch.last = id; ch.ids.push(id); }
+  const id = chron(c, { cat: (opts && opts.cat) || "villages", cause: (opts && opts.cause) || ch.last, txt, big: !!(opts && opts.big), line: (opts && opts.line) || null });
+  if (id) { if (!(opts && opts.aside)) ch.last = id; ch.ids.push(id); }
   return id;
 }
 
@@ -117,45 +123,45 @@ export const CHAIN_STAGES = {
   vendetta: [
     (c, L, ch, d) => {
       const o = (c.orgs || []).find((x) => !x.gone && ["mercs", "syndicate"].includes(x.id)) || (c.orgs || []).find((x) => !x.gone && x.custom);
-      d.org = o ? o.n : "a band of hired swords"; d.orgId = o ? o.id : null;
+      d.org = o ? o.n : "a band of mercenaries"; d.orgId = o ? o.id : null;
       if (o) { o.str = cl(o.str + 4); o.members += rr(10, 40); }
-      chainStep(c, ch, d.rel + ", " + d.relWord + " of " + d.victim + ", joins " + d.org + ". They have told people exactly why.", { cat: "outlaws" });
-      rumour(c, d.rel + " is said to be spending a dead relative's inheritance on " + d.org + ".", "rumoured", d.rel);
+      chainStep(c, ch, d.rel + ", " + d.relWord + " of " + d.victim + ", has joined " + d.org + ", and tells everybody that it is because of that death.", { cat: "outlaws" });
+      rumor(c, d.rel + " is said to be paying " + d.org + " with everything that " + d.victim + " left behind.", "rumored", d.rel);
     },
     (c, L, ch, d) => {
       const Ld = landAt(c, d.killerVid);
       if (Ld) { Ld.prosper = cl(Ld.prosper - rr(3, 7)); }
-      chainStep(c, ch, cap(d.org) + " hits " + pick(["a supply caravan", "a border outpost", "a river crossing", "a tax convoy"]) + " in the " + landOf(d.killerVid) + ". " + d.rel + " was seen leading it.", { cat: "war" });
-      newsItem(c, cap(d.org) + " has attacked " + vName2(d.killerVid) + " territory in the " + landOf(d.killerVid) + ". The name of " + d.victim + " was painted on what was left.", "WAR");
+      chainStep(c, ch, cap(d.org) + " has attacked " + (d.hit = pick(["a supply caravan", "a border outpost", "a ferry", "a convoy with taxes"])) + " in the " + landOf(d.killerVid) + ". " + d.rel + " led the attack.", { cat: "war" });
+      newsItem(c, cap(d.org) + " has attacked " + d.hit + " in the " + landOf(d.killerVid) + ". Survivors say that the attackers shouted the name of " + d.victim + ".", "WAR");
     },
     (c, L, ch, d) => {
       const other = d.victimVid && d.victimVid !== d.killerVid && villageExists(c, d.victimVid) ? d.victimVid : pick(VILLAGES.filter((v) => there(c, v.id) && v.id !== d.killerVid).map((v) => v.id));
       if (!other) return false;
       d.other = other;
-      chainStep(c, ch, vName2(d.killerVid) + " blames " + vName2(other) + " for sheltering " + d.org + ". " + vName2(other) + " says " + vName2(d.killerVid) + " started all of it the day " + d.victim + " died.", { cat: "war" });
+      chainStep(c, ch, vName2(d.killerVid) + " accuses " + vName2(other) + " of hiding " + d.org + ". " + vName2(other) + " answers that it began with the death of " + d.victim + ", and that " + vName2(d.killerVid) + " is to blame for that.", { cat: "war" });
       const W = c.world;
       if (W && W.stability) { W.stability[other] = cl((W.stability[other] || 50) - 3); W.stability[d.killerVid] = cl((W.stability[d.killerVid] || 50) - 3); }
     },
     (c, L, ch, d) => {
       const ln = c.line && c.line[d.other];
       const who = ln && ln.current ? ln.current.name : "the " + kageWordFor(c, d.other);
-      chainStep(c, ch, who + " of " + vName2(d.other) + " cites the death of " + d.victim + " in an address to the council, and asks for the border garrisons to be doubled.", { cat: "villages" });
+      chainStep(c, ch, who + " of " + vName2(d.other) + " speaks about the death of " + d.victim + " before the council, and doubles the garrisons at the border.", { cat: "villages" });
       kageDecide(c, d.other, "accepted", "doubled the border garrisons over the death of " + d.victim);
     },
     (c, L, ch, d) => {
       const mine = d.killer === c.name || isAncestor(c, d.killer);
       if (!mine) return true;
       if (!c.dilemma && c.age >= 14) { c.dilemma = "vendettameet"; c.dilemmaCtx = { chain: ch.id }; }
-      else if (L) P(L, "A stranger in the market said your family name the way people say the name of a debt. " + d.rel + ". They know what " + (d.killer === c.name ? "you" : "your " + relOf(c, d.killer)) + " did to " + d.victim + ".", "b");
-      chainStep(c, ch, d.rel + " finds the family of " + d.killer + ", " + (c.year - ch.y) + " years after " + d.victim + " died.", { cat: "outlaws", line: c.name });
+      else if (L) P(L, "A stranger in the market asked three people where your family lives. It was " + d.rel + ", " + d.relWord + " of " + d.victim + ", whom " + (d.killer === c.name ? "you" : "your " + relOf(c, d.killer)) + " killed.", "b");
+      chainStep(c, ch, d.rel + " has found the family of " + d.killer + ", " + (c.year - ch.y) + " years after " + d.victim + " died.", { cat: "outlaws", line: c.name });
     },
     (c, L, ch, d) => {
-      if (ch.peace) { chainStep(c, ch, ch.name + " ends quietly. " + d.rel + " lays down the grudge at a shrine in the " + landOf(d.killerVid) + ".", { cat: "villages", big: true }); momentOf(c, "A GRUDGE LAID DOWN", ch.name + " is over.", "good"); return; }
+      if (ch.peace) { chainStep(c, ch, ch.name + " is over. " + d.rel + " has given up the revenge for " + d.victim + ".", { cat: "villages", big: true }); momentOf(c, ch.name + " is over", d.rel + " has given up the revenge for " + d.victim + ".", "good"); return; }
       const o = d.orgId && (c.orgs || []).find((x) => x.id === d.orgId);
       if (o) o.str = cl(o.str + 6);
-      chainStep(c, ch, ch.name.toUpperCase() + ". What began with the death of " + d.victim + " ends with " + d.org + " burning a garrison on the " + landOf(d.killerVid) + " border and " + vName2(d.killerVid) + " and " + vName2(d.other) + " recalling their envoys.", { cat: "war", big: true });
-      newsItem(c, ch.name.toUpperCase() + ": " + vName2(d.killerVid) + " and " + vName2(d.other) + " have recalled their envoys. Historians are already tracing it back to " + d.victim + ".", "WAR", true);
-      if (d.killer === c.name || isAncestor(c, d.killer)) momentOf(c, "A NAMED CRISIS", ch.name + ", and it runs back to your family.", "blood");
+      chainStep(c, ch, ch.name + ": because of the death of " + d.victim + ", " + d.org + " has burned a garrison on the border of the " + landOf(d.killerVid) + ". " + vName2(d.killerVid) + " and " + vName2(d.other) + " have called their envoys home.", { cat: "war", big: true });
+      newsItem(c, ch.name + ": " + vName2(d.killerVid) + " and " + vName2(d.other) + " have called their envoys home. It began with the death of " + d.victim + ".", "WAR", true);
+      if (d.killer === c.name || isAncestor(c, d.killer)) momentOf(c, ch.name, "It began when " + (d.killer === c.name ? "you" : "your " + relOf(c, d.killer)) + " killed " + d.victim + ".", "blood");
     },
   ],
   /* hunger moves people, and people moving is a border problem */
@@ -165,47 +171,47 @@ export const CHAIN_STAGES = {
       if (!to) return false; d.to = to;
       const n = rr(4, 14);
       const W = c.world || {}; if (W.refugees) W.refugees.push({ from: d.vid, to, n, year: c.year });
-      chainStep(c, ch, (n * 1000).toLocaleString() + " people leave the " + landOf(d.vid) + " for the " + landOf(to) + ", walking, after the " + d.what + ".", { cat: "villages" });
+      chainStep(c, ch, (n * 1000).toLocaleString() + " people left the " + landOf(d.vid) + " because of the " + d.what + ", and walked to the " + landOf(to) + ".", { cat: "villages" });
     },
     (c, L, ch, d) => {
-      chainStep(c, ch, vName2(d.to) + " closes three border crossings with the " + landOf(d.vid) + ". The camps on the other side keep growing.", { cat: "villages" });
-      rumour(c, "Border guards in the " + landOf(d.to) + " have been told to turn back anyone without papers from the " + landOf(d.vid) + ".", "suspected");
+      chainStep(c, ch, vName2(d.to) + " has closed its border to the " + landOf(d.vid) + ". More and more people are waiting on the other side.", { cat: "villages" });
+      rumor(c, "The guards of the " + landOf(d.to) + " are said to turn back everybody from the " + landOf(d.vid) + " who has no papers.", "suspected");
     },
     (c, L, ch, d) => {
       const mv = movementStart(c, "open", d.to, ch.last);
-      if (mv) chainStep(c, ch, "In " + vName2(d.to) + ", " + mv.n + " forms to demand the crossings reopen. " + mv.leader + " speaks for it.", { cat: "villages" });
+      if (mv) chainStep(c, ch, "In " + vName2(d.to) + ", " + mv.leader + " has founded " + lowerThe(mv.n) + ". The group wants the border opened again.", { cat: "villages" });
       else return true;
     },
     (c, L, ch, d) => {
-      const ok = (ch.calm || 0) >= 2 || roll(50 + (ch.calm || 0) * 20); /* systems/affairs.js: what you did about it */
+      const ok = (ch.calm || 0) >= 2 || roll(40 + (ch.calm || 0) * 25); /* systems/affairs.js: what you did about it */
       const W = c.world || {};
       if (ok) {
         const nm = pick(SETTLEMENT_NAMES.filter((x) => !(W.settlements || []).some((s2) => s2.name === x))) || "New Crossing";
         (W.settlements || (W.settlements = [])).push({ name: nm, land: landOf(d.to), founded: c.year, from: d.vid, pop: rr(3, 9) });
-        chainStep(c, ch, ch.name.toUpperCase() + " ends with the founding of " + nm + " in the " + landOf(d.to) + ", by the people who were not let in.", { cat: "villages", big: true });
+        chainStep(c, ch, ch.name + " is over. The people who had fled the " + landOf(d.vid) + " have founded a town in the " + landOf(d.to) + " and called it " + nm + ".", { cat: "villages", big: true, cause: ch.help });
       } else {
-        chainStep(c, ch, ch.name.toUpperCase() + ". Border guards of " + vName2(d.to) + " fire on a camp of people from the " + landOf(d.vid) + ". Nobody will say how many.", { cat: "war", big: true });
-        newsItem(c, ch.name.toUpperCase() + ": shots fired at the " + landOf(d.to) + " border crossing. The camps are emptying in every direction.", "WAR", true);
+        chainStep(c, ch, ch.name + ": guards of " + vName2(d.to) + " have shot at a camp of people from the " + landOf(d.vid) + ". At least " + (d.dead = rr(11, 40)) + " are dead.", { cat: "war", big: true });
+        newsItem(c, ch.name + ": guards of " + vName2(d.to) + " have shot at people at the border. At least " + d.dead + " are dead, and the camp is empty.", "WAR", true);
       }
-      if (d.to === c.village || d.vid === c.village) momentOf(c, "A NAMED CRISIS", ch.name, ok ? "gold" : "blood");
+      if (d.to === c.village || d.vid === c.village) momentOf(c, ch.name, ok ? "It is over. There is a new town in the " + landOf(d.to) + "." : "At least " + d.dead + " people were shot at the border.", ok ? "gold" : "blood");
     },
   ],
-  /* an organisation that splits does not split cleanly */
+  /* an organization has split in two */
   schism: [
-    (c, L, ch, d) => chainStep(c, ch, "Members of " + d.org + " and " + d.split + " fight in the street in " + pick(["Tanzaku", "the Wave harbour", "a border town", "Otafuku Gai"]) + ". Four are dead.", { cat: "outlaws" }),
+    (c, L, ch, d) => chainStep(c, ch, "Members of " + d.org + " and " + d.split + " have fought in the street in " + pick(["Tanzaku", "the Wave harbor", "a border town", "Otafuku Gai"]) + ". Four are dead.", { cat: "outlaws" }),
     (c, L, ch, d) => {
       const v = pick(VILLAGES.filter((x) => there(c, x.id)));
       if (!v) return false;
       const W = c.world; if (W && W.stability) W.stability[v.id] = cl((W.stability[v.id] || 50) - 4);
-      chainStep(c, ch, v.name + " is dragged into it when both sides of the " + d.org + " split start recruiting its genin.", { cat: "villages" });
+      chainStep(c, ch, "Both " + d.org + " and " + d.split + " try to hire Genin from " + v.name + ". Two squads have fought each other because of it.", { cat: "villages" });
     },
     (c, L, ch, d) => {
       const a = (c.orgs || []).find((o) => o.n === d.org && !o.gone), b = (c.orgs || []).find((o) => o.n === d.split && !o.gone);
-      if (!a || !b) { chainStep(c, ch, ch.name + " ends because one side of it no longer exists.", { cat: "villages", big: true }); return; }
+      if (!a || !b) { chainStep(c, ch, ch.name + " is over, because one of the two groups does not exist anymore.", { cat: "villages", big: true }); return; }
       const win = a.str + rr(-12, 12) >= b.str ? a : b, lose = win === a ? b : a;
       lose.gone = c.year; win.members += Math.round(lose.members / 2); win.str = cl(win.str + 6);
-      chainStep(c, ch, ch.name.toUpperCase() + " ends: " + win.n + " takes back what " + lose.n + " took, and " + lose.n + " is no more.", { cat: "villages", big: true });
-      if (c.org && c.org.id === lose.id) { c.org = null; if (L) P(L, lose.n + " is gone. You are not a member of anything anymore.", "b"); }
+      chainStep(c, ch, ch.name + " is over. " + win.n + (many(win.n) ? " have" : " has") + " won, and " + lose.n + (many(lose.n) ? " do" : " does") + " not exist anymore.", { cat: "villages", big: true });
+      if (c.org && c.org.id === lose.id) { c.org = null; if (L) P(L, lose.n + " does not exist anymore, and so you are not a member of a group now.", "b"); }
     },
   ],
 };
@@ -229,28 +235,31 @@ export function chainTick(c, L) {
 export function momentOf(c, t, sub, tone) { c.moment = { t, sub, tone: tone || "gold", y: c.year }; }
 
 
-/* ---- rumours: what people say, and how sure anybody is ---- */
-export const RUMOUR_STATUS = { confirmed: "CONFIRMED", suspected: "SUSPECTED", rumoured: "RUMOURED", classified: "CLASSIFIED" };
+/* ---- rumors: what people say, and how sure anybody is ---- */
+export const RUMOR_STATUS = { confirmed: "CONFIRMED", suspected: "SUSPECTED", rumored: "RUMORED", classified: "CLASSIFIED" };
 
-export function rumour(c, t, s, about) {
-  if (!c.rumours) c.rumours = [];
-  if (c.rumours.some((r) => r.t === t)) return;
-  c.rumours.unshift({ y: c.year, t, s: s || "rumoured", about: about || null, src: s === "classified" ? "An ANBU leak" : s === "confirmed" ? "The Shinobi Times" : s === "suspected" ? pick(["A border guard", "A clerk in the Kage's office", "Somebody who was there"]) : pick(["Teahouse talk", "The bathhouses", "A merchant on the east road", "Children repeating their parents"]) });
-  if (c.rumours.length > 50) c.rumours.pop();
+export function rumor(c, t, s, about) {
+  if (!c.rumors) c.rumors = [];
+  if (c.rumors.some((r) => r.t === t)) return;
+  c.rumors.unshift({ y: c.year, t, s: s || "rumored", about: about || null, src: s === "classified" ? "An ANBU leak" : s === "confirmed" ? "The Shinobi Times" : s === "suspected" ? pick(["A border guard", "A clerk in the Kage's office", "Somebody who was there"]) : pick(["Teahouse talk", "The bathhouses", "A merchant on the east road", "Children repeating their parents"]) });
+  if (c.rumors.length > 50) c.rumors.pop();
 }
 
-export const IDLE_RUMOURS = [
-  (c) => "A jonin of " + vName2(pick(VILLAGES.filter((v) => there(c, v.id))).id) + " is said to have turned down the hat in secret.",
-  (c) => "Somebody paid a fortune in Tanzaku for a scroll that turned out to be blank. Or says it was blank.",
-  (c) => "There is a tailed beast nobody has accounted for. There always is, according to the teahouses.",
-  (c) => "The Daimyo of the " + pick(VILLAGES).land + " has not been seen in public for a season.",
-  (c) => "A sensor-nin swears the chakra over the old battlefield is moving again.",
+/* What people tell each other. Every rumor has something real behind it, although nobody knows all of it: a seat that has been filled, stolen plans, a beast without a seal, a poor country, an old battlefield.
+   Each of these gives a sentence, or null while there is nothing to talk about */
+const lately = (c, n) => VILLAGES.filter((v) => there(c, v.id)).map((v) => ({ v, ln: (c.line || {})[v.id] })).find((x) => x.ln && x.ln.current && !x.ln.current.player && (x.ln.past || []).length && c.year - (x.ln.current.from || 0) <= n && c.year > (x.ln.current.from || 0));
+export const HEARSAY = [
+  (c) => { const x = lately(c, 3); return x ? "Before " + x.ln.current.name + " became the leader of " + x.v.name + ", somebody else is said to have been asked first, and to have said no." : null; },
+  (c) => { const l = Object.entries((c.disc || {}).V || {}).flatMap(([v, S]) => Object.entries(S.got).filter(([, g]) => g.how === "stolen" && c.year - g.y <= 3).map(([n, g]) => [v, n, g.from])), x = pick(l); return x ? "Somebody in Tanzaku is selling the plans for " + x[1] + ", which " + vName2(x[0]) + " has stolen from " + vName2(x[2]) + "." : null; },
+  (c) => { const id = ((c.world || {}).loose || [])[0], b = BEASTS.find((q) => q.id === id); return b ? "The " + tailed(b.tails) + " is said to be roaming the " + pick(VILLAGES.filter((v) => there(c, v.id))).land + ". No village admits that it has lost a beast." : null; },
+  (c) => { const l = Object.entries((c.world || {}).lands || {}).filter(([v, x]) => there(c, v) && x.prosper < 30), x = pick(l); return x ? "The daimyo of the " + landOf(x[0]) + " has not been seen in public since the taxes were raised." : null; },
+  (c) => { const x = ((c.ag || {}).vets || []).filter((v) => c.year - v.y >= 2 && c.year - v.y <= 12)[0]; return x ? "Farmers say that they still find weapons in their fields from " + String(x.war).replace(/^The /, "the ") + ", and that somebody pays well for them." : null; },
 ];
 
-export function rumourTick(c, L) {
-  if (roll(40)) rumour(c, pick(IDLE_RUMOURS)(c), "rumoured");
-  /* things that did happen stop being rumours */
-  (c.rumours || []).forEach((r) => {
+export function rumorTick(c, L) {
+  if (roll(40)) { const t = pick(HEARSAY.map((f) => f(c)).filter(Boolean)); if (t) rumor(c, t, "rumored"); }
+  /* things that did happen stop being rumors */
+  (c.rumors || []).forEach((r) => {
     if (r.s === "suspected" && r.about && c.agendas) {
       const a = Object.entries(c.agendas).find(([id, x]) => NAMED[id] && NAMED[id].name === r.about);
       if (a && a[1].done && a[1].ok) r.s = "confirmed";
@@ -260,16 +269,18 @@ export function rumourTick(c, L) {
 
 
 /* ---- anniversaries: the Times remembers so the reader does not have to ---- */
-export const ANNIV = [10, 25, 50, 100];
+export const ANNIV = [25, 50, 100];
 
 export function anniversaryTick(c) {
   let n = 0;
   (c.chron || []).forEach((x) => {
-    if (n >= 2 || !x.big) return;
+    if (n >= 1 || !x.big) return;
     const k = c.year - x.y;
     if (!ANNIV.includes(k)) return;
+    /* only what people in your village would remember: its own days, your family, wars and beasts */
+    if (!x.line && !["war", "beasts", "deaths"].includes(x.cat)) return; if (x.cat === "deaths" && !(c.village && x.txt.includes(vName2(c.village)))) return;
     n += 1;
-    newsItem(c, (k === 100 ? "A hundred years ago" : k === 50 ? "Fifty years ago" : k === 25 ? "Twenty-five years ago" : "Ten years ago") + " this year: " + x.txt.replace(/\.$/, "") + ".", "HISTORY");
+    newsItem(c, (k === 100 ? "A hundred" : k === 50 ? "Fifty" : "Twenty-five") + " years ago, in " + x.y + ": “" + shortTxt(x.txt, 220).replace(/[.]?$/, ".") + "”", "HISTORY");
   });
 }
 
@@ -290,8 +301,8 @@ export function vendettaStart(c, L, victimName, why, heat) {
   const v = { fam: key, surname: fam, since: c.year, why, heat: heat || 55, by: c.name, ended: null, how: null, strikes: 0 };
   c.vendettas.push(v);
   v.root = chron(c, { cat: "outlaws", line: c.name, txt: cap(key) + " swears a blood feud against the family of " + c.name + ", over " + why + "." });
-  rumour(c, cap(key) + " has sworn a feud against the family of " + c.name + ".", "rumoured", c.name);
-  if (L) P(L, cap(key) + " has sworn a feud against your family over " + why + ". Feuds like this outlive the people who start them.", "b");
+  rumor(c, cap(key) + " has sworn a feud against the family of " + c.name + ".", "rumored", c.name);
+  if (L) P(L, cap(key) + " has sworn a feud against your family over " + why + ". Their children will know about it as well.", "b");
   return v;
 }
 
@@ -302,8 +313,8 @@ export function vendettaTick(c, L) {
     const inherited = v.by !== c.name;
     if (v.heat <= 4) {
       v.ended = c.year; v.how = "faded";
-      chron(c, { cat: "villages", cause: v.root, line: c.name, txt: cap(v.fam) + " lets the feud with the family of " + v.by + " go, after " + (c.year - v.since) + " years. Nobody signed anything." });
-      if (L) P(L, "The feud with " + v.fam + " is over. Nobody announced it. They simply stopped coming.", "g");
+      chron(c, { cat: "villages", cause: v.root, line: c.name, txt: cap(v.fam) + " lets the feud with the family of " + v.by + " go, after " + (c.year - v.since) + " years. They have stopped looking for revenge." });
+      if (L) P(L, "The feud with " + v.fam + " is over. They have not come for several years, and one of them greeted you at a funeral.", "g");
       return;
     }
     if (v.heat >= 35 && c.age >= 12 && roll(Math.round(v.heat / 6))) {
@@ -314,9 +325,9 @@ export function vendettaTick(c, L) {
       if (hit === "body") c.health = cl(c.health - rr(6, 16));
       else if (hit === "money") c.ryo = Math.max(0, c.ryo - rr(20000, 90000));
       else c.standing = cl(c.standing - rr(2, 6));
-      const why = inherited ? " It was never about you. It was about what your " + (relOf(c, v.by) || "family") + " did." : "";
-      if (L) P(L, (hit === "body" ? "Somebody from " + v.fam + " was waiting in the rain. You walked home, just." : hit === "money" ? cap(v.fam) + " burned the warehouse your money was in." : cap(v.fam) + " has been telling a story about your family in every teahouse in the village.") + why, "b");
-      chron(c, { cat: "outlaws", cause: v.root, line: c.name, txt: cap(v.fam) + " strikes at the family of " + v.by + " again" + (inherited ? ", a generation on" : "") + "." });
+      const why = inherited ? " They did it because of what your " + (relOf(c, v.by) || "family") + " had done." : "";
+      if (L) P(L, (hit === "body" ? "Somebody from " + v.fam + " was waiting for you on the way home. You got home with a wound in your side." : hit === "money" ? cap(v.fam) + " burned down the warehouse where you kept your money." : cap(v.fam) + " tells lies about your family in every teahouse of the village.") + why, "b");
+      chron(c, { cat: "outlaws", cause: v.root, line: c.name, txt: cap(v.fam) + " has attacked the family of " + v.by + " again" + (inherited ? ", " + (c.year - v.since) + " years after it began" : "") + "." });
     }
     /* a match across the feud */
     if (!c.spouse && c.age >= 19 && c.age <= 40 && v.surname && !c.dilemma && roll(7)) { c.dilemma = "feudmatch"; c.dilemmaCtx = { fam: v.fam }; }
@@ -326,48 +337,50 @@ export function vendettaTick(c, L) {
 export function vendettaEnd(c, L, fam, how, cost) {
   const v = (c.vendettas || []).find((x) => x.fam === fam && !x.ended); if (!v) return;
   if (how === "price") {
-    if (c.ryo < cost) { P(L, "You do not have the blood price. They will not take a promise.", "b"); return; }
+    if (c.ryo < cost) { P(L, "You do not have enough money for the blood price, and they do not accept a promise.", "b"); return; }
     c.ryo -= cost;
-    if (!roll(cl(40 + (100 - v.heat) * 0.5, 20, 90))) { v.heat = cl(v.heat - 15); P(L, cap(v.fam) + " took the money and did not take the peace. It is cooler than it was.", "n"); return; }
+    if (!roll(cl(40 + (100 - v.heat) * 0.5, 20, 90))) { v.heat = cl(v.heat - 15); P(L, cap(v.fam) + " took the money, but the feud goes on. They are less angry than before.", "n"); return; }
   }
   v.ended = c.year; v.how = how;
   chron(c, { cat: "villages", cause: v.root, line: c.name, big: how === "marriage", txt: how === "marriage" ? "A marriage ends the feud between " + v.fam + " and the family of " + v.by + "." : cap(v.fam) + " accepts a blood price from " + c.name + ". The feud is over." });
-  P(L, how === "marriage" ? "The wedding ended it. Half the guests had tried to kill the other half. They all stayed for the food." : "They took the blood price. The feud is over, on paper and, after a while, in fact.", "g");
+  P(L, how === "marriage" ? "The feud is over. At the wedding, people sat at one table who had tried to kill each other a year ago." : "They have accepted the blood price, and the feud is over.", "g");
 }
 
 
 /* ---- the people you do not see: hidden agendas ---- */
 export const AGENDAS = [
-  { k: "seat", n: "Wants the Kage seat", tell: "has been dining with council elders, one at a time", ok: (n) => n + " makes an open bid for the seat and loses, narrowly. The council will remember who voted which way.", bad: (n) => n + "'s campaign for the seat collapses when the letters come out." },
-  { k: "sell", n: "Is selling secrets to another village", tell: "has been seen at the border more often than their missions explain", ok: (n) => n + " is never caught. Somewhere, a file on your village is thicker than it should be.", bad: (n) => n + " is exposed selling patrol routes to a foreign village." },
-  { k: "revenge", n: "Wants revenge for an old death", tell: "keeps asking where one particular person will be, and when", ok: (n) => n + " settles an old account on a road at night. Nobody is charged.", bad: (n) => n + " is talked down from a killing at the last moment, by the person they meant to kill." },
-  { k: "child", n: "Is protecting a secret child", tell: "sends money somewhere every month and will not say where", ok: (n) => n + "'s secret child grows up safely, in a village that never learns whose child they are.", bad: (n) => n + "'s secret child is revealed, and the village has questions about the other parent." },
-  { k: "forbidden", n: "Is studying a forbidden technique", tell: "has borrowed sealed scrolls the archive log says nobody borrowed", ok: (n) => n + " masters a technique the village had sealed. They do not use it where anybody can see.", bad: (n) => n + " is caught with a sealed technique and loses a year to a council hearing." },
-  { k: "peace", n: "Is building a secret peace", tell: "writes letters to somebody in an enemy village", ok: (n) => n + "'s private letters turn into public talks. Nobody credits them.", bad: (n) => n + "'s letters to an enemy village are intercepted and read out in council." },
-  { k: "leave", n: "Is planning to disappear", tell: "has quietly been selling their furniture", ok: (n) => n + " vanishes for a season and comes back as if nothing happened. Something did.", bad: (n) => n + " is stopped at the gate with a travelling pack and a very poor explanation." },
+  { k: "seat", n: "Wants the Kage seat", tell: "has been having dinner with the elders of the council, one after the other", ok: (n) => n + " asked the council for the seat and lost by a few votes.", bad: (n) => n + " wanted the seat. Letters to the elders were found, and the plan was over." },
+  { k: "sell", n: "Is selling secrets to another village", tell: "is seen at the border more often than any mission explains", ok: (n) => "Patrol routes were sold to another village. " + n + " was questioned, and nobody could prove anything.", bad: (n) => n + " was caught selling patrol routes to another village." },
+  { k: "revenge", n: "Wants revenge for an old death", tell: "keeps asking where one particular person will be, and when", ok: (n) => n + " killed somebody on a road at night, because of an old death in the family. There were no witnesses.", bad: (n) => n + " had planned to kill somebody because of an old death, and gave it up on the last evening." },
+  { k: "child", n: "Is hiding who a child's parents are", tell: "pays for a child every month and does not say whose it is", ok: (n) => n + " has kept a child's parents secret for years, so that nobody takes revenge on the child.", bad: (n) => "It has come out whose child " + n + " had been protecting." },
+  { k: "forbidden", n: "Is studying a forbidden technique", tell: "was seen in the archive at night, and the next morning a sealed scroll was missing", ok: (n) => n + " has learned a technique that the village had sealed away, and only uses it where nobody can see it.", bad: (n) => n + " was caught with a sealed scroll and had to answer for it before the council." },
+  { k: "peace", n: "Is building a secret peace", tell: "writes letters to somebody in an enemy village", ok: (n) => n + "'s private letters to another village have turned into official talks.", bad: (n) => n + "'s letters to another village were intercepted and read out before the council." },
+  { k: "leave", n: "Is planning to disappear", tell: "has been selling furniture, one piece after the other", ok: (n) => n + " left the village for a season without telling anybody why, and came back.", bad: (n) => n + " was stopped at the gate with everything packed." },
 ];
 
+/* Only people who had something to hide in the story as well. Anybody else with a name would be somebody they are not: [what, from which year] */
+const HIDES = { danzo: [["seat", "forbidden"]], orochimaru: [["forbidden"]], kabuto: [["sell"]], zabuza: [["seat"]], hiruzen: [["child"], 984], chiyo: [["forbidden"]], sasori: [["forbidden"]], tobirama: [["forbidden"]], jiraiya: [["peace"]], mei: [["peace"]], tsunade: [["leave"]], fu: [["leave"]], madara: [["seat", "leave"]] };
 export function agendaTick(c, L) {
   if (!c.agendas) c.agendas = {};
-  const pool = (c.roster || []).filter((id) => NAMED[id] && !isDead(c, id) && !isPlayerNamed(c, id) && !AGELESS.includes(id));
+  Object.keys(c.agendas).forEach((id) => { if (!HIDES[id] && !c.agendas[id].done) delete c.agendas[id]; }); const pool = (c.roster || []).filter((id) => NAMED[id] && HIDES[id] && c.year >= (HIDES[id][1] || 0) && !isDead(c, id) && !isPlayerNamed(c, id) && !AGELESS.includes(id));
   pool.forEach((id) => {
     const age = livingAge(c, id);
     if (age != null && age < 16) return;
     let a = c.agendas[id];
-    if (!a && roll(6) && Object.values(c.agendas).filter((x) => !x.done).length < 10) {
-      a = c.agendas[id] = { k: pick(AGENDAS).k, since: c.year, prog: rr(0, 30), known: 0, done: null };
+    if (!a && roll(6)) {
+      a = c.agendas[id] = { k: pick(HIDES[id][0]), since: c.year, prog: rr(0, 30), known: 0, done: null };
     }
     if (!a || a.done) return;
     a.prog += rr(4, 11);
     const A = AGENDAS.find((x) => x.k === a.k) || AGENDAS[0];
     const nm = NAMED[id].name;
-    if (!a.known && roll(10)) { a.known = 1; rumour(c, nm + " " + A.tell + ".", "suspected", nm); }
+    if (!a.known && roll(10)) { a.known = 1; rumor(c, nm + " " + A.tell + ".", "suspected", nm); }
     if (a.prog >= 100) {
       a.done = c.year; a.ok = roll(a.known >= 2 ? 30 : 60);
       a.known = 2;
       const id2 = chron(c, { cat: "villages", txt: (a.ok ? A.ok : A.bad)(nm) });
       a.entry = id2;
-      rumour(c, (a.ok ? A.ok : A.bad)(nm), "confirmed", nm);
+      rumor(c, (a.ok ? A.ok : A.bad)(nm), "confirmed", nm);
     }
   });
 }
@@ -376,7 +389,7 @@ export function agendaTick(c, L) {
 export function agendaWatch(c, L, id) {
   const a = (c.agendas || {})[id]; const n = NAMED[id]; if (!a || !n) return;
   const odds = cl(30 + c.stats.int * 0.45 + (c.anbu ? 15 : 0) + (c.career && ["intel", "interrogator", "journalist"].includes(c.career.id) ? 15 : 0), 15, 90);
-  if (!roll(odds)) { P(L, "You watched " + n.name + " for a season. They were careful, or there was nothing to see.", "n"); return; }
+  if (!roll(odds)) { P(L, "You watched " + n.name + " for a season. You did not see anything unusual.", "n"); return; }
   const A = AGENDAS.find((x) => x.k === a.k);
   a.known = 2;
   P(L, "You are sure now: " + n.name + " " + A.n.toLowerCase() + ".", "e");
@@ -389,38 +402,28 @@ export function agendaExpose(c, L, id) {
   remember(c, n.name, "You exposed my secret", -6);
   const good = ["sell", "forbidden", "seat"].includes(a.k);
   c.standing = cl(c.standing + (good ? 6 : -4));
-  chron(c, { cat: "villages", line: c.name, big: a.k === "sell", txt: c.name + " exposes " + n.name + ": " + A.n.toLowerCase() + ". " + (good ? "The village thanks them." : "Not everybody thinks it was theirs to expose.") });
-  P(L, good ? "You exposed " + n.name + ". It was the right thing to do, and they will never forgive you for it." : "You exposed " + n.name + ". Half the village says you did right. The other half says some things are private.", good ? "e" : "n");
+  chron(c, { cat: "villages", line: c.name, big: a.k === "sell", txt: c.name + " exposes " + n.name + ": " + A.n.toLowerCase() + ". " + (good ? "The village is grateful." : "Not everybody thinks that this was right.") });
+  P(L, good ? "You exposed " + n.name + ". It was the right thing to do, and they will not forgive you." : "You exposed " + n.name + ". Half of the village says that you were right. The other half says that it was nobody's business.", good ? "e" : "n");
 }
-
-/* students grow up and some of them grow away */
-export function studentRivalTick(c, L) {
-  (c.formerStudents || []).forEach((st) => {
-    if (st.dead || st.rivalOf || (st.rel == null ? 50 : st.rel) >= 35 || !roll(8)) return;
-    st.rivalOf = c.year;
-    st.path = (st.path || []).concat([{ y: c.year, t: "became their teacher's rival" }]);
-    chron(c, { cat: "villages", line: c.name, txt: st.name + ", once a student of " + c.name + ", is now openly their rival." });
-    rumour(c, st.name + " says they learned more from what " + c.name + " got wrong than from what they got right.", "rumoured", st.name);
-    if (L) P(L, st.name + " has stopped pretending. They are your rival now, and they know every one of your habits because you taught them.", "b");
-  });
-}
-
 
 /* ---- a death, four ways ---- */
-export const OFFICIAL_HOW = ["died in the line of duty", "died of an illness they had kept private", "died on a mission the village cannot discuss", "died defending the village"];
+export const OFFICIAL_HOW = ["died in the line of duty", "died of an illness", "died on a secret mission", "died defending the village"];
 
-export const PUBLIC_HOW = ["was betrayed by someone close", "was poisoned at a banquet", "went looking for a fight they could not win", "was killed by their own student", "is not dead at all and has gone into hiding"];
+export const PUBLIC_HOW = ["was betrayed by someone close", "was poisoned at a banquet", "took on a fight that could not be won", "was killed by {his} own student", "is not dead at all and has gone into hiding"];
 
 export function deathViews(c, name, how, vid) {
-  return {
-    pub: "People say " + name + " " + pick(PUBLIC_HOW) + ".",
-    off: (vid && villageExists(c, vid) ? vName2(vid) : "The village") + " announced that " + name + " " + pick(OFFICIAL_HOW) + ".",
+  const a = pick(OFFICIAL_HOW), b = pick(PUBLIC_HOW).replace("{his}", isWoman(name) ? "her" : "his"); return {
+    pub: "People say that " + name + " " + b + ".",
+    off: (vid && villageExists(c, vid) ? vName2(vid) : "The village") + " announced that " + name + " " + a + ".",
     act: name + " " + how + ".",
-    later: null,
+    later: null, how: how, offHow: a, pubHow: b,
   };
 }
 
+/* people talk about a violent death, and not about somebody who has died of old age. How the people of the story died in their own year is known as it is in the source */
+const settledDeath = (c, name, how) => /old age|illness|fever|in bed|asleep|birth of|wounds from/.test(String(how)) || Object.keys(NAMED).some((id) => NAMED[id].name === name && DEATH_YEAR[id] === c.year && howDied(c, id) === how);
 export function attachDeathViews(c, name, how, vid, lvl) {
+  if (settledDeath(c, name, how)) return null;
   const x = (c.chron || []).slice(-6).reverse().find((e) => e.cat === "deaths" && e.txt.includes(name) && e.y === c.year);
   const id = x ? x.id : lvl >= 60 ? chron(c, { cat: "deaths", txt: name + " " + how + "." }) : null;
   const e = chronById(c, id); if (!e) return null;
@@ -430,9 +433,9 @@ export function attachDeathViews(c, name, how, vid, lvl) {
 }
 
 ECHOES.deathLater = (c, L, e) => {
-  const x = chronById(c, e.entry); if (!x || !x.views) return;
-  const pickView = pick(["off", "pub", "act", "new"]);
-  x.views.later = pickView === "off" ? "Historians now accept the official account of " + e.name + "'s death, more or less." : pickView === "pub" ? "A generation later, the story the markets told about " + e.name + " is the one the history books print." : pickView === "act" ? "The truth about " + e.name + "'s death is finally in the textbooks, " + (c.year - x.y) + " years late." : "A new history argues that " + e.name + " was never the target at all.";
+  const x = chronById(c, e.entry); if (!x || !x.views || settledDeath({ ...c, year: x.y }, e.name, x.views.how)) return;
+  const V = x.views, pickView = pick(V.offHow ? ["off", "pub", "act", "act"] : ["act"]);
+  x.views.later = pickView === "off" ? "The history books say that " + e.name + " " + V.offHow + ", as the village announced at the time." : pickView === "pub" ? "The history books say that " + e.name + " " + V.pubHow + ". It is what people told each other at the time." : pickView === "act" ? "The Academy now teaches how " + e.name + " really died" + (V.how ? ": " + e.name + " " + V.how : "") + ". It took " + (c.year - x.y) + " years." : "";
   x.views.laterY = c.year;
   chron(c, { cat: "legend", cause: x.id, txt: x.views.later });
 };
@@ -440,15 +443,17 @@ ECHOES.deathLater = (c, L, e) => {
 
 /* ---- secrets the world is keeping from itself ---- */
 export const SECRET_TPL = [
-  (c, v, v2, y) => ({ cover: "the " + ordinalKage(c, v) + " of " + vName2(v) + " died of illness", truth: "the " + ordinalKage(c, v) + " of " + vName2(v) + " was poisoned on the orders of their own council", k: "kage" }),
-  (c, v, v2, y) => ({ cover: vName2(v) + "'s border treaty with " + vName2(v2) + " was published in full", truth: vName2(v) + "'s border treaty with " + vName2(v2) + " had a secret clause handing over three forts if its Kage line failed", k: "treaty" }),
+  (c, v, v2, y) => (canonLast(c, v) ? null : { cover: "the " + ordinalKage(c, v) + " of " + vName2(v) + " died of an illness", truth: "the " + ordinalKage(c, v) + " of " + vName2(v) + " was poisoned on the orders of their own council", k: "kage" }),
+  (c, v, v2, y) => ({ cover: vName2(v) + "'s border treaty with " + vName2(v2) + " was published in full", truth: vName2(v) + "'s border treaty with " + vName2(v2) + " had a secret part: three forts change hands if no new leader is chosen", k: "treaty" }),
   (c, v, v2, y) => ({ cover: "the border war of " + y + " began with an attack from " + vName2(v2), truth: "the border war of " + y + " began with a letter forged by " + vName2(v) + "'s own intelligence division", k: "war" }),
   (c, v, v2, y) => ({ cover: "a seal failed in the " + landOf(v) + " in " + y + " and a beast got loose", truth: "the beast that got loose in the " + landOf(v) + " in " + y + " was released on purpose, as a weapon", k: "beast" }),
-  (c, v, v2, y) => ({ cover: "the famine of " + y + " in the " + landOf(v) + " was a bad harvest", truth: "the famine of " + y + " in the " + landOf(v) + " was made worse by a daimyo hoarding grain to sell to " + vName2(v2), k: "famine" }),
+  (c, v, v2, y) => ({ cover: "the famine of " + y + " in the " + landOf(v) + " came from a bad harvest", truth: "the famine of " + y + " in the " + landOf(v) + " was made worse by a daimyo hoarding grain to sell to " + vName2(v2), k: "famine" }),
   (c, v, v2, y) => { const cl2 = pick(CLANS.filter((x) => x.v === v && !x.celestial)); return cl2 ? { cover: "a " + cl2.n + " branch family was wiped out by a rogue member in " + y, truth: "the " + cl2.n + " branch family was wiped out in " + y + " on the orders of " + vName2(v) + "'s council", k: "clan" } : null; },
-  (c, v, v2, y) => ({ cover: "a hero of " + vName2(v) + " died holding a bridge in " + y, truth: "the hero who died holding a bridge in " + y + " was a double agent, and was killed by their own side", k: "hero" }),
+  (c, v, v2, y) => ({ cover: "a hero of " + vName2(v) + " died holding a bridge in " + y, truth: "the hero who died holding a bridge in " + y + " had worked for the enemy as well, and was killed by " + vName2(v) + " itself", k: "hero" }),
 ];
 
+/* a leader whose death is told in the story did not die of anything else */
+const canonLast = (c, v) => { const p = (((c.line || {})[v] || {}).past || []).slice(-1)[0]; return !!(p && p.id); };
 export function ordinalKage(c, v) { const ln = c.line && c.line[v]; const n = ln ? Math.max(1, (ln.past || []).length) : 1; return (ORDINALS[n - 1] || "First") + " " + kageWordFor(c, v); }
 
 export function secretMake(c, from) {
@@ -471,7 +476,10 @@ export function secretsTick(c, L) {
   /* the journalist's beat: stories find you */
   if (c.career && c.career.id === "journalist" && roll(30)) {
     const s = pick(c.secrets.filter((x) => !x.fate && x.clues < x.need));
-    if (s) { s.clues += 1; if (L) P(L, "A source at the Times brought you something: " + pick(["a ledger page", "a name", "an old letter", "a photograph with the wrong date on the back"]) + ". It is about " + s.cover + ", and it does not match.", "g"); secretCheck(c, L, s); }
+    if (s) {
+      s.clues += 1; const T9 = ["a page from an account book", "an old letter", "a photograph with a date on the back", "a list of names", "a diary", "a bill that was never paid", "an order with two signatures"], free = T9.filter((x) => !(s.brought || []).includes(x)), it = pick(free.length ? free : T9), left = s.need - s.clues; s.brought = (s.brought || []).concat(it);
+      if (L) P(L, "Somebody brought you " + it + ". It does not fit with what everybody has been told: that " + s.cover + "." + (left > 0 ? " You need " + (left === 1 ? "one more thing" : left + " more things") + " like that before you can prove what really happened." : ""), "g"); secretCheck(c, L, s);
+    }
   }
   c.secrets.forEach((s) => {
     if (s.fate === "kept" && roll(4)) { secretPublish(c, L, s, true); }
@@ -481,7 +489,7 @@ export function secretsTick(c, L) {
 export function secretCheck(c, L, s) {
   if (s.clues >= s.need && !s.found) {
     s.found = c.year;
-    if (L) P(L, "You have it all now. " + cap(s.truth) + ". The question is what you do with it.", "e");
+    if (L) P(L, "Now you know what really happened: " + s.truth + ".", "e");
     if (!c.dilemma) { c.dilemma = "secretfound"; c.dilemmaCtx = { id: s.id }; }
   }
 }
@@ -489,12 +497,12 @@ export function secretCheck(c, L, s) {
 export function secretDig(c, L, id) {
   const s = (c.secrets || []).find((x) => x.id === id && !x.fate); if (!s) return;
   const odds = cl(28 + c.stats.int * 0.5 + (c.career && ["archivist", "intel", "journalist", "research"].includes(c.career.id) ? 18 : 0) + (c.anbu ? 8 : 0), 12, 90);
-  if (!roll(odds)) { P(L, "A season in the archives and nothing. The files that should be there are not.", "n"); return; }
+  if (!roll(odds)) { P(L, "You searched the archives for a season. The files that you were looking for are missing.", "n"); return; }
   s.clues += 1;
-  const TH = [["a requisition order with the wrong seal", "Archive record"], ["a witness who was paid to move away", "Witness"], ["two versions of the same report", "ANBU report"], ["a burial record for somebody listed alive", "Historical record"], ["a letter somebody forgot to burn", "Personal letter"]];
+  const TH = [["an order with a seal that did not exist in that year", "Archive"], ["a witness who was paid to move away", "Witness"], ["two versions of the same report", "ANBU report"], ["a burial record for somebody who is still on the payroll", "Archive"], ["a letter that was supposed to be burned", "Letter"]];
   const th = pick(TH.filter((x) => !(s.threads || []).some((y) => y.t === x[0]))) || pick(TH);
   s.threads = (s.threads || []).concat([{ t: th[0], src: th[1], y: c.year }]);
-  P(L, "A thread: " + th[0] + ". " + (s.clues >= s.need ? "" : (s.need - s.clues) + " more and you will have it."), "g");
+  P(L, "You have found " + th[0] + "." + (s.clues >= s.need ? "" : " You need " + (s.need - s.clues) + " more to be able to prove it."), "g");
   secretCheck(c, L, s);
 }
 
@@ -504,30 +512,30 @@ export function secretPublish(c, L, s, leaked) {
   const x = chronById(c, s.entry);
   if (x) x.revealed = c.year;
   const home = s.vid === c.village;
-  chron(c, { cat: "villages", cause: s.entry, big: true, line: leaked ? null : c.name, txt: "THE TRUTH COMES OUT" + (leaked ? "" : ", through " + c.name) + ": " + s.truth + ". The world had been told " + s.cover + "." });
-  newsItem(c, "THE TRUTH COMES OUT: " + cap(s.truth) + ". For " + (c.year - s.y) + " years the official account was that " + s.cover + ".", "THE COURTS", true);
+  chron(c, { cat: "villages", cause: s.entry, big: true, line: leaked ? null : c.name, txt: (leaked ? "It has come out that " : c.name + " has proved that ") + s.truth + ". Until now everybody had been told that " + s.cover + "." });
+  newsItem(c, cap(s.truth) + ". For " + (c.year - s.y) + " years everybody had been told that " + s.cover + ".", "THE COURTS", true);
   const W = c.world; if (W && W.stability) W.stability[s.vid] = cl((W.stability[s.vid] || 50) - 8);
   const mv = movementStart(c, "reform", s.vid, s.entry); if (mv) mv.str = cl(mv.str + 20);
   if (!leaked) {
-    if (home) { c.standing = cl(c.standing - 8); addTitle(c, "The one who said it out loud"); } else c.standing = cl(c.standing + 5);
+    if (home) { c.standing = cl(c.standing - 8); addTitle(c, "The one who told the truth"); } else c.standing = cl(c.standing + 5);
     if (c.career && c.career.id === "journalist") c.career.xp = (c.career.xp || 0) + 2;
-    momentOf(c, "THE TRUTH COMES OUT", cap(s.truth) + ".", "gold");
-    P(L, home ? "You published it. Your own village's secret, in your own name. Some people will never look at you the same way. Some people will finally look at you." : "You published it. " + vName2(s.vid) + " is furious. Everybody else is reading.", "e");
-  } else if (L && s.keptBy === c.name) P(L, "The secret you were sitting on got out without you. " + cap(s.truth) + ". Somebody else had it too.", "b");
+    momentOf(c, "The truth is out", cap(s.truth) + ".", "gold");
+    P(L, home ? "You have published a secret of your own village, under your own name. Some people in the village no longer greet you, and others thank you for it." : "You have published it. " + vName2(s.vid) + " is furious, and in every other village people are reading it.", "e");
+  } else if (L && s.keptBy === c.name) P(L, "The secret that you had kept has come out: " + s.truth + ". Somebody else knew it as well.", "b");
 }
 
 
 /* ---- disasters: the world is not only people ---- */
 export const DISASTERS = [
-  { id: "famine", n: "Famine", w: 3, fx: (Ld) => { Ld.pop = Math.max(10, Ld.pop - rr(2, 6)); Ld.prosper = cl(Ld.prosper - rr(8, 14)); Ld.shortage = "rice"; Ld.price = Math.min(260, Ld.price + 25); }, t: (l) => "Famine in the " + l + ". The granaries were empty by midwinter.", chain: "hunger" },
-  { id: "crop", n: "Crop failure", w: 3, fx: (Ld) => { Ld.prosper = cl(Ld.prosper - rr(5, 9)); Ld.price = Math.min(260, Ld.price + 14); }, t: (l) => "Blight takes the harvest across the " + l + ".", chain: "hunger" },
-  { id: "plague", n: "Plague", w: 2, fx: (Ld) => { Ld.pop = Math.max(10, Ld.pop - rr(3, 8)); Ld.prosper = cl(Ld.prosper - rr(5, 10)); Ld.shortage = "medicine"; }, t: (l) => "A fever is moving through the " + l + ". Medic-nin are working in shifts nobody could survive twice." },
-  { id: "quake", n: "Earthquake", w: 2, fx: (Ld) => { Ld.prosper = cl(Ld.prosper - rr(6, 12)); Ld.rebuild = Math.max(Ld.rebuild || 0, rr(2, 5)); }, t: (l) => "An earthquake in the " + l + " brings down half a town and a stretch of the old wall." },
-  { id: "flood", n: "Flood", w: 2, fx: (Ld) => { Ld.prosper = cl(Ld.prosper - rr(5, 10)); Ld.rebuild = Math.max(Ld.rebuild || 0, rr(1, 3)); Ld.displaced = (Ld.displaced || 0) + rr(1, 4); }, t: (l) => "The rivers of the " + l + " break their banks. Whole villages are on the rooftops." },
-  { id: "eruption", n: "Eruption", w: 1, fx: (Ld) => { Ld.pop = Math.max(10, Ld.pop - rr(1, 3)); Ld.prosper = cl(Ld.prosper - rr(8, 14)); Ld.rebuild = Math.max(Ld.rebuild || 0, rr(3, 6)); }, t: (l) => "A mountain in the " + l + " wakes up. Ash falls for nine days." },
-  { id: "fire", n: "Great fire", w: 2, fx: (Ld) => { Ld.prosper = cl(Ld.prosper - rr(4, 9)); Ld.rebuild = Math.max(Ld.rebuild || 0, rr(1, 3)); }, t: (l) => "A fire starts in a market in the " + l + " and does not stop for three days." },
-  { id: "beast", n: "Beast attack", w: 1, fx: (Ld) => { Ld.pop = Math.max(10, Ld.pop - rr(1, 4)); Ld.prosper = cl(Ld.prosper - rr(6, 12)); Ld.rebuild = Math.max(Ld.rebuild || 0, rr(2, 4)); }, t: (l) => "Something enormous came out of the forest in the " + l + " and walked through two towns before anybody could stop it." },
-  { id: "chakra", n: "Chakra phenomenon", w: 1, fx: (Ld) => { Ld.prosper = cl(Ld.prosper - rr(1, 4)); }, t: (l) => "The sky over the " + l + " turned green for three nights. Sensor-nin could not sleep. Some of the children still cannot." },
+  { id: "famine", n: "Famine", w: 3, fx: (Ld) => { Ld.pop = Math.max(10, Ld.pop - rr(2, 6)); Ld.prosper = cl(Ld.prosper - rr(8, 14)); Ld.shortage = "rice"; Ld.price = Math.min(260, Ld.price + 25); }, t: (l) => "There was a famine in the " + l + ". The granaries were empty by midwinter.", chain: "hunger" },
+  { id: "crop", n: "Crop failure", w: 3, fx: (Ld) => { Ld.prosper = cl(Ld.prosper - rr(5, 9)); Ld.price = Math.min(260, Ld.price + 14); }, t: (l) => "A plant disease destroyed the harvest in the " + l + ".", chain: "hunger" },
+  { id: "plague", n: "Plague", w: 2, fx: (Ld) => { Ld.pop = Math.max(10, Ld.pop - rr(3, 8)); Ld.prosper = cl(Ld.prosper - rr(5, 10)); Ld.shortage = "medicine"; }, t: (l) => "A fever went through the " + l + ". Medics worked day and night, and some of them fell ill as well." },
+  { id: "quake", n: "Earthquake", w: 2, fx: (Ld) => { Ld.prosper = cl(Ld.prosper - rr(6, 12)); Ld.rebuild = Math.max(Ld.rebuild || 0, rr(2, 5)); }, t: (l) => "An earthquake in the " + l + " destroyed half a town." },
+  { id: "flood", n: "Flood", w: 2, fx: (Ld) => { Ld.prosper = cl(Ld.prosper - rr(5, 10)); Ld.rebuild = Math.max(Ld.rebuild || 0, rr(1, 3)); Ld.displaced = (Ld.displaced || 0) + rr(1, 4); }, t: (l) => "The rivers of the " + l + " flooded, and people waited on their roofs for boats." },
+  { id: "eruption", n: "Eruption", w: 1, fx: (Ld) => { Ld.pop = Math.max(10, Ld.pop - rr(1, 3)); Ld.prosper = cl(Ld.prosper - rr(8, 14)); Ld.rebuild = Math.max(Ld.rebuild || 0, rr(3, 6)); }, t: (l) => "A mountain in the " + l + " erupted. Ash fell for nine days." },
+  { id: "fire", n: "Great fire", w: 2, fx: (Ld) => { Ld.prosper = cl(Ld.prosper - rr(4, 9)); Ld.rebuild = Math.max(Ld.rebuild || 0, rr(1, 3)); }, t: (l) => "A fire began in a market in the " + l + " and burned for three days." },
+  { id: "beast", n: "Beast attack", w: 1, fx: (Ld) => { Ld.pop = Math.max(10, Ld.pop - rr(1, 4)); Ld.prosper = cl(Ld.prosper - rr(6, 12)); Ld.rebuild = Math.max(Ld.rebuild || 0, rr(2, 4)); }, t: (l) => "A giant animal came out of the forest in the " + l + " and walked through two towns before anybody could stop it." },
+  { id: "chakra", n: "Chakra phenomenon", w: 1, fx: (Ld) => { Ld.prosper = cl(Ld.prosper - rr(1, 4)); }, t: (l) => "The sky over the " + l + " turned green for three nights. Sensors could not sleep, and nobody has found out what it was." },
 ];
 
 export function disasterTick(c, L) {
@@ -545,9 +553,9 @@ export function disasterTick(c, L) {
   if (W.disasters.length > 40) W.disasters.shift();
   dz.root = chron(c, { cat: "villages", big: true, txt: D.t(v.land) });
   newsItem(c, D.t(v.land), "THE ROAD");
-  if (D.chain && roll(55)) chainStart(c, D.chain, { vid: v.id, what: D.n.toLowerCase(), season: pick(["Winter", "Long", "Grey", "Hungry", "Salt", "Ash"]) }, dz.root);
+  if (D.chain && roll(55)) chainStart(c, D.chain, { vid: v.id, what: D.n.toLowerCase(), season: pick((() => { const all = ["Winter", "Long", "Gray", "Hungry", "Salt", "Ash", "Dry", "Bitter"], used = (c.chains || []).filter((x) => x.kind === D.chain).slice(-6).map((x) => (x.data || {}).season), free = all.filter((q) => !used.includes(q)); return free.length ? free : all; })()) }, dz.root);
   if (v.id === c.village && !c.rogue && c.age >= 14) {
-    momentOf(c, D.n.toUpperCase(), D.t(v.land), "blood");
+    momentOf(c, D.n, D.t(v.land), "blood");
     if (!c.dilemma) { c.dilemma = "disaster"; c.dilemmaCtx = { i: W.disasters.length - 1 }; }
   }
 }
@@ -558,25 +566,26 @@ export function disasterRelief(c, L, i, how) {
   if (how === "lead") {
     c.health = cl(c.health - rr(2, 8)); c.standing = cl(c.standing + 6); dz.relief += 2; if (Ld) Ld.prosper = cl(Ld.prosper + 5);
     chron(c, { cat: "villages", cause: dz.root, line: c.name, txt: c.name + " leads the relief in the " + landOf(dz.vid) + " after the " + dz.n.toLowerCase() + "." });
-    P(L, "You led it. Digging, carrying, sleeping in your clothes. People will remember whose face they saw first.", "e");
+    P(L, "You led the relief for a season, and dug people out with your own hands. They remember your face.", "e");
   } else if (how === "give") {
     const g = Math.min(c.ryo, 150000); c.ryo -= g; c.standing = cl(c.standing + (g >= 100000 ? 4 : 2)); dz.relief += 1; if (Ld) Ld.prosper = cl(Ld.prosper + Math.round(g / 50000));
-    P(L, "You gave " + money(g) + " to the relief. It was spent on rice and roofs, which is what money is for.", "g");
+    P(L, "You gave " + money(g) + " to the relief. It was spent on rice and new roofs.", "g");
   } else if (how === "help") {
     c.standing = cl(c.standing + 3); dz.relief += 1; if (Ld) Ld.prosper = cl(Ld.prosper + 3);
-    P(L, "You spent a season helping in the " + landOf(dz.vid) + " after the " + dz.n.toLowerCase() + ". It did not make the papers. It did not need to.", "g");
-  } else { c.standing = cl(c.standing - 2); P(L, "You kept taking missions, although you were not well enough for it.", "n"); }
+    P(L, "You spent a season helping in the " + landOf(dz.vid) + " after the " + dz.n.toLowerCase() + ". The people you dug out know your name.", "g");
+  } else { c.standing = cl(c.standing - 2); P(L, "You left the relief to others, and went on with your missions.", "n"); }
 }
 
 
 /* ---- political movements ---- */
+const lowerThe = (n) => String(n).replace(/^The /, "the "), sayMove = (m, t) => t.replace("{V}", vName2(m.vid));
 export const MOVEMENT_KINDS = {
-  antiwar: { n: ["The White Lantern", "The Mothers of the Front", "The Unsent"], goal: "End the war", win: "The council opens talks", lose: "The marches are broken up" },
-  open: { n: ["The Open Gate League", "The Crossing Committee", "Roof for All"], goal: "Let the refugees in", win: "The crossings reopen", lose: "The league is banned" },
-  closed: { n: ["The Closed Gate", "The Walls First Society"], goal: "Keep the refugees out", win: "The border is sealed", lose: "The society splits over its own leader" },
-  reform: { n: ["The Charter Reform", "The Clean Hands Movement", "The Open Archive"], goal: "Open the council's records", win: "The council publishes its records", lose: "The reformers are quietly reassigned to border posts" },
-  academy: { n: ["The Children's Petition", "The Twelve-Year League"], goal: "Raise the Academy age", win: "No child graduates before twelve", lose: "The petition is filed and forgotten" },
-  civil: { n: ["The Civil Council", "The Lamplighters' Union"], goal: "Give civilians a vote", win: "A civilian council is seated beside the shinobi one", lose: "The union's leaders are arrested for sedition" },
+  antiwar: { n: ["The White Lantern", "The Mothers of the Front", "The Unsent"], goal: "End the war", win: "The council of {V} has begun to negotiate", lose: "The council of {V} has forbidden the marches" },
+  open: { n: ["The Open Gate League", "The Crossing Committee", "Roof for All"], goal: "Let the refugees in", win: "The border of {V} is open again", lose: "The council of {V} has forbidden the group" },
+  closed: { n: ["The Closed Gate", "The Walls First Society"], goal: "Keep the refugees out", win: "The border of {V} is closed to people who have fled", lose: "The members have quarreled, and the group in {V} does not exist anymore" },
+  reform: { n: ["The Charter Reform", "The Clean Hands Movement", "The Open Archive"], goal: "Open the council's records", win: "The council of {V} publishes its records now", lose: "The council of {V} has sent the members to the border" },
+  academy: { n: ["The Children's Petition", "The Twelve-Year League"], goal: "Raise the graduation age to twelve", win: "No child in {V} graduates before twelve anymore", lose: "The council of {V} did not even discuss it" },
+  civil: { n: ["The Civil Council", "The Lamplighters' Union"], goal: "Give civilians a vote", win: "The civilians of {V} have a council of their own now", lose: "The leaders have been arrested in {V}" },
 };
 
 export function movementStart(c, kind, vid, cause) {
@@ -587,7 +596,7 @@ export function movementStart(c, kind, vid, cause) {
   if (W.movements.filter((m) => !m.done).length >= 6) return null;
   const K = MOVEMENT_KINDS[kind]; if (!K) return null;
   const m = { id: (W.mvNo = (W.mvNo || 0) + 1), kind, vid, n: pick(K.n), goal: K.goal, str: rr(18, 35), founded: c.year, leader: freshName(c, null), done: null, outcome: null, you: 0 };
-  m.root = chron(c, { cat: "villages", cause: cause || null, txt: m.n + " is founded in " + vName2(vid) + ". It wants one thing: " + K.goal.toLowerCase() + "." });
+  m.root = chron(c, { cat: "villages", cause: cause || null, txt: m.leader + " has founded " + lowerThe(m.n) + " in " + vName2(vid) + ". The group wants to " + K.goal.charAt(0).toLowerCase() + K.goal.slice(1) + "." });
   W.movements.push(m);
   return m;
 }
@@ -602,7 +611,7 @@ export function movementTick(c, L) {
     if (hosting && roll(6)) movementStart(c, roll(50) ? "open" : "closed", v.id);
     const Ld = W.lands[v.id];
     if (Ld && Ld.prosper < 35 && roll(5)) movementStart(c, "civil", v.id);
-    if (roll(1)) movementStart(c, "academy", v.id);
+    if (gradAge(c, v.id) < 12 && !atWarWith(c, v.id).length && roll(3)) movementStart(c, "academy", v.id);
   });
   W.movements.forEach((m) => {
     if (m.done) return;
@@ -611,19 +620,20 @@ export function movementTick(c, L) {
     if (m.kind === "antiwar") d += atWarWith(c, m.vid).length ? 3 : -6;
     if (m.kind === "open" || m.kind === "closed") d += (W.refugees || []).some((r) => r.to === m.vid && !r.settled) ? 2 : -4;
     if (m.kind === "civil") d += ((W.lands[m.vid] || {}).prosper || 50) < 40 ? 3 : -2;
+    if (m.kind === "academy") { const a = gradAge(c, m.vid); if (a >= 12) { m.done = c.year; m.outcome = "won"; chron(c, { cat: "villages", cause: m.root, txt: m.n + " of " + vName2(m.vid) + " is over. Nobody graduates there before twelve anymore." }); return; } d += (12 - a) + (atWarWith(c, m.vid).length ? -4 : 1); }
     m.str = Math.max(0, Math.min(100, m.str + d));
     if (m.str >= 100) {
       m.done = c.year; m.outcome = "won";
-      chron(c, { cat: "villages", cause: m.root, big: true, line: m.you > 0 ? c.name : null, txt: m.n + " wins in " + vName2(m.vid) + ": " + K.win.toLowerCase() + "." });
-      kageDecide(c, m.vid, "compromised", "gave " + m.n + " what it wanted: " + K.win.toLowerCase());
-      newsItem(c, m.n + " has won. " + K.win + " in " + vName2(m.vid) + ".", "THE VILLAGES", true);
+      chron(c, { cat: "villages", cause: m.root, big: true, line: m.you > 0 ? c.name : null, txt: sayMove(m, K.win) + ". That is what " + lowerThe(m.n) + " had asked for." });
+      kageDecide(c, m.vid, "compromised", "agreed to what " + lowerThe(m.n) + " wanted");
+      newsItem(c, sayMove(m, K.win) + ". That is what " + lowerThe(m.n) + " had asked for.", "THE VILLAGES", true); if (m.kind === "academy" && gradAge(c, m.vid) < 12) setGradLaw(c, L || [], m.vid, 12, m.n, "the parents had asked for it");
       if (m.kind === "antiwar") (W.wars || []).forEach((w) => { if (w.years > 0 && (w.a === m.vid || w.b === m.vid) && !(c.war && [w.a, w.b].includes(c.village))) w.years = 1; });
       if (m.kind === "open") (W.refugees || []).forEach((r) => { if (r.to === m.vid && !r.settled) r.settled = c.year; });
       if (m.kind === "civil" || m.kind === "reform") { if (W.stability) W.stability[m.vid] = cl((W.stability[m.vid] || 50) + 6); if (W.lands[m.vid]) W.lands[m.vid].prosper = cl(W.lands[m.vid].prosper + 4); }
-      if (m.vid === c.village) momentOf(c, "THE MOVEMENT WINS", m.n + ": " + K.win.toLowerCase() + ".", "good");
+      if (m.vid === c.village) momentOf(c, m.n, sayMove(m, K.win) + ".", "good");
     } else if (m.str <= 0) {
       m.done = c.year; m.outcome = "lost";
-      chron(c, { cat: "villages", cause: m.root, line: m.you < 0 ? c.name : null, txt: m.n + " is finished in " + vName2(m.vid) + ": " + K.lose.toLowerCase() + "." });
+      chron(c, { cat: "villages", cause: m.root, line: m.you < 0 ? c.name : null, txt: sayMove(m, K.lose) + ". " + m.n + " wanted to " + K.goal.charAt(0).toLowerCase() + K.goal.slice(1) + "." });
       kageDecide(c, m.vid, "rejected", "refused " + m.n);
     }
   });
@@ -634,23 +644,23 @@ export function movementBack(c, L, id, dir) {
   const W = c.world || {}; const m = (W.movements || []).find((x) => x.id === id && !x.done); if (!m) return;
   const loud = c.rank >= 6 ? 30 : c.rank >= 4 ? 18 : 10;
   m.str = Math.max(0, Math.min(100, m.str + dir * loud)); m.you += dir;
-  remember(c, m.leader, dir > 0 ? "You spoke for our cause when it was not safe to" : "You spoke against our cause", dir > 0 ? 4 : -4);
+  remember(c, m.leader, dir > 0 ? "You spoke for us when others were afraid to" : "You spoke against us", dir > 0 ? 4 : -4);
   const home = m.vid === c.village;
   const brave = ["reform", "civil", "antiwar"].includes(m.kind) && home;
-  if (dir > 0) { c.standing = cl(c.standing + (brave ? -3 : 2)); c.stats.cha = cl(c.stats.cha + 1); P(L, "You spoke for " + m.n + " in public. " + (brave ? "The Kage's office noted your name." : "People listened."), "g"); }
-  else { c.standing = cl(c.standing + (brave ? 3 : -1)); P(L, "You spoke against " + m.n + ". " + (brave ? "The Kage's office was grateful. The crowd was not." : "Some people will not forget it."), "n"); }
-  chron(c, { cat: "villages", cause: m.root, line: c.name, txt: c.name + " speaks " + (dir > 0 ? "for" : "against") + " " + m.n + " in " + vName2(m.vid) + "." });
+  if (dir > 0) { c.standing = cl(c.standing + (brave ? -3 : 2)); c.stats.int = cl(c.stats.int + 1); P(L, "You spoke for " + m.n + " in public. " + (brave ? "Somebody from the Kage's office stood in the back and wrote down your name." : "More people came than the hall could hold."), "g"); }
+  else { c.standing = cl(c.standing + (brave ? 3 : -1)); P(L, "You spoke against " + m.n + ". " + (brave ? "The Kage's office thanked you for it, and somebody threw a radish at you." : "Its members shouted at you until you had finished."), "n"); }
+  chron(c, { cat: "villages", cause: m.root, line: c.name, txt: c.name + " has spoken " + (dir > 0 ? "for" : "against") + " " + m.n + " in " + vName2(m.vid) + "." });
 }
 
 
-/* ---- organisations: doctrine, splits, mergers, collapse, founders ---- */
+/* ---- organizations: doctrine, splits, mergers, collapse, founders ---- */
 export const ORG_DOCTRINES = {
-  samurai: "Neutrality is a weapon if you hold it long enough", guild: "Trade outlasts every war", stations: "A head is a head", medics: "Whoever is bleeding",
-  monks: "Sanctuary for anybody who asks", mercs: "Stay bought", syndicate: "Everybody pays somebody", seals: "The craft survives the clan", network: "Everything is for sale, once",
-  root: "The village, whatever it costs the village",
+  samurai: "We take no side", guild: "Trade goes on, even in a war", stations: "We pay for every head on the list", medics: "We treat everybody who is wounded",
+  monks: "Whoever asks for shelter gets it", mercs: "We never change sides once we are paid", syndicate: "Everybody has to pay", seals: "The art of sealing must not die out", network: "We sell what we know, but only once",
+  root: "The village comes before the people in it",
 };
 
-export const DOCTRINE_POOL = ["Nobody gets left in the field", "The founder was right about everything", "Profit, then principle", "Vengeance for the burned village", "Answer to no village", "Take back what was taken"];
+export const DOCTRINE_POOL = ["We leave nobody behind", "We do what the founder wrote down", "Whoever pays, decides", "Revenge for our burned village", "No village gives us orders", "We take back what was taken from us"];
 
 export const SPLIT_WORDS = ["Reformed", "Free", "Old", "True", "Black", "Second"];
 
@@ -658,16 +668,16 @@ export function orgLifeTick(c, L) {
   const live = (c.orgs || []).filter((o) => !o.gone);
   live.forEach((o) => {
     if (!o.doctrine) o.doctrine = ORG_DOCTRINES[o.id] || pick(DOCTRINE_POOL);
-    if (!o.founder) o.founder = o.leaderId && NAMED[o.leaderId] ? NAMED[o.leaderId].name : freshName(c, null);
+    if (!o.founder) o.founder = o.leaderId && NAMED[o.leaderId] && lives(c, o.leaderId) ? NAMED[o.leaderId].name : freshName(c, null);
     const age = c.year - (o.founded || c.year);
     [50, 100, 150].forEach((k) => {
-      if (age === k) chron(c, { cat: "villages", txt: o.n + " marks " + k + " years. Its founder, " + o.founder + ", " + pick(["is still quoted at every initiation", "is painted on the wall of the main hall, badly", "would not recognise it, its members admit", "wrote the rule it still breaks most often"]) + "." });
+      if (age === k) chron(c, { cat: "villages", txt: o.n + (many(o.n) ? " were" : " was") + " founded " + k + " years ago by " + o.founder + ". " + (many(o.n) ? "They have " : "It has ") + Math.max(1, Math.round(o.members || 1)).toLocaleString("en-US") + " members today." });
     });
     /* collapse */
-    if ((o.str <= 8 || o.members < 20) && o.id !== "samurai") {
+    if ((o.str <= 8 || o.members < (o.own ? 3 : 20)) && o.id !== "samurai") {
       o.gone = c.year;
-      chron(c, { cat: "villages", big: true, txt: o.n + " collapses after " + age + " years. " + pick(["The last members sold the hall.", "Nobody came to the final meeting.", "Its debts outlived it."]) });
-      if (c.org && c.org.id === o.id) { c.org = null; if (L) P(L, o.n + " has collapsed. You are a member of nothing.", "b"); }
+      chron(c, { cat: "villages", big: true, txt: o.n + (many(o.n) ? " do" : " does") + " not exist anymore, " + (age > 1 ? age + " years after the founding. " : "a year after the founding. ") + (o.members < 20 ? "Only " + Math.max(1, Math.round(o.members)) + " members were left." : "It could not pay its members any longer.") });
+      if (c.org && c.org.id === o.id) { c.org = null; if (L) P(L, o.n + " does not exist anymore, and so you are not a member of a group now.", "b"); }
     }
   });
   /* splits */
@@ -682,9 +692,9 @@ export function orgLifeTick(c, L) {
       nw.founder = nw.leader;
       o.members = Math.round(o.members * 0.6); o.str = cl(o.str - 8);
       c.orgs.push(nw);
-      const root = chron(c, { cat: "villages", big: true, txt: o.n + " splits. " + nw.leader + " walks out with four in ten of its members and founds " + n + ", under a new doctrine: \"" + nw.doctrine + ".\"" });
+      const root = chron(c, { cat: "villages", big: true, txt: nw.leader + " has left " + o.n + " with four out of ten members and founded " + n + ". They had quarreled about what the group is for. The new one says: “" + nw.doctrine + ".”" });
       chainStart(c, "schism", { org: o.n, split: n }, root);
-      if (c.org && c.org.id === o.id && L) P(L, o.n + " has split. Four in ten of the people you worked beside have walked out to join " + n + ".", "b");
+      if (c.org && c.org.id === o.id && L) P(L, o.n + " has split. Four out of ten of the people you worked with have gone to " + n + ".", "b");
     }
   }
   /* mergers */
@@ -694,8 +704,8 @@ export function orgLifeTick(c, L) {
     if (b) {
       const win = a.members >= b.members ? a : b, lose = win === a ? b : a;
       lose.gone = c.year; win.members = Math.min(900, win.members + lose.members); win.str = cl(win.str + 8);
-      chron(c, { cat: "villages", big: true, txt: win.n + " absorbs " + lose.n + ". The merger was signed in a teahouse and nobody from " + lose.n + " kept their title." });
-      if (c.org && c.org.id === lose.id) { c.org = { ...c.org, id: win.id }; if (L) P(L, lose.n + " has merged into " + win.n + ". You work for them now.", "n"); }
+      chron(c, { cat: "villages", big: true, txt: lose.n + " had become too weak to go on alone, and has joined " + win.n + "." });
+      if (c.org && c.org.id === lose.id) { c.org = { ...c.org, id: win.id }; if (L) P(L, lose.n + " has joined " + win.n + ", and so you work for " + win.n + " now.", "n"); }
     }
   }
 }
@@ -703,10 +713,10 @@ export function orgLifeTick(c, L) {
 
 /* ---- the Iron Scales, as a constitution that can crack ---- */
 export const IRON_CRISES = [
-  { k: "defy", n: (v) => "The " + vName2(v).replace(/^The /, "") + " Defiance", t: (v) => vName2(v) + " announces that it no longer recognises rulings of the Iron Scales it did not agree to." },
-  { k: "charter", n: (v) => "The Charter Question", t: (v) => vName2(v) + " demands the Charter of Tetsu be rewritten before it will send another case." },
-  { k: "army", n: () => "The Question of the Army", t: () => "The samurai of Iron split over whether the Scales should have an army of their own to enforce its rulings." },
-  { k: "chair", n: () => "The Two Chairs", t: () => "A second claimant appears at Tetsu, saying the sixth chair was filled improperly and belongs to them." },
+  { k: "defy", n: (v) => "The " + vName2(v).replace(/^The /, "") + " Defiance", t: (v) => vName2(v) + " says that it will only accept judgments of the Iron Scales that it has agreed to." },
+  { k: "charter", n: (v) => "The Charter Question", t: (v) => vName2(v) + " wants the Charter of Tetsu to be changed, and will not send any more cases until then." },
+  { k: "army", n: () => "The Question of the Army", t: () => "Half of the samurai of the Land of Iron want the court to have an army, so that its judgments are carried out. The other half say that the land would no longer be neutral." },
+  { k: "chair", n: () => "The Two Chairs", t: () => "A second judge has come to Tetsu, and says that the election of the Arbiter was not valid." },
 ];
 
 export function ironCrisisTick(c, L) {
@@ -717,9 +727,9 @@ export function ironCrisisTick(c, L) {
   const K = pick(IRON_CRISES);
   const v = pick(ironNations(c));
   const prev = I.memory.filter((m) => m.k === K.k).slice(-1)[0];
-  I.crisis = { k: K.k, vid: v, n: K.n(v) + " of " + c.year, y: c.year, prev: prev ? prev.n : null };
-  I.crisis.root = chron(c, { cat: "courts", big: true, txt: "A CONSTITUTIONAL CRISIS AT TETSU. " + K.t(v) + (prev ? " The court remembers " + prev.n + ", and how it ended." : "") });
-  if (K.k === "defy" || K.k === "charter") kageDecide(c, v, "rejected", K.k === "defy" ? "refused to recognise the Iron Scales" : "demanded the Charter of Tetsu be rewritten");
+  I.crisis = { k: K.k, vid: v, n: K.n(v) + " of " + c.year, d: K.t(v), y: c.year, prev: prev ? prev.n : null };
+  I.crisis.root = chron(c, { cat: "courts", big: true, txt: K.t(v) + (prev ? " It is the same quarrel as in " + prev.y + "." : "") });
+  if (K.k === "defy" || K.k === "charter") kageDecide(c, v, "rejected", K.k === "defy" ? "refused to accept the judgments of the Iron Scales" : "demanded that the Charter of Tetsu be changed");
   if (I.seated && !c.dilemma) { c.dilemma = "ironcrisis"; c.dilemmaCtx = {}; }
   else if (!I.seated) ironCrisisResolve(c, L, pick(["firm", "bend", "convene"]), true);
 }
@@ -734,12 +744,12 @@ export function ironCrisisResolve(c, L, how, auto) {
   I.legit = cl((I.legit || 50) + delta);
   if (how === "bend") I.authority = cl((I.authority || 50) - 4);
   if (how === "firm" && held) I.authority = cl((I.authority || 50) + 6);
-  const word = how === "firm" ? "the court stood firm" : how === "bend" ? "the court gave ground" : "a convention of all five nations was called";
+  const word = how === "firm" ? "The court did not give way" : how === "bend" ? "The court gave way a little" : "The court called all five nations together";
   I.memory.push({ k: k.k, n: k.n, y: k.y, how, held, by: auto ? "Tetsu" : c.name });
   if (I.memory.length > 20) I.memory.shift();
-  chron(c, { cat: "courts", cause: k.root, big: true, line: auto ? null : c.name, txt: k.n + " ends: " + word + ", and " + (held ? "it held" : "it did not hold") + "." + (prev ? " Everybody at Tetsu remembered " + prev.n + "." : "") });
-  if (!auto && L) P(L, held ? "It held. " + k.n + " will be cited by whoever sits in your chair next, and they will be grateful." : "It did not hold. " + k.n + " is going into the record as a lesson, and you are the example in it.", held ? "e" : "b");
-  if (!auto) momentOf(c, k.n.toUpperCase(), held ? "The Scales hold." : "The Scales bend.", held ? "gold" : "blood");
+  chron(c, { cat: "courts", cause: k.root, big: true, line: auto ? null : c.name, txt: word + " in the quarrel that is called " + k.n + ", and " + (held ? "the nations accepted it" : "the nations did not accept it") + "." });
+  if (!auto && L) P(L, word + ", and " + (held ? "the villages have accepted it. More people think now that the court is fair." : "the villages have not accepted it. Fewer people think now that the court is fair."), held ? "e" : "b");
+  if (!auto) momentOf(c, k.n, held ? "The nations have accepted what you decided." : "The nations have not accepted what you decided.", held ? "gold" : "blood");
   I.crisis = null;
 }
 
@@ -754,7 +764,7 @@ export function collisionTick(c, L) {
   /* a fugitive and the price of bread */
   if (c.rogue && landAt(c, c.village) && landAt(c, c.village).price > 130 && roll(25) && once("fugbread", 6)) {
     c.infamy = cl((c.infamy || 0) + 3); c.ryo += 60000;
-    if (L) P(L, "Bread in " + vName2(c.village) + " costs what a mission used to pay. Smugglers need someone the border guards are afraid of. You took the work, and your page in the Bingo Book got a new line.", "n");
+    if (L) P(L, "Rice has become so expensive in " + vName2(c.village) + " that people smuggle it across the border. The smugglers paid you " + money(60000) + " to come with them, because the guards are afraid of you. It has been added to your page in the Bingo Book.", "n");
   }
   /* your student and somebody's empty seat */
   (c.crises || []).forEach((k) => {
@@ -763,20 +773,20 @@ export function collisionTick(c, L) {
     if (!st) return;
     k.student = st.name;
     st.path = (st.path || []).concat([{ y: c.year, t: "was put forward for the seat of " + vName2(k.vid) }]);
-    chron(c, { cat: "villages", cause: k.root, line: st.teacher || c.name, txt: st.name + ", a student of " + (st.teacher || c.name) + ", is put forward as a compromise candidate for the seat of " + vName2(k.vid) + "." });
-    if (L) P(L, st.name + ", whom " + (st.teacher && st.teacher !== c.name ? "your " + (relOf(c, st.teacher) || "family") + " taught" : "you taught") + ", has been put forward for the seat of " + vName2(k.vid) + ". Everyone wants to know whose side you are on.", "e");
+    chron(c, { cat: "villages", cause: k.root, line: st.teacher || c.name, txt: st.name + ", a student of " + (st.teacher || c.name) + ", has been put forward as another candidate for the seat of " + vName2(k.vid) + "." });
+    if (L) P(L, st.name + ", whom " + (st.teacher && st.teacher !== c.name ? "your " + (relOf(c, st.teacher) || "family") + " taught" : "you taught") + ", has been put forward for the seat of " + vName2(k.vid) + ", and asks whether you would speak for them.", "e");
   });
   /* the court and the people on the roads */
   const I = c.iron;
   if (I && I.seated && (W.refugees || []).some((r) => !r.settled) && roll(14) && once("ironref", 6) && typeof buildIronCase === "function") {
-    try { const k = buildIronCase(c, { kind: "refugee" }); if (k) { I.docket.push(k); if (L) P(L, "The camps have reached the court. A case about the people on the roads is on your docket.", "n"); } } catch (e) { /* the docket can wait a year */ }
+    try { const k = buildIronCase(c, { kind: "refugee" }); if (k) { I.docket.push(k); if (L) P(L, "A case about the refugees has come before the court. You will have to decide it.", "n"); } } catch (e) { /* the docket can wait a year */ }
   }
   /* Akatsuki inside the mercenaries */
   const mercs = (c.orgs || []).find((o) => o.id === "mercs" && !o.gone);
-  if (c.era === "naruto" && mercs && !mercs.infiltrated && roll(6)) {
+  if (akaIsThere(c) && mercs && !mercs.infiltrated && roll(6)) {
     mercs.infiltrated = c.year;
-    chron(c, { cat: "outlaws", txt: "Akatsuki agents are inside " + mercs.n + ". Nobody outside the organisation knows yet." });
-    rumour(c, "Somebody inside " + mercs.n + " is taking orders from a man in a cloak with red clouds.", "classified");
+    chron(c, { cat: "outlaws", txt: "One of the captains of " + mercs.n + " takes orders from the Akatsuki. Nobody else knows it yet." });
+    rumor(c, "A captain of " + mercs.n + " has been seen with a man in a black cloak with a red dawn on it.", "classified");
     if (c.org && c.org.id === "mercs" && !c.dilemma) { c.dilemma = "infiltration"; c.dilemmaCtx = {}; }
   }
   /* the family name in the Bingo Book */
@@ -784,46 +794,10 @@ export function collisionTick(c, L) {
   if (!c.rogue && fam.some((f) => f.tag === "criminal" || f.tag === "akatsuki") && roll(7) && once("fambook", 5)) {
     const f = fam.find((x) => x.tag === "criminal" || x.tag === "akatsuki");
     c.standing = cl(c.standing - 2);
-    if (L) P(L, "Hunter-nin stopped you at the gate with the Bingo Book open at your " + f.rel + "'s page. Under \"known relatives\", somebody has added your name in pencil.", "b");
+    if (L) P(L, "Hunter-nin stopped you at the gate and asked you for two hours where your " + f.rel + " is. Your " + f.rel + " is in the Bingo Book, and your name has been written next to it.", "b");
   }
   /* a body that cannot do the old work */
   if ((c.injuries || []).length >= 2 && c.age >= 25 && !c.career && !c.dilemma && roll(30) && once("injcareer", 30)) { c.dilemma = "injurycareer"; c.dilemmaCtx = {}; }
-}
-
-
-/* ---- cold cases ---- */
-export const REOPEN_LINES = ["A deathbed letter arrives at the Kage's office, addressed to nobody in particular.", "Builders digging a foundation found what should not have been under it.", "Somebody who was a child at the time has come forward.", "A ledger turned up in an estate sale.", "A retired ANBU operative has started talking."];
-
-export const POI_FOR = (o) => /council/.test(o) ? "A councillor who voted against the inquiry" : /Akatsuki/.test(o) ? "A cloaked stranger seen at the gate" : /archivist/.test(o) ? "The archivist on duty" : /merchant/.test(o) ? "A merchant from the east road" : /clan/.test(o) ? "The head of a minor branch family" : /missing|rogue/.test(o) ? "A chunin who never came back from leave" : /twin/.test(o) ? "A woman nobody can place" : "Somebody who was there that night";
-
-export function caseBoard(cs) {
-  if (!cs.poi) cs.poi = cs.options.map((o) => ({ o, n: POI_FOR(o) }));
-  if (!cs.ev) cs.ev = (cs.clues || []).map((t, i) => ({ t, s: "✗", o: cs.ruled[i] || null }));
-  return cs;
-}
-
-export function coldTick(c, L) {
-  (c.cases || []).forEach((cs) => {
-    caseBoard(cs);
-    if (!cs.done && !cs.cold && c.year - (cs.reopened || cs.year) >= 6) {
-      cs.cold = c.year;
-      if (L) P(L, cap(cs.t.toLowerCase()) + " has gone cold. The file is in a box now, and the box is in a basement.", "n");
-    }
-    const closedWrong = cs.done && (cs.how === "bury" || cs.guess !== cs.truth) && !cs.reopened;
-    const since = cs.cold || (closedWrong ? cs.done : null);
-    if (!since || c.year - since < 15 || !roll(4)) return;
-    caseBoard(cs);
-    cs.reopened = c.year; cs.cold = null; cs.done = null; cs.how = null; cs.guess = null;
-    const ri = R(REOPEN_LINES.length);
-    const line = REOPEN_LINES[ri];
-    cs.ev.push({ t: line, s: "?", o: null, src: REOPEN_SRC[ri] });
-    const wrong = cs.options.filter((o) => o !== cs.truth && !cs.ruled.includes(o));
-    if (wrong.length) { const w = pick(wrong); cs.ruled.push(w); cs.ev.push({ t: "The new evidence rules out " + w + ".", s: "✗", o: w, src: REOPEN_SRC[ri] }); }
-    const who = cs.by && cs.by !== c.name ? "your " + (relOf(c, cs.by) || "family") : null;
-    chron(c, { cat: "courts", line: c.name, txt: cs.t + " in " + vName2(cs.where) + ", from " + cs.year + ", is reopened. " + line });
-    if (L) P(L, "A case from " + cs.year + " is open again: " + cs.t.toLowerCase() + ". " + line + (who ? " It was " + who + "'s case." : ""), "e");
-    rumour(c, "The file on " + cs.t.toLowerCase() + " has come up out of the basement.", "suspected");
-  });
 }
 
 
@@ -858,7 +832,7 @@ export function familyHistory(c) {
 
 /* ---- the whole year of it ---- */
 export function v11Tick(c, L) {
-  [landHistTick, chainTick, vendettaTick, agendaTick, studentRivalTick, secretsTick, disasterTick, movementTick, orgLifeTick, ironCrisisTick, collisionTick, coldTick, rumourTick, anniversaryTick].forEach((fn) => safeTick(fn, c, L));
+  [landHistTick, chainTick, vendettaTick, agendaTick, secretsTick, disasterTick, movementTick, orgLifeTick, ironCrisisTick, collisionTick, rumorTick, anniversaryTick].forEach((fn) => safeTick(fn, c, L));
 }
 
 
@@ -868,7 +842,7 @@ export function dossierV11(c, id, out) {
   const a = (c.agendas || {})[id];
   if (a) {
     const A = AGENDAS.find((x) => x.k === a.k);
-    out.agenda = a.done ? { s: "confirmed", t: A.n + (a.ok ? ", and it worked." : ", and it came out.") } : a.known >= 2 ? { s: "confirmed", t: A.n + "." } : a.known ? { s: "suspected", t: "Somebody says they " + A.tell + "." } : { s: "classified", t: "Nothing anybody has written down." };
+    out.agenda = a.done ? { s: "confirmed", t: A.n + (a.ok ? ". It worked." : ". It has come out.") } : a.known >= 2 ? { s: "confirmed", t: A.n + "." } : a.known ? { s: "suspected", t: "People say that " + n.name + " " + A.tell + "." } : { s: "classified", t: "Nobody knows anything about it." };
     out.agendaId = id; out.agendaOpen = !a.done;
   }
   out.record = (c.chron || []).filter((x) => { const s = subjOf(c, x); return s.p.includes(n.name); }).sort((x, y) => y.y - x.y).slice(0, 12);
@@ -900,16 +874,16 @@ export function watchWorld(c0, years) {
       k.age += 1;
       const vn = villageExists(c, c.village) ? vName2(c.village) : "the village";
       const note = (t) => chron(c, { cat: "villages", txt: t, src: "One way it could go" });
-      if (k.age >= (k.span || 80) && roll(35)) { k.dead = true; note(k.name + " dies at " + k.age + "."); return; }
-      if (k.age === 12) note(k.name + " graduates from the Academy in " + vn + ".");
-      if (!k.wChunin && k.age >= 15 && k.age <= 19 && roll(30)) { k.wChunin = 1; note(k.name + " makes chunin."); }
-      if (k.wChunin && !k.wJonin && k.age >= 20 && k.age <= 32 && roll(14)) { k.wJonin = 1; note(k.name + " is made jonin of " + vn + "."); }
-      if (!k.wWed && k.age >= 24 && roll(7)) { k.wWed = 1; note(k.name + " marries."); }
-      if (k.wJonin && !k.wSeat && k.age >= 34 && roll(3)) { k.wSeat = 1; note(k.name + " is put forward for the seat of " + vn + "."); }
+      if (k.age >= (k.span || 80) && roll(35)) { k.dead = true; note(k.name + " has died at the age of " + k.age + "."); return; }
+      if (k.age === 12) note(k.name + " has graduated from the Academy in " + vn + ".");
+      if (!k.wChunin && k.age >= 15 && k.age <= 19 && roll(30)) { k.wChunin = 1; note(k.name + " is a Chunin now."); }
+      if (k.wChunin && !k.wJonin && k.age >= 20 && k.age <= 32 && roll(14)) { k.wJonin = 1; note(k.name + " is a Jonin of " + vn + " now."); }
+      if (!k.wWed && k.age >= 24 && roll(7)) { k.wWed = 1; note(k.name + " has married."); }
+      if (k.wJonin && !k.wSeat && k.age >= 34 && roll(3)) { k.wSeat = 1; note("Some people would like " + k.name + " to be the next leader of " + vn + "."); }
     });
     const nowEra = eraAtYear(c.year);
-    if (nowEra !== c.era) { const to = ERAS.find((e) => e.id === nowEra); c.era = nowEra; if (to) c.roster = (to.roster || []).filter((id) => !(c.dead || []).includes(id)); }
-    [advanceLines, (cc, LL) => HISTORIC.filter((h) => h.y === cc.year).forEach((h) => newsItem(cc, h.t, h.c, h.big)), worldTick, greatWarTick].forEach((fn) => safeTick(fn, c, L));
+    if (nowEra !== c.era) { const to = ERAS.find((e) => e.id === nowEra); c.era = nowEra; }
+    [advanceLines, (cc, LL) => historicOf(cc, cc.year).forEach((h) => newsItem(cc, h.t, h.c, h.big)), worldTick, greatWarTick, renew].forEach((fn) => safeTick(fn, c, L));
     c.dilemma = null;
   }
   const entries = (c.chron || []).filter((x) => x.id > before).sort((a, b) => a.y - b.y || a.id - b.id);
@@ -921,7 +895,7 @@ export function watchWorld(c0, years) {
   while (q.length) { const id = q.shift(); (c.chron || []).forEach((y) => { if (y.cause === id && !reach[y.id]) { reach[y.id] = 1; q.push(y.id); } }); }
   const myCases = (c0.iron && (c0.iron.precedents || []).filter((p) => lineN.includes(p.by)).map((p) => p.name)) || [];
   const myTreaties = (c0.iron && (c0.iron.treaties || []).filter((t) => lineN.includes(t.by)).map((t) => t.name)) || [];
-  const personal = entries.filter((x) => lineN.includes(x.line) || reach[x.id] || near.some((n) => n && x.txt.includes(n)) || myCases.concat(myTreaties).some((n) => n && x.txt.includes(n)) || (c0.vendettas || []).some((v) => x.txt.includes(v.fam.replace(/^the /, ""))));
+  const personal = entries.filter((x) => lineN.includes(x.line) || reach[x.id] || near.some((n) => n && x.txt.includes(n)) || myCases.concat(myTreaties).some((n) => n && x.txt.includes(n.replace(/^The /, ""))) || (c0.vendettas || []).some((v) => x.txt.includes(v.fam.replace(/^the /, ""))));
   const legacy = legacyStats(c0, c0.name, c);
   const seats = VILLAGES.filter((v) => there(c, v.id)).map((v) => { const ln = c.line && c.line[v.id]; return { vid: v.id, name: ln && ln.current ? ln.current.name : null }; });
   return { entries, seats, year: c.year, personal, legacy, years };

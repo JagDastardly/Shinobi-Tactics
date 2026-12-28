@@ -10,7 +10,7 @@ export const PATTERNS = ["black", "dream", "avatar", "warp", "bind", "chain", "l
 /* what 19 added. They are all made the way a Mangekyo is: what three tomoe turn into when they run together. Curved blades
    round a pupil, nearly always three of them, heavy black, and the red showing through where they part. Never a picture of
    something. Bent blades come in threes, fives or sixes and not in fours, which would make another sign altogether.
-   d: a blade. d2: a second one between them. n: how many. ring, dot: round it, and in the middle */
+   d: a blade. d2: a second one between them. n: how many. ring, dot: around it, and in the middle */
 const ARMS = {
   shape: { d: "M0 -12 C30 -20 48 -54 30 -87 C29 -67 17 -57 1 -55 C12 -44 9 -27 0 -12 Z", n: [3, 3, 5], dot: 17 },
   phase: { d: "M-10 -24 C-34 -30 -58 -46 -64 -76 C-50 -60 -30 -52 -2 -50 C4 -40 0 -30 -10 -24 Z", n: [3], ring: 33, w: 9, dot: 13 },
@@ -24,13 +24,39 @@ const ARMS = {
   mend: { d: "M-6 -12 C-44 -18 -58 -56 -26 -86 C-34 -58 -18 -44 4 -46 C22 -48 26 -66 14 -80 C44 -66 40 -28 12 -20 C6 -18 0 -14 -6 -12 Z", n: [3, 3, 5], dot: 13 },
   crow: { d: "M-4 -12 C26 -18 46 -44 41 -80 C35 -66 26 -58 17 -57 C22 -68 19 -80 7 -89 C9 -66 -2 -52 -14 -43 C-19 -31 -14 -18 -4 -12 Z", n: [3, 3, 6], dot: 15 },
 };
-/* centre, then the colour going out; ring: the dark edge */
+/* center, then the color going out; ring: the dark edge */
 const IRIS = {
   sharingan: ["#ff5a48", "#d3141d", "#7b070d"], mangekyo: ["#ff4b3e", "#d3141d", "#6a060c"], rinnegan: ["#ece5fb", "#b4a3dd", "#75639f"], rinne: ["#ff5a48", "#c3121c", "#6a060c"],
-  byakugan: ["#ffffff", "#e9e4f6", "#b9b1d2"], tenseigan: ["#eafcff", "#58c7f0", "#1b5f9e"], jogan: ["#f2fbff", "#7fd0ee", "#2c6f9f"], sage: ["#fff2a0", "#f0bf3a", "#b5771c"], beast: ["#ffb14a", "#e2401f", "#7d1210"], baryon: ["#fff0c0", "#f0633a", "#8f1f17"],
+  byakugan: ["#f8f6fe", "#e6e1f5", "#c3b9de"], tenseigan: ["#eafcff", "#58c7f0", "#1b5f9e"], jogan: ["#f2fbff", "#7fd0ee", "#2c6f9f"], sage: ["#fff2a0", "#f0bf3a", "#b5771c"], beast: ["#ffb14a", "#e2401f", "#7d1210"], baryon: ["#fff0c0", "#f0633a", "#8f1f17"],
 };
 import { dk, lt } from "./paper.js";
-import { drawMade } from "./ownEye.js";
+import { drawMade, whiteOf } from "./ownEye.js";
+import { eyesOfClan } from "../data/ownEyes.js";
+/* How much of an eye it changes. Most of them only change the iris, and it is no larger than any other iris: a Sharingan sits in a white eye.
+     iris    the iris. The white stays what it was
+     large   a wide, pale iris that nearly fills the eye: the Byakugan
+     whole   the white as well: the rings of a Rinnegan go over the whole eyeball
+   Eyes that a family has made say it themselves (e.span) */
+const SPAN = { byakugan: "large", rinnegan: "whole", rinne: "whole" };
+export const spanOf = (e) => (!e ? "iris" : e.k === "made" ? (["large", "whole"].includes(e.span) ? e.span : "iris") : SPAN[e.k] || "iris");
+export const WIDER = { iris: 1, large: 1.24, whole: 1 };
+/* the white of the eye. A Jogan darkens it while it is in use */
+/* what shows on the skin around an eye: [color, how strong]. A sage has it all the time */
+export const rimOf = (e) => (!e ? null : e.k === "sage" ? "#d9651f" : e.k === "made" && e.on && e.round === "paint" ? e.c2 : e.k === "made" && e.on && e.round === "shade" ? "#1d1220" : null);
+/* veins stand out beside the eyes while they are used */
+export const veined = (e) => !!e && !!e.on && (["byakugan", "tenseigan"].includes(e.k) || (e.k === "made" && e.round === "veins"));
+export const scleraOf = (e) => (!e ? null : e.k === "made" ? whiteOf(e) : e.k === "byakugan" ? "#fdfcff" : e.k === "jogan" && e.on ? "#39435a" : null);
+/* an eye that is something else from corner to corner. R: half of its width */
+export function drawWhole(x, cx, cy, R, e, t) {
+  const made = e.k === "made", red = e.k === "rinne", C = red ? ["#f4493c", "#c8141d", "#8a0a12", "#2a0507"] : made ? [lt(e.c, 0.42), lt(e.c, 0.08), dk(e.c, 0.3), e.c2 || dk(e.c, 0.6)] : ["#e8e1fa", "#bdb0e4", "#9484c4", "#3d2f60"], small = R < 9; x.save(); x.translate(cx, cy);
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, R * 1.2); g.addColorStop(0, C[0]); g.addColorStop(0.5, C[1]); g.addColorStop(1, C[2]); x.fillStyle = g; x.fillRect(-R * 1.7, -R * 1.7, R * 3.4, R * 3.4);
+  const n = made ? (e.rings || 0) + 2 : small ? 3 : 5, step = (R * 1.12) / n, from = made ? 2 : 1; x.strokeStyle = C[3]; x.lineWidth = Math.max(0.8, R * (small ? 0.07 : 0.036)); if (!made || e.rings) for (let i = from; i <= n; i++) { x.beginPath(); x.arc(0, 0, step * i, 0, 7); x.stroke(); }
+  if (made) { x.restore(); drawMade(x, cx, cy, R * 0.62, { ...e, rings: 0, open: 1 }, t); return; }
+  x.fillStyle = C[3]; x.beginPath(); x.arc(0, 0, Math.max(0.9, R * (small ? 0.12 : 0.075)), 0, 7); x.fill();
+  /* nine commas on the inner rings, or six for an eye that has been both */
+  if (!small && (red || e.n)) { x.rotate(-(t || 0) * 0.3); (red ? [1, 2, 3] : [1, 2]).forEach((k, j) => { for (let i = 0; i < 3; i++) { x.save(); x.rotate(j * 1.05 + (i * 2 * Math.PI) / 3); x.translate(0, -step * k); const z = (R / 88) * (0.44 + j * 0.1); x.scale(z, z); x.fillStyle = K; x.fill(path(TOMOE)); x.restore(); } }); }
+  if (e.blind > 45) { x.globalAlpha *= Math.min(0.62, (e.blind - 40) / 95); x.fillStyle = "#d9d3d0"; x.fillRect(-R * 1.7, -R * 1.7, R * 3.4, R * 3.4); } x.restore();
+}
 export function drawIris(x, cx, cy, r, e, t) {
   if (e.k === "made") { drawMade(x, cx, cy, r, e, t); return; }
   const c = e.k === "own" ? [lt(e.c, 0.45), e.c, dk(e.c, 0.5)] : IRIS[e.k]; const s = r / 88; x.save(); x.translate(cx, cy); x.scale(s, s); const spin = (t || 0) * 0.35; const small = r < 5;
@@ -49,11 +75,11 @@ export function drawIris(x, cx, cy, r, e, t) {
   } else if (e.k === "sharingan") { if (!small) ring(58, 2, "rgba(25,0,2,.6)"); dot(small ? 22 : 17); x.rotate(-spin); tomoe(e.n || 1, e.bold ? 55 : 58, small ? (e.bold ? 1.7 : 1.45) : e.bold ? 1.32 : 1.05, e.bold && (e.n || 1) === 1 ? 2.3 : 0); }
   else if (e.k === "mangekyo") { x.beginPath(); x.arc(0, 0, 87, 0, 7); x.clip(); x.rotate(-spin * 0.6); if (e.e) { x.save(); x.globalAlpha *= 0.5; x.rotate(1.05); x.scale(0.86, 0.86); pattern(e.p2 && e.p2 !== e.p ? e.p2 : e.p === "avatar" ? "black" : "avatar", e.sd); x.restore(); } pattern(e.p, e.sd); }
   else if (e.k === "rinnegan" || e.k === "rinne") { const col = e.k === "rinne" ? "#2a0507" : "#352852"; (small ? [30, 60, 88] : [18, 35, 52, 69, 86]).forEach((q) => ring(q, small ? 8 : 4.5, col)); dot(small ? 12 : 8); if (e.k === "rinne") { tomoe(3, 35, 0.6); tomoe(3, 52, 0.65, 0.7); tomoe(3, 69, 0.7, 1.4); } else if (e.n) { tomoe(3, 35, 0.6); tomoe(3, 60, 0.7, 1.05); } }
-  else if (e.k === "byakugan") { dot(30, "rgba(150,140,185,.35)"); ring(31, 3, "rgba(120,110,160,.55)"); if (!small) turn(16, () => { x.strokeStyle = "rgba(150,140,190,.35)"; x.lineWidth = 2.4; x.beginPath(); x.moveTo(0, -36); x.lineTo(0, -74); x.stroke(); }); }
+  else if (e.k === "byakugan") { /* no pupil at all. Only while it is used, the outline of one comes through */ if (e.on) { ring(30, small ? 7 : 3, "rgba(112,102,152,.5)"); if (!small) turn(16, () => { x.strokeStyle = "rgba(140,130,180,.3)"; x.lineWidth = 2.2; x.beginPath(); x.moveTo(0, -37); x.lineTo(0, -74); x.stroke(); }); } }
   else if (e.k === "tenseigan") { turn(8, () => { x.fillStyle = "#f4fdff"; x.beginPath(); x.moveTo(-9, -30); x.quadraticCurveTo(0, -92, 9, -30); x.fill(); }); ring(30, 5, "#14497c"); dot(17, "#0d2c4f"); dot(7, "#dff8ff"); }
   else if (e.k === "jogan") { ring(62, 4, "rgba(20,70,110,.55)"); dot(26, "#123a59"); dot(9, "#eefaff"); if (!small) turn(12, () => { x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(0, -30); x.lineTo(0, -56); x.stroke(); }); }
   else if (e.k === "sage") { x.fillStyle = K; x.beginPath(); x.rect(-46, -14, 92, 28); x.fill(); } else if (e.k === "beast" || e.k === "baryon") { oval(small ? 17 : 13, 66); if (e.k === "baryon") { x.fillStyle = K; x.beginPath(); x.ellipse(0, 0, 60, 11, 0, 0, 7); x.fill(); } }
-  if (e.bare) { x.restore(); return; } if (e.k === "mangekyo") { x.restore(); x.save(); x.translate(cx, cy); x.scale(s, s); } x.lineWidth = 9; x.strokeStyle = e.k === "byakugan" ? "#8b82ad" : "rgba(12,4,8,.85)"; x.beginPath(); x.arc(0, 0, 88, 0, 7); x.stroke();
+  if (e.bare) { x.restore(); return; } if (e.k === "mangekyo") { x.restore(); x.save(); x.translate(cx, cy); x.scale(s, s); } x.lineWidth = e.k === "byakugan" ? 5 : 9; x.strokeStyle = e.k === "byakugan" ? "#978cbb" : "rgba(12,4,8,.85)"; x.beginPath(); x.arc(0, 0, 88, 0, 7); x.stroke();
   if (e.blind > 45) { x.globalAlpha *= Math.min(0.62, (e.blind - 40) / 95); dot(88, "#d9d3d0"); } x.restore();
 }
 /* which eyes somebody has. fight: they are in use.
@@ -70,11 +96,11 @@ export function eyesOf(c, fight, form) {
   if (t === "Rinne Sharingan") return { ...o, k: "byakugan", third: true }; if (e.rinne) return { ...o, k: "rinne", only: undefined }; if (e.rinnegan || t === "Rinnegan") return { ...o, k: "rinnegan", n: t === "Sharingan" ? 6 : 0 };
   if (t === "Sharingan") return e.mangekyo ? { ...o, k: "mangekyo", p: e.pattern || e.power || "black", p2: e.power2, sd: e.seed, e: !!e.eternal } : e.lv ? { ...o, k: "sharingan", n: Math.min(3, e.lv) } : null;
   if (e.tenseigan || t === "Tenseigan") return { ...o, k: "tenseigan" }; if (t === "Jogan") return { ...o, k: "jogan", only: "R" }; if (t === "Byakugan") return { ...o, k: "byakugan" };
-  const own = c.myClan && c.clan === c.myClan.name && c.myClan.kg; if (own && own.kind === "dojutsu") return { ...o, k: "own", p: own.iris || "petal", c: own.colour }; return null;
+  const own = c.myClan && c.clan === c.myClan.name && c.myClan.kg; if (own && own.kind === "dojutsu" && own.eye) return { ...o, k: "made", ...own.eye, grow: (own.ways || []).slice() }; if (own && own.kind === "dojutsu") return { ...o, k: "own", p: own.iris || "petal", c: own.color }; return null;
 }
 /* people you only know by name wear what their clan is known for */
-export const clanEyes = (name, lvl) => { const w = String(name || "").split(" ").pop(); return w === "Hyuga" ? { k: "byakugan", on: lvl > 0 } : w === "Uchiha" && lvl >= 30 ? (lvl >= 85 ? { k: "mangekyo", p: PATTERNS[(String(name).length * 7 + String(name).charCodeAt(0)) % PATTERNS.length], sd: String(name).length * 31 + String(name).charCodeAt(1), on: true } : { k: "sharingan", n: lvl >= 60 ? 3 : 2, on: true }) : null; };
+export const clanEyes = (name, lvl) => { const w = String(name || "").split(" ").pop(), O = eyesOfClan(w); if (O && lvl >= 25) return { k: "made", ...O.eye, grow: O.grow, on: true }; return w === "Hyuga" ? { k: "byakugan", on: lvl > 0 } : w === "Uchiha" && lvl >= 30 ? (lvl >= 85 ? { k: "mangekyo", p: PATTERNS[(String(name).length * 7 + String(name).charCodeAt(0)) % PATTERNS.length], sd: String(name).length * 31 + String(name).charCodeAt(1), on: true } : { k: "sharingan", n: lvl >= 60 ? 3 : 2, on: true }) : null; };
 /* techniques that need the eye. The first one that somebody uses in a fight opens it, and it stays open */
 const NEEDS = /Sharingan|Copy Wheel|Mirror Heaven|Susanoo|Izanagi|Izanami|Amaterasu|Tsukuyomi|Kamui|Kotoamatsukami/;
 export const opensEye = (m, extra) => !!m && (NEEDS.test(m.name || "") || (extra || []).includes(m.name));
-export const EYE_NAMES = { own: "The eyes of your clan", sharingan: "Sharingan", mangekyo: "Mangekyo Sharingan", rinnegan: "Rinnegan", rinne: "Rinne Sharingan", byakugan: "Byakugan", tenseigan: "Tenseigan", jogan: "Jogan", sage: "Sage eyes", beast: "The beast's eyes", baryon: "The beast's eyes" };
+export const EYE_NAMES = { own: "The eyes of your clan", made: "The eyes of your clan", sharingan: "Sharingan", mangekyo: "Mangekyo Sharingan", rinnegan: "Rinnegan", rinne: "Rinne Sharingan", byakugan: "Byakugan", tenseigan: "Tenseigan", jogan: "Jogan", sage: "Sage eyes", beast: "The beast's eyes", baryon: "The beast's eyes" };

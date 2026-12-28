@@ -41,6 +41,43 @@ throws, it is skipped and the year still turns. `onHeir` passes something to the
 **Add a scene.** `scenes({ "my:scene": { who: false, head, t, d, a: [{ t, s, e }] } })`, then
 `queueScene(c, "my:scene", {})`. See the top of `systems/scenes.js`.
 
+**Suggest something new on the main page.** One line in `data/wishes.js`: what to do and why, with names from this life, the time it takes, and the way there. The way is a list of buttons, down to the very
+thing: a row (`[data-name="…"]`, every `Row` has its own words as its name), a line at a place (`[data-irow="…"]`) or a person (`[data-mate]`, `[data-peer]`, `[data-row]`). The game presses all of them but the last one,
+which costs something or decides something. What the line has to know about a life goes into `systems/suggestFacts.js`. `tests/leads.cjs` follows every way in the real game.
+
+**Add something to a report.** One line in `LINES` in `core/snapshot.js`. Something that we know already, or that is meant to be so, is one line in `KNOWN` in `data/reports.js`. All of it is in [FEEDBACK.md](FEEDBACK.md).
+Something that catches an error calls `noteError(where, error)` (`core/errors.js`), so that a player can report it.
+
+**Give a scene or a mission a picture.** One line in `data/decisionPics.js` (or `data/missionPics.js` for missions, `job:<id>:<step>`): where, what time, what stands
+behind, who stands where, what is in front, whose country. Name rooms (`home`, `office`, `class`, `ward`, `shop`) and places (`land pass`, `land @pl` for the place in the text), not colors:
+the country gives those. `key?flag` is for a story that can go two ways. Do not write down what the life already knows, because `ui/decisionPic.jsx` adds it: companions, an animal, wounds, war, moods.
+Things that can stand there are the names in `KIT` (`ui/sceneMaker.js`) and `PIECES` (`ui/stepPieces.js`): furniture, stalls and carts, a `horse`, a `mule`, a `goat`, a `bier`.
+Leave the line out when there is nobody and no place to see. `tests/decision-pictures.cjs` reads every line.
+
+**Add work to a profession.** `WORK` in `systems/jobs.js` for an ordinary year, `NEED` and a scene `work:<id>` for the first decision, `MORE` and a scene `more:<id>` in `systems/jobs2.js` for the second one.
+Use `people(c, ...)`: it only gives somebody who is alive, at home and not from the story, and never two with the same first name. Change somebody with `like`, `better` and `log`, because `everybody()` hands out copies of some people.
+
+**Add secret work.** `kind(...)` in `systems/ops.js`. `find(c)` returns what it needs from this world, or null if there is nothing like it now.
+
+**Give an organization clothes.** One line in `UNIFORMS` (`data/uniforms.js`): `w` uses the words of `data/looks.js`, `d` says why they wear it. Everybody of the group is drawn in it, and so is a player who puts it on (`uniformNow` in `ui/figures.js`).
+
+**Add a purpose for an organization of your own.** `KINDS` in `systems/ownOrg.js` with the group it is `like`, names in `data/orgNames.js`, what it does in a year in `DEEDS`, and what its people can disagree about in `TALK` (both in `systems/orgYears.js`).
+Whatever a deed says has to happen in its `go`.
+
+**Add something that important people can want.** One line in `PLANS` (`data/plans.js`): `then` is what the page says will be different, `now` is what the log says when it is. If it changes something other than an institution, write that in `DO` (`systems/plansDone.js`). `tests/stand.cjs` carries out every kind once.
+
+**Add a way in which somebody began.** `WAYS` in `data/beginnings.js`, with how likely it is for whom. What everybody can have lived through is `EVENTS` in the same file.
+
+**Call somebody something.** Who people are to each other is in `data/callings.js`, once: `YOURS` (to you), `PLATE` (under a portrait, always about the one who is on it) and `ROLE` ("Sora's former teacher"). Code that has to know who somebody is looks at facts (`p.gen`, `p.side`, `x.line`) or compares with these words, and never reads a phrase.
+
+**Somebody who leads the village** (`core/leads.js`). `leads(c)` is true for a Kage in office, and for the head of a clan before there were villages. Every line of the log and every scene passes through `own(c, text)`, which turns "the Kage's office" into "your office". Scenes and moments with `kage: false` never come to them. What only they decide is in `systems/office.js`, and `tests/kage.cjs` plays six such lives.
+
+**Tell the story something about a person.** Write the line with the full name, `P(L, p.name + " was made a Chunin.", "n")`. `systems/introduce.js` goes through all new lines once, in `commit`, and adds who that is: "Your rival Daigo Shirogane was made a Chunin". It takes the words from the state before the action, so a line about a wedding does not say "your wife" yet. A tie inside a family (`k: "family"`) needs a reason that `kinOf` in `data/callings.js` knows, or it is only called a relative; `tests/people.cjs` E16 checks the stories.
+
+**Write about the age before the villages.** Write the line as usual. `core/oldwords.js` puts it into the words of that time, and a new word that did not exist then is one line there.
+
+**Try out whole years without a browser.** `tests/lib/years.cjs`: `load`, `person` and `runner`. A hundred years take about two seconds.
+
 **Add a squad story.** Add its key to `ARC_KINDS` and scenes `arc:<key>:0`, `:1` and `:2` in `systems/arcs.js`.
 
 **Add a technique.** Add it to `JUTSU` or `MOVE_OVERRIDE` in `data/jutsu.js`, and one line in
@@ -103,18 +140,56 @@ button: then `roll(p)`, exactly as shown.
 hair, `ui/figureFace.js` for anything on the head, and `ui/figures.js` for clothes and what is carried. The creator, the mirror, chance and children pick it up on their own.
 `node tests/run.cjs looks` fails if it looks the same as something else.
 
-**Add an eye.** Its colours in `IRIS` and its shape in `drawIris` in `ui/eyeArt.js`, and when somebody has it in `eyesOf`.
+**Add an eye.** Its colors in `IRIS` and its shape in `drawIris` in `ui/eyeArt.js`, and when somebody has it in `eyesOf`.
 
 **Change clans, compounds, bloodlines or what clans do to each other.** See "Where to change things" in `docs/V16.md`.
 
 **Change how people grow, or add a trait, a deed or a power.** See "Where to change things" in `docs/V15.md`. Every rise in a
 skill passes through `grow()` after each commit, so just add to `c.stats`: pace and walls are applied for you.
 
-**Cut something new out of paper.** `scissors(g, size)` in `ui/paper.js` gives you `cut(points, colour)`, which does the
+**Cut something new out of paper.** `scissors(g, size)` in `ui/paper.js` gives you `cut(points, color)`, which does the
 shadow, the grain and the pale edge. `limb`, `lock`, `oval`, `cloud` and `star` make the points. Do not draw outlines.
 
-**Add ground, or something that stands on it.** The colours in `TOP` and `SIDE` and the details in `tileOf`, or a shape in
+**Add ground, or something that stands on it.** The colors in `TOP` and `SIDE` and the details in `tileOf`, or a shape in
 `propOf`, in `ui/boardPieces.js`. **A sky** is a row of `SET` in `ui/stage.js`: sheets of paper, furthest first.
+
+**Need somebody for a part?** `ask("castFor", c, { num, not, far, age })` (`systems/cast.js`) gives you people who exist already and fit. Make up a
+name only when it gives you nobody. `castFate(c, name, "prison|exile|death|lower|free", { why })` does something to them that is true on every page.
+
+**Give somebody a life.** `year1(c, p, quiet, o)` in `systems/peers.js` is one year for anybody who has `{ name, g, b, age, temper, rank, pw, log }`: classmates,
+students and the people of a clan live by it. What can happen is a row in `LIFE`.
+
+**Need the people of the clan?** `rosterOf(c)` and `folkOf(c)` from `core/clanfolk.js`, never `c.clanMembers` or `c.myClan.members`. Somebody new comes with
+`ask("clanJoin", c, { age, role, from })`. Whoever falls in a fight for the clan goes through `killClanFolk`.
+
+**Let somebody owe the player something.** Set `p.owes = c.year`, and say why with `remember(c, p.name, "You …", 8)`: they repeat these words when they pay it back. `systems/owed.js` does the rest.
+
+**Send somebody to prison.** Set `p.st = "held"` and `p.heldY`, or use `vaultAdmit` for the Iron Vault. `systems/second.js` does the rest: visits, regret, and the way out.
+
+**Say what an action has done.** Only write it with `P(L, ...)`. The log, the window in which it happened, and a page without a window show it by themselves.
+
+**Make something true only in the world of the story.** `onPast((put, keep) => ...)` in `core/made.js` changes a table for a world with a past of its own, and
+`ownPast(c)` says whether this is one. Text about an age comes from `eraSays(c, E)`.
+
+**Name a color.** `colorWord(hex)` in `data/looks.js`, for screen readers and descriptions.
+
+**Shorten a name.** `firstName(n)` from `core/text.js`, and nothing else: Might Guy is Guy, and The Warden stays whole.
+
+**Destroy a clan.** `ask("clanFate", c, L, clan, how)` (`systems/cast.js`). It decides what becomes of everybody with that name, tells the player about
+those they know, and nobody new is born into the clan. `ask("clanOver", c, clan)` says whether a clan is gone.
+
+**Say how somebody feels about you.** `ask("relTo", c, name)`: one number, the same on every page.
+
+**Tie two people together, or give somebody a past.** `core/web.js` keeps the ties, and `data/starters.js` has a line for every kind of story.
+What the player knows of it is kept as well (`knows`, `learn`). A goal that comes out of a story is a row in `systems/threads.js`.
+
+**Show a face in a list.** `<Mug c={c} n={name} h={{ age, vid, rogue }} />` from `modals/person.jsx`, or as `art` of a `<Row>`. `game.look({ n: name })`
+opens the page of anybody.
+
+**Colors.** `readable(color)` for letters in a color of their own, `inkOf(color)` for the color of a clan or a village, `plate()` and `halo()` for words on a
+picture, all from `core/theme.js`. Never read `T` while a file is loading: the theme can change.
+
+**Something that cannot be undone** asks twice: `<Sure ask="Really?" onSure>`, or `sure` on a `<Row>`.
 
 **Show somebody.** `<Figure look w h crop="body|bust|face|eyes" />` or `<Face look|name size />` from `ui/look.jsx`. You are
 `lookOfLife(c)`, a child of yours `kidLook(c, kid)`, and anybody else `personLook(name)`, who is the same everywhere.
@@ -145,7 +220,7 @@ screens in a browser. `v15` to `v20` each cover what that version added.
 into one action for `step()` in `combat/fight.js`. `step()` plays your move, your ally's, the
 opponent's, then the ground and lasting effects, and plans the opponent's next move, which is what
 the screen shows. The fight is one plain object, `{ p, e, ally, field, intent, log, turn, ... }`.
-Fifty-odd places start a fight and all go through `startBattle()`; what happens afterwards only
+Fifty-odd places start a fight and all go through `startBattle()`; what happens afterward only
 reads who won, who fled and who it was. The tactics grid uses the same two doors.
 
 `c.combat` is `"grid"` or `"duel"`; anything else, such as an older save, means a duel. On the grid the fight has

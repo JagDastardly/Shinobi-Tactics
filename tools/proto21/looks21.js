@@ -1,5 +1,5 @@
 /* Three ways to show one tree, and a page for all the trees of a person. A look is a list of places for the steps and a painting behind them.
-   Whatever a tree is made of comes from outside: how many styles it has, whether the clan has work and a lost style, its colour, its emblem and its village.
+   Whatever a tree is made of comes from outside: how many styles it has, whether the clan has work and a lost style, its color, its emblem and its village.
    So a new clan, or a third style, needs no drawing here.
      place(look, shape) gives { w, h, at: { s, a1, a2, …, m, w0, w1, l0, l1 }, names: { a: [x, y, side] }, lines: [[from, to]] }
      paint(look, g, place, { tree, home, on(k), can(k) }) paints the ground, the wood, the ink or the ropes */
@@ -9,7 +9,7 @@ import { EMBLEM, TREE, drawPieces, parse } from "./icon21.js";
 import PICTURES from "./pictures.json";
 export const LET = "abcdefgh".split(""); const P = Math.PI, F = { flat: 1 }, FP = { flat: 1, plain: 1 }, W = 860;
 export const LOOKS = { scroll: "Scroll", tree: "Tree", night: "Lanterns", cards: "Cards" };
-/* the ground each village stands on: piece, colour of leaves, sky, soil */
+/* the ground each village stands on: piece, color of leaves, sky, soil */
 export const LAND = { Konohagakure: ["tree", "#5f8f55", "#dfe8cf", "#7a5a40"], Kirigakure: ["pine", "#4f8580", "#d3e0e2", "#51595e"], Iwagakure: ["rock", "#b0683f", "#ecdccb", "#7d5a48"], Sunagakure: ["dune", "#a9a04a", "#f3e4bd", "#a98050"], Kumogakure: ["mount", "#c98aa0", "#dfe2ee", "#666378"], Amegakure: ["tower", "#6f8a7a", "#ccd8da", "#4f565c"], Takigakure: ["wave", "#4f9a80", "#d2e8df", "#57604e"], Kusagakure: ["grain", "#8f9a45", "#e8eac4", "#6f6440"], Yugakure: ["steam", "#d08a7a", "#f2ded8", "#7a5c55"], Otogakure: ["grain", "#8a7a96", "#e2dae6", "#5b4c58"], Uzushiogakure: ["whirl", "#c2705a", "#f1e0d2", "#6f5548"] };
 /* what a clan is known for shows in its tree: what stands in the distance, the leaves, the sky, the soil and the wood. Anything left out comes from the village */
 export const CLAN = {

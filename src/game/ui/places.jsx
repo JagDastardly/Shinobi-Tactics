@@ -1,5 +1,6 @@
 /* Pictures of places, cut from paper: the room you wake up in, and the small ones beside the places on the road.
    The hills and the sky are the ones the battles are fought in front of (stage.js); what stands in front is cut here */
+import { useLost } from "./canvases.js";
 import React, { useEffect, useRef } from "react";
 import { sheets } from "./stage.js";
 import { dk, limb, lock, lt, oval, scissors, smooth } from "./paper.js";
@@ -14,7 +15,7 @@ const FRONT = {
   /* the desk by the window of whoever's life this is */
   room: (C, W, H, b, sky, g, faces) => { if (faces.length) { const l = faces.slice(-5), r = Math.min(H * 0.09, (W * 0.3) / (l.length * 1.5)), x0 = W * 0.36; cliff(C, g, x0, W + 10, H * 0.27, H * 0.9, r, l, "#b98a66", "#7a9c70"); for (let i = 0; i < 9; i++) house(C, W * (0.03 + i * 0.12), H * (0.71 + (i % 3) * 0.02), H * 0.17, ["#a8604e", "#5f8280", "#b87e58"][i % 3], "#dcc8a0", null); }
     const post = Math.max(10, W * 0.016), top = H * 0.085, sill = H * 0.8; [0.3, 0.66].forEach((f, i) => C.cut(boxy(W * f, -4, post, sill), i ? wood : dk(wood, 0.08))); C.cut(boxy(-8, -8, W + 16, top), dk(wood, 0.16)); C.cut(boxy(-8, top - 2, W + 16, H * 0.028), wood); [0.12, 0.48, 0.84].forEach((f) => C.cut(limb([[W * f - H * 0.09, top * 0.6], [W * f, top * 0.42], [W * f + H * 0.09, top * 0.6]], [H * 0.012, H * 0.02, H * 0.012]), "#e0ac50", { flat: 1, a: 0.8 }));
-    /* a cloth over the lintel, in the colours of the room */
+    /* a cloth over the lintel, in the colors of the room */
     for (let i = 0; i < 4; i++) { const x = W * 0.69 + i * W * 0.079, w = W * 0.072; C.cut(smooth([[x, top + H * 0.02, 1], [x + w, top + H * 0.02, 1], [x + w * 0.96, top + H * 0.17, 1], [x + w * 0.5, top + H * 0.186], [x + w * 0.04, top + H * 0.168, 1]]), i % 2 ? "#a8443a" : "#983a34"); C.cut(oval(x + w * 0.5, top + H * 0.095, H * 0.028, H * 0.028), "#f0dcb4", { flat: 1 }); }
     C.cut(smooth([[-10, sill, 1], [W * 0.4, sill - H * 0.012], [W + 10, sill, 1], [W + 10, H + 10, 1], [-10, H + 10, 1]]), "#8a5a3c"); C.cut(boxy(-10, sill + H * 0.05, W + 20, H), wood); C.cut(limb([[0, sill + H * 0.115], [W * 0.5, sill + H * 0.12], [W, sill + H * 0.112]], [1, H * 0.006, 1]), dk(wood, 0.3), { flat: 1 });
     const y = sill + H * 0.016; [["#4f6f7a", 0.13], ["#b05a42", 0.115], ["#c9a062", 0.12]].forEach(([q, w], i) => { const h = H * 0.034; C.cut(boxy(W * 0.55 - w * W * 0.5 + (i - 1) * 5, y - h * (i + 1), w * W, h), q); C.cut(boxy(W * 0.55 - w * W * 0.5 + (i - 1) * 5 + w * W * 0.9, y - h * (i + 1) + h * 0.2, w * W * 0.1, h * 0.6), "#f4e6c8", { flat: 1 }); });
@@ -33,29 +34,34 @@ const FRONT = {
   village: (C, W, H) => { house(C, W * 0.82, H * 0.52, W * 0.4, "#3a3358", "#221d3c", "#ffce7a"); house(C, W * 0.24, H * 0.6, W * 0.5, "#2e2a4c", "#1b1832", "#ffce7a"); C.cut(smooth([[-6, H * 0.93, 1], [W * 0.5, H * 0.9], [W + 6, H * 0.94, 1], [W + 6, H + 6, 1], [-6, H + 6, 1]]), "#131028"); },
   land: (C, W, H) => { C.cut(smooth([[-6, H * 0.74, 1], [W * 0.4, H * 0.68], [W + 6, H * 0.76, 1], [W + 6, H + 6, 1], [-6, H + 6, 1]]), "#8f8a52"); C.cut(smooth([[W * 0.22, H * 0.94], [W * 0.34, H * 0.79], [W * 0.7, H * 0.79], [W * 0.82, H * 0.94]]), "#b98f5e"); [0.2, 0.36, 0.52, 0.68, 0.84].forEach((f, i) => C.cut(limb([[W * f, H * 0.99], [W * f, H * (0.76 + (i % 2) * 0.02)]], [H * 0.04, H * 0.035]), "#8a5a3c")); C.cut(limb([[W * 0.18, H * 0.86], [W * 0.86, H * 0.85]], [H * 0.025, H * 0.025]), "#d9b88a"); C.cut(boxy(W * 0.5 - 3, H * 0.5, 6, H * 0.3), wood); C.cut(boxy(W * 0.38, H * 0.36, W * 0.24, H * 0.2), "#e2c08a"); C.cut(limb([[W * 0.42, H * 0.46], [W * 0.5, H * 0.44], [W * 0.58, H * 0.46]], [1, H * 0.03, 1]), wood, { flat: 1 }); pine(C, W * 0.08, H * 0.9, H * 0.56, "#5d7a52"); pine(C, W * 0.95, H * 0.88, H * 0.5, "#6b8a5a"); },
   hideout: (C, W, H) => { C.cut(oval(W * 0.6, H * 0.8, W * 0.2, H * 0.34), "rgba(255,170,90,.16)", { flat: 1, plain: 1 }); C.cut([[W * 0.3, H * 0.9], [W * 0.42, H * 0.44], [W * 0.54, H * 0.9]], "#7a6248"); C.cut([[W * 0.38, H * 0.9], [W * 0.42, H * 0.6], [W * 0.46, H * 0.9]], "#1d2622", { flat: 1 }); C.cut(smooth([[-6, H * 0.9, 1], [W * 0.5, H * 0.86], [W + 6, H * 0.9, 1], [W + 6, H + 6, 1], [-6, H + 6, 1]]), "#22302a"); [[0, 0.3, "#e06a30"], [0.025, 0.24, "#f0a040"], [-0.02, 0.18, "#ffd98a"]].forEach(([d, h, q]) => C.cut(lock(W * (0.62 + d), H * 0.9, W * (0.62 - d * 0.6), H * (0.9 - h), H * 0.14, 0.1), q)); [[0.04, 0.9], [0.16, 0.7], [0.86, 0.95], [0.97, 0.75]].forEach(([f, h]) => pine(C, W * f, H * 0.98, H * h, "#16231f")); },
+  /* a cell: thick stones, the night behind bars, a bench and a lamp */
+  prison: (C, W, H) => { const ww = Math.min(W * 0.34, H * 1.05), wx = W * 0.5 - ww / 2, wy = H * 0.15, wh = H * 0.46, S = ["#4d5265", "#454a5c", "#565c70"]; [[-8, -8, wx + 8, H + 16], [wx + ww, -8, W - wx - ww + 8, H + 16], [wx - 3, -8, ww + 6, wy + 8], [wx - 3, wy + wh, ww + 6, H]].forEach((q) => C.cut(boxy(...q), "#3a3f50", { flat: 1 }));
+    const h = H / 5, w = h * 1.9; for (let r = 0; r < 5; r++) for (let i = -1; i <= W / w + 1; i++) { const x = i * w + (r % 2 ? w / 2 : 0), y = r * h; if (x + w > wx - 4 && x < wx + ww + 4 && y + h > wy - 2 && y < wy + wh + 2) continue; C.cut(smooth([[x + 3, y + 4, 1], [x + w * 0.5, y + 3], [x + w - 3, y + 4, 1], [x + w - 4, y + h - 3, 1], [x + w * 0.5, y + h - 2], [x + 4, y + h - 3, 1]]), S[(((i * 3 + r * 5) % 3) + 3) % 3]); }
+    C.cut(boxy(wx - H * 0.05, wy - H * 0.05, ww + H * 0.1, H * 0.06), "#6a7086"); C.cut(boxy(wx - H * 0.05, wy + wh - H * 0.01, ww + H * 0.1, H * 0.07), "#6a7086"); [-0.05, 1].forEach((f) => C.cut(boxy(wx + (f < 0 ? -H * 0.05 : ww - H * 0.005), wy, H * 0.055, wh), "#5f657a")); for (let i = 1; i < 5; i++) C.cut(boxy(wx + (ww * i) / 5 - H * 0.016, wy - H * 0.01, H * 0.032, wh + H * 0.02), "#23262f");
+    C.cut(boxy(W * 0.5 - H * 0.62, H * 0.8, H * 1.24, H * 0.075), wood); [-0.5, 0.46].forEach((f) => C.cut(boxy(W * 0.5 + H * f, H * 0.87, H * 0.06, H * 0.2), dk(wood, 0.22))); C.cut(oval(W * 0.5 + H * 0.34, H * 0.775, H * 0.075, H * 0.032), "#cfc4a8"); [0.16, 0.84].forEach((f) => { C.cut(oval(W * f, H * 0.42, H * 0.34, H * 0.34), "rgba(255,176,96,.10)", { flat: 1, plain: 1 }); C.cut(boxy(W * f - H * 0.05, H * 0.34, H * 0.1, H * 0.14), "#ffce7a", { flat: 1 }); C.cut(boxy(W * f - H * 0.07, H * 0.31, H * 0.14, H * 0.035), "#2a2018"); C.cut(boxy(W * f - H * 0.07, H * 0.475, H * 0.14, H * 0.035), "#2a2018"); }); },
   closed: (C, W, H) => { [0.36, 0.64].forEach((f) => C.cut(boxy(W * f - 4, H * 0.32, 9, H * 0.7), "#4a3440")); C.cut(limb([[W * 0.26, H * 0.32], [W * 0.5, H * 0.35], [W * 0.74, H * 0.32]], [H * 0.09, H * 0.08, H * 0.09]), "#3a2834"); [[0.37, 0.45, 0.63, 0.86], [0.63, 0.45, 0.37, 0.86]].forEach((q) => C.cut(limb([[W * q[0], H * q[1]], [W * q[2], H * q[3]]], [H * 0.06, H * 0.06]), "#7a5a48")); C.cut(boxy(W * 0.46, H * 0.56, W * 0.08, H * 0.22), "#f0e0bc"); },
 };
-Object.assign(FRONT, ERAS);
-const SKY = { ...ERA_SKY, border: "stone", market: "dusk", underworld: "ash", village: "night", hideout: "night", closed: "ash", land: "leaf" };
+Object.assign(FRONT, ERAS); export const FRONTS = FRONT;
+const SKY = { ...ERA_SKY, border: "stone", market: "dusk", underworld: "ash", village: "night", hideout: "night", closed: "ash", land: "leaf", prison: "night" };
 export const HOME = { konoha: "day", suna: "sand", kiri: "mist", kumo: "snow", iwa: "stone", ame: "mist", yuki: "snow" };
-export const homeSky = (c) => (c.rogue || c.missing ? "night" : HOME[c.village] || HOME[c.hv] || "day");
+export const homeSky = (c) => (c.rogue || c.missing ? "night" : HOME[c.village] || "day");
 /* place: one of FRONT. sky: which hills are behind it */
 /* each village builds its own way: tiles, walls, and what stands in the middle */
 const BUILD = { day: ["#a8503e", "#ead2a4"], sand: ["#b9834e", "#f0d8a4"], mist: ["#4c6a78", "#c4d2d4"], snow: ["#5a6f9a", "#e8eef2"], stone: ["#7d4f3e", "#d8b284"] };
-export function PlacePicture({ place, sky, faces, className, style }) {
+export function PlacePicture({ place, sky, faces, className, style }) { const lost = useLost();
   const ref = useRef(null), who = faces ? faces.map((l) => JSON.stringify(l)).join() : "", men = useRef(null); men.current = faces || [];
   useEffect(() => {
     const cv = ref.current; if (!cv) return undefined; let last = ""; const go = () => { const w = cv.clientWidth, h = cv.clientHeight; if (w < 8 || h < 8) return; const z = Math.min(1.5, window.devicePixelRatio || 1), key = [w, h, sky, place].join(); if (key === last) return; last = key; cv.width = Math.round(w * z); cv.height = Math.round(h * z); const g = cv.getContext("2d"); g.setTransform(z, 0, 0, z, 0, 0); const S = sheets(w, h, sky || SKY[place] || "day", z); S.list.forEach((q) => g.drawImage(q, -S.pad, 0, w + S.pad * 2, h)); if (FRONT[place]) FRONT[place](scissors(g, Math.max(h, 170)), w, h, BUILD[sky] || BUILD.day, sky, g, men.current); };
     go(); if (typeof ResizeObserver === "undefined") return undefined; const R = new ResizeObserver(go); R.observe(cv); return () => R.disconnect();
-  }, [place, sky, who]);
+  }, [place, sky, who, lost]);
   return <canvas ref={ref} className={className} aria-hidden style={{ display: "block", width: "100%", height: "100%", ...(style || {}) }} />;
 }
 /* a village, or a room in it, as core/building.js describes it. room: 1 for the inside, land: 1 for the country alone. faces: the mountain over Konohagakure */
-export function TownPicture({ built, room, land, faces, className, style }) {
+export function TownPicture({ built, room, land, faces, className, style }) { const lost = useLost();
   const ref = useRef(null), men = useRef(null), key = JSON.stringify([built, room ? 1 : land ? 2 : 0, faces || 0]); men.current = [built, faces];
   useEffect(() => {
     const cv = ref.current; if (!cv) return undefined; let last = ""; const go = () => { const w = cv.clientWidth, h = cv.clientHeight; if (w < 8 || h < 8) return; const z = Math.min(1.5, window.devicePixelRatio || 1), k = w + "," + h; if (k === last) return; last = k; cv.width = Math.round(w * z); cv.height = Math.round(h * z); const g = cv.getContext("2d"); g.setTransform(z, 0, 0, z, 0, 0); (room ? drawRoom : land ? drawLand : drawTown)(g, w, h, { ...men.current[0], faces: men.current[1] || [] }); };
     go(); if (typeof ResizeObserver === "undefined") return undefined; const R = new ResizeObserver(go); R.observe(cv); return () => R.disconnect();
-  }, [key]); // eslint-disable-line
+  }, [key, lost]); // eslint-disable-line
   return <canvas ref={ref} className={className} aria-hidden style={{ display: "block", width: "100%", height: "100%", ...(style || {}) }} />;
 }

@@ -14,8 +14,8 @@ import { Modal } from "../ui/pieces.jsx";
 import { F } from "../systems/arcs.js";
 
 export function contractModal(game) { const c = game.c; if (!c || c.alive === false || game.bt) return null; return c.contractRun ? <Journey game={game} /> : game.modal === "contract" ? <Offer game={game} /> : null; }
-const HEAD = { fontFamily: SERIF, fontSize: 19, fontWeight: 700, color: T.text, margin: "14px 0 4px" };
-const TEXT = { fontFamily: SERIF, fontSize: 15.5, lineHeight: 1.55, color: T.text, margin: "0 0 10px" };
+const HEAD = { fontFamily: SERIF, fontSize: 19, fontWeight: 700, get color() { return T.text; }, margin: "14px 0 4px" };
+const TEXT = { fontFamily: SERIF, fontSize: 15.5, lineHeight: 1.55, get color() { return T.text; }, margin: "0 0 10px" }; /* the theme can change while the game is open, so a color is never read once and kept */
 const studentLook = (c, s) => ({ ...shave(faceFor(c, { name: s.name, gender: s.g, age: s.age, grad: true }), { gender: s.g, age: Math.min(15, s.age) }), beard: "none", kid: s.age < 14 ? 1 : 0 });
 const targetLook = (c, t) => ({ ...faceFor(c, { name: t.n, gender: t.g, age: t.age, path: "civilian" }), band: null });
 const Choice = ({ on, k, title, d, act, accent, children }) => <button type="button" data-pick={k} aria-pressed={on} onClick={act} style={{ borderColor: on ? accent : T.line, background: on ? accent + "26" : T.panel, color: T.text }}>{children || <><b style={{ fontFamily: SERIF }}>{title}</b><span style={{ color: T.soft }}>{d}</span></>}</button>;
@@ -78,12 +78,12 @@ function Run({ game, onAway }) {
     <div className="ct-ops">{openPlans(M).map((k) => <Choice key={k} k={"plan-" + k} on={mine === k} title={S[k].n} d={S[k].d} accent={accent} act={() => setMine(k)} />)}</div>
     <h3 style={HEAD}>Student in the Lead</h3>
     <div className="ct-ops ct-sq">{M.squad.map((s, i) => <Choice key={s.name} k={"lead-" + i} on={lead === i} accent={accent} act={() => setLead(i)}><Figure look={studentLook(c, s)} w={58} h={64} crop="bust" still /><span><b style={{ fontFamily: SERIF }}>{F(s)}, {s.age}</b><span style={{ color: T.soft }}>{s.skill}, {temperName(s).toLowerCase()}{s.hurt ? ", injured" : ""}. {s.led ? "Has led " + (s.led === 1 ? "once" : s.led === 2 ? "twice" : s.led + " times") : "Has not led yet"}</span><i style={{ color: T.text }}>“{wish(M, i).t}”</i></span></Choice>)}</div>
-    {why && <ul className="ct-why">{why.length ? why.map(([v, w]) => <li key={w} style={{ color: v < 0 ? T.bad : T.good }}>{v < 0 ? "− " : "+ "}{w}</li>) : <li style={{ color: T.soft }}>Nothing speaks for this student, and nothing against.</li>}</ul>}
+    {why && <ul className="ct-why">{why.length ? why.map(([v, w]) => <li key={w} style={{ color: v < 0 ? T.bad : T.good }}>{v < 0 ? "− " : "+ "}{w}</li>) : <li style={{ color: T.soft }}>This student is neither better nor worse for it than the others.</li>}</ul>}
     <Btn k="ct-go" main l="Carry out the plan" off={!why} f={() => { act((x) => { plan(x.contractRun, mine, lead); meetRoad(x); }); setMine(""); setLead(-1); }} /></>; }
   return <Modal wide title={guard ? "BRING " + t.n.toUpperCase() + " TO " + t.to.toUpperCase() : "STOP " + t.n.toUpperCase()} accent={accent} onClose={() => { if (M.end) act((x) => leave(x)); else onAway(); }}>
     <details className="cs-fold mb-2" open={M.day === 0 && !M.meet}><summary style={{ color: T.dim, fontSize: 14 }}>The contract</summary>
       <p style={{ ...TEXT, color: T.soft }}>{t.n} is {t.who}, {t.age} years old. {t.d} {t.foe} {reasonFor(c, t, M.side)}</p>
-      <p style={{ ...TEXT, color: T.soft }}>{guard ? "Whoever took the other contract leads three people as well." : "Four shinobi from another village walk with " + t.n + "."} Their leader is said to be {M.foe}. {heard(M)} You teach on the road in the way in which you teach at home: {WAYS[M.way].n}.</p></details>
+      <p style={{ ...TEXT, color: T.soft }}>{guard ? "Whoever took the other contract leads three people as well." : "Four shinobi from another village walk with " + t.n + "."} Their leader is said to be {M.foe}. {heard(M)} You teach on the road in the way you teach at home: {WAYS[M.way].n}.</p></details>
     <Road c={c} M={M} t={t} />
     {last && !M.end && !(M.event && M.event.out) && <div style={{ borderBottom: "1px solid " + T.line, marginBottom: 6 }}><p style={TEXT}><b>Day {last.day + 1}, {placeAt(M, last.day).n}.</b> {story(M, last)}</p><p style={{ ...TEXT, color: T.soft }}>{last.lesson} {last.moment}</p></div>}
     {body}

@@ -1,5 +1,6 @@
 /* The battlefield, in pieces. A tile is a stack of card with something laid on top; a tree is five leaves of
    green on a stick. Every piece is cut once, kept, and put down again wherever it is needed. */
+import { store } from "./canvases.js";
 import { cloud, dk, limb, lock, lt, mix, oval, path, rnd, scissors, smooth, star } from "./paper.js";
 
 export const TW = 64, TH = 34, TZ = 15, BASE = -1.1;
@@ -8,7 +9,7 @@ const SIDE = { g: "#8d6841", d: "#94704a", s: "#85807a", a: "#c39a60", n: "#a9b8
 const FALL = { g: "grass", T: "grass", G: "grass", B: "grass", n: "drift", a: "drift", m: "drift" };
 
 /* one picture, cut the first time it is asked for */
-const kept = new Map(); export const keep = (key, w, h, ox, oy, z, fn) => { let q = kept.get(key); if (q) return q; const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * z)); c.height = Math.max(1, Math.ceil(h * z)); const x = c.getContext("2d"); x.scale(z, z); x.translate(ox, oy); fn(x); q = { c, w, h, ox, oy }; if (kept.size > 900) { let n = 0; for (const k of kept.keys()) { kept.delete(k); if (++n > 300) break; } } kept.set(key, q); return q; };
+const kept = store(190e6); export const keep = (key, w, h, ox, oy, z, fn) => kept.get(key, () => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w * z)); c.height = Math.max(1, Math.ceil(h * z)); const x = c.getContext("2d"); x.scale(z, z); x.translate(ox, oy); fn(x); return { c, w, h, ox, oy }; });
 export const put = (x, q, a, b, k) => x.drawImage(q.c, a - q.ox * k, b - q.oy * k, q.w * k, q.h * k);
 
 /* t: { k, h }, z: how high its top is, dark: [behind left is higher, behind right is higher], turn: which way the board is turned.
@@ -69,7 +70,7 @@ export function wallOf(z, v, map, turn, flat, res) {
   });
 }
 
-/* the scraps a technique throws up. col is a colour the rules handed over */
+/* the scraps a technique throws up. col is a color the rules handed over */
 const SHAPES = { "#e0603a": "flame", "#59a2d6": "drop", "#e2c94f": "bolt", "#b0824f": "chunk", "#6fc7a8": "curl", "#b47fe0": "eye", "#6fcf97": "leaf", "#f0e6cf": "spark" };
 export function scrap(S, col, x, y, s, turn, i) {
   const k = SHAPES[col] || "spark", c = i % 3 === 0 ? lt(col, 0.4) : i % 3 === 1 ? col : dk(col, 0.16); const at = (p) => p.map(([a, b]) => { const q = Math.cos(turn), r = Math.sin(turn); return [x + (a * q - b * r) * s, y + (a * r + b * q) * s]; });

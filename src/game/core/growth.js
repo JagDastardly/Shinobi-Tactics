@@ -1,5 +1,6 @@
 /* How far a person can go, and how fast. Aptitude says what comes naturally; walls stand between the grades;
    breakthroughs break them. grow() is the one gate every gain passes through. */
+import { beastFx } from "./beastBlood.js";
 import { wornFx } from "../data/worn.js";
 import { CLANS } from "../data/villages.js";
 import { APT, POWERS, TRAITS, discFx, perkFx } from "../data/gifts.js";
@@ -21,7 +22,7 @@ export function bloodOf(c, k) { const own = c.myClan && c.clan === c.myClan.name
 /* everything your traits, your house and your clan add up to */
 export function fxOf(c) {
   const o = { pot: {}, learn: {}, study: 0, bear: 0, luck: 0, heal: 0, shun: 0, bond: 0, pay: 0, under: 0, late: false, fate: false }; const way = c.nindo && !c.nindo.broken && NINDO[c.nindo.id];
-  (c.traits || []).map((t) => TRAITS[t.id] && TRAITS[t.id].fx[t.lv]).concat(wornFx(c), houseFx(c), perkFx(c), discFx(c), leanFx(c), way ? way.fx : null, CALLING_FX[(c.myClan || {}).doctrine]).forEach((f) => { if (!f) return; Object.entries(f).forEach(([k, v]) => { if (v && typeof v === "object") Object.entries(v).forEach(([q, n]) => { o[k][q] = (o[k][q] || 0) + n; }); else if (typeof v === "number") o[k] = (o[k] || 0) + v; else o[k] = v; }); });
+  (c.traits || []).map((t) => TRAITS[t.id] && TRAITS[t.id].fx[t.lv]).concat(wornFx(c), houseFx(c), perkFx(c), discFx(c), leanFx(c), way ? way.fx : null, CALLING_FX[(c.myClan || {}).doctrine], beastFx(c)).forEach((f) => { if (!f) return; Object.entries(f).forEach(([k, v]) => { if (v && typeof v === "object") Object.entries(v).forEach(([q, n]) => { o[k][q] = (o[k][q] || 0) + n; }); else if (typeof v === "number") o[k] = (o[k] || 0) + v; else o[k] = v; }); });
   const near = bonds(c); if (near) { o.learn.all = (o.learn.all || 0) + Math.min(6, near) * 0.025; o.poise = (o.poise || 0) + Math.min(6, near); }
   return o;
 }
@@ -58,7 +59,7 @@ export function fading(c, k, fx) {
   if (((y.t || {})[k] || 0) >= 3) d *= 0.45; else if (!y.work && (y.left === undefined || y.left >= 3)) d *= 1.35; if (c.health < 45) d *= 1.2; return d;
 }
 /* one year of it. Returns the stats that fell a grade */
-export function ageing(c) {
+export function aging(c) {
   const f = fxOf(c), fell = []; c.wear = c.wear || {}; KEYS.forEach((k) => { if (typeof c.stats[k] !== "number") return; const d = fading(c, k, f); if (!d) return; const at = (c.wear[k] || 0) + d, n = Math.floor(at); c.wear[k] = at - n; if (!n) return; const g = gradeIdx(c.stats[k]); c.stats[k] = Math.max(8, c.stats[k] - n); if (gradeIdx(c.stats[k]) < g) fell.push([k, GRADES[gradeIdx(c.stats[k])][0]]); }); return fell;
 }
 /* the rules a player may switch off, under More, Settings */

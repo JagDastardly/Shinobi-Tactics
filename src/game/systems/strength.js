@@ -13,6 +13,7 @@ import { PROJECTS, STEPS, STRENGTHS, ORDERS, atHome, strLevel } from "../data/ho
 import { spendPoints } from "./nature.js";
 import { onHeir, onYear, provide } from "./registry.js";
 import { queueScene, scenes } from "./scenes.js";
+import { firstName } from "../core/text.js";
 
 export const runsIt = (c) => !!c.house && atHome(c) && (!bornClan(c) || !!c.clanHeadIsYou);
 export const xpOf = (c, k) => (((c.house || {}).str) || {})[k] || 0;
@@ -63,5 +64,5 @@ onYear("a likeness for the mountain", (c, L) => {
   if (s.player && s.name === c.name) { if (c.look) s.look = c.look; if (stone && !s.carved && year >= 1) { s.carved = c.year; s.kin = 1; P(L, "Your face has been carved into the mountain, next to the others.", "e"); } return; }
   /* somebody of yours */
   if (s.carved) return; const kid = (c.kids || []).find((k) => k.name === s.name), near = kid || [c.spouse, c.sibling].concat(c.team || []).find((q) => q && q.name === s.name); if (!near) return; s.look = near.look || (kid ? kidLook(c, kid) : near === c.spouse ? spouseLook(c) : undefined); if (!s.look) delete s.look; if (kid || near === c.spouse || near === c.sibling) s.kin = 1; s.carved = c.year;
-  if (stone) P(L, "The face of " + s.name.split(" ")[0] + " has been carved into the mountain. You can see it from your kitchen.", "e");
+  if (stone) P(L, "The face of " + firstName(s.name) + " has been carved into the mountain. You can see it from your kitchen.", "e");
 });

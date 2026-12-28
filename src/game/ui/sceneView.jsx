@@ -1,6 +1,8 @@
 /* A large picture of what is happening: the country, the weather and the people, in one piece (ui/sceneMaker.js). The people are the ones of this life.
      <SceneView c scene={ data/examScenes.js } host={village} team={{ a, b }} rivals={{ v, names }} clan art seed label />
+     who: other people than those of the scene, as { id, x, tall, left, y, look, k }. look: how they look, k: a word that changes when they do
    It is drawn once, and again when the width changes */
+import { useLost } from "./canvases.js";
 import React, { useEffect, useRef } from "react";
 import { T } from "../core/theme.js";
 import { DRESS, cultureLook } from "../data/cultures.js";
@@ -18,9 +20,15 @@ import { oval, rnd, scissors } from "./paper.js";
 const like = (c, v) => { const m = placeIn(c, v); return m ? m.like : DRESS[v] ? v : "konoha"; };
 /* somebody who lives there. nin: with the headband of the village */
 function local(c, v, tag, o) {
-  const x = o || {}, k = like(c, v), g = x.g || "mf"[(tag.length + tag.charCodeAt(0)) % 2], age = x.age || 30, l0 = cultureLook("scene " + tag, { vid: k, gender: g, clan: x.clan, rank: x.nin && age > 20 ? 3 : 2 }), { band, ...l } = (c.art || 1) >= 2 ? drawn(l0, { gender: g, name: "scene " + tag, age, land: k }) : l0; void band;
+  const x = o || {}, k = like(c, v), g = x.g || "mf"[(tag.length + tag.charCodeAt(0)) % 2], age = x.age || 30, l0 = cultureLook("scene " + tag, { vid: k, gender: g, clan: x.clan, rank: x.nin && age > 20 ? 3 : 2, art: c.art }), { band, ...l } = (c.art || 1) >= 2 ? drawn(l0, { gender: g, art: c.art, name: "scene " + tag, age, land: k }) : l0; void band;
   return { ...agedLook(l, age), mask: "none", kid: x.kid || 0, band: x.nin ? v : null, ...(x.kid === 2 ? { beard: "none" } : {}), ...(x.nin ? (l.hat === "none" ? { hat: "band" } : {}) : ["band", "tilt", "side", "hair", "cap", "back", "long", "guard", "tiltL"].includes(l.hat) ? { hat: "none" } : {}) };
 }
+/* a samurai of the Land of Iron, in armor and with a covered face. chief: the old one who gives the orders, without the mask of the guards */
+export function samuraiLook(c, tag, chief) { const l = local(c, "iron", "samurai " + tag, { g: "m", age: chief ? 62 : 40 }); return { ...l, band: null, top: "armor", topC: chief ? "#46566e" : "#5f6f82", under: "long", over: "shoulder", coat: chief ? "haori" : "none", coatC: "#c9ced8", legs: "guards", legsC: "#343c4a", hands: "plated", hat: "guard", mask: chief ? "scarf" : "filter", neck: "none", carry: "hip", waist: "none" }; }
+/* somebody who speaks for a village, in good clothes and with its headband */
+export function envoyLook(c, v, tag) { const l = local(c, v, "envoy " + tag, { nin: 1, age: 44 }); return { ...l, mask: "none", coat: "haori", coatC: ["#5b4a6b", "#4a5f57", "#6b4a3a", "#3f4f70"][(String(tag).length + String(v).length) % 4], carry: "none" }; }
+/* anybody else who has to stand somewhere in a picture */
+export const someLook = (c, v, tag, o) => local(c, v, tag, o);
 /* somebody at the daimyo's court: the clothes of the office, in the colors and faces of the country (data/court.js) */
 export function courtLook(c, p) {
   const o = COURTIERS[p.office] || {}, l = local(c, c.village, "court " + p.name, { g: p.g || (isWoman(p.name) ? "f" : "m"), age: p.age || 46 }), n = [...String(p.name)].reduce((a, q) => a + q.charCodeAt(0), 0), rich = ["#5b2a3c", "#2f3f66", "#3c5a4a", "#6b4a24", "#4a3566"][n % 5];
@@ -39,13 +47,13 @@ function lookAs(c, id, q) {
   if (id.startsWith("clan:")) return local(c, q.host, id, { clan: id.slice(5), nin: 1, age: 35 }); if (id === "child") return local(c, q.host, "child", { kid: 2 }); if (id === "hunter") return hunterLook(local(c, q.host, "hunter", { nin: 1 }), like(c, q.host), "tracker"); if (id === "chief") return local(c, q.host, "chief", { nin: 1, age: 48 }); if (id.startsWith("guard")) return local(c, q.host, id, { nin: 1 });
   return local(c, q.host, id, { age: id === "old" ? 70 : 44 });
 }
-export function SceneView({ c, scene, host, team, rivals, clan, seed, label, who }) {
-  const ref = useRef(null), key = JSON.stringify([scene, host, clan, seed, c.year]);
+export function SceneView({ c, scene, host, team, rivals, clan, seed, label, who, band }) { const lost = useLost();
+  const ref = useRef(null), key = JSON.stringify([scene, host, clan, seed, c.year, who ? who.map((p) => p.k || p.id) : 0]);
   useEffect(() => {
-    const cv = ref.current; if (!cv || !scene) return undefined; let last = 0; const m = placeIn(c, host), air = m ? { like: m.like === "yuki" || m.spot === "snow" ? "yuki" : { tea: "kusa", rivers: "konoha", bears: "taki" }[m.spot] || m.like, roof: m.colour } : host, cast = who || scene.who.concat(clan && !scene.who.some((p) => p.id === "hunter") ? [{ id: "clan:" + clan.clan, x: 925, tall: 225, left: true }] : []);
-    const go = () => { const w = cv.clientWidth; if (w < 40 || Math.abs(w - last) < 3) return; last = w; const z = Math.min(2, window.devicePixelRatio || 1), W = 1000, H = 430, k = (w * z) / W; cv.width = Math.round(w * z); cv.height = Math.round((w * z * H) / W); const g = cv.getContext("2d"); g.setTransform(k, 0, 0, k, 0, 0);
-      drawScene(g, W, H, { ...scene, air, seed, town: scene.place === "village" ? { ...builtOf(c, host), faces: host === "konoha" && !c.founded ? carvedOf(c) : [] } : null, weather: scene.weather || weatherOf(typeof air === "string" ? air : air.like, rnd(seed, 9)), back: clan ? clan.art + (scene.back ? "," + scene.back : "") : scene.back }, () => cast.forEach((p) => { const L = lookAs(c, p.id, { host, team, rivals, seed }), tall = (p.tall || 250) * (["me", "a", "b", "rival", "rival2", "hurt"].includes(p.id) ? (c.age < 14 ? 0.86 : c.age < 17 ? 0.92 : 0.98) : p.id === "chief" ? 1.08 : p.id === "child" ? 0.95 : 1), y = p.y || H * 0.945, S = scissors(g, W, { edge: 0.6 }); S.cut(oval(p.x, y + 2, tall * 0.17, tall * 0.03), "rgba(20,10,30,.24)", { flat: 1, plain: 1 }); g.save(); g.translate(p.x, y); drawLook(g, L, tall / heightOf({}, 1), { up: false, right: !p.left, t: 1 }, p.id === "hurt" ? { bound: true } : {}); g.restore(); })); };
+    const cv = ref.current; if (!cv || !scene) return undefined; let last = 0; const m = placeIn(c, host), air = m ? { like: m.like === "yuki" || m.spot === "snow" ? "yuki" : { tea: "kusa", rivers: "konoha", bears: "taki" }[m.spot] || m.like, roof: m.color } : host, cast = who || scene.who.concat(clan && !scene.who.some((p) => p.id === "hunter") ? [{ id: "clan:" + clan.clan, x: 925, tall: 225, left: true }] : []);
+    const go = () => { const w = cv.clientWidth; if (w < 40 || Math.abs(w - last) < 3) return; last = w; const z = Math.min(2, window.devicePixelRatio || 1), W = 1000, H = 430, top = band ? H - band : 0, k = (w * z) / W; cv.width = Math.round(w * z); cv.height = Math.round((w * z * (H - top)) / W); const g = cv.getContext("2d"); /* a band is the same picture without the upper part of the sky */ g.setTransform(k, 0, 0, k, 0, -top * k);
+      drawScene(g, W, H, { ...scene, air, seed, town: scene.place === "village" ? { ...builtOf(c, host), faces: host === "konoha" && !c.founded ? carvedOf(c) : [] } : null, weather: scene.weather || weatherOf(typeof air === "string" ? air : air.like, rnd(seed, 9)), back: clan ? clan.art + (scene.back ? "," + scene.back : "") : scene.back }, () => cast.forEach((p) => { const L = p.look || lookAs(c, p.id, { host, team, rivals, seed }), tall = (p.tall || 250) * (["me", "a", "b", "rival", "rival2", "hurt"].includes(p.id) ? (c.age < 14 ? 0.86 : c.age < 17 ? 0.92 : 0.98) : p.id === "chief" ? 1.08 : p.id === "child" ? 0.95 : 1), y = (p.y || H * 0.945) + (p.pose && p.pose.down ? tall * 0.2 : 0), S = scissors(g, W, { edge: 0.6 }); S.cut(oval(p.x, y + 2, tall * 0.17, tall * 0.03), "rgba(20,10,30,.24)", { flat: 1, plain: 1 }); g.save(); g.translate(p.x, y); drawLook(g, L, tall / heightOf({}, 1), { up: false, right: !p.left, t: 1 }, p.pose || (p.id === "hurt" ? { bound: true } : {})); g.restore(); })); };
     go(); if (typeof ResizeObserver === "undefined") return undefined; const R = new ResizeObserver(go); R.observe(cv); return () => R.disconnect();
-  }, [key]); // eslint-disable-line
-  return <canvas ref={ref} role="img" aria-label={label} data-scene={(scene || {}).stage} style={{ display: "block", width: "100%", aspectRatio: "1000 / 430", borderRadius: 12, border: "1px solid " + T.line }} />;
+  }, [key, lost]); // eslint-disable-line
+  return <canvas ref={ref} role="img" aria-label={label} data-scene={(scene || {}).stage} style={{ display: "block", width: "100%", aspectRatio: "1000 / " + (band || 430), borderRadius: 12, border: "1px solid " + T.line }} />;
 }

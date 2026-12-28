@@ -1,5 +1,5 @@
 /* The form a technique takes: a dragon of water, a hawk of fire, a cage of bone. Any form can be cut from any material's
-   colours, which is what makes one technique look different from the next, and what the jutsu maker offers.
+   colors, which is what makes one technique look different from the next, and what the jutsu maker offers.
    draw(C, x, y, s, r, t, c): facing along r, s about a tile wide, t in moments, c = [main, light, dark] */
 import { cloud, dk, limb, lock, oval, smooth, star } from "./paper.js";
 const S = Math.sin, K = Math.cos, INK = "#1d1220";
@@ -42,5 +42,5 @@ export const FORMS_OF = {
 /* names that say what they look like. The first that fits wins */
 const BY = [["dragon", /dragon|kirin|ryu\b/i], ["shark", /shark|shell shock/i], ["tiger", /tiger|beast roar|great cat/i], ["lion", /lion/i], ["wolf", /wolf|hound|fang|pack|dog/i], ["boar", /boar|boulder|landslide|ram\b/i], ["serpent", /snake|serpent|eel|chain snare|sinking|tentacle|whip/i], ["hawk", /phoenix|hawk|bird|wing cutter|swallow|falcon|eagle|peacock|feather/i], ["crow", /crow|raven|bat\b|flock|swarm of/i], ["wings", /butterfly|moth\b|scale powder/i],
   ["lotus", /lotus|camellia|flower|bloom|petal|blossom|mayfly|willow/i], ["hand", /palm|hand\b|fist|arms|giant's|push|grip|grasp|finger/i], ["cage", /prison|coffin|cage|tomb|bind|burial|closed|box|lattice|trap\b/i], ["wave", /wave|flood|torrent|tsunami|waterfall|surge|mudslide|stream|river|tide/i], ["wheel", /rasenshuriken|wheel|shuriken|halo|disc|ring\b|saw|rotation|spiral|vortex|whirl/i], ["orb", /rasengan|orb|ball|sphere|bullet|bomb|cube|sun\b|meteor|pearl|beads/i],
-  ["spear", /spear|lance|beam|laser|spike|javelin|arrow|drill|bolt|thrust|chidori|stake|staff/i], ["needles", /needle|senbon|rain|barrage|volley|hail|shard|storm of|spray|knives/i], ["blade", /blade|sword|cut\b|slash|cleav|sabre|draw\b|scythe|razor|crescent|edge/i], ["mask", /demon|hell|nightmare|fear|nirvana|curse|reaper|death|devour|terror/i], ["tree", /tree|forest|grove|root|field\b|uplift|pillar/i], ["crown", /burst|flash|flare|nova|explosion|blast|detonat|supernova/i]];
+  ["spear", /spear|lance|beam|laser|spike|javelin|arrow|drill|bolt|thrust|chidori|stake|staff/i], ["needles", /needle|senbon|rain|barrage|volley|hail|shard|storm of|spray|knives/i], ["blade", /blade|sword|cut\b|slash|cleav|sab(?:re|er)|draw\b|scythe|razor|crescent|edge/i], ["mask", /demon|hell|nightmare|fear|nirvana|curse|reaper|death|devour|terror/i], ["tree", /tree|forest|grove|root|field\b|uplift|pillar/i], ["crown", /burst|flash|flare|nova|explosion|blast|detonat|supernova/i]];
 export const formOf = (name) => { const f = BY.find(([, re]) => re.test(name)); return f ? f[0] : null; };

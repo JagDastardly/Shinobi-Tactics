@@ -3,6 +3,7 @@ import "../war/field.js"; /* load order: keep this line first */
 import { VILLAGES } from "../data/villages.js";
 import { ENEMIES, NAMED, eraOf, newsItem } from "../data/shinobi.js";
 import { BOUNTY_TIERS, livingRoster, namedVillage } from "../world/named.js";
+import { overBounty } from "../world/wanted.js";
 import { isAkatsukiId } from "../law/vault.js";
 import { myClanWord, preVillage } from "../war/warroom.js";
 import { addTitle, cap, villageExists } from "../world/kagelines.js";
@@ -14,7 +15,7 @@ import { there } from "../world/incidents.js";
 /* ============================ BORDER PATROL ============================ */
 /* The border watch used to be one line of text. Now it is three stops along the line,
    each one somebody or something crossing, and you decide what to do about it. */
-export const PATROL_BEASTS = [["Border Boar", "a boar the size of a cart"], ["Ridge Bear", "a bear that has learned the farms are easier than the forest"], ["Wall Serpent", "a snake as long as the outer wall"], ["Marked Wolf", "a wolf pack with a summoner's mark on the leader"]];
+export const PATROL_BEASTS = [["Border Boar", "a boar the size of a cart"], ["Ridge Bear", "a bear that takes cattle from the farms because it is easier than hunting"], ["Wall Serpent", "a snake as long as the outer wall"], ["Marked Wolf", "a pack of wolves, whose leader carries the mark of a summoner"]];
 
 export const PATROL_ROGUES = ["zabuza", "kisame", "orochimaru", "kabuto", "hidan", "kakuzu", "deidara", "sasori", "itachi", "kimimaro", "guren", "koji", "delta", "konan", "hanzo"];
 
@@ -28,140 +29,141 @@ export const patrolOdds = (c, stat, dc) => cl(48 + ((c.stats[stat] || 0) - dc) *
 
 export const PATROL_ENC = [
   { id: "smugglers", w: () => 14,
-    t: () => "A mule train is coming down the goat path after dark, loaded heavier than anything honest needs to be.",
+    t: () => "A few men are leading mules down a side path in the dark, with very heavy loads. They look like smugglers.",
     o: [
-      { n: "Stop them and search the loads", d: "Six of them, and one is not a mule driver.", fight: () => ({ key: "bandit", title: "Smuggler boss" }),
-        go: (c, P2, x, ok) => ok ? (P2.ryo += rr(6000, 18000), P2.stand += 3, ["The loads were contraband sealing tags. The Kage's office let you keep a finder's share.", "g"]) : ["They scattered into the dark with most of the loads.", "b"] },
-      { n: "Let them through and follow them to the buyer", d: "The loads are nothing. The buyer is something.", stat: "int", dc: 40,
+      { n: "Stop them and search the loads", d: "There are six of them, and one of them knows how to fight.", fight: () => ({ key: "bandit", title: "Smuggler boss" }),
+        go: (c, P2, x, ok) => ok ? (P2.ryo += rr(6000, 18000), P2.stand += 3, ["You stopped them, and found forbidden sealing tags in the loads. You were allowed to keep a part of them as a reward.", "g"]) : ["They got away in the dark, with most of the loads.", "b"] },
+      { n: "Let them through and follow them to the buyer", d: "The buyer is more important than the loads.", stat: "int", dc: 40,
         go: (c, P2, x, ok) => {
           if (!ok) return ["You lost them at the river crossing.", "b"];
           P2.stand += 5; if (c.war) c.war.intel = true;
-          newsItem(c, "A smuggling ring moving contraband across " + P2.where + " has been broken up from the buyer's end. The Kage's office credits " + c.name + ".", "THE ROAD");
-          return ["You followed them two days to a warehouse with a name on the door. The Kage's office has the name now.", "g"];
+          newsItem(c, "A group of smugglers on " + P2.where + " has been caught, together with the people who bought from them. The Kage's office thanks " + c.name + ".", "THE ROAD");
+          return ["You followed them for two days to a warehouse. The Kage's office knows the name of the buyer now.", "g"];
         } },
-      { n: "Count them and report it", d: "Somebody else's problem, properly written down.", go: (c, P2) => (P2.stand += 1, ["You noted the time, the count and the direction.", "n"]) },
+      { n: "Count them and report it", d: "Somebody else can take care of it.", go: (c, P2) => (P2.stand += 1, ["You wrote down when you had seen them, how many there were, and where they were going.", "n"]) },
     ] },
   { id: "scouts", w: (c) => (c.war ? 22 : 7),
-    t: (c) => "Three sets of tracks, too careful to be hunters, heading inland" + (c.war ? " from " + (c.war.enemyName || "the enemy") + "'s side." : "."),
+    t: (c) => "There are the tracks of three people who have tried hard to leave none. They are on the way into the country" + (c.war ? " from " + (c.war.enemyName || "the enemy") + "'s side." : "."),
     o: [
-      { n: "Run them down", d: "Before they get home with whatever they saw.", fight: (c) => ({ key: "chunin", title: c.war && c.war.foeClan ? "Scout of the " + c.war.foeClan : "Enemy scout" }),
+      { n: "Follow and attack them", d: "Before they can tell anybody what they have seen.", fight: (c) => ({ key: "chunin", title: c.war && c.war.foeClan ? "Scout of the " + c.war.foeClan : "Enemy scout" }),
         go: (c, P2, x, ok) => {
-          if (!ok) return ["They got away, and they know the patrol routes now.", "b"];
+          if (!ok) return ["They got away, and they know now where your patrols go.", "b"];
           P2.stand += 4;
-          if (c.war) { c.war.momentum = cl(c.war.momentum + rr(2, 5)); c.war.contribution += 1; if (roll(50)) newsItem(c, "A scouting party was caught on " + P2.where + " before it could report back. " + cap(c.war.enemyName || "The enemy") + " is fighting blind on that front.", "WAR"); }
-          return ["Nobody is reporting back from that scouting party.", "g"];
+          if (c.war) { c.war.momentum = cl(c.war.momentum + rr(2, 5)); c.war.contribution += 1; if (roll(50)) newsItem(c, "Three enemy scouts were caught on " + P2.where + " before they could report. " + cap(c.war.enemyName || "The enemy") + " knows less about that front now.", "WAR"); }
+          return ["You caught all three of them, and nobody will hear what they have seen.", "g"];
         } },
-      { n: "Shadow them back to their camp", d: "Let them show you the thing worth knowing.", stat: "spd", dc: 45,
+      { n: "Follow them to their camp", d: "You could find out where the others are.", stat: "spd", dc: 45,
         go: (c, P2, x, ok) => {
-          if (!ok) { const d = rr(6, 14); c.health = cl(c.health - d); return ["They doubled back and you had to fight your way clear. -" + d + " health.", "b"]; }
-          if (c.war) { c.war.intel = true; P2.stand += 3; return ["You came back with where their camp is and how many are in it. The front has it by morning.", "g"]; }
-          P2.stand += 5; return ["You found a camp nobody knew about. The Kage's office has sent people to ask why it is there.", "g"];
+          if (!ok) { const d = rr(6, 14); c.health = cl(c.health - d); return ["They noticed you, and you had to fight to get away. -" + d + " health.", "b"]; }
+          if (c.war) { c.war.intel = true; P2.stand += 3; return ["You know where their camp is and how many of them there are. It will help your side at the front.", "g"]; }
+          P2.stand += 5; return ["You found a secret camp in your own country. The Kage's office has sent people there.", "g"];
         } },
-      { n: "Light the signal", d: "Safe, and the Kage's office takes it from here.", go: (c, P2) => (P2.stand += 2, ["The signal went up and a hunter team went out. Your part was done.", "n"]) },
+      { n: "Light the signal", d: "It is safe, and the Kage's office takes care of the rest.", go: (c, P2) => (P2.stand += 2, ["You lit the signal, and hunter-nin took care of the rest.", "n"]) },
     ] },
   { id: "caravan", w: () => 12,
-    t: () => "A merchant caravan is stopped on the road below the ridge, and the men around it are not merchants.",
+    t: () => "A merchant caravan has been stopped on the road below you by armed men.",
     o: [
-      { n: "Drive them off", d: "There are more of them than there should be.", fight: () => ({ key: "thug", title: "Road bandit" }),
+      { n: "Drive them off", d: "There are many of them.", fight: () => ({ key: "thug", title: "Road bandit" }),
         go: (c, P2, x, ok) => {
-          if (!ok) return ["They took two carts and ran. The merchants were shaken but whole.", "b"];
+          if (!ok) return ["They got away with two carts. None of the merchants was hurt.", "b"];
           P2.ryo += rr(8000, 25000); P2.stand += 3; folkBond(c, "merchant", 8);
-          if (roll(55)) newsItem(c, "Bandits who stopped a caravan on " + P2.where + " were driven off by " + c.name + ". The merchants paid the reward twice over.", "THE ROAD");
-          return ["They will not be back on this road. The merchants insisted on paying you.", "g"];
+          if (roll(55)) newsItem(c, "Bandits who stopped a caravan on " + P2.where + " were driven off by " + c.name + ". The merchants paid double the reward out of gratitude.", "THE ROAD");
+          return ["You drove them off, and the merchants wanted you to take a reward.", "g"];
         } },
-      { n: "Talk them down", d: "Make them decide the cargo is not worth it.", stat: "int", dc: 40,
-        go: (c, P2, x, ok) => ok ? (P2.stand += 3, ["They looked at your headband for a long moment and decided the cargo was not worth it.", "g"]) : ["They took a cart and ran before you finished talking. Nobody was hurt.", "n"] },
+      { n: "Talk to the robbers", d: "Tell them what will happen if they do not leave.", stat: "int", dc: 40,
+        go: (c, P2, x, ok) => ok ? (P2.stand += 3, ["They saw your headband, believed you, and left.", "g"]) : ["They took a cart and ran. Nobody was hurt.", "n"] },
     ] },
   { id: "missing", w: () => 12,
-    mk: (c) => { const tiers = BOUNTY_TIERS.filter((t) => ENEMIES[t.key].lvl <= power(c) + 12); const t = pick(tiers.length ? tiers : BOUNTY_TIERS.slice(0, 1)); const v = pick(VILLAGES); return { name: randName(roll(50) ? "m" : "f"), rank: t.r, key: t.key, pay: rr(t.pay[0], t.pay[1]), from: villageExists(c, v.id) ? v.name : "the " + v.land }; },
-    t: (c, x) => "Somebody is crossing at the old ford with their hood up. The face matches a page in the Bingo Book: " + x.name + ", " + x.rank + "-rank, formerly of " + x.from + ".",
+    mk: (c) => { const known = (c.bounties || []).filter((b) => b.why && b.lvl <= power(c) + 12); if (known.length) return { ...pick(known) }; const tiers = BOUNTY_TIERS.filter((t) => ENEMIES[t.key].lvl <= power(c) + 12); const t = pick(tiers.length ? tiers : BOUNTY_TIERS.slice(0, 1)); const v = pick(VILLAGES); return { name: randName(roll(50) ? "m" : "f"), rank: t.r, key: t.key, pay: rr(t.pay[0], t.pay[1]), from: villageExists(c, v.id) ? v.name : "the " + v.land }; },
+    t: (c, x) => "Somebody with a hood is crossing the river at the old ford. You know the face from the Bingo Book: " + x.name + ", " + x.rank + "-rank, once of " + x.from + "." + (x.why ? " " + x.why : ""),
     o: [
-      { n: "Take them", d: "The bounty is on the page.", fight: (c, x) => ({ key: x.key, name: x.name, title: x.rank + "-rank missing-nin" }),
+      { n: "Attack", d: "There is a bounty.", fight: (c, x) => ({ key: x.key, name: x.name, title: x.rank + "-rank missing-nin" }),
         go: (c, P2, x, ok) => {
-          if (!ok) return [x.name + " got across and kept going.", "b"];
+          if (!ok) return [x.name + " beat you, and got across the river.", "b"];
           P2.ryo += x.pay; P2.stand += 5; c.kills += 1;
-          newsItem(c, x.name + ", " + x.rank + "-rank missing-nin formerly of " + x.from + ", was taken at " + P2.where + " by " + c.name + ". The bounty has been paid.", "BINGO BOOK");
-          return [x.name + " is off the Bingo Book. +" + money(x.pay) + " bounty.", "g"];
+          overBounty(c, x, "dead"); c.bounties = (c.bounties || []).filter((b) => b.name !== x.name);
+          newsItem(c, x.name + ", " + x.rank + "-rank missing-nin, once of " + x.from + ", has been killed at " + P2.where + " by " + c.name + ". The bounty has been paid.", "BINGO BOOK");
+          return ["You killed " + x.name + ", and got the bounty of " + money(x.pay) + ".", "g"];
         } },
-      { n: "Track them and send word", d: "Let the hunter-nin do the rest.", stat: "int", dc: 40,
-        go: (c, P2, x, ok) => ok ? (P2.stand += 3, ["You followed far enough to know where they are going and sent it on. The hunter-nin have it.", "g"]) : ["They lost you in the hills.", "b"] },
+      { n: "Follow, and send a message", d: "The hunter-nin can do the rest.", stat: "int", dc: 40,
+        go: (c, P2, x, ok) => ok ? (P2.stand += 3, ["You found out where the missing-nin is going, and the hunter-nin have taken over.", "g"]) : ["You lost the trail in the hills.", "b"] },
     ] },
   { id: "beast", w: () => 8,
     mk: () => pick(PATROL_BEASTS),
-    t: (c, x) => "Something has been taking cattle from the farms along the line: " + x[1] + ".",
+    t: (c, x) => "An animal has been killing cattle on the farms along the border: " + x[1] + ".",
     o: [
-      { n: "Put it down", d: "The farmers are not going to manage it.", fight: (c, x) => ({ key: "beast", name: x[0], title: "Border beast" }),
+      { n: "Kill it", d: "The farmers cannot do it alone.", fight: (c, x) => ({ key: "beast", name: x[0], title: "Border beast" }),
         go: (c, P2, x, ok) => {
-          if (!ok) return ["It threw you into a ditch and went back to the hills.", "b"];
+          if (!ok) return ["It threw you into a ditch and got away into the hills.", "b"];
           P2.stand += 3; P2.ryo += rr(3000, 9000); c.stats.str = cl(c.stats.str + 2);
-          if (roll(40)) newsItem(c, "The farms on " + P2.where + " have their cattle back. The " + x[0].toLowerCase() + " that had been taking them was dealt with by " + c.name + ".", "THE ROAD");
-          return ["The farms have their cattle back. The farmers would not let you leave without paying.", "g"];
+          if (roll(40)) newsItem(c, "The farms on " + P2.where + " can let their cattle out again. The " + x[0].toLowerCase() + " that had been killing them has been dealt with by " + c.name + ".", "THE ROAD");
+          return ["You killed it, and the farmers wanted you to take a reward.", "g"];
         } },
-      { n: "Turn it with a genjutsu", d: "Convince it the valley belongs to something bigger.", stat: "gen", dc: 40,
-        go: (c, P2, x, ok) => { if (ok) { c.stats.gen = cl(c.stats.gen + 2); P2.stand += 2; return ["It left convinced the valley was full of something bigger than it.", "g"]; } const d = rr(5, 12); c.health = cl(c.health - d); return ["It did not believe you. -" + d + " health.", "b"]; } },
-      { n: "Track it back to its den", d: "See where it came from.", stat: "spd", dc: 40,
-        go: (c, P2, x, ok) => { if (!ok) return ["It lost you in the rocks.", "n"]; const k = pick(["tai", "nin", "spd", "con"]); c.stats[k] = cl(c.stats[k] + 2); return ["It led you to an old training ground nobody has used in a century. You stayed a day.", "g"]; } },
+      { n: "Drive it away with a genjutsu", d: "Make it believe that something bigger lives here.", stat: "gen", dc: 40,
+        go: (c, P2, x, ok) => { if (ok) { c.stats.gen = cl(c.stats.gen + 2); P2.stand += 2; return ["It believed you, and ran away. It will not come back.", "g"]; } const d = rr(5, 12); c.health = cl(c.health - d); return ["The genjutsu did not work, and it attacked you. -" + d + " health.", "b"]; } },
+      { n: "Follow it to its den", d: "You could find out where it comes from.", stat: "spd", dc: 40,
+        go: (c, P2, x, ok) => { if (!ok) return ["You lost it between the rocks.", "n"]; const k = pick(["tai", "nin", "spd", "con"]); c.stats[k] = cl(c.stats[k] + 2); return ["It led you to an old training ground that nobody had used for a hundred years. You stayed for a day, and have become a little better.", "g"]; } },
     ] },
   { id: "courier", w: () => 10,
-    t: () => "A courier on the wrong road, carrying a scroll with a seal that is almost right.",
+    t: () => "You have stopped a messenger on the wrong road. The seal on the scroll looks wrong.",
     o: [
-      { n: "Read the scroll", d: "Breaking a seal you do not know is a risk.", stat: "int", dc: 40,
+      { n: "Read the scroll", d: "It is dangerous to open a seal that you do not know.", stat: "int", dc: 40,
         go: (c, P2, x, ok) => {
-          if (!ok) { const d = rr(3, 8); c.health = cl(c.health - d); return ["The scroll burned itself the moment you broke the seal. -" + d + " health.", "b"]; }
-          if (c.war) { c.war.intel = true; return ["Troop movements, in a code you can read. The front has their order of battle because of you.", "g"]; }
-          P2.stand += 4; return ["It was a forgery of the Kage's own seal. Somebody is going to have a very bad week.", "g"];
+          if (!ok) { const d = rr(3, 8); c.health = cl(c.health - d); return ["The scroll caught fire when you opened it. -" + d + " health.", "b"]; }
+          if (c.war) { c.war.intel = true; return ["It is a secret message about where the enemy is sending its soldiers. It will help your side at the front.", "g"]; }
+          P2.stand += 4; return ["The seal of the Kage on it is forged. The Kage's office is looking for the one who did it.", "g"];
         } },
-      { n: "Detain them", d: "Couriers do not usually fight back.", fight: () => ({ key: "chunin", title: "Courier with a forged seal" }),
+      { n: "Arrest the messenger", d: "Messengers do not usually fight.", fight: () => ({ key: "chunin", title: "Courier with a forged seal" }),
         go: (c, P2, x, ok) => {
           if (!ok) return ["This one fought back, and got away.", "b"];
           P2.stand += 6;
-          if (!preVillage(c)) newsItem(c, "A courier carrying forged seals was stopped at " + P2.where + " by " + c.name + ". The Kage's office is not saying whose seals they were.", "THE VILLAGES");
-          return ["Not a courier. The Kage's office took them off your hands without asking any questions.", "g"];
+          if (!preVillage(c)) newsItem(c, "Somebody who carried letters with a forged seal has been caught at " + P2.where + " by " + c.name + ". The Kage's office does not say whose seal it was.", "THE VILLAGES");
+          return ["It was not a real messenger. The Kage's office has taken over the case, and is grateful to you.", "g"];
         } },
-      { n: "Wave them through", d: "It is probably nothing.", go: () => ["You let it go. It was probably nothing.", "n"] },
+      { n: "Let the messenger go", d: "It is probably nothing.", go: () => ["You let the messenger go, and will not find out what was in the scroll.", "n"] },
     ] },
   { id: "skirmish", w: (c) => (c.war ? 18 : 0), ok: (c) => !!c.war,
-    t: (c) => "A patrol from " + (c.war.enemyName || "the other side") + " has come over the same ridge as you. Both sides see each other at the same moment.",
+    t: (c) => "A patrol from " + (c.war.enemyName || "the other side of the border") + " has come up the same hill as yours, and both of you have seen each other at the same moment.",
     o: [
-      { n: "Engage", d: "Before they get the high ground.", fight: (c) => ({ key: pick((c.war && c.war.pool) || eraOf(c).pool || ["chunin"]), title: "Patrol leader" }),
+      { n: "Engage", d: "Before they reach the top.", fight: (c) => ({ key: pick((c.war && c.war.pool) || eraOf(c).pool || ["chunin"]), title: "Patrol leader" }),
         go: (c, P2, x, ok) => {
-          if (!ok || !c.war) return ["They held the ridge. You pulled your patrol back.", "b"];
+          if (!ok || !c.war) return ["They won, and you had to go back with your people.", "b"];
           c.war.momentum = cl(c.war.momentum + rr(3, 6)); c.war.contribution += 1; c.kills += 1;
-          if (roll(40)) newsItem(c, "A patrol clash on " + P2.where + " went " + c.war.side + "'s way. " + c.name + " led it.", "WAR");
+          if (roll(40)) newsItem(c, "The fight between two patrols on " + P2.where + " was won by " + c.war.side + ". " + c.name + " led the patrol.", "WAR");
           return ["The ridge is yours. Momentum " + c.war.momentum + "%.", "g"];
         } },
-      { n: "Parley", d: "Two patrols, nobody's orders say fight.", stat: "int", dc: 45,
-        go: (c, P2, x, ok) => { if (ok) { P2.stand += 3; if (c.war && roll(50)) c.war.intel = true; return ["Both patrols backed off. Their captain told you more than they meant to.", "g"]; } const d = rr(6, 14); c.health = cl(c.health - d); return ["Talking did not work. You got your people out. -" + d + " health.", "b"]; } },
-      { n: "Pull back", d: "Not worth it today.", go: (c, P2) => (P2.stand -= 1, ["You gave them the ridge.", "n"]) },
+      { n: "Parley", d: "Neither patrol has an order to fight, so you can try to talk.", stat: "int", dc: 45,
+        go: (c, P2, x, ok) => { if (ok) { P2.stand += 3; if (c.war && roll(50)) c.war.intel = true; return ["Both patrols went back without a fight. Their captain told you more than he had wanted to.", "g"]; } const d = rr(6, 14); c.health = cl(c.health - d); return ["They did not want to talk, and attacked you. You got your people out. -" + d + " health.", "b"]; } },
+      { n: "Pull back", d: "It is not worth a fight.", go: (c, P2) => (P2.stand -= 1, ["You went back, and there was no fight.", "n"]) },
     ] },
   { id: "pilgrims", w: () => 8,
-    t: () => "A party of pilgrims has wandered off the road in the fog and is walking straight toward the old trap line.",
+    t: () => "Pilgrims have lost their way in the fog, and are walking toward the traps at the border.",
     o: [
       { n: "Guide them out through the fog", d: "It will take all night.", stat: "cha", dc: 30,
-        go: (c, P2, x, ok) => { P2.stand += ok ? 4 : 1; return [ok ? "You walked them back to the road and down to the next town. They are still talking about you there." : "It took all night and you are soaked, but everybody got home.", ok ? "g" : "n"]; } },
-      { n: "Mark the trap line and send them round", d: "Quick and safe.", go: (c, P2) => (P2.stand += 1, ["You marked the line and pointed them the long way round.", "n"]) },
+        go: (c, P2, x, ok) => { P2.stand += ok ? 4 : 1; return [ok ? "You led them back to the road and to the next town. They are very grateful, and tell people about you." : "You got all of them out, but it took the whole night, and you are cold and wet.", ok ? "g" : "n"]; } },
+      { n: "Put up signs, and send them another way", d: "Quick and safe.", go: (c, P2) => (P2.stand += 1, ["You put up signs, and showed them the way around the traps.", "n"]) },
     ] },
   { id: "seal", w: () => 6,
-    t: () => "Somebody has tampered with the barrier seal on a boundary stone. The ink is still wet.",
+    t: () => "Somebody has changed the seal on a boundary stone. The ink is still wet.",
     o: [
-      { n: "Repair it yourself", d: "Fuinjutsu, under a deadline.", stat: "int", dc: 45,
-        go: (c, P2, x, ok) => { if (ok) { c.stats.int = cl(c.stats.int + 1); P2.stand += 5; return ["The barrier is whole again, and you know which way whoever did it went.", "g"]; } const d = rr(8, 16); c.health = cl(c.health - d); return ["It went off in your hands. -" + d + " health.", "b"]; } },
-      { n: "Mark it and report", d: "The sealing team can come out.", go: (c, P2) => (P2.stand += 2, ["The sealing team came out the next morning.", "n"]) },
+      { n: "Repair it yourself", d: "You have to be quick.", stat: "int", dc: 45,
+        go: (c, P2, x, ok) => { if (ok) { c.stats.int = cl(c.stats.int + 1); P2.stand += 5; return ["You repaired the seal, and found out which way the person had gone.", "g"]; } const d = rr(8, 16); c.health = cl(c.health - d); return ["The seal exploded while you were working on it. -" + d + " health.", "b"]; } },
+      { n: "Mark it and report", d: "The sealing team can repair it.", go: (c, P2) => (P2.stand += 2, ["The sealing team repaired it the next morning.", "n"]) },
     ] },
   { id: "rogue", w: (c) => 9,
     ok: (c) => power(c) >= 72 && patrolRogues(c).length > 0,
     mk: (c) => pick(patrolRogues(c)),
-    t: (c, id) => NAMED[id].name + " is crossing " + "the line alone, at night, the way people do when they do not want to be seen.",
+    t: (c, id) => NAMED[id].name + " is crossing " + "the border alone at night, and does not want to be seen.",
     o: [
-      { n: "Confront them", d: "A name like that does not cross quietly by accident.", fight: (c, id) => ({ key: id, id }),
-        go: (c, P2, id, ok) => { if (!ok) return [NAMED[id].name + " left you on the ground and kept walking.", "b"]; P2.stand += 10; return [NAMED[id].name + " will not be crossing anybody's border again.", "e"]; } },
-      { n: "Shadow them", d: "Find out where they are going.", stat: "spd", dc: 55,
+      { n: "Stop and question them", d: "Nobody that famous comes here at night without a reason.", fight: (c, id) => ({ key: id, id }),
+        go: (c, P2, id, ok) => { if (!ok) return [NAMED[id].name + " beat you and went on.", "b"]; P2.stand += 10; return [NAMED[id].name + " has been beaten, and will not cross this border again.", "e"]; } },
+      { n: "Follow in secret", d: "You could find out where they are going.", stat: "spd", dc: 55,
         go: (c, P2, id, ok) => {
-          if (!ok) { const d = rr(10, 20); c.health = cl(c.health - d); return [NAMED[id].name + " knew you were there the whole time. -" + d + " health.", "b"]; }
-          P2.stand += 6; newsItem(c, NAMED[id].name + " was tracked across " + P2.where + " by " + c.name + ". Every village has the route now.", "BINGO BOOK");
-          return ["You followed them a day and a night and came back with the route.", "g"];
+          if (!ok) { const d = rr(10, 20); c.health = cl(c.health - d); return [NAMED[id].name + " had noticed you the whole time, and attacked you. -" + d + " health.", "b"]; }
+          P2.stand += 6; newsItem(c, NAMED[id].name + " has been followed across " + P2.where + " by " + c.name + ". Every village knows the way now.", "BINGO BOOK");
+          return ["You followed for a day and a night, and know the way now.", "g"];
         } },
-      { n: "Let them pass and report it", d: "Some fights are not yours to pick.", go: (c, P2) => (P2.stand += 1, ["You wrote down the time and the direction.", "n"]) },
+      { n: "Report it", d: "This fight would be too dangerous.", go: (c, P2) => (P2.stand += 1, ["You reported when you had seen them, and where they were going.", "n"]) },
     ] },
 ];
 
@@ -191,7 +193,7 @@ export function patrolPick(c, L, oi, won) {
   const cur = patrolEnc(c); if (!cur || !cur.e) return;
   const o = cur.e.o[oi]; if (!o) return;
   const ok = o.fight ? !!won : o.stat ? roll(patrolOdds(c, o.stat, o.dc)) : true;
-  const [t, k] = o.go(c, p, cur.it.x, ok);
+  const [t0, k] = o.go(c, p, cur.it.x, ok), t = o.fight && !ok && !/beat you|wounded you|threw you/.test(t0) ? "You lost the fight. " + t0 : t0;
   p.log.push({ t: o.n + ". " + t, k });
   P(L, t, k);
   p.step += 1;
@@ -207,7 +209,9 @@ export function patrolFinish(c, L) {
   if (!c.dutyLog) c.dutyLog = {};
   c.dutyLog.border = (c.dutyLog.border || 0) + 1;
   c.patrols = (c.patrols || 0) + 1;
-  if (c.patrols === 10) { addTitle(c, "Keeper of the Border"); newsItem(c, c.name + " has walked " + p.where + " ten times now. The people who live along it know the face.", "THE VILLAGES"); }
+  if (c.patrols === 10) { addTitle(c, "Keeper of the Border"); newsItem(c, c.name + " has been on patrol on " + p.where + " ten times now, and the people who live there know the face.", "THE VILLAGES"); }
   p.paid = pay + p.ryo;
-  P(L, "Patrol done: +" + money(pay + p.ryo) + (p.stand ? ", " + (p.stand > 0 ? "+" : "") + p.stand + " standing" : "") + ", +1 Chakra, +1 Speed.", "n");
+  P(L, patrolSum(p), "n");
 }
+/* what a patrol has brought, in one or two sentences. Also on its page (modals/missions.jsx) */
+export const patrolSum = (p) => "The patrol is over. You were paid " + money(p.paid || 0) + (p.stand > 0 ? ", and people think better of you" : p.stand < 0 ? ", and people think less of you" : "") + ". Your chakra and your speed have improved a little.";

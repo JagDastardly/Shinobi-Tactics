@@ -33,7 +33,7 @@ A Throws
 B Endurance
 1 Y Training Group :: You train with others every morning, and some become friends or rivals. Somebody from the group can stand in when your squad is missing a person.
 2 F Take the Hit :: You choose not to dodge. The damage you take is added to your next attack.
-M F Keep Standing :: You can act for one more turn after you would have been knocked out. Afterwards you need a year to recover.
+M F Keep Standing :: You can act for one more turn after you would have been knocked out. Afterward you need a year to recover.
 @Trapper|Wires, paper bombs and prepared ground.
 0 F Tripwire :: You stretch a wire between two tiles. The first enemy who runs into it falls and loses the rest of their movement.
 A Wires

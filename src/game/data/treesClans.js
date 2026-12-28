@@ -1,4 +1,4 @@
-/* The trees of the other clans, in the form of data/trees.js. One more field at the end of a line for the year (Y): what somebody reads afterwards, two versions with / between them.
+/* The trees of the other clans, in the form of data/trees.js. One more field at the end of a line for the year (Y): what somebody reads afterward, two versions with / between them.
    In the header a name with ~ is the lost style. always:key is a rule in tactics/steps.js (PASSIVE) that several clans share. For the year: what it changes, such as money 10 30,like 3,int 1 */
 export const CLAN_TREES = `
 @Uchiha|Fire, and eyes that see everything.|Copying|Illusions|Fire and Wire|~Sacred Tools
@@ -84,12 +84,12 @@ L2|Y|Year in the Forest|spd 1,str 1|Once a year you live with the wolves for a w
 @Aburame|Insects that live with people.|Tracking|Defense|~The Small Ones
 0|F|Insect Swarm|nin 16 24 one4 poison,seal|You cover an enemy with insects that eat chakra. They lose health every turn, and their ninjutsu and illusions are weaker for a while.
 A1|F|Marking Insect|nin 8 10 one6 mark|You put a single insect on an enemy up to six tiles away. The next hit on them cannot miss, and is harder.
-A2|F|Hidden Nest|nin 14 20 burst5 poison !root|You have left insects in the ground at a tile up to five tiles away. They cover everybody there, and nobody whom they cover can move on the next turn. Teammates are not hurt.
+A2|F|Hidden Nest|nin 14 20 burst5 poison !root|You have left insects in the ground at a tile up to five tiles away. They cover everybody there, and nobody they cover can move on the next turn. Teammates are not hurt.
 B1|F|Insect Wall|buff 18 0 pal3 !ward|The swarm forms a wall in front of you or a teammate up to three tiles away. It stops the next attack. It works again after two turns.
 B2|F|Insect Double|buff 14 0 self !double:poison|You prepare a copy of yourself that is made of insects. The next enemy who attacks you hits the copy and is poisoned. It works again after two turns.
 M|F|Unseen Swarm|nin 40 40 ring3 poison,seal !root|Insects so small that nobody sees them come from you in every direction. Every enemy within three tiles is poisoned and cannot move on the next turn. Teammates are not hurt.
 1|Y|Listening Insects|int 2|Once a year you send insects into a house and learn what is said there.|Your insects sat in the ceiling of a councillor for a month. He has debts, and nobody else in the village knows about them./Your insects heard two men agree on a price for a map of the gate, and you told the guard.
-2|Y|Search for Traces|like 3,int 1|Once a year your insects help to find out who was in a room, or what somebody died of.|Your insects found out that a man had been poisoned, and that the poison had been in the salt./Your insects found traces of a child in an empty house. She was asleep in the cupboard, and well.
+2|Y|Search for Traces|like 3,int 1|Once a year your insects help to find out who was in a room, or what somebody died of.|Your insects found out that a man had been poisoned, and that the poison had been in the salt./Your insects found traces of a child in an empty house. She was asleep in the closet, and well.
 L1|F|Poisonous Touch|tai 16 50 one1 poison,sunder|You take off your gloves and touch an enemy next to you. The insects are too small to see, and destroy armor as well as skin.
 L2|Y|Life with Gloves|con 2|With Poisonous Touch you always have to wear gloves. Once a year you practice living with it.|You held a glass of water with your bare hand for an hour, and it did not break./You planted a tomato with bare hands. It lived for nine days.
 @Sarutobi|Every release, and friends among the monkeys.|Five Releases|Monkeys|~The Old King
@@ -99,10 +99,10 @@ A2|F|Two at Once|nin 34 58 one4 soak,rattle ~Lightning|You use water and lightni
 B1|F|Monkey Partner|buff 24 0 self !monkey|A monkey from the family's contract fights at your side. Once in a fight.
 B2|F|Monkey Staff|tai 14 40 one3 push|The monkey turns into a staff that can grow. You hit an enemy up to three tiles away and push them back.
 M|F|Five Nature Volley|nin 60 88 burst5 rattle,crack|You attack with all five releases in one turn, so a guard does not help, and no release is strong against it.
-1|Y|Teach at the Academy|like 4,int 1|Once a year you teach a class.|You taught a class of thirty. The girl who asked why after every sentence has the best marks now./You taught a class for a season, and nineteen of thirty can throw a knife straight.
+1|Y|Teach at the Academy|like 4,int 1|Once a year you teach a class.|You taught a class of thirty. The girl who asked why after every sentence has the best grades now./You taught a class for a season, and nineteen of thirty can throw a knife straight.
 2|Y|Speak at the Council|like 5|People listen to the name Sarutobi. Once a year you speak at the council, even if you have no seat there.|You spoke at the council about the price of rice, and it was lowered before the winter./You told the council that the old bridge has to be closed. They closed it a week later.
 L1|F|King's Staff|buff 34 0 self !kingstaff|The king of the monkeys becomes your staff. For three turns, one attack on you in each turn is stopped, and whoever attacks you from the next tile is hurt.
-L2|Y|Live on the Mountain|tai 1,nin 1|Once a year you study with the monkeys on their mountain.|The monkeys let you carry stones for a season, and you can stand on one hand on a wet branch now./You lost against the king's youngest son, who showed you your mistake afterwards.
+L2|Y|Live on the Mountain|tai 1,nin 1|Once a year you study with the monkeys on their mountain.|The monkeys let you carry stones for a season, and you can stand on one hand on a wet branch now./You lost against the king's youngest son, who showed you your mistake afterward.
 @Hatake|A fast blade, and dogs who come when you call.|Sword|Captain|~White Chakra
 0|F|Quick Draw|always:draw|You draw your blade before the first turn of a fight and cut one enemy who is up to four tiles away.
 A1|F|Lightning on the Blade|tai 14 40 one1 numb ~Lightning|Lightning runs along your sword. An enemy you cut is numb, and moves more slowly.
@@ -170,7 +170,7 @@ M|F|Lava Under Mist|nin 48 82 burst5 burn,blind,sunder !fog ~Lava Release|You us
 1|Y|Protect a Bloodline|like 3,bond 4|Once a year you take in somebody who is hunted because of their bloodline.|A boy slept in your kitchen for a winter. He can make ice, and people had hunted him for it./You brought a woman and her brother over the border at night, and found them a house.
 2|Y|Mediator|like 5|Once a year you suggest terms to two families who are quarreling.|You suggested that the wall should be built in the middle. Neither family likes it, and both have signed./You talked to two brothers for nine hours. They divided the boat, and share the nets.
 L1|F|Steam Strength|free 26 0 self !boil|Your body boils from the inside for three turns. Your hits go through a guard, and whoever attacks you from the next tile is hurt. Once in a fight.
-L2|Y|Healing Baths|heal 25|Once a year you run baths with warm mist that harms nobody.|You ran the baths for a month. An old soldier could move his fingers again afterwards./You sat in your own baths for a week, and slept better than in years.
+L2|Y|Healing Baths|heal 25|Once a year you run baths with warm mist that harms nobody.|You ran the baths for a month. An old soldier could move his fingers again afterward./You sat in your own baths for a week, and slept better than in years.
 @Yotsuki|Lightning on the skin, and partners for life.|Lightning Coat|Partner|~Black Lightning
 0|F|Lightning Charge|tai 14 40 dash3 push,numb ~Lightning|You run at an enemy up to three tiles away with lightning around your shoulder, and push them back.
 A1|F|Lightning Coat|free 20 0 self !coat|You cover your body with lightning for three turns. You move further, and whoever attacks you with a fist or a blade is hurt. It works again after five turns.
@@ -236,7 +236,7 @@ M|F|Walking Armor|free 34 0 self !steel3|Your skin stays steel for three turns, 
 1|Y|Forge Chakra Steel|money 14 34,str 1|Once a year you make a weapon out of your own steel.|You forged a short sword. The smith next door wanted to know what the metal was, and you did not tell him./You forged a knife for a cook, and it has never had to be sharpened.
 2|Y|Gate Guard|like 4|The family decides who enters the village. Once a year you guard the gate.|You stopped a man who had stolen letters in his boots./You let in a family without papers because the youngest was ill, and got papers for them later.
 L1|F|Black Skin|free 30 0 self !black|Your steel becomes black. Until your next turn, nothing hurts you except lightning. Once in a fight.
-L2|Y|Find the Relative|bond 5,int 1|A blacksmith abroad has the bloodline of your family. Once a year you write to him or visit him.|The blacksmith answered your letter. He is a grandson of your grandfather's brother./You worked next to the blacksmith for a week, and he showed you how he holds the glowing iron.
+L2|Y|Find the Relative|bond 5,int 1|A blacksmith abroad has the bloodline of your family. Once a year you write to him or visit him.|The blacksmith answered your letter. He is a distant cousin of yours./You worked next to the blacksmith for a week, and he showed you how he holds the glowing iron.
 @Kazama|Runners who are gone before you see them.|Attack|Rescue|~Standing Still
 0|F|Passing Cut|tai 8 32 dash3 bleed !pass|You run past an enemy up to three tiles away, cut them on the way, and stop behind them.
 A1|F|Afterimage|free 12 0 self !decoy|You leave an image of yourself behind when you move. The next attack on you hits the image. You can still act this turn. It works again after two turns.

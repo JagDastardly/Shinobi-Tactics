@@ -6,6 +6,11 @@ import { signsOn } from "./figureWear.js";
 
 const E = { flat: 1, plain: 1 }; const X0 = -0.34, X1 = 0.36;
 const PATTERNS = {
+  /* a red sun coming up over the hem, with flat bands of cloud in front of it */
+  dawn: (S, c, a, b, small) => {
+    const h = b - 0.112, sun = (r, k, o) => { const p = []; for (let i = 0; i <= 16; i++) { const t = Math.PI * (1 + i / 16); p.push([0.03 + Math.cos(t) * r, h + Math.sin(t) * r]); } S.cut(p, k, { ...E, ...(o || {}) }); }; if (!small) [0.215, 0.178].forEach((r, i) => sun(r, c, { a: 0.2 + i * 0.14 })); sun(0.138, c); sun(0.088, mix(c, "#f3b25a", 0.55));
+    [[0, 0.024], [0.034, 0.018], [0.063, 0.013], [0.088, 0.009]].forEach(([y, w]) => S.strip([[X0, h + y], [X1, h + y]], w, c, E)); (small ? [[-0.17, 0.05, 0.1]] : [[-0.2, 0.045, 0.12], [0.24, 0.085, 0.1], [-0.13, 0.215, 0.08], [0.2, 0.265, 0.07], [-0.24, 0.31, 0.06]]).forEach(([x, y, w]) => { S.cut(oval(x, h - y, w, 0.0085), c, E); S.cut(oval(x + w * 0.3, h - y - 0.02, w * 0.55, 0.006), c, E); });
+  },
   signs: (S, c, a, b) => { S.strip([[X0, b - 0.028], [X1, b - 0.028]], 0.008, c, E); signsOn(S, -0.27, 0.28, b - 0.075, c, 0.062); S.strip([[X0, b - 0.122], [X1, b - 0.122]], 0.006, c, E); },
   hem: (S, c, a, b) => { S.strip([[X0, b - 0.05], [X1, b - 0.05]], 0.03, c, E); S.strip([[X0, b - 0.085], [X1, b - 0.085]], 0.008, c, E); },
   checks: (S, c, a, b) => { const q = 0.052; for (let y = a, j = 0; y < b + q; y += q, j++) for (let x = X0 + (j % 2) * q; x < X1; x += q * 2) S.cut([[x, y, 1], [x + q, y, 1], [x + q, y + q, 1], [x, y + q, 1]], c, { ...E, a: 0.8 }); },

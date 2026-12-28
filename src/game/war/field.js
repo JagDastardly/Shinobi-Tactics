@@ -1,4 +1,5 @@
 /* Field command */
+import { ask } from "../systems/registry.js";
 import "../powers/arts.js"; /* load order: keep this line first */
 import { NAMED, freshName, killFeat, killNamed, newsItem } from "../data/shinobi.js";
 import { isDead } from "../world/named.js";
@@ -9,6 +10,7 @@ import { BATTLE_SITES, joinList, knockFoeOut, liveFoes, lowerName } from "./grea
 import { vName2 } from "../world/incidents.js";
 import { P, R, cl, pick, power, roll, rr } from "../core/helpers.js";
 import { FOLK_ROLES, folkPerk } from "../life/folk.js";
+import { rosterOf } from "../core/clanfolk.js";
 
 
 /* ============================ FIELD COMMAND ============================ */
@@ -18,10 +20,10 @@ import { FOLK_ROLES, folkPerk } from "../life/folk.js";
    you are (a squad as a genin, a platoon as a chunin, a division as a jonin, the whole
    army as Kage) and the stronger you are yourself, the more leading from the front does. */
 export const FIELD_ORDERS = {
-  charge: { n: "Charge", d: "Everything forward. Catches seal teams mid-cast and flankers strung out in the trees. Breaks on a line that is set.", atk: 1.25, def: 1.15 },
-  hold: { n: "Hold the line", d: "Dig in and let them come. Stops a charge cold. A barrage or a flank will find you.", atk: 0.75, def: 0.68 },
-  flank: { n: "Flank", d: "Send the wings round. Beats a held line or casters standing still. A charge runs it down. Speed helps.", atk: 1.1, def: 1 },
-  barrage: { n: "Ninjutsu barrage", d: "Every seal team at once. Breaks a dug-in line. A flank comes round it. Ninjutsu and more than one release help.", atk: 1, def: 0.95 },
+  charge: { n: "Charge", d: "Everybody attacks at once. Good against a barrage and against a flanking move. Bad against a line that is waiting for you.", atk: 1.25, def: 1.15 },
+  hold: { n: "Hold the line", d: "You dig in and wait. Good against a charge. Bad against a barrage and against a flanking move.", atk: 0.75, def: 0.68 },
+  flank: { n: "Flank", d: "A part of your people goes around them. Good against a held line and against a barrage. Bad against a charge. Speed helps.", atk: 1.1, def: 1 },
+  barrage: { n: "Ninjutsu barrage", d: "All of your seal teams attack from far away. Good against a held line. Bad against a flanking move. Ninjutsu helps, and so does more than one release.", atk: 1, def: 0.95 },
 };
 
 /* your order against what they actually did: +1 you read it, -1 they read you */
@@ -37,10 +39,10 @@ export const FIELD_COUNTER = { charge: "hold", hold: "flank", flank: "charge", b
 export const FIELD_STANCE = { charge: "a charge", hold: "a held line", flank: "a flanking move", barrage: "a ninjutsu barrage" };
 
 export const FIELD_TELL = {
-  charge: ["Their front ranks are dropping their packs. They mean to come straight at you.", "You can hear them working themselves up behind the ridge. A charge is coming."],
-  hold: ["They are driving stakes and digging in. Nobody over there plans to move.", "Their line has gone still and tight. They want you to come to them."],
-  flank: ["Their wings are thinning out toward the tree line. Somebody is going around.", "A column left their left side an hour ago and has not come back."],
-  barrage: ["Seal teams are forming up behind their line in rows.", "You can feel chakra gathering behind their front rank, a lot of it, all at once."],
+  charge: ["Their soldiers in front are putting down their packs. It looks as if they want to charge.", "You can hear them shouting behind the hill. It sounds as if they want to charge."],
+  hold: ["They are digging in. It looks as if they want to hold their line.", "Nobody moves over there. It looks as if they are waiting for you."],
+  flank: ["Many of their people are going toward the forest. It looks as if they want to come around you.", "A group left their camp an hour ago and has not come back. It looks as if they want to come around you."],
+  barrage: ["Their seal teams are lining up behind the others. It looks like a barrage.", "You can feel a lot of chakra behind their line. It looks like a barrage."],
 };
 
 export const FIELD_STYLE = {
@@ -51,7 +53,7 @@ export const FIELD_STYLE = {
   Brilliant: { flank: 30, barrage: 30, hold: 20, charge: 20 }, Beloved: { charge: 30, hold: 30, flank: 20, barrage: 20 },
 };
 
-export const FIELD_STYLE_WORD = { Aggressive: "likes to come straight at people", Reckless: "throws everything in early", Relentless: "never stops pressing", Defensive: "would rather hold than move", Cautious: "will not risk much", Strategic: "goes round rather than through", Intelligent: "reads you back", Improviser: "does not have a pattern", Brilliant: "is good at all of it", Beloved: "has people who will die for them" };
+export const FIELD_STYLE_WORD = { Aggressive: "likes to charge", Reckless: "attacks early, with everybody", Relentless: "does not like to wait", Defensive: "likes to hold the line", Cautious: "does not take risks", Strategic: "likes to go around people", Intelligent: "watches what you do, and learns from it", Improviser: "does something different every time", Brilliant: "is good at everything", Beloved: "is loved by the soldiers" };
 
 export const FIELD_SCALE = { genin: 0.35, chunin: 0.6, anbu: 0.8, jonin: 1, arbiter: 0.9, kage: 1.6, band: 0.5, captain: 0.9, clan: 1.4 };
 
@@ -94,6 +96,7 @@ export function fieldLieutenants(c) {
 
 /* who is giving the orders on the other side */
 export function fieldCommander(c, w, f) {
+  const own = f.kind === "village" ? ask("leads", c, f.key) : null; if (own) return { ...own, title: "commands " + f.name + ", and " + own.title };
   const R2 = w.room;
   if (R2 && R2.foes && (R2.foes[f.key] || []).length) {
     const a = R2.foes[f.key].find((x) => x.men > 0) || R2.foes[f.key][0];
@@ -106,7 +109,7 @@ export function fieldCommander(c, w, f) {
     if (g) return { name: g.name, id: g.id && NAMED[g.id] ? g.id : null, title: "field commander of " + f.name, trait: (g.traits || [])[0] || "Aggressive" };
   }
   if (f.kind === "clan") {
-    const roster = (c.clanMembers && c.clanMembers[f.key]) || [];
+    const roster = rosterOf(c, f.key);
     const caps = roster.filter((m) => m.alive && m.role === "War Captain");
     const m = caps.length ? pick(caps) : { name: freshName(c, f.key) };
     return { name: m.name, id: null, title: "War Captain of the " + f.key, trait: pick(["Aggressive", "Reckless", "Defensive", "Cautious"]) };
@@ -152,7 +155,7 @@ export function fieldStart(c, L) {
     round: 0, max: 6, lt: fieldLieutenants(c), log: [], dueled: 0, fronted: 0, kills: 0, lostT: 0, lostO: 0,
     done: null, lastOrd: null, prevOrd: null, war: w.name, year: c.year,
   };
-  c.field.log.unshift({ t: "You have the " + c.field.unit + " at " + site + ": " + F0.men.toLocaleString() + " of yours against " + fmen.toLocaleString() + " of " + f.name + "'s under " + cmd.name + ", who " + (FIELD_STYLE_WORD[cmd.trait] || "has a reputation") + ". " + joinList(c.field.lt) + " have the wings.", k: "n" });
+  c.field.log.unshift({ t: "You have the " + c.field.unit + " at " + site + ": " + F0.men.toLocaleString() + " of yours against " + fmen.toLocaleString() + " of " + f.name + "'s under " + cmd.name + ", who " + (FIELD_STYLE_WORD[cmd.trait] || "is well known") + ". " + joinList(c.field.lt) + " lead the sides.", k: "n" });
   fieldNext(c);
   P(L, "You took command of the " + c.field.unit + " at " + site + ".", "n");
   return true;
@@ -161,19 +164,19 @@ export function fieldStart(c, L) {
 export function fieldLine(F, ord, st) {
   const a = pick(F.lt);
   const W = {
-    "charge:barrage": "They were still forming seals when your line reached them. The barrage never went off.",
-    "charge:flank": "Their flankers were strung out in the trees and your charge went straight through the gap they left.",
-    "hold:charge": "They came at a line that was set and broke on it. " + a + " held the centre and did not give a step.",
-    "flank:hold": a + " took the wing round the tree line and came down on a line facing the wrong way.",
-    "flank:barrage": "Their seal teams were standing still. " + a + "'s wing was among them before the second volley.",
-    "barrage:hold": "They dug in, and your seal teams took the ground they dug into apart.",
-    "charge:hold": "You charged a line that was waiting for you. It cost you.",
-    "hold:flank": "You held a line they simply went around. " + a + " turned the wing in time to keep it from becoming a rout.",
-    "hold:barrage": "They hit your line from out of reach and all you could do was hold.",
-    "flank:charge": "Your wings were out in the trees when their charge came down the middle.",
-    "barrage:flank": "Your casters were mid-seal when the flank came in from the side.",
+    "charge:barrage": "Your people reached them before their seals were ready, and there was no barrage.",
+    "charge:flank": "Their people were still in the forest when you charged, and you broke through the gap.",
+    "hold:charge": "They charged your line, and it held. " + a + " led the middle and did not give way.",
+    "flank:hold": a + " went around them through the forest, and attacked them from behind.",
+    "flank:barrage": "Their seal teams were not moving. " + a + " reached them before they could attack a second time.",
+    "barrage:hold": "They had dug in, and your seal teams broke their line from far away.",
+    "charge:hold": "They had been waiting for your charge, and you lost many people.",
+    "hold:flank": "They went around your line. " + a + " noticed it in time, and it did not become worse.",
+    "hold:barrage": "They attacked your line from far away, and you could do nothing about it.",
+    "flank:charge": "Half of your people were in the forest when they charged the middle.",
+    "barrage:flank": "They came from the side while your seal teams were still making their seals.",
   };
-  return W[ord + ":" + st] || (st === ord ? pick(["Both sides had the same idea and met in the middle. Neither gave.", "They did what you did. It turned into a grind."]) : pick(["Neither side read the other. It was ugly and even.", "The exchange went nowhere and cost both sides."]));
+  return W[ord + ":" + st] || (st === ord ? pick(["Both sides had the same idea, and neither of them won.", "They did the same as you, and neither side won."]) : pick(["Neither side had guessed what the other one would do.", "It cost both sides people, and nobody won anything."]));
 }
 
 export function fieldOrder(c, L, ord) {
@@ -209,9 +212,9 @@ export function fieldOrder(c, L, ord) {
     F.fronted += 1;
     F.kills += Math.max(1, Math.round(tl * (F.men0 < 200 ? 0.5 : 0.06)));
     head = "You led from the front into " + FIELD_STANCE[st];
-    line = pwr >= 85 ? "Where you were standing, their line stopped moving. Your people saw it and went in after you."
+    line = pwr >= 85 ? "You held them up where you were standing. Your people saw it and attacked."
       : pwr >= 60 ? "The line moved with you. -" + hurt + " health."
-      : "You fought in the front rank with everybody else. It helped, and it hurt. -" + hurt + " health.";
+      : "You fought in the first line. It helped, and you were wounded. -" + hurt + " health.";
   } else { head = FIELD_ORDERS[ord].n + " into " + FIELD_STANCE[st]; line = fieldLine(F, ord, st); }
   F.log.unshift({ t: "Round " + F.round + ": " + head + ". " + line + " (" + tl.toLocaleString() + " of theirs down, " + ol.toLocaleString() + " of yours.)", k: adv > 0 || (ord === "front" && tl > ol) ? "g" : adv < 0 ? "b" : "n" });
   F.prevOrd = F.lastOrd; F.lastOrd = ord;
@@ -224,7 +227,7 @@ export function fieldOrder(c, L, ord) {
   fieldNext(c);
 }
 
-export const FIELD_OUT = { rout: "THEIR LINE BROKE", won: "THE FIELD IS YOURS", draw: "NEITHER SIDE GAVE", lost: "DRIVEN OFF", routed: "YOUR LINE BROKE", withdrew: "YOU FELL BACK" };
+export const FIELD_OUT = { rout: "THEIR LINE BROKE", won: "YOU WON THE BATTLE", draw: "NOBODY HAS WON", lost: "YOU WERE BEATEN", routed: "YOUR LINE BROKE", withdrew: "YOU RETREATED" };
 
 export function fieldEnd(c, L, how) {
   const F = c.field; if (!F || F.done) return;
@@ -263,12 +266,12 @@ export function fieldEnd(c, L, how) {
   if (how === "routed") c.standing = cl(c.standing - 4);
   const tally = F.lostT.toLocaleString() + " of theirs down for " + F.lostO.toLocaleString() + " of yours";
   const line = {
-    rout: "Their line broke and ran. " + F.cmdr.name + " could not hold it together. " + tally + ".",
+    rout: "Their line broke, and they ran. " + F.cmdr.name + " could not stop them. " + tally + ".",
     won: "They gave the field up before dark. " + tally + ".",
-    draw: "Both sides were still standing at dusk and both pulled back. " + tally + ".",
-    lost: F.cmdr.name + " held and you did not. You brought what was left of the " + F.unit + " off the field. " + tally + ".",
-    routed: "Your line broke. You got as many of them out as you could. " + tally + ".",
-    withdrew: "You pulled the " + F.unit + " off the field before it cost more. " + tally + ".",
+    draw: "Nobody had won when it became dark, and both sides went back. " + tally + ".",
+    lost: F.cmdr.name + " held out, and you had to go back with what was left of the " + F.unit + ". " + tally + ".",
+    routed: "Your line broke, and you got as many people out as you could. " + tally + ".",
+    withdrew: "You went back with the " + F.unit + " before you lost more people. " + tally + ".",
   }[how];
   P(L, line + (w ? " Momentum " + w.momentum + "%." : ""), win ? "g" : how === "draw" || how === "withdrew" ? "n" : "b");
   F.log.unshift({ t: line, k: win ? "e" : how === "draw" || how === "withdrew" ? "n" : "b" });
@@ -285,20 +288,20 @@ export function fieldEnd(c, L, how) {
   const nm = c.name + (c.epithet ? " " + c.epithet : "");
   const pool = {
     rout: [
-      "ROUT AT " + F.site.toUpperCase() + ". The " + F.unit + " under " + nm + " broke " + F.cmdr.name + "'s line in " + F.round + " exchanges. " + cap(tally) + ".",
-      cap(F.foeName) + " lost the field at " + F.site + " to the " + F.unit + ". Their survivors describe " + c.name + " giving orders from the front rank.",
+      "Victory at " + F.site + ". The " + F.unit + " under " + nm + " has beaten " + F.cmdr.name + " after " + F.round + " exchanges. " + cap(tally) + ".",
+      cap(F.foeName) + " has lost the battle at " + F.site + " against the " + F.unit + ". People who were there say that " + c.name + " fought in the first line.",
     ],
     won: [
       "The " + F.unit + " under " + nm + " held " + F.site + " against " + F.cmdr.name + " in " + wn + ". " + cap(tally) + ".",
-      c.name + " took the field at " + F.site + ". " + cap(F.foeName) + " fell back before dark.",
+      c.name + " won the battle at " + F.site + ". " + cap(F.foeName) + " had to go back before it became dark.",
     ],
-    draw: ["Neither side gave at " + F.site + ". The " + F.unit + " and " + F.cmdr.name + "'s force both pulled back at dusk."],
+    draw: ["Nobody has won the battle at " + F.site + ". The " + F.unit + " and " + F.cmdr.name + " both went back when it became dark."],
     lost: ["The " + F.unit + " was driven off " + F.site + " by " + F.cmdr.name + ". " + cap(wn) + " goes on."],
-    routed: ["SETBACK AT " + F.site.toUpperCase() + ". The " + F.unit + " broke under " + F.cmdr.name + "'s attack. " + c.name + " was among the last off the field."],
-    withdrew: ["The " + F.unit + " under " + c.name + " withdrew from " + F.site + " rather than be ground down. Opinion in the Kage's office is divided."],
+    routed: ["Defeat at " + F.site + ". The " + F.unit + " was beaten by " + F.cmdr.name + ". " + c.name + " was one of the last people to leave."],
+    withdrew: ["The " + F.unit + " under " + c.name + " has left " + F.site + " in order to lose fewer people. Not everybody in the Kage's office agrees with it."],
   }[how];
-  if (solo) pool.unshift("Witnesses at " + F.site + " say " + c.name + " went through " + F.foeName + "'s line personally and the line stopped holding. Both armies tell the same story.");
-  if (F.cmdrDown) pool.unshift(c.name + " beat " + F.cmdr.name + " in the middle of the battle at " + F.site + ". " + cap(F.foeName) + "'s line did not last long after that.");
+  if (solo) pool.unshift("People who were at " + F.site + " say " + c.name + " broke through the line of " + F.foeName + " alone. Both armies say the same.");
+  if (F.cmdrDown) pool.unshift(c.name + " beat " + F.cmdr.name + " in the middle of the battle at " + F.site + ". " + cap(F.foeName) + " lost the battle soon after that.");
   const ntxt = pick(pool.slice(0, F.cmdrDown || solo ? 1 : pool.length));
   /* a battle won big enough for the front page is one the ground remembers, ten years on */
   if (win && (big >= 1 || F.men0 >= 500) && !c.watching) {
@@ -316,12 +319,12 @@ export function fieldDuelResult(c, L, win, id, nameBeaten, killedHow) {
   if (win) {
     F.fmor = cl(F.fmor - rr(35, 50)); F.mor = cl(F.mor + 12); F.cmdrDown = true; c.wins += 1;
     if (id && NAMED[id]) { killNamed(c, id, L, killedHow); killFeat(c, L, id); } else c.kills += 1;
-    F.log.unshift({ t: "You went looking for " + nameBeaten + " in the middle of it and found them. Their side watched it happen.", k: "e" });
+    F.log.unshift({ t: "You looked for " + nameBeaten + " in the middle of the battle, and won the duel. The other side saw it.", k: "e" });
     P(L, "You beat " + nameBeaten + " in front of both lines.", "e");
     if (F.fmor <= 0) fieldEnd(c, L, "rout");
   } else {
     F.mor = cl(F.mor - rr(30, 40));
-    F.log.unshift({ t: nameBeaten + " beat you in front of your own people. " + pick(F.lt) + " got you back behind the line.", k: "b" });
+    F.log.unshift({ t: nameBeaten + " beat you in front of your own people. " + pick(F.lt) + " got you out.", k: "b" });
     if (F.mor <= 0) fieldEnd(c, L, "routed");
   }
 }
