@@ -144,6 +144,7 @@ import "./bynames.js";
 import "./moved.js";
 import "./hunt.js";
 import "./darkCalls.js";
+import "./leaving.js"; /* the headband, whatever way out it was */
 import "./eyeHeart.js";
 import "./milestones.js";
 import "./beginnings.js";

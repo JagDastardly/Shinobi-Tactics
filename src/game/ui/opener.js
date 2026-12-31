@@ -7,6 +7,7 @@
    A new one: an entry in OPENERS, and a line in openerOf */
 import { between, canvas, cl, crow, edge, film, impact, ink, near, out, puff, put, soft, white, zoomOf } from "./aura.js";
 import { actOf } from "./figureActs.js";
+import { X1, X2, Y as Y0 } from "./figureFace.js";
 import { drawLook, headOf, heightOf } from "./figures.js";
 import { casting, sign } from "./handSigns.js";
 import { hands } from "./readied.js";
@@ -25,7 +26,7 @@ const lit = (g, S, R, i, x, y, k, e) => { const d = S.size * (e || 0.006) * (k |
 /* a head, very close: around 0, 0, and s tall */
 const head = (L, s, m, f, more) => { const c = canvas(s * 2.6, s * 2.1), x = c.getContext("2d"), k = s / headOf(L) / heightOf(L, 1), u = heightOf(L, k); x.translate(c.width / 2, c.height / 2); x.translate(-0.012 * u * (f.right ? 1 : -1), (1 - headOf(L) / 2) * u); drawLook(x, { ...L, pet: 0, hat: L.hat === "long" ? "band" : L.hat }, k, f, { part: "head", t: 0, mood: m, wind: 0.3, ...(more || {}) }); return c; };
 /* where a genjutsu comes from: the eyes, or for sound the two plates over the ears. Measured in heads, from its middle: [x, x, y] */
-const SOURCE = { rings: [-0.35, 0.335, 0.082], eyes: [-0.115, 0.23, 0.03] };
+const SOURCE = { rings: [-0.35, 0.335, 0.082], eyes: [X1, X2, Y0] };
 
 /* ---------- fire ---------- */
 /* Six sheets of paper on top of each other. The tongues of each one are bent in the direction in which it turns, and every second one turns the other way */

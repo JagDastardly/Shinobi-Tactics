@@ -183,7 +183,7 @@ export function begin(game) {
   }
   if (!(CS && CS.era)) openStart(ch, draft);
   begun(ch, draft, CS); settleGenes(ch); ch.sv = SAVE_STEP; ch.fam = {}; ch.bornAsk = 1; if (game.tourAsk !== "never" && game.ui === "life") ch.tourAsk = 1;
-  renew(ch); if (four) { earlyYears(ch, L); ch.temperAsk = temperPick(null, usualTempers(ch)); }
+  renew(ch); if (four) { earlyYears(ch, L); ch.temperAsk = temperPick(null, usualTempers(ch), ch.child.l); }
   newYear(ch);
   if (ch.beast && !L.some((e) => /^A seal was inked|^Inside the seal/.test(e.txt))) { const b = BEASTS.find((x) => x.id === ch.beast.id); L.push({ txt: "A tailed beast was sealed into you when you were a baby: " + b.name + ", " + b.t + ".", k: "e", age: 0 }); ch.standing = 22; }
   ch.traits.forEach((t) => L.push({ txt: TRAITS[t.id].n + ". " + TRAITS[t.id].d, k: TRAITS[t.id].kind === "flaw" ? "b" : "g", age: 0 }));

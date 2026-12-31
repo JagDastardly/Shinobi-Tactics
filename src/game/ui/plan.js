@@ -126,22 +126,12 @@ export function plank(g, x, y, t, s) {
 }
 /* where the signs of a village stand in a picture that is w wide and h high, and how large they are. signs: [{ k, n }] from systems/townSigns.js */
 export function signsAt(w, h, signs) { const q = Math.min(w * 0.124, h * 0.176), s = Math.max(9, Math.min(15.5, q * 0.106)); return q < 60 ? [] : signs.filter((p) => SLOTS[p.k]).map((p) => { const t = SLOTS[p.k][0]; return { n: p.n, x: w * SLOTS[p.k][1], y: h * FOOT[t] + q * [0.62, 0.86, 0.94, 1, 1.02][t] * 0.09, s }; }); }
-/* a whole village in one picture, for the pages that compare them, and for a window at home. signs: what stands there, and its name. bare: the signs are painted later, by somebody who knows what covers them */
+/* a whole village in one picture, for the pages that compare them. signs: what stands there, and its name */
 const ALL = ["court", "academy", "tower", "desk", "tribunal", "prison", "train", "hospital", "proving", "clan", "streets", "market", "realm", "beyond", "border"];
 export function village(g, w, h, o) {
   const q = Math.min(w * 0.124, h * 0.176), all = o.signs ? o.signs.map((p) => p.k).filter((k) => SLOTS[k] && DRAW[k]) : ALL; backdrop(g, w, h, { ...o, pad: 0 }); for (let t = 0; t < 5; t++) { const l = all.filter((k) => SLOTS[k][0] === t), z = q * [0.62, 0.86, 0.94, 1, 1.02][t]; if (t) terrace(g, w, h, t, q, o, l.map((k) => [w * SLOTS[k][1], z * 0.6]), 0); const C = scissors(g, z * 5.4, { edge: 0.6 }); l.forEach((k) => DRAW[k](C, w * SLOTS[k][1], h * FOOT[t], z, tones(o), o, seedOf(k))); }
   if (o.is && o.is.clan && all.includes("clan")) { const [t, x] = SLOTS.clan, z = q * 0.94; paintMark(g, o.is.clan, w * x, h * FOOT[t] - z * 0.52, z * 0.2); } if (o.is && all.includes("realm")) (o.is.names || []).forEach((n, i) => paintMark(g, n, w * SLOTS.realm[1] + (i - 1) * q * 0.44, h * FOOT[3] - q * 0.28, q * 0.17));
-  if (o.signs && !o.bare) signsAt(w, h, o.signs).forEach((p) => plank(g, p.x, p.y, p.n, p.s));
+  if (o.signs) signsAt(w, h, o.signs).forEach((p) => plank(g, p.x, p.y, p.n, p.s));
 }
 export const drawn = (k) => !!DRAW[k];
 void lantern; void HOUSE;
-/* The village that one can walk through, behind a window (left, top, w, h). A flat window shows a part of it, so that the houses stay large enough. Gives back where the whole village would be */
-export function view(g, left, top, w, h, o) { const tall = Math.max(h, w / 2.1), off = (tall - h) * 0.6; g.save(); g.translate(left, top - off); village(g, w, tall, { ...o, is: o.is || {}, bare: 1 }); g.restore(); return [left, top - off, w, tall]; }
-/* the signs in it. One is only there if the wall leaves all of it free, and one at the side of a straight window moves a little to be seen. holes: [shape, x, y, half its width, half its height] */
-export function names(g, V, signs, holes) {
-  signsAt(V[2], V[3], signs).forEach((p) => {
-    g.font = letters(p.s); const a = g.measureText(p.n).width / 2 + p.s * 0.6, b = p.s * 0.83, y = V[1] + p.y; let x = V[0] + p.x;
-    const free = ([s, cx, cy, ra, rb]) => { const near = s === "square" ? Math.max(cx - ra * 0.985 + a, Math.min(cx + ra * 0.985 - a, x)) : x; if (Math.abs(near - x) > a * 0.5) return false; const ok = [[-a, -b], [a, -b], [-a, b], [a, b]].every(([dx, dy]) => { const u = (near + dx - cx) / ra, v = (y + dy - cy) / rb; return s === "square" || (s === "arch" && v > -0.25) ? Math.abs(u) < 0.986 && Math.abs(v) < 0.985 : u * u + v * v < 0.97; }); if (ok) x = near; return ok; };
-    if (holes.some(free)) plank(g, x, y, p.n, p.s);
-  });
-}

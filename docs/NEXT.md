@@ -80,6 +80,11 @@ Ranked by how much a player notices. Each of them has something in the game alre
 - **Orders for a whole group of Shadow Clones**, so that ten of them do not need ten turns of your attention.
 - **Rivals who remember how you fight.** The second time, they are prepared for what you did the first time.
 - **Who knows what.** A name in the Bingo Book should need somebody who has seen the deed.
+- **One rematch that shows it.** A hunter-nin who has seen how you got away brings somebody whose wind clears the mist, or watches the far bank of the river. Only whoever has really used the mist or the river meets that. `systems/hunters.js` knows who has been there before, and `omen` in `data/hunterWays.js` is the place where it can be noticed.
+- **Whom do you mean?** What one does once a year with somebody close, such as a private lesson, lending money or painting a portrait, still picks somebody by itself (`plainly` in `systems/trees.js`). It should ask.
+- **Act First and Look Ahead** both make you the first one to act. Look Ahead also tells you what every enemy is planning. Whoever owns both gets nothing more out of it: letting one of your side stand somewhere else before the fight begins would be something of its own.
+- **What a power on the road costs in time.** A gift for whoever has left can come on the first night. One that comes from years alone should need those years.
+- **More places for people without a village.** The cave (`ui/hideout.js`) is the same in every country except for what is outside. A house on stilts in the marsh or a room under a town would be others.
 - **When your own child is born** there is only a line of text. `ui/newborn.js` can draw somebody who holds a newborn, in every pose and picture.
 
 ## 24.x: what people stumble over

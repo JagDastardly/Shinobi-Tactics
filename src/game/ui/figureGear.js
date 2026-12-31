@@ -21,7 +21,7 @@ const OLD = ["sword", "hip", "twin", "staff", "scroll", "fan", "umbrella", "gour
 export const carries = (L, what) => (SLOT[what] ? (L[SLOT[what]] && L[SLOT[what]] !== "none" ? L[SLOT[what]] : null) : Object.values(SLOT).some((k) => L[k] === what));
 export const bare = (L, places) => { const n = { ...L }; (places || Object.keys(SLOT)).forEach((p) => { n[SLOT[p]] = "none"; }); return n; };
 const colors = (T) => ({ a: T.L.neckC || "#8f3a2f", b: T.L.trimC || "#d2b87e", sand: SAND[T.L.sandC] || SAND.plain, up: T.up });
-const size = (T) => (T.kid === 2 ? 0.8 : T.kid ? 0.88 : 1);
+const size = (T) => (T.kid >= 2 ? 0.8 : T.kid ? 0.88 : 1);
 
 /* [x, y, turned by, how large, strap: 1 a strap over the chest, 2 two of them, 0 none]. y: from the middle of the back */
 const PLACED = {

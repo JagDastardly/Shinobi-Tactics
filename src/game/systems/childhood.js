@@ -1,15 +1,24 @@
-/* The years before the headband. One small thing most years; what you do with them adds up to
-   the kind of child you were, and the friend and the bully you met are waiting on your squad. */
-import { P, cl, randName, roll, rr } from "../core/helpers.js";
+/* The years before the headband. One event most years. What you do in them makes you who you are: the six leanings of your Inner Mind (core/lean.js), which temperaments people see in you at four, what sort of child you were, who is close to you, and what comes back years later.
+   The texts are in data/childhood.js. Here is what happens with them:
+     choose(c, C)        which event comes this year. What this device has shown lately comes last, so that two childhoods in a row are not the same (core/lately.js)
+     live(c, L, k, o, s) an answer, and everything it changes. The page says it under the answer before (noteOf) and below the text afterward (gotOf)
+     c.child = { t: how much of each sort of child, l: leanings from before you were four, log: the same with the reasons, did: what you did, tales: what your family tells about it, met, friend, foe, dream, word, seen }
+   Before four there is no Inner Mind yet. What you have done until then goes into it on the day it begins (firstYears) */
+import { CHILDHOOD, COMES_BACK, DREAMS, callOf } from "../data/childhood.js";
+import { P, STAT_KEYS, cl, power, randName, roll, rr, takenGiven } from "../core/helpers.js";
+import { lately, shown } from "../core/lately.js";
+import { MORE } from "../core/lean.js";
+import { shift } from "../core/mind.js";
+import { sibAge } from "../core/kin.js";
+import { calledAs } from "../core/text.js";
 import { TT, eraOf, newsItem } from "../data/shinobi.js";
 import { chron, echo, ECHOES } from "../world/chronicle.js";
+import { kageWordFor } from "../world/kagelines.js";
 import { remember } from "../world/memory.js";
-import { takenGiven } from "../core/helpers.js";
 import { F } from "./arcs.js";
-import { SCENES, queueScene, scenes } from "./scenes.js";
 import { wayDay } from "./nindo.js";
-import { ask, onYear } from "./registry.js";
-import { calledAs } from "../core/text.js";
+import { ask, onYear, provide } from "./registry.js";
+import { queueScene, scenes } from "./scenes.js";
 
 export const CHILD_KINDS = {
   bold: { n: "a bold child", d: "You tried things first and thought about them afterward.", s: { tai: 3, spd: 3 }, squad: "goes in ahead of everybody" },
@@ -17,96 +26,99 @@ export const CHILD_KINDS = {
   sharp: { n: "a sharp child", d: "You noticed things and remembered them.", s: { int: 4, gen: 2 }, squad: "has already read the room" },
   quiet: { n: "a quiet child", d: "You listened more than you talked, and learned a great deal that way.", s: { gen: 3, spd: 2, con: 1 }, squad: "is easily overlooked, which is useful on a mission" },
 };
-const add = (c, k, n) => { c.child.t[k] = (c.child.t[k] || 0) + (n || 1); };
+/* which sort of child does that: [less, more] of each leaning */
+const SORT = { bold: [["quiet", 1], ["bold", 2]], kind: [["sharp", 1], ["kind", 2]], trust: [["sharp", 1], ["kind", 1]], thrift: [["kind", 1], ["sharp", 1]], wonder: [["quiet", 1], ["sharp", 2]], wait: [["bold", 1], ["quiet", 2]] };
+const fresh = (c) => c.child || (c.child = { t: {}, seen: [] }), add = (c, k, n) => { const C = fresh(c); C.t[k] = (C.t[k] || 0) + (n === undefined ? 1 : n); };
 export const childKind = (c) => { const t = (c.child && c.child.t) || {}; const k = Object.keys(CHILD_KINDS).sort((a, b) => (t[b] || 0) - (t[a] || 0))[0]; return t[k] ? k : null; };
 const st = (c, k, n) => { c.stats[k] = cl(c.stats[k] + n); };
 
-const POOL = [
-  { k: "reach", a: 0, b: 1 }, { k: "word", a: 1, b: 1 }, { k: "walk", a: 1, b: 2 }, { k: "storm", a: 2, b: 3 }, { k: "spoon", a: 2, b: 3 }, { k: "lost", a: 3, b: 5 },
-  { k: "dark", a: 2, b: 4 }, { k: "bird", a: 3, b: 6 }, { k: "festival", a: 4, b: 9 }, { k: "friend", a: 5, b: 7, must: 7 }, { k: "wall", a: 5, b: 9 }, { k: "foe", a: 6, b: 9, must: 9 },
-  { k: "lie", a: 6, b: 10 }, { k: "grave", a: 5, b: 11 }, { k: "chakra", a: 6, b: 9 }, { k: "teacher", a: 7, b: 11 }, { k: "knife", a: 6, b: 10 }, { k: "stranger", a: 7, b: 11 }, { k: "snow", a: 3, b: 11 }, { k: "sick", a: 4, b: 10 }, { k: "promise", a: 8, b: 13 },
-];
+/* ---------- the people in it ---------- */
+const alive = (p) => !!p && !!p.name && p.alive !== false && !p.dead, parent = (c, k) => { const p = (c.parents || {})[k]; return alive(p) ? p : null; };
+/* the one that this event is about: s.par is "m" or "f". Somebody who has died in the meantime is not in it anymore */
+const sideOf = (c, s) => (s && s.par && parent(c, s.par) ? s.par : parent(c, "m") ? "m" : parent(c, "f") ? "f" : null), parOf = (c, s) => { const k = sideOf(c, s); return k ? c.parents[k] : null; };
+/* a brother or sister who is old enough to look after a small child, and still a child as well */
+const older = (c) => { const q = c.sibling, a = alive(q) ? sibAge(c, q) : null; return typeof a === "number" && a >= 6 && a <= 15 && a - c.age >= 4 ? q : null; };
+const PRO = { m: ["he", "him", "his", "himself"], f: ["she", "her", "her", "herself"] }, up1 = (t) => t.charAt(0).toUpperCase() + t.slice(1), list = (l) => (l.length < 2 ? l[0] || "" : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
+export const wild = (c) => !!eraOf(c).hideVillages;
+function words(c, s, p) {
+  const k = sideOf(c, s), A = PRO[k === "f" ? "m" : "f"], o = p ? { n: p.name, f: F(p), g: p.gender || p.g } : { n: (s.rel ? s.rel + " " : "") + (s.pn || ""), f: s.fn || "", g: s.g }, B = PRO[o.g === "f" ? "f" : "m"];
+  return { p: k === "m" ? "your mother" : k === "f" ? "your father" : "the woman who looks after you", she: A[0], her: A[1], hers: A[2], herself: A[3], call: callOf(k), n: o.n, f: o.f, he: B[0], him: B[1], his: B[2], kage: wild(c) ? "the head of the clan" : kageWordFor(c, c.village) };
+}
+export function tell(c, s, t, p) { const W = words(c, s || {}, p), x = typeof t === "function" ? t(c, s || {}, KIT, p) : t; return String(x || "").replace(/\{(\w+)\}/g, (m, k) => { const w = W[k.toLowerCase()]; return w === undefined ? m : k[0] === k[0].toUpperCase() ? up1(w) : w; }); }
 
-const parent = (c) => (c.parents && c.parents.m && c.parents.m.alive !== false ? "your mother" : c.parents && c.parents.f && c.parents.f.alive !== false ? "your father" : "the woman who looks after you");
-const Parent = (c) => { const p = parent(c); return p.charAt(0).toUpperCase() + p.slice(1); };
-const def = (k, d) => scenes({ ["child:" + k]: { who: k === "promise" ? undefined : false, head: "GROWING UP", ...d } });
+/* how you noticed somebody who is alone. Which one it is goes by the name, so that not everybody's oldest friend ate alone: [as it was, as it is] */
+const MET = [["ate alone at the Academy", "eats alone at the Academy every day. {He} pretends not to mind, but you can see that it is not true."], ["was the last one to be picked up every evening", "is the last one to be picked up from the Academy every evening, and sits on the step until it is dark."], ["was laughed at for a patched coat", "wears a coat with eleven patches. The others laugh about it, and today they have hidden it."], ["had just moved to your village", "moved to your village last week and does not know anybody yet."]];
+const metOf = (c, s) => { const l = s.old ? MET.slice(0, 3) : MET; return l[[...String(s.fn)].reduce((a, x) => a + x.charCodeAt(0), 0) % l.length]; };
+/* what data/childhood.js can use */
+const KIT = { roll, st, power, wild, older, echo: (c, k, n, o) => echo(c, k, n, o), hurt: (c, n) => { c.health = cl(c.health - n); }, par: (c, s, n) => { const p = parOf(c, s); if (p) p.rel = cl((p.rel === undefined ? 60 : p.rel) + n); }, first: (p) => F(p), lost: (c, s) => { const p = parOf(c, s); return p ? ask("lostFriend", c, p.name) : null; }, met: (c, s) => ({ d: s.old ? "{N}, who " + s.old + ", " + metOf(c, s)[1] : "{N} " + metOf(c, s)[1] }) };
 
-/* the first years. Nobody remembers these afterward, and they count all the same */
-def("reach", { t: "Something shiny", d: (c) => "There is a kunai on the table, and you want it. " + Parent(c) + " says that it is sharp. " + Parent(c) + " tells you to leave it alone.",
-  a: [{ t: "Reach for it", e: (c, L) => { add(c, "bold", 2); P(L, "You touched the kunai with one finger before it was put away in a higher place.", "n"); } }, { t: "Hold your arms up to be carried", e: (c, L) => { add(c, "kind", 2); P(L, "You were picked up, and from there you could see all the weapons on the table. Nobody let you hold one.", "g"); } }, { t: "Watch where it is put", e: (c, L) => { add(c, "sharp", 2); P(L, "You saw that the kunai was put into the drawer under the window, and you remembered it.", "n"); } }] });
-def("word", { t: "Your first word", d: (c) => "Your family is waiting for your first word. They keep saying two of them to you, and they have made a bet about which one it will be.",
-  a: [{ t: "“No.”", e: (c, L) => { add(c, "bold", 2); P(L, "Your first word was “No.” Everybody laughed, so you said it again. After that you said it to everything, for months.", "g"); } }, { t: "The name of the dog", e: (c, L) => { add(c, "kind", 2); P(L, "Your first word was the dog's name, and he came to you. Nobody in the family won the bet.", "g"); } }, { t: "Nothing, for another four months", e: (c, L) => { add(c, "quiet", 2); P(L, "You said nothing for four more months. Then you asked for the salt in a complete sentence.", "e"); } }] });
-def("walk", { t: "Three steps", d: (c) => "You are standing up without holding on to anything for the first time. " + Parent(c) + " is waiting for you on the other side of the room.",
-  a: [{ t: "Go", e: (c, L) => { add(c, "bold", 2); st(c, "spd", 1); P(L, "You took your first three steps and then fell over. Your family still tells the story on your birthday.", "g"); } }, { t: "Take the chair with you", e: (c, L) => { add(c, "sharp", 2); st(c, "str", 1); P(L, "You pushed the chair across the room in front of you and got to the other side that way.", "g"); } }, { t: "Sit down again, carefully", e: (c, L) => { add(c, "quiet", 2); st(c, "con", 1); P(L, "You were too careful to try while everybody was watching. You took your first steps that night, when you were alone.", "n"); } }] });
-def("storm", { t: "Thunder", d: (c) => "There is a thunderstorm, and the noise has woken you up. You are " + c.age + ". " + Parent(c) + " has come to see whether you are afraid.",
-  a: [{ t: "Climb onto the windowsill to see", e: (c, L) => { add(c, "bold", 2); P(L, "You watched the lightning from the windowsill and counted the seconds until the thunder. You are not afraid of it anymore.", "g"); } }, { t: "Hide, and make room for " + "the cat", e: (c, L) => { add(c, "kind", 2); P(L, "You hid under the bed with him. He was more frightened than you were, and you calmed him down.", "g"); } }, { t: "Ask what it is made of", e: (c, L) => { add(c, "sharp", 2); st(c, "int", 1); P(L, "“Lightning,” " + parent(c) + " said. “Some shinobi can make it with their hands.” You have wanted to be able to do that ever since.", "e"); } }] });
-def("spoon", { t: "The wrong spoon", d: () => "You have been given somebody else's spoon for dinner, and nobody else seems to have noticed.",
-  a: [{ t: "Throw it", e: (c, L) => { add(c, "bold", 2); st(c, "tai", 1); P(L, "You threw it across the room and hit the clock. You were told off, but everybody agreed that it was a good throw.", "g"); } }, { t: "Eat with your hands", e: (c, L) => { add(c, "sharp", 2); P(L, "You ate with your hands, and nobody could make you use the wrong spoon.", "n"); } }, { t: "Use it, and remember", e: (c, L) => { add(c, "quiet", 2); P(L, "You used it without complaining. In the evening you looked for your own spoon until you found it.", "n"); } }] });
-def("lost", { t: "A crying child", d: () => "A child of your age is sitting in front of your house and crying because one shoe is missing.",
-  a: [{ t: "Give them your shoe", e: (c, L) => { add(c, "kind", 2); P(L, "You gave away one of your own shoes and waited with the child until the mother came. She thanked your family.", "g"); } }, { t: "Go and find the other one", e: (c, L) => { add(c, "bold", 1); add(c, "sharp", 1); st(c, "spd", 1); P(L, "You found the shoe in the ditch. You came home covered in mud, and the child had stopped crying.", "g"); } }, { t: "Sit down next to them and say nothing", e: (c, L) => { add(c, "quiet", 2); P(L, "You sat with the child until the crying stopped. You did not need to say anything.", "n"); } }] });
-def("dark", { t: "The dark at the end of the hall", d: (c) => "You are " + c.age + ". There is a dark corner in the house that you are afraid of, and tonight something in it is creaking. " + Parent(c) + " is asleep.",
-  a: [{ t: "Go and look", e: (c, L) => { add(c, "bold", 2); st(c, "spd", 1); P(L, "You went to look and hit the thing in the corner as hard as you could. It was a coat on a hook.", "g"); } }, { t: "Call out to it", e: (c, L) => { add(c, "kind"); add(c, "sharp"); P(L, "You asked who was there, got no answer, and thought that they might be cold. So you put your blanket over them. In the morning your family found the blanket on a coat that was hanging in the corner.", "g"); } }, { t: "Lie very still and listen", e: (c, L) => { add(c, "quiet", 2); st(c, "gen", 1); P(L, "You lay awake and listened until you knew where every sound in the house came from. You were not afraid of it after that.", "n"); } }] });
-def("bird", { t: "A bird with one wing", d: (c) => "You have found a bird with a broken wing under the hedge. You are " + c.age + ", and you have been told not to bring animals home.",
-  a: [{ t: "Bring it home", e: (c, L) => { add(c, "kind", 2); st(c, "con", 1); const ok = roll(55); P(L, ok ? "You kept the bird in a box behind the rice and fed it for five weeks. Its wing healed, and it flew away." : "The bird died in the night. " + Parent(c) + " helped you to bury it and was not angry with you.", ok ? "g" : "n"); } }, { t: "Work out what happened to it", e: (c, L) => { add(c, "sharp", 2); st(c, "int", 1); P(L, "You found feathers on the wire above the lane. You told your family, and the wire was moved so that no more birds would be hurt.", "g"); } }, { t: "Leave it", e: (c, L) => { add(c, "quiet"); P(L, "You left it alone. In the morning it was gone, and you still wonder whether a cat took it.", "n"); } }] });
-def("festival", { t: "Festival night", d: () => "You are at a festival with your family, and you have lost them in the crowd.",
-  a: [{ t: "Climb something", e: (c, L) => { add(c, "bold", 2); st(c, "spd", 1); P(L, "You climbed onto the roof of a fish stall to look for your family, and they saw you up there.", "g"); } }, { t: "Stand still and wait", e: (c, L) => { add(c, "quiet", 2); st(c, "con", 1); P(L, "You stayed where you were, as you had been taught. It took two hours until you were found. " + Parent(c) + " was crying, and hugged you for a long time.", "g"); } }, { t: "Ask the kindest-looking stranger", e: (c, L) => { add(c, "sharp"); add(c, "kind"); st(c, "int", 1); P(L, "You asked a woman who was selling bread. She put you on her shoulders and walked around with you until your family saw you.", "g"); } }] });
-/* how you noticed them. Which one it is goes by their name, so that not everybody's oldest friend ate alone */
-const MET = [["ate alone at the Academy", "eats alone at the Academy every day, and pretends not to mind, but you can see that it is not true"], ["had just moved to your village", "moved to your village last week, knows nobody, and is reading the same page for the third time"], ["was the last one to be picked up every evening", "is the last one to be picked up from the Academy every evening, and sits on the step until it is dark"], ["was laughed at for a patched coat", "wears a coat with eleven patches. The others laugh about it, and today they have hidden it"]];
-const met = (s) => MET[[...String(s.fn)].reduce((a, x) => a + x.charCodeAt(0), 0) % MET.length];
-def("friend", { t: (c, s) => "A child who sits alone", d: (c, s) => s.fn + " " + met(s)[1] + ".",
-  a: [{ t: (c, s) => "Sit down next to " + s.fn, e: (c, L, s) => { add(c, "kind"); make(c, s, 74, met(s)[0] + ", and you sat down beside {him}"); P(L, s.fn + " made room for you, and you shared your rice. You ate together every day after that, and you have been friends ever since.", "e"); } }, { t: (c, s) => "Dare " + s.fn + " to race you to the bridge", e: (c, L, s) => { add(c, "bold"); st(c, "spd", 1); make(c, s, 70, met(s)[0] + ", so you dared {him} to race you to the bridge, and you both fell into the river"); P(L, "You both fell into the river and got into trouble at home. You have been friends ever since.", "e"); } }, { t: (c, s) => "Leave a drawing on the seat of " + s.fn, e: (c, L, s) => { add(c, "quiet"); make(c, s, 72, met(s)[0] + ", and you left a drawing on {his} seat"); P(L, "You drew the teacher as a frog. The next day there was a drawing on your seat as well. After a month of this you were best friends.", "e"); } }] });
-def("foe", { t: (c, s) => s.fn + " has pushed in front of you", d: (c, s) => s.fn + " is bigger than you and better at most lessons, and has just pushed you out of the line. The other children are watching to see what you will do.",
-  a: [{ t: "Push back", e: (c, L, s) => { add(c, "bold", 2); st(c, "tai", 1); foe(c, s, 24); c.health = cl(c.health - 4); P(L, "You pushed back and lost the fight, but you got up again every time. In the end nobody was laughing at you anymore, " + s.fn + " included.", "n"); } }, { t: "Say something true, in front of everybody", e: (c, L, s) => { add(c, "sharp", 2); st(c, "int", 1); foe(c, s, 14); P(L, "You said something about " + s.fn + "'s brother that was true and that nobody was supposed to know. Nobody laughed. You had won, and you were ashamed of it.", "b"); } }, { t: "Go to the back of the line", e: (c, L, s) => { add(c, "quiet", 1); add(c, "kind", 1); foe(c, s, 34); P(L, s.fn + " had wanted a fight and did not get one. Since then you have been keeping an eye on " + s.fn + ", and " + s.fn + " knows it.", "n"); } }] });
-def("wall", { t: "The wall nobody has climbed", d: (c) => "The other children are trying to climb a wall behind the Academy. Nobody has gotten farther than the third stone, because the fourth one is loose. You are " + c.age + ".",
-  a: [{ t: "Climb it", e: (c, L) => { add(c, "bold", 2); const ok = roll(60); st(c, "tai", 1); if (!ok) c.health = cl(c.health - 8); P(L, ok ? "You were the first one to reach the top. Then you noticed that you did not know how to get down again, and a teacher had to fetch a ladder." : "The fourth stone came loose, and you fell. You cut your chin and still have the scar.", ok ? "g" : "n"); } }, { t: "Find the way around", e: (c, L) => { add(c, "sharp", 2); st(c, "int", 1); P(L, "You walked around the wall and found an open gate and a staircase. You were sitting on the top while the others were still climbing.", "g"); } }, { t: "Catch the ones who fall", e: (c, L) => { add(c, "kind", 2); st(c, "str", 1); P(L, "You stood below and caught two children who fell. The third one landed on top of you, but nobody was hurt.", "g"); } }] });
-def("lie", { t: "The broken jar", d: (c) => "Your grandmother's jar has been broken. You and your cousin were playing next to it, and now your cousin is getting all the blame.",
-  a: [{ t: "Own up", e: (c, L) => { add(c, "kind"); add(c, "bold"); st(c, "con", 1); P(L, "You went in and admitted that it had been your fault. " + Parent(c) + " was proud of you for saying so, but you still had to stay in the house for a week.", "g"); } }, { t: "Blame the cat", e: (c, L) => { add(c, "sharp", 2); st(c, "gen", 1); P(L, "You put a paw print into some flour so that people would think that the cat had done it. It had five toes, and nobody believed you.", "n"); } }, { t: "Say nothing", e: (c, L) => { add(c, "quiet", 2); st(c, "int", 1); P(L, "You did not say anything, and your cousin was punished for it. You have not forgotten that.", "b"); } }] });
-def("grave", { t: "The stone with the names", d: (c) => Parent(c) + " always stops at the memorial stone on the way home and touches one of the names. Today you are tall enough to read it.",
-  a: [{ t: "Ask who it was", e: (c, L) => { add(c, "sharp"); add(c, "kind"); st(c, "con", 1); const par = c.parents && c.parents.m && c.parents.m.alive !== false ? c.parents.m : c.parents && c.parents.f, w = par && ask("lostFriend", c, par.name), he = w && w.g === "f" ? "she" : "he"; P(L, w ? "You asked about the name. It is " + w.name + ", who was in the same squad as " + parent(c) + " and was killed in " + w.diedY + ", before you were born. " + Parent(c) + " told you what " + he + " had been like." : "You asked about the name. It was a friend who was killed on a mission before you were born. " + Parent(c) + " told you what he had been like.", "e"); } }, { t: "Touch it too", e: (c, L) => { add(c, "quiet", 2); st(c, "gen", 1); P(L, "You touched the name as well. Since then the two of you have stopped there together every time.", "g"); } }, { t: "Say your name will be bigger", e: (c, L) => { add(c, "bold", 2); st(c, "tai", 1); P(L, "You said that your own name would be written larger one day. You were slapped for it, and later you understood why.", "b"); } }] });
-def("chakra", { t: "The leaf", d: () => "In today's lesson you have to make a leaf stick to your forehead with chakra. Nobody in the class has managed it yet.",
-  a: [{ t: "Push as hard as you can", e: (c, L) => { add(c, "bold", 2); st(c, "cha", 2); P(L, "You used far too much chakra. The leaf shot off your forehead and broke a window.", "n"); } }, { t: "Breathe, and let it settle", e: (c, L) => { add(c, "quiet", 2); st(c, "con", 2); P(L, "You stayed calm, and the leaf stuck. You kept it there through the whole lunch break.", "g"); } }, { t: "Lick the leaf", e: (c, L) => { add(c, "sharp", 2); st(c, "int", 1); st(c, "gen", 1); P(L, "You licked the leaf, and it stuck. The teacher noticed the trick, and praised you for having had an idea.", "g"); } }] });
-def("teacher", { t: "A hard question", d: () => "The teacher asks what is more important, your friend or the mission. The rule on the wall says that it is the mission. Now he is asking you.",
-  a: [{ t: "“My friend.”", e: (c, L) => { add(c, "kind", 2); st(c, "con", 1); remember(c, "your old teacher", "You said your friend", 4); P(L, "You said that a friend is more important. The teacher did not correct you. You learned years later that he had once left a friend behind.", "e"); } }, { t: "“The mission.”", e: (c, L) => { add(c, "quiet"); add(c, "sharp"); st(c, "int", 1); c.standing = cl(c.standing + 2); P(L, "You said that the mission is more important. He told you that this is the right answer, but he did not look happy about it.", "n"); } }, { t: "“I'd do both.”", e: (c, L) => { add(c, "bold", 2); st(c, "spd", 1); P(L, "You said that you would save both. The other children laughed. The teacher said that he used to think so too.", "g"); } }] });
-def("knife", { t: "The first blade", d: (c) => "You are being given your first practice knife. It is blunt, and it belongs to you. " + Parent(c) + " is holding on to it until you promise to be careful with it.",
-  a: [{ t: "Take it", e: (c, L) => { add(c, "bold"); st(c, "tai", 2); P(L, "You were so proud of it that you slept with it. There is still a notch in the bed frame.", "g"); } }, { t: "Ask what it is for", e: (c, L) => { add(c, "sharp"); st(c, "int", 1); P(L, "“It's for coming home alive,” " + parent(c) + " said. You have never forgotten that.", "e"); } }, { t: "Give it back", e: (c, L) => { add(c, "kind", 2); st(c, "con", 1); P(L, "You did not want it, so it was put on a shelf where you could reach it. You took it down in spring, when you felt ready.", "n"); } }] });
-def("stranger", { t: "The man by the well", d: () => "A stranger at the well asks you for water. The symbol on his headband has been scratched through, so he is a missing-nin. Nobody else is around.",
-  a: [{ t: "Give him water", e: (c, L) => { add(c, "kind", 2); st(c, "con", 1); echo(c, "wellMan", rr(12, 20), { n: 1 }); P(L, "You gave him water, and he bowed to you. He asked you to forget his face. You have not forgotten it.", "e"); } }, { t: "Shout for the guard", e: (c, L) => { add(c, "sharp"); add(c, "bold"); c.standing = cl(c.standing + 4); P(L, "The guards arrested him and praised you for calling them. That night you saw them lead him past your house in chains.", "n"); } }, { t: "Follow him", e: (c, L) => { add(c, "quiet", 2); st(c, "spd", 2); P(L, "You followed him to the edge of the forest. He had noticed you at once. He turned around, put a finger to his lips and disappeared.", "g"); } }] });
-ECHOES.wellMan = (c, L) => { if (c.watching || c.rank < 2) return; c.health = cl(c.health + 12); P(L, "Three men had captured you on a road far from home. An old man with a scratched headband fought them off. He was the stranger you had once given water to, and he had not forgotten it.", "e"); chron(c, { cat: "people", line: c.name, big: true, txt: "An old missing-nin saves the life of " + c.name + " on the road, because of a cup of water many years ago." }); };
-def("snow", { t: "Snow", d: () => "It has snowed all night, there is no school, and all the children of the street are waiting for somebody to start a game.",
-  a: [{ t: "Start a war", e: (c, L) => { add(c, "bold", 2); st(c, "tai", 1); P(L, "You started a snowball fight between the two sides of the street. It lasted all day, and even an old man from next door joined in.", "g"); } }, { t: "Build something", e: (c, L) => { add(c, "sharp"); add(c, "kind"); st(c, "int", 1); P(L, "You built a snow house with five other children, and all six of you fit inside.", "g"); } }, { t: "Walk all the way across it, alone, first", e: (c, L) => { add(c, "quiet", 2); st(c, "con", 1); P(L, "You got up before everybody else and walked across the fresh snow alone. It is one of your earliest memories.", "e"); } }] });
-def("sick", { t: "The fever", d: (c) => "You have had a high fever for four days. " + Parent(c) + " has been sitting by your bed the whole time and is still wearing " + (parent(c) === "your father" ? "his" : "her") + " work clothes.",
-  a: [{ t: "Tell {him} to go to sleep", e: (c, L) => { add(c, "kind", 2); st(c, "con", 1); c.health = cl(c.health + 4); P(L, "You told your family to go to bed. By the morning your fever had gone down. " + Parent(c) + " slept for fourteen hours.", "g"); } }, { t: "Refuse to be sick", e: (c, L) => { add(c, "bold", 2); st(c, "str", 1); P(L, "You tried to get up three times and had to be carried back to bed each time.", "n"); } }, { t: "Count the cracks in the ceiling", e: (c, L) => { add(c, "quiet"); add(c, "sharp"); st(c, "int", 1); P(L, "You counted the cracks in the ceiling until you fell asleep. There were thirty-one of them, and you got better after that.", "n"); } }] });
-def("promise", { t: (c, s, p) => "The roof of the bathhouse, with " + F(p), d: (c, s, p) => F(p) + " is sitting on the roof of the bathhouse with you and shares two stolen buns with you. You will both graduate soon. “Promise me something before that,” " + F(p) + " says, “and then never say it again, so that it stays true.”",
-  a: [{ t: "“I'll come and get you. Wherever it is.”", e: (c, L, s, p) => { add(c, "kind"); p.rel = cl(p.rel + 14); c.child.vow = "come"; remember(c, p.name, "You promised to come and get me", 9); P(L, F(p) + " made the same promise to you.", "e"); } }, { t: "“We'll both be famous.”", e: (c, L, s, p) => { add(c, "bold"); p.rel = cl(p.rel + 8); c.child.vow = "famous"; remember(c, p.name, "You promised we would both be famous", 5); P(L, "“You can be famous,” " + F(p) + " said. “I'll be rich.” You shook hands on it.", "g"); } }, { t: "“I'll tell you the truth. Always.”", e: (c, L, s, p) => { add(c, "sharp"); p.rel = cl(p.rel + 11); c.child.vow = "truth"; remember(c, p.name, "You promised me the truth", 7); P(L, F(p) + " thought about it. “I won't always like that,” " + F(p) + " said, and shook your hand.", "g"); } }] });
+/* ---------- what an answer brings ---------- */
+const leansOf = (o) => Object.entries(o.lean || {}).filter(([, n]) => Math.abs(n) >= 0.5).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([k, n]) => MORE[k][n > 0 ? 1 : 0]), skillsOf = (u) => STAT_KEYS.filter(([k]) => (u || {})[k] > 0).map(([, n]) => n);
+/* the same two sentences for whoever has leanings of their own to give (systems/customs.js) */
+export const leadsTo = (lean) => { const l = leansOf({ lean }); return l.length ? up1(list(l)) + "." : ""; }, madeYou = (lean) => { const l = leansOf({ lean }); return l.length ? "You have become " + list(l) + "." : ""; };
+/* under the answer, before: what it makes of you, what it is good for, and what can go wrong */
+function noteOf(c, s, o, p) {
+  const U = o.up || {}, l = leansOf(o), k = skillsOf(U), a = o.s ? tell(c, s, o.s, p) : "", who = sideOf(c, s) ? tell(c, s, "{p}") : null, t = []; if (l.length) t.push(up1(list(l))); if (k.length) t.push(list(k) + (k.length > 1 ? " grow" : " grows"));
+  if (who && U.par >= 3) t.push("Brings you closer to " + who); else if (who && U.par < 0 && !/\{[pP]\}/.test(o.s || "")) t.push(up1(who) + " will not like it"); if (U.sib >= 3) t.push(s.fn + " will like it"); if (U.like > 0) t.push("People will think better of you"); return t.map((x) => x + ".").concat(a || []).join(" ");
+}
+/* below the text, afterward: what has really changed */
+function gotOf(c, s, o, x) {
+  const t = [], l = leansOf(o), k = skillsOf(x.up), who = sideOf(c, s) ? tell(c, s, "{p}") : null; if (l.length) t.push("You have become " + list(l) + "."); if (k.length) t.push("Your " + list(k) + (k.length > 1 ? " have" : " has") + " grown."); const U = x.up;
+  if (who && U.par) t.push(up1(who) + (U.par > 0 ? " feels closer to you." : " feels less close to you.")); if (U.sib) t.push(s.fn + (U.sib > 0 ? " feels closer to you." : " feels less close to you.")); if (U.like) t.push("People think " + (U.like > 0 ? "better" : "less") + " of you."); if (U.hp) t.push(U.hp > 0 ? "It has done you good." : "It has cost you some health."); return t.join(" ");
+}
+/* the child whose name comes up again: whoever you have met when you were small, or somebody new */
+const PER = { friend: ["loyal", "cheerful", "quiet", "reckless"], foe: ["arrogant", "cold", "hot-headed"] };
+function somebody(c, kind) { const g = roll(50) ? "m" : "f"; let n = randName(g); for (let i = 0; i < 8 && takenGiven(c).includes(calledAs(n)); i++) n = randName(g); const l = PER[kind] || PER.friend; return { pn: n, fn: calledAs(n), g, per: l[rr(0, l.length - 1)] }; }
+export function peopleFor(c, k) {
+  const x = CHILDHOOD[k], C = c.child || {}, both = ["m", "f"].filter((q) => parent(c, q)), s = { par: both.length ? both[rr(0, both.length - 1)] : null }; if (x.kid) { const M = k === "friend" && C.met && !takenGiven(c).includes(C.met.fn) ? C.met : null; Object.assign(s, M ? { pn: M.pn, fn: M.fn, g: M.g, per: M.per, old: M.t } : somebody(c, k)); }
+  if (x.sib) { const q = older(c); if (q) Object.assign(s, { pn: q.name, fn: F(q), g: q.g || q.gender || "m", rel: (q.g || q.gender) === "f" ? "your sister" : "your brother" }); } if (x.who) s.name = (C.friend || {}).name; return s;
+}
 
 const person = (c, s, rel) => ({ name: s.pn, gender: s.g, rel, alive: true, per: s.per, since: c.year, childhood: true });
-export function make(c, s, rel, how) { c.child.friend = { ...person(c, s, rel), how }; chron(c, { cat: "people", line: c.name, txt: c.name + " and " + s.pn + " meet, at " + c.age + "." }); }
-function foe(c, s, rel) { c.child.foe = person(c, s, rel); }
+export function make(c, s, rel, how) { const C = fresh(c); C.friend = { ...person(c, s, rel), how }; C.met = null; chron(c, { cat: "people", line: c.name, txt: c.name + " and " + s.pn + " meet, at " + c.age + "." }); }
 
-onYear("growing up", (c, L) => {
-  if (c.watching || c.canonId === "madara" || c.age < 1 || c.rank >= 2 || c.age > 13) return;
-  if (!c.child) c.child = { t: {}, seen: [] };
-  const C = c.child;
-  if (c.scenes && c.scenes.length) return;
-  const open = POOL.filter((x) => c.age >= x.a && c.age <= x.b && !C.seen.includes(x.k) && (x.k !== "promise" || C.friend));
-  /* a canon squad already has its own friends and its own rival */
-  const usable = open.filter((x) => !(c.squadLocked && ["friend", "foe", "promise"].includes(x.k)));
-  const must = usable.find((x) => x.must === c.age);
-  /* before four there is nothing else in a year, so there is always something */
-  if (!must && (!usable.length || (c.age >= 4 && !roll(72)))) return;
-  const pickOne = must || usable[Math.floor(Math.random() * usable.length)];
-  const data = {};
-  if (pickOne.k === "friend" || pickOne.k === "foe") { const g = roll(50) ? "m" : "f"; let n = randName(g); for (let i = 0; i < 8 && takenGiven(c).includes(calledAs(n)); i++) n = randName(g); Object.assign(data, { pn: n, fn: calledAs(n), g, per: pickOne.k === "friend" ? ["loyal", "cheerful", "quiet", "reckless"][rr(0, 3)] : ["arrogant", "cold", "hot-headed"][rr(0, 2)] }); }
-  if (pickOne.k === "promise") data.name = C.friend.name;
-  if (queueScene(c, "child:" + pickOne.k, data)) C.seen.push(pickOne.k);
+export function live(c, L, k, o, s, p) {
+  const C = fresh(c), z = o.go ? o.go(c, s, KIT) || {} : {}, U = { ...(o.up || {}) }; Object.entries(z.up || {}).forEach(([q, n]) => { U[q] = (U[q] || 0) + n; });
+  STAT_KEYS.forEach(([q]) => { if (U[q]) st(c, q, U[q]); }); if (U.hp) c.health = cl(c.health + U.hp); if (U.like) c.standing = cl((c.standing || 0) + U.like); if (U.ryo) c.ryo = Math.max(0, (c.ryo || 0) + U.ryo); if (U.par) KIT.par(c, s, U.par); if (U.fr && p) p.rel = cl(p.rel + U.fr); if (U.sib && c.sibling) c.sibling.rel = cl((c.sibling.rel === undefined ? 60 : c.sibling.rel) + U.sib);
+  const title = tell(c, s, CHILDHOOD[k].t, p), label = tell(c, s, o.t, p).replace(/[.“”]/g, "");
+  Object.entries(o.lean || {}).forEach(([q, n]) => { const [w, m] = SORT[q][n > 0 ? 1 : 0]; add(c, w, Math.round(m * Math.abs(n) * 10) / 10); if (c.age < 4) { C.l = C.l || {}; C.l[q] = Math.round(((C.l[q] || 0) + n) * 10) / 10; (C.log = C.log || []).push({ y: c.year, k: q, n: Math.round(n * 6) / 10, t: title.replace(/[.“”]/g, "") + ": “" + label + "”" }); } });
+  if (c.age < 5) (C.did = C.did || []).push([title.replace(/[“”]/g, ""), label]);
+  if (o.met) C.met = { pn: s.pn, fn: s.fn, g: s.g, per: s.per, t: tell(c, s, o.met) }; if (o.make) make(c, s, o.make, metOf(c, s)[0] + ", " + o.how); if (o.foe) C.foe = person(c, s, o.foe); if (o.word) C.word = o.word === "call" ? callOf(sideOf(c, s)) : o.word; if (o.dream) C.dream = o.dream; if (o.vow) C.vow = o.vow; if (o.later) echo(c, "child:" + o.later, rr(6, 9)); if (o.mem) remember(c, tell(c, s, o.mem[0], p), o.mem[1], o.mem[2]); if (o.tale) (C.tales = C.tales || []).push(tell(c, s, o.tale, p));
+  const x = { r: z.r || o.r, k: z.k || o.k, up: U }; P(L, tell(c, s, x.r, p), x.k); return x;
+}
+
+/* ---------- as scenes ---------- */
+const AT = { 1: "YOU ARE ONE", 2: "YOU ARE TWO", 3: "YOU ARE THREE" }, ID = { m: "mom", f: "dad" };
+/* "par" in a picture is whoever it is this time */
+const drawnBy = (c, s, t) => { const f = (q) => q.replace(/\bpar\b/g, ID[sideOf(c, s)] || "oldw"); return t && typeof t === "object" ? Object.fromEntries(Object.entries(t).map(([a, b]) => [a, f(b)])) : t ? f(t) : t; };
+const asScene = (k, x) => ({ who: x.who ? undefined : false, head: (c) => AT[c.age] || "GROWING UP", t: (c, s, p) => tell(c, s, x.t, p), d: (c, s, p) => tell(c, s, tell(c, s, x.d, p), p), line: (c, s) => drawnBy(c, s, x.pic), faces: x.who ? undefined : (c, s) => { const q = x.sib ? c.sibling : parOf(c, s); return q && (x.sib || /\bpar\b/.test(x.pic || "")) ? [q.name] : []; },
+  a: (c, s, p) => x.o.map((o) => ({ t: tell(c, s, o.t, p), s: noteOf(c, s, o, p), lean: o.lean, felt: drawnBy(c, s, o.felt), e: (c2, L, s2, p2) => { const r = live(c2, L, k, o, s2, p2); s2.got = gotOf(c2, s2, o, r); } })) });
+Object.entries(CHILDHOOD).forEach(([k, x]) => scenes({ ["child:" + k]: asScene(k, x) }));
+/* two of them had other names before. A save can still be waiting for one */
+scenes({ "child:reach": asScene("shiny", CHILDHOOD.shiny), "child:walk": asScene("steps", CHILDHOOD.steps) });
+ECHOES.wellMan = (c, L) => { if (c.watching || c.rank < 2) return; c.health = cl(c.health + 12); P(L, "Three men had captured you on a road far from home. An old man with a scratched headband fought them off. He was the stranger you had once given water to, and he had not forgotten it.", "e"); chron(c, { cat: "people", line: c.name, big: true, txt: "An old missing-nin saves the life of " + c.name + " on the road, because of a cup of water many years ago." }); };
+Object.entries(COMES_BACK).forEach(([k, f]) => { ECHOES[k === "childBird" ? k : "child:" + k] = (c, L) => { if (c.watching || c.alive === false) return; const r = f(c, KIT); if (r) P(L, ...r); }; });
+
+/* ---------- which one ---------- */
+const ALONE = ["friend", "foe", "promise"], WAS = { shiny: "reach", steps: "walk" };
+function choose(c, C, age) {
+  const l = Object.entries(CHILDHOOD).filter(([k, x]) => age >= x.a[0] && age <= x.a[1] && !C.seen.includes(k) && !C.seen.includes(WAS[k]) && (!x.can || x.can(c, KIT)) && (k !== "promise" || (C.friend && alive(C.friend))) && /* a canon squad already has its own friends and its own rival */ !(c.squadLocked && ALONE.includes(k))), must = l.find(([, x]) => x.must === age); if (must) return must[0]; if (!l.length) return null;
+  /* the longer ago this device has shown it, the likelier it is again */ const seen = lately("child"), w = l.map(([k, x]) => { const i = seen.indexOf(k), far = i < 0 ? 1 : (seen.length - 1 - i) / 26; return (x.w || 1) * (0.01 + 0.99 * far * far); }); let r = Math.random() * w.reduce((a, b) => a + b, 0); return (l.find((_, i) => (r -= w[i]) <= 0) || l[0])[0];
+}
+onYear("growing up", (c) => {
+  if (c.watching || c.canonId === "madara" || c.age < 1 || c.rank >= 2 || c.age > 13) return; const C = fresh(c); if (c.scenes && c.scenes.length) return;
+  /* before four there is nothing else in a year, so there is always something */ const k = choose(c, C, c.age); if (!k || (c.age >= 4 && CHILDHOOD[k].must !== c.age && !roll(72))) return;
+  if (queueScene(c, "child:" + k, peopleFor(c, k))) { C.seen.push(k); shown("child", k); }
 });
+/* what you wanted to be when you were a child, on the day it comes true */
+onYear("what you wanted to be", (c, L) => { const C = c.child; if (!C || !C.dream || C.dreamt || c.watching || c.alive === false || !DREAMS[C.dream]) return; const D = DREAMS[C.dream]; if (!D.when(c, KIT)) return; C.dreamt = c.year; Object.entries(D.up || {}).forEach(([k, n]) => { if (k === "like") c.standing = cl(c.standing + n); else st(c, k, n); }); P(L, D.r, "e"); });
 
 /* a life that starts at four: the years before it, answered for you, and written down with everything else */
 export function earlyYears(c, L) {
-  if (!c.child) c.child = { t: {}, seen: [] }; const C = c.child, was = c.age;
-  [1, 2, 3].forEach((age) => { const l = POOL.filter((x) => age >= x.a && age <= x.b && !C.seen.includes(x.k) && !x.must && !["bird", "dark", "snow", "lost"].includes(x.k)); if (!l.length) return; const k = l[Math.floor(Math.random() * l.length)].k, D = SCENES["child:" + k]; c.age = age; const out = []; const a = D.a[Math.floor(Math.random() * D.a.length)]; a.e(c, out, {}, null); C.seen.push(k); out.forEach((x) => L.push({ ...x, age, txt: "At " + ["one", "two", "three"][age - 1] + ". " + x.txt })); });
-  c.age = was;
+  const C = fresh(c), was = c.age, y = c.year; [1, 2, 3].forEach((age) => { c.age = age; c.year = y - (was - age); const k = choose(c, C, age); if (!k) return; const s = peopleFor(c, k), l = CHILDHOOD[k].o, out = []; live(c, out, k, l[rr(0, l.length - 1)], s, null); C.seen.push(k); out.forEach((x) => L.push({ ...x, age, txt: "At " + ["one", "two", "three"][age - 1] + ". " + x.txt })); }); c.age = was; c.year = y;
 }
+/* the Inner Mind begins at four, with your temperament. What you did before that is already in it, with the reasons */
+provide("firstYears", (c) => { const C = c.child; if (!C || !C.log || C.minded) return; C.minded = c.year; const by = {}; C.log.forEach((x) => { by[x.k + "|" + x.t] = x; }); Object.values(by).forEach((x) => { shift(c, { [x.k]: x.n }, x.t); const M = c.mind; M.log[M.log.length - 1].y = x.y; }); delete c.mind.shiftY; });
 
 /* the people a child has time for, until there is a squad: [kind, what it says, about it] */
 export function kidPeople(c) {
@@ -121,10 +133,10 @@ const DAY = {
   elder: [["You went fishing together until it was dark. You did not catch anything.", "con"], ["She told you the story of the Nine-Tailed Fox.", "int"]],
 };
 export function kidTime(c, L, k) {
-  if (!c.child) c.child = { t: {}, seen: [] }; const C = c.child;
+  const C = fresh(c);
   if (k === "pal" && C.friend) { C.friend.rel = cl((C.friend.rel || 60) + rr(5, 9)); add(c, "kind"); st(c, ["spd", "tai", "gen"][rr(0, 2)], rr(1, 2)); P(L, "You and " + F(C.friend) + [" built a dam in the stream.", " played ninja all day.", " found a hiding place behind the bathhouse that nobody else knows about."][rr(0, 2)], "g"); return; }
-  if (k === "newpal") { const g = roll(50) ? "m" : "f"; let n = randName(g); for (let i = 0; i < 8 && takenGiven(c).includes(calledAs(n)); i++) n = randName(g); C.seen.push("friend"); if (queueScene(c, "child:friend", { pn: n, fn: calledAs(n), g, per: ["loyal", "cheerful", "quiet", "reckless"][rr(0, 3)] })) P(L, "You went out to look for somebody to play with.", "n"); return; }
-  const d = (DAY[k] || DAY.elder)[rr(0, (DAY[k] || DAY.elder).length - 1)]; st(c, d[1], rr(1, 2)); c.health = cl(c.health + 3); P(L, d[0], "g");
+  if (k === "newpal") { C.seen.push("friend"); if (queueScene(c, "child:friend", peopleFor(c, "friend"))) P(L, "You went out to look for somebody to play with.", "n"); return; }
+  const d = (DAY[k] || DAY.elder)[rr(0, (DAY[k] || DAY.elder).length - 1)]; st(c, d[1], rr(1, 2)); c.health = cl(c.health + 3); /* a day together brings you closer */ const p = { mother: parent(c, "m"), father: parent(c, "f") }[k]; if (p) p.rel = cl((p.rel === undefined ? 60 : p.rel) + rr(3, 5)); P(L, d[0], "g");
 }
 
 /* the day you get the headband: who you were, and who you are standing next to */
@@ -133,6 +145,7 @@ export function childhoodEnds(c, L) {
   const C = c.child; if (!C || C.over) return; C.over = c.year;
   const k = childKind(c);
   if (k) { C.kind = k; const K = CHILD_KINDS[k]; Object.keys(K.s).forEach((x) => st(c, x, K.s[x])); P(L, "You were " + K.n + ". " + K.d + " On a squad, you are the one who " + K.squad + ".", "e"); }
+  /* on such a day your family tells everybody what you were like when you were small */ { const q = sideOf(c, {}); if (q && (C.tales || []).length && !c.squadLocked) { const p = c.parents[q]; p.rel = cl((p.rel === undefined ? 60 : p.rel) + 2); P(L, "At dinner " + tell(c, { par: q }, "{p}") + " told everybody what you were like when you were small: " + C.tales[rr(0, C.tales.length - 1)] + ".", "g"); } }
   if (C.friend && c.team && c.team.length && !c.squadLocked) {
     const f = C.friend; C.friend = null; c.team[0] = { ...f, rel: cl(f.rel + 6) };
     P(L, "The squads were announced today. You are in the same squad as " + f.name + ", your best friend.", "e");

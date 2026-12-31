@@ -32,6 +32,7 @@ function ready() {
     if (ctx.state === "suspended") ctx.resume(); return ctx;
   } catch (e) { return null; }
 }
+/* for a sound that goes on as long as somebody holds something, and is not one of the short ones (ui/scrape.js) */ export const air = () => (ready() ? { ctx, out, noise: paper } : null);
 const vary = (x, k) => x * (1 + (Math.random() * 2 - 1) * k);
 /* takes are dealt like cards: 0 to n - 1, and the last one of a round is never the first of the next */
 const decks = {};

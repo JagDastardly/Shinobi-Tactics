@@ -43,7 +43,7 @@ export function playerFighter(c) {
   const hp = Math.max(1, Math.round(max * cl(0.52 + (c.health === undefined ? 100 : c.health) * 0.0055, 0.5, 1)));
   /* a Sharingan that has not opened yet is no help */ const E = c.eye || {}, eye = !E.t ? false : E.rinnegan ? "Rinnegan" : E.t === "Sharingan" && E.lv === 0 && !E.mangekyo ? false : E.t;
   return {
-    side: "p", name: c.name, doujutsu: eye, tomoe: E.mangekyo ? 3 : E.lv, hp, max, ck, ckMax: ck,
+    side: "p", name: c.name, /* the eyes are the ones of this life, whatever the name is (combat/clearEyes.js) */ ownEyes: 1, doujutsu: eye, tomoe: E.mangekyo ? 3 : E.lv, hp, max, ck, ckMax: ck,
     atk: Math.round((s.tai * 0.85 + s.str * 0.5 + gearVal(c, "atk")) * (spec.tai || 1)),
     nin: Math.round((s.nin * 0.9 + s.cha * 0.35 + gearVal(c, "nin")) * (spec.nin || 1)),
     gen: Math.round((s.gen * 0.9 + s.int * 0.4 + gearVal(c, "gen")) * (spec.gen || 1)),

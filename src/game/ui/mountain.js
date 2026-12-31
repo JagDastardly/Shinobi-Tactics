@@ -9,7 +9,7 @@ const NOBODY = ["Ishida of the hill", "Morino the older", "Kasumi of the bridge"
 const FLAT = { bolt: "part", peaks: "slick", pomp: "sweep", flame: "tufts", mohawk: "short" };
 /* The first face on the mountain is that of the Senju who stands in front of everybody else in the picture of the Warring States (ui/ages.js), unless you or somebody of your family were the First */
 const BARE = ["hat", "glasses", "beard", "mask", "ears", "mark", "scar", "hairM", "carry", "tie", "under", "over", "coat", "neck", "side", "thigh", "sling", "bit", "waist", "belt", "hands", "band"];
-export const FIRST = { ...mend({ ...randomLook("senju 0", { gender: "f" }), ...Object.fromEntries(BARE.map((k) => [k, "none"])), height: "tall", build: "slim", top: "armor", topC: "#7b3e44", trimC: "#d9bf8a", legs: "wide", legsC: "#343a47", hairF: "part", hairB: "floor", hairC: "#17151c", skin: "#f3d3b4", eyes: "sharp", eyeL: "#3a2a22", eyeR: "#3a2a22", brow: "plain", mouth: "flat" }), fin: "m" };
+export const FIRST = { ...mend({ ...randomLook("senju 0", { gender: "f" }), ...Object.fromEntries(BARE.map((k) => [k, "none"])), height: "tall", build: "slim", top: "armor", topC: "#7b3e44", trimC: "#d9bf8a", legs: "wide", legsC: "#343a47", hairF: "part", hairB: "floor", hairC: "#17151c", skin: "#f3d3b4", head: "oval", nose: "fine", eyes: "almond", eyeL: "#2b2024", eyeR: "#2b2024", brow: "plain", mouth: "flat" }), fin: "m" };
 const first = () => ({ ...FIRST, hairB: "long" });
 const face = (name, look) => { const l = look ? mend(look) : personLook(name); return shave(look ? l : { ...l, hairF: FLAT[l.hairF] || l.hairF }, { age: 45 }); };
 export function carvedOf(c) {

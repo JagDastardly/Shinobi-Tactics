@@ -132,7 +132,7 @@ export function eyeStory(lv, cz) {
          "You have survived many fights where you could have died. Your eyes have a second tomoe now.",
          "You have been in danger for years. In the middle of a fight your eyes got their third tomoe, and your Sharingan is complete."],
     mastery: ["You have practiced genjutsu for years, and this evening your eyes turned red, with one tomoe in each of them. You have the Sharingan, and you did not have to lose anybody for it.",
-         "You have become so good at genjutsu that your eyes have a second tomoe now. You got it by practicing, and not because somebody died.",
+         "You have practiced genjutsu for so long that your eyes have a second tomoe now. You recognize most illusions before they begin.",
          "Your eyes have a third tomoe now, only from practice. The elders of the clan had said that this is impossible. Your Sharingan is complete."] };
   return (T3[cz.k] || T3.edge)[lv - 1];
 }

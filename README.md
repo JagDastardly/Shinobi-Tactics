@@ -30,6 +30,7 @@ The game has a new look, every technique does something of its own, whoever leav
 
 ![Hunter-nin from Kirigakure, Uzushiogakure, Kumogakure and Otogakure, each with the masks and clothes of their village](docs/screens/hunters-24.jpg)
 
+- **You leave with your own hand.** You scratch through the mark on your headband with a kunai, and you can turn back until the line is all the way across.
 - **Whoever leaves a village is hunted.** Twelve villages send people with masks, and each village has its own way of doing it and a trick that only its hunters know.
 - **Each of them has a reason.** Other villages only look for you if you have given them one.
 - **You can become one of them.** A Jonin of A Rank can be asked to put on the mask and go after those who have left.
@@ -72,8 +73,10 @@ You choose when you are born, in one of six ages from the Warring States to the 
 | ![A room with a view of the village. A scroll on the left says what the next goal is and what one could do](docs/screens/home-24.jpg) | ![A wheel with three rings: your clan, your release and your village, then the skills, then the professions](docs/screens/trees-24.jpg) |
 | **Family, friends and rivals** | **The world** |
 | ![Your face in the middle, with lines to family, friends and two rivals](docs/screens/ties-24.jpg) | ![A map of the countries and their villages, with a list of what one can look up](docs/screens/world-24.jpg) |
+| **Growing up** | **Leaving your village** |
+| ![A child of three stands in front of a goose that is as tall as it is, and can do four different things about it](docs/screens/child-24.jpg) | ![A headband with the mark of Konohagakure, and a long scratch through it. Above it stands: You are a missing-nin](docs/screens/leave-24.jpg) |
 
-- **A whole life:** the Academy, exams, promotions, love, children and old age. Then you go on as one of your children.
+- **A whole life:** childhood, the Academy, exams, promotions, love, children and old age. What you do as a small child already decides what kind of person you become. In the end you go on as one of your children.
 - **Two ways to fight:** a battlefield with turns, height and a squad, or a classic duel, one against one.
 - **People with a past.** Family, teammates, classmates and rivals grow older with you, and remember how you treat them.
 - **Much to learn:** trees for your clan, village, release, skills and profession, and techniques that you create yourself.

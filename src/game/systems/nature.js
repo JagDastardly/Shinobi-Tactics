@@ -2,6 +2,7 @@
    Destiny, what children get, and the points a life leaves behind. The rules of growth are in core/growth.js,
    the lists in data/gifts.js. */
 import { fromStore } from "../core/american.js";
+import { TEMPER_LEAN, fit as leansTo } from "../core/lean.js";
 import { near } from "../core/mind.js";
 import { aheadOf, topAt, skillAt } from "../core/grown.js";
 import { compare, note } from "../core/facts.js";
@@ -163,7 +164,11 @@ const CLASH = [["reckless", "patient"], ["blunt", "charming"]];
 export const fits = (a, b) => a !== b && !CLASH.some((p) => p.includes(a) && p.includes(b));
 /* three to choose from. A child may see one of their parent's among them */
 /* usual: temperaments that are common where the child grows up (systems/customs.js). They are twice as likely to be among the three */
-export function temperPick(from, usual) { const u = usual || [], l = TEMPERS.map((k) => [k, Math.random() ** (u.includes(k) ? 0.5 : 1)]).sort((a, b) => b[1] - a[1]).map((x) => x[0]); return from && TEMPERS.includes(from) && roll(65) ? [from].concat(l.filter((x) => x !== from).slice(0, 2)).sort(() => Math.random() - 0.5) : l.slice(0, 3); }
+/* so: leanings that somebody has shown already (c.child.l). Two of the three go with what they have done, as far as there are two that do. The third is open: one of a parent, or any */
+export function temperPick(from, usual, so) {
+  const u = usual || [], fit = (k) => Math.max(0, leansTo(TEMPER_LEAN[k], so)), l = TEMPERS.map((k) => [k, Math.random() ** (1 / (1 + (u.includes(k) ? 1 : 0) + fit(k) * 1.8))]).sort((a, b) => b[1] - a[1]).map((x) => x[0]), own = l.filter((k) => fit(k) > 0).slice(0, 2), kin = from && TEMPERS.includes(from) && !own.includes(from) && roll(65) ? [from] : [];
+  return own.concat(kin, l.filter((k) => !own.includes(k) && !kin.includes(k))).slice(0, 3).sort(() => Math.random() - 0.5);
+}
 export function setTemper(c, id) { c.traits = (c.traits || []).filter((t) => !(TRAITS[t.id] && TRAITS[t.id].temper && t.from !== "second")).concat([{ id, lv: 0, xp: 0, y: c.age, from: "temper" }]); }
 export function giftCost(g, clan) { const great = greatOf(g.traits); const t = (g.traits || []).map((id) => (great && TRAITS[id].kind === "flaw" ? 0 : GREAT[id] || TRAITS[id].cost)); const a = Object.values(g.apt || {}).map((n) => APT[n][1]); const all = t.concat(a, relCost(g.rel, clan)); const back = all.filter((n) => n < 0).reduce((x, n) => x - n, 0); return { spent: all.filter((n) => n > 0).reduce((x, n) => x + n, 0) + clanCost(clan), back: Math.min(MAX_BACK, back), over: Math.max(0, back - MAX_BACK) }; }
 export const giftLeft = (g, clan, extra) => { const k = giftCost(g, clan); return BUDGET + (extra || 0) + k.back - k.spent; };

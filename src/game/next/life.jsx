@@ -7,6 +7,7 @@ import { TIME, timeOf } from "../core/time.js";
 import { STAT_KEYS, money } from "../core/helpers.js";
 import { potential } from "../core/growth.js";
 import { builtOf } from "../core/building.js";
+import { base } from "../core/where.js";
 import { grade } from "../core/grades.js";
 import { firstName } from "../core/text.js";
 import { cap } from "../world/kagelines.js";
@@ -15,10 +16,12 @@ import { CAT_COL } from "../world/news.js";
 import { rankShown } from "../data/shinobi.js";
 import { NINDO } from "../data/nindo.js";
 import { TRAITS } from "../data/gifts.js";
-import { lookOfLife } from "../ui/figures.js";
+import { faceFor, lookOfLife } from "../ui/figures.js";
 import { myGarb } from "../systems/hunters.js";
 import { carvedOf } from "../ui/mountain.js";
 import { doorLine } from "../systems/townSigns.js";
+import { TALL, tallAt } from "../ui/scale.js";
+import { holding } from "../ui/newborn.js";
 import { kinOf, livingIn } from "../ui/stroll.js";
 import { Face, Figure } from "../ui/look.jsx";
 import { PlacePicture, TownPicture, homeSky } from "../ui/places.jsx";
@@ -145,10 +148,13 @@ function Story({ game, d }) {
 
 /* ---------- the picture behind it all ---------- */
 function Stage({ game, d, page }) {
-  const { c, seenPlace, modal } = game, m = String(modal || "").split(":")[0], place = page === "explore" && seenPlace && INSIDE[seenPlace], own = useMemo(() => ({ kin: kinOf(c), is: livingIn(c) }), [c.name, c.year, c.village, c.clan, c.spouse && c.spouse.name, (c.kids || []).length, (c.students || []).length, !!c.war]), /* through the window at home one sees the village that is on the page of the places */ signs = d.town && !c.rogue ? d.town.map((p) => ({ k: p.k, n: p.n })) : undefined, built = { ...builtOf(c), things: thingsIn(c), signs, kin: own.kin, is: own.is, cover: page === "home" && !(game.bare || {}).home ? 472 : 0 }, faces = c.village === "konoha" && !c.founded ? carvedOf(c) : undefined, room = c.rogue || c.missing ? <PlacePicture place="room" sky={homeSky(c)} /> : <TownPicture room built={built} faces={faces} />;
-  const night = m === "trees" || m === "mind" || m === "forms";
-  return <div className={"nx-stage is-" + page + (night ? " is-night" : "")} aria-hidden><div className="nx-pic">{place ? <PlacePicture place={place} sky={homeSky(c)} /> : page === "explore" && !c.rogue ? <TownPicture built={built} faces={faces} /> : page === "explore" ? <PlacePicture place="land" sky="night" /> : page === "world" ? <PlacePicture place="land" sky={homeSky(c)} /> : room}</div>
-    <Figure className={"nx-you" + (page === "home" ? "" : " is-by")} look={(game.modal === "hunter" && myGarb(c, lookOfLife(c))) || lookOfLife(c)} w={330} h={500} left /><div className="nx-dusk" />{night && <div className="nx-sky"><i /><i /><i /></div>}</div>;
+  const { c, seenPlace, modal } = game, m = String(modal || "").split(":")[0], place = page === "explore" && seenPlace && INSIDE[seenPlace], own = useMemo(() => ({ kin: kinOf(c), is: livingIn(c) }), [c.name, c.year, c.village, c.clan, c.spouse && c.spouse.name, (c.kids || []).length, (c.students || []).length, !!c.war]), /* through the window at home one sees the village as anybody would from their room. The one with buildings that can be pressed, and names on them, is only on the page of the places */ built = { ...builtOf(c), things: thingsIn(c), kin: own.kin, is: own.is, cover: page === "home" && !(game.bare || {}).home ? 472 : 0 }, faces = c.village === "konoha" && !c.founded ? carvedOf(c) : undefined, /* a missing-nin lives in a cave, in whatever country they are at the moment (ui/hideout.js) */ out = c.rogue && !c.founded, room = out ? <TownPicture room built={{ ...builtOf(c, base(c)), hideout: 1, cloak: c.akatsuki ? 1 : 0 }} /> : c.missing ? <PlacePicture place="room" sky={homeSky(c)} /> : <TownPicture room built={built} faces={faces} />;
+  const night = m === "trees" || m === "mind" || m === "forms", ref = useRef(null), [H, setH] = useState(0);
+  /* you stand in your own room, and are as large as people are there (ui/scale.js), however large the window is. 1.42: a picture of somebody leaves that much room around them */
+  useLayoutEffect(() => { const e = ref.current; if (!e) return undefined; const f = () => setH(Math.round(Math.min(e.clientHeight, e.clientWidth * 0.56))); f(); if (typeof ResizeObserver === "undefined") return undefined; const R = new ResizeObserver(f); R.observe(e); return () => R.disconnect(); }, []);
+  /* A child is as tall in the room as it would be. In its first year somebody holds it */ const arms = page === "home" && c.age < 1 ? [(c.parents || {}).m, (c.parents || {}).f].find((p) => p && p.name && p.alive !== false && !p.dead) : null, me0 = lookOfLife(c), grown = arms || page !== "home" ? 1 : tallAt(c.age) / (me0.kid >= 2 ? 0.8 : me0.kid ? 0.9 : 1), tall = page === "home" && H > 300 ? Math.round(H * TALL * 1.42 * grown) : 500;
+  return <div ref={ref} className={"nx-stage is-" + page + (night ? " is-night" : "")} aria-hidden><div className="nx-pic">{place ? <PlacePicture place={place} sky={homeSky(c)} /> : page === "explore" && !c.rogue ? <TownPicture built={built} faces={faces} /> : page === "explore" ? <PlacePicture place="land" sky="night" /> : page === "world" ? <PlacePicture place="land" sky={homeSky(c)} /> : room}</div>
+    <Figure className={"nx-you" + (page === "home" ? "" : " is-by")} look={arms ? faceFor(c, arms) : (game.modal === "hunter" && myGarb(c, me0)) || me0} pose={arms ? { ...holding({ skin: me0.skin, hair: me0.hairC, cloth: "#e9dcc0", trim: "#c8553c" }), mood: { mouth: "gentle", gx: 0.3, gy: 0.7, lid: 0.4, brow: -0.02 } } : undefined} w={Math.round(tall * 0.66)} h={tall} left /><div className="nx-dusk" />{night && <div className="nx-sky"><i /><i /><i /></div>}</div>;
 }
 
 export function NextLife({ game, d, main }) {

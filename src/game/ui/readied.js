@@ -13,7 +13,7 @@ import { isHeavy, isLong, weapon, weaponOf } from "./weapons.js";
 
 const skinOf = (L) => (["gloves", "plated", "r-claws"].includes(L.hands) ? L.handC || "#35303d" : L.skin || "#e8b890"), STEEL = "#cfd8e2";
 /* a weapon in hand i, turned by a, and the fist closes around it */
-const inHand = (L, k, i, a, z) => ({ g, u, h, I }) => { g.save(); g.translate(h[i][0] * u, h[i][1] * u); g.rotate(a); weapon(g, k, u * (z || 1), { a: L.neckC }); g.restore(); I(oval(h[i][0], h[i][1], 0.022, 0.025), skinOf(L), { plain: 1 }); };
+export const inHand = (L, k, i, a, z) => ({ g, u, h, I }) => { g.save(); g.translate(h[i][0] * u, h[i][1] * u); g.rotate(a); weapon(g, k, u * (z || 1), { a: L.neckC }); g.restore(); I(oval(h[i][0], h[i][1], 0.022, 0.025), skinOf(L), { plain: 1 }); };
 /* the same with both hands: it points from the back one to the front one, and beyond */
 const bothHands = (L, k) => (z) => { const { h, I } = z, a = Math.atan2(h[1][1] - h[0][1], h[1][0] - h[0][0]); inHand(L, k, 1, a)(z); I(oval(h[0][0], h[0][1], 0.022, 0.025), skinOf(L), { plain: 1 }); };
 /* light in the hands of somebody who gathers chakra */

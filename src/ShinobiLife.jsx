@@ -108,6 +108,8 @@ import * as BattleA from "./game/actions/battle.js";
 import * as PowersA from "./game/actions/powers.js";
 import * as BattleOutcomeA from "./game/actions/battleOutcome.js";
 import * as ExamsA from "./game/actions/exams.js";
+import * as CutS from "./game/modals/cut.jsx";
+import { asLines, hasPlate } from "./game/core/cut.js";
 import * as VillageFilmS from "./game/modals/villageFilm.jsx";
 import { LuckFlight } from "./game/ui/luck.jsx";
 import * as IntroS from "./game/screens/intro.jsx";
@@ -523,7 +525,7 @@ export default function ShinobiLife() {
     const nc = clone(base);
     const L = [];
     /* everything happens to a copy, so an action that breaks halfway leaves the life untouched */
-    try { fn(nc, L); if (nc.alive !== false) { after(base, nc, L); ask("offices", nc, L); ask("leftNow", base, nc, L); ask("eyeFelt", base, nc, L); ask("milestones", base, nc); ask("points", nc, L); bountyTick(nc, L, false); } else ask("note", base, nc); ask("introduce", base, nc, L); }
+    try { fn(nc, L); if (nc.alive !== false) { after(base, nc, L); ask("offices", nc, L); ask("bandNow", base, nc); ask("leftNow", base, nc, L); ask("eyeFelt", base, nc, L); ask("milestones", base, nc); ask("points", nc, L); bountyTick(nc, L, false); } else ask("note", base, nc); ask("introduce", base, nc, L); }
     catch (err) { console.error("action failed", err); setSaveTrouble({ k: "act", t: "That did not work, and nothing was changed. You can go on playing." }); return; }
     cRef.current = nc;
     setC(nc);
@@ -575,6 +577,8 @@ export default function ShinobiLife() {
   function learnForbidden(...a) { return TrainingA.learnForbidden(game, ...a); }
   function beastAct(...a) { return TrainingA.beastAct(game, ...a); }
   /* a Ninja Way is only ever broken on purpose: say what this would break, ask, and only then do it */
+  /* somebody chooses to leave their village: first the headband (modals/cut.jsx). go makes it happen, on the moment the line is across. then: what comes when the window is closed. Without a plate it happens at once */
+  const [cut, setCut] = useState(null), askLeave = (go, then) => { const c0 = cRef.current; if (!c0 || c0.rogue || !hasPlate(c0)) { go(); if (then) then(); return; } setCut({ mode: "choice", go, then }); };
   const [wayAsk, setWayAsk] = useState(null);
   const guard = (id, go) => { if (!holds(cRef.current, id)) { go(); return; } setWayAsk({ id, go }); };
   const answerWay = (yes) => { const a = wayAsk; setWayAsk(null); if (!yes || !a) return; commit((c2, L) => { breakWay(c2, L); }); setTimeout(a.go, 0); };
@@ -991,7 +995,7 @@ export default function ShinobiLife() {
         <g transform="translate(38,20) scale(11)"><Mark band={c ? bandOf(c) : vv.id} color="#1a1e25" /></g>
         <circle cx="19" cy="9" r="1.5" fill="#5f646c" /><circle cx="57" cy="9" r="1.5" fill="#5f646c" />
         <circle cx="19" cy="31" r="1.5" fill="#5f646c" /><circle cx="57" cy="31" r="1.5" fill="#5f646c" />
-        {slashed && <line x1="12" y1="34" x2="64" y2="6" stroke={T.blood} strokeWidth="3.5" strokeLinecap="round" />}
+        {slashed && !(c && c.cutAsk) && (c && c.cut ? asLines(c.cut, 38, 20, 48, 32).map((l, i) => <path key={i} d={l.d} fill="none" stroke={T.blood} strokeWidth={l.w} strokeLinecap="round" strokeLinejoin="round" />) : <line x1="12" y1="34" x2="64" y2="6" stroke={T.blood} strokeWidth="3.5" strokeLinecap="round" />)}
       </svg>
     );
   }
@@ -1020,7 +1024,7 @@ export default function ShinobiLife() {
     madaraSleep, openGate, eyeAction, socialize, setupStep, chakraCanvas, dropSheet, engineOn, setSetupStep, 
     setDraft, setPreview, clanOptions, rollPreview, Headband, skin, watchOut, namedHeir, setWatchSkip, 
     motion, watchTheWorld, watchSkip, setWatchAll, watchAll, playRelative, studyJutsu, bgMode, city, setCityLook, theme, 
-    arrival, arrivalLeaving, dismissArrival, film, setFilm, luck, setLuck, opening, setOpening, screen, yearFlash, owner, ownerTap, setOwner, ironTaps, ripple, 
+    arrival, arrivalLeaving, dismissArrival, film, setFilm, cut, setCut, askLeave, luck, setLuck, opening, setOpening, screen, yearFlash, owner, ownerTap, setOwner, ironTaps, ripple, 
     feedRef, setStrikeSel, openExam, log, review, huntBounty, inl, setInl, dest, openPlace, setOpenPlace, seenPlace, setSeenPlace,
     startCrime, roadDo, setChronTab, btRef, closeSealQTE, castMove, sealMode, setSealMode, sealFull, setSealFull, choose, modal, totaUi, 
     setScrollTab, setEyeReplay, huntBeast, wayUi, wayFight, raidStage, raidFight, cheat, 
@@ -1273,7 +1277,7 @@ export default function ShinobiLife() {
       {OverlaysS.uiOverlay(game)}
       <PageSaid />
       {OverlaysS.killFlashOverlay(game)}
-      {OverlaysS.arrivalOverlay(game)}{VillageFilmS.villageFilm(game)}{FLY}
+      {OverlaysS.arrivalOverlay(game)}{VillageFilmS.villageFilm(game)}{CutS.cutOverlay(game)}{FLY}
       {OverlaysS.yearFlashOverlay(game)}
       <div style={{ position: "relative", zIndex: 1 }}>
       <div style={{ height: 2, background: "linear-gradient(90deg," + accent + "," + skin.key2 + " 45%, transparent 78%)" }} />

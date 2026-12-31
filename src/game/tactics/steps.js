@@ -284,7 +284,7 @@ export function prepare(b) {
   if (pass(u, "draw")) { const d = team(b, "e").sort((p, q) => dist(u, p) - dist(u, q))[0]; if (d && (dist(u, d) <= 4 || b.w < 12)) { say(b, "Your blade is out before anybody has moved.", "e"); strike(b, u, d, { name: "Quick Draw", kind: "tai", pow: 34, cost: 0, roles: ["bleed"], sure: true, answer: true }, {}); } }
   if (early || knows(u, "Intellect:A2")) { mates.concat(early ? u : []).forEach((q) => { q.ct = Math.max(q.ct, 92); }); say(b, mates.length ? "Everybody on your side knows what to do first." : "You know what to do first.", "g"); }
   if (knows(u, "Intellect:A2")) mates.forEach((q) => { q.shield = (q.shield || 0) + Math.round(q.max * 0.15); });
-  if (knows(u, "Speed:A2")) u.ct = 110;
+  if (knows(u, "Speed:A2")) u.ct = Math.max(u.ct || 0, 110);
   if (knows(u, "Kazekari:L1") && !b.rules) { bring(b, u, 1, { n: "Free Puppet", lvl: Math.round((u.puppetLv || 30) * 0.5) }); say(b, "Your Free Puppet has come along by itself.", "g"); }
 }
 /* guarding, for people with a strong life force */

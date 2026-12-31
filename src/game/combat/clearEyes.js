@@ -6,7 +6,8 @@
      seesThrough(d, a, m)      true if d is not taken in by the illusion m of a. Three things still work: the illusions of a Mangekyo, forbidden ones, and somebody who is far better at it than they are */
 import { deedOf } from "../data/deeds.js";
 
-export const eyesOf = (u) => { const t = typeof u.doujutsu === "string" ? u.doujutsu : ""; return /Byakugan|Tenseigan/.test(t) || / Hyuga$|Hyuga /.test(u.name || "") || (u.kit || []).some((m) => /Byakugan/.test(m.name)) ? "byakugan" : /Rinnegan/.test(t) ? "rinnegan" : /Sharingan/.test(t) || / Uchiha$/.test(u.name || "") ? "sharingan" : null; };
+/* whoever has a life of their own (ownEyes) has the eyes that stand in it. Of everybody else only the name is known, and the name of a clan says enough */
+export const eyesOf = (u) => { const t = typeof u.doujutsu === "string" ? u.doujutsu : "", clan = (re) => !u.ownEyes && re.test(u.name || ""); return /Byakugan|Tenseigan/.test(t) || clan(/ Hyuga$|Hyuga /) || (u.kit || []).some((m) => /Byakugan/.test(m.name)) ? "byakugan" : /Rinnegan/.test(t) ? "rinnegan" : /Sharingan/.test(t) || clan(/ Uchiha$/) ? "sharingan" : null; };
 export const tomoeOf = (u) => (eyesOf(u) !== "sharingan" ? 0 : u.tomoe !== undefined ? u.tomoe : (u.lvl || 40) >= 45 ? 3 : (u.lvl || 40) >= 30 ? 2 : 1);
 export const clearEyes = (u) => { const e = eyesOf(u); return e === "byakugan" || e === "rinnegan" || (e === "sharingan" && tomoeOf(u) >= 2); };
 export const seesMist = (u, th) => clearEyes(u) && !(th >= 3 && eyesOf(u) === "sharingan");

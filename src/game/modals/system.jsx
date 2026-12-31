@@ -350,13 +350,15 @@ export function Changes({ game, onClose }) {
 /* what happens when the Luck Dragon has flown past (ui/luck.jsx): somebody who is old enough meets him at once, anybody else later, and without a life he waits for the next one */
 export function luckLands(game) { const c = game.c; game.setLuck(null); if (c && c.falkor) return; if (!c || c.alive === false || c.canonId || c.watching) { if (!c || !c.canonId) waits.set(); return; } let now = false; game.commit((x) => { now = called(x); }); if (now) game.setModal(null); }
 
+/* other words for what one can do in a year */
+const FIND_ACTS = { proving: "proving ground spar duel practice fight test", realm: "the clans", records: "the records", jutsu: "study jutsu learn technique teacher", mission: "missions money earn pay work job contracts desk", shop: "money buy medicine market sell price", bounty: "money earn wanted hunt criminals", bench: "craft forge make repair", students: "teach pupils teacher genin team", train: "practice exercise skills teacher", court: "law judge trial", prison: "cells prisoners" };
 export function moreModal(game) {
   const { modal, setModal, setDest, ui, setUi, c, openWarRoom, acts, patrolUi, folkUi, setStrikeSel, setHub,
     setLandsTab, setChronTab, owner, accent, toTitle } = game;
   return (modal === "more" && (() => {
     const seen = new Set();
     const E = (key, l, s, on, extra) => { if (seen.has(key)) return null; seen.add(key); return { key, l, s, on, ...(extra || {}) }; };
-    const fromA = (a) => (a ? E("act:" + a.id, a.label, a.sub, a.onClick, { dis: a.disabled, tone: a.tone, x: ({ proving: "proving ground", realm: "the clans", records: "the records", jutsu: "study jutsu" })[a.id] }) : null);
+    const fromA = (a) => (a ? E("act:" + a.id, a.label, a.sub, a.onClick, { dis: a.disabled, tone: a.tone, x: FIND_ACTS[a.id] }) : null);
     const go = (d) => () => { setModal(null); setDest(d); if (ui !== "life") setUi("life"); };
     /* every window under the name it has now. x: other words somebody might look for it by, old names among them */
     const ch = (tab) => () => setModal("char:" + tab); const adult = c.rank >= 2 || c.rogue;
@@ -366,7 +368,7 @@ export function moreModal(game) {
         E("c2", "Your Nind\u014d", "Ninja Way, Outlook and Ambition", () => setModal("nindo"), { x: "ninja path way belief motto creed your way nindo philosophy" }),
         E("c3", "Skills and Breakthroughs", "Grades, limits, senses, masteries", ch("skills"), { x: "stats walls train masteries what you are made of natures" }),
         E("c4", "Battle Techniques", "What you bring to a fight, habits, equipment", ch("combat"), { x: "what you bring loadout combat battle mode difficulty habits signature armor weapon gear" }),
-        E("c5", "Hidden Arts", "Bloodlines, beasts, forms, forbidden techniques", ch("arts"), { x: "special powers curse mark jinchuriki sage mode gates rituals kekkei genkai" }),
+        E("c5", "Hidden Arts", "Bloodlines, beasts, forms, forbidden techniques", ch("arts"), { x: "special powers curse mark jinchuriki sage mode gates rituals kekkei genkai eyes sharingan byakugan rinnegan mangekyo bloodline" }),
         E("c6", "Career", "Rank, exams, duties, profession", ch("career"), { x: "ninja path promotion anbu jonin chunin patrol work job retirement after the headband" }),
         E("c7", "Lasting Injuries", (c.injuries || []).length ? c.injuries.length + " to look at" : "None at the moment", () => setModal("body"), { x: "body and work health wounds hospital treat" }),
         E("c8", "Titles and Record", "Missions, battles, titles and epithets", () => setModal("record"), { x: "profile" }),
@@ -377,10 +379,10 @@ export function moreModal(game) {
       ]],
       ["FAMILY AND PEOPLE", [
         E("f0", "Find a Person", "Anybody you know or have heard of, living or dead", () => game.look({ all: 1 }), { x: "everybody people dead npc character sheet connections" }),
-        E("f1", "People You Know", "Everyone, and how close you are", () => setModal("people"), { x: "friends squad teammates sensei rival" }),
-        c.rank >= 2 || c.rogue ? E("party", "Who Goes With You", "Choose who fights beside you, and their techniques", () => setModal("party:home"), { x: "squad team companions allies loadout mission party" }) : null,
+        E("f1", "People You Know", "Everyone, and how close you are", () => setModal("people"), { x: "friends squad team teammates sensei teacher rival" }),
+        c.rank >= 2 || c.rogue ? E("party", "Who Goes With You", "Choose who fights beside you, and their techniques", () => setModal("party:home"), { x: "squad team companions allies loadout mission party formation", first: "squad team formation party" }) : null,
         c.age >= 6 ? E("peers", early(c, "Classmates"), "The other squads of your age, and your rivals", () => setModal("peers"), { x: "your year squads rivals nemeses peers classmates" }) : null,
-        c.age >= 6 ? E("f2", "Family", "Marriage, children, the house, and favors", () => setModal("family"), { x: "spouse kids match favors people you can ask owe debts" }) : null,
+        c.age >= 6 ? E("f2", "Family", "Marriage, children, the house, and favors", () => setModal("family"), { x: "spouse kids match favors people you can ask owe debts marry marriage wedding husband wife children" }) : null,
         c.age >= 6 ? E("trees", "Skill Trees", ((c.sp || {}).n ? c.sp.n + " skill points to spend. " : "") + "Your clan, the eight skills, releases and professions", () => setModal("trees"), { x: "your trees rings wheel skill tree points talents perks learn abilities steps genjutsu taijutsu ninjutsu" }) : null,
         E("f3", "Lineage", "Your family across the generations", () => { setChronTab("line"); setModal("chronicle"); }, { x: "your line ancestors family tree succession heir dynasty" }),
         E("f4", "Deeds of the Age", "What your family has done", () => { setChronTab("deeds"); setModal("chronicle"); }, { x: "achievements" }),
@@ -391,7 +393,7 @@ export function moreModal(game) {
       ["WHAT YOU CAN DO", [c.war ? E("warroom", c.war.name, "Your part in it, and the War Room", () => (warLeadOf(c) || c.rank < 2 ? openWarRoom() : setModal("war")), { tone: T.blood }) : null].concat(acts.filter((a) => a.grp !== "know" && !["path", "powers", "allegiance", "hostile", "armory"].includes(a.id)).map(fromA)).concat([
         E("scrolls", "Scroll Shop", "Buy the technique you want", () => setModal("scrolls"), { x: "scroll broker" + " mist fire water wind earth lightning genjutsu learn buy money" }),
         adult && !c.founded ? E("newhome", "A New Village", "Gather clans, build a camp, found a village", () => setModal("newhome"), { x: "found own village settle land snow camp clans" }) : null,
-        adult ? E("allegiance", "Allegiance", "Move, defect, be pardoned, found a village", () => setModal("allegiance"), { x: "ninja path emigrate leave country rogue pardon defect" }) : null,
+        adult ? E("allegiance", "Allegiance", "Move, defect, be pardoned, found a village", () => setModal("allegiance"), { x: "ninja path emigrate leave country rogue pardon defect missing nin change village move" }) : null,
         adult ? E("hostile", "Hostile Operations", "Strikes, invasions, coups", () => setModal("hostile"), { x: "ninja path strike assassinate terror raze march betrayal", tone: T.blood }) : null,
         c.broadcast && !c.broadcast.answered ? E("broadcast", "Happening now: " + c.broadcast.targetName, "Being broadcast live", () => setModal("broadcast"), { tone: T.blood }) : null,
       ])],
@@ -415,13 +417,13 @@ export function moreModal(game) {
         E("tour", "Tutorial", "Play any chapter of it again", () => setModal("tour"), { x: "help how to play" }),
         E("saves", "Lives and Saves", "Your other lives, and a copy of this one", () => setModal("saves")),
         E("report", "Report Something", "An error, a question, or an idea. The key F8 opens it anywhere", () => { setModal(null); askReport(); }, { x: "bug feedback error problem suggestion idea wrong broken github discord" }),
-        E("look", "Options", "Gameplay, display and accessibility", () => setModal("look"), { x: "settings theme text size hints" }),
+        E("look", "Options", "Gameplay, display and accessibility", () => setModal("look"), { x: "settings theme text size hints sound music volume night day motion" }),
         E("changelog", "Changelog", "Version " + CHANGELOG[0].v + ", " + CHANGELOG[0].n, () => setModal("changelog"), { x: "what has changed patch notes" }),
         owner ? E("owner", "Owner panel", "", () => setModal("owner"), { tone: T.epic }) : null,
       ]],
     ];
     /* what sits inside a page, found by the word for it. Shown only when somebody searches */
-    const inside = [["Inner Mind", "What you are like, and how you can change it", "mind self personality character leanings kind cruel flaw meditation work on yourself", "mind"], ["Your Trees", "What you can learn with skill points", "skill points tree steps clan learn", "trees"], ["Create a jutsu", "Under Training. Needs Chunin", "invent own technique make new", "train"], ["Break through a limit", "Under Character, Skills", "breakthrough wall skill grade cap", "char:skills"], ["Battle Techniques", "Which techniques you take into a fight", "loadout slots moves", "loadout"], ["Equipment", "What you wear and carry", "gear weapon armor armory", "armory"], ["Practice and trials", "Practice battles, trials and the Stair", "proving spar test", "proving"], ["Family", "Marriage, children and the house", "marry wife husband kid match", "family"], ["Your Ninja Way", "The promise you live by", "nindo creed vow", "nindo"], ["Traits", "What you are like", "gifts flaws temperament", "char:overview"], ["Clothes and hair", "How you look", "appearance outfit mirror colors", "mirror"], ["Sealing", "Tailed beasts and the ritual", "fuinjutsu jinchuriki beast seal", "char:arts"], ["Rank and promotion", "The next rank, and what it asks for", "exam jonin chunin kage career", "path"], ["Graduation and exams", "Under Career", "academy test chunin exams", "path"]].filter(([l]) => l !== "Create a jutsu" || c.rank >= 3 || c.rogue);
+    const inside = [["Inner Mind", "What you are like, and how you can change it", "mind self personality character leanings kind cruel flaw meditation work on yourself", "mind"], ["Create a jutsu", "Under Training. Needs Chunin", "invent own technique make new", "train"], ["Break through a limit", "Under Character, Skills", "breakthrough wall skill grade cap", "char:skills"], ["Battle Techniques", "Which techniques you take into a fight", "loadout slots moves", "loadout"], ["Equipment", "What you wear and carry", "gear weapon armor armory", "armory"], ["Practice and trials", "Practice battles, trials and the Stair", "proving spar test", "proving"], ["Family", "Marriage, children and the house", "marry wife husband kid match", "family"], ["Your Ninja Way", "The promise you live by", "nindo creed vow", "nindo"], ["Traits", "What you are like", "gifts flaws temperament", "char:overview"], ["Clothes and hair", "How you look", "appearance outfit mirror colors", "mirror"], ["Sealing", "Tailed beasts and the ritual", "fuinjutsu jinchuriki beast seal", "char:arts"], ["Rank and promotion", "The next rank, and what it asks for", "exam jonin chunin kage career", "path"], ["Graduation and exams", "Under Career", "academy test chunin exams", "path"]].filter(([l]) => l !== "Create a jutsu" || c.rank >= 3 || c.rogue);
     groups.push(["INSIDE OTHER PAGES", inside.filter(([l]) => !groups.some(([, g]) => g.some((e) => e && e.l === l))).map(([l, s, x, m]) => E("in:" + l, l, s, () => setModal(m), { x, found: 1 }))]);
     return <MoreList game={game} groups={groups} go={go} />;
   })());
@@ -429,9 +431,9 @@ export function moreModal(game) {
 const HUB_SAY = { world: "Disasters, refugees and crises", politics: "Who holds which seat, and what each village wants", society: "Institutions, generations and unrest", power: "Who is strong, and why" };
 const clean = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 function MoreList({ game, groups, go }) {
-  const { accent, setModal, toTitle, c } = game; const [q, setQ] = React.useState(""); const w = clean(q).trim(); const hit = (e) => (!w && !e.found) || !!w && w.split(/\s+/).every((x) => clean(e.l + " " + e.s + " " + (e.x || "")).includes(x));
+  const { accent, setModal, toTitle, c } = game; const [q, setQ] = React.useState(""); const w = clean(q).trim(); /* a word is found where one begins, so that "heir" does not find "their". Only if nothing begins with it, it may stand in the middle of one */ const part = (e) => !!w && w.split(/\s+/).every((x) => clean(e.l + " " + e.s + " " + (e.x || "")).includes(x)), starts = (e) => { const t = " " + clean(e.l + " " + e.s + " " + (e.x || "")).replace(/[^a-z0-9]+/g, " "); return w.split(/[^a-z0-9]+/).filter(Boolean).every((x) => t.includes(" " + x)); }, all0 = groups.flatMap((g) => g[1]).filter(Boolean), strict = !!w && all0.some(starts), hit = (e) => (!w ? !e.found : strict ? starts(e) : part(e));
   /* what is called that comes before what only mentions it */
-  const score = (e) => { const l = clean(e.l); return !w ? 0 : l.startsWith(w) ? 3 : l.includes(w) ? 2 : clean(e.x).includes(w) ? 1 : 0; }; const top = (l) => Math.max(...l.map(score));
+  const score = (e) => { const l = clean(e.l); return !w ? 0 : l.startsWith(w) ? 3 : e.first && e.first.split(" ").includes(w) ? 2.5 : l.includes(w) ? 2 : (" " + clean(e.x) + " ").includes(" " + w + " ") ? 1.5 : clean(e.x).includes(w) ? 1 : 0; }; const top = (l) => Math.max(...l.map(score));
   let list = groups.map(([t, l]) => [t, l.filter(Boolean).filter(hit)]).filter(([, l]) => l.length); if (w) list = list.map(([t, l]) => [t, l.slice().sort((a, b) => score(b) - score(a))]).sort((a, b) => top(b[1]) - top(a[1])); const terms = w.length > 2 ? Object.entries(TERMS).filter(([, t]) => clean(t.n).includes(w)).slice(0, 3) : [];
   return (
     <Modal wide title={FRONT.on ? "FIND" : "MORE"} accent={accent} onClose={() => setModal(null)}>

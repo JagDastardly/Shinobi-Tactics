@@ -1,5 +1,6 @@
 /* Where a family comes from and what its people look like: the blood of an animal or not, skin, hair, eyes, build, and what everybody recognizes them by.
    Under it is a portrait of three generations, worked out with the rules that every family in a life follows (core/portrait.js) */
+import { ART } from "../data/art.js";
 import { JUTSU } from "../data/jutsu.js";
 import { SKILL_TEXT } from "../data/skillText.js";
 import React, { useMemo, useState } from "react";
@@ -17,7 +18,7 @@ import { Figure } from "./look.jsx";
 
 const EYE_NAME = ["Black", "Dark brown", "Brown", "Light brown", "Golden", "Green", "Deep green", "Blue-green", "Blue", "Light blue", "Violet", "Pink", "Red", "Orange", "Gray", "White"];
 /* somebody of each family, so that one can see what is meant */
-const SAMPLE = {}, sample = (k, color, much) => { const key = [k, color, much].join(); if (!SAMPLE[key]) { const l = asHuman(freshLook("ancestor of the " + (k || "people"), { vid: "konoha", gender: k === "cat" || k === "newt" || k === "deer" ? "f" : "m" })), p = { ...l, hat: "none", mask: "none", glasses: "none", coat: "none", mark: "none", beard: "none", band: "konoha" }; SAMPLE[key] = k ? wearMore(p, { art: 4, beast: { k, color, much } }, p.skin, "ancestor" + k + color) : p; } return SAMPLE[key]; };
+const SAMPLE = {}, sample = (k, color, much) => { const key = [k, color, much].join(); if (!SAMPLE[key]) { const l = asHuman(freshLook("ancestor of the " + (k || "people"), { vid: "konoha", gender: k === "cat" || k === "newt" || k === "deer" ? "f" : "m" })), p = { ...l, hat: "none", mask: "none", glasses: "none", coat: "none", mark: "none", beard: "none", band: "konoha" }; SAMPLE[key] = k ? wearMore(p, { art: ART, beast: { k, color, much } }, p.skin, "ancestor" + k + color) : p; } return SAMPLE[key]; };
 export function Ancestry({ kin, put, col, vid }) {
   const [n, setN] = useState(1), K = kin, set = (p) => put({ ...K, ...p }), B = K.beast, D = B && BEASTS[B.k], fur = B && beastColor(B.k, B.color).hair, P = useMemo(() => portrait(K, n, { vid }), [JSON.stringify(K), n, vid]), chip = (on) => ({ background: on ? col + "2e" : T.panel, border: "1px solid " + (on ? col : T.line), color: T.text });
   const Swatches = ({ of, words, value, pick, label, k }) => <div className="lk-dots" role="group" aria-label={label}>{of.map((h, i) => { const on = value.includes(h); return <button key={h} type="button" data-kin={k + ":" + i} aria-pressed={on} aria-label={(words || [])[i] || label + ": " + colorWord(h)} title={(words || [])[i] || colorWord(h).replace(/^./, (q) => q.toUpperCase())} onClick={() => pick(h, i, on)} style={{ background: h, boxShadow: on ? "0 0 0 2px " + T.bg + ", 0 0 0 4px " + T.text : "none" }} />; })}</div>;

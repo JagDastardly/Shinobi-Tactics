@@ -3,7 +3,7 @@
    that Ninja Way. modals/scene.jsx says which it was. To add a moment: a scene below, and its key in MOMENTS. */
 import { P, cl, pick, roll } from "../core/helpers.js";
 import { TEMPERS, TRAITS } from "../data/gifts.js";
-import { onYear } from "./registry.js";
+import { ask, onYear } from "./registry.js";
 import { free } from "../core/leads.js";
 import { queueScene, scenes } from "./scenes.js";
 import { fits, isLike, secondOf, setTemper, temperOf, temperPick } from "./nature.js";
@@ -13,10 +13,10 @@ import { holds } from "./nindo.js";
 import { F } from "./arcs.js";
 
 const st = (c, k, n) => { c.stats[k] = cl(c.stats[k] + n); };
-export function askTemper(c) { if (temperOf(c)) { if (!c.temperTwo) c.temperAsk = null; return; } if (!c.temperAsk) c.temperAsk = temperPick(null, usualTempers(c)); }
+export function askTemper(c) { if (temperOf(c)) { if (!c.temperTwo) c.temperAsk = null; return; } if (!c.temperAsk) c.temperAsk = temperPick(null, usualTempers(c), c.child && c.child.l); }
 export function chooseTemper(c, L, id) {
   if (c.temperTwo) { c.temperAsk = null; c.temperTwo = 2; if (!id) { P(L, "You are " + TRAITS[temperOf(c)].n.toLowerCase() + ", and that describes you well enough.", "n"); return; } if (!TRAITS[id] || !TRAITS[id].temper) return; c.traits.push({ id, lv: 0, xp: 0, y: c.age, from: "second" }); P(L, "People have noticed another side of you. You are " + TRAITS[temperOf(c)].n.toLowerCase() + ", and you are " + TRAITS[id].n.toLowerCase() + " too. " + TRAITS[id].d, "e"); return; }
-  if (!TRAITS[id] || !TRAITS[id].temper) return; const had = temperOf(c); setTemper(c, id); c.temperAsk = null; if (!had) P(L, "You are " + TRAITS[id].n.toLowerCase() + ". " + TRAITS[id].d, "e"); }
+  if (!TRAITS[id] || !TRAITS[id].temper) return; const had = temperOf(c); setTemper(c, id); c.temperAsk = null; /* the Inner Mind begins now, and what you did before is in it */ if (!had) ask("firstYears", c); if (!had) P(L, "You are " + TRAITS[id].n.toLowerCase() + ". " + TRAITS[id].d, "e"); }
 /* the second side shows at fourteen. What you did as a child and since then, how you were raised, and where you live make some of them likelier. c.temperTwo: 1 asked, 2 answered */
 export const SECOND = 14;
 export function tends(c) {

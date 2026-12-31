@@ -11,6 +11,8 @@ import { vName2, worldEnsure, there } from "../world/incidents.js";
 import { ORDINALS } from "../world/village.js";
 import { P, cl, learn, money, pick, power, roll, rr } from "../core/helpers.js";
 import { AKATSUKI_JOBS, ringsFree } from "../powers/arts.js";
+import { hasPlate } from "../core/cut.js";
+import { isEarly } from "../core/oldwords.js";
 import { firstName } from "../core/text.js";
 
 /* ---------- the organization ---------- */
@@ -191,14 +193,14 @@ export function akatsukiAct(game, kind) {
 export function terrorStrike(game, vid, tid) {
   const { terrorStrike, commit, startBattle, setModal } = game;
   const tg = TERROR.find((x) => x.id === tid);
-  commit((c, L) => {
+  /* whoever attacks their own village leaves it. The headband comes first, and the attack when it is on again */
+  const now = () => commit((c, L) => {
     if (vid === c.village && !c.rogue && !c.founded) {
       c.rogue = true; c.rankName = "Missing-nin"; c.standing = 0; c.infamy = cl(c.infamy + 35); c.bingo = "B"; c.team = null; c.sensei = null;
-      P(L, "You have attacked your own village, and can never go back there.", "e");
+      P(L, "You have attacked your own village. You are a missing-nin now, and nobody there is going to forget it.", "e");
     }
-  });
-  startBattle(tg.def, { type: "terror", vid, tid }, 0, tg.n + " in " + VILLAGES.find((v) => v.id === vid).name + ". " + tg.d);
-  setModal(null);
+  }), then = () => { startBattle(tg.def, { type: "terror", vid, tid }, 0, tg.n + " in " + VILLAGES.find((v) => v.id === vid).name + ". " + tg.d); setModal(null); };
+  if (game.c && vid === game.c.village) game.askLeave(now, then); else { now(); then(); }
 }
 
 export function razeVillage(game, vid) {
@@ -262,25 +264,24 @@ export function pursue(game, l) {
 
 export function startRaid(game, vid) {
   const { startRaid, commit, setModal } = game;
-  commit((c, L) => {
+  const now = () => commit((c, L) => {
     const v = VILLAGES.find((x) => x.id === vid);
     if (vid === c.village && !c.rogue && !c.founded) { c.rogue = true; c.rankName = "Missing-nin"; c.standing = 0; c.infamy = cl(c.infamy + 40); c.bingo = "S"; c.team = null; c.sensei = null; P(L, "You have attacked your own village. No village will take you in anymore.", "e"); }
     c.raid = { vid, stage: 0 };
     P(L, "You have set out to attack " + v.name + ".", "e");
-  });
-  setModal("raid");
+  }), then = () => setModal("raid");
+  if (game.c && vid === game.c.village) game.askLeave(now, then); else { now(); then(); }
 }
 
 export function defect(game) {
   const { defect, commit, spend, setModal } = game;
-  commit((c, L) => {
+  game.askLeave(() => { commit((c, L) => {
     spend(c); c.rogue = true; c.rankName = "Missing-nin"; c.standing = 0;
     c.infamy = cl(c.infamy + rr(20, 35)); c.bingo = "C"; addTitle(c, "Missing-nin");
-    P(L, "You scratched through the sign on your headband, and left the village at night. You are a missing-nin now.", "e");
+    P(L, (hasPlate(c) ? "You scratched through the sign on your headband, and left the village at night." : isEarly(c) ? "You left your clan at night, and told nobody." : "You left the village at night, and told nobody.") + " You are a missing-nin now.", "e");
     if (c.team) { const a = c.team.filter((t) => t.alive); if (a.length) P(L, a[0].name + " followed you to stop you. You won, left " + firstName(a[0].name) + " alive, and went on.", "b"); }
     c.team = null; c.sensei = null;
-  });
-  setModal(null);
+  }); setModal(null); });
 }
 
 export function emigrate(game, vid) {

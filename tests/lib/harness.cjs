@@ -45,6 +45,8 @@ function helpers(page, browser, errs, opt) {
   /* close whatever overlay is open, the way a player would: Back if there is one */
   const clear = async () => {
     for (let g = 0, more = 0; g < 16; g++) {
+      /* somebody has left the village: the headband scratches itself, is put on, and the window closes (modals/cut.jsx) */
+      if (await page.evaluate(() => { const b = document.querySelector('.cutb [data-do=cut-go]') || document.querySelector('.cutb [data-do=cut-on]') || document.querySelector('.cutb [data-do=cut-auto]'); if (b) b.click(); return !!document.querySelector('.cutb'); })) { await wait(700); continue; }
       const has = await page.evaluate(() => !!document.querySelector('.fixed.inset-0.z-50'));
       /* the second scene of a year comes up a moment after the first one has closed */
       if (!has) { if (g > 0 && more < 2 && await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('shinobiLife.save.v1') || 'null'); return !!(v && v.c && v.c.alive !== false && ((v.c.scenes || []).length || v.c.sceneOut)); })) { more += 1; await wait(350); continue; } return; }
@@ -192,13 +194,16 @@ function helpers(page, browser, errs, opt) {
   /* finish any fight the year threw at us and close stray windows */
   /* a fight with a whole squad on both sides can take several hundred steps */
   const settle = async () => {
-    for (let s = 0; s < 500; s++) {
-      const st = await page.evaluate(() => ({ vs: !!document.querySelector('.vs-wrap'), turn: /Turn \d+/.test(document.body.innerText) }));
-      if (!st.turn && !st.vs) break;
-      if (st.vs) { await page.mouse.click(600, 500); await wait(250); continue; }
-      await step(); await wait(250);
+    /* closing a scene can start a fight as well: somebody stands in the way, and the first answer is to draw a weapon */
+    for (let r = 0, on = true; on && r < 4; r++) {
+      for (let s = 0; s < 500; s++) {
+        const st = await page.evaluate(() => ({ vs: !!document.querySelector('.vs-wrap'), turn: /Turn \d+/.test(document.body.innerText) }));
+        if (!st.turn && !st.vs) break;
+        if (st.vs) { await page.mouse.click(600, 500); await wait(250); continue; }
+        await step(); await wait(250);
+      }
+      await clear(); on = await page.evaluate(() => !!document.querySelector('.vs-wrap') || /Turn \d+/.test(document.body.innerText));
     }
-    await clear();
   };
   /* the owner panel: five taps on the headband, then its toggles */
   const ownerPanel = async () => {

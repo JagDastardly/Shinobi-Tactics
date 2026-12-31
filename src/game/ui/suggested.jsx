@@ -36,7 +36,7 @@ function Act({ s, c, accent, on, go, big }) {
   const k = KINDS[s.cost]; return <article data-sug={big ? undefined : s.id} data-timefor={big ? s.id : undefined} style={{ background: T.panel, border: "1px solid " + (on ? T.gold : T.line) }}>
     <h3 style={{ fontFamily: SERIF, color: T.text }}>{s.t}</h3><p style={{ color: T.soft }}>{s.why}</p>
     <p className="sg-w" style={{ color: T.dim }}>{wayText(s)}</p>
-    <div className="sg-f"><span style={{ color: k ? T.text : T.soft, borderColor: k ? k[1] : T.line }}>{k ? costWord(c, s.cost) : s.note || "Takes no time"}</span><button data-do={big ? "time-go" : "sug-go"} onClick={go} style={{ background: accent + "22", border: "1px solid " + accent, color: T.text }}>Take Me There</button></div>
+    <div className="sg-f"><span style={{ color: k ? T.text : T.soft, borderColor: k ? k[1] : T.line }}>{k ? costWord(c, s.cost) : s.note || "Takes no time"}</span><button data-do={big ? "time-go" : "sug-go"} aria-label={"Take me there: " + s.t} title={wayText(s) || undefined} onClick={go} style={{ background: accent + "22", border: "1px solid " + accent, color: T.text }}>Take Me There</button></div>
   </article>;
 }
 export function Suggested({ game, o, skip }) {
@@ -54,7 +54,7 @@ const seen = (e) => { if (under(e)) return false; const r = e.getBoundingClientR
 const find = (sel) => { for (const s of sel.split(",")) { const e = [...document.querySelectorAll(s.trim())].find(seen); if (e) return e; } return null; };
 export function Lead({ game }) {
   const s = useLead(), tour = useTour(), { c, bt, ui, commit } = game, [at, setAt] = useState(null), pressed = useRef({ i: -1, t: 0, n: 0 }), here = useRef(false);
-  const off = !s || !c || c.alive === false || !!bt || ui !== "life" || !!tour.cur || s.y !== c.year; useEffect(() => { if (s && c && s.y !== c.year) setLead(null); });
+  const off = !s || !c || c.alive === false || !!bt || !!game.film || ui !== "life" || !!tour.cur || s.y !== c.year; useEffect(() => { if (s && c && s.y !== c.year) setLead(null); });
   useEffect(() => { pressed.current = { i: -1, t: 0, n: 0 }; here.current = false; }, [s]);
   useEffect(() => {
     if (off) { setAt(null); return undefined; } const last = s.way.length - 1, done = () => { setLead(null); commit((z) => { z.sug = wasDone(z.sug, s.id); }); };

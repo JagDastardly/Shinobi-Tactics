@@ -1,4 +1,5 @@
 /* Random rolls, stats, ranks, making a character */
+import { ART } from "../data/art.js";
 import { PATCHES } from "../data/patches.js";
 import "../data/lore.js"; /* load order: keep this line first */
 import { ask, gearBonus } from "../systems/registry.js";
@@ -122,7 +123,7 @@ export const maxCK = (c) => Math.round((45 + c.stats.cha * 1.4 + c.stats.con * 0
 
 
 export function newChar(name, gender, vid, clanName, eraId, otsuEye) { /* from: the version in which the life begins, for reports */
-  const v = VILLAGES.find((x) => x.id === vid), cult = { v: 1, vid }; world({ cult, art: 4 }); /* who lives here, from the first name on */
+  const v = VILLAGES.find((x) => x.id === vid), cult = { v: 1, vid }; world({ cult, art: ART }); /* who lives here, from the first name on */
   let clan;
   if (clanName === "__random") {
     const pool = clansIn(vid);
@@ -185,7 +186,7 @@ export function newChar(name, gender, vid, clanName, eraId, otsuEye) { /* from: 
     actions: 4, examCooldown: 0, chuninYears: 0, joninYears: 0, warYears: 0,
     gear: { weapon: null, armor: null }, perks: [], items: {}, guardBattles: 0,
     cheats: { god: false, infActions: false, oneShot: false },
-    art: 4, hist: 2, homeland: vid, coalition: [], founded: null, pending: null, alive: true, cause: null, gradFails: 0,
+    art: ART, hist: 2, homeland: vid, coalition: [], founded: null, pending: null, alive: true, cause: null, gradFails: 0,
     war: null, warTitles: [], defeated: [], pendingAmbush: null, mastery: {}, raid: null, destroyed: [], lineage: [], spoils: null,
     kages: {},
     rule: { built: [], allies: [], apprentice: null, successor: null },

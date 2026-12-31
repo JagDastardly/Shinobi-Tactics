@@ -130,6 +130,8 @@ A new village needs an entry in `data/villageIntros.js`, a scroll and a night in
 
 **Eyes that glow** are for few people: for eyes that can do something, for lightning, and for somebody who has something inside that wants to get out (`glows` in `ui/aura.js`). Everybody else has a small point of light in each eye when they look up (`stare`). Of the hunter-nin only those of Kumogakure have light in their eyes, and only while the lightning lasts (`burn` in `ui/hunterPresence.js`). Behind every other mask it is dark.
 
+**Where somebody's eyes are** is only known in one place: `eyesAt` in `ui/aura.js`. Heads are of different sizes, people lean, and some are children, so nobody measures it by hand in a shot. `burn` and `stare` put light into the eyes, and `glare` draws the eyes of somebody of whom one sees nothing but a black shape.
+
 ## Rules
 
 - A mouth stays shut. Only a laugh opens it, and few people laugh.

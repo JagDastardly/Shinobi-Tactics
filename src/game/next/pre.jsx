@@ -1,9 +1,11 @@
-/* What stands before a life, in the look of the new front. Behind the main menu is a still picture of the age in which the last life is (ui/ages.js), one of six, and it is the same while an age is chosen.
+/* What stands before a life, in the look of the new front. Behind the main menu are the still pictures of the six ages (ui/ages.js). It begins with the one of the last life, and every twenty seconds the next one comes up over it.
+   The first page on which a life is made goes on with them, and as soon as an age is chosen it is the picture of that one.
    After that, and at the end of a life, it is the village they are about. Nobody can press anything in these pictures, so there are no signs in them */
-import React, { useEffect, useMemo } from "react";
-import { builtOf } from "../core/building.js";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { builtOf, cityOn } from "../core/building.js";
 import { eraAtYear } from "../world/kagelines.js";
 import { EraArt } from "../ui/art.jsx";
+import { still } from "../ui/sceneView.jsx";
 import { signsOf } from "../systems/townSigns.js";
 import { carvedOf } from "../ui/mountain.js";
 import { Town } from "./town.jsx";
@@ -11,11 +13,18 @@ import { NextStyle } from "./style.jsx";
 import { SkinStyle } from "./skins.jsx";
 import { CLOTH } from "./nav.js";
 const AGE_CLOTH = { warring: "#5c2b2e", founding: "#2f5d4a", sannin: "#4b3149", third: "#34505f", naruto: "#7a3f30", boruto: "#382f5e" }, AGES = Object.keys(AGE_CLOTH), FIRST = AGES[Math.floor(Math.random() * AGES.length)];
-/* c: the last life, or null if there is none yet. Then it is any of the six, and another one the next time the game is opened. era: that age and no other */
+/* how long one of them stays, and how long it takes to go over into the next one, in seconds */
+export const EVERY = 20, FADE = 2.8;
+/* what is behind the menu right now, and since when, so that going on to the next page changes nothing */ let shown = null;
+const after = (age) => { const l = AGES.filter((k) => k !== "boruto" || cityOn()); return l[(l.indexOf(age) + 1) % l.length]; };
+/* c: the last life, or null if there is none yet. Then it begins with any of the six, and with another one the next time the game is opened. era: that age and no other. With Reduced motion it stays the first one */
 export function AgeScene({ c, era }) {
-  const age = era || (c && c.year ? eraAtYear(c.year) : FIRST);
+  const [at, setAt] = useState(() => (shown && Date.now() - shown.since < (EVERY + 6) * 1000 ? shown.age : c && c.year ? eraAtYear(c.year) : FIRST)), calm = still(), age = era || at, next = calm || era ? null : after(at), there = useRef("");
   useEffect(() => { document.body.style.setProperty("--cloth", AGE_CLOTH[age] || AGE_CLOTH.naruto); }, [age]);
-  return <div className="pr-back is-age" data-era={age} aria-hidden><EraArt era={age} height="100%" under=".pr-hang" /></div>;
+  useEffect(() => { if (!era) shown = { age: at, since: Date.now() }; }, [at, era]);
+  /* it waits for the picture to be ready, and for somebody to look */
+  useEffect(() => { if (!next) return undefined; const due = Date.now() + EVERY * 1000, id = setInterval(() => { if (Date.now() >= due && there.current === next && !document.hidden) setAt(next); }, 400); return () => clearInterval(id); }, [next]);
+  return <div className="pr-back is-age" data-era={age} aria-hidden><EraArt era={age} height="100%" under=".pr-hang" fade={calm ? 0 : era ? 0.8 : FADE} next={next} onNext={(k) => { there.current = k; }} /></div>;
 }
 export function Scenery({ c }) {
   const built = builtOf(c), key = [c.village, c.year, c.name, c.clan, c.rank].join(), places = useMemo(() => signsOf(c), [key]), faces = useMemo(() => (c.village === "konoha" && !c.founded ? carvedOf(c) : undefined), [key]); // eslint-disable-line
@@ -23,6 +32,7 @@ export function Scenery({ c }) {
   return <div className="pr-back" aria-hidden><Town c={c} built={built} faces={faces} places={places} mute /></div>;
 }
 const CSS = `
+/* the cloth goes along with the picture */ @property --cloth { syntax: "<color>"; inherits: true; initial-value: #2f5d4a; } body:has(.pr-back.is-age) { transition: --cloth 2.8s ease; } .ag-in { animation: ag-in 1s ease-in-out both; will-change: opacity; } @keyframes ag-in { from { opacity: 0; } } .sl-motion-off .ag-in { animation: none; }
 .pre-new { --paper: #fbf9f0; --ink: #1d2621; --soft: #37453c; --dim: #56635a; --card: #efeede; --line: #cfcfb6; --red: #b5301f; --wood: linear-gradient(#8d6147, #6a432e 45%, #3d2519); --weave: repeating-linear-gradient(45deg, #ffffff14 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, #ffffff14 0 2px, transparent 2px 9px); --pr-on: var(--ink); --pr-soft: var(--soft); --pr-dim: var(--dim); --pr-card: var(--card); --pr-line: var(--line); --pr-inkey: #fff; position: relative; height: calc(100dvh / var(--zoom, 1)); overflow: hidden; color: var(--ink); }
 body[data-skin=night] .pre-new { --ink: #edeee4; --soft: #cdd3c6; --dim: #a5afa2; --paper: #232b29; --card: #2f3936; --line: #48554f; --red: #e27058; --pr-inkey: #1c120e; }
 .pr-back { position: absolute; inset: 0; z-index: 0; isolation: isolate; overflow: hidden; background: #6fa57a; } .pr-back .nx-town { position: absolute; inset: 0; } body[data-skin=night] .pr-back.is-age { filter: brightness(.66) saturate(.9); }
