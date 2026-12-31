@@ -190,8 +190,9 @@ function helpers(page, browser, errs, opt) {
     return save();
   };
   /* finish any fight the year threw at us and close stray windows */
+  /* a fight with a whole squad on both sides can take several hundred steps */
   const settle = async () => {
-    for (let s = 0; s < 120; s++) {
+    for (let s = 0; s < 500; s++) {
       const st = await page.evaluate(() => ({ vs: !!document.querySelector('.vs-wrap'), turn: /Turn \d+/.test(document.body.innerText) }));
       if (!st.turn && !st.vs) break;
       if (st.vs) { await page.mouse.click(600, 500); await wait(250); continue; }

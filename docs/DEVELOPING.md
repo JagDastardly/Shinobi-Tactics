@@ -68,7 +68,7 @@ families can put a result outside its limits by chance.
 
 `npm run launcher` builds the Windows program, and `npm run release` publishes a version: [LAUNCHER.md](LAUNCHER.md).
 
-`npm run banner` draws `docs/screens/will-of-fire.jpg` with the game's own paper. It needs Playwright, like the tests.
+`npm run banner` draws `docs/screens/will-of-fire.jpg` with the game's own paper. The pictures of the later updates have scripts of their own: `node tools/banner22.mjs`, `node tools/banner23.mjs` and `node tools/banner24.mjs`. They need Playwright, like the tests.
 
 What belongs in the game and what does not: `docs/PHILOSOPHY.md`.
 
@@ -91,9 +91,10 @@ esbuild.config.js    bundles src/main.jsx -> bundle.js
 tailwind.config.js   scans src/**/*.{js,jsx} for classes used
 tests/               Playwright suites (npm test) and their shared harness
 docs/ARCHITECTURE.md how the code is laid out and how to add to it
-tools/               checks, simulations, and the drawing of the README's banner
-docs/V13.md to V21.md  what each version added and where it is
-docs/screens/        the pictures in the README
+tools/               checks, simulations, and the drawing of the updates' pictures
+docs/V13.md to V24.md  what each version added and where it is
+docs/UPDATES.md      the updates before this one, for players, with pictures
+docs/screens/        the pictures in the README and in docs/UPDATES.md
 ```
 
 ## Combat

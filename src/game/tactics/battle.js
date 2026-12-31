@@ -100,7 +100,7 @@ export function begin(p, e, o) {
   const H = help(o.allies || []), W = ANSWER[H], PUP = (o.allies || []).some((a) => a.k === "puppet"); b.squad = H; boss.hp = boss.max = Math.round(boss.max * (H ? W.boss : n ? 0.74 : 0.94) * (PUP ? 1.3 : 1));
   for (let i = 0; i < n; i++) {
     const list = FOLLOW[e.key] || (e.nature ? ["chunin", "genin"] : ["bandit"]); const k = list[i % list.length]; const lv = Math.max(12, Math.round(e.lvl * (W.lvl - i * 0.04))); const t = { ...ENEMIES[k], lvl: lv };
-    const who = personFor(k, t, { minor: true, village: o.vid, plain: true }), f = enemyFighter(who.tpl, 1, false, { name: who.name || randName(roll(50) ? "m" : "f"), auto: true, title: titleFor(k, lv) }, false, k); f.hp = f.max = Math.round(f.max * W.hp); f.traits = []; f.named = false; f.minor = true; f.band = e.band; f.cut = e.cut; f.kit = f.kit.filter((m) => !m.big).slice(0, 4);
+    const who = personFor(k, t, { minor: true, village: o.vid, plain: true }), f = enemyFighter(who.tpl, 1, false, { name: who.name || randName(roll(50) ? "m" : "f"), auto: true, title: titleFor(k, lv) }, false, k); f.hp = f.max = Math.round(f.max * W.hp); f.traits = []; f.named = false; f.minor = true; f.band = e.band; f.cut = e.cut; if (e.garb && k !== "beast") f.garb = { vid: e.garb.vid, kind: ["tracker", "blade", "keeper"].filter((q) => q !== e.garb.kind)[i % 2] }; f.kit = f.kit.filter((m) => !m.big).slice(0, 4);
     place(b, { ...f, id: "foe" + i, look: k }, "e");
   }
   b.units.forEach((u) => { if (u.team === "e") { u.kit = u.kit.concat(u.kit.some((m) => aimOf(m, u).r >= 3) ? [] : [{ ...THROW, pow: Math.round(u.atk * 0.55) }]); u.ck = u.ckMax = 999; } u.ct = Math.round(Math.random() * 30 + (u.spd || 20) * 0.3); });
