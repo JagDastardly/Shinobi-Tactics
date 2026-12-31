@@ -36,6 +36,6 @@ export function usePaper(id) {
   /* a sheet: worn edges, fibers, clouds, the paper, and around it the cloth of the village */
   const tile = (box) => `var(--grain) 0 0 / ${FIBER}px ${FIBER}px ${box}, var(--cloud) 0 0 / ${CLOUD[0]}px ${CLOUD[1]}px ${box}`, page = `radial-gradient(130% 125% at 50% 46%, #0000 58%, var(--worn)) padding-box, ${tile("padding-box")}, linear-gradient(var(--paper), var(--paper)) padding-box, var(--weave) border-box, linear-gradient(var(--cloth, #2f5d4a), var(--cloth, #2f5d4a)) border-box`, bits = `${tile("")}, linear-gradient(var(--paper), var(--paper))`;
   s.textContent = `${day}, body:not([data-skin=night]) .pre-new.pre-new { ${V} }
-${day} :is(.nx-home, .nx-side, .nx-one, .nx-news, .nx-sheet:not(.is-trees):not(.is-mind):not(.is-forms)), ${day}.nx-on .sl-scene > div, body:not([data-skin=night]) .pre-new :is(.pr-page, .pr-hang), body:not([data-skin=night]) .pre-end > .fw-page { background: ${page} !important; }
+${day} :is(.nx-home, .nx-side, .nx-one, .nx-news, .nx-sheet:not(.is-trees):not(.is-mind):not(.is-forms)), ${day}.nx-on :is(.sl-scene, .is-roll) > div, body:not([data-skin=night]) .pre-new :is(.pr-page, .pr-hang), body:not([data-skin=night]) .pre-end > .fw-page { background: ${page} !important; }
 ${day} :is(.nx-p, .nx-menu, .nx-tip, .tc-side), body:not([data-skin=night]) .pre-new :is(.tm-card, .tm-menu) { background: ${bits} !important; }`;
 }

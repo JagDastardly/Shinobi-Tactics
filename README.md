@@ -20,7 +20,8 @@ The game has a new look, every technique does something of its own, whoever leav
 
 ![Konohagakure as a menu. Every building has a sign with its name, and a scroll on the left lists the same places](docs/screens/places-24.jpg)
 
-- **Your village is the menu.** Press a building, and you are there. The other pages look like old scrolls, and one button changes between day and night.
+- **Your village is the menu.** Every building has a sign with its name, and people walk through the streets. Press a building, and you are there.
+- **The other pages look like old scrolls,** and one button changes between day and night.
 - **It is made for large screens.** The old look is still there, under Options.
 - **Clothes say who somebody is.** Every village has its own vests for Chunin and Jonin. Missing-nin wear clothes that nobody else has, and every country has eight masks that only they wear.
 - **There are things to carry for every skill,** such as a flute, a hammer or a case full of scrolls. The better you are, the more of them you can choose from.

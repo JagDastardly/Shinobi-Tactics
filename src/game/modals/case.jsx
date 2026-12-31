@@ -7,7 +7,7 @@ import { answerCase, briefOf, caseOf, chanceOf, endCase, endText, factsOf, fight
 import { ENEMIES } from "../data/shinobi.js";
 import { Crest, glass } from "../ui/art.jsx";
 import { noise, sideNote } from "../systems/sides.js";
-import { Row } from "../ui/pieces.jsx";
+import { Inside, Row, roll } from "../ui/pieces.jsx";
 import { Moment } from "./scene.jsx";
 import { DecisionPic, casePic } from "../ui/decisionPic.jsx";
 
@@ -15,9 +15,9 @@ const say = (x, f) => (typeof x === "function" ? x(f) : x);
 export function Case({ game }) {
   const { quest: q, setQuest, c, commit, startBattle, accent } = game, x = caseOf(q), plan = planOf(q), n = plan.length, now = stepAt(q), F = factsOf(c, q), who = q.by ? q.by + ", " + q.role : q.role;
   const go = (i) => setQuest(answerCase(c, q, i)); const over = q.over && !q.fight, pic = React.useMemo(() => casePic(c, q, over ? "" : q.step === 0 ? briefOf(c, q) + " " + fill(say(now.q, F), F) : fill(say(now ? now.q : "", F), F), over ? { good: q.end === "good", bad: q.end !== "good" && q.end !== "mixed", d: 0, s: {}, was: 1, said: endText(c, q) } : null), [q.id, q.step, q.by, c.year, over]);
-  return <Moment label={x.t}><div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3" style={{ background: T.bg + "ee" }}>
-    <div data-case={x.id} style={{ ...glass(accent), maxWidth: pic ? (game.next ? 860 : 640) : 600, width: "100%", maxHeight: "92dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise">
-      {pic && <div className="mb-3" data-pic={q.id}><DecisionPic c={c} pic={pic} label={x.t} /></div>}
+  return <Moment label={x.t}><div className={"fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3" + roll()} style={{ background: T.bg + "ee" }}>
+    <div data-case={x.id} style={{ ...glass(accent), maxWidth: pic ? (game.next ? 860 : 640) : 600, width: "100%", maxHeight: "92dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise"><Inside>
+      {pic && <div className={"mb-3" + (roll() ? " sc-band" : "")} data-pic={q.id}><DecisionPic c={c} pic={pic} label={x.t} /></div>}
       <div className="flex justify-between items-baseline gap-2"><span style={{ color: accent, fontSize: 12 }} className="font-bold">{x.rogue ? RISK[{ C: "Low", B: "Mid", A: "High", S: "Extreme" }[x.r]] : x.r + "-Rank"}</span><span style={{ color: T.dim, fontSize: 12.5 }}>Asked for by {who}</span></div>
       <h2 style={{ fontFamily: SERIF, fontSize: 25, lineHeight: 1.12 }} className="font-bold mt-1 mb-2">{x.t}</h2>
       <div className="flex gap-1.5 mb-3" role="img" aria-label={"Decision " + Math.min(n, q.step + 1) + " of " + n}>{plan.map((s, i) => <i key={i} style={{ flex: 1, height: 4, borderRadius: "var(--rad, 9px)", background: i < q.step ? (q.lines[i] && q.lines[i].k === "g" ? T.good : T.bad) : i === q.step && !over ? accent : T.line }} />)}</div>
@@ -31,5 +31,5 @@ export function Case({ game }) {
           {now.a.map((a, i) => <Row key={i} label={wayText(c, q, i)} sub={(a[1] ? skillName(a[1]) + ", you have " + grade(c.stats[a[1]] || 0) + noise(q, a) : "It always works") + (a[5] && a[5].less ? ". You get less money" : "") + (a[5] && a[5].fight ? ". If it fails, you will have to fight" : a[5] && a[5].hurt ? ". If it fails, you will be hurt" : "")} right={a[1] ? chanceOf(c, q, i) + "%" : "Do it"} onClick={() => go(i)} />)}
           {q.step === 0 && <button onClick={() => setQuest(null)} style={{ color: T.dim }} className="w-full text-xs mt-1 py-2">Do not take it</button>}
           {q.step === 0 && withYou(c) > 0 && <p style={{ color: T.dim, fontSize: 12.5 }}>Whoever comes with you makes every chance a little better.</p>}</>}
-    </div></div></Moment>;
+    </Inside></div></div></Moment>;
 }

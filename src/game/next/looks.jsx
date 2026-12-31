@@ -8,9 +8,11 @@ import { M_BY, F_BY } from "../data/cultureNames.js";
 import { attire } from "../data/attire.js";
 import { builtOf, yearsOf } from "../core/building.js";
 import { compound, village } from "../ui/plan.js";
+import { signsOf } from "../systems/townSigns.js";
 import { yardOf } from "../ui/yards.js";
 import { factsOf, hasCulture } from "../ui/culture.jsx";
 import { ClanMark, DYE } from "../ui/clanMarks.jsx";
+import { livingIn } from "../ui/stroll.js";
 import { Crest } from "../ui/art.jsx";
 import { Figure } from "../ui/look.jsx";
 import { landUrl } from "../ui/lands.js";
@@ -27,7 +29,8 @@ function Pic({ draw, sig, ratio, framed, children }) {
   useEffect(() => { const e = cv.current; if (!e || !S) return; const z = Math.min(2, window.devicePixelRatio || 1); e.width = Math.round(S[0] * z); e.height = Math.round(S[1] * z); const g = e.getContext("2d"); g.setTransform(z, 0, 0, z, 0, 0); draw(g, S[0], S[1]); }, [S, sig, lost]); // eslint-disable-line
   return <span ref={box} className={"lo-pic" + (framed ? " is-framed" : "")} style={{ aspectRatio: String(ratio) }}><canvas ref={cv} aria-hidden />{S && children ? children(S[0], S[1]) : null}</span>;
 }
-const Town = ({ c, id, age, ratio, framed }) => <Pic framed={framed} ratio={ratio} sig={id + age} draw={(g, w, h) => village(g, w, h, view(c, id, age))} />;
+const signs = (id, age) => signsOf({ village: id, year: age === "camp" ? 860 : 990, stage: age }).map((p) => ({ k: p.k, n: p.n }));
+const Town = ({ c, id, age, ratio, framed }) => <Pic framed={framed} ratio={ratio} sig={id + age} draw={(g, w, h) => village(g, w, h, { ...view(c, id, age), is: livingIn({ village: id, year: age === "camp" ? 860 : 990 }), signs: signs(id, age) })} />;
 /* four of them: a man, a woman, somebody old and a child */
 const kin = {};
 const family = (k, age) => { const at = k.n + (age === "camp" ? age : ""), v = seat(k); if (!kin[at]) kin[at] = [["f", 0], ["m", 1], ["f", 2], ["m", 3]].map(([g, i]) => { const l = (g === "f" ? F_BY : M_BY)[v] || ["Aki"], own = cultureLook(l[(i * 5 + k.n.length) % l.length] + " " + k.n, { vid: v, gender: g, clan: k.n, civil: i > 1, art: 4 }), [tops, a, b, c] = yardOf(k.n).wear, dress = { ...own, top: tops.filter((x) => g === "f" || x !== "dress")[i % Math.max(1, tops.length - (g === "f" || !tops.includes("dress") ? 0 : 1))] || "tunic", topC: i === 1 ? mix(a, "#000000", 0.16) : i === 3 ? mix(a, "#ffffff", 0.16) : a, trimC: b, legsC: c, coat: "none", over: "none", under: i > 1 ? "none" : own.under, ...(i === 3 ? { kid: 1, beard: "none" } : {}) }; return attire(dress, age, { fighter: i < 2 }); }); return kin[at]; };

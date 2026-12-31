@@ -1,6 +1,6 @@
 /* Modal, Row, Btn and the seal panel */
 import { FRONT } from "../next/nav.js";
-import { Paper } from "../next/sheet.jsx";
+import { AtMenu, Paper } from "../next/sheet.jsx";
 import "./scenes.jsx"; /* load order: keep this line first */
 import { NONE, useSpent } from "./timebar.jsx";
 import React, { useEffect, useRef } from "react";
@@ -12,7 +12,7 @@ import { GIFTS, STEPS } from "../core/seals.js";
 import { firstName } from "../core/text.js";
 
 /* a window that goes on with something else begins at its top again. at: a word that changes when it does */
-export function ToTop({ at }) { const ref = useRef(null); useEffect(() => { const d = ref.current && ref.current.closest('[role="dialog"]'); if (d) d.scrollTop = 0; }, [at]); return <i ref={ref} hidden />; }
+export function ToTop({ at }) { const ref = useRef(null); useEffect(() => { const d = ref.current && (ref.current.closest(".sn-in") || ref.current.closest('[role="dialog"]')); if (d) d.scrollTop = 0; }, [at]); return <i ref={ref} hidden />; }
 export function SealQTEPanel({ qte, answer, cancel, game, accent }) {
   const { move, sequence, index, results, picks, shown, step, left, start } = qte; const { c, setC, act, setSealQTE } = game;
   const total = sequence.length, gift = c.sealGift || "power";
@@ -116,10 +116,13 @@ function Said({ box }) {
   const l = seen[0] === n && n !== shut ? seen[1] : []; if (!l.length) return null;
   return <div className="sh-said" role="status" aria-live="polite" style={{ background: T.panel2, borderColor: T.line }}><Lines l={l} /><button type="button" aria-label="Close this message" onClick={() => close(n)} style={{ color: T.soft }}>✕</button></div>;
 }
+/* a window that asks for an answer. In the new look it is a scroll on two cords (next/skins.jsx, .is-roll), and the words move inside its edges */
+export const roll = () => (FRONT.on ? " is-roll" : "");
+export const Inside = ({ children }) => (FRONT.on ? <><i className="sn-rule" aria-hidden /><div className="sn-in sl-scroll">{children}</div></> : children);
 export function Modal(p) { return React.useContext(InTab) ? <div className="in-tab">{p.children}</div> : <Sheet {...p} />; }
 function Sheet({ title, accent, onClose, children, wide, huge }) {
-  const key = accent || SKIN.key, ref = useDialog(onClose);
-  if (FRONT.on) return <Paper title={title} onClose={onClose} wide={wide} huge={huge} box={ref} said={<Said box={ref} />}>{children}</Paper>;
+  const key = accent || SKIN.key, ref = useDialog(onClose), menu = React.useContext(AtMenu);
+  if (FRONT.on || menu) return <Paper title={title} onClose={onClose} wide={wide} huge={huge} box={ref} said={<Said box={ref} />}>{children}</Paper>;
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 sl-in"
       style={{ background: THEME.light ? "rgba(90,74,44,.55)" : "rgba(3,4,7,.82)", backdropFilter: "blur(4px)", overscrollBehavior: "contain" }} onClick={onClose}>

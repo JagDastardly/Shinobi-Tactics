@@ -7,7 +7,7 @@ import { TRIAL_SCENES } from "../data/trialScenes.js";
 import { oddsWord } from "../systems/scenes.js";
 import { NAMES, choose, closeTrial, endOf, fightFor, introOf, judgesNow, onward, partNow, pastOf, say, titleOf } from "../systems/trials.js";
 import { ON, glass } from "../ui/art.jsx";
-import { Row, ToTop } from "../ui/pieces.jsx";
+import { Inside, Row, ToTop, roll } from "../ui/pieces.jsx";
 import { SceneView } from "../ui/sceneView.jsx";
 import { castOf, colorsOf, lookFor2 } from "../ui/trialCast.js";
 
@@ -33,13 +33,13 @@ export function trialModal(game) {
       : <ul className="ex-r">{past.map((p) => <li key={p.n} style={{ borderLeft: "4px solid " + (p.ok ? T.good : T.line), background: T.panel, color: T.text }}><b>{p.n}</b><span style={{ color: T.soft }}>{p.did}</span><em style={{ color: p.ok ? T.good : T.dim }}>{p.ok ? good : fail}</em></li>)}</ul>}
     {!end.up && <Txt>{end.reports ? "You can try again next year. They still want to see " + [...new Set(end.reports.filter((r) => !r.yes).map((r) => r.looks))].slice(0, 2).join(", and ") + "." : "You can try again next year. The parts will be different."}</Txt>}
     <button onClick={act((z, L) => closeTrial(game, z, L))} style={{ background: accent, color: ON(), borderRadius: "var(--rad, 10px)" }} className="w-full py-3 font-bold">{end.up ? { yard: "Take the headband", first: "Go home", head: "Bow to " + say(c, "{h}") }[E.kind] : "Go home"}</button></>;
-  return <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 cx-root" style={{ background: T.bg + "f2" }}>
-    <div role="dialog" aria-modal="true" aria-label={titleOf(E)} data-trial={E.kind} data-stage={E.stage} style={{ ...glass(accent), maxWidth: 920, width: "100%", maxHeight: "96dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise">
+  return <div className={"fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 cx-root" + roll()} style={{ background: T.bg + "f2" }}>
+    <div role="dialog" aria-modal="true" aria-label={titleOf(E)} data-trial={E.kind} data-stage={E.stage} style={{ ...glass(accent), maxWidth: 920, width: "100%", maxHeight: "96dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise"><Inside>
       <ToTop at={E.stage + E.i} />
       <div className="cx-parts" style={{ gridTemplateColumns: "repeat(" + names.length + ",1fr)" }}>{names.map((n, k) => <span key={n} aria-current={k === at ? "step" : undefined} style={{ color: k === at ? T.text : T.dim, borderTop: "3px solid " + (k < at ? accent : k === at ? accent + "aa" : T.line) }}>{k + 1}. {n}</span>)}</div>
       {scene && <SceneView c={c} scene={colorsOf(c, E, scene)} host={c.village} seed={E.seed + E.i * 7 + (end ? 40 : 0)} who={castOf(c, E, scene, end ? 0 : E.i + 1)} label={end ? end.head : part.n + ". " + part.t} />}
       {judges.length > 0 && !end && <ul className="tr-j" aria-label="Who watches you">{judges.map((j) => <li key={j.k} style={{ color: T.soft }}><b style={{ color: T.text }}>{j.n}</b>{", " + j.role + ", looks at " + j.looks + "."}</li>)}</ul>}
       <div style={{ paddingTop: gap }}>{body}</div>
-    </div>
+    </Inside></div>
   </div>;
 }

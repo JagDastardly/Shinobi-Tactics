@@ -3,13 +3,14 @@
 import { askReport } from "../core/now.js";
 import { useLost } from "../ui/canvases.js";
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useSure } from "../ui/pieces.jsx";
+import { Modal, useSure } from "../ui/pieces.jsx";
 import { ERA_SKIN, T, UI } from "../core/theme.js";
 import { placeIn } from "../core/made.js";
 import { SLOTS, clearSave, downloadSave, livesList, loadSave } from "../core/save.js";
 import { downloadAll, launcher } from "../core/backup.js";
 import { useBring } from "../ui/bring.jsx";
 import { Lamp } from "../next/lamp.jsx";
+import { AtMenu } from "../next/sheet.jsx";
 import { PreStyle, Scenery } from "../next/pre.jsx";
 import { PATCHES } from "../data/patches.js";
 import { LOGO, logo } from "../ui/logo.js";
@@ -56,23 +57,24 @@ function Title({ game }) {
   const last = living.slice().sort((a, b) => (b.at || 0) - (a.at || 0) || (b.n === slotNow ? 1 : 0) - (a.n === slotNow ? 1 : 0))[0]; const era = (last && last.c.era) || "naruto"; const skin = ERA_SKIN[era] || ERA_SKIN.naruto;
   const open = (n) => { if (c && n === slotNow) { resume(); return; } const v = loadSave(n); if (v) openSlot(n, v); else setMsg("That life could not be opened. A damaged copy has been kept."); };
   const refresh = (gone, n) => { if (gone && n === slotNow) dropLife(); setVer((v) => v + 1); };
-  const file = useBring(() => setVer((x) => x + 1)), L = launcher();
+  const file = useBring(() => setVer((x) => x + 1)), L = launcher(), /* one paper at a time */ show = (k) => { if (game.next) setNotes(false); setModal(k); };
   const nav = <>
           {last && <button className="tm-main" data-do="continue" onClick={() => open(last.n)}><b>Continue</b><span>{last.name}, {last.age}, {last.rank}</span></button>}
           <button className={last ? "tm-btn" : "tm-main"} data-do="new-life" disabled={!free} onClick={() => newLifeIn(free.n)}><b>New life</b><span>{free ? (last ? "The others stay as they are" : "One life, one year at a time") : "All " + SLOTS.length + " places are taken. Delete one first"}</span></button>
-          <button className="tm-btn" data-do="makers" onClick={() => setModal("makers")}><b>Your Worlds</b><span>Make clans, villages and worlds for new lives</span></button>
-          <div className="tm-row">{L && <button data-do="launcher" onClick={() => { window.location.href = L.home; }}>{L.trial ? "Stop trying it" : "Back to the launcher"}</button>}<button data-do="options" onClick={() => setModal("look")}>Options</button><button data-do="title-report" onClick={() => askReport()}>Report something</button><button data-do="bring" onClick={file.pick}>Bring in a file</button>{kept.length > 0 && <button data-do="all" onClick={downloadAll}>Save everything as a file</button>}<button data-do="notes" aria-expanded={notes} onClick={() => setNotes(!notes)}>Changelog</button></div>
+          <button className="tm-btn" data-do="makers" onClick={() => show("makers")}><b>Your Worlds</b><span>Make clans, villages and worlds for new lives</span></button>
+          <div className="tm-row">{L && <button data-do="launcher" onClick={() => { window.location.href = L.home; }}>{L.trial ? "Stop trying it" : "Back to the launcher"}</button>}<button data-do="options" onClick={() => show("look")}>Options</button><button data-do="title-report" onClick={() => askReport()}>Report something</button><button data-do="bring" onClick={file.pick}>Bring in a file</button>{kept.length > 0 && <button data-do="all" onClick={downloadAll}>Save everything as a file</button>}<button data-do="notes" aria-expanded={notes} onClick={() => { if (modal) setModal(null); setNotes(!notes); }}>Changelog</button></div>
           {file.view}
-          {msg && <p role="status" className="tm-msg">{msg}</p>}
-          {notes && <div className="fn-w"><LongShort game={game} />{CHANGELOG.slice(0, PATCHES.length).map((v, i) => <Version key={v.v} v={v} long={game.longNotes} first={i === 0} accent={T.gold} onSeven={i === 0 && !game.luck ? () => game.setLuck(1) : undefined} />)}</div>}</>;
+          {msg && <p role="status" className="tm-msg">{msg}</p>}</>;
+  const log = notes ? <div className="fn-w"><LongShort game={game} />{CHANGELOG.slice(0, PATCHES.length).map((v, i) => <Version key={v.v} v={v} long={game.longNotes} first={i === 0} accent={T.gold} onSeven={i === 0 && !game.luck ? () => game.setLuck(1) : undefined} />)}</div> : null;
   const cards = <>
-          <h2>{kept.length ? "Your lives" : "No lives yet"}<span>{kept.length} of {SLOTS.length}</span></h2>
+          {!game.next && <h2>{kept.length ? "Your lives" : "No lives yet"}<span>{kept.length} of {SLOTS.length}</span></h2>}
           <div className="tm-grid">{(game.next ? lives.filter((x) => !x.empty || x === free) : lives).map((s) => (s.empty ? <button key={s.n} className="tm-card tm-empty" data-empty={s.n} onClick={() => newLifeIn(s.n)}><i aria-hidden>+</i><span>New life</span></button> : <Life key={s.n} s={s} on={last && s.n === last.n} open={open} menu={menu === s.n} setMenu={setMenu} refresh={refresh} />))}</div></>;
   const foot = <>Version {PATCHES[0].v}. {L ? (L.trial ? "You are trying this version with a copy of your lives. Nothing you do here counts." : "Your lives are kept as files on this computer, in " + L.folder + ".") : "Everything is kept in this browser and nowhere else."}</>;
   /* the new front: the village of the last life, a scroll with the menu, and every life on a card of its own */
   if (game.next) return <div className="pre pre-new" style={{ "--key": "var(--red)", fontFamily: UI }}>{dropSheet}<NewStyles accent={T.gold} /><PreStyle /><HintLayer /><NudgeLayer /><Scenery c={last ? last.c : { village: "konoha", year: 987 }} />
-    <main className="pr-menu"><section className="pr-hang"><h1 aria-label="Shinobi Tactics"><Logo /></h1><nav className="tm-nav sl-scroll" aria-label="Main menu">{nav}</nav><div className="pr-lamp"><Lamp game={game} /><span>{game.dress === "night" ? "By Night" : "By Day"}</span></div><p className="pr-foot">{foot}</p></section><section className="pr-lives sl-scroll" aria-label="Your lives">{cards}</section></main>
-    {modal === "look" && lookModal(game)}{makersModal(game)}{tourModal(game)}{guideModal(game)}</div>;
+    <div className="pr-roof is-menu"><h2>{kept.length ? "Your lives" : "No lives yet"}<span>{kept.length} of {SLOTS.length}</span></h2><div className="pr-lamp"><span>{game.dress === "night" ? "By Night" : "By Day"}</span><Lamp game={game} /></div></div>
+    <main className="pr-menu"><section className="pr-hang"><h1 aria-label="Shinobi Tactics"><Logo /></h1><nav className="tm-nav sl-scroll" aria-label="Main menu">{nav}</nav><p className="pr-foot">{foot}</p></section><section className="pr-lives sl-scroll" aria-label="Your lives">{cards}</section></main>
+    <AtMenu.Provider value="Main Menu">{log && <Modal wide title="CHANGELOG" onClose={() => setNotes(false)}>{log}</Modal>}{modal === "look" && lookModal(game)}{makersModal(game)}{tourModal(game)}{guideModal(game)}</AtMenu.Provider></div>;
   return (
     <div className="tm" style={{ "--key": skin.key, "--key2": skin.key2, fontFamily: UI }}>
       {chakraCanvas}{dropSheet}<NewStyles accent={T.gold} /><HintLayer /><NudgeLayer />
@@ -80,7 +82,7 @@ function Title({ game }) {
       <main className="tm-in">
         <header><h1 aria-label="Shinobi Tactics"><Logo /></h1></header>
         <nav className="tm-nav" aria-label="Main menu">
-          {nav}
+          {nav}{log}
         </nav>
         <section className="tm-lives" aria-label="Your lives">
           {cards}

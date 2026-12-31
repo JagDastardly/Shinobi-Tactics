@@ -1,5 +1,5 @@
 /* The pages of the Bingo Book: who is wanted, who is an enemy because of a war, who is only being watched, and everybody else whose name people know. The rules: world/book.js */
-import { Sure } from "../ui/pieces.jsx";
+import { Inside, Sure, roll } from "../ui/pieces.jsx";
 import React, { useState } from "react";
 import { SERIF, T, THEME, onGold } from "../core/theme.js";
 import { grade } from "../core/grades.js";
@@ -49,12 +49,12 @@ export function Book({ game, pw }) {
 /* before you attack somebody whom nobody has allowed you to attack */
 export function warnModal(game) {
   const { c, attackAsk, answerAttack, warnAttack, setWarnAttack } = game; if (!attackAsk || !c) return null; const { e, how } = attackAsk, B = blowOf(c, e, how); if (!B) return null; const R = reasonsFor(c, c.village, e.vid, 2);
-  return <Moment label="Are you sure"><div className="fixed inset-0 z-50 flex items-center justify-center p-3" style={{ background: "rgba(4,5,8,.9)" }}><div data-warn style={{ background: T.panel, border: "1px solid " + T.gold, borderRadius: "var(--rad, 16px)", maxWidth: 520, width: "100%", maxHeight: "92dvh", overflowY: "auto" }} className="p-5 sl-rise">
+  return <Moment label="Are you sure"><div className={"fixed inset-0 z-50 flex items-center justify-center p-3" + roll()} style={{ background: "rgba(4,5,8,.9)" }}><div data-warn style={{ background: T.panel, border: "1px solid " + T.gold, borderRadius: "var(--rad, 16px)", maxWidth: 520, width: "100%", maxHeight: "92dvh", overflowY: "auto" }} className="p-5 sl-rise"><Inside>
     <div style={{ color: T.gold, letterSpacing: ".18em", fontSize: 12 }} className="font-bold">NOT A ROGUE</div><h2 style={{ fontFamily: SERIF, fontSize: 25, lineHeight: 1.15, color: T.text }} className="font-bold mt-1 mb-2">{e.n} belongs to {vName2(e.vid)}</h2>
     <p style={{ color: T.soft, lineHeight: 1.5 }} className="mb-2">There is no war between your villages. If you {how === "take" ? "take " + (firstName(e.n)) + " prisoner" : "attack " + firstName(e.n)}, {vName2(e.vid)} will blame yours.</p>
     <p className="bk-shift" style={{ color: T.text }}><b>{B.now}</b><span aria-hidden style={{ color: T.gold }}>→</span><b style={{ color: B.war ? T.bad : T.gold }}>{B.then}</b></p>{B.war && <p style={{ color: T.bad }} className="mb-2">This could start a war.</p>}
     {R.length > 0 && <p style={{ color: T.dim, fontSize: 13.5 }} className="mb-2">They already hold this against you: {R.map((x) => x.t).join("; ")}.</p>}
     <div className="ch-acts"><button type="button" className="ch-b" data-do="no" onClick={() => answerAttack(false)} style={{ background: T.gold, color: onGold(), border: "1px solid " + T.gold }}>Leave it</button><button type="button" className="ch-b" data-do="yes" onClick={() => answerAttack(true)} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line }}>Do it anyway</button></div>
     <label className="bk-no" style={{ color: T.soft }}><input type="checkbox" checked={!warnAttack} onChange={(ev) => setWarnAttack(!ev.target.checked)} /> Do not ask me again. You can switch it on again in the Options.</label>
-  </div></div></Moment>;
+  </Inside></div></div></Moment>;
 }

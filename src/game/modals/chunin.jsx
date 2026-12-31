@@ -5,7 +5,7 @@ import { vName2 } from "../world/incidents.js";
 import { FOREST, PAPER, PAPER_ACTS, PASS_MARK, ROUND, chuninFight, closeChunin, forestAct, forestRest, mercy, opponent, paperAct, tenth, verdict } from "../systems/exams.js";
 import { val } from "../systems/scenes.js";
 import { Bar, ON, glass } from "../ui/art.jsx";
-import { Row, Lbl } from "../ui/pieces.jsx";
+import { Inside, Lbl, Row, roll } from "../ui/pieces.jsx";
 import { Bracket, examModal } from "./exam.jsx";
 import { firstName } from "../core/text.js";
 
@@ -65,13 +65,13 @@ export function chuninModal(game) {
     <button onClick={act((c2, L) => { const ok = closeChunin(c2, L); finishExam(c2, L, "chunin", ok ? 3 : 0, 3); })} style={{ background: accent, color: ON(), borderRadius: "var(--rad, 10px)" }} className="w-full py-3 font-bold">{pass ? "Take the vest" : "Go home"}</button>
   </>); }
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 cx-root" style={{ background: T.bg + "f2" }}>
-      <div role="dialog" aria-modal="true" style={{ ...glass(accent), maxWidth: 640, width: "100%", maxHeight: "94dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise">
+    <div className={"fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 cx-root" + roll()} style={{ background: T.bg + "f2" }}>
+      <div role="dialog" aria-modal="true" style={{ ...glass(accent), maxWidth: 640, width: "100%", maxHeight: "94dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise"><Inside>
         <Lbl c={accent}>The Chunin Exams</Lbl>
         <div className="cx-parts">{["The paper", "The forest", "The ring"].map((n, i) => <span key={n} style={{ color: i === part ? T.text : T.dim, borderTop: "3px solid " + (i < part ? accent : i === part ? accent + "aa" : T.line) }}>{n}</span>)}</div>
         {(E.last || []).map((l, i) => <p key={i} style={{ fontFamily: SERIF, fontSize: 15.5, lineHeight: 1.5, color: l.k === "b" ? T.bad : l.k === "e" ? T.epic : l.k === "g" ? T.good : T.text, borderLeft: "2px solid " + T.line, paddingLeft: 12 }} className="mb-4">{l.txt}</p>)}
         {body}
-      </div>
+      </Inside></div>
     </div>
   );
 }

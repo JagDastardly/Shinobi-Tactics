@@ -62,6 +62,7 @@ import { TimeBar } from "../ui/timebar.jsx";
 import { Suggested } from "../ui/suggested.jsx";
 import { firstName } from "../core/text.js";
 import { noDesk } from "../core/leads.js";
+import { townOf } from "../systems/townSigns.js";
 const an = (w) => (/^[AEIOU]/.test(w) ? "an " : "a ") + w;
 /* what a line in the log is about, for whoever reads it later */
 const Of = ({ e }) => (e.of ? <span style={{ color: T.dim }}>{e.of}. You chose “{String(e.did || "").replace(/^“|”$|[.]$/g, "").replace(/[.]$/, "")}”. </span> : null);
@@ -249,7 +250,7 @@ export function lifeScreen(game) {
       daimyo: ["court", "streets", "train", "market", "hospital", "clan", "realm", "school", "students", "tribunal", "prison", "beyond", "hostile"],
       kage: ["tower", "desk", "streets", "border", "train", "market", "hospital", "clan", "realm", "court", "tribunal", "students", "school", "bounty", "prison", "beyond", "hostile"],
     }[stage] || ["desk", "register", "train", "border", "streets", "market", "hospital", "tower", "students", "school", "anbu", "clan", "realm", "tribunal", "court", "bounty", "prison", "beyond", "hostile"];
-    const shown = places.filter((p) => p.show && !(c.age < 6 && c.rank < 1 && !["train", "streets", "beyond"].includes(p.k))).sort((a, b) => (ORDER.indexOf(a.k) + 1 || 99) - (ORDER.indexOf(b.k) + 1 || 99));
+    const shown = places.filter((p) => p.show && !(c.age < 6 && c.rank < 1 && !["train", "streets", "beyond"].includes(p.k))).sort((a, b) => (ORDER.indexOf(a.k) + 1 || 99) - (ORDER.indexOf(b.k) + 1 || 99)), town = c.rogue ? shown : townOf(c, shown); /* the whole village, with what is not open yet */
 
     /* ---------- shared pieces ---------- */
     const Door13 = ({ n, d, on, tone, badge, dis, icon }) => (
@@ -761,7 +762,7 @@ export function lifeScreen(game) {
           )}
         </main>
     );
-    if (game.next) return <NextLife game={game} main={main} d={{ stage, chap, chapter, situ, pend, rv, notes, recentImp, shown, placeName, exploreTitle, exploreSub, taken, sugO, goDest, openEvent, SC, bec, whose, whyTxt, stillComing, ws, says: eraSays(c), warLead, justice, openCases, hubOpen, did, setInl, Of, readyN, leader, pre }} />;
+    if (game.next) return <NextLife game={game} main={main} d={{ stage, chap, chapter, situ, pend, rv, notes, recentImp, shown, town, placeName, exploreTitle, exploreSub, taken, sugO, goDest, openEvent, SC, bec, whose, whyTxt, stillComing, ws, says: eraSays(c), warLead, justice, openCases, hubOpen, did, setInl, Of, readyN, leader, pre }} />;
 
     return (
       <div className="v13" style={{ position: "relative", zIndex: 1, "--v13-base": THEME.light ? "rgba(236,229,210,.86)" : "rgba(7,9,13,.78)" }}>

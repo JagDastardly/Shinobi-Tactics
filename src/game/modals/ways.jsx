@@ -12,13 +12,13 @@ import { WayPick } from "../screens/character.jsx";
 import { TraitCard, traitSay } from "./self.jsx";
 import { ON, glass } from "../ui/art.jsx";
 import { TourAsk } from "../ui/tour.jsx";
-import { Modal, useDialog, Lbl } from "../ui/pieces.jsx";
+import { Inside, Lbl, Modal, roll, useDialog } from "../ui/pieces.jsx";
 
 function Ask({ head, title, children, tone, k, wide }) {
   const ref = useDialog(null);
-  return <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sl-ask" data-ask={k} style={{ background: T.bg + "ee" }}>
+  return <div className={"fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sl-ask" + roll()} data-ask={k} style={{ background: T.bg + "ee" }}>
     <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="p-5 sl-rise" style={{ ...glass(tone), outline: "none", maxWidth: wide ? 760 : 580, width: "100%", maxHeight: "calc(92dvh / var(--zoom, 1))", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }}>
-      <Lbl c={tone}>{head}</Lbl><h2 style={{ fontFamily: SERIF, fontSize: 25, lineHeight: 1.12, color: T.text }} className="font-bold mb-2">{title}</h2>{children}
+      <Inside><Lbl c={tone}>{head}</Lbl><h2 style={{ fontFamily: SERIF, fontSize: 25, lineHeight: 1.12, color: T.text }} className="font-bold mb-2">{title}</h2>{children}</Inside>
     </div></div>;
 }
 const Say = ({ children }) => <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.5 }} className="mb-3">{children}</p>;

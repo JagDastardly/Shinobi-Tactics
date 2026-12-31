@@ -118,6 +118,8 @@ function later(c, L, cs) {
 }
 export function caseTick(c, L) {
   if (c.watching) return; const l = c.cases || [];
+  /* whoever leads the village now is not the one the case is about: that was the Kage before you */
+  if (leads(c)) l.forEach((cs, i) => { if (cs.kind !== "double" || cs.past || cs.where !== c.village) return; const K = kageWordFor(c, cs.where); l[i] = { ...JSON.parse(JSON.stringify(cs).replace(new RegExp("\\b(the|The) " + K + "\\b", "g"), "$1 former " + K)), past: 1 }; });
   l.forEach((cs) => {
     if (cs.late && c.year >= cs.late) { later(c, L, cs); return; }
     if (!cs.done && !cs.cold && c.year - (cs.reopened || cs.year) >= OPEN_YEARS) { cs.cold = c.year; P(L, "Nobody expects an answer in the case of " + inside(cs) + " anymore. The file has been put away.", "n"); return; }

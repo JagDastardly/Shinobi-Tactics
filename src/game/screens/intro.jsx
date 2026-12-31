@@ -10,6 +10,7 @@ import { ERA_SKIN, SERIF, T, UI } from "../core/theme.js";
 import { fullName } from "../core/helpers.js";
 import { Lamp } from "../next/lamp.jsx";
 import { PreStyle, Scenery } from "../next/pre.jsx";
+import { AtMenu } from "../next/sheet.jsx";
 import { eraSpan } from "../world/kagelines.js";
 import { EraArt, glass } from "../ui/art.jsx";
 import { Gifts, giftsOk } from "./gifts.jsx";
@@ -53,8 +54,8 @@ export function introScreen(game) {
           {step < LAST ? <button className="cr-go" onClick={next} data-do="next" disabled={stuck} style={{ background: stuck ? "var(--pr-line, rgba(255,255,255,.08))" : "linear-gradient(140deg," + dSkin.key + "," + dSkin.key2 + ")", color: stuck ? SOFT_DARK : "var(--pr-inkey, #06070c)", borderColor: dSkin.key }}>{stuck ? "Too many points" : "Continue →"}</button>
             : <button className="cr-go" onClick={() => (okay || canon ? begin() : setSetupStep(4))} data-do="begin" style={{ background: "linear-gradient(140deg," + dSkin.key + "," + dSkin.key2 + ")", color: "var(--pr-inkey, #06070c)", borderColor: dSkin.key }}>Begin life</button>}</>;
   /* the new front: the village of your choice in the age of your choice, and one page of paper in front of it */
-  if (game.next) return <div className="pre pre-new" style={{ fontFamily: UI }}>{dropSheet}<NewStyles accent={T.gold} /><PreStyle /><HintLayer />{makersModal(game)}<Scenery c={{ village: draft.village, year: canon && cs.year ? cs.year : eraSpan(draft.era).from + 8 }} />
-    <div className="pr-roof">{back}{rail}<Lamp game={game} /></div><main className={"pr-page" + (step === 3 ? " is-broad" : "")}><div className="pr-in sl-scroll" key={step}>{head}{steps}</div><div className="cr-bar"><div className="cr-bar-in">{bar}</div></div></main></div>;
+  if (game.next) return <div className="pre pre-new" style={{ fontFamily: UI }}>{dropSheet}<NewStyles accent={T.gold} /><PreStyle /><HintLayer /><AtMenu.Provider value="New Life">{makersModal(game)}</AtMenu.Provider><Scenery c={{ village: draft.village, year: canon && cs.year ? cs.year : eraSpan(draft.era).from + 8 }} />
+    <div className="pr-roof">{back}{rail}<Lamp game={game} /></div><main className={"pr-page" + (step === 3 ? " is-broad" : "")}><i className="nx-rod" aria-hidden /><div className="pr-in sl-scroll" key={step}>{head}{steps}</div><div className="cr-bar"><div className="cr-bar-in">{bar}</div></div></main></div>;
   return (
     <div style={{ background: "#04050a", color: ON_DARK, minHeight: "100dvh", fontFamily: UI, position: "relative", overflow: "clip" }}>
       <style>{`

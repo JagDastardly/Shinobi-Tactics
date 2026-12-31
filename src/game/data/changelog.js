@@ -6,7 +6,7 @@ import "../world/village.js"; /* load order: keep this line first */
 /* ============================ CHANGELOG ============================ */
 export const CHANGELOG = [
   { v: "24.0", n: "Fresh Ink", items: [
-    "A NEW LOOK for large screens. Your village is the menu: press a building, and you are there. Everything else is a sheet of paper, by day or by night, and one button changes between the two. It is under Options, and you can go back to the old look there.",
+    "A NEW LOOK for large screens. Your village is the menu: every building has a sign with its name, people walk through the streets, and when you press a building, you are there. Everything else is a sheet of paper, by day or by night, and one button changes between the two. It is under Options, and you can go back to the old look there.",
     "LOOK AROUND. The panels at home and in the village slide away when you press the wooden tab at their edge, or V. Then the picture is all there is.",
     "TECHNIQUES DO WHAT THEIR NAMES SAY. Hiding in Mist no longer hurts anybody. It fills the air, your enemies cannot aim at whoever is in it, and you hit them as if from behind. A Water Prison holds somebody as long as you keep your hand in it. The sand holds them first, and crushes them the second time. Black fire does not go out. Somebody frozen breaks out with the first hit, and it hurts more. Moles come up next to their enemy, beasts stay and fight beside you, and clones, puppets, insects, chains, threads and swamps each work in their own way.",
     "THINGS MEET. Fire blows up ash. Lightning runs through water. Wind carries mist away and makes fire spread. Water puts fire out and leaves steam. The page of Battle Techniques says what goes together among those you bring.",
