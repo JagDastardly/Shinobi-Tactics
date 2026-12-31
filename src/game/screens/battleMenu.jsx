@@ -12,6 +12,7 @@ import { multHere, seenOf } from "../combat/rules.js";
 import { FOCUS, isBig, kaiChance, rangeCost, rulesOf } from "../combat/fight.js";
 import { KINDS, ORDERS, TOGETHER, pairName } from "../combat/ally.js";
 import { fightable } from "../combat/loadout.js";
+import { deedOf, shortOf } from "../data/deeds.js";
 import { techSlots } from "../core/slots.js";
 import { ROLES, rolesOf } from "../data/skillRoles.js";
 import { CAT_ORDER, catInfo, catOf } from "../battle/skills.js";
@@ -38,6 +39,7 @@ function blockedBy(m, bt) {
 /* the short words on a button; the full story is in its label */
 function tagsOf(m) {
   if (m.kind === "buff") return [{ evade: "dodge", atk: "attack up", def: "guard and shield", acc: "aim and reading up", sage: "all up", ckback: "chakra back", grow: "attack and guard up", red: "all in, may kill you", baryon: "all in", gate: "attack up, costs HP", izanagi: "refuse death" }[m.eff || "atk"] || "power up"];
+  { const D = m.fitted && m.quiet ? deedOf(m) : null; if (D) return D.guise ? ["you look like them", "dodge"] : shortOf(D).slice(0, 3); }
   if (m.kind === "heal") return ["heals " + (m.pow >= 900 ? "all" : m.pow || 20), "stops bleeding"];
   const f = rolesOf(m).map((r) => ROLES[r].t);
   if (isBig(m)) f.unshift("takes a turn");

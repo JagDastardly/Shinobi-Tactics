@@ -3,6 +3,7 @@
    never hidden by an old choice. c.sig is the one technique that is yours: { j, t, n }. */
 import { ask } from "../systems/registry.js";
 import { MOVES } from "../data/jutsu.js";
+import { WHO_DOES } from "../data/deeds.js";
 import { rolesOf } from "../data/skillRoles.js";
 import { TWISTS } from "../data/passives.js";
 import { canSign, techSlots } from "../core/slots.js";
@@ -18,10 +19,10 @@ export function bestLoad(c, start) {
   const max = techSlots(c), known = fightable(c); const out = (start || []).filter((n) => known.includes(n)).slice(0, max);
   const s = c.stats || {}; const worth = (n) => { const m = MOVES[n], g = group(m); const st = { tai: s.tai, nin: s.nin, gen: s.gen, heal: s.con, buff: 60 }[g] || 40;
     let w = (m.pow >= 900 ? 120 : m.pow || 42) * (0.5 + st / 120) - (m.cost || 0) * 0.6;
-    if (g === "gen") w = w * 1.2 + 22; if (m.op) w = m.quiet ? 34 : 26; /* a step that does something of its own is brought along when somebody chooses it */ if (g === "buff" && m.eff === "evade") w += 24; if (g === "buff" && m.eff === "acc") w += 6;
+    if (g === "gen") w = w * 1.2 + 22; if (m.op) w = m.quiet ? 34 : 26; /* a step that does something of its own is brought along when somebody chooses it */ const other = WHO_DOES[n] === "guise"; /* it fools them for some turns, which no other trick does */ if (g === "buff" && m.eff === "evade") w += other ? 14 : 24; if (g === "buff" && m.eff === "acc") w += 6;
     if ((c.natures || []).includes(m.nature)) w *= 1.15;
     const have = out.filter((x) => group(MOVES[x]) === g).length; w *= [1.9, 1.15, 0.9, 0.7, 0.5, 0.4][have] || 0.3;
-    if (g === "buff" && out.some((x) => MOVES[x].kind === "buff" && (MOVES[x].eff || "atk") === (m.eff || "atk"))) w *= 0.3;
+    if (g === "buff" && !other && out.some((x) => MOVES[x].kind === "buff" && WHO_DOES[x] !== "guise" && (MOVES[x].eff || "atk") === (m.eff || "atk"))) w *= 0.3;
     const seen = new Set(out.flatMap((x) => rolesOf(MOVES[x]))); w *= 1 + rolesOf(m).filter((r) => !seen.has(r)).length * 0.12;
     return w; };
   while (out.length < max) { const left = known.filter((n) => !out.includes(n)); if (!left.length) break; out.push(left.sort((a, b) => worth(b) - worth(a))[0]); }

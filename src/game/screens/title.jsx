@@ -3,7 +3,7 @@
 import { askReport } from "../core/now.js";
 import { useLost } from "../ui/canvases.js";
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Modal, useSure } from "../ui/pieces.jsx";
+import { useSure } from "../ui/pieces.jsx";
 import { ERA_SKIN, T, UI } from "../core/theme.js";
 import { placeIn } from "../core/made.js";
 import { SLOTS, clearSave, downloadSave, livesList, loadSave } from "../core/save.js";
@@ -11,7 +11,7 @@ import { downloadAll, launcher } from "../core/backup.js";
 import { useBring } from "../ui/bring.jsx";
 import { Lamp } from "../next/lamp.jsx";
 import { AtMenu } from "../next/sheet.jsx";
-import { PreStyle, Scenery } from "../next/pre.jsx";
+import { AgeScene, PreStyle } from "../next/pre.jsx";
 import { PATCHES } from "../data/patches.js";
 import { LOGO, logo } from "../ui/logo.js";
 import { lookOfLife } from "../ui/figures.js";
@@ -23,7 +23,7 @@ import { HintLayer } from "../ui/hints.jsx";
 import { NudgeLayer } from "../ui/tips.jsx";
 import { tourModal } from "../ui/tour.jsx";
 import { guideModal } from "../modals/ways.jsx";
-import { LongShort, Version, lookModal } from "../modals/system.jsx";
+import { Changes, LongShort, Version, lookModal } from "../modals/system.jsx";
 import { makersModal } from "../modals/makers.jsx";
 import { CHANGELOG } from "../data/changelog.js";
 
@@ -70,11 +70,11 @@ function Title({ game }) {
           {!game.next && <h2>{kept.length ? "Your lives" : "No lives yet"}<span>{kept.length} of {SLOTS.length}</span></h2>}
           <div className="tm-grid">{(game.next ? lives.filter((x) => !x.empty || x === free) : lives).map((s) => (s.empty ? <button key={s.n} className="tm-card tm-empty" data-empty={s.n} onClick={() => newLifeIn(s.n)}><i aria-hidden>+</i><span>New life</span></button> : <Life key={s.n} s={s} on={last && s.n === last.n} open={open} menu={menu === s.n} setMenu={setMenu} refresh={refresh} />))}</div></>;
   const foot = <>Version {PATCHES[0].v}. {L ? (L.trial ? "You are trying this version with a copy of your lives. Nothing you do here counts." : "Your lives are kept as files on this computer, in " + L.folder + ".") : "Everything is kept in this browser and nowhere else."}</>;
-  /* the new front: the village of the last life, a scroll with the menu, and every life on a card of its own */
-  if (game.next) return <div className="pre pre-new" style={{ "--key": "var(--red)", fontFamily: UI }}>{dropSheet}<NewStyles accent={T.gold} /><PreStyle /><HintLayer /><NudgeLayer /><Scenery c={last ? last.c : { village: "konoha", year: 987 }} />
+  /* the new front: a picture of the age of the last life, a scroll with the menu, and every life on a card of its own */
+  if (game.next) return <div className="pre pre-new" style={{ "--key": "var(--red)", fontFamily: UI }}>{dropSheet}<NewStyles accent={T.gold} /><PreStyle /><HintLayer /><NudgeLayer /><AgeScene c={last ? last.c : null} />
     <div className="pr-roof is-menu"><h2>{kept.length ? "Your lives" : "No lives yet"}<span>{kept.length} of {SLOTS.length}</span></h2><div className="pr-lamp"><span>{game.dress === "night" ? "By Night" : "By Day"}</span><Lamp game={game} /></div></div>
     <main className="pr-menu"><section className="pr-hang"><h1 aria-label="Shinobi Tactics"><Logo /></h1><nav className="tm-nav sl-scroll" aria-label="Main menu">{nav}</nav><p className="pr-foot">{foot}</p></section><section className="pr-lives sl-scroll" aria-label="Your lives">{cards}</section></main>
-    <AtMenu.Provider value="Main Menu">{log && <Modal wide title="CHANGELOG" onClose={() => setNotes(false)}>{log}</Modal>}{modal === "look" && lookModal(game)}{makersModal(game)}{tourModal(game)}{guideModal(game)}</AtMenu.Provider></div>;
+    <AtMenu.Provider value="Main Menu">{notes && <Changes game={{ ...game, accent: T.gold }} onClose={() => setNotes(false)} />}{modal === "look" && lookModal(game)}{makersModal(game)}{tourModal(game)}{guideModal(game)}</AtMenu.Provider></div>;
   return (
     <div className="tm" style={{ "--key": skin.key, "--key2": skin.key2, fontFamily: UI }}>
       {chakraCanvas}{dropSheet}<NewStyles accent={T.gold} /><HintLayer /><NudgeLayer />

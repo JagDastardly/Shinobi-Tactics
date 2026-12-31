@@ -3,6 +3,7 @@
    enough that they can simply try everything. */
 import { STYLES } from "../data/fighters.js";
 import { rolesOf } from "../data/skillRoles.js";
+import { deedOf } from "../data/deeds.js";
 import { groundMult } from "../combat/rules.js";
 import { isBig, limitOf } from "../combat/fight.js";
 import { TERRAIN, alive, at, canStop, dist, flood, near, reach, stand, unitAt } from "./board.js";
@@ -12,6 +13,7 @@ import { seesYou } from "./steps.js";
 import { LEAN } from "./plans.js";
 import { extra, notYet, slip, worth } from "./deeds.js";
 import { unseen } from "./sight.js";
+import { mixed, taken, wish } from "./guise.js";
 import { basic, endTurn, forecast, hero, optionsFor, perform, team, walk } from "./battle.js";
 
 const LIKES = { brawler: 1, duelist: 1, berserker: 1, guardian: 2, tactician: 3, trickster: 2, caster: 4, illusionist: 4 };
@@ -24,7 +26,7 @@ const strongest = (b, f, u) => { let top = 0, far = 1; optionsFor(f).forEach((m)
 const isHit = (m) => ["tai", "nin", "gen", "ken", "wep"].includes(m.kind);
 
 export function think(b, u, list, calm) {
-  const PL = LEAN[u.plan] || {}, W0 = (STYLES[u.style] || STYLES.tactician).w, W = u.plan ? { ...W0, guard: (W0.guard || 1) * (PL.guard || 1), buff: (W0.buff || 1) * (PL.buff || 1) } : W0; const own = u.wrong ? (u.team === "p" ? "e" : "p") : u.team, all = team(b, own === "p" ? "e" : "p").filter((q) => q !== u && seesYou(u, q)), seen = b.air ? all.filter((q) => !unseen(b, u, q)) : all, foes = seen.length ? seen : all, /* nobody in sight: they go and look where they think that somebody is */ lost = b.air && !seen.length ? new Set(all) : null, pals = b.units.filter((q) => q.team === u.team && !q.gone && q !== u); if (!foes.length) return null;
+  const PL = LEAN[u.plan] || {}, W0 = (STYLES[u.style] || STYLES.tactician).w, W = u.plan ? { ...W0, guard: (W0.guard || 1) * (PL.guard || 1), buff: (W0.buff || 1) * (PL.buff || 1) } : W0; const own = u.wrong ? (u.team === "p" ? "e" : "p") : u.team, /* somebody on the other side looks like one of ours, and now it is the real one who is attacked */ odd = mixed(b, u), all = team(b, own === "p" ? "e" : "p").filter((q) => q !== u && seesYou(u, q) && !taken(b, u, q)).concat(odd || []), seen = b.air ? all.filter((q) => !unseen(b, u, q)) : all, foes = seen.length ? seen : all, /* nobody in sight: they go and look where they think that somebody is */ lost = b.air && !seen.length ? new Set(all) : null, pals = b.units.filter((q) => q.team === u.team && !q.gone && q !== u); if (!foes.length) return null;
   const r = reach(b, u); const spots = Object.values(r).filter((n) => canStop(b, u, n) && !(b.moved && b.active === u.id && (n.x !== u.x || n.y !== u.y))); /* whoever has walked already stays where they are */ const kit = (list || optionsFor(u)).filter((m) => (m.cost || 0) <= u.ck && !(m.free && (u.freed || notYet(b, u, m))));
   /* nobody has been touched for a while. Two careful people at opposite ends of a field would stand there for ever, so
      the longer it goes on, the less waiting is worth and the more it matters to be nearer */
@@ -42,10 +44,10 @@ export function think(b, u, list, calm) {
     kit.forEach((m) => {
       const aim = aimOf(m, u);
       if (isHit(m)) {
-        if (m.quiet) { if (n.c === 0 || !b.moved) { const w = worth(b, u, m, foes, n); if (w > 0) offer(w * wait - (m.cost || 0) * 0.06, n, { m, x: n.x, y: n.y }); } return; } const roles = m.roles || rolesOf(m); const big = m.big || isBig(m);
+        if (m.quiet) { const G = (deedOf(m) || {}).guise; if (G) { const W2 = wish(b, u, foes), d = W2 && W2.l.find((q) => inRange(b, u, q.x, q.y, aim)); if (d) offer(W2.w * wait - (m.cost || 0) * 0.06, n, { m, x: d.x, y: d.y }); return; } if (n.c === 0 || !b.moved) { const w = worth(b, u, m, foes, n); if (w > 0) offer(w * wait - (m.cost || 0) * 0.06, n, { m, x: n.x, y: n.y }); } return; } const roles = m.roles || rolesOf(m); const big = m.big || isBig(m);
         (aim.r === 0 ? [u] : foes).forEach((d) => {
           if (!inRange(b, u, d.x, d.y, aim)) return; let s = 0, hits = 0; const many = aim.a !== "one";
-          covers(b, u, d.x, d.y, aim).forEach(([x, y]) => { const q = unitAt(b, x, y); if (!q || q === u || !alive(q)) return; const e = forecast(b, u, q, m, null, many); const worth = Math.min(1.1, e.dmg / Math.max(1, q.hp)) * 52 + e.dmg * 0.12 + (e.kill ? 38 : 0) + (q.hero ? 3 : 0) + (q.boss ? 6 : 0) + (b.quest && q.id === b.quest.id ? 4 : 0) - (q.ghost ? 12 : 0); const v = worth * e.odds / 100; if (q.team === own) s -= v * 1.5 + 12; else { hits += 1; s += v; /* whoever is hurt already, and whoever the others can reach as well */ if (mind > 0.1 && !q.down) s += mind * (5 * (1 - Math.max(0, q.hp) / q.max) + Math.min(2, pals.filter((z) => alive(z) && !z.ghost && dist(z, q) <= (z.move || 3) + 2).length) * 1.6 + (q.kind === "medic" ? 3 : 0)); if (q.weaving && (roles.includes("snap") || roles.includes("rattle"))) s += 26; if (e.blocked) s -= 5; if (q.guard && roles.includes("crack")) s += 8; if (roles.includes("pin") && !(q.fx.pin > 0)) s += 3; if (roles.includes("bleed") || roles.includes("poison")) s += 3; if (m.kind === "gen" && q.fx.held >= 3) s -= 12; } });
+          covers(b, u, d.x, d.y, aim).forEach(([x, y]) => { const q = unitAt(b, x, y); if (!q || q === u || !alive(q)) return; const e = forecast(b, u, q, m, null, many); const worth = Math.min(1.1, e.dmg / Math.max(1, q.hp)) * 52 + e.dmg * 0.12 + (e.kill ? 38 : 0) + (q.hero ? 3 : 0) + (q.boss ? 6 : 0) + (b.quest && q.id === b.quest.id ? 4 : 0) - (q.ghost ? 12 : 0); const v = worth * e.odds / 100; if ((q.team === own && q !== odd) || taken(b, u, q)) s -= v * 1.5 + 12; else { hits += 1; s += v; /* whoever is hurt already, and whoever the others can reach as well */ if (mind > 0.1 && !q.down) s += mind * (5 * (1 - Math.max(0, q.hp) / q.max) + Math.min(2, pals.filter((z) => alive(z) && !z.ghost && dist(z, q) <= (z.move || 3) + 2).length) * 1.6 + (q.kind === "medic" ? 3 : 0)); if (q.weaving && (roles.includes("snap") || roles.includes("rattle"))) s += 26; if (e.blocked) s -= 5; if (q.guard && roles.includes("crack")) s += 8; if (roles.includes("pin") && !(q.fx.pin > 0)) s += 3; if (roles.includes("bleed") || roles.includes("poison")) s += 3; if (m.kind === "gen" && q.fx.held >= 3) s -= 12; } });
           if (!hits) return; s += extra(b, u, m, d); if (many && b.air && (lost || unseen(b, u, d))) s *= 0.55; if (many ? false : b.air && ((lost && lost.has(d)) || unseen(b, u, d))) return; const k = ["ken", "wep"].includes(m.kind) ? "tai" : m.kind; s *= 0.6 + 0.4 * Math.min(2, W[k] === undefined ? 1 : W[k]); if (m.nature) s *= Math.sqrt(groundMult({ field: at(b, d.x, d.y).g ? { k: at(b, d.x, d.y).g.k } : null }, m.nature)); if (big) s *= 0.62 * (W.weave || 1); if (u.last === m.name && u.team === "e") s *= 0.88; s -= (m.cost || 0) * 0.08; offer(s, n, { m, x: d.x, y: d.y });
         });
       } else if (m.kind === "heal") pals.concat(u).filter((q) => !q.ghost).forEach((q) => { if (!(q === u ? aim.on !== "none" : inRange(b, u, q.x, q.y, aim))) return; const lack = 1 - Math.max(0, q.hp) / q.max; if (q.down ? q.hero || lack > 0.5 : lack > 0.35) offer(q.down ? (q.hero ? 120 : 40) : lack * 34 * (u.kind === "medic" ? 1.4 : 1), n, { m, x: q.x, y: q.y }); });

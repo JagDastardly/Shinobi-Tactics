@@ -37,6 +37,7 @@ import { firstName } from "../core/text.js";
 import { deedOf } from "../data/deeds.js";
 import { unseen } from "./sight.js";
 import * as Deeds from "./deeds.js";
+import { canCopy, given } from "./guise.js";
 
 export { alive };
 const WAITS = (u, m) => waitOf(u, m);
@@ -216,7 +217,7 @@ export function strike(b, a, d, m, o) {
   if (d.fx.held > 0 && !(s.fx.held > 0)) float(b, d, "ILLUSION", "word");
   if (r.miss) missed(b, a, d, m); else { landed(b, a, d, { ...m, roles }); planHit(b, a, d, m); if (d.charge && roles.some((q) => ["snap", "rattle", "push", "numb"].includes(q))) shaken(b, d); } if (a.hero && m.pow > 0 && ["nin", "tai"].includes(m.kind) && m.name !== "Strike" && !m.thrown) b.lastMine = { name: m.name, kind: m.kind, pow: m.pow, nature: m.nature || null, roles, tier: m.tier };
   if (!r.miss && !friend && lost > 0 && !m.link) b.units.forEach((q) => { if (q.linked && q.linked.to === d.id && q.linked.till >= q.turns && alive(q) && q !== d) { const n = Math.max(2, Math.round(lost * 0.6)); q.hp -= n; float(b, q, "\u2212" + n, "dmg"); say(b, q.name + " feels it as well. " + n + ".", q.team === "e" ? "g" : "b"); settleFallen(b, d, q); } });
-  if (!r.miss && !friend && d.hp > 0) Deeds.jolted(b, a, d, lost, roles);
+  if (!r.miss && !friend && d.hp > 0) Deeds.jolted(b, a, d, lost, roles); if (!friend && (a.guise || d.guise)) given(b, a, d, r.miss ? 0 : lost);
   settleFallen(b, a, d); if (a.hp <= 0) settleFallen(b, d, a);
   return r;
 }
@@ -250,7 +251,7 @@ const facing = (u, x, y) => { if (x !== u.x || y !== u.y) u.face = dirTo(u, { x,
 /* a technique, aimed. Returns a reason when it cannot be done */
 export function perform(b, u, m, x, y, o) {
   const E = o || {}; const aim = aimOf(m, u); const me = u.hero;
-  { const no = blocked(b, u, m); if (no) return no; } const op = OPS[m.op], d0 = unitAt(b, x, y); if (op && op.needs && !(d0 && op.needs(d0, b, u))) return op.why + "."; if (op && op.tile && !op.tile(b, u, x, y)) return "Not on this tile."; if (d0 && aim.a === "one" && aim.on === "foe" && !E.kill && unseen(b, u, d0)) return "You do not know where they are.";
+  { const no = blocked(b, u, m); if (no) return no; } const op = OPS[m.op], d0 = unitAt(b, x, y); if (op && op.needs && !(d0 && op.needs(d0, b, u))) return op.why + "."; if (op && op.tile && !op.tile(b, u, x, y)) return "Not on this tile."; if (d0 && aim.a === "one" && aim.on === "foe" && !E.kill && unseen(b, u, d0)) return "You do not know where they are."; if (m.fitted && (deedOf(m) || {}).guise && !canCopy(b, u, d0)) return "Choose a person on the other side.";
   const cost = priceOf(b, u, m, E.cost === undefined ? m.cost || 0 : E.cost), swift = m.mine && knows(u, "Ninjutsu:M");
   if (me) { const v = { p: u, used: u.used, cool: u.cool }; const no = limitOf(v, m); if (no) return no; const kd = ["ken", "wep"].includes(m.kind) ? "tai" : m.kind; if (b.rules && (b.rules.ban || []).includes(kd)) return "Not in this trial."; }
   if (!me && restsNow(u, m)) return "It needs time."; if (u.carry && (isBig(m) || m.big) && !knows(u, "Control:A1")) return "Not with somebody on your back.";
@@ -269,7 +270,7 @@ export function perform(b, u, m, x, y, o) {
 function release(b, u, m, x, y, E) {
   const aim = reachOf(b, u, m, aimOf(m, u)); const from = { x: u.x, y: u.y }; let tiles = covers(b, from, x, y, aim); const op = OPS[m.op]; const col = colorOf(m); b.killing = !!E.kill;
   if (op && op.instead && (m.quiet || m.kind === "buff")) { if (m.kind !== "buff") show(b, u); flash(b, m.step ? feels(b, u, m, op, x, y) : tiles.slice(0, 40), col, aim.a, from, m); op.instead(b, u, m, x, y); b.killing = false; judge(b); return; }
-  const D = m.fitted ? deedOf(m) : null; if (D && m.quiet) { flash(b, tiles.concat(aim.a === "ring" ? [[u.x, u.y]] : []).slice(0, 48), col, aim.a, aim.a === "ring" || aim.on === "self" ? { x: u.x, y: u.y } : from, m); Deeds.quietly(b, u, m, x, y, tiles); b.killing = false; judge(b); return; }
+  const D = m.fitted ? deedOf(m) : null; if (D && m.quiet) { flash(b, D.guise ? [[u.x, u.y]] : tiles.concat(aim.a === "ring" ? [[u.x, u.y]] : []).slice(0, 48), col, aim.a, aim.a === "ring" || aim.on === "self" ? { x: u.x, y: u.y } : from, m); Deeds.quietly(b, u, m, x, y, tiles); b.killing = false; judge(b); return; }
   if (m.kind === "buff") { buff(b, u, m, x, y, tiles); return; }
   if (m.kind === "guard" || m.kind === "evade") { stance(b, u, m); return; }
   if (m.kind === "heal") { const d = unitAt(b, x, y) || u; heal(b, u, d, m, E.acc); Deeds.helped(b, u, m, d); if (op && op.after && alive(u)) op.after(b, u, m, [d]); return; }

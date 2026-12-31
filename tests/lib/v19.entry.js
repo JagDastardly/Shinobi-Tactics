@@ -33,7 +33,7 @@ export { FORMS_OF } from "./game/ui/jutsuForms.js";
 export * as Mk from "./game/systems/mangekyo.js"; export * as Md from "./game/data/mangekyo.js"; export * as Ey from "./game/powers/eyes.js"; export { eyesOf, PATTERNS } from "./game/ui/eyeArt.js"; export { ULT_RULES as ULT, FORMS as FORMS19 } from "./game/battle/forms.js";
 export * as Gf from "./game/systems/graft.js";
 export { ask as askSys } from "./game/systems/registry.js";
-export * as Wo from "./game/ui/worn.js"; export { ERAS as SCENES_OF, ERA_SKY } from "./game/ui/eras.js"; export { lookOfLife, labelOf, drawLook, heightOf } from "./game/ui/figures.js"; export { ERAS as AGES } from "./game/data/shinobi.js"; export { FORMS } from "./game/battle/forms.js"; export { PATHS as PATH_WORDS } from "./game/data/paths.js";
+export * as Wo from "./game/ui/worn.js"; export { AGES as SCENES_OF } from "./game/ui/ages.js"; export { lookOfLife, labelOf, drawLook, heightOf } from "./game/ui/figures.js"; export { ERAS as AGES } from "./game/data/shinobi.js"; export { FORMS } from "./game/battle/forms.js"; export { PATHS as PATH_WORDS } from "./game/data/paths.js";
 export { scissors as Sc } from "./game/ui/paper.js";
 export { carvedOf } from "./game/ui/mountain.js";
 export * as Sh from "./game/systems/shown.js"; export * as Be from "./game/systems/beaten.js"; export * as Lb from "./game/systems/lookback.js"; export * as Cf from "./game/systems/clanfall.js"; export * as Ra from "./game/systems/raising.js"; export * as Lk from "./game/data/looks.js"; export { philName } from "./game/world/legacy.js"; export { NAMED } from "./game/data/shinobi.js"; export { boardLine } from "./game/data/lore.js"; export { grade as gradeOf } from "./game/core/grades.js";

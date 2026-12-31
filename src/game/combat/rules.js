@@ -1,7 +1,7 @@
 /* What happens when something lands. Every hit in the game, yours or theirs, goes through hit().
    b is the fight: { p, e, ally, field, log, turn }. Nothing here knows about the screen. */
 import { skillAfter, skillHit, skillIron } from "./foeSkills.js";
-import { duelAfter, duelled } from "./deeds.js";
+import { duelAfter, duelled, shapeEnds, shaped, unready } from "./deeds.js";
 import { clearEyes, seesThrough } from "./clearEyes.js";
 import { cl, roll } from "../core/helpers.js";
 import { groundOf, rolesOf } from "../data/skillRoles.js";
@@ -15,6 +15,7 @@ import { giftAim, giftBack, giftInto, giftLanded, giftOut, giftSave, giftSeen } 
 import { fallen, onHitBy, onStruck } from "./traits.js";
 
 export const say = (b, t, k) => b.log.push({ t, k: k || "n" });
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1); /* “a handful of shuriken” begins a sentence now and then */
 const good = (f) => (f.side === "p" ? "g" : "b");   /* f did something good for f */
 const bad = (f) => (f.side === "p" ? "b" : "g");
 export const other = (b, f) => (f.side === "p" ? b.e : b.p);
@@ -151,7 +152,7 @@ export function poiseOf(a, m, roles, crit) {
 /* for the screen: what was just done, and by whom. ui/fxStage.jsx draws the last few */
 export function show(b, side, m, miss) { b.showN = (b.showN || 0) + 1; b.shows = (b.shows || []).concat([{ n: b.showN, side, miss: !!miss, m: { name: m.name, lv: m.lv || 0, ups: m.ups, kind: m.kind, nature: m.nature || null, tier: m.tier || 2, eff: m.eff || null, roles: m.roles || rolesOf(m), tint: m.tint, made: m.made, look: m.look, house: m.house, aim: m.aim ? { a: m.aim.a, dash: m.aim.dash } : null } }]).slice(-4); }
 
-export function hit(b, a, m0, o) { const m = b.grid ? m0 : duelled(m0), r = strikeAt(b, a, m, o); if (!b.grid) duelAfter(b, a, a === b.p ? b.e : b.p, m, r && r.miss); if (a.side) show(b, a.side, m, r && r.miss); return r; }
+export function hit(b, a, m0, o) { const d = a === b.p ? b.e : b.p, m = b.grid ? m0 : unready(a, duelled(m0)), r = strikeAt(b, a, m, o); if (!b.grid) { shapeEnds(b, a, d, m, r); duelAfter(b, a, d, m, r && r.miss); } if (a.side) show(b, a.side, m, r && r.miss); return r; }
 function strikeAt(b, a, m, o) {
   const opt = o || {}; const d = other(b, a); const roles = m.roles || rolesOf(m); const has = (k) => roles.includes(k);
   noteMove(a, m); const mine = a.side === "p"; const phys = m.kind === "tai" || m.kind === "ken" || m.kind === "wep";
@@ -162,10 +163,10 @@ function strikeAt(b, a, m, o) {
   const pass = onStruck(b, a, d, m, roles); if (pass) { say(b, pass, mine ? "b" : "g"); return { miss: true, trait: true }; }
 
   if (d.fx.evade > 0 && !(d.fx.pin > 0)) {
-    d.fx.evade = 0;
+    d.fx.evade = 0; const copy = shaped(d);
     const seen = m.sure ? 100 : cl(((d.evadeUses || 1) - 1) * 24 + (a.fx.acc > 0 ? 30 : 0), 0, 85);
-    if (!roll(seen)) { say(b, d.side === "p" ? "You use a substitution. " + m.name + " hits a log." : d.name + " uses a substitution. You have hit a log.", good(d)); a.momentum = Math.max(-4, (a.momentum || 0) - 0.7); return { miss: true }; }
-    say(b, mine ? "You saw the substitution coming, and hit all the same." : a.name + " saw your substitution coming, and hits you all the same.", good(a));
+    if (!roll(seen)) { say(b, copy ? is(a, "You do", a.name + " does") + " not know where to strike, and " + m.name + " misses." : d.side === "p" ? "You use a substitution. " + cap(m.name) + " hits a log." : d.name + " uses a substitution. You have hit a log.", good(d)); a.momentum = Math.max(-4, (a.momentum || 0) - 0.7); return { miss: true }; }
+    say(b, copy ? is(a, "You were not fooled, and hit", a.name + " is not fooled, and hits you") + " all the same." : mine ? "You saw the substitution coming, and hit all the same." : a.name + " saw your substitution coming, and hits you all the same.", good(a));
   } else if (!m.sure && !opt.sure && d.fx.stun <= 0 && !(d.fx.open > 0) && roll(missHere(b, a, d, m.kind) + (mine ? seenOf(b, m) * 5 : 0))) {
     say(b, mine ? m.name + " misses. " + d.name + " has dodged." : a.name + " misses with " + m.name + ".", bad(a));
     a.momentum = Math.max(-4, (a.momentum || 0) - 0.7); return { miss: true };

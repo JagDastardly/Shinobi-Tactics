@@ -14,6 +14,7 @@ export const EFFECTS = {
   oil:    { n: "Oiled", w: "oiled", col: "#b58a3a", d: "The next fire goes up all at once. On the field they move one less." },
   mend:   { n: "Mending", w: "mending", col: "#7fd6a0", good: true, d: "Gets a little health back every turn." },
   quick:  { n: "Quickened", w: "quickened", col: "#9fe8d0", good: true, d: "Harder to hit, and on the field moves one more." },
+  guise:  { n: "In Disguise", w: "in disguise", col: "#efe6d2", good: true, d: "Looks exactly like somebody on the other side. The others attack them less often, until they understand." },
   thorn:  { n: "Bristling", w: "bristling", col: "#d7dbe2", good: true, d: "Anybody who hits them with fists or a blade is hurt by it." },
 };
 export const FX_KEYS = Object.keys(EFFECTS);

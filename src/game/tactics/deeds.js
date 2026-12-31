@@ -17,6 +17,7 @@ import { farSight, hide, unseen } from "./sight.js";
 import { seesThrough } from "../combat/clearEyes.js";
 import { allyFighter, flash, float, paint, place, settleFallen, shove, strike, team, unit } from "./battle.js";
 import { holdOn, holdable, pass } from "./steps.js";
+import { canCopy, stab, unready, wear, wonder } from "./guise.js";
 
 const say = (b, t, k) => b.log.push({ t, k: k || "n" }), side = (u) => (u.team === "p" ? "g" : "b"), TURN = 10;
 const You = (u) => (u.hero ? "You" : u.name), wet = (t) => !!t && (TERRAIN[t.k].wet || (t.g && t.g.k === "water")), foes = (b, u) => team(b, u.team === "p" ? "e" : "p");
@@ -74,11 +75,11 @@ export function jolted(b, a, d, lost, roles) {
 /* ---------- a hit ---------- */
 const PREY = { held: (b, d) => !!d.grip || !!d.still || d.fx.pin > 0 || d.fx.stun > 0, hurt: (b, d) => d.hp < d.max * 0.5, wet: (b, d) => d.fx.soak > 0 || wet(at(b, d.x, d.y)), bleeding: (b, d) => d.fx.bleed > 0, afraid: (b, d) => d.fx.fear > 0, fresh: (b, d) => d.hp >= d.max };
 export function bonus(b, a, d, m) {
-  let x = 1; const g = d.grip; if (g && g.brittle && a.team !== d.team && m.pow > 0) x *= g.brittle; const z = at(b, d.x, d.y).z; if (z && z.live && z.team === a.team && ["Fire", "Lightning", "Storm Release"].includes(m.nature)) x *= 1.4; const D = m.fitted ? deedOf(m) : null; if (!D) return x;
+  let x = 1; const g = d.grip; if (m.pow > 0) x *= stab(a, d); if (g && g.brittle && a.team !== d.team && m.pow > 0) x *= g.brittle; const z = at(b, d.x, d.y).z; if (z && z.live && z.team === a.team && ["Fire", "Lightning", "Storm Release"].includes(m.nature)) x *= 1.4; const D = m.fitted ? deedOf(m) : null; if (!D) return x;
   if (D.crush && g && g.m === D.crush[0]) x *= D.crush[1]; Object.keys(D.prey || {}).forEach((k) => { if (PREY[k] && PREY[k](b, d)) x *= D.prey[k]; }); if (D.ambush && (unseen(b, d, a) || d.noSee)) x *= D.ambush; if (D.streak && a.onto && a.onto.id === d.id) x *= 1 + D.streak * Math.min(5, a.onto.n); if (D.sky && ["rain", "storm"].includes(b.weather)) x *= D.sky.x; return x;
 }
-/* it cannot miss, because they do not see it coming and you hear them */
-export const hears = (b, a, d) => { const t = at(b, a.x, a.y); return !!(t.a && t.a.hear && t.a.team === a.team) && !(a.found && a.found.t === a.turns); };
+/* it cannot miss, because they do not see it coming: you hear them in the mist, or they take you for a friend */
+export const hears = (b, a, d) => { if (a.guise && a.guise.stab && unready(a, d)) return true; const t = at(b, a.x, a.y); return !!(t.a && t.a.hear && t.a.team === a.team) && !(a.found && a.found.t === a.turns); };
 
 const others = (b, u, d, r, l) => foes(b, u).filter((q) => q !== d && !l.includes(q) && dist(q, d) <= r).sort((p, q) => dist(p, d) - dist(q, d));
 const half = (m, x, o) => ({ ...m, pow: Math.max(1, Math.round((m.pow || 20) * x)), cost: 0, answer: true, second: true, ...(o || {}) });
@@ -94,7 +95,7 @@ function own(b, u, s) {
 
 /* ---------- the quiet ones ---------- */
 export function quietly(b, u, m, x, y, tiles) {
-  const D = deedOf(m); if (D.air) { const r = aimOf(m, u).s || 2, l = around(b, u.x, u.y, r); fill(b, l, u, { ...D.air, fr: r }); hide(b, u); say(b, u.hero ? (D.air.th > 2 ? "The mist is so thick that you cannot see your own hands. You know where they are, and they do not know where you are." : "Mist rises around you. Your enemies cannot see who is in it.") : "Mist rises around " + u.name + ". You cannot see who is in it, unless you are next to them.", side(u)); }
+  const D = deedOf(m); if (D.guise) { const d = unitAt(b, x, y); if (canCopy(b, u, d)) wear(b, u, d, { ...D.guise, lv: D.lv }); return; } if (D.air) { const r = aimOf(m, u).s || 2, l = around(b, u.x, u.y, r); fill(b, l, u, { ...D.air, fr: r }); hide(b, u); say(b, u.hero ? (D.air.th > 2 ? "The mist is so thick that you cannot see your own hands. You know where they are, and they do not know where you are." : "Mist rises around you. Your enemies cannot see who is in it.") : "Mist rises around " + u.name + ". You cannot see who is in it, unless you are next to them.", side(u)); }
   if (D.dig) { u.hidAt = u.turns; u.fast = Math.max(u.fast || 0, u.turns + 1); u.dug = D.dig; u.dugLv = D.lv; say(b, You(u) + (u.hero ? " sink" : " sinks") + " into the ground. Nobody can aim at " + (u.hero ? "you" : u.name) + ".", side(u)); float(b, u, "UNDER THE GROUND", "word"); }
   if (D.zone && D.zone.k) lay(b, tiles, u, { m: madeOf(m, D), ...D.zone, lv: D.lv }); if (D.mud) mudden(b, tiles); if (D.zone) tiles.forEach(([p, q]) => { const d = unitAt(b, p, q); if (d && d.team !== u.team) onZone(b, d, true); }); if (D.gate) gate(b, u); if (D.self) stood(b, u, m, null); if (D.wrong) tiles.forEach(([p, q]) => { const d = unitAt(b, p, q); if (d && d.team !== u.team && alive(d) && holdable(d)) { d.wrong = true; float(b, d, "CONFUSED", "word"); } });
 }
@@ -179,7 +180,7 @@ export function stood(b, u, m, tiles) {
 export function fades(b) { let any = false; b.tiles.forEach((t) => { if (t.a) { if (t.a.until <= b.time) t.a = null; else any = true; } if (t.z && t.z.until <= b.time) t.z = null; }); if (b.air && !any) b.air = false; }
 export function steps(b, u) { follow(b, u); onZone(b, u, true); b.units.forEach((d) => { if (d.grip && d.grip.stay && d.grip.by === u.id && dist(u, d) > (REACH[d.grip.m] || 5)) letGo(b, d, You(u) + (u.hero ? " are" : " is") + " too far away now, and " + (d.hero ? "you are" : d.name + " is") + " free."); }); }
 export function begins(b, u) {
-  const t = at(b, u.x, u.y), a = t.a, g = side({ team: u.team === "p" ? "e" : "p" }); if (u.found && u.found.t < u.turns) u.found = null; hide(b, u);
+  const t = at(b, u.x, u.y), a = t.a, g = side({ team: u.team === "p" ? "e" : "p" }); if (u.found && u.found.t < u.turns) u.found = null; hide(b, u); wonder(b, u);
   if (u.hero && b.tiles.some((q) => q.g && q.g.creep > 0)) b.tiles.forEach((q, i) => { if (q.g && q.g.k === "fire" && q.g.creep > 0) { q.g.creep -= 1; const c = q.g.creep; near(b, i % b.w, Math.floor(i / b.w), 1, () => true).forEach(([x, y]) => { const z = at(b, x, y); if (stand(z) && !TERRAIN[z.k].wet && !z.g && roll(35)) z.g = { k: "fire", until: b.time + 2 * TURN, creep: c }; }); } });
   if (a && a.team !== u.team) { const by = unit(b, a.by); if (a.k === "poison") { u.fx.poison = Math.max(u.fx.poison || 0, 3); u.fx.poisonN = Math.min(4, (u.fx.poisonN || 0) + 1); float(b, u, "POISON", "word"); } if (a.k === "acid" || a.hot) { const n = lose(b, u, pct(u, 5), by); say(b, (a.k === "acid" ? "The mist burns " : "The steam burns ") + (u.hero ? "you" : u.name) + ". " + n + ".", g); } if (a.k === "snow") u.fx.chill = Math.max(u.fx.chill || 0, 2); if (a.choke) u.fx.seal = Math.max(u.fx.seal || 0, 1); if (a.numb) u.fx.numb = Math.max(u.fx.numb || 0, 2); if (a.rust) u.fx.sunder = Math.max(u.fx.sunder || 0, 2); if (a.sting) u.fx.blind = Math.max(u.fx.blind || 0, 1); if (a.teeth) { const n = lose(b, u, pct(u, a.teeth), by); flash(b, [[u.x, u.y]], "#5fb4e6", "one", null, { name: "Five Sharks", kind: "nin", nature: "Water", tier: 3 }); say(b, "Something in the mist bites " + (u.hero ? "you" : u.name) + ". " + n + ".", g); }
     if (a.drowse || a.freeze) { u.drowsy = (u.drowsyAt === u.turns - 1 ? u.drowsy || 0 : 0) + 1; u.drowsyAt = u.turns; if (u.drowsy > 1 && holdable(u) && by) { u.drowsy = 0; holdOn(b, by, u, a.freeze ? "FROZEN" : "ASLEEP", false); } } if (!alive(u)) return true; }
@@ -191,7 +192,7 @@ export function begins(b, u) {
   return false;
 }
 /* why one of the quiet ones cannot be used just now */
-export const notYet = (b, u, m) => { const D = m.fitted ? deedOf(m) : null; return D && D.dig && u.hidAt !== undefined && u.turns - u.hidAt < 3 ? "Not again so soon" : D && D.free && D.air && at(b, u.x, u.y).g && at(b, u.x, u.y).g.k === "wind" ? "The wind here blows it away" : D && D.free && D.air && at(b, u.x, u.y).a && at(b, u.x, u.y).a.team === u.team && at(b, u.x, u.y).a.until > b.time + TURN ? "You are in it already" : null; };
+export const notYet = (b, u, m) => { const D = m.fitted ? deedOf(m) : null; return D && D.guise && u.form ? "Not while you are in another form" : D && D.guise && !foes(b, u).some((q) => canCopy(b, u, q)) ? "Nobody here whose shape you can take" : D && D.dig && u.hidAt !== undefined && u.turns - u.hidAt < 3 ? "Not again so soon" : D && D.free && D.air && at(b, u.x, u.y).g && at(b, u.x, u.y).g.k === "wind" ? "The wind here blows it away" : D && D.free && D.air && at(b, u.x, u.y).a && at(b, u.x, u.y).a.team === u.team && at(b, u.x, u.y).a.until > b.time + TURN ? "You are in it already" : null; };
 /* it is hard to hit somebody through mist, also when you know about where they are */
 export const airMiss = (b, a, d) => (b.air && a.team !== d.team && ownAir(b, d) && at(b, d.x, d.y).a.th && farSight(b, a, d) < 99 ? 14 + 5 * at(b, d.x, d.y).a.th : 0);
 /* whoever strikes out of their own mist is somewhere else in it before anybody turns around: two tiles, chosen by the player, or by themselves */

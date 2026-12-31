@@ -341,9 +341,10 @@ export function Version({ v, long, first, accent, onSeven }) {
     {!long ? (P2 ? <><p style={{ color: T.soft }}>{P2.d}</p>{P2.look && <><h3 style={{ color: T.gold }}>Look out for</h3><ul>{P2.look.map(line)}</ul></>}</> : <ul>{v.items.slice(0, 4).map(line)}{v.items.length > 4 && <li style={{ color: T.dim }}>And {v.items.length - 4} more, under Detailed.</li>}</ul>)
       : D ? D.map(([t, l]) => <div key={t}><h3 style={{ color: T.gold }}>{t}</h3><ul>{l.map(line)}</ul></div>) : GROUPS[v.v] ? <><p style={{ color: T.soft }}>{GROUPS[v.v].why}</p>{["New", "Changed", "Fixed"].filter((k) => GROUPS[v.v][k]).map((k) => <div key={k}><h3 style={{ color: T.gold }}>{k}</h3><ul>{GROUPS[v.v][k].map((i) => line(v.items[i], i))}</ul></div>)}</> : <ul>{v.items.map(line)}</ul>}</section>;
 }
-function Changes({ game }) {
+/* the main menu opens it as well (screens/title.jsx) */
+export function Changes({ game, onClose }) {
   const { accent, setModal, longNotes } = game; const [n, setN] = React.useState(8);
-  return <Modal wide title="CHANGELOG" accent={accent} onClose={() => setModal(null)}><LongShort game={game} />{CHANGELOG.slice(0, n).map((v, i) => <Version key={v.v} v={v} long={longNotes} first={i === 0} accent={accent} onSeven={i === 0 && !game.luck ? () => game.setLuck(1) : undefined} />)}{n < CHANGELOG.length && <button className="ch-b" onClick={() => setN(CHANGELOG.length)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Every older version ({CHANGELOG.length - n})</button>}</Modal>;
+  return <Modal wide title="CHANGELOG" accent={accent} onClose={onClose || (() => setModal(null))}><LongShort game={game} />{CHANGELOG.slice(0, n).map((v, i) => <Version key={v.v} v={v} long={longNotes} first={i === 0} accent={accent} onSeven={i === 0 && !game.luck ? () => game.setLuck(1) : undefined} />)}{n < CHANGELOG.length && <button className="ch-b" onClick={() => setN(CHANGELOG.length)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Every older version ({CHANGELOG.length - n})</button>}</Modal>;
 }
 
 /* what happens when the Luck Dragon has flown past (ui/luck.jsx): somebody who is old enough meets him at once, anybody else later, and without a life he waits for the next one */

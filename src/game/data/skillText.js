@@ -3,7 +3,7 @@
    never has to be right about power, cost or odds. A technique with no line here still gets
    a generated one. Add yours as  "Name": "What it looks like.", */
 const TXT = `
-Transformation Jutsu|You wear somebody else's shape long enough to not be where they swing.
+Transformation Jutsu|You take the shape of somebody on the other side, and their friends take you for one of their own.
 Clone Jutsu|Hollow copies of you scatter, and they swing at the wrong one.
 Substitution Jutsu|A log takes the hit and you are somewhere else.
 Body Flicker|A burst of speed that leaves only dust where you were standing.

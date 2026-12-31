@@ -1,6 +1,6 @@
 /* Icons, era art, crests, village scenery */
 import "../clans/founding.js"; /* load order: keep this line first */
-import { ERA_SKY } from "./eras.js";
+import { AGES, AgePicture } from "./agePicture.jsx";
 import { carvedOf } from "./mountain.js";
 import { cityOn } from "../core/building.js";
 import { PlacePicture, TownPicture } from "./places.jsx";
@@ -78,8 +78,8 @@ export const ICONS = {
   chev: "M9.5 6l6 6-6 6",
 };
 
-/* ---------- the six ages: cut in ui/eras.js ---------- */
-export function EraArt({ era: e0, height = 190, dim }) { const era = e0 === "boruto" && !cityOn() ? "naruto" : e0; return <div style={{ height, width: "100%", opacity: dim ? 0.5 : 1 }}><PlacePicture place={"era-" + (ERA_SKY["era-" + era] ? era : "naruto")} /></div>; }
+/* ---------- the six ages: ui/ages.js ---------- */
+export function EraArt({ era: e0, height = 190, dim, under }) { const era = e0 === "boruto" && !cityOn() ? "naruto" : e0; return <div style={{ height, width: "100%", opacity: dim ? 0.5 : 1 }}><AgePicture age={AGES[era] ? era : "naruto"} under={under} /></div>; }
 
 /* ---------- village marks: the same shapes as on the headbands in the pictures, see data/marks.js ---------- */
 export function Mark({ band, color }) { const M = MARKS[band]; return M ? <g fill="none" stroke={color} strokeWidth={M.w} strokeLinecap="round" strokeLinejoin="round">{(M.l || []).map((l, i) => <path key={i} d={markPath(l)} />)}{(M.f || []).map((l, i) => <path key={"f" + i} d={markPath(l) + "Z"} fill={color} stroke="none" />)}</g> : null; }

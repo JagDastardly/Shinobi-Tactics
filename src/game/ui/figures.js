@@ -58,7 +58,9 @@ const memo = {}; const own = new WeakMap();
    boardPieces.js), so it must never start again: it once did, and people flashed as whoever had been cut out before them */
 const names = new WeakMap(), ids = new Map(); export const numberOf = (L) => { let n = names.get(L); if (!n) { const s = JSON.stringify(L); n = ids.get(s); if (!n) ids.set(s, (n = ids.size + 1)); names.set(L, n); } return n; };
 /* a unit on the board, or anybody with a name */
-export function lookOf(u) { let l = own.get(u); if (!l || l.woke !== !!u.awake) { l = { ...lookUp(u), woke: !!u.awake }; own.set(u, l); } return l; }
+/* somebody who has taken the shape of another person looks like them, for as long as it lasts (tactics/guise.js). Eyes of yours that see through it see who it is */
+const shapeOf = (u) => (u.guise && u.guise.src && !u.guise.plain && !u.form && (u.fx || {}).guise > 0 ? u.guise : null);
+export function lookOf(u) { const G = shapeOf(u), as = G ? G.as : 0; let l = own.get(u); if (!l || l.woke !== !!u.awake || l.as !== as) { l = { ...lookUp(G ? G.src : u), woke: !!u.awake, as }; own.set(u, l); } return l; }
 /* what a cut-out is kept under. Everything that changes the picture has to be in here */
 export const labelOf = (u, f, pose, r) => ["u", numberOf(lookOf(u)), f.up ? 1 : 0, f.right ? 1 : 0, pose, u.form || "", u.team, u.kind === "clone" ? "c" : "", u.look === "beastRaw" ? "b" : "", r].join();
 const AKA = new Set("akatsuki itachi kisame deidara sasori hidan kakuzu pain pein nagato konan zetsu tobi yahiko".split(" "));

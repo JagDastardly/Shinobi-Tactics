@@ -5,7 +5,6 @@ import React, { useEffect, useRef } from "react";
 import { sheets } from "./stage.js";
 import { dk, limb, lock, lt, oval, scissors, smooth } from "./paper.js";
 import { boxy, cliff, house, lantern, pine, tower, wood } from "./placeParts.js";
-import { ERA_SKY, ERAS } from "./eras.js";
 import { drawLand, drawTown } from "./town.js";
 import { drawRoom } from "./rooms.js";
 
@@ -41,8 +40,8 @@ const FRONT = {
     C.cut(boxy(W * 0.5 - H * 0.62, H * 0.8, H * 1.24, H * 0.075), wood); [-0.5, 0.46].forEach((f) => C.cut(boxy(W * 0.5 + H * f, H * 0.87, H * 0.06, H * 0.2), dk(wood, 0.22))); C.cut(oval(W * 0.5 + H * 0.34, H * 0.775, H * 0.075, H * 0.032), "#cfc4a8"); [0.16, 0.84].forEach((f) => { C.cut(oval(W * f, H * 0.42, H * 0.34, H * 0.34), "rgba(255,176,96,.10)", { flat: 1, plain: 1 }); C.cut(boxy(W * f - H * 0.05, H * 0.34, H * 0.1, H * 0.14), "#ffce7a", { flat: 1 }); C.cut(boxy(W * f - H * 0.07, H * 0.31, H * 0.14, H * 0.035), "#2a2018"); C.cut(boxy(W * f - H * 0.07, H * 0.475, H * 0.14, H * 0.035), "#2a2018"); }); },
   closed: (C, W, H) => { [0.36, 0.64].forEach((f) => C.cut(boxy(W * f - 4, H * 0.32, 9, H * 0.7), "#4a3440")); C.cut(limb([[W * 0.26, H * 0.32], [W * 0.5, H * 0.35], [W * 0.74, H * 0.32]], [H * 0.09, H * 0.08, H * 0.09]), "#3a2834"); [[0.37, 0.45, 0.63, 0.86], [0.63, 0.45, 0.37, 0.86]].forEach((q) => C.cut(limb([[W * q[0], H * q[1]], [W * q[2], H * q[3]]], [H * 0.06, H * 0.06]), "#7a5a48")); C.cut(boxy(W * 0.46, H * 0.56, W * 0.08, H * 0.22), "#f0e0bc"); },
 };
-Object.assign(FRONT, ERAS); export const FRONTS = FRONT;
-const SKY = { ...ERA_SKY, border: "stone", market: "dusk", underworld: "ash", village: "night", hideout: "night", closed: "ash", land: "leaf", prison: "night" };
+export const FRONTS = FRONT;
+const SKY = { border: "stone", market: "dusk", underworld: "ash", village: "night", hideout: "night", closed: "ash", land: "leaf", prison: "night" };
 export const HOME = { konoha: "day", suna: "sand", kiri: "mist", kumo: "snow", iwa: "stone", ame: "mist", yuki: "snow" };
 export const homeSky = (c) => (c.rogue || c.missing ? "night" : HOME[c.village] || "day");
 /* place: one of FRONT. sky: which hills are behind it */

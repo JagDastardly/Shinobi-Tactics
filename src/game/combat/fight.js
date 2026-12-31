@@ -10,6 +10,7 @@ import { act as foeActs, plan } from "./foe.js";
 import { opensEye } from "../ui/eyeArt.js";
 import { call, findAlly, together, turn as allyActs } from "./ally.js";
 import { cleanse } from "./effects.js";
+import { duelAfter } from "./deeds.js";
 import { restOf, rest, rested, restsNow } from "../data/rests.js";
 import { GROUND, breakFree, down, effectTick, fadeGround, hit, hurt, rattle, say, setGround, settle, show } from "./rules.js";
 import { eachTurn, opening, phase } from "./traits.js";
@@ -156,7 +157,8 @@ export function step(b, a, env) {
   if (rule) { b.used[m.name] = (b.used[m.name] || 0) + 1; if (rule.cd) b.cool[m.name] = rule.cd + 1 - (m.soon || 0); /* this turn does not count */ }
   if (isBig(m) && !E.oneShot) { p.weaving = { move: m, acc: a.acc, paid: cost }; say(b, "You begin " + m.name + ". It needs another turn, and they can see you doing it.", "e"); answer(b, E); return true; }
   pay(b, m);
-  if (m.kind === "buff") { show(b, "p", m); applyBuff(b, p, m.eff || "atk"); setGround(b, m.eff === "def" && /earth|mud|rock/i.test(m.name) ? "earth" : /mist/i.test(m.name) ? "mist" : null); answer(b, E); return true; }
+  /* one that hits nobody on the field does not hit anybody here either */ const quiet = m.fitted && m.quiet && !m.pow0;
+  if (m.kind === "buff" || quiet) { show(b, "p", m); if (quiet) duelAfter(b, p, b.e, m, false); else applyBuff(b, p, m.eff || "atk"); setGround(b, m.eff === "def" && /earth|mud|rock/i.test(m.name) ? "earth" : /mist/i.test(m.name) ? "mist" : null); answer(b, E); return true; }
   if (m.kind === "heal") {
     show(b, "p", m); const h = Math.min(Math.round((m.pow || 20) * (0.6 + Math.min(1, a.acc === undefined ? 1 : a.acc) * 0.4) * (p.spec === "med" ? 1.5 : 1)), p.max - p.hp); p.hp += h;
     const cured = p.fx.bleed || p.fx.poison; p.fx.bleed = p.fx.bleedN = 0; p.fx.poison = 0; p.fx.mend = 2; say(b, m.name + ". +" + h + " HP." + (cured ? " The bleeding stops." : ""), "g"); answer(b, E); return true;

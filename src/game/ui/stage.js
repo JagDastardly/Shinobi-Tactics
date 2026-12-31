@@ -14,10 +14,6 @@ const SET = {
   snow: { c: ["#dbe8f0", "#8fb0c8"], disc: [0.28, 0.18, 0.08, "#fffdf2"], hang: "cloud", s: [["caps", "#a4c0d4", 0.32, 0.2], ["caps", "#7f9fb9", 0.48, 0.16], ["pines", "#5d7f9a", 0.64, 0.08], ["hills", "#dfeaf0", 0.82, 0.06]] },
   day: { c: ["#a9d4e8", "#e8e2bc"], disc: [0.24, 0.18, 0.09, "#fff6cc"], hang: "cloud", s: [["peaks", "#96b8b8", 0.38, 0.16], ["hills", "#86ac84", 0.52, 0.1], ["roofs", "#a8705a", 0.64, 0.07], ["hills", "#5f8a5c", 0.78, 0.06]] },
   ash: { c: ["#8a7480", "#d99a78"], disc: [0.62, 0.3, 0.1, "#f2b894"], hang: "cloud", s: [["ruins", "#a87a74", 0.42, 0.12], ["ruins", "#7d5860", 0.56, 0.1], ["hills", "#573f50", 0.7, 0.08], ["ruins", "#382a3c", 0.84, 0.06]] },
-  /* three that only the pictures of the ages use: ui/eras.js */
-  war: { c: ["#6a3140", "#f0905a"], disc: [0.5, 0.36, 0.15, "#e2503a"], hang: "cloud", s: [["peaks", "#b8604e", 0.5, 0.14], ["hills", "#8d4544", 0.62, 0.08], ["ruins", "#6b3642", 0.72, 0.05]] },
-  gold: { c: ["#4a3a62", "#e6a75a"], disc: [0.7, 0.19, 0.1, "#fbe3a6"], hang: "star", s: [["peaks", "#a8705a", 0.5, 0.14], ["ruins", "#7d4f50", 0.62, 0.08]] },
-  city: { c: ["#3a2f66", "#e88a86"], disc: [0.8, 0.26, 0.085, "#fde6c4"], hang: "cloud", s: [["peaks", "#7a5a92", 0.46, 0.13], ["roofs", "#5a4480", 0.62, 0.05]] },
 };
 export const LAMP = { leaf: "#fff0c4", mist: "#eef4f6", dusk: "#ffd9a0", night: "#cfdcff", stone: "#ffe6bc", sand: "#fff0c0", snow: "#ffffff", day: "#fff6d8", ash: "#ffd6bc" };
 function sheet(S, w, h, [kind, col, at, rough], n) {

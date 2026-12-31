@@ -1,21 +1,31 @@
-/* What stands before a life: the main menu and the making of somebody new, in the look of the new front. Behind both of them is the village they are about, with the same signs on its buildings as in the game */
+/* What stands before a life, in the look of the new front. Behind the main menu is a still picture of the age in which the last life is (ui/ages.js), one of six, and it is the same while an age is chosen.
+   After that, and at the end of a life, it is the village they are about. Nobody can press anything in these pictures, so there are no signs in them */
 import React, { useEffect, useMemo } from "react";
 import { builtOf } from "../core/building.js";
+import { eraAtYear } from "../world/kagelines.js";
+import { EraArt } from "../ui/art.jsx";
 import { signsOf } from "../systems/townSigns.js";
 import { carvedOf } from "../ui/mountain.js";
 import { Town } from "./town.jsx";
 import { NextStyle } from "./style.jsx";
 import { SkinStyle } from "./skins.jsx";
 import { CLOTH } from "./nav.js";
+const AGE_CLOTH = { warring: "#5c2b2e", founding: "#2f5d4a", sannin: "#4b3149", third: "#34505f", naruto: "#7a3f30", boruto: "#382f5e" }, AGES = Object.keys(AGE_CLOTH), FIRST = AGES[Math.floor(Math.random() * AGES.length)];
+/* c: the last life, or null if there is none yet. Then it is any of the six, and another one the next time the game is opened. era: that age and no other */
+export function AgeScene({ c, era }) {
+  const age = era || (c && c.year ? eraAtYear(c.year) : FIRST);
+  useEffect(() => { document.body.style.setProperty("--cloth", AGE_CLOTH[age] || AGE_CLOTH.naruto); }, [age]);
+  return <div className="pr-back is-age" data-era={age} aria-hidden><EraArt era={age} height="100%" under=".pr-hang" /></div>;
+}
 export function Scenery({ c }) {
   const built = builtOf(c), key = [c.village, c.year, c.name, c.clan, c.rank].join(), places = useMemo(() => signsOf(c), [key]), faces = useMemo(() => (c.village === "konoha" && !c.founded ? carvedOf(c) : undefined), [key]); // eslint-disable-line
   useEffect(() => { document.body.style.setProperty("--cloth", c.rogue ? "#34333d" : CLOTH[c.village] || "#2f5d4a"); }, [c.village, c.rogue]);
-  return <div className="pr-back" aria-hidden><Town c={c} built={built} faces={faces} places={places} /></div>;
+  return <div className="pr-back" aria-hidden><Town c={c} built={built} faces={faces} places={places} mute /></div>;
 }
 const CSS = `
 .pre-new { --paper: #fbf9f0; --ink: #1d2621; --soft: #37453c; --dim: #56635a; --card: #efeede; --line: #cfcfb6; --red: #b5301f; --wood: linear-gradient(#8d6147, #6a432e 45%, #3d2519); --weave: repeating-linear-gradient(45deg, #ffffff14 0 2px, transparent 2px 9px), repeating-linear-gradient(-45deg, #ffffff14 0 2px, transparent 2px 9px); --pr-on: var(--ink); --pr-soft: var(--soft); --pr-dim: var(--dim); --pr-card: var(--card); --pr-line: var(--line); --pr-inkey: #fff; position: relative; height: calc(100dvh / var(--zoom, 1)); overflow: hidden; color: var(--ink); }
 body[data-skin=night] .pre-new { --ink: #edeee4; --soft: #cdd3c6; --dim: #a5afa2; --paper: #232b29; --card: #2f3936; --line: #48554f; --red: #e27058; --pr-inkey: #1c120e; }
-.pr-back { position: absolute; inset: 0; z-index: 0; isolation: isolate; overflow: hidden; background: #6fa57a; } .pr-back .nx-town { position: absolute; inset: 0; }
+.pr-back { position: absolute; inset: 0; z-index: 0; isolation: isolate; overflow: hidden; background: #6fa57a; } .pr-back .nx-town { position: absolute; inset: 0; } body[data-skin=night] .pr-back.is-age { filter: brightness(.66) saturate(.9); }
 .pre-new h1, .pre-new h2, .pre-new h3, .pre-new .cr-pick b, .pre-new .cr-choice b, .pre-new .cr-era b, .pre-new .tm-t b, .pre-new .tm-main b, .pre-new .tm-btn b { font-family: "NX Old", Georgia, serif !important; } .pre-new { font-family: "NX Text", "Inter", sans-serif !important; }
 .pr-roof { position: absolute; z-index: 5; inset: 0 0 auto; height: 62px; box-sizing: border-box; padding: 0 18px 8px; display: flex; align-items: flex-start; gap: 18px; background: var(--wood) 0 100% / 100% 9px no-repeat, var(--weave), var(--cloth, #2f5d4a); box-shadow: 0 5px 16px #0f241a66; } .pr-roof .in-back { align-self: center; margin: 0; padding: 6px 10px; border-radius: 4px; color: #fbf6e6; font-size: 15px; } .pr-roof .in-back:hover { background: #ffffff20; }
 .pr-roof .cr-rail { margin: 0 auto; gap: 7px; flex-wrap: nowrap; } .pr-roof .cr-rail button { margin-top: 8px; height: 38px; padding: 0 13px 0 9px; border-radius: 3px; background: linear-gradient(#ecd3a8, #d3b17c); color: #35200f !important; font: 700 16.5px "NX Old", Georgia, serif; box-shadow: inset 0 0 0 1px #a88250, 0 2px 4px #0006; cursor: pointer; } .pr-roof .cr-rail button:hover { background: linear-gradient(#f9e6c4, #e4c592); } .pr-roof .cr-rail i { background: #35200f1c !important; color: #35200f !important; border-color: #35200f44 !important; font-family: "NX Text", sans-serif; } .pr-roof .cr-rail button[aria-current] { height: 56px; margin-top: 0; padding-top: 8px; background: linear-gradient(#c23a26, #a52a1a); color: #fff !important; border-radius: 0 0 4px 4px; box-shadow: 0 5px 9px #0007; } .pr-roof .cr-rail button[aria-current] i { background: #ffffff2e !important; color: #fff !important; border-color: #ffffff66 !important; }
