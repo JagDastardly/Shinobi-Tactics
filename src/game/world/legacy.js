@@ -2,7 +2,8 @@
 import "./institutions.js"; /* load order: keep this line first */
 import { lvlOf } from "./calendar.js";
 import { GREAT_VILLAGES, VILLAGES } from "../data/villages.js";
-import { NAMED, freshName, killNamed } from "../data/shinobi.js";
+import { NAMED, folkDead, freshName, killNamed } from "../data/shinobi.js";
+import { hasDied } from "../core/records.js";
 import { isDead, namedVillage } from "./named.js";
 import "../law/scales.js";
 import { ECHOES, chron, chronById, echo, isAncestor, lifeRecord, pairKey } from "./chronicle.js";
@@ -26,8 +27,7 @@ import { P, cl, clone, pick, roll, rr } from "../core/helpers.js";
 import { ask } from "../systems/registry.js";
 import { OUTLOOK, outlookOf, stand } from "../core/outlook.js";
 import { isWoman } from "../data/looks.js";
-
-
+import { leads } from "../core/leads.js";
 /* ============================ 9. REPUTATION AGAINST THE RECORD ============================ */
 /* somebody else's life, in the words of systems/ending.js: "you were ordered" becomes "were ordered" */
 const others = (t) => { const x = String(t).replace(/^you /, "").replace(/\byour own\b/g, "their own").replace(/\byour\b/g, "their").replace(/\b(with|for|before|in|taught|let|to|of|from|behind|than|gave|given|told|asked|married|loved) you\b/g, "$1 them").replace(/\byou\b/g, "they"); return x.charAt(0).toUpperCase() + x.slice(1); };
@@ -89,7 +89,7 @@ export function histMake(c, vid) {
 }
 
 export function histTick(c) {
-  const A = AG(c);
+  const A = AG(c); A.hists = A.hists.filter((h) => !folkDead(c, h.name) && !hasDied(c, h.name)); /* a historian can be somebody whom others know as well */
   while (A.hists.length < 4) A.hists.push(histMake(c, A.hists.length === 0 ? c.village : null));
   const old = A.hists.find((h) => c.year - h.y >= 35);
   if (old && roll(20)) {
@@ -288,7 +288,7 @@ export function civilTension(c, vid, ro) {
   const st = ((W.stability || {})[vid]) || 50;
   let t = (100 - st) / 2; if (st < 45) why.push("Many people do not trust the leaders anymore");
   if (I.anbu.p === 2) { t += 14; why.push("Nobody gives orders to ANBU"); }
-  if (I.council.p === 1 && I.anbu.p !== 1) { t += 8; why.push("The council wants to vote on everything, and the Kage does not want that"); }
+  if (I.council.p === 1 && I.anbu.p !== 1) { t += 8; why.push("The council wants to vote on everything, and " + (vid === c.village && leads(c) ? "you do not" : "the Kage does not") + " want that"); }
   if (I.elders.p === 0) { t += 8; why.push("The elders put their clans before the village"); }
   const gs = genVoice(c, vid);
   if (gs.length >= 2 && CREEDS[gs[0].creed].vs === gs[1].creed) { t += 12; why.push(gs[0].n + " and " + gs[1].n + " want opposite things"); }

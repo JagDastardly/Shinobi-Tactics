@@ -38,6 +38,8 @@ export function wearMore(look, m, human, seed) {
   if (A.hair && (clear || b.k === "cat")) { o.hairC = A.hair; o.born = A.hair; if (b.k === "cat") { o.hairM = clear ? r.of(["split", "streak", "tips", "split"]) : "streak"; o.hairC2 = r.p(60) ? A.c : A.c2; } }
   if (b.k === "toad" && clear) { o.nose = "flat"; o.mouth = "wide"; } if (b.k === "toad" || b.k === "snake" || b.k === "newt") o.mark = "none";
   if (b.k === "snake" && clear) { o.brow = "none"; o.nose = "none"; } if (b.k === "newt" && clear) { o.brow = "none"; o.nose = "none"; if (!["smile", "gentle", "wide", "slight"].includes(o.mouth)) o.mouth = r.of(["gentle", "wide", "smile"]); } if (b.k === "owl") o.brow = "none"; if (b.k === "cat" && clear && r.p(50)) o.mouth = "fang";
+  /* since 24 (c.art 4) a Hoshigaki has a head of their own, ui/sharkHead.js: more of a shark on a man than on a woman. In older lives they stay as they were */
+  if (b.k === "shark" && clear && m.art >= 4) { o.folk = { ears: "fin", fins: r.n(4), belly: o.folk.belly }; o.mark = "none"; o.beard = "none"; if (o.eyes === "little") o.eyes = r.of(["almond", "open", "calm", "elegant"]); if (["shark", "fang", "fangs", "teeth"].includes(o.mouth)) o.mouth = "flat"; if (o.brow === "none") o.brow = "thin"; return o; }
   if (b.k === "shark") { o.mouth = "shark"; if (clear) { o.mark = "gills"; o.eyes = "little"; o.brow = r.of(["none", "thin"]); } } return o;
 }
 /* without it again */

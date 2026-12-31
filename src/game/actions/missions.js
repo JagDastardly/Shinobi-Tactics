@@ -5,8 +5,7 @@ import { done, openCase, pickJob } from "../systems/cases.js";
 import { placeOf } from "../core/facts.js";
 import { P, STAT_KEYS, cl, money, pick, rr } from "../core/helpers.js";
 import { CANON_MISSIONS } from "../data/missions.js";
-
-
+import { noDesk } from "../core/leads.js";
 /* ---------- quests & battles ---------- */
 /* an assigned mission runs in stages and ends with the name on the scroll */
 export function startCanonMission(game, id) {
@@ -37,18 +36,9 @@ export function canonBeat(game) {
 
 export function startMission(game, key) {
   const { startMission, commit, spend, setModal, setQuest } = game;
-  const { cRef } = game, c0 = cRef.current, job = pickJob(c0, key);
+  const { cRef } = game, c0 = cRef.current; if (noDesk(c0)) return; const job = pickJob(c0, key);
   if (job.x) { setQuest(openCase(c0, job.id)); setModal(null); return; }
   const story = job.s;
-  if (story.noFight) {
-    commit((c, L) => {
-      spend(c);
-      const pay = Math.round(rr(3500, 11000) * landPayMult(c)); c.ryo += pay; c.missions += 1; c.standing = cl(c.standing + 2);
-      const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + 1);
-      done(c, job.id); c.jobNow = { t: story.t, r: key, pl: placeOf(c) }; P(L, story.t + ". " + story.done + " +" + money(pay), "g");
-    });
-    setModal(null); return;
-  }
   setQuest({ type: "mission", key, story, phase: "brief" }); setModal(null);
 }
 

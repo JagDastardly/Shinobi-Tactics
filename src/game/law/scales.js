@@ -1629,6 +1629,7 @@ export function ironEnd(c, L, why) {
   I.record = { name: c.name, since: I.since, until: c.year, why, rows: rec.rows, lines: rec.lines, landmarks: rec.landmarks };
   const line = {
     hat: ["You are a Kage now, and a Kage cannot be the Arbiter. Mifune came himself to take the iron token back, and thanked you.", "The Arbiter of the Iron Scales has become a Kage, and is not the Arbiter anymore."],
+    office: ["You have another office now, and the Arbiter of the Iron Scales cannot have two. Mifune came himself to take the iron token back, and thanked you.", "The Arbiter of the Iron Scales has taken another office, and is not the Arbiter anymore."],
     rogue: ["You are a missing-nin now, and a missing-nin cannot be the Arbiter. Somebody has taken the iron token out of your bag.", "The Arbiter of the Iron Scales has become a missing-nin and lost the office."],
     favor: ["Mifune is not satisfied with you anymore, and has taken the iron token back. You are not the Arbiter anymore.", "The Land of Iron has dismissed the Arbiter of the Iron Scales."],
     collapse: ["Three of the five villages have left the court, so the Land of Iron has closed it. You are not the Arbiter anymore.", "The Land of Iron has closed the Iron Scales, because three of the five great villages had left the court."],

@@ -11,6 +11,7 @@ import { BEASTS, VILLAGES, tailed } from "../data/villages.js";
 import { NAMED, TT, eraOf, rankLabel } from "../data/shinobi.js";
 import { TERROR, hasDestructive, namedVillage } from "../world/named.js";
 import { CRIME_LINE, RISK, boardLine } from "../data/lore.js";
+import { wantedFor } from "../systems/cases.js";
 import { askedOf } from "../systems/cases.js";
 import { startAsked } from "../actions/missions.js";
 import { dangerLine } from "../actions/battle.js";
@@ -19,7 +20,7 @@ import { saidOf, namedTitle, villageExists } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { vName2, there, ledBy } from "../world/incidents.js";
 import { SecretWork } from "./ops.jsx";
-import { PlacePicture } from "../ui/places.jsx";
+import { SceneView } from "../ui/sceneView.jsx";
 import { Figure } from "../ui/look.jsx";
 import { lookOfLife } from "../ui/figures.js";
 import { maskOf } from "../ui/decisionPic.jsx";
@@ -31,7 +32,7 @@ import { STRIKE_HOW, akPartnerUp, stNamed, stageLvl, strikeAlive, strikeEscorts,
 import { CANON_MISSIONS, RANK_MIN, missionOpen } from "../data/missions.js";
 import { Bar, ON, glass } from "../ui/art.jsx";
 import { Modal, Row, Lbl } from "../ui/pieces.jsx";
-import { grade } from "../core/grades.js";
+import { grade, lacks } from "../core/grades.js";
 import { Annexed } from "../ui/annexed.jsx";
 
 export function missionModal(game) {
@@ -70,7 +71,7 @@ export function missionModal(game) {
         const locked = c.rank < req;
         return <Row key={k} label={eraOf(c).hideVillages ? k + "-rank contract" : k + "-rank mission"} sub={locked ? "Requires " + rankLabel(c, req) : boardLine(k) + dangerLine(c, k)} right={locked ? "Locked" : "Take it"} onClick={() => startMission(k)} disabled={locked} />;
       })}
-      {c.rogue && ["Low", "Mid", "High"].map((k) => <Row key={k} label={RISK[k]} sub={CRIME_LINE[k]} right="Take it" onClick={() => startCrime(k)} />)}
+      {c.rogue && ["Low", "Mid", "High", "Extreme"].map((k) => { const ok = wantedFor(c, k); return <Row key={k} label={RISK[k]} sub={ok ? CRIME_LINE[k] : "Not enough people know your name yet. Work like this goes to somebody who is feared in every village."} right={ok ? "Take it" : "Not yet"} disabled={!ok} tone={k === "Extreme" ? T.bad : undefined} onClick={() => startCrime(k)} />; })}
       {c.rogue && <SecretWork game={game} />}
     </Modal>
   ));
@@ -108,7 +109,7 @@ export function anbuModal(game) {
   const { modal, c, setModal, leaveAnbu, anbuCapt, anbuComm, anbuPromote } = game;
   return (modal === "anbu" && c.anbu && (
     <Modal wide title={TT(c, "anbuName").toUpperCase() + " \u00b7 OPERATIVE " + c.anbu.code.toUpperCase()} accent={T.epic} onClose={() => setModal(null)}>
-      <div className="pr-pic"><PlacePicture place="village" /></div>
+      <div className="pr-pic is-wide"><SceneView c={c} scene={{ stage: "land", place: "village", time: "night", back: "", front: "", who: [] }} host={c.village} seed={7} band={290} who={[{ id: "me", x: 250, tall: 250, left: false, look: { ...lookOfLife(c), mask: maskOf(c.anbu.code) }, k: "mask" + c.anbu.code }]} label={"You, as " + c.anbu.code} /></div>
       <section className="an-me" style={{ background: T.panel2, border: "1px solid " + T.line }}>
         <span aria-hidden style={{ border: "1px solid " + T.line }}><Figure look={{ ...lookOfLife(c), mask: maskOf(c.anbu.code) }} w={74} h={82} crop="bust" still /></span>
         <div><h3 style={{ fontFamily: SERIF, color: T.text }}>{c.anbu.code}{c.anbu.alias ? <i style={{ color: T.soft }}>, who is called {c.anbu.alias}</i> : null}</h3>
@@ -139,7 +140,7 @@ export function boardModal(game) {
     const items = situationOf(c), SC = SEV_COL(T), mine = items.filter((it) => !it.fyi), rest = items.filter((it) => it.fyi);
     const List = (l) => <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
       {l.map((it) => (
-        <div key={it.k} data-matter={it.k} style={{ background: T.panel2, border: "1px solid " + SC[it.sev] + "55", borderLeft: "4px solid " + SC[it.sev], borderRadius: 10 }} className="p-3 sl-board-card">
+        <div key={it.k} data-matter={it.k} style={{ background: T.panel2, border: "1px solid " + SC[it.sev] + "55", borderLeft: "4px solid " + SC[it.sev], borderRadius: "var(--rad, 10px)" }} className="p-3 sl-board-card">
           <button onClick={() => goTo(it.go)} className="w-full text-left">
             <div className="flex items-center gap-2"><span className="sl-live" style={{ width: 8, height: 8, borderRadius: 99, background: SC[it.sev], flexShrink: 0 }} /><span style={{ color: readable(SC[it.sev]), fontSize: 12, fontWeight: 800 }}>{it.title}</span></div>
             {it.lines.map((l2, i) => <div key={i} style={{ color: T.soft, fontSize: 14, marginTop: 3, lineHeight: 1.45 }}>{l2}</div>)}
@@ -187,7 +188,7 @@ export function bountyModal(game) {
         <Lbl>Open Bounties</Lbl>
         {c.bounties.length === 0 && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">Nobody is on the board this year.</div>}
         {c.bounties.map((b, i) => (
-          <Row key={i} art={<Mug c={c} n={b.name} h={{ rogue: 1, age: b.age, g: b.g, vid: b.vid }} size={48} />} label={b.name + ", " + b.rank + "-rank"} sub={(b.why || "Once of " + b.from + ".") + (b.who ? " You know each other." : "") + " Strength " + grade(b.lvl) + "."}
+          <Row key={i} art={<Mug c={c} n={b.name} h={{ rogue: 1, age: b.age, g: b.g, vid: b.vid }} size={48} />} label={b.name + (b.by ? ", " + b.by : "") + ", " + b.rank + "-rank"} sub={(b.by ? b.byWhy.replace(/^./, (q) => q.toUpperCase()) + ". " : "") + (b.why || "Once of " + b.from + ".") + (b.who ? " You know each other." : "") + " Strength " + grade(b.lvl) + "."}
             right={money(b.pay)} onClick={() => huntBounty(i)} tone={b.lvl > pw + 15 ? T.blood + "55" : null} />
         ))}
         {org && (
@@ -237,7 +238,7 @@ export function canonmissionModal(game) {
             </div>
           )}
         </div>
-        <button onClick={canonBeat} style={{ background: m.rank === "S" ? T.blood : T.gold, color: ON(), borderRadius: 12 }} className="sl-ab w-full py-3 font-bold">
+        <button onClick={canonBeat} style={{ background: m.rank === "S" ? T.blood : T.gold, color: ON(), borderRadius: "var(--rad, 12px)" }} className="sl-ab w-full py-3 font-bold">
           {last ? "Finish it" : "Move on it"}
         </button>
         <button onClick={() => { commit((c2) => { c2.canonRun = null; }); setModal(null); }} style={{ color: T.dim }} className="w-full text-xs mt-2 py-2">Pull out. The mission stays open</button>
@@ -274,7 +275,7 @@ export function patrolModal(game) {
             <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>
               {patrolSum(p)}{c.patrols > 1 ? " It was your patrol number " + c.patrols + "." : ""}
             </div>
-            <button onClick={close} style={{ background: accent, color: ON(), borderRadius: 8 }} className="w-full py-2.5 mt-3 font-bold text-sm">Close</button>
+            <button onClick={close} style={{ background: accent, color: ON(), borderRadius: "var(--rad, 8px)" }} className="w-full py-2.5 mt-3 font-bold text-sm">Close</button>
           </div>
         )}
         {p.log.length > 0 && <Lbl>So Far</Lbl>}
@@ -370,13 +371,13 @@ export function strikeModal(game) {
         {tab === "village" && (
           <>
             <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mb-2">
-              There are two ways. You can take the village: then you have to beat the guards, their best fighters and the Kage, and need power A. Yours is {grade(pw)}. Or you attack once and leave.
+              There are two ways. You can take the village: then you have to beat the guards, their best fighters and the Kage, and your Power has to be {lacks(70, pw)}. Or you attack once and leave.
             </div>
             {c.raid && <Row label={"Continue the assault on " + vName2(c.raid.vid)} sub={"Stage " + (c.raid.stage + 1) + " of 3"} right="Fight" onClick={() => setModal("raid")} tone={T.blood} />}
             {VILLAGES.filter((v) => there(c, v.id) && c.kages[v.id] && !c.destroyed.includes(v.name)).map((v) => (
               <Row key={v.id} label={"March on " + v.name}
                 sub={ledBy(c, v) + (v.id === c.village ? " (your old village)" : "")}
-                right={pw < 70 ? "Needs power A" : "Invade"} onClick={() => startRaid(v.id)} disabled={!!c.raid || pw < 70} tone={T.blood} />
+                right={pw < 70 ? "Not strong enough" : "Invade"} onClick={() => startRaid(v.id)} disabled={!!c.raid || pw < 70} tone={T.blood} />
             ))}
             <Annexed c={c} />
             {!VILLAGES.some((v) => villageExists(c, v.id)) && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-2">There are no hidden villages yet. There are only clans.</div>}
@@ -407,7 +408,7 @@ export function hitModal(game) {
             <h2 className="text-lg font-bold">{s.n}</h2>
             <div style={{ color: T.dim, fontSize: 12 }} className="mb-2">{s.t} {"·"} Lvl {stageLvl(s)}</div>
             <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-4">{edge}</p>
-            <button onClick={hitFight} disabled={c.actions < 1} style={{ background: c.actions < 1 ? T.panel2 : T.blood, color: c.actions < 1 ? T.dim : ON(), borderRadius: 8 }} className="w-full py-3 font-bold">Fight</button>
+            <button onClick={hitFight} disabled={c.actions < 1} style={{ background: c.actions < 1 ? T.panel2 : T.blood, color: c.actions < 1 ? T.dim : ON(), borderRadius: "var(--rad, 8px)" }} className="w-full py-3 font-bold">Fight</button>
             {c.actions < 1 && <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mt-2">You have no actions left this year. You can still do it next year, and after that you lose the trail.</div>}
             <button onClick={() => { commit((c2, L) => { if (c2.hit) P(L, "You called it off. " + c2.hit.tgt + " does not know that you were there.", "n"); c2.hit = null; }); setModal(null); }} style={{ color: T.dim }} className="w-full text-xs mt-2 py-2">Call it off</button>
           </div>
@@ -420,7 +421,7 @@ export function hitModal(game) {
                 ? ((H.beat || []).length > 1 ? joinList(H.beat) + " are down." : (H.beat || [H.tgt])[0] + " is down.") + (H.paid ? " +" + money(H.paid) + "." : "") + " It will be in the Bingo Book tomorrow."
                 : ((H.beat || []).length ? "You got through " + joinList(H.beat) + " and no further. " : "") + H.tgt + " got away, and knows your face now."}
             </p>
-            <button onClick={close} style={{ background: T.blood, color: ON(), borderRadius: 8 }} className="w-full py-3 font-bold">Close</button>
+            <button onClick={close} style={{ background: T.blood, color: ON(), borderRadius: "var(--rad, 8px)" }} className="w-full py-3 font-bold">Close</button>
           </div>
         )}
       </Modal>
@@ -438,7 +439,7 @@ export function raidModal(game) {
         <div className="flex gap-2 mb-3">{[0, 1, 2].map((i) => <span key={i} style={{ flex: 1, height: 5, borderRadius: 99, background: i < c.raid.stage ? T.blood : T.line }} />)}</div>
         <h2 className="text-lg font-bold mb-1">{st.n}</h2>
         <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-4">{st.d}</p>
-        <button onClick={() => { setModal(null); raidFight(); }} style={{ background: T.blood, color: ON(), borderRadius: 8 }} className="w-full py-3 font-bold">Push forward</button>
+        <button onClick={() => { setModal(null); raidFight(); }} style={{ background: T.blood, color: ON(), borderRadius: "var(--rad, 8px)" }} className="w-full py-3 font-bold">Push forward</button>
         <button onClick={() => { commit((c) => { c.raid = null; }); setModal(null); }} style={{ color: T.dim }} className="w-full text-xs mt-2 py-2">Call off the assault</button>
       </Modal>
     );

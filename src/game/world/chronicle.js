@@ -18,9 +18,7 @@ import { landOf } from "./lands.js";
 import { ORDINALS } from "./village.js";
 import { P, cl, pick, power, roll, rr } from "../core/helpers.js";
 import { bookName } from "../powers/arts.js";
-
-
-
+import { lordOf } from "../core/leads.js";
 /* ============================ THE CHRONICLE ============================
    Every system in the game already wrote history somewhere: the Times, the
    Histories, the Records, the Book of Precedent, the Record of the Arbiter.
@@ -487,7 +485,7 @@ export function studentLifeTick(c, L) {
 export const CRISIS_BACKERS = { council: "the council", daimyo: "the daimyo", clans: "most of the clans", people: "the people in the streets" };
 
 export function crisisStart(c, vid, why) {
-  if (!vid || !villageExists(c, vid)) return;
+  if (!vid || !villageExists(c, vid) || lordOf(c, vid)) return; /* whoever rules the country is asked for the signature instead (systems/officeDays.js) */
   const ln = c.line && c.line[vid]; if (!ln || !ln.current || ln.current.player || ln.annexedYear) return;
   if ((c.crises || []).some((k) => k.vid === vid && !k.done)) return;
   const named = !!ln.current.id;

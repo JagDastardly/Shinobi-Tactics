@@ -4,6 +4,7 @@
      d(c, x)             the question, told with what has happened
      o                   three answers. t: what it is, s: what somebody wants who is for it, v: the values that speak for it, tag: how it feels to different temperaments,
                          ph: what it says about you (core/outlook.js), fx: creeds that it changes, after(c, L, x, kage): what else comes of it */
+import { spouseWord } from "../core/text.js";
 import "./minds.js"; /* load order: keep this line first */
 import { BEASTS, CLANS, tailed } from "../data/villages.js";
 import { NAMED, freshName } from "../data/shinobi.js";
@@ -22,7 +23,7 @@ import { atWarWith, landOf } from "./lands.js";
 import { vName2 } from "./incidents.js";
 import { villageExists } from "./kagelines.js";
 import { joinList, liveFoes } from "../war/greatwars.js";
-
+import { lordOf } from "../core/leads.js";
 const foesOf = (c, vid) => [...new Set(atWarWith(c, vid).concat(c.war && vid === c.village ? liveFoes(c.war).filter((f) => f.kind === "village").map((f) => f.key) : []))].filter((v) => villageExists(c, v));
 const lastWar = (c, vid, a, b) => (AG(c).vets || []).filter((x) => x.vid === vid && c.year - x.y >= a && c.year - x.y <= b).sort((x, y) => y.y - x.y)[0] || null;
 const thousand = (n) => (Math.max(1, Math.round(n)) * 1000).toLocaleString("en-US");
@@ -30,7 +31,7 @@ const child = (c, clan) => freshName(c, clan || null);
 
 export const HARD_QS = {
   execution: { t: "The daimyo wants an execution", short: "the prisoner", inst: "prison",
-    when: (c, vid) => { const p = (c.prisoners || []).find((x) => !x.done && x.vid && x.vid !== vid); if (p) return { n: p.name, v2: p.vid, i: (c.prisoners || []).indexOf(p), mine: p.by === c.name }; const f = foesOf(c, vid)[0]; return f ? { n: freshName(c), v2: f } : null; },
+    when: (c, vid) => { if (lordOf(c, vid)) return null; const p = (c.prisoners || []).find((x) => !x.done && x.vid && x.vid !== vid); if (p) return { n: p.name, v2: p.vid, i: (c.prisoners || []).indexOf(p), mine: p.by === c.name }; const f = foesOf(c, vid)[0]; return f ? { n: freshName(c), v2: f } : null; },
     d: (c, x) => "The daimyo of the " + landOf(x.vid) + " demands that " + x.n + ", a captured Jonin of " + vName2(x.v2) + ", is executed in public. " + vName2(x.v2) + " is supposed to hear of it." + (x.mine ? " It was you who took " + x.n + " alive." : ""),
     o: [
       { t: "Execute the prisoner in public", s: "wants the execution", v: { duty: 2, tradition: 1, revenge: 3, power: 2 }, tag: "hard", ph: { mercy: -12, order: 8 }, fx: [["prison", 0], ["court", 0]], after: (c, L, x) => { fate(c, x, "executed"); scarAdd(c, x.vid, x.v2, 14, "the execution of " + x.n); } },
@@ -115,7 +116,7 @@ export function voiceStance(c, voice, q, all) {
   return { opt: best, why: "cares about " + joinList(hit.length ? hit : voice.v) + ", " + (TEMPER_LINE[voice.tm] || "") };
 }
 /* people whom you know and who have a say: the teacher, the squad, others of your year */
-const yours = (c) => [[c.sensei, "your teacher"], [c.spouse, "your " + (c.spouse && c.spouse.gender === "m" ? "husband" : "wife")]].concat((c.team || []).map((t) => [t, "from your squad"]), ((c.peers || {}).p || []).map((t) => [t, "from your year"])).filter(([p]) => p && p.name && p.alive !== false && !p.rogue && !p.dead && p.temper && (p.rank === undefined || p.rank >= 3 || p === c.sensei) && (p.age === undefined || p.age >= 17));
+const yours = (c) => [[c.sensei, "your teacher"], [c.spouse, "your " + spouseWord(c)]].concat((c.team || []).map((t) => [t, "from your squad"]), ((c.peers || {}).p || []).map((t) => [t, "from your year"])).filter(([p]) => p && p.name && p.alive !== false && !p.rogue && !p.dead && p.temper && (p.rank === undefined || p.rank >= 3 || p === c.sensei) && (p.age === undefined || p.age >= 17));
 
 export function hardQStart(c) {
   const A = AG(c), vid = c.village, open = Object.keys(HARD_QS).filter((k) => !(A.askedQ || []).slice(-4).includes(k)).map((k) => [k, HARD_QS[k].when(c, vid)]).filter((x) => x[1]); if (!open.length) return false;

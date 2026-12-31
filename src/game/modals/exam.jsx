@@ -6,7 +6,7 @@ import { EXAM_SCENES } from "../data/examScenes.js";
 import { answer, canPrepare, enterRing, goOn, judgesOf, likes, partNow, prepareExam } from "../systems/chuninExam.js";
 import { ROUND, chuninFight, closeChunin, mercy, opponent } from "../systems/exams.js";
 import { ON, glass } from "../ui/art.jsx";
-import { Row } from "../ui/pieces.jsx";
+import { Row, ToTop } from "../ui/pieces.jsx";
 import { SceneView } from "../ui/sceneView.jsx";
 import { firstName } from "../core/text.js";
 
@@ -43,10 +43,11 @@ export function examModal(game) {
     <H>{r.up ? "You Are Promoted" : "Not This Year"}</H><Txt>{r.yes} of {r.reports.length} reports speak for you, and {r.need} are needed.{E.champ === c.name ? " You also won the matches." : E.champ ? " " + E.champ + " won the matches." + (r.up ? " Whoever becomes a Chunin does not have to win them. The judges look at everything that you did." : "") : ""}</Txt>
     <ul className="ex-r">{r.reports.map((j, k) => <li key={k} style={{ borderLeft: "4px solid " + (j.yes ? T.good : T.line), background: T.panel, color: T.text }}><b>{j.kind === "home" ? "Your own village" : j.kind === "client" ? "The clients" : j.from}</b><span style={{ color: T.soft }}>{j.t}</span><em style={{ color: j.yes ? T.good : T.dim }}>{j.yes ? "For you" : "Not yet"}</em></li>)}</ul>
     {E.line && E.line.length > 0 && <Bracket E={E} me={c.name} />}{!r.up && <Txt>You can try again next year. The parts will be different, and you know more about the judges now: they write about {[...new Set(r.reports.filter((j) => !j.yes).map((j) => j.looks))].slice(0, 2).join(", and about ")}.</Txt>}
-    <button onClick={act((z, L) => { const ok = closeChunin(z, L); finishExam(z, L, "chunin", ok ? 3 : 0, 3); })} style={{ background: accent, color: ON(), borderRadius: 10 }} className="w-full py-3 font-bold">{r.up ? "Take the vest" : "Go home"}</button></>; }
+    <button onClick={act((z, L) => { const ok = closeChunin(z, L); finishExam(z, L, "chunin", ok ? 3 : 0, 3); })} style={{ background: accent, color: ON(), borderRadius: "var(--rad, 10px)" }} className="w-full py-3 font-bold">{r.up ? "Take the vest" : "Go home"}</button></>; }
   const at = E.stage === "brief" ? -1 : ["part", "told"].includes(E.stage) ? i : 3;
   return <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 cx-root" style={{ background: T.bg + "f2" }}>
     <div role="dialog" aria-modal="true" aria-label="The Chunin Exams" data-exam={E.stage} style={{ ...glass(accent), maxWidth: 920, width: "100%", maxHeight: "96dvh", overflowY: "auto", background: "linear-gradient(170deg," + T.panel2 + "," + T.ink + ")" }} className="p-5 sl-rise">
+      <ToTop at={E.stage + E.ans.length} />
       <div className="cx-parts">{NAMES.map((n, k) => <span key={n} aria-current={k === at ? "step" : undefined} style={{ color: k === at ? T.text : T.dim, borderTop: "3px solid " + (k < at ? accent : k === at ? accent + "aa" : T.line) }}>{k + 1}. {n}</span>)}</div>
       {E.stage !== "result" && pic}{E.stage !== "result" && judges}
       {E.stage !== "told" && (E.last || []).map((l, k) => <p key={k} style={{ fontFamily: SERIF, fontSize: 15.5, lineHeight: 1.5, color: l.k === "b" ? T.bad : l.k === "e" ? T.epic : l.k === "g" ? T.good : T.text, borderLeft: "2px solid " + T.line, paddingLeft: 12 }} className="mb-3">{l.txt}</p>)}

@@ -1,6 +1,7 @@
 /* Things cut from paper that more than one picture has in it: lanterns, houses, towers, pines, and a cliff with faces */
 import { drawLook, headOf, heightOf } from "./figures.js";
 import { dk, limb, lt, oval, smooth } from "./paper.js";
+import { NO_GEAR } from "../data/accessories.js";
 
 export const boxy = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 export const wood = "#6e4630";
@@ -24,7 +25,7 @@ function inStone(L0, px, col) {
 }
 /* the plain sort of face that can be cut out of a hill: nothing worn on it */
 const TIED = ["none", "nape", "bob", "flick", "shoulder", "long", "buns", "knot", "braid", "sprout"];
-const bareHead = (L) => ({ ...L, hat: "none", mask: "none", glasses: "none", neck: "none", coat: "none", carry: "none", eyeKind: null, kid: 0, hairM: "none", hairB: TIED.includes(L.hairB) ? L.hairB : "nape", mouth: ["frown", "small", "smile"].includes(L.mouth) ? L.mouth : "flat", eyes: ["narrow", "sharp", "tired", "droop", "fierce"].includes(L.eyes) ? L.eyes : "open", brow: L.brow === "none" ? "plain" : L.brow, mark: "none" });
+const bareHead = (L) => ({ ...L, hat: "none", mask: "none", glasses: "none", neck: "none", coat: "none", ...NO_GEAR, eyeKind: null, kid: 0, hairM: "none", hairB: TIED.includes(L.hairB) ? L.hairB : "nape", mouth: ["frown", "small", "smile"].includes(L.mouth) ? L.mouth : "flat", eyes: ["narrow", "sharp", "tired", "droop", "fierce"].includes(L.eyes) ? L.eyes : "open", brow: L.brow === "none" ? "plain" : L.brow, mark: "none" });
 /* x0 to x1, from top down to foot. r: half the width of a face */
 export function cliff(C, g, x0, x1, top, foot, r, looks, col, grass) {
   const w = x1 - x0, k = looks.length, slope = r * 0.5; C.cut(smooth([[x0 - slope * 1.6, foot, 1], [x0 - slope * 0.9, top + (foot - top) * 0.5], [x0 - slope * 0.35, top + r * 0.2, 1], [x0 + w * 0.22, top - r * 0.12], [x0 + w * 0.5, top + r * 0.12], [x0 + w * 0.8, top - r * 0.16], [x1, top + r * 0.12, 1], [x1, foot, 1]]), col);

@@ -22,7 +22,7 @@ export const moreOf = (g, seed) => g.x || (g.x = founderMore({}, "late:" + seed,
 const pair = (a, b, seed, trained) => { const g = cross(a, b, seed); g.x = crossMore(moreOf(a, seed + "a"), moreOf(b, seed + "b"), seed, trained); return g; };
 const parentsOf = (g, seed) => { const l = before0(g, seed), x = parentsMore(moreOf(g, seed), seed); return l.map((p, i) => ({ ...p, x: x[i] })); };
 /* somebody from genes, in the style of this life. A beard comes from the genes as well */
-const lookFrom = (c, g, name, o, like) => { const l = from0(g, name, o, like); if (!c || !(c.art >= 2)) return l; const m = expressMore(moreOf(g, name), name), age = (o || {}).years || 30, base = wearMore(l, m, l.skin, name); return drawn(base, { gender: (o || {}).gender === "f" ? "f" : "m", name, age, land: (c.cult || {}).vid, art: c.art, grow: m.grow, gray: m.gray, tx: express(g, name).tx }); };
+const lookFrom = (c, g, name, o, like) => { const l = from0(g, name, o, like); if (!c || !(c.art >= 2)) return l; const m = expressMore(moreOf(g, name), name), age = (o || {}).years || 30, base = wearMore(l, { ...m, art: c.art }, l.skin, name); return drawn(base, { gender: (o || {}).gender === "f" ? "f" : "m", name, age, land: (c.cult || {}).vid, art: c.art, grow: m.grow, gray: m.gray, tx: express(g, name).tx }); };
 const ownEyes = (c) => (c.myClan && c.myClan.kg && c.myClan.kg.kind === "dojutsu" ? c.myClan.kg.name : 0), landOf = (c) => (c.cult || {}).vid;
 export const clanBlood = (n) => (CLANS.find((x) => x.n === n) || {}).kg || null;
 const F = (n) => firstName(n || ""), tag = (c) => c.name + (c.birthYear || 0);
@@ -105,6 +105,7 @@ export function settleKin(c) {
   if (!Array.isArray(c.kinW)) c.kinW = all().filter((w) => w.gen !== "law").map((w) => written(c, w));
   if (c.kinAsk) { const q = c.kinAsk; delete c.kinAsk; c.kinW = c.kinW.concat(all().filter((w) => w.gen !== "law" && q.includes(w.side) && !c.kinW.some((x) => x.name === w.name)).map((w) => written(c, w))); }
   if (s && !c.kinW.some((w) => w.law === s)) c.kinW = c.kinW.concat(all().filter((w) => w.gen === "law").map((w) => written(c, w)));
+  /* somebody on the lists of a village who has the name of one of them has moved away, so that nobody is two people */ if (c.roll && c.kinW.length !== c.kinN) { c.kinN = c.kinW.length; const has = new Set(c.kinW.map((w) => w.name)); Object.keys(c.roll).forEach((v) => { if (Array.isArray(c.roll[v]) && c.roll[v].some((x) => x && has.has(x.name))) c.roll[v] = c.roll[v].filter((x) => !x || !has.has(x.name)); }); }
 }
 export function wider(c) {
   if (!c || !c.name) return []; if (!Array.isArray(c.kinW)) return invent(c); const s = (c.spouse || {}).name;

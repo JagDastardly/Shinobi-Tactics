@@ -62,6 +62,8 @@ const BY_CTX = { clanwar: ["compound"], proving: ["yard"], chunin: ["arena"], ex
 /* these belong to one place */
 const FIXED = ["proving", "chunin", "exam", "coup", "summit", "waykage", "waytop"];
 export const BY_LAND = { suna: "desert", kiri: "harbor", iwa: "canyon", kumo: "canyon", konoha: "forest", ame: "marsh", kusa: "marsh", yuki: "snow" };
+/* where clans fought each other before there were villages */
+const OPEN = { suna: ["desert", "canyon"], kiri: ["ford", "marsh"], iwa: ["canyon"], kumo: ["canyon", "snow"], ame: ["marsh", "ford"], kusa: ["marsh", "ford"], yuki: ["snow"], uzu: ["ford", "marsh"] };
 /* a Tailed Beast is met where it suits the beast: sand for Shukaku, water for the ones that live in it */
 const BY_BEAST = { 1: "drylake", 2: "wasted", 3: "dam", 4: "wasted", 5: "wasted", 6: "dam", 7: "fallen", 8: "dam", 9: "fallen" };
 /* 1 small, 2 as it always was, 3 between, 4 for whole squads, 5 for Tailed Beasts, armies and the most difficult missions */
@@ -76,8 +78,11 @@ const SIZES = {
 };
 const ARMY = ["war", "field", "warfront"];
 /* goal: what has to be done there. Getting to the far edge of a small field would be no work at all */
+/* a hunt ends in the open, in the country that its last picture shows (systems/hunt.js gives the country as ctx.wild) */
+const HUNTED = { konoha: ["forest", "shrine", "valley", "bamboo", "mill"], suna: ["desert", "desert", "canyon"], kiri: ["harbor", "ferry", "marsh", "ford"], kumo: ["canyon", "gorge", "snow"], iwa: ["canyon", "gorge", "mine"], ame: ["marsh", "ford"], taki: ["ford", "mill", "valley"], kusa: ["bamboo", "marsh"], yu: ["shrine", "temple", "orchard"], oto: ["marsh", "graves", "ruins"], yuki: ["snow", "lake"], uzu: ["ford", "ferry", "ruins"] };
 export function mapFor(ctx, foeKey, vid, mates, goal) {
   const n = mates || 0, any = (l) => l[Math.floor(Math.random() * l.length)];
+  if (ctx.wild && HUNTED[ctx.wild]) { const l = HUNTED[ctx.wild].map(mapById), big = l.filter((m) => (n >= 2 ? sizeOf(m) >= 2 : sizeOf(m) <= 4)); return any(big.length ? big : l); }
   if (!FIXED.includes(ctx.type)) {
     if (ctx.beastId && BY_BEAST[ctx.beastId]) return mapById(BY_BEAST[ctx.beastId]);
     if (foeKey === "beastRaw") return any(fitting(5, {}, foeKey));
@@ -86,8 +91,8 @@ export function mapFor(ctx, foeKey, vid, mates, goal) {
       for (const k of Object.keys(by)) { r -= by[k]; if (r < 0) { const own = fitting(+k, ctx, foeKey); if (own.length) return any(own); if (n >= 2) { const l = fitting(4, ctx, foeKey); if (l.length) return any(l); } break; } }
     }
   }
-  /* the last exam of the Academy is held in its own yard. Ten thousand people come to the Chunin Exams, and not to this */
-  if (ctx.type === "exam" && ctx.quest && ctx.quest.kind === "academy") return mapById("yard");
+  /* the last exam of the Academy is held in its own yard. Ten thousand people come to the Chunin Exams, and not to this. Before there were Academies it was a real battle, in the open country */
+  if (ctx.trial === "yard") return mapById("yard"); if (ctx.trial) return mapById(any(OPEN[vid] || ["forest", "ford"]));
   const list = (BY_CTX[ctx.type] || BY_FOE[foeKey] || ["forest", "bridge", "street", "canyon", "marsh", "shrine", "harbor", "bamboo", "ford", "graves", "festival", "gate"]).slice();
   if (!BY_CTX[ctx.type] && BY_LAND[vid]) list.push(BY_LAND[vid]);
   return mapById(any(list));

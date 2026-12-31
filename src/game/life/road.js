@@ -6,13 +6,13 @@ import { greatWarAt, villageExists } from "../world/kagelines.js";
 import { vName2 } from "../world/incidents.js";
 import { P, cl, money, pick, power, roll, rr } from "../core/helpers.js";
 import { townOf } from "../core/facts.js";
+import { roadAt, roadTowns } from "../core/where.js";
 import { firstName } from "../core/text.js";
 import { isWoman } from "../data/looks.js";
 
 /* ---------- The Road: a missing-nin's life, and the way back ----------
    One place for everything a missing-nin does, the people left behind, and three ways home
    that move with what you do. Every number on the screen is one of these. */
-export const ROAD_TOWNS = ["Tanzaku Town", "Otafuku Gai", "Shukuba Town", "the harbor at Degarashi"];
 
 export const ROAD_FAVORS = 5;
 
@@ -27,9 +27,9 @@ export function roadOf(c) {
 export const roadHome = (c) => (c.v13m && c.v13m.vid) || c.village;
 
 /* the towns that know your face now, worst first, and the one you still work out of */
-export const roadClosed = (c) => ROAD_TOWNS.slice(0, (c.infamy || 0) >= 75 ? 3 : (c.infamy || 0) >= 50 ? 2 : (c.infamy || 0) >= 25 ? 1 : 0);
+export const roadClosed = (c) => roadTowns(c).map((q) => q[1]).slice(0, roadTowns(c).indexOf(roadAt(c)));
 
-export const roadTown = (c) => ROAD_TOWNS[roadClosed(c).length];
+export const roadTown = (c) => roadAt(c)[1];
 
 /* the debt is your bounty. What you pay is taken off it, so the whole of it is what you have paid and what is still left. cut: paid since 23, before that the bounty stayed as it was */
 export const roadOwed = (c) => { const R = c.road || {}; return Math.max(100000, R.cut ? (c.bounty || 0) + (R.paid || 0) : Math.round((c.bounty || 0) / 1000) * 1000); };

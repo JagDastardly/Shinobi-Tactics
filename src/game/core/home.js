@@ -32,9 +32,9 @@ setCulture((name, o, at) => {
 
 setStyle((l, o, was) => ((was === undefined ? art : was) >= 2 && !l.fin ? drawn(l, { gender: (o.gender || (isWoman(o.name) ? "f" : "m")) === "f" ? "f" : "m", name: o.name, age: o.age || (o.rank >= 3 ? 36 : 25), land: o.vid || o.land || vid, art: was === undefined ? art : was }) : l));
 /* somebody new for the creation screen and the button for a random look */
-export const freshLook = (seed, o) => drawn(cultureLook(seed, { vid: DRESS[o.vid] ? o.vid : "konoha", clan: o.clan, gender: o.gender, rank: o.rank, art: 3 }), { gender: o.gender, name: seed, age: o.age || 25, land: o.vid, art: 3 });
+export const freshLook = (seed, o) => drawn(cultureLook(seed, { vid: DRESS[o.vid] ? o.vid : "konoha", clan: o.clan, gender: o.gender, rank: o.rank, art: 4 }), { gender: o.gender, name: seed, age: o.age || 25, land: o.vid, art: 4 });
 /* a face that was made for another family: the blood of an animal goes, or comes, and everything else that somebody has chosen stays */
-export function fitBlood(look, o) { const like = freshLook(o.name || "you", o), l = look.beast || look.folk || look.toad ? asHuman(look) : look; return like.beast ? wearMore(l, { beast: like.beast }, l.skin, o.name || "you") : l; }
+export function fitBlood(look, o) { const like = freshLook(o.name || "you", o), l = look.beast || look.folk || look.toad ? asHuman(look) : look; return like.beast ? wearMore(l, { art: o.art || 4, beast: like.beast }, l.skin, o.name || "you") : l; }
 /* the style of a whole life. Only the lines of a face that is written down change, never the face */
 export function setArt(c, n) {
   const f = n >= 2 ? lines : (l) => plainLines(l), on = (p, g) => { if (p && p.look) p.look = f(p.look, g || p.gender || p.g || (isWoman(p.name) ? "f" : "m")); }; if (!c.look) c.look = lookFor({ ...c, art: 1 }); c.look = f(c.look, c.gender); c.art = n;

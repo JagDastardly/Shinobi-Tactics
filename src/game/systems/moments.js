@@ -260,14 +260,14 @@ moments({
       { t: "Let your student lead from now on", lean: { wait: 1, kind: 1 }, e: (c, L, s, p) => { stand(c, 7); P(L, F(p) + " leads the squad now, and still asks you for advice. Your standing has improved.", "g"); } },
     ] },
   crowd: { head: "AT THE GATE", n: 3, w: (c) => ((c.standing || 0) >= 74 && c.rank >= 3 && !c.rogue && c.jutsu.length ? { j: pick(c.jutsu.slice(-6)) } : null),
-    t: "Children are waiting for you at the gate", d: (c, s) => "They know when you come back, because one of them has a brother in the guard house. The smallest one tries to show you " + s.j + ". Nothing happens, except that the child falls over.",
+    t: "Children are waiting for you at the gate", d: (c, s) => "They know when you come back, because one of them has a brother in the guard house. The smallest one tries to copy your " + s.j + ". Nothing happens, except that the child falls over.",
     a: [
       { t: "Show them how one stands properly", lean: { kind: 1, wait: 1 }, e: (c, L) => { stand(c, 4); c.health = cl(c.health + 3); P(L, "You practiced with them the whole afternoon. They have told everybody about it, and your standing has improved.", "g"); } },
       { t: "Wave and go home", e: (c, L) => { c.health = cl(c.health + 2); P(L, "You waved to them, and went home to rest.", "n"); } },
       { t: "Tell them how often it went wrong for you", lean: { trust: 1 }, e: (c, L, s) => { stand(c, 2); P(L, "You told them how often it had gone wrong for you. They liked that, and will go on practicing.", "e"); } },
     ] },
   record: { head: "THE END OF A LONG ROAD", kage: false, n: 9, w: (c) => (c.age >= 62 && (c.facts || []).length >= 12 ? { n: Math.floor(c.missions || 0), dead: seen(c, "death").length } : null),
-    t: "There is time now", d: (c, s) => "You are " + c.age + ", and since last year nobody has sent you on a mission. You have been on " + s.n + " of them" + (s.dead ? ", and to " + (s.dead === 1 ? "one funeral" : num(s.dead) + " funerals") : "") + ". What would you like to do with the time that you have now?",
+    t: "There is time now", d: (c, s) => "You are " + c.age + ", and since last year nobody has sent you on a mission. " + (s.n > 1 || s.dead ? "You have been " + (s.n > 1 ? "on " + s.n + " of them" + (s.dead ? ", and " : "") : "") + (s.dead ? "to " + (s.dead === 1 ? "one funeral" : num(s.dead) + " funerals") : "") + ". " : "") + "What would you like to do with the time that you have now?",
     a: [
       { t: "Write it all down", lean: { wait: 1 }, e: (c, L, s) => { addTitle(c, "Wrote the record"); stand(c, 6); S(c, "int", 3); P(L, "You have written down your life, in three books. The archive keeps one of them, and your standing has improved.", "e"); } },
       { t: "Teach whoever wants to learn", lean: { kind: 1 }, e: (c, L) => { stand(c, 6); P(L, "You teach every Tuesday now. Two people came at first, and then eleven. Your standing has improved.", "g"); } },

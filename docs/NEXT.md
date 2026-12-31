@@ -8,8 +8,10 @@ Rules for what belongs in the game are in [PHILOSOPHY.md](PHILOSOPHY.md).
 | Launcher, and 20.1 (released) | A program for Windows that starts the game, keeps lives as files and finds updates. Everything as one file. One more action a year for people |
 | 21. Clans and Cultures (released) | Every village has its own culture and can change. Trees for every clan, skill, release and profession, eight ways of teaching children, contracts with two sides, events on the road that have a cause, discoveries, enemies with a plan, larger battlefields |
 | 22. Earning Your Place (22.0 released, see [V22.md](V22.md)) | In three parts. 22.0 The team: your Jonin takes the team on missions, evenings on the road, Chunin Exams that differ by host, century and examiner, the first commands and reports of a Chunin. 22.1 The house: money with a use at every age, a treasury for every village, building that takes years in place of a limit per life, the clan manor with rooms and furniture, changing the clan, clients, the market. 22.2 The work: promotion, Special Jonin, posts, squads for adults, the house of merchants |
-| 23. The Cleansed Meridians (23.0, see [V23.md](V23.md)) | Everything that exists works together: people who are there in their own time and can be switched off, rivals and enemies who remember, classmates with lives of their own, working on your own character, scenes that all have a cause, and one standard for the oldest pages and texts |
-| 24. What people stumble over | Everything that is unclear, feels like a dead end or does not fit together yet, from a stream in which somebody plays 23, and from reports. Nothing else |
+| 23. The Cleansed Meridians (23.0 and 23.1, see [V23.md](V23.md)) | Everything that exists works together: people who are there in their own time and can be switched off, rivals and enemies who remember, classmates with lives of their own, working on your own character, scenes that all have a cause, and one standard for the oldest pages and texts |
+| 24.0 Fresh Ink (released, see [V24.md](V24.md)) | How the game feels: a new look for large screens, techniques that do what their names say, hunts, stories for the rare powers, scenes and music |
+| 24.1 The Storyteller (next) | Somebody who decides what happens next, in several types that can be chosen, as in RimWorld. The groundwork is in 24.0. See below |
+| 24.x What people stumble over | Everything that is unclear, feels like a dead end or does not fit together yet, from a stream in which somebody plays 23, and from reports. Nothing else |
 | 25. The Hidden Village | Politics: the council as people, influence, laws and votes, becoming Kage and ruling, the treasury of a village, tribunal and prison, small factions, trees for villages. See below |
 | 26. The Five Great Nations | Treaties, what each nation wants, treaties that decide who comes to an exam, wars, the daimyo's court |
 | 27. A Meridian Cleansing | See the rule below |
@@ -44,7 +46,43 @@ Still open from 23:
 - An organization of your own does its work by itself. Sending somebody of it on a certain task, a house that can be seen, and quarrels with other groups over the same road belong to the work on small factions.
 - What an own clan can do in a fight is measured with `tools/ownclans.mjs`. Whatever is added to `data/powers.js` has to be measured there.
 
-## 24: what people stumble over
+## 24.1: The Storyteller
+
+What is there: every scene goes through one gate (`queueScene`), every kind of scene says what it is (`data/sceneTags.js`), the last forty scenes of a life are written down (`c.told`), and `pressure(c)` says how much a life has had to carry. `data/tellers.js` has five entries: nobody, one who raises the pressure until something breaks, one with long quiet years, one who leaves it to luck, and one who stays with the same people. `systems/storyteller.js` chooses once a year, and can say why. To try one: `localStorage.setItem("shinobiLife.dev", "teller")`, load the page again, and choose in the box at the lower left.
+
+What is missing:
+
+1. **A page on which one is chosen**, for a new life and for one that goes on, and texts for it. "Nobody" stays, and stays the usual one until the others are better.
+2. **More than scenes.** Wars, attacks, illnesses and what the village decides still happen by their own dice. A storyteller should be able to ask for one of them, or to hold it back.
+3. **Something that he can make himself.** The memories are the first scenes made entirely from parts (`systems/tales.js`). The same tool can put together a rumor, a visit or a threat from what has happened in this life.
+4. **Numbers from real lives.** `tests/storyteller.cjs` compares them over lives in which every question is answered. How they feel has to be played.
+
+## Weak spots found while 24.0 was checked
+
+Ranked by how much a player notices. Each of them has something in the game already that it can be connected with.
+
+1. **Being Kage is still mostly buttons that move a number.** Hosting an exam, assigning squads, pardoning somebody, buildings, and Defense and Morale change little that anybody can meet. The Chunin Exams, sieges, the school, and people who leave a village are there and could use all of it.
+2. **The council is decoration.** Its members have opinions that are shown once, and the twelve posts do not decide anything. This is the first thing for 25.
+3. **War is played on tables.** The war room and the great wars have about 140 KB of rules and hardly any people. The new scenes of battles, hunts and first battles stop at its door.
+4. **Border patrols and the duties of a rank** end in a sentence and a number. They have neither a face nor a consequence. The daimyo's seat has both now.
+5. **Only the Sharingan has awakenings with a reason of their own.** The Byakugan, a Rinnegan, a bloodline that shows for the first time, a tailed beast and Sage Mode have their scenes, but not yet several ways, memories, and people that they are about.
+6. **What happens at the moment somebody falls is only known on the field.** A duel, a war and a raid decide it afterward, the old way.
+7. **Enemies do not awaken anything.** Somebody whose brother you have killed in front of them stays the same person in that fight.
+8. **Nobody but the player learns to use their eyes against mist** or prepares for it. Whoever has fought you before could bring wind.
+9. **Leaving a village quietly, retirement, and serving the clan you were born into** have texts that promise more than happens.
+10. **The old look and the new one are two sets of pages** that both have to be kept alive. A decision is needed for how long.
+11. **Two scenes a year are often used up by the same few stories.** A long story of a teammate can take one of the two places for years if nobody answers it. The storyteller is the answer to that.
+12. **Only the nine people of your street are looked after like this.** The people at the court, in the council and at the tribunal have names and opinions, but no families and no past that anybody tells.
+
+## Ideas from the last review of 24.0
+
+- **A chance to help before somebody goes down.** When a teammate is about to fall, you get one move to reach them. What happens to them then follows from what you did.
+- **Orders for a whole group of Shadow Clones**, so that ten of them do not need ten turns of your attention.
+- **Rivals who remember how you fight.** The second time, they are prepared for what you did the first time.
+- **Who knows what.** A name in the Bingo Book should need somebody who has seen the deed.
+- **When your own child is born** there is only a line of text. `ui/newborn.js` can draw somebody who holds a newborn, in every pose and picture.
+
+## 24.x: what people stumble over
 
 After 23 somebody plays the game in front of others, and the maintainer watches. 24 is made of what is seen there, of what players write, and of nothing else: whatever is unclear, whatever feels like a dead end, and whatever does not fit together yet. The updates that are planned below keep their order.
 
@@ -175,7 +213,11 @@ Until then: every page is designed at 1240 points and wider, and checked at 390 
 
 - `core/lean.js`: the six leanings of temperaments and values. `core/examMaker.js` puts an exam together from `data/examParts.js` (twelve values, 36 parts, a rule and a judge each) and `data/examClans.js` (a post for every clan). It looks at what a village cares about today and knows no village by name, so changed and made villages work. New parts: `deal(text)`.
 - The spread by temperament is too wide (19 to 72 in 100 promoted if somebody answers like themselves). The preparation with the sensei has to bring it closer together.
-- `data/hunters.js` and `ui/hunterMask.js`: masks and three kinds of clothes for hunter-nin of twelve villages. They come with posts in 22.2. Only Kirigakure's are described in the source.
+- The hunter-nin are in the game since 24.0 (`systems/hunters.js`, `data/hunterWays.js`). What the ground is ready for, and what is still to come:
+  - **Villages of your own.** `hunt: { way, n, mk }` in a design says how their hunters work, what they are called and what their mask looks like. Next: a trick and a scene that are put together from parts, in place of one of the twelve.
+  - **Villages that are founded during a life** borrow the hunters of the village they come from. Next: founding a corps is a decision, with somebody of yours who leads it.
+  - **Clans.** `tables()` and `onVillage()` in `core/made.js` are the pattern: a table that has an entry for every village or clan, and a function that fills in what a new one lacks. A clan of your own could send people after its runaways in the same way, with its crest on the mask.
+  - **More for whoever wears the mask:** a partner, a target who turns out to be right, and an old hunter whose mask you take over.
 - `ui/sceneMaker.js`: large pictures from country, place, time, weather, things and people. `data/examScenes.js` has one line for every part of an exam. Since 23 decisions, missions and the end of a life use it as well (`data/decisionPics.js`, `data/missionPics.js`). The council and the war room come next. People, places and things can be exchanged freely.
 - Everything generated has a cause that is already in this life, and picture and text come from the same facts. Names of tabs, scenes and parts say what is behind them.
 - Faces: women and men take theirs from the same list today. Directions for new parts, eyes that show a dojutsu as a whole circle, twelve haircuts and colors for the Toad people are a prototype on another branch. Nothing is decided.

@@ -9,7 +9,8 @@ import { natMult, partsOf } from "../data/natures.js";
 import { ERA_ENEMY_TITLE } from "../world/kagelines.js";
 import { sensesOf } from "./senses.js";
 import { luckOf } from "../core/luck.js";
-import { cl, gearPerks, gearVal, maxCK, maxHP, randName } from "../core/helpers.js";
+import { foeGift, giftGp, giftOf } from "./clanGifts.js";
+import { cl, gearPerks, gearVal, maxCK, maxHP, power, randName } from "../core/helpers.js";
 import { FORMS } from "../battle/forms.js";
 import { armorLeft } from "./effects.js";
 import { STYLES, STYLE_BY_KEY, TRAITS_OF } from "../data/fighters.js";
@@ -33,15 +34,16 @@ export const SPEC_COMBAT = {
   wep:  { tai: 1.21, nin: 0.95, gen: 0.85, label: "weapons specialist", p: "Your first item each turn is free, and thrown tools do one and a half times the damage." },
 };
 
+const eyeNamed = (t) => (/rinnegan/i.test(t) ? "Rinnegan" : /byakugan|hyuga/i.test(t) ? "Byakugan" : /sharingan|uchiha/i.test(t) ? "Sharingan" : false);
 export function playerFighter(c) {
   const s = c.stats;
   const spec = SPEC_COMBAT[c.specialty] || { tai: 1, nin: 1, gen: 1 };
-  const VF = ask("villageFx", c) || {}, max = maxHP(c), ck = Math.round(maxCK(c) * (1 + Math.min(25, VF.ck || 0) / 100) * chakraFor(c)), gp = gearPerks(c), H = habitSet(c); Object.entries(H.gp).forEach(([k, v]) => { gp[k] = (gp[k] || 0) + v; });
+  const VF = ask("villageFx", c) || {}, max = maxHP(c), ck = Math.round(maxCK(c) * (1 + Math.min(25, VF.ck || 0) / 100) * chakraFor(c)), gp = gearPerks(c), H = habitSet(c); Object.entries(H.gp).forEach(([k, v]) => { gp[k] = (gp[k] || 0) + v; }); Object.entries(giftGp(c)).forEach(([k, v]) => { gp[k] = (gp[k] || 0) + v; });
   /* you bring the body you have. Hurt going in means less to spend */
   const hp = Math.max(1, Math.round(max * cl(0.52 + (c.health === undefined ? 100 : c.health) * 0.0055, 0.5, 1)));
-  const eye = !!(c.eye && c.eye.t);
+  /* a Sharingan that has not opened yet is no help */ const E = c.eye || {}, eye = !E.t ? false : E.rinnegan ? "Rinnegan" : E.t === "Sharingan" && E.lv === 0 && !E.mangekyo ? false : E.t;
   return {
-    side: "p", name: c.name, doujutsu: eye, hp, max, ck, ckMax: ck,
+    side: "p", name: c.name, doujutsu: eye, tomoe: E.mangekyo ? 3 : E.lv, hp, max, ck, ckMax: ck,
     atk: Math.round((s.tai * 0.85 + s.str * 0.5 + gearVal(c, "atk")) * (spec.tai || 1)),
     nin: Math.round((s.nin * 0.9 + s.cha * 0.35 + gearVal(c, "nin")) * (spec.nin || 1)),
     gen: Math.round((s.gen * 0.9 + s.int * 0.4 + gearVal(c, "gen")) * (spec.gen || 1)),
@@ -51,7 +53,7 @@ export function playerFighter(c) {
     read: Math.round(s.int * 0.55 + (c.specialty === "sen" ? 60 : 0) + gearVal(c, "read")), sen: sensesOf(c), luck: luckOf(c),
     poise: 0, poiseMax: Math.round(42 + s.con * 0.42 + c.rank * 3 + gearVal(c, "poise")), steady: 0,
     shield: Math.round((max * Math.min(12, VF.shield || 0)) / 100) + (c.specialty === "fuin" ? Math.round(max * 0.14) : 0) + (gp.ward ? Math.round(max * 0.08 * gp.ward) : 0),
-    gp, pas: H.on, fx: NOFX(), form: null, formLeft: 0, weak: 0, weaving: null, guard: false,
+    gp, pas: H.on, gift: (({ id, k } = giftOf(c) || {}) => (id ? { id, k } : null))(), gm: {}, rate: power(c), fx: NOFX(), form: null, formLeft: 0, weak: 0, weaving: null, guard: false,
     manual: c.perks.includes("manual"), range: "mid", momentum: 0,
     frail: c.myClan && c.clan === c.myClan.name && c.myClan.kg && c.myClan.kg.cost === "weak" ? c.myClan.kg.weakTo || "Lightning" : null, tender: tenderIn(c), steps: ask("stepsKnown", c) || [], puppetLv: ask("puppetLevel", c) || 0, boned: c.kg === "Shikotsumyaku", swift: VF.first || 0,
     /* from traits: stronger reactions, effects that last longer, or that do not last on you, and one more breath */
@@ -72,6 +74,18 @@ const STYLE_EXTRA = {
   illusionist: [["False Surroundings", 0.8, "gen", ["blind"]], ["Whispered Name", 0.85, "gen", ["fear"]]],
   tactician: [["Wire Snare", 0.7, "tai", ["pin"]], ["Feint", 0.85, "tai", ["snap", "mark"]]],
 };
+/* one technique that people of their release are known for, so that you meet the best ideas in somebody else's hands before you learn them (data/deeds.js says what each does).
+   [name, power, kind, from which level] */
+const KNOWN_FOR = {
+  Water: [["Water Style: Water Prison", 0.7, "nin", 34], ["Water Style: Hiding in Mist", 0, "buff", 34], ["Water Style: Water Dragon Bullet", 1.05, "nin", 50]],
+  Earth: [["Earth Style: Swamp of the Underworld", 0.7, "nin", 34], ["Earth Style: Hiding Like a Mole", 0, "buff", 34], ["Earth Style: Rolling Landslide", 0.95, "nin", 40], ["Earth Style: Golem", 0.8, "nin", 72]],
+  Fire: [["Ash Burst", 0.75, "nin", 34], ["Fire Style: Phoenix Flower", 0.9, "nin", 34], ["Fire Style: Dragon Flame Bomb", 1.05, "nin", 50]],
+  Wind: [["Wind Style: Great Sickle Weasel", 0.95, "nin", 34], ["Wind Style: Pulling Vortex", 0.8, "nin", 34], ["Wind Style: Great Breakthrough", 0.9, "nin", 40]],
+  Lightning: [["Lightning Style: Thunder Net", 0.75, "nin", 34], ["Lightning Style: Chain Current", 0.9, "nin", 34], ["Lightning Style: Shadow Clap", 0.8, "nin", 40]],
+  illusion: [["Demonic Illusion: Tree Binding Death", 0.75, "gen", 34], ["Bringer of Darkness", 0.7, "gen", 40], ["Temple of Nirvana", 0.6, "gen", 55]],
+  other: [["Chakra Threads", 0.7, "nin", 34], ["Poison Mist", 0.6, "nin", 34], ["Multi-Shadow Clone Jutsu", 0.6, "nin", 55]],
+};
+const knownFor = (key, tpl, style) => { if (tpl.named || BEYOND.includes(key) || tpl.beast || /beast|bear|wolf|boar|snake|ape|tiger|spider|puppet|golem|zetsu/i.test(key + " " + tpl.name) || Math.random() > 0.7) return null; const l = (style === "illusionist" ? KNOWN_FOR.illusion : KNOWN_FOR[tpl.nature] || KNOWN_FOR.other).filter((m) => tpl.lvl >= m[3] && !tpl.moves.some((x) => x[0] === m[0])); return l.length ? l[Math.floor(Math.random() * l.length)].slice(0, 3) : null; };
 const styleOf = (key, tpl) => {
   if (STYLE_BY_KEY[key]) return STYLE_BY_KEY[key];
   const n = { tai: 0, nin: 0, gen: 0, guard: 0 };
@@ -100,15 +114,16 @@ export function enemyFighter(tpl, scale, weakened, forced, preVillage, key) {
     if (attack && kind !== "tai" && m[1] >= 1.3 && tpl.lvl >= 60) mv.big = true;
     return mv;
   };
+  const art = knownFor(key, tpl, style), more = tpl.lvl >= 30 ? STYLE_EXTRA[style] : STYLE_EXTRA[style].slice(0, 1);
   return {
     side: "e", key: key || null, name: nm, title: ti, desc: tpl.desc, lvl: Math.round(l), named: !!tpl.named,
-    doujutsu: /sharingan|byakugan|rinnegan|uchiha|hyuga/i.test((tpl.desc || "") + " " + (tpl.name || "") + " " + (tpl.nature || "")),
+    doujutsu: eyeNamed((tpl.desc || "") + " " + (tpl.name || "") + " " + (tpl.nature || "")),
     hp, max: hp, ck: 999, ckMax: 999,
     atk, nin: atk, gen: Math.round(atk * 0.8), def: Math.round(l * 0.4),
     eva: Math.round(tpl.spd * 0.4), spd: tpl.spd || 20, nature: tpl.nature,
     moves: tpl.moves.map((m) => [m[0], Math.round(atk * m[1]), m[2]]),
-    style, styleName: STYLES[style].n, traits: (TRAITS_OF[key] || []).slice(), kit: tpl.moves.concat((tpl.lvl >= 30 ? STYLE_EXTRA[style] : STYLE_EXTRA[style].slice(0, 1)).map((m) => (m[0] === "Paper Bomb" && BEYOND.includes(key) ? ["Crushing Weight", 0.7, "nin", ["pin"]] : m))).map(mk),
-    poise: 0, poiseMax: Math.round(44 + l * 0.62), steady: 0, shield: 0, phase: 1, gp: {}, ...(tpl.tender ? { tender: tpl.tender } : {}),
+    style, styleName: STYLES[style].n, traits: (TRAITS_OF[key] || []).slice(), kit: tpl.moves.concat((art ? [more[0], art] : more).map((m) => (m[0] === "Paper Bomb" && BEYOND.includes(key) ? ["Crushing Weight", 0.7, "nin", ["pin"]] : m))).map(mk),
+    poise: 0, poiseMax: Math.round(44 + l * 0.62), steady: 0, shield: 0, phase: 1, gp: {}, gift: foeGift(nm, l, tpl.clan), gm: {}, ...(tpl.tender ? { tender: tpl.tender } : {}),
     fx: NOFX(), form: null, formLeft: 0, weak: 0, weaving: null, guard: false,
     range: "mid", momentum: 0,
   };

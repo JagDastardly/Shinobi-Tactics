@@ -120,7 +120,7 @@ const { open } = require('./lib/harness.cjs');
   await page.evaluate(() => { const card = document.querySelector('.v13-place[data-place="desk"]'); const b = card && [...card.querySelectorAll('button')].find((x) => /^See the board$/.test(x.innerText.trim())); if (b) b.click(); }); await wait(300);
   await H.oldJobs(true);
   await page.evaluate(() => { const card = document.querySelector('.v13-place[data-place="desk"]'); const b = card && [...card.querySelectorAll('button')].find((x) => /^C-rank mission/.test(x.innerText.trim()) && !x.disabled); if (b) b.click(); }); await wait(400);
-  await H.oldJobs(false); await clickOv('It decides who has the better start'); await wait(500);
+  await H.oldJobs(false); await H.jobFight(); await wait(500);
   const fought = await fightTo('NEXT GOAL|EXPLORE');
   sv = await save();
   T('C1 a mission from the Explore desk runs the real battle and counts', fought && (sv.c.missions || 0) === ms0 + 1, { fought, before: ms0, after: sv.c.missions });

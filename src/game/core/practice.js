@@ -7,6 +7,8 @@
 import { MOVES } from "../data/jutsu.js";
 import { ROLES, rolesOf } from "../data/skillRoles.js";
 import { aimOf } from "../tactics/shapes.js";
+import { deedOf, formOf, formsOf } from "../data/deeds.js";
+import { fit } from "../tactics/fit.js";
 import { ULT_RULES } from "../battle/forms.js";
 import { ANSWER, FIELDS } from "../data/discoveries.js";
 import { ROOMS, levelOf as roomOf, strLevel } from "../data/house.js";
@@ -48,7 +50,7 @@ export const nextAt = (n, lv, top) => (lv >= (top || TOP) ? null : pointsAt(n, l
 /* pts of practice. What goes beyond the level that your skills carry is kept, up to the next one */
 export function practice(c, n, pts) { if (!MOVES[n] || !(c.jutsu || []).includes(n)) return null; const was = levelOf(c, n), r = rowOf(c, n), most = pointsAt(n, Math.min(highest(c, n), capOf(c, n) + 1)); c.jl = { ...(c.jl || {}), [n]: { ...r, p: Math.max(r.p, Math.min(most, Math.round((r.p + pts * paceAt(c, n)) * 10) / 10)) } }; const now = levelOf(c, n); return { was, now, up: now > was }; }
 
-/* ---- upgrades: one at the third level, one at the fifth ---- */
+/* ---- what it becomes: at the third level and at the fifth. Most techniques have forms of their own there (data/deeds.js); beside them stand the plain ones ---- */
 const BY_NATURE = { Fire: "burn", Water: "soak", Wind: "sunder", Lightning: "numb", Earth: "pin", "Ice Release": "chill", "Lava Release": "burn", "Boil Release": "poison", "Wood Release": "leech", "Magnet Release": "pin", "Storm Release": "numb", "Scorch Release": "burn", "Explosion Release": "crack", "Dust Release": "crack" };
 const MORE = { nin: ["rattle", "push"], tai: ["flurry", "sunder", "snap"], ken: ["bleed", "crack"], wep: ["bleed", "pin"], gen: ["rattle", "leech", "fear"] };
 const NAME = { burn: "Burning", soak: "Soaking", sunder: "Cutting", numb: "Numbing", pin: "Holding", chill: "Freezing", poison: "Poisonous", leech: "Draining", crack: "Breaking", rattle: "Heavy", push: "Pushing", flurry: "Many Hits", snap: "Interrupting", bleed: "Wounding", fear: "Frightening", seal: "Sealing", blind: "Blinding" };
@@ -64,18 +66,24 @@ export const UP = {
 };
 /* an effect that it did not have. Its words come from data/skillRoles.js */
 const role = (r) => ({ n: NAME[r], d: ROLES[r].d, role: r, ok: () => true, go: (m) => { m.roles = [...new Set(rolesOf(m).concat([r]))]; if (m.pow) m.pow = Math.round(m.pow * 0.97); } });
-export const upgrade = (id) => UP[id] || (id && id.startsWith("r:") && NAME[id.slice(2)] ? role(id.slice(2)) : null);
+export const upgrade = (id, n) => (id && id.slice(0, 2) === "f:" ? formOf(MOVES[n], id) : null) || UP[id] || (id && id.startsWith("r:") && NAME[id.slice(2)] ? role(id.slice(2)) : null);
+const PLAIN = ["strong", "light", "heal", "again", "soon"];
 export function upgradesOf(n) {
-  const m = MOVES[n]; if (!m || m.op || m.keeps) return []; const have = rolesOf(m), out = Object.keys(UP).filter((k) => UP[k].ok(m));
+  const m = MOVES[n]; if (!m || m.op || m.keeps) return []; const have = rolesOf(m), F = formsOf(m), out = Object.keys(UP).filter((k) => UP[k].ok(m) && !(k === "strong" && (deedOf(m) || {}).quiet) && (!F.length || PLAIN.includes(k)));
+  if (F.length) return F.map((f) => "f:" + f.id).concat(out);
   if (m.pow > 0 && !["heal", "buff"].includes(m.kind) && have.length < 4) { const l = [BY_NATURE[m.nature]].concat(MORE[m.kind] || []).filter((r) => r && !have.includes(r)); l.slice(0, 2).forEach((r) => out.push("r:" + r)); } return out;
 }
 export const choicesAt = (lv) => (lv >= 6 ? 3 : lv >= 5 ? 2 : lv >= 3 ? 1 : 0);
-export function waiting(c, n) { const l = upgradesOf(n), r = rowOf(c, n); return l.length < 2 ? 0 : Math.max(0, Math.min(l.length, choicesAt(levelOf(c, n))) - (r.u || []).length); }
-export function choose(c, n, id) { const r = rowOf(c, n); if (!waiting(c, n) || (r.u || []).includes(id) || !upgradesOf(n).includes(id)) return false; c.jl = { ...(c.jl || {}), [n]: { ...r, u: (r.u || []).concat([id]) } }; return true; }
+/* what somebody chose before there were forms stays, and does not count against them */
+const kept = (n, r) => (!formsOf(MOVES[n]).length ? 0 : r.old !== undefined ? r.old : (r.u || []).some((u) => u.slice(0, 2) === "f:") ? 0 : (r.u || []).length);
+export function waiting(c, n) { const l = upgradesOf(n), r = rowOf(c, n); return l.length < 2 ? 0 : Math.max(0, Math.min(l.length, choicesAt(levelOf(c, n))) - ((r.u || []).length - kept(n, r))); }
+/* what can be chosen now: the forms of the level that is due, and the plain ones. With a gift, at the sixth, anything that is left */
+export function offered(c, n) { if (!waiting(c, n)) return []; const r = rowOf(c, n), k = (r.u || []).length - kept(n, r), at = [3, 5, 0][k]; return upgradesOf(n).filter((u) => !(r.u || []).includes(u) && (u.slice(0, 2) !== "f:" || !at || formOf(MOVES[n], u).at === at)); }
+export function choose(c, n, id) { const r = rowOf(c, n); if (!offered(c, n).includes(id)) return false; c.jl = { ...(c.jl || {}), [n]: { ...r, old: kept(n, r), u: (r.u || []).concat([id]) } }; return true; }
 /* a technique at the level at which this person does it. name stays, because everything looks for it by its name */
 export function leveled(c, m0) {
-  const n = m0.name; if (!MOVES[n] || m0.keeps) return m0; const lv = levelOf(c, n), m = { ...m0, lv }; if (m.pow && m.pow < 900) m.pow = Math.round(m.pow * POW[lv]); if (m.cost) m.cost = Math.max(1, Math.round(m.cost * COST[lv]));
-  const u = (rowOf(c, n).u || []).slice(0, choicesAt(lv)); u.forEach((id) => { const q = upgrade(id); if (q) q.go(m); }); if (u.length) m.ups = u; if (upgradesOf(n).length < 2 && lv >= 3 && m.cost) m.cost = Math.max(1, Math.round(m.cost * (lv >= 5 ? 0.7 : 0.84))); return m;
+  const n = m0.name; if (!MOVES[n] || m0.keeps) return m0; const lv = levelOf(c, n), r = rowOf(c, n); let m = { ...m0, lv }; if (m.pow && m.pow < 900) m.pow = Math.round(m.pow * POW[lv]); if (m.cost) m.cost = Math.max(1, Math.round(m.cost * COST[lv]));
+  const u = (r.u || []).slice(0, choicesAt(lv) + kept(n, r)); if (u.length) m.ups = u; m = fit(m); u.forEach((id) => { const q = id.slice(0, 2) !== "f:" && upgrade(id, n); if (q) q.go(m); }); if (upgradesOf(n).length < 2 && lv >= 3 && m.cost) m.cost = Math.max(1, Math.round(m.cost * (lv >= 5 ? 0.7 : 0.84))); return m;
 }
 
 /* ---- learning a new one ---- */

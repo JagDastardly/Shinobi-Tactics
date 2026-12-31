@@ -13,7 +13,7 @@ import { arcWant } from "../systems/arcs.js";
 import { askBlock, newSquad } from "../systems/oldsquad.js";
 import { INFLUENCE, said, PAIR_NAMES, cellOf,  ensureCell, mindOf, pairBlock, rankOfMate, respectOf, senseiComes, signOf, strengthOf, willing } from "../systems/cell.js";
 import { answerOf, chosen, circle, comingOf, kitOf, others, places } from "../systems/party.js";
-import { mateLook } from "../ui/figures.js";
+import { faceFor } from "../ui/figures.js";
 import { Figure } from "../ui/look.jsx";
 import { NatureTag } from "../ui/natures.jsx";
 import { Fold, Modal, Row } from "../ui/pieces.jsx";
@@ -29,7 +29,7 @@ function Come({ c, p }) { if (p === c.sensei) return <span className="sq-come" s
 export function SquadCard({ game }) {
   const { c, setMate, setModal, commit } = game; const all = cellOf(c); if (c.rank < 2 && !c.rogue && !all.length && !(c.team || []).length) return null; ensureCell(c); const lost = (c.team || []).filter((p) => p.alive === false), C = c.cell, on = C && !C.over;
   const card = (p, sen) => { const m = mindOf(c, p), s = signOf(c, p); return <button key={p.name} className="sq-m" data-mate={p.name} onClick={() => { setMate(p.name); setModal("mate"); }} style={{ background: T.panel, border: "1px solid " + (s && s.hot ? T.bad : T.line), color: T.text }}>
-    <span className="sq-f"><Figure look={mateLook(c, p)} w={58} h={64} crop="bust" still /></span>
+    <span className="sq-f"><Figure look={faceFor(c, p)} w={58} h={64} crop="bust" still /></span>
     <span className="sq-t"><b style={{ fontFamily: SERIF }}>{p.name}</b><span style={{ color: T.soft }}>{sen ? "Your " + TT(c, "sensei") : rankLabel(c, rankOfMate(p))} · {ROLES[m.role][0]} · Power {grade(strengthOf(c, p))}</span><Come c={c} p={p} /></span>
     <span className="sq-b"><Bar n="Trust" term="trustmate" v={p.rel || 0} col={T.good} /><Bar n="Respect" term="respect" v={respectOf(p)} col={T.gold} />{s && <span style={{ color: s.hot ? T.bad : T.gold }}>{s.t}</span>}</span>
   </button>; };
@@ -54,7 +54,7 @@ function Mate({ game }) {
   const fresh = (log || []).slice(mark).filter((e) => e && e.txt).slice(-3); ensureCell(c); const names = chosen(c).map((x) => x.p.name), m = mindOf(c, p), s = signOf(c, p), sen = p === c.sensei, want = arcWant(p), known = (p.rel || 0) >= 45, pr = (c.pairs || []).find((x) => x.who === p.name), pb = pairBlock(c, p), f = firstName(p.name);
   const act = ([k, A]) => { const no = A.can(c, p) || (A.time && !hasTime(c, A.time) ? "No actions left this year" : null); return <Row key={k} label={A.n} sub={no || (typeof A.s === "function" ? A.s(c, p) : A.s)} right={no ? null : (A.o ? A.o(c, p) + "%" : "") + (A.time ? " · 1 " + (A.time === "own" ? "Training" : "People") : "")} disabled={!!no} onClick={() => squadDo(k, p.name)} />; };
   return <Modal wide title="SQUADMATE" accent={accent} onClose={() => setModal("char:bonds")}>
-    <div className="sq-top"><span className="sq-f is-big"><Figure look={mateLook(c, p)} w={120} h={176} scene="dusk" still /></span><div>
+    <div className="sq-top"><span className="sq-f is-big"><Figure look={faceFor(c, p)} w={120} h={176} scene="dusk" still /></span><div>
       <h2 style={{ fontFamily: SERIF, color: T.text }}>{p.name}</h2><p style={{ color: T.soft }}>{sen ? "Your " + TT(c, "sensei") : rankLabel(c, rankOfMate(p))}{m.clan !== "Civilian-born" ? " of the " + m.clan : ""} · Power {grade(strengthOf(c, p))}{c.cell && c.cell.over && p.post ? " · with " + (POSTS.find((x) => x[0] === p.post) || POSTS[7])[1] : ""}</p>
       <div className="sq-tags"><span data-hint={ROLES[m.role].join("|")} tabIndex={0} style={{ border: "1px solid " + T.line, color: T.text }}>{ROLES[m.role][0]}</span><NatureTag n={m.nature} /><span data-hint={TRAITS[m.temper].n + "|" + TRAITS[m.temper].d} tabIndex={0} style={{ border: "1px solid " + T.gold, color: T.gold }}>● {TRAITS[m.temper].n}</span>{m.also ? <span data-hint={TRAITS[m.also].n + "|" + TRAITS[m.also].d} tabIndex={0} style={{ border: "1px solid " + T.line, color: T.gold }}>{TRAITS[m.also].n}</span> : null}{known ? <span data-hint={NINDO[m.way].n + "|" + NINDO[m.way].d} tabIndex={0} style={{ border: "1px solid " + T.line, color: T.text }}>{NINDO[m.way].n}</span> : <span style={{ border: "1px dashed " + T.line, color: T.dim }} data-hint="Ninja Way|They have not told you yet. It takes some trust." tabIndex={0}>Ninja Way: not told yet</span>}</div>
       <Bar n="Trust" term="trustmate" v={p.rel || 0} col={T.good} /><Bar n="Respect" term="respect" v={respectOf(p)} col={T.gold} /><Come c={c} p={p} /></div></div>

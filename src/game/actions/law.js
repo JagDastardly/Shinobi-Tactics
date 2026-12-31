@@ -20,7 +20,7 @@ import { P, cl, money, pick, power, randName, roll, rr } from "../core/helpers.j
 import { bookName } from "../powers/arts.js";
 import { COURT_POSTS } from "../world/court.js";
 import { askBlock, claimBlock, ensureCourt, leavePost, petition, rulerOf, season, talk } from "../systems/daimyoCourt.js";
-
+import { acts, decide, talkRuler } from "../systems/ruling.js";
 /* ---------- walking into the Kage Summit ---------- */
 const low1 = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
@@ -248,7 +248,7 @@ export function ironAct(game, kind, arg) {
   if (kind === "accept") {
     commit((c, L) => {
       const I = ironFix(c.iron || (c.iron = ironInit(c)));
-      if (!ironWorthy(c).ok || I.seated) return;
+      if (!ironWorthy(c).ok || I.seated || ask("mayTake", c, "iron").no) return;
       spend(c);
       /* a new Arbiter starts a new tenure; the law the last one wrote stays law */
       if (I.arbiterName && I.arbiterName !== c.name) {
@@ -511,7 +511,7 @@ export function benchAct(game, kind, arg) {
       if (c.rank < seat.rank || c.standing < seat.standing || b.heard < seat.heard) {
         P(L, "You were refused, because you do not have the rank, the standing or the experience for this seat yet.", "b"); return;
       }
-      const was = b.seat;
+      if (ask("mayTake", c, "bench").no) return; const was = b.seat;
       b.seat = seat.id;
       c.standing = cl(c.standing + (seat.id === "high" ? 14 : 8));
       addTitle(c, seat.n);
@@ -933,7 +933,7 @@ export function courtAct(game, kind, arg) {
       if (!p2) return;
       const okRank = c.rank >= (p2.need.rank || 0);
       const okStat = (!p2.need.int || c.stats.int >= p2.need.int) && (!p2.need.standing || c.standing >= p2.need.standing);
-      if (!okRank || !okStat) { P(L, "You applied for a post at court, and were refused because you do not have the rank or the learning for it yet.", "b"); return; }
+      if (ask("mayTake", c, "court").no) return; if (!okRank || !okStat) { P(L, "You applied for a post at court, and were refused because you do not have the rank or the learning for it yet.", "b"); return; }
       if (roll(cl(30 + c.standing * 0.4 + c.stats.int * 0.25, 8, 88))) {
         c.court.post = p2.id; c.court.favor = cl(c.court.favor + p2.favor);
         addTitle(c, p2.n);
@@ -952,18 +952,18 @@ export function courtAct(game, kind, arg) {
     } else if (kind === "claim") {
       const heir = c.court.folk.h, odds = cl(c.court.favor * 0.45 + heir.trust * 0.2 + c.standing * 0.2 + (c.court.married ? 20 : 0) + (c.rank >= 6 ? 12 : 0) - 15, 2, 82);
       if (roll(odds)) {
-        c.daimyoSeat = { land, vid: c.village, since: c.year, tax: 0, unrest: 20, years: 0, how: "named" };
+        ask("room", c, L, "daimyo"); c.daimyoSeat = { land, vid: c.village, since: c.year, tax: 0, unrest: 20, years: 0, how: "named", rn: c.rankName }; c.rankName = "Daimyo";
         addTitle(c, "Daimyo of the " + land);
         c.standing = 100;
         if (c.daimyo) c.daimyo[c.village] = { name: c.name };
         P(L, (dm ? dm.name : "The daimyo") + " gave up the seat. " + heir.name + ", the heir, " + (heir.trust >= 55 ? "asked the court to choose you instead" : "had too few friends at court") + ", and you are Daimyo of the " + land + " now.", "e");
-        newsItem(c, c.name + " is the Daimyo of the " + land + " now. No shinobi has ever been a daimyo before.", "THE COURTS", true);
-        stageInvestiture(c, { title: "Daimyo of the " + land, seat: land, how: "named", line: "It is the first time that a shinobi rules there, and many at court are against it." });
+        newsItem(c, c.name + " is the daimyo of the " + land + " now. It is very rare that a shinobi rules a country.", "THE COURTS", true);
+        stageInvestiture(c, { title: "Daimyo of the " + land, seat: land, how: "named", line: "Many at court are against it, because a shinobi rules the country now." });
       } else { c.court.favor = cl(c.court.favor - 12); P(L, "You put yourself forward for the seat, and the court refused. " + (heir.trust < 55 ? heir.name + ", the heir, spoke against you." : "Most of them do not want a shinobi to rule."), "b"); }
     } else if (kind === "seize") {
       const odds = cl(power(c) * 0.5 + (c.rank >= 6 ? 15 : 0) - (c.court.favor * 0.1), 10, 88);
       if (roll(odds)) {
-        c.daimyoSeat = { land, vid: c.village, since: c.year, tax: 1, unrest: 55, years: 0, how: "seized" };
+        ask("room", c, L, "daimyo"); c.daimyoSeat = { land, vid: c.village, since: c.year, tax: 1, unrest: 55, years: 0, how: "seized", rn: c.rankName }; c.rankName = "Daimyo";
         addTitle(c, "Daimyo of the " + land); c.infamy = cl(c.infamy + 30);
         if (c.daimyo) c.daimyo[c.village] = { name: c.name };
         P(L, "You walked into the residence with people who follow you, and the guards did not fight for the daimyo. You rule the " + land + " now.", "e");
@@ -975,57 +975,12 @@ export function courtAct(game, kind, arg) {
   if (kind !== "post") setModal(null);
 }
 
-export function daimyoAct(game, kind, arg) {
-  const { daimyoAct, commit, spend, setModal } = game;
-  commit((c, L) => {
-    spend(c);
-    const ds = c.daimyoSeat; if (!ds) return;
-    if (kind === "stipend") {
-      ds.stipend = arg;
-      if (arg === "generous") { c.ryo -= 300000; ds.unrest = cl((ds.unrest || 20) - 12); c.standing = cl(c.standing + 8); P(L, "You funded the villages properly. Your standing with them rose.", "g"); }
-      else if (arg === "lean") { c.ryo += 200000; ds.unrest = cl((ds.unrest || 20) + 10); P(L, "You cut the shinobi budget. The treasury is fatter and every hidden village in your country has noticed.", "b"); }
-      else { P(L, "You held the stipend where it was. Nobody has complained in writing.", "n"); }
-    } else if (kind === "tax") {
-      ds.tax = cl((ds.tax || 0) + 1, 0, 3);
-      ds.unrest = cl((ds.unrest || 20) + rr(8, 16));
-      P(L, "The land tax is up again. Your income rises, and so does the number of people who would be glad to see you gone.", "n");
-      newsItem(c, "The " + ds.land + " has raised its land tax for the " + (ds.tax === 1 ? "first" : ds.tax === 2 ? "second" : "third") + " time under " + c.name + ".", "THE MARKETS");
-    } else if (kind === "appoint") {
-      const ln = c.line && c.line[ds.vid];
-      if (!ln || (ln.current && ln.current.player)) { P(L, "You already hold that seat as well.", "n"); return; }
-      const nm = freshName(c, null);
-      if (ln.current) ln.past.push({ ...ln.current, to: c.year });
-      ln.current = { id: null, name: nm, from: c.year, term: rr(12, 22), player: false, installed: true };
-      c.kages[ds.vid] = { named: null, name: nm, title: kageOrdinal(ln) + " " + kageWordFor(c, ds.vid) };
-      ds.unrest = cl((ds.unrest || 20) + 10);
-      P(L, "You have put " + nm + " into the seat. The village had suggested two other people.", "e");
-      newsItem(c, nm + " has been installed as " + c.kages[ds.vid].title + " by order of the Daimyo of the " + ds.land + ".", "THE COURTS", true);
-    } else if (kind === "court") {
-      ds.unrest = cl((ds.unrest || 20) - rr(8, 18));
-      c.standing = cl(c.standing + 6);
-      P(L, pick([
-        "A day of petitions. Two land disputes, a bad marriage, and a man who wanted his brother executed. You sent the brother home.",
-        "You heard forty petitions and settled thirty-one. The rest need witnesses who have not arrived.",
-        "You held court in the open, where people could watch. It took the whole day.",
-      ]), "g");
-    } else if (kind === "levy") {
-      if (c.ryo < 400000) { P(L, "You cannot pay for an army on what is in the treasury.", "b"); return; }
-      c.ryo -= 400000; ds.army = (ds.army || 0) + 1;
-      P(L, "You have raised " + (ds.army * 1200) + " samurai. They are slow, they are expensive, and they answer to you rather than to any village.", "e");
-      newsItem(c, "The Daimyo of the " + ds.land + " has raised an army of samurai. The hidden villages want to know what it is for.", "THE COURTS", true);
-    } else if (kind === "decree") {
-      ds.edicts = (ds.edicts || 0) + 1;
-      ds.unrest = cl((ds.unrest || 20) + rr(4, 12));
-      c.standing = cl(c.standing + 4);
-      const ed = pick([
-        "every shinobi contract in the country must be registered with the court",
-        "no hidden village may take a foreign client without a seal from the capital",
-        "the roads are to be patrolled by samurai rather than shinobi",
-        "bloodline registries are to be held by the court, not the villages",
-      ]);
-      P(L, "You issued an edict: " + ed + ". The villages have said they will comply.", "e");
-      newsItem(c, "By edict of the Daimyo of the " + ds.land + ", " + ed + ".", "THE COURTS", true);
-    }
-  });
-  setModal(null);
+/* giving up an office by hand (systems/offices.js) */
+export function officeAct(game, id) { const { commit } = game; commit((c, L) => { const out = ask("quit", c, id, "given"); if (out && out.it) P(L, "You gave up " + out.it + "." + (out.who ? " " + out.who : ""), "n"); ask("offices", c, L); }); }
+/* what a daimyo decides (systems/ruling.js) */
+export function daimyoAct(game, id, k) {
+  const { c, commit, spend, setModal } = game;
+  if (id === "leave") { commit((c2, L) => { const out = ask("quit", c2, "daimyo", "given"); if (out) P(L, "You gave up " + out.it + ". " + (out.who ? out.who + " " : "") + "You live in " + vName2(c2.village) + " again" + (c2.retired ? ", and sit with the elders." : ", and take orders like everybody else."), "e"); }); setModal(null); return; }
+  if (id === "talk") { commit((c2, L) => { spend(c2, "people"); talkRuler(c2, L, k); }); return; }
+  const a = acts(c).find((x) => x.id === id); if (!a || a.no) return; commit((c2, L) => { spend(c2); decide(c2, L, id, k); }); if (id === "court") setModal(null);
 }

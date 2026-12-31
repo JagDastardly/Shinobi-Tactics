@@ -1,6 +1,6 @@
 /* actions/people */
 import { bond } from "../systems/arcs.js";
-import { ask } from "../systems/registry.js";
+import "../systems/registry.js";
 import { meetPeers } from "../systems/peers.js";
 import { drill, evening1, field, pass, takePupils } from "../systems/pupils.js";
 import { evening } from "../systems/evenings.js";
@@ -11,18 +11,18 @@ import { INFLUENCE, influence, makePair, willing, wrong } from "../systems/cell.
 import { hasTime } from "../core/time.js";
 import { kidTime } from "../systems/childhood.js";
 import "../systems/gradlaw.js";
-import { settle } from "../systems/matches.js";
+import { marry } from "../systems/courting.js";
 import { childOf, teachable } from "../systems/nature.js";
-import { clanAt, like, mineOf } from "../clans/realm.js";
-import { clanRelOf, setClanRel } from "../world/chronicle.js";
-import { homeAct, kidBlock, kidMend, spouseSetup } from "../systems/family.js";
+import "../clans/realm.js";
+import "../world/chronicle.js";
+import { homeAct, kidBlock, kidMend } from "../systems/family.js";
 import "../data/jutsu.js";
 import { TT, eraOf, newsItem } from "../data/shinobi.js";
 import { joinList } from "../war/greatwars.js";
 import "../world/incidents.js";
 import { liveClans } from "../world/village.js";
 import { P, STAT_KEYS, cl, familyName, givenName, learn, pick, power, randName, roll, rr, takenGiven, clanName } from "../core/helpers.js";
-import { fameTier, folkVillageName } from "../life/folk.js";
+import "../life/folk.js";
 import { grade } from "../core/grades.js";
 import { loadOf } from "../combat/loadout.js";
 import { withSquad } from "../systems/practice.js";
@@ -30,6 +30,7 @@ import { show } from "../systems/shown.js";
 import { lucky } from "../core/luck.js";
 import { likeness, settleGenes, sibAge, sibsOf } from "../core/kin.js";
 import { firstName } from "../core/text.js";
+import { own } from "../core/ids.js";
 
 /* the squad that can really turn out: alive, on their feet, and not posted somewhere else */
 export const fitMates = (c) => (c.team || []).filter((t) => t.alive !== false && !t.dead && willing(c, t).k !== "no");
@@ -120,17 +121,11 @@ export function socialize(game, kind, idx) {
       P(L, "You and " + nm + " are seeing each other now.", "g");
     }
     if (kind === "date") { c.crush.rel = cl(c.crush.rel + rr(8, 20)); P(L, line(c, "date", { n: firstName(c.crush.name) }), "g"); }
-    if (kind === "marry") {
-      if (c.age < 18) return;
-      settle(c.crush); c.spouse = { name: c.crush.name, rel: c.crush.rel, clan: c.crush.clan, gift: c.crush.gift, ...(c.crush.gender ? { gender: c.crush.gender } : {}), ...(c.crush.b ? { b: c.crush.b, age: c.year - c.crush.b } : {}), ...(c.crush.temper ? { temper: c.crush.temper } : {}), ...(c.crush.look ? { look: c.crush.look } : {}) }; const wed = c.spouse.clan; if (mineOf(c) && wed && wed !== "Civilian-born" && wed !== c.clan && clanAt(c, wed)) { like(c, wed, 25); if (!["feud"].includes((clanRelOf(c, c.clan, wed) || {}).kind)) setClanRel(c, c.clan, wed, "marriage", "the wedding of " + c.name + " and " + c.crush.name); } c.crush = null; ask("married", c, c.spouse); spouseSetup(c); settleGenes(c); P(L, "You married " + c.spouse.name + ". Your whole squad came to the wedding.", "e");
-      const ft = fameTier(c); const wv = folkVillageName(c);
-      newsItem(c, ft >= 3 ? c.name + " and " + c.spouse.name + " were married in " + wv + ". Half of the village came, and the other half watched from the roofs." : ft >= 2 ? c.name + " and " + c.spouse.name + " were married in " + wv + ". They had wanted a small wedding, with thirty guests." : c.name + " and " + c.spouse.name + " were married in " + wv + ".", "THE VILLAGES", ft >= 3);
-      if (c.folk && !c.rogue) { c.folk.list.forEach((f) => { f.bond = cl(f.bond + 3); }); P(L, "Everybody from your street came to the wedding, and the cook made the food.", "n"); }
-    }
+    if (kind === "marry") marry(c, L);
     if (kind === "kid") {
       if (kidBlock(c)) return;
       const g = roll(50) ? "m" : "f";
-      const kid = { name: givenName(g, takenGiven(c)) + " " + familyName(c), gender: g, age: 0, pw: rr(4, 12), bond: 70, trained: 0 };
+      const kid = { name: own(givenName(g, takenGiven(c)) + " " + familyName(c)), gender: g, age: 0, pw: rr(4, 12), bond: 70, trained: 0 };
       kid.gift = childOf(c);
       c.kids.push(kid); settleGenes(c);
       P(L, line(c, "born", { n: firstName(kid.name), k: kid }) + (likeness(c, kid) ? " " + likeness(c, kid) : ""), "e");

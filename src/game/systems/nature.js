@@ -195,7 +195,7 @@ export function begun(ch, draft, cs) {
     KEYS.forEach((k) => { ch.stats[k] = Math.min(44, ch.stats[k]); }); /* nobody is born better than C at anything */
     if (!(draft && draft.gifts)) hideProdigy(ch);
   }
-  settleBirth(ch, cs && cs.era ? null : ((draft && draft.gifts) || {}).rel || null); ch.destiny0 = ch.destiny; if (Math.random() < 0.005) ch.rareBorn = 1; /* one in two hundred, for no reason at all */ BT(ch); deeds(ch, [], true); ch.yr = { at: snap(ch), t: {} };
+  settleBirth(ch, cs && cs.era ? null : ((draft && draft.gifts) || {}).rel || null); ch.destiny0 = ch.destiny; if (!(cs && cs.era)) ask("bornLucky", ch); if (Math.random() < 0.005) ch.rareBorn = 1; /* one in two hundred, for no reason at all */ BT(ch); deeds(ch, [], true); ch.yr = { at: snap(ch), t: {} };
 }
 /* perks that last one life: what they are is in data/gifts.js, what they do is read where it matters */
 export function givePerks(ch, b) { const got = {}; PERKS.forEach((id) => { if (b[id]) got[id] = b[id]; }); if (!Object.keys(got).length) return; ch.kin = { ...(ch.kin || {}), perks: got }; if (got.wealth) ch.ryo = (ch.ryo || 0) + 60000 * got.wealth; if (got.name) ch.standing = cl((ch.standing || 0) + 7 * got.name); }

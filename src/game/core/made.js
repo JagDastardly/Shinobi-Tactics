@@ -76,7 +76,7 @@ export function mendVillage(v) {
   /* one that came to be during a life has a year of its own, and a reason */
   const y = Number.isInteger(v.y) && v.y > 850 && v.y < 1200 ? { y: v.y, why: String(v.why || "").replace(/[<>&"\\\u0000-\u001f]/g, "").slice(0, 200) } : {};
   const built = mendBuilt(v.built);
-  return { ...y, ...(built ? { built } : {}), id: idOf(v.id, "v"), name, kage: word(v.kage, 18) || "Village Head", like, ...(BASE.villages.includes(v.ways) && v.ways !== like ? { ways: v.ways } : {}), spot: has(SPOTS, v.spot) ? v.spot : "rivers", when: has(WHEN, v.when) ? v.when : "first", cares: three(v.cares || CULTURE[like].cares), sign: has(SIGNS, v.sign) ? v.sign : "sun", color: BLOOD_COLORS.includes(v.color) ? v.color : BLOOD_COLORS[4], bias: BASICS.includes(v.bias) ? v.bias : "Water", rich: has(WARES, v.rich) ? v.rich : "timber", lacks: has(WARES, v.lacks) && v.lacks !== v.rich ? v.lacks : v.rich === "iron" ? "rice" : "iron" };
+  return { ...y, ...(built ? { built } : {}), ...(v.hunt && typeof v.hunt === "object" ? { hunt: mendHunt(v.hunt) } : {}), id: idOf(v.id, "v"), name, kage: word(v.kage, 18) || "Village Head", like, ...(BASE.villages.includes(v.ways) && v.ways !== like ? { ways: v.ways } : {}), spot: has(SPOTS, v.spot) ? v.spot : "rivers", when: has(WHEN, v.when) ? v.when : "first", cares: three(v.cares || CULTURE[like].cares), sign: has(SIGNS, v.sign) ? v.sign : "sun", color: BLOOD_COLORS.includes(v.color) ? v.color : BLOOD_COLORS[4], bias: BASICS.includes(v.bias) ? v.bias : "Water", rich: has(WARES, v.rich) ? v.rich : "timber", lacks: has(WARES, v.lacks) && v.lacks !== v.rich ? v.lacks : v.rich === "iron" ? "rice" : "iron" };
 }
 /* what a land can have more than enough of, and what it can lack. A village and its neighbors argue about it (data/disputes.js) */
 export const WARES = { iron: "iron", rice: "rice", timber: "timber", water: "water", salt: "salt", medicine: "medicine plants", coal: "coal", fish: "fish", horses: "horses", glass: "glass", land: "farmland", steel: "steel" };
@@ -104,7 +104,10 @@ export const worldFor = (id) => (id ? shelf().worlds.find((w) => w.id === id) ||
 
 /* ---------- the lists of the game ---------- */
 /* others put their own lists here: tables(VSHORT, LAND_POP, ...). Each is an object by village */
+/* the hunter-nin of a village of your own: how they work, what they are called, and their mask (data/hunterWays.js, ui/hunterMask.js) */
+const HEX = /^#[0-9a-f]{6}$/i; export const mendHunt = (h) => { const m = h.mk && typeof h.mk === "object" ? h.mk : null, w = (x) => (typeof x === "string" && /^[a-z]{1,12}$/.test(x) ? x : undefined); return { way: w(h.way) || "", n: word(h.n, 28), ...(m ? { mk: { form: w(m.form) || "human", eyes: w(m.eyes) || "slit", art: w(m.art) || "none", c: HEX.test(m.c) ? m.c : "#e9ecea", m: HEX.test(m.m) ? m.m : "#4f7fa3" } } : {}) }; };
 const TABLES = [VILLAGE_FOUNDED, DRESS, MOOD, F_BY, M_BY, CULTURE, MARKS, WORK]; export const tables = (...t) => TABLES.push(...t);
+/* whoever wants to put something of their own into a village that a player has made: f(v, put) */ const VILL = []; export const onVillage = (f) => VILL.push(f);
 /* of these, the ones that say how people live and not how they look: a village can take them from another one (v.ways) */
 const CUSTOMS = new Set([CULTURE, WORK]), LOOKS = ["land", "col", "wear", "rare", "homes"]; export const customTables = (...t) => t.forEach((x) => CUSTOMS.add(x));
 const NEXT = []; export const neighbors = (t) => NEXT.push(t);
@@ -128,6 +131,7 @@ function found(v) {
   add(VILLAGES, { ...L, id: v.id, name: v.name, short: cut, land, kage: v.kage, accent: v.color, bias: v.bias, hidden: "a hidden village in the " + land, d: v.why || "A village in the " + land + (v.ways ? ". People there dress and build as in " + L.name + ", and have the customs of " + O2.name + "." : ". People there live much like in " + L.name + "."), made: true });
   TABLES.forEach((t) => { const k = CUSTOMS.has(t) ? from : v.like; if (Object.prototype.hasOwnProperty.call(t, k) && t[k] !== undefined) put(t, v.id, other(t[k], CUSTOMS.has(t) ? swap2 : swap)); });
   put(VILLAGE_FOUNDED, v.id, v.y || WHEN[v.when][0]); put(CULTURE, v.id, { ...other(CULTURE[from], swap2), ...(v.ways ? other(Object.fromEntries(LOOKS.map((k) => [k, CULTURE[v.like][k]])), swap) : {}), cares: v.cares.slice() }); put(MARKS, v.id, SIGNS[v.sign][1]);
+  VILL.forEach((f) => f(v, put));
   const g = WARES[v.rich], w = WARES[v.lacks]; put(GOODS, v.id, { has: g, needs: w });
   next.forEach((n) => { const O = GOODS[n]; if (!O || !FIRSTV[n]) return; const N = FIRSTV[n].name, sells = O.has.includes(firstName(w)), wants = O.needs.includes(firstName(g)); add(DISPUTES, sells ? { a: v.id, b: n, n: "the price of " + w, why: v.name + " has no " + w + " of its own, and " + N + " knows it" } : wants ? { a: v.id, b: n, n: "the " + g + " of " + v.name, why: N + " needs " + g + ", and " + v.name + " decides who gets it" } : { a: v.id, b: n, n: "the border between them", why: v.name + " and " + N + " have never agreed where the border is" }); });
   SEATS.forEach((t) => put(t, v.id, [27, 31, 25, 29, 28].map((n) => ({ id: null, term: n }))));

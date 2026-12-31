@@ -1,4 +1,5 @@
 /* actions/training */
+import { handOver } from "../systems/wonWars.js";
 import { ask } from "../systems/registry.js";
 import { lvlOf } from "../world/calendar.js";
 import { lift, studentAge } from "../core/grown.js";
@@ -27,7 +28,7 @@ import { namedVillage } from "../world/named.js";
 import { namedRank, vaultAdmit } from "../law/vault.js";
 import { rememberVillage } from "../world/memory.js";
 import { open } from "../core/know.js";
-
+import { noDesk } from "../core/leads.js";
 /* ---------- training ---------- */
 export function doTrain(game, reg) {
   const { doTrain, commit, spend, setModal } = game;
@@ -53,7 +54,7 @@ export function doTrain(game, reg) {
 
 /* ---------- the jobs that come with the rank ---------- */
 export function doDuty(game, d) {
-  const { doDuty, commit, spend, setModal } = game;
+  const { c, commit, spend, setModal } = game; if (noDesk(c)) return;
   commit((c, L) => {
     spend(c);
     /* whether it goes well is the stats the job actually leans on, plus how
@@ -187,7 +188,7 @@ export function artDo(game, kind, a, b) {
   commit((c, L) => {
     if (kind === "drill") { if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; } c.yr = c.yr || {}; c.yr.work = (c.yr.work || 0) + 1; drill(c, L, a); }
     if (kind === "focus") c.focus = c.focus === a ? null : a;
-    if (kind === "up" && choose(c, a, b)) P(L, "You changed " + a + ": " + upgrade(b).n + ". " + upgrade(b).d, "e");
+    if (kind === "up" && choose(c, a, b)) P(L, "You changed " + a + ": " + upgrade(b, a).n + ". " + upgrade(b, a).d, "e");
     if (kind === "read") readScroll(c, L, a); if (kind === "sell") sellScroll(c, L, a);
   });
 }
@@ -219,7 +220,7 @@ export function settle(game, kind) {
       c.standing = cl(c.standing + 6); c.infamy = cl(c.infamy + 14);
       const mine2 = c.founded ? c.founded.name : vName2(c.village);
       const annexedV = VILLAGES.find((v) => v.id === st.foes[0].key) || {};
-      P(L, names + " belongs to " + mine2 + " now. It has no Kage anymore, and its shinobi take orders from you. +" + money(c.annexIncome || 0) + " a year.", "e");
+      P(L, names + " belongs to " + mine2 + " now. It has no Kage anymore, and its shinobi take orders from you. +" + money(c.annexIncome || 0) + " a year in taxes, as long as you lead " + mine2 + ".", "e");
       newsItem(c, cap(names) + " belongs to " + mine2 + " now, after " + Math.max(1, c.year - (VILLAGE_FOUNDED[st.foes[0].key] || 890)) + " years as a village of its own. There will be no Kage there anymore.", "THE COURTS", true);
       if (c.news[0]) c.news[0].kage = true;
       newsItem(c, "The other villages have called their envoys home. Never before has one village taken another one.", "THE COURTS", true);
@@ -244,8 +245,8 @@ export function settle(game, kind) {
       newsItem(c, names + " has to fight for " + cap(c.founded ? c.founded.name : vName2(c.village)) + " in its next war.", "WAR", true);
     } else if (kind === "beast") {
       c.standing = cl(c.standing - 4); c.infamy = cl(c.infamy + 20);
-      P(L, "They handed over their jinchuriki, who was not asked.", "b");
-      newsItem(c, "A jinchuriki had to go to " + cap(c.founded ? c.founded.name : vName2(c.village)) + " in the peace after " + lowerName(st.war) + ". Three other villages have protested.", "THE BEASTS", true);
+      const given = handOver(c, st.foes[0].key); P(L, given ? (given.h.name || "Their jinchuriki") + " carries " + given.b.name + ", and has to live in " + (c.founded ? c.founded.name : vName2(c.village)) + " now. Nobody asked them." : names + " does not have a jinchuriki anymore. They have paid you with gold instead.", "b"); if (!given) c.ryo += 250000;
+      if (given) newsItem(c, "A jinchuriki had to go to " + cap(c.founded ? c.founded.name : vName2(c.village)) + " in the peace after " + lowerName(st.war) + ". Three other villages have protested.", "THE BEASTS", true);
     } else if (kind === "trial") {
       c.standing = cl(c.standing + 14); c.infamy = cl(c.infamy + 8);
       P(L, "Their commanders will be put on trial, and you have chosen the judges.", "e");

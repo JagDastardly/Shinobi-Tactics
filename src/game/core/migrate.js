@@ -1,6 +1,7 @@
 /* Bringing an old save up to date.
    Add a step to STEPS when a new version needs something older saves do not have. Each step
    runs once per save, in order; a step that throws is skipped and tried again next time. */
+import { apart } from "../systems/apart.js";
 import { isWoman } from "../data/looks.js";
 import { ownNames } from "../world/village.js";
 import { fillFolk } from "../systems/clanlife.js";
@@ -96,6 +97,8 @@ const STEPS = [
   (c) => { mendAges(c); },
   /* 14: 23. Brothers and sisters have lived all these years as well, and whoever was handed a family has had a squad and a teacher (systems/siblings.js, systems/oldsquad.js) */
   (c, log) => { late("sibLives", c, log); late("oldSquad", c, log); },
+  /* 15: 23.1. Nobody is married before they are grown up (systems/grownTies.js) */
+  (c, log) => { late("grownTies", c, log); },
 ];
 export const SAVE_STEP = STEPS.length;
 
@@ -109,7 +112,7 @@ function mendNumbers(c) {
 export function migrate(save) {
   if (save && save.c && save.c.madeWorld) { const w = mendWorld(save.c.madeWorld); if (w) save.c.madeWorld = w; else delete save.c.madeWorld; } /* a save can come from anybody */
   if (save && save.c && save.c.risen) { const r = mendRisen(save.c.risen); if (r) save.c.risen = r; else delete save.c.risen; }
-  return within(save && save.c, () => { const s = bring(save); try { if (s && s.c && s.c.year && !s.c.madara) { renew(s.c); keepRule(s.c); if (s.c.age >= 6 && s.c.alive !== false && !s.c.peers) meetYear(s.c, true); (s.c.kids || []).forEach((k) => catchUp(s.c, k)); if (s.c.alive !== false) ask("roots", s.c); } } catch (e) { console.warn("the people of the year could not be found", e); } return s; });
+  return within(save && save.c, () => { /* first of all, nobody is somebody else */ try { if (save && save.c && save.c.year && !save.c.madara) apart(save.c); } catch (e) { if (typeof console !== "undefined") console.warn("names", e); } const s = bring(save); try { if (s && s.c && s.c.year && !s.c.madara) { renew(s.c); keepRule(s.c); if (s.c.age >= 6 && s.c.alive !== false && !s.c.peers) meetYear(s.c, true); (s.c.kids || []).forEach((k) => catchUp(s.c, k)); if (s.c.alive !== false) ask("roots", s.c); } } catch (e) { console.warn("the people of the year could not be found", e); } return s; });
 }
 /* what a village of your own is built of, and the way of life it took over. Only words from the lists get through */
 function mendBuildings(c) {

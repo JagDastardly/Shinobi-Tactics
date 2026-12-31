@@ -1,7 +1,9 @@
 /* Modal, Row, Btn and the seal panel */
+import { FRONT } from "../next/nav.js";
+import { Paper } from "../next/sheet.jsx";
 import "./scenes.jsx"; /* load order: keep this line first */
 import { NONE, useSpent } from "./timebar.jsx";
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { MOVES } from "../data/jutsu.js";
 import { FS, SKIN, T, THEME, readable } from "../core/theme.js";
 import { HAND_SEALS, SealHands } from "../battle/engine.jsx";
@@ -9,6 +11,8 @@ import { SEAL_KEYS } from "./art.jsx";
 import { GIFTS, STEPS } from "../core/seals.js";
 import { firstName } from "../core/text.js";
 
+/* a window that goes on with something else begins at its top again. at: a word that changes when it does */
+export function ToTop({ at }) { const ref = useRef(null); useEffect(() => { const d = ref.current && ref.current.closest('[role="dialog"]'); if (d) d.scrollTop = 0; }, [at]); return <i ref={ref} hidden />; }
 export function SealQTEPanel({ qte, answer, cancel, game, accent }) {
   const { move, sequence, index, results, picks, shown, step, left, start } = qte; const { c, setC, act, setSealQTE } = game;
   const total = sequence.length, gift = c.sealGift || "power";
@@ -32,7 +36,7 @@ export function SealQTEPanel({ qte, answer, cancel, game, accent }) {
           const show = done ? picks[i] : i >= shown ? null : s.id; /* they remember them in order */
           return (
             <div key={i} className="sl-seal-step" data-seal={show || ""} data-state={done ? (good ? "good" : "bad") : cur ? "current" : "todo"}
-              style={{ width: sz, height: sz, borderRadius: 9, position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center",
+              style={{ width: sz, height: sz, borderRadius: "var(--rad, 9px)", position: "relative", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center",
                 background: done ? (good ? T.good + "1c" : T.bad + "1c") : cur ? accent + "1c" : T.panel,
                 border: (cur ? 2 : 1) + "px solid " + (done ? (good ? T.good : T.bad) : cur ? accent : T.line), opacity: i < start ? 0.55 : !done && !cur ? 0.75 : 1 }}>
               {show ? <SealHands id={show} size={sz - 4} title={(HAND_SEALS.find((x) => x.id === show) || {}).n} /> : <span style={{ color: cur ? accent : T.dim, fontSize: 18, fontWeight: 800 }}>?</span>}
@@ -45,7 +49,7 @@ export function SealQTEPanel({ qte, answer, cancel, game, accent }) {
         {HAND_SEALS.map((s, i) => (
           <button key={s.id} onClick={() => answer(s.id)} disabled={qte.done} aria-label={s.n + " seal"} title={s.n}
             className="sl-seal-btn" data-seal={s.id}
-            style={{ background: T.panel, border: "1px solid " + T.line, borderRadius: 9, position: "relative", padding: "2px 0 3px", display: "flex", flexDirection: "column", alignItems: "center" }}>
+            style={{ background: T.panel, border: "1px solid " + T.line, borderRadius: "var(--rad, 9px)", position: "relative", padding: "2px 0 3px", display: "flex", flexDirection: "column", alignItems: "center" }}>
             <span style={{ position: "absolute", top: 2, left: 5, fontSize: 12, color: T.dim, fontWeight: 700 }}>{SEAL_KEYS[i]}</span>
             <span style={{ position: "absolute", top: 2, right: 5, fontSize: 12, color: T.dim }}>{s.k}</span>
             <div style={{ width: "100%", maxWidth: 74, aspectRatio: "1 / 1" }}><SealHands id={s.id} size="100%" /></div>
@@ -74,7 +78,7 @@ export function useDialog(onClose) {
     const key = (e) => {
       if (OPEN[OPEN.length - 1] !== me || !ref.current) return;
       if (e.key === "Escape" && !e.defaultPrevented && shut.current) { e.preventDefault(); shut.current(); return; }
-      if (e.key !== "Tab") return;
+      if (e.key !== "Tab" || FRONT.on) return;
       const l = [...ref.current.querySelectorAll(LIVE)].filter((x) => x.offsetParent !== null); if (!l.length) { e.preventDefault(); return; }
       const at = document.activeElement, first = l[0], last = l[l.length - 1];
       if (!ref.current.contains(at) || (e.shiftKey ? at === first || at === ref.current : at === last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
@@ -115,6 +119,7 @@ function Said({ box }) {
 export function Modal(p) { return React.useContext(InTab) ? <div className="in-tab">{p.children}</div> : <Sheet {...p} />; }
 function Sheet({ title, accent, onClose, children, wide, huge }) {
   const key = accent || SKIN.key, ref = useDialog(onClose);
+  if (FRONT.on) return <Paper title={title} onClose={onClose} wide={wide} huge={huge} box={ref} said={<Said box={ref} />}>{children}</Paper>;
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 sl-in"
       style={{ background: THEME.light ? "rgba(90,74,44,.55)" : "rgba(3,4,7,.82)", backdropFilter: "blur(4px)", overscrollBehavior: "contain" }} onClick={onClose}>
@@ -128,14 +133,14 @@ function Sheet({ title, accent, onClose, children, wide, huge }) {
         <div aria-hidden style={{ height: 2, background: "linear-gradient(90deg," + key + ", transparent 70%)" }} />
         <div style={{ borderBottom: "1px solid " + T.line, background: "linear-gradient(180deg," + T.panel2 + "," + T.ink + ")" }} className="px-3 py-2.5 flex justify-between items-center gap-3 shrink-0">
           <button onClick={onClose} aria-label="Back"
-            style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: 8 }}
+            style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: "var(--rad, 8px)" }}
             className="px-3 py-2 text-xs font-bold shrink-0">← Back</button>
           <div style={{ letterSpacing: ".18em", color: readable(accent), fontSize: 12, fontWeight: 700 }} className="truncate text-right">{title}</div>
         </div>
         <Said box={ref} />
         <div className="p-4 sl-scroll" style={{ overflowY: "auto", WebkitOverflowScrolling: "touch", minHeight: 0 }}>
           {children}
-          <button onClick={onClose} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: 10 }}
+          <button onClick={onClose} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: "var(--rad, 10px)" }}
             className="w-full mt-5 py-3 text-sm font-bold">← Back</button>
         </div>
       </div>
@@ -151,7 +156,7 @@ export function Fold({ children, k, n = "Not available yet" }) {
 }
 
 export function Btn({ children, onClick }) {
-  return <button onClick={onClick} style={{ background: T.panel, border: "1px solid " + T.line, color: T.text, borderRadius: 8 }} className="px-3 py-2.5 text-xs font-semibold text-left">{children}</button>;
+  return <button onClick={onClick} style={{ background: T.panel, border: "1px solid " + T.line, color: T.text, borderRadius: "var(--rad, 8px)" }} className="px-3 py-2.5 text-xs font-semibold text-left">{children}</button>;
 }
 
 /* every tap leaves a mark where the finger landed */
@@ -209,7 +214,7 @@ export function Row({ label, sub: sub0, right: right0, onClick: go, disabled: of
         border: "1px solid " + (disabled ? (THEME.light ? T.line + "88" : "rgba(255,255,255,.05)") : edge + (THEME.light ? "66" : "44")),
         boxShadow: disabled ? "none" : THEME.light ? "inset 3px 0 0 -1px " + edge + "88, 0 2px 8px " + T.shadow
           : "inset 0 1px 0 " + T.edgeHi + ", inset 0 -1px 0 rgba(0,0,0,.55), inset 3px 0 0 -1px " + edge + "77, 0 6px 20px " + T.shadow + ", 0 0 22px -12px " + edge,
-        opacity: disabled ? (THEME.light ? 0.94 : 0.82) : 1, borderRadius: 13,
+        opacity: disabled ? (THEME.light ? 0.94 : 0.82) : 1, borderRadius: "var(--rad, 13px)",
         cursor: disabled ? "not-allowed" : "pointer", minHeight: 56,
       }}
       className={"sl-row w-full text-left px-3.5 py-3 mb-2 flex justify-between items-center gap-3" + (disabled ? "" : " sl-card3")}>

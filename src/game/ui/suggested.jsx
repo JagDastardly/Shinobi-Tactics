@@ -3,6 +3,7 @@
      Lead        opens the pages on the way, one after another, so that the player sees where they are, and puts a frame around the very thing. It never does the last thing
                  by itself: that costs something or decides something, and is up to the player
    c.sug keeps the wish and what was done or left alone */
+import { named } from "../next/nav.js";
 import { costWord } from "../core/time.js";
 import React, { useEffect, useRef, useState } from "react";
 import { SERIF, T } from "../core/theme.js";
@@ -28,7 +29,7 @@ function withRow(game, s0, F) {
   const who = { bond: F.bond && F.bond.n, child: F.child && F.child.n }[s.id]; if (!who) return s; const first = firstName(who), r = peopleRows(game).find((q) => !q.dis && !q.mate && new RegExp("\\b" + first.replace(/[^A-Za-z]/g, "") + "\\b").test(q.l)); return r ? to([["", `[data-row="${r.k}"]`]]) : null;
 }
 /* the pages and buttons on the way, as they are named on the screen. The very thing itself has no name here, because the title says it */
-const wayText = (s) => s.way.map((w) => w[0]).filter(Boolean).join(" › "), begin = (s, c) => setLead({ id: s.id, t: s.t, way: s.way, cost: s.cost, note: s.note, y: c.year });
+const wayText = (s) => named(s.way.map((w) => w[0]).filter(Boolean).join(" › ")), begin = (s, c) => setLead({ id: s.id, t: s.t, way: s.way, cost: s.cost, note: s.note, y: c.year });
 const Wish = ({ game, F }) => { const { c, commit } = game, l = wishesFor(F), wish = l.includes((c.sug || {}).wish) ? c.sug.wish : "any"; return <label style={{ color: T.soft }}>Your Focus<select data-do="wish" value={wish} onChange={(e) => { const v = e.target.value; commit((z) => { z.sug = { ...(z.sug || {}), wish: v }; }); }} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line }}>{l.map((k) => <option key={k} value={k}>{WISHES[k][0]}</option>)}</select></label>; };
 /* one thing that somebody could do: what, why, where it is, what it takes, and the button that goes there. The same card on the main page and in the window with all of them */
 function Act({ s, c, accent, on, go, big }) {
@@ -49,7 +50,7 @@ export function Suggested({ game, o, skip }) {
   </section>;
 }
 const under = (e) => { const top = [...document.querySelectorAll(".sl-modal-sheet")].pop(); return !!top && !top.contains(e); };
-const seen = (e) => { if (under(e)) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && e.offsetParent !== null && !e.disabled; };
+const seen = (e) => { if (under(e)) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && window.getComputedStyle(e).visibility !== "hidden" && !e.disabled; };
 const find = (sel) => { for (const s of sel.split(",")) { const e = [...document.querySelectorAll(s.trim())].find(seen); if (e) return e; } return null; };
 export function Lead({ game }) {
   const s = useLead(), tour = useTour(), { c, bt, ui, commit } = game, [at, setAt] = useState(null), pressed = useRef({ i: -1, t: 0, n: 0 }), here = useRef(false);
@@ -82,6 +83,8 @@ let lastFacts = {}; export const knowsFacts = (o) => { lastFacts = o || {}; };
 function everything(game, F) {
   const { c } = game, wish = (c.sug || {}).wish; return Object.entries(STEPS).filter(([, S]) => S.can(F)).map(([id, S]) => ({ id, t: S.t(F), why: S.why(F), cost: (typeof S.cost === "function" ? S.cost(F) : S.cost) || null, note: S.note ? S.note(F) : "", way: S.way.map(([n, q]) => [n, typeof q === "function" ? q(F) : q]), p: S.w(F) + (wish && wish !== "any" ? (S.for[wish] || 0) * 1.4 : 0) })).map((s) => withRow(game, s, F)).filter(Boolean).sort((a, b) => b.p - a.p);
 }
+/* what one kind of time can go on, for the drop-down of that kind (next/menu.jsx) */
+export function forTime(game, kind) { const { c } = game, l = everything(game, factsOf(c, lastFacts)).filter((x) => (kind === "any" ? x.cost : x.cost === kind)); return l.map((s) => ({ id: s.id, n: s.t, d: s.why, go: () => { game.setModal(null); begin(s, c); } })); }
 export function timeModal(game) {
   const { modal, setModal, c, accent } = game; if (!c || typeof modal !== "string" || !modal.startsWith("time:")) return null; const kind = modal.slice(5); if (kind !== "all" && kind !== "free" && !TIME[kind]) return null;
   const F = factsOf(c, lastFacts), all = everything(game, F), t = timeOf(c), f = c.timeFull || t, tabs = [["all", "Everything"]].concat(Object.keys(TIME).filter((k) => (f[k] || 0) > 0 || t[k] > 0).map((k) => [k, TIME[k][0] + " (" + t[k] + ")"]), [["free", "Takes no time"]]), l = kind === "all" ? all : kind === "free" ? all.filter((x) => !x.cost) : kind === "any" ? all.filter((x) => x.cost) : all.filter((x) => x.cost === kind), has = kind === "all" || kind === "free" || hasTime(c, kind === "any" ? "duty" : kind);

@@ -28,6 +28,8 @@ export function wordFor(as) {
   if (/^Your [a-z]/.test(t)) return { a: within(t) + " ", z: "" };
   return null;
 }
+/* "your classmate Daichi Mori", for a scene that names somebody for the first time */
+provide("calledAs", (c, n) => { const x = everybody(c)[n], w = x && wordFor(x.as[0]); return w && w.a ? w.a + n : n; });
 /* "Honoka Hatake and your father do not talk to each other": whoever you know comes first */
 const PAIR = /^(\S+ \S+) and (\S+ \S+) ((?:do not talk to each other|are friends now|have made up|have married|are together)\b.*)$/;
 const rank = (x) => { const t = x && x.as[0]; return !t ? 3 : CLOSE.test(t) ? 0 : wordFor(t) ? (/'s /.test(t) ? 2 : 1) : 3; };

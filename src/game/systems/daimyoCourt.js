@@ -44,7 +44,7 @@ export function season(c, L) {
 }
 sceneSource((key) => {
   if (!String(key).startsWith("ct:")) return null; const d = DAYS_AT.find((x) => "ct:" + x.id === key); if (!d) return null;
-  return { who: false, ok: (c) => !!(c.court && c.court.folk && c.court.folk.t && !c.rogue && !c.daimyoSeat), head: "THE DAIMYO'S COURT", t: (c) => words(c, d.t), d: (c) => words(c, d.d), scene: d.pic, a: d.a.map((a) => ({ t: (c) => words(c, a.t), e: (c, L) => {
+  return { who: false, ok: (c) => !!(c.court && c.court.folk && c.court.folk.t && !c.rogue && !c.daimyoSeat), head: "THE DAIMYO'S COURT", t: (c) => words(c, d.t), d: (c) => words(c, d.d), scene: d.pic, a: d.a.map((a) => ({ felt: [a.glad && "ct:" + a.glad + " glad", a.cross && "ct:" + a.cross + " angry"].filter(Boolean).join(",") || undefined, t: (c) => words(c, a.t), e: (c, L) => {
     const ct = c.court, like = fit(leanOf({ temper: temperOfRuler(rulerOf(c) || "x") }), a.ask), was = ct.favor || 0; ct.had = (ct.had || []).concat([{ y: c.year, id: d.id }]).slice(-20);
     gain(c, Math.max(1, Math.min(14, 5 + like * 1.5 + (ct.post ? 3 : 0) + (c.stats.int || 0) / 30))); if (a.glad) feel(c, a.glad, 9); if (a.cross) feel(c, a.cross, -6);
     P(L, words(c, a.r), "n"); const t = after(c, a.glad, a.cross); if (t) P(L, t, "n"); P(L, (like >= 2 ? "It was also what " + F(rulerOf(c) || "the daimyo") + " likes, and you are much better known at court now." : like <= -2 ? F(rulerOf(c) || "The daimyo") + " would have done it another way, and you are only a little better known at court." : "You are better known at court now. " + favorWord(ct.favor) + ".") + (was < 55 && ct.favor >= 55 ? " The court would consider you for the seat of the daimyo." : ""), "g"); } })) };
@@ -80,7 +80,7 @@ export function leavePost(c, L) { const p = postOf(c); if (!p) return; c.court.p
 /* a post has to be filled: after two years without a season you are reminded, and after three it goes to somebody else */
 onYear("daimyoCourt", (c, L) => {
   const ct = c.court; if (!ct || !ct.folk || c.daimyoSeat) return; ensureCourt(c, L); if (!ct.post) return; if (c.rogue) { ct.post = null; return; } if (!ct.last) { ct.last = c.year; return; } const n = c.year - ct.last;
-  if (n === 2) P(L, "The court writes to you. You are " + postOf(c).n + ", and have not been there for two years.", "n"); else if (n >= 3) { const p = postOf(c); ct.post = null; ct.favor = cl(ct.favor - 10); P(L, "You had not been at court for three years, so " + rulerOf(c) + " has made somebody else " + p.n + ".", "b"); }
+  if (n === 2) P(L, "The court writes to you. You are " + postOf(c).n + ", and have not been there for two years.", "n"); else if (n >= 3) { const p = postOf(c); ct.post = null; ct.favor = cl(ct.favor - 10); P(L, "You had not been at court for three years, so " + (rulerOf(c) || "the daimyo") + " has made somebody else " + p.n + ".", "b"); }
 });
 /* why nobody at court would choose you yet, or nothing */
 export function claimBlock(c) { const ct = c.court || {}; return (ct.favor || 0) < 55 ? "The daimyo has to rely on you first" : (ct.years || 0) < 3 && !ct.married ? "You have to spend a season at court in three different years, or belong to the family" : ""; }

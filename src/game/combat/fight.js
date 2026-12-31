@@ -1,5 +1,6 @@
 /* A fight from the first look to the last. begin() makes one, step() plays one of your turns and the
    answer to it. Everything a screen, a test or a simulation needs is here, and nothing else is. */
+import { giftTurn } from "./clanGifts.js";
 import { FORMS, ULT_RULES } from "../battle/forms.js";
 import { cl, roll } from "../core/helpers.js";
 import { rolesOf } from "../data/skillRoles.js";
@@ -9,6 +10,7 @@ import { act as foeActs, plan } from "./foe.js";
 import { opensEye } from "../ui/eyeArt.js";
 import { call, findAlly, together, turn as allyActs } from "./ally.js";
 import { cleanse } from "./effects.js";
+import { restOf, rest, rested, restsNow } from "../data/rests.js";
 import { GROUND, breakFree, down, effectTick, fadeGround, hit, hurt, rattle, say, setGround, settle, show } from "./rules.js";
 import { eachTurn, opening, phase } from "./traits.js";
 
@@ -56,6 +58,7 @@ export function tick(b, f) {
   if (f.steady > 0) f.steady -= 1;
   if (f.pas && f.pas.med_pulse && f.hp > 0) f.hp = Math.min(f.max, f.hp + Math.round(f.max * 0.02));
   settle(f, P ? 5 : 4 + f.lvl * 0.02);
+  giftTurn(b, f);
   if (f.weak > 0) f.weak -= 1;
   if (f.form) {
     const fm = FORMS[f.form]; f.formLeft -= 1;
@@ -94,7 +97,7 @@ export function answer(b, env) {
   const reel = p.fx.stun > 0;
   tick(b, p); tick(b, e); fadeGround(b); eachTurn(b); phase(b);
   if (check(b)) return b;
-  Object.keys(b.cool).forEach((k) => { if (b.cool[k] > 0) b.cool[k] -= 1; });
+  rested(b); rested(e);
   if (b.rules && b.rules.ground) b.field = { k: b.rules.ground, left: 99 };
   if (b.rules && b.rules.turns && b.turn >= b.rules.turns) { b.over = true; b.win = false; b.timeUp = true; say(b, "The bell rings. The time is over.", "b"); return b; }
   b.turn += 1; b.freeItem = false; plan(b);
@@ -103,12 +106,12 @@ export function answer(b, env) {
 }
 
 /* why a technique cannot be used just now, or null */
-export const rulesOf = (m) => m.rule || ULT_RULES[m.name] || null;
+export const rulesOf = (m) => m.rule || ULT_RULES[m.name] || restOf(m);
 export function limitOf(b, m) {
   if (m.cornered && b.p.hp > b.p.max / 2) return m.name + " only works when you are below half of your health.";
   const r = rulesOf(m); if (!r) return null;
   if (r.once && (b.used[m.name] || 0) >= r.once + (m.more || 0)) return "You have already spent that technique in this fight.";
-  if (r.cd && (b.cool[m.name] || 0) > 0) return m.name + " is still cooling. " + b.cool[m.name] + " more.";
+  if (r.cd && (b.cool[m.name] || 0) > 0) return m.name + " needs " + (b.cool[m.name] === 1 ? "one more turn" : b.cool[m.name] + " more turns") + " before you can use it again.";
   if (r.needsForm && !r.needsForm.includes(b.p.form)) return m.name + " needs " + joinList(r.needsForm.map((f) => (FORMS[f] || {}).n || f)) + ".";
   return null;
 }
@@ -145,7 +148,7 @@ export function step(b, a, env) {
 
   /* ---------- a technique ---------- */
   if (!m) return false;
-  const rule = rulesOf(m); const stop = limitOf(b, m); if (stop) return no(stop);
+  const rule = rulesOf(m), stop = limitOf(b, m); if (stop) return no(stop);
   const cost = a.cost === undefined ? m.cost || 0 : a.cost;
   if (cost > p.ck) return no("Not enough chakra: " + cost + " needed.");
   p.ck -= cost;

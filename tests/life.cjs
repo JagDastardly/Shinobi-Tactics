@@ -5,37 +5,32 @@ const { open } = require('./lib/harness.cjs');
 
 (async () => {
   const H = await open();
-  const { page, T, wait, clear, save, inject, bodyTxt, press, dest, ageOnce, settle, fightTo, newLife } = H;
+  const { page, T, wait, clear, save, inject, bodyTxt, press, dest, ageOnce, settle, trialThrough, fightTo, newLife } = H;
 
   /* ---------- years pass, with no cheats ---------- */
   await newLife({ name: 'Ren', cheats: false });
   for (let y = 0; y < 14; y++) { await ageOnce(); await settle(); }
   let sv = await save();
   T('L1 fourteen years pass in the new interface with whatever the years bring', sv.c.age >= 14 && sv.c.alive !== false && (sv.log || []).length > 10 && (sv.c.news || []).length > 0, { age: sv.c.age, log: (sv.log || []).length, news: (sv.c.news || []).length });
-  T('L2 Home still answers who, what and next after fourteen years', !!(await page.$('.v13-hero')) && !!(await page.$('.v13-chapter')));
+  T('L2 Home still answers who, what and next after fourteen years', !!(await page.$('.v13-hero, .nx[data-page=home]')) && !!(await page.$('.v13-chapter, [data-part=goal]')));
 
   /* ---------- the exam, from the next chapter ---------- */
   await inject("const c=s.c; c.dilemma=null; c.eyeAwake=null; c.broadcast=null; c.field=null; c.patrol=null; c.hit=null; c.raid=null; c.canonRun=null; c.war=null; c.scenes=[]; c.sceneOut=null; c.pending=null; c.gradTry=null; c.rank=1; c.rankName='Academy Student'; c.age=12; ['nin','tai','gen','cha','con','spd','str','int'].forEach(k=>c.stats[k]=90); c.cheats=c.cheats||{}; c.cheats.oneShot=true; c.cheats.god=true; c.actions=4;");
   await dest('Home');
   const took = await press('^Take the exam');
   await wait(400);
-  for (let i = 0; i < 14; i++) {
-    const t = await bodyTxt();
-    if (/Step into the ring/.test(t)) { await press('^Step into the ring'); await wait(400); await fightTo('Attempt ·|Step into the ring|CHOOSE YOUR PATH|NEXT GOAL'); continue; }
-    if (/Attempt ·/.test(t)) { await press('^Attempt ·'); await wait(350); continue; }
-    break;
-  }
+  const steps = await trialThrough({ fight: true });
   await settle();
   sv = await save();
-  T('L3 Take the exam on Home runs the real graduation exam', !!took && sv.c.rank === 2, { took, rank: sv.c.rank, rankName: sv.c.rankName });
+  T('L3 Take the exam on Home runs the real graduation exam', !!took && steps >= 7 && sv.c.rank === 2 && !sv.c.trial, { took, steps, rank: sv.c.rank, rankName: sv.c.rankName });
   await clear();
-  T('L4 and the next chapter moves on to missions', /YOUR RANK|A MISSION IS WAITING|THE CHUNIN EXAMS|NEEDS YOU/i.test(await page.evaluate(() => (document.querySelector('.v13-chapter') || {}).innerText || '')));
+  T('L4 and the next chapter moves on to missions', /YOUR RANK|A MISSION IS WAITING|THE CHUNIN EXAMS|NEEDS YOU/i.test(await page.evaluate(() => (document.querySelector('.v13-chapter, .nx-side, .nx') || {}).innerText || '')));
 
   /* ---------- saving and loading ---------- */
   sv = await save();
   await page.reload({ waitUntil: 'load' }); await wait(700);
   const sv2 = await save();
-  T('L5 a reload comes back to the same life, on Home', sv2.c.name === sv.c.name && sv2.c.year === sv.c.year && !!(await page.$('.v13-hero')) && new RegExp(sv.c.name).test(await bodyTxt()));
+  T('L5 a reload comes back to the same life, on Home', sv2.c.name === sv.c.name && sv2.c.year === sv.c.year && !!(await page.$('.v13-hero, .nx[data-page=home]')) && new RegExp(sv.c.name).test(await bodyTxt()));
 
   /* ---------- death, and the next generation ---------- */
   /* a body at zero dies at the turn of the year unless the year heals it first */
@@ -53,20 +48,20 @@ const { open } = require('./lib/harness.cjs');
     for (let i = 0; i < 6 && await page.locator('.arr-wrap').count(); i++) { await page.mouse.click(600, 700); await wait(300); }
     await clear();
     const sv3 = await save();
-    T('L7 a relative plays on, in the new interface, starting at Home', !!(await page.$('.v13-hero')) && sv3.c.alive !== false && sv3.c.name !== sv.c.name, { name: sv3.c.name });
+    T('L7 a relative plays on, in the new interface, starting at Home', !!(await page.$('.v13-hero, .nx[data-page=home]')) && sv3.c.alive !== false && sv3.c.name !== sv.c.name, { name: sv3.c.name });
   } else T('L7 a relative plays on (no relative offered this time; the record screen is enough)', /THE MISSION ENDS|THE END OF A LIFE/i.test(t));
 
   /* ---------- a life from the histories ---------- */
   await page.evaluate(() => localStorage.removeItem('shinobiLife.save.v1'));
   await page.reload({ waitUntil: 'load' }); await wait(600);
-  if (await page.locator('.tm').count()) await page.click('[data-do=new-life]'); await page.click('[data-do=story]'); await page.click('[data-canon=madara]');
+  if (await page.locator('[data-do=new-life]').count()) await page.locator('[data-do=new-life]').first().click(); await page.click('[data-do=story]'); await page.click('[data-canon=madara]');
   for (let i = 0; i < 6; i++) { const n = await page.locator('text=Continue →').count(); if (!n) break; await page.locator('text=Continue →').first().click().catch(() => {}); await wait(250); }
   if (await page.locator('[data-do=rest]').count()) await page.click('[data-do=rest]'); await page.locator('text=Begin life').first().click().catch(() => {});
   await wait(700);
   for (let i = 0; i < 6 && await page.locator('.arr-wrap').count(); i++) { await page.mouse.click(600, 700); await wait(300); }
   await clear();
   sv = await save();
-  const hm = await page.evaluate(() => (document.querySelector('.v13-main') || {}).innerText || '');
+  const hm = await page.evaluate(() => (document.querySelector('.v13-main, .nx') || {}).innerText || '');
   T('L8 Madara\'s life starts in the new interface, in the Warring States', sv && sv.c.canonId === 'madara' && /Madara Uchiha/.test(hm) && /NEXT GOAL/i.test(hm), { canon: sv && sv.c.canonId, era: sv && sv.c.era });
   for (let y = 0; y < 9; y++) { await ageOnce(); await settle(); }
   sv = await save();

@@ -127,7 +127,7 @@ export function akatsukiModal(game) {
           const ld = akaLeader(c);
           const mem = akaMembers(c);
           return (
-            <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 12 }} className="p-3.5 mb-3">
+            <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 12px)" }} className="p-3.5 mb-3">
               <div style={{ color: T.blood, fontSize: 12 }} className="font-bold mb-1">Inside the Organization</div>
               <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>
                 Led by <b>{ak.leads ? "you" : ld.name}</b>{!ak.leads && ld.id === "pain" && mem.includes("obito") && akaInside(c) ? ". There is also a man in a mask who tells him what to do, and hardly anybody knows about it" : ""}.

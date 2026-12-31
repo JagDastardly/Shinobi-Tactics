@@ -5,7 +5,7 @@ import { noteError } from "../core/errors.js";
 import { askReport } from "../core/now.js";
 
 const wrap = { minHeight: "100dvh", background: "#05060a", color: "#f0ece2", fontFamily: "Georgia,'Times New Roman',serif", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 };
-const btn = (main) => ({ display: "block", width: "100%", textAlign: "left", padding: "14px 16px", marginTop: 10, borderRadius: 12, border: "1px solid " + (main ? "#e2b24a" : "#232b38"), background: main ? "#e2b24a" : "#11151d", color: main ? "#08090d" : "#f0ece2", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit" });
+const btn = (main) => ({ display: "block", width: "100%", textAlign: "left", padding: "14px 16px", marginTop: 10, borderRadius: "var(--rad, 12px)", border: "1px solid " + (main ? "#e2b24a" : "#232b38"), background: main ? "#e2b24a" : "#11151d", color: main ? "#08090d" : "#f0ece2", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "inherit" });
 
 export class CrashGuard extends React.Component {
   constructor(p) { super(p); this.state = { err: null }; }

@@ -33,13 +33,13 @@ export const STARTERS = [
       [2, "VD", "{v} had heard {t} call, and told the others that it was only the wind. {V.He} was afraid that they would all freeze to death."],
       [3, "T", "A patrol from {foe} had found {t} the next morning. {t} has lived there ever since, under another name."]],
     ties: [["V", "T", "squad", 0, "They were in the same squad"], ["V", "T", "lost", 0, "{t} did not come back from a mission near {pl}"]], st: { T: "lost" }, go: [["find", "T", "V", 2]] },
-  { k: "abroad", n: "Letters from Abroad", w: 3, v: ["par", "par", "kin", "sen"], only: "m", foe: 1, civ: 1, age: [16, 23], ask: "the letters in {V.his} drawer", mk: { T: { as: "whom {v} once loved", age: 1, sex: 1, foe: 1 } },
+  { k: "abroad", n: "Letters from Abroad", w: 3, v: ["par", "par", "kin", "sen"], only: "m", foe: 1, civ: 1, age: [19, 24], ask: "the letters in {V.his} drawer", mk: { T: { as: "whom {v} once loved", age: 1, sex: 1, foe: 1 } },
     alt: [{ o: "They had met at the Chunin Exams of {y}, in line for the soup", shin: 1 }, { o: "They had met in {y}, when both of them were waiting for the same ferry" }, { o: "They had met in {y}, when {t} came to {home} with a trade caravan" }],
     parts: [[1, "VX", "{V} keeps a bundle of letters in a drawer. They come from the {foeland}, and nobody is allowed to touch them."],
       [2, "V", "The letters are from {T}. {o}. They wanted to get married, and neither of the two villages allowed it."],
-      [3, "V", "The last letter says that {t} has had a child. {v} worked out the dates, and has never told anybody."]],
+      [3, "V", "The last letter says that {t} has had a child. {v} worked out the dates, and knows that the child is his. He has never told anybody."]],
     ties: [["V", "T", "ex", 2, "Their villages did not allow them to marry"]], kid: "T", go: [["find", "T", "V", 2]] },
-  { k: "winterhouse", n: "Five Months in the Mountains", w: 3, v: ["par", "par", "kin"], only: "f", foe: 1, civ: 1, age: [17, 23], ask: "the winter in the mountains", mk: { T: { as: "whom {v} once loved", age: 1, g: "m", foe: 1 } },
+  { k: "winterhouse", n: "Five Months in the Mountains", w: 3, v: ["par", "par", "kin"], only: "f", foe: 1, civ: 1, age: [19, 24], ask: "the winter in the mountains", mk: { T: { as: "whom {v} once loved", age: 1, g: "m", foe: 1 } },
     parts: [[1, "VX", "Before {V} was married, she spent five months with relatives in the mountains. She does not talk about that winter."],
       [2, "V", "She had been in love with {T} from {foe}. They had met in {y}, when both of them were waiting for the same ferry. Neither of the two villages allowed them to marry."],
       [3, "V", "In the mountains {v} had a child. {t} came for it in the spring, because nobody in {home} was allowed to know. She gets a letter from there every year."]],
@@ -61,7 +61,7 @@ export const STARTERS = [
     alt: [{ o: "wanted to marry somebody their father did not like", at: "runs an inn" }, { o: "had refused to become a shinobi", at: "repairs boats" }, { o: "had taken money from the shop, and said that it was not true", at: "carries letters over the mountains" }],
     parts: [[0, "", "At every festival the family of {V} sets a place for {T}, and nobody sits there."],
       [1, "V", "{t} is the older {T:sister|brother} of {v}. In {y} {T.he} {o}, and their father said that {T.he} did not need to come back."],
-      [2, "V", "On the last night of the year somebody had put a small carved horse on the doorstep. {v} knows only one person who can carve like that."],
+      [2, "V", "On the last night of the year somebody had put a small carved horse on the doorstep. {v} is sure that it was from {t}, who had carved such horses as a child."],
       [3, "T", "{t} {at} near {pl}. {T.He} comes to {home} once a year, stands across the street for a while, and goes away again."]],
     ties: [["V", "T", "family", 0, "They are brother and sister"]], st: { T: "away" }, go: [["find", "T", "V", 1]] },
   { k: "medicine", n: "The Broken Cabinet", w: 4, v: ["par", "par", "kin", "folk"], civ: 1, age: [22, 40], ask: "why {V.he} always greets {T} first", mk: { T: { as: "who used to work at the hospital", age: 6 } },
@@ -74,7 +74,7 @@ export const STARTERS = [
       [2, "VD", "The report about a mission near {pl} in {y} says that {t} held the bridge until everybody was across. That is why {T.he} was promoted."],
       [3, "V", "{t} had run away. It was {D} who had held the bridge, and {d} died there. {v} wrote the report, because {t} had begged {V.him} to."]],
     ties: [["T", "V", "debt", 2, "{v} wrote into a report what {t} had begged {V.him} to write"], ["V", "T", "squad", 0, "They were in the same squad"], ["V", "D", "lost", 1, "{d} was killed at a bridge near {pl}"]], st: { D: "dead" }, go: [["favor", "T", "V", 3]] },
-  { k: "river", n: "Somebody Else's River", w: 4, v: ["par", "sen", "kin"], foe: 1, age: [16, 34], ask: "the letters without a name", mk: { T: { as: "a shinobi from {foe}", age: 0, foe: 1 } },
+  { k: "river", n: "The Unsigned Letters", w: 4, v: ["par", "sen", "kin"], foe: 1, age: [16, 34], ask: "the letters without a name", mk: { T: { as: "a shinobi from {foe}", age: 0, foe: 1 } },
     parts: [[1, "V", "Once a year a letter comes for {V}, and there is no name on it."],
       [2, "V", "It is from {T} of {foe}. In {y} the two of them stood opposite each other in a river near {pl}, up to the waist in the water, each with a blade. Neither of them wanted to begin. In the end they went back to their own sides."],
       [3, "V", "Both of them wrote into their reports that they had not met anybody. If somebody found the letters, it would be treason."]],
@@ -142,13 +142,13 @@ export const STARTERS = [
       [1, "VT", "In {y} they promised each other there that whoever becomes Kage makes the other one the commander of ANBU."],
       [2, "T", "{t} failed at the Academy that spring. {T.He} has not told {v} that {T.he} still trains, alone and at night."]],
     ties: [["V", "T", "friend", 0, "They have known each other since they were children"]], go: [] },
-  { k: "winter", n: "The Winter without a Name", w: 3, v: ["par", "par"], civ: 1, age: [20, 34], ask: "the small cup on the shelf", mk: { D: { as: "the first child of {v}", age: -24, kin: 1, child: 1 } },
+  { k: "winter", n: "The Small Cup", w: 3, v: ["par", "par"], civ: 1, age: [20, 34], ask: "the small cup on the shelf", mk: { D: { as: "the first child of {v}", age: -24, kin: 1, child: 1 } },
     parts: [[1, "VX", "On the shelf in the kitchen there is a very small cup that nobody drinks from. {V} dusts it every week."],
       [2, "VX", "It belonged to {D}, the first child in the family, who died of a fever in the winter of {y}, at the age of two."]],
     ties: [["V", "D", "lost", 1, "{d} died of a fever at the age of two"]], st: { D: "dead" }, go: [] },
   { k: "witness", n: "The Woman at the Gate", w: 3, v: ["par", "sen", "kin"], foe: 1, age: [18, 30], ask: "the woman at the gate", mk: { T: { as: "who comes from a burned village", age: -6, g: "f", civ: 1 } },
     parts: [[1, "V", "Every spring a woman sits opposite the gate for one day and looks at everybody who comes out. When {V} sees her, {V.he} takes the other road."],
-      [2, "V", "Her name is {T}. In {y} the squad of {v} was sent to a village near {pl} where spies were said to be hiding. There were no spies. The village burned down all the same."],
+      [2, "V", "Her name is {T}. In {y} the squad of {v} was sent to a village near {pl} where spies were said to be hiding. There were no spies, and the squad burned the village down all the same."],
       [3, "T", "{T} knows exactly who was there. She has never told anybody, because one of them had pushed her under a cart, and told the others that there was nobody left. That was {v}."]],
     ties: [["T", "V", "saved", 3, "{v} hid her under a cart when the village burned"], ["V", "T", "debt", 2, "{v} was in the squad that burned down {T.his} village"]], go: [["mend", "T", "V", 2]] },
   { k: "sold", n: "The Ring in the Window", w: 4, v: ["par", "folk", "kin"], civ: 1, age: [24, 42], ask: "the ring in the pawnshop", mk: { T: { as: "who lends money", age: 12, civ: 1 } },
@@ -252,7 +252,7 @@ They had been neighbors for six years before one of them said more than good mor
 [shin vil] {a} was posted to the border for three years, and {b} did not want to wait
 [shin vil] {b} wanted {a} to give up the headband
 The family of {b} had already chosen somebody else
-They wanted different things, and told each other so
+{a} wanted to travel, and {b} wanted to stay at home
 {a} forgot the same birthday three times
 [shin] {a} came home from a mission after eight months, and they did not know what to talk about anymore
 {b} lied to {a} about money

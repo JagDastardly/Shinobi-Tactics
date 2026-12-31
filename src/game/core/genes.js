@@ -19,6 +19,7 @@
    cross(a, b, seed)       a child of the two        express(genes, seed)  what can be seen        parentsOf(genes, seed)  the two before
    Nothing here is allowed to import a system or the world: the pictures need it. Who is related to whom is in systems/kin.js */
 import { EYES, HAIRS, SKINS, dice, mend, mixHex, partOf, randomLook } from "../data/looks.js";
+import { NO_GEAR } from "../data/accessories.js";
 
 const ones = (n) => Array(n).fill(1), W = { sk: ones(11), hm: ones(8), im: ones(4), hg: ones(4), bd: ones(3) }, SK = 11, LOW = 3; /* LOW: the lightest and the darkest skin people have still leave room, so that they too carry something else */
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), far = (a, b) => { const x = rgb(a), y = rgb(b); return Math.abs(x[0] - y[0]) + Math.abs(x[1] - y[1]) + Math.abs(x[2] - y[2]); };
@@ -76,7 +77,7 @@ export function lookFrom(g, name, o, like) {
   const e = express(g, name), r = dice("cut:" + name), own = randomLook("own:" + name, o || {}), cuts = cutsFor(e.tx), of = (like || []).map((l) => l && l.hairF).filter((h) => cuts.includes(h)), f = (o || {}).gender === "f", fair = cuts.filter((h) => !(f ? ["buzz", "hightop", "under"] : ["hime", "crown"]).includes(h));
   const hairF = of.length && r.p(45) ? r.of(of) : cuts.includes(own.hairF) ? own.hairF : r.of(fair.length ? fair : cuts), alone = ["bald", "buzz", "afro", "hightop", "mohawk", "thin"].includes(hairF), back = e.tx === 3 ? r.of(f ? ["puffs", "braids", "high", "locs", "braid"] : ["none", "none", "nape", "locs", "knot"]) : ["puffs", "locs"].includes(own.hairB) ? "nape" : own.hairB; const { tx, ...body } = e; void tx;
   if ((o || {}).gender === "m" && body.eyes === "lashes") body.eyes = "open"; /* a feature that is only ever drawn on women */
-  return mend({ ...own, ...(["split", "tips", "roots"].includes(own.hairM) ? { hairM: "none" } : {}), carry: "none", ...body, mouth: r.p(60) ? body.mouth : own.mouth, hairF, hairB: alone ? "none" : back, markC: own.markC, scar: "none", beard: (o || {}).grown ? own.beard : "none", mask: "none" });
+  return mend({ ...own, ...(["split", "tips", "roots"].includes(own.hairM) ? { hairM: "none" } : {}), ...NO_GEAR, ...body, mouth: r.p(60) ? body.mouth : own.mouth, hairF, hairB: alone ? "none" : back, markC: own.markC, scar: "none", beard: (o || {}).grown ? own.beard : "none", mask: "none" });
 }
 /* anybody and anybody, when only their looks are known */
 export const childLook = (a, b, name, o) => lookFrom(cross(founder(a, "a:" + JSON.stringify([a.skin, a.hairC, a.hairF])), founder(b, "b:" + JSON.stringify([b.skin, b.hairC, b.hairF])), name), name, o, [a, b]);

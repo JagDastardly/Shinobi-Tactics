@@ -41,6 +41,14 @@ throws, it is skipped and the year still turns. `onHeir` passes something to the
 **Add a scene.** `scenes({ "my:scene": { who: false, head, t, d, a: [{ t, s, e }] } })`, then
 `queueScene(c, "my:scene", {})`. See the top of `systems/scenes.js`.
 
+Two scenes a year are all there is room for. `queueScene` returns false if there is none. What comes seldom can ask before the others: `onYear("name", f, true)`.
+
+**Add something that people remember.** A small thing that can have happened is one line in `HAPS` in `data/tales.js`: where it fits, the sentence, how somebody else remembers it, and who stands where. Another kind of event is `addTales((c) => [{ id, k, y, pl, names, w }])` in `systems/tales.js`.
+
+**Add an office.** One entry in `OFFICE` in `systems/offices.js`: who has it, what it is called, and what happens when it is given up. What it goes together with is `FREE`. A day in it is a block in `data/officeDays.js`: its head says who is needed and what is seen, and every answer says what it changes. The note under the button and the sentence afterward are made from the same list.
+
+**Add something that a neighbor asks, says or does.** `ASK` and `MEET` in `data/street.js`, `TALK`, `REPLY`, `AWAY` and `QUARRELS` in `data/streetFolk.js`, and a picture in `data/streetPics.js`. `tests/streets.cjs` finds what is missing.
+
 **Suggest something new on the main page.** One line in `data/wishes.js`: what to do and why, with names from this life, the time it takes, and the way there. The way is a list of buttons, down to the very
 thing: a row (`[data-name="…"]`, every `Row` has its own words as its name), a line at a place (`[data-irow="…"]`) or a person (`[data-mate]`, `[data-peer]`, `[data-row]`). The game presses all of them but the last one,
 which costs something or decides something. What the line has to know about a life goes into `systems/suggestFacts.js`. `tests/leads.cjs` follows every way in the real game.
@@ -74,7 +82,11 @@ Whatever a deed says has to happen in its `go`.
 
 **Tell the story something about a person.** Write the line with the full name, `P(L, p.name + " was made a Chunin.", "n")`. `systems/introduce.js` goes through all new lines once, in `commit`, and adds who that is: "Your rival Daigo Shirogane was made a Chunin". It takes the words from the state before the action, so a line about a wedding does not say "your wife" yet. A tie inside a family (`k: "family"`) needs a reason that `kinOf` in `data/callings.js` knows, or it is only called a relative; `tests/people.cjs` E16 checks the stories.
 
-**Write about the age before the villages.** Write the line as usual. `core/oldwords.js` puts it into the words of that time, and a new word that did not exist then is one line there.
+**Write about the age before the villages.** Write the line as usual. `core/oldwords.js` puts it into the words of that time, and a new word that did not exist then is one line there. What stands on a page goes through the same tables (`ui/saying.js`): `SAY` is for everything, `PAGE` for exact phrases on a page, and `LOOSE` for single words that are only exchanged where no other village is meant.
+
+**Draw something for an age.** A place is in one of five stages (`stageFor` in `data/builds.js`): `camp` before its village is founded, `young`, `old`, `late` and `now`. `yearsOf(c, village)` in `core/building.js` says which one, and everything that draws a place gets it. What looks different before the villages is in `ui/oldTown.js`, `ui/oldRooms.js` and `OLDKIT` (`ui/ageKit.js`), and what looks different in the New Era in `ui/newTown.js`, `ui/newRooms.js` and `NEWKIT`. A thing that is in neither has always looked the same. What people wear is in `data/attire.js`: `attire` exchanges a piece that nobody has made yet when somebody is drawn, and never changes what is written down.
+
+**Add a part to the graduation exam, the first battle or the judgment of a clan head.** A `part` line with its answers in `data/trials.js`, and one line with the same name in `data/trialScenes.js` for the picture. The top of `data/trials.js` explains the form. An answer can depend on a skill, on what kind of person does that, on how much somebody likes you, or it is a fight, and there is always one without a fight. Whatever a line says has changed, its last field has to change. For the judgment, name the values that the part is about, because every clan cares about two of them. `tests/trials.cjs` reads every part in seven lives and draws every picture in every country.
 
 **Try out whole years without a browser.** `tests/lib/years.cjs`: `load`, `person` and `runner`. A hundred years take about two seconds.
 

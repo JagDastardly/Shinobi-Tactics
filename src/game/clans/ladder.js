@@ -59,7 +59,8 @@ export function seatOpens(c, L, dead) {
   const rivals = roll0.filter((m) => m.alive && !m.retired && m.role === "War Captain" && !folkDead(c, m.name));
   const myPw = power(c) + c.clanStanding * 0.4;
   const bestRival = rivals.filter((r2) => r2.name !== head).sort((a2, b2) => (b2.pw || 0) - (a2.pw || 0))[0];
-  if (iAmReady && (!bestRival || myPw >= (bestRival.pw || 0))) {
+  /* whoever rules a country or judges between all of them is not asked (systems/offices.js) */ const best = iAmReady && (!bestRival || myPw >= (bestRival.pw || 0)), no = best ? (ask("mayTake", c, "clan") || {}).no : "";
+  if (best && !no) {
     c.clanRole = "Clan Head"; c.clanHeadIsYou = true;
     c.clanHeads[c.clan] = c.name; ask("clanHead", c, c.name, head);
     c.standing = cl(c.standing + 14);
@@ -70,7 +71,7 @@ export function seatOpens(c, L, dead) {
     let nh = bestRival ? bestRival.name : freshName(c, c.clan);
     if (nh === head) nh = freshName(c, c.clan);
     c.clanHeads[c.clan] = nh; ask("clanHead", c, nh, head);
-    P(L, head + (stepped ? " has stepped down" : " is dead") + ". The new head of the clan is " + nh + (clanRankIdx(c) >= 3 ? ", whom the elders trust more than you." : "."), "b");
+    P(L, head + (stepped ? " has stepped down" : " is dead") + ". The new head of the clan is " + nh + (no ? ". They would have chosen you, but nobody can lead a clan and be " + (c.daimyoSeat ? "a daimyo" : "the Arbiter") + " as well." : clanRankIdx(c) >= 3 ? ". The elders trust " + nh.split(" ")[0] + " more than you." : "."), "b");
     newsItem(c, nh + " leads the " + c.clan + " now, after " + head + (stepped ? " has stepped down." : " has died."), "THE VILLAGES");
   }
 }

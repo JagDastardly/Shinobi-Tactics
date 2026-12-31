@@ -11,6 +11,8 @@ import { isDead } from "../world/named.js";
 import { early } from "../core/oldwords.js";
 import { aboutIt, askOf, fill, first, closeTo, knows, learn, linksOf, locOf, nextPart, partKey, storiesOf, tie, web, webPerson } from "../core/web.js";
 import { drawnTo, partnerOf } from "../core/drawn.js";
+import { openIds } from "../core/ids.js";
+import { apart, everyoneIn } from "./apart.js";
 import { P, cl, givenName, pick, randName, roll, rr, setInUse, takeName } from "../core/helpers.js";
 import { clanPerson, rosterOf } from "../core/clanfolk.js";
 import { leanOf } from "../core/lean.js";
@@ -71,10 +73,10 @@ export function nowOf(c, n) {
 }
 
 /* ---------- making somebody ---------- */
-export const taken = (c) => { const s = new Set(Object.keys(web(c).p).map(first)); [c.name, (c.spouse || {}).name, (c.crush || {}).name].concat(around(c).map((x) => x.n), wider(c).map((w) => w.name), (c.kids || []).map((k) => k.name), (c.strays || []).map((p) => p.name), ((c.folk || {}).list || []).map((f) => f.name)).filter(Boolean).forEach((n) => s.add(first(n))); return s; };
+export const taken = (c) => { const s = new Set(Object.keys(web(c).p).map(first)); [c.name, (c.spouse || {}).name, (c.crush || {}).name].concat(around(c).map((x) => x.n), wider(c).map((w) => w.name), (c.kids || []).map((k) => k.name), (c.strays || []).map((p) => p.name), ((c.folk || {}).list || []).map((f) => f.name), ((c.peers || {}).sq || []).map((q) => (q.sensei || {}).name)).filter(Boolean).forEach((n) => s.add(first(n))); return s; };
 export function person(c, o, no) {
   const g = o.g || (roll(52) ? "m" : "f"), clans = o.civ || o.kin || wild(c) ? [] : clansIn(o.vid || c.village).filter((x) => x.n !== "Civilian-born" && !x.celestial && !ask("clanOver", c, x.n)), clan = o.clan !== undefined ? o.clan : clans.length && roll(34) ? pick(clans).n : null; let n = o.n || "";
-  for (let i = 0; !n || (i < 24 && no.has(first(n))); i++) n = o.kin ? givenName(g) + " " + o.kin : clan ? givenName(g) + " " + clan : randName(g); no.add(first(n)); takeName(n);
+  for (let i = 0; !n || (i < 24 && no.has(first(n))); i++) n = o.kin ? givenName(g) + " " + o.kin : clan ? givenName(g) + " " + clan : randName(g); no.add(first(n)); if (!o.n) n = takeName(n);
   const age = c.year - o.b, rk = o.civ ? 0 : age < 12 ? 1 : age < 17 ? 2 : age < 24 ? 3 : roll(38) ? 4 : 3, w = { name: n, g, gender: g, b: o.b, age, vid: o.vid || c.village, clan: clan || null, temper: o.temper || pick(TEMPERS), rank: rk, alive: true, lvl: o.civ ? 6 : Math.round(Math.min(age < 14 ? 16 : age < 20 ? 34 : 82, 16 + Math.min(26, Math.max(0, age - 12)) * 1.4 + (rk >= 4 ? 14 : 0) + rr(-6, 10))), st: "", rel: 18, ...(o.civ ? { job: o.job || pick(TRADES) } : {}) };
   /* old age and the wars take some of them */
   if (!o.keep) { const war = greatWarAt(o.b + 26); if (age > 70 && roll((age - 66) * 4)) { w.alive = false; w.diedY = c.year - rr(1, Math.max(1, Math.min(20, age - 64))); w.how = "died at " + (w.diedY - w.b); } else if (!o.civ && age > 20 && roll(war ? 14 : 7)) { w.alive = false; w.diedY = rr(o.b + 18, Math.min(c.year - 1, o.b + 44)); w.how = "was killed on a mission near " + placeOf(c); } }
@@ -129,20 +131,21 @@ export function stray(c, w, why) { if ((c.strays || []).some((p) => p.name === w
 const CHANCE = { par: 78, sib: 82, sen: 86, love: 52, mate: 46, folk: 48, peer: 20, pupil: 40, kin: 0 };
 function plant(c, x, no) {
   const l = leanOf({ temper: x.temper }), age = c.year - x.b, W = web(c), fits = STARTERS.filter((S) => S.v.includes(["peer", "pupil"].includes(x.as) ? "mate" : x.as) && !W.s.some((s) => s.k === S.k)), parents = around(c).filter((q) => q.as === "par"), last = x.as === "par" && parents.every((q) => q.n === x.n || W.had[q.n]) && !W.s.some((s) => parents.some((q) => q.n === s.who.V));
-  let got = null; if (age >= 13 || ["mate", "peer", "love", "pupil"].includes(x.as) || (x.as === "sib" && age >= 9)) { if (last || roll(CHANCE[x.as] || 0)) { const pool = fits.slice(); while (pool.length && !got) { let n = Math.random() * pool.reduce((a, S) => a + S.w, 0); const i = pool.findIndex((S) => (n -= S.w) < 0), S = pool.splice(i < 0 ? 0 : i, 1)[0]; let two = null; if (S.two) { const o = around(c).filter((q) => q.as === "folk" && q.n !== x.n && q.g !== x.g && Math.abs(q.b - x.b) < 9 && c.year - q.b > 34); if (!o.length) continue; two = pick(o).n; } got = give(c, x, S, no, { two }); } } }
+  let got = null; if (age >= 13 || ["mate", "peer", "love", "pupil"].includes(x.as) || (x.as === "sib" && age >= 9)) { if (last || roll(CHANCE[x.as] || 0)) { const pool = fits.slice(); while (pool.length && !got) { let n = Math.random() * pool.reduce((a, S) => a + S.w, 0); const i = pool.findIndex((S) => (n -= S.w) < 0), S = pool.splice(i < 0 ? 0 : i, 1)[0]; let two = null; if (S.two) { const o = around(c).filter((q) => q.as === "folk" && q.n !== x.n && q.g !== x.g && q.b <= x.b && x.b - q.b < 9 && c.year - q.b > 34); /* both were grown then: the younger one tells it */ if (!o.length) continue; two = pick(o).n; } got = give(c, x, S, no, { two }); } } }
   if (x.shin && age >= 17 && !wild(c) && ["par", "sen", "sib", "love"].includes(x.as) && !linksOf(c, x.n).some((q) => q.k === "squad")) squadOf(c, x, no);
   /* friends, and somebody they cannot stand */
   if (["par", "sen", "love", "sib"].includes(x.as) && age >= 12) {
     const me = { n: x.n, g: x.g, b: x.b, shin: x.shin }, make = (k, h) => { const b = x.b + rr(-4, 4), w = person(c, { b, g: ["ex", "love"].includes(k) ? partnerOf(x.n, x.g) : undefined, vid: x.vid, civ: !x.shin || roll(35), keep: k !== "grudge" }, no), y = Math.max(["ex", "love"].includes(k) ? Math.max(x.b, b) + 18 : x.b + 7, Math.min(c.year - 1, x.b + rr(8, Math.max(9, Math.min(34, age - 1))))), why = y >= c.year ? null : reasonFor(c, k, me, { n: w.name, g: w.g, b: w.b, shin: w.rank > 0 }, y); if (!why) { delete W.p[w.name]; return; } tie(c, x.n, w.name, k, why, { y, h }); };
     make("friend", 0); if ((l.trust || 0) + (l.kind || 0) >= 2) make("friend", 0); if (roll(34 - (l.kind || 0) * 9 - (l.trust || 0) * 5)) make("grudge", 1); if (x.as !== "love" && age > 24 && !W.s.some((s) => s.k === "abroad" && s.who.V === x.n) && roll(26)) make("ex", 2); if (roll(16)) make("debt", 2);
-    if (x.as === "sen" && age > 26 && !linksOf(c, x.n).some((q) => q.k === "wed") && roll(58)) { const w = person(c, { b: x.b + rr(-4, 4), g: partnerOf(x.n, x.g), vid: x.vid, civ: roll(60), keep: 1 }, no), y = Math.min(c.year - 1, x.b + rr(21, 30)), why = reasonFor(c, "love", me, { n: w.name, g: w.g, b: w.b, shin: w.rank > 0 }, y); if (why) tie(c, x.n, w.name, "wed", why, { y }); }
+    if (x.as === "sen" && age > 26 && !linksOf(c, x.n).some((q) => q.k === "wed") && roll(58)) { const b = x.b + rr(-4, 4), w = person(c, { b, g: partnerOf(x.n, x.g), vid: x.vid, civ: roll(60), keep: 1 }, no), y = Math.min(c.year - 1, Math.max(x.b, b) + rr(20, 28)), why = reasonFor(c, "love", me, { n: w.name, g: w.g, b: w.b, shin: w.rank > 0 }, y); if (why) tie(c, x.n, w.name, "wed", why, { y }); }
   }
 }
 export function ensureRoots(c) {
   if (!c || !c.stats || !c.name || c.watching || c.canonId === "madara" || typeof c.year !== "number") return; const W = web(c); let no = null; names(c);
   around(c).forEach((x) => { if (W.had[x.n] || story(x.p) || (x.as === "sib" && c.year - x.b < 13) || (x.as === "peer" && c.age < 8) || (x.as === "folk" && c.age < 4)) return; if (!no) no = taken(c); W.had[x.n] = 1; try { plant(c, x, no); } catch (e) { if (typeof console !== "undefined") console.warn("no past for " + x.n, e); } });
 }
-const names = (c) => setInUse(new Set(Object.keys(web(c).p).concat(rosterOf(c).map((m) => m.name), around(c).map((x) => x.n), wider(c).map((w) => w.name), (c.kids || []).map((k) => k.name), (c.strays || []).map((p) => p.name), (c.foes || []).map((p) => p.name), (c.lineage || []).map((h) => h.name), Object.values(c.notable || {}).flat().map((p) => p.name), Object.values(c.kages || {}).map((k) => k && k.name).filter(Boolean), c.name)));
+const names = (c) => { apart(c); const l = new Set(Object.keys(web(c).p).concat(rosterOf(c).map((m) => m.name), around(c).map((x) => x.n), wider(c).map((w) => w.name), (c.kids || []).map((k) => k.name), (c.strays || []).map((p) => p.name), (c.foes || []).map((p) => p.name), (c.lineage || []).map((h) => h.name), Object.values(c.notable || {}).flat().map((p) => p.name), Object.values(c.kages || {}).map((k) => k && k.name).filter(Boolean), /* husbands and wives who are only a name: a child who was called the same would be taken for them */ Object.values(web(c).p).concat(rosterOf(c), (c.peers || {}).p || []).map((m) => m && m.wed).filter((w) => typeof w === "string" && w), c.name)); openIds(c, [...l], everyoneIn(c).map((p) => p.name)); setInUse(l); };
+provide("names", (c) => { if (c && c.stats && c.name && typeof c.year === "number" && c.canonId !== "madara") names(c); return true; });
 provide("roots", (c) => { ensureRoots(c); return true; });
 
 /* ---------- who somebody is ---------- */

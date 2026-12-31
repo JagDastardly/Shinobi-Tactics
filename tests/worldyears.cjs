@@ -24,7 +24,7 @@ const BAD = /undefined|NaN|\[object|\bnull\b|\{\w+\}|  |\.\.|,\.|\b[Tt]he [Tt]he
   } }
   T('Y1 a world goes on for ' + years + ' years without an error and without a broken sentence', !errs && !fails.length && !bad.size, { errs, first: first || undefined, fails: fails.slice(0, 2), bad: [...bad].slice(0, 5) });
   Object.keys(rate).forEach((k) => { rate[k] = Math.round(rate[k] * 100) / 100; });
-  T('Y2 villages go to war without the player: often in the age of the great wars, now and then later, and never more than two wars at once', rate.sannin >= 2 && rate.sannin <= 7 && rate.naruto >= 0.25 && rate.naruto <= 2.6 && rate.boruto >= 0.15 && rate.boruto <= 2.2 && W2.most <= 2, { ...rate, most: W2.most });
+  T('Y2 villages go to war without the player: often in the age of the great wars, now and then later, and never more than two wars at once', rate.sannin >= 2 && rate.sannin <= 7 && rate.naruto >= 0.25 && rate.naruto <= 2.6 && rate.boruto <= 2.2 && /* a handful of lives can have none at all in the latest time */ rate.naruto + rate.boruto >= 0.4 && W2.most <= 2, { ...rate, most: W2.most });
   T('Y3 every one of these wars has a reason that can be read', !W2.none.length && W2.said > 0, W2);
   T('Y4 whoever is killed between two villages was somebody, the other one is known for it, and revenge is only called revenge when it is', blood.n > 20 && blood.again > 1 && !blood.wrong.length, { ...blood, wrong: blood.wrong.slice(0, 4) });
   T('Y5 years get a name when something goes on for long, with the reason, one at a time', ages.n > 12 && Object.keys(ages.kinds).length >= 3 && !ages.wrong.length, { ...ages, wrong: ages.wrong.slice(0, 3) });

@@ -226,7 +226,7 @@ kind("hostage", {
     t: "{F} does not talk to you", d: "{N} is sitting in a hut near {pl}, and has not said a word since yesterday. The guard has seen your face, and is on the way to {V}.",
     a: (c, x) => { const o1 = odd(c, "int", 40), o2 = odd(c, "int", 52), after = (c2, L) => hates(c2, L, { n: x.by, g: isWoman(x.by) ? "f" : "m", vid: x.vid, lvl: x.lvl, pl: x.pl }, "You took " + x.n + ", whom " + F(x.by) + " was guarding", "You took somebody I was guarding"), fail = (c2, L, n) => { wicked(c2, n); after(c2, L); P(L, say("{V} sent twelve people and no answer. {F} is back home, and you got away through the river.", x, c2) + hurt(c2, 16, 30), "b"); }; return [
       { t: "Ask for money", s: oddsWord(o1), lean: { kind: -0.8 }, e: (c2, L) => { if (!tryOdds(o1)) { fail(c2, L, 12); return; } wicked(c2, 18); after(c2, L); remember(c2, x.n, "You sold me back to my family", -8); P(L, say("{V} has paid, and {N} is back home. {kage} has put your face on every wall in the country.", x, c2) + earn(c2, rr(420, 860) * 1000), "n"); } },
-      { t: "Ask {V} to forget you", s: "They would take you off their list. " + oddsWord(o2), lean: { trust: -0.4 }, e: (c2, L) => { if (!tryOdds(o2)) { fail(c2, L, 10); return; } wicked(c2, -26); c2.bounty = Math.round((c2.bounty || 0) * 0.5); after(c2, L); P(L, say("{V} has taken your name off its list, and {N} is back home. Half of the bounty on you is gone.", x, c2), "g"); } },
+      { t: "Ask {V} to forget you", s: "They would take you off their list. " + oddsWord(o2), lean: { trust: -0.4 }, e: (c2, L) => { if (!tryOdds(o2)) { fail(c2, L, 10); return; } wicked(c2, -26); ask("putUp", c2, vName2(x.vid) + " has taken your name off its list", -Math.round((c2.bounty || 0) * 0.5), vName2(x.vid)); ask("priceTick", c2, []); after(c2, L); P(L, say("{V} has taken your name off its list, and {N} is back home. Half of the bounty on you is gone.", x, c2), "g"); } },
       { t: "Bring {him} home yourself", s: "And ask for nothing.", lean: { kind: 1, trust: 0.5 }, e: (c2, L) => { wicked(c2, -9); likeFolk(c2, x.vid, 8, "you brought " + x.n + " home and asked for nothing"); P(L, say("You brought {N} to the last bridge before {V}. {He} told {kage} that you had given {him} your blanket. {V} is looking for you with fewer people now.", x, c2), "g"); } },
     ]; },
   },
@@ -329,11 +329,10 @@ kind("blame", {
   scene: {
     t: "Whose headband?", d: "The patrol from {V} is lying on the ground, and will wake up in an hour. You have two headbands in your bag.",
     a: (c, x) => [...x.p.map((v) => ({ t: "Leave the one from " + vName2(v), lean: { trust: -1 }, e: (c2, L) => { press(c2, x.vid, v, 21, "a patrol was attacked near " + x.pl + ", and a headband from " + vName2(v) + " was found there"); wicked(c2, -5); c2.blamed = (c2.blamed || []).concat([{ a: x.vid, b: v, y: c2.year, pl: x.pl }]).slice(-6); P(L, say("{V} blames ", x, c2) + vName2(v) + " for the attack on its patrol, and " + vName2(v) + " says that it is a lie. Nobody is talking about you.", "n"); } })),
-      { t: "Leave a note with your name", lean: { bold: 1, trust: 0.3 }, e: (c2, L) => { wicked(c2, 12); addName(c2); P(L, say("The patrol woke up with your name on a piece of paper. {V} is ashamed, and has doubled the money on your head.", x, c2), "n"); } },
+      { t: "Leave a note with your name", lean: { bold: 1, trust: 0.3 }, e: (c2, L) => { wicked(c2, 12); ask("putUp", c2, "Beat a patrol, and left a note with your name on it", 240000, vName2(x.vid)); ask("priceTick", c2, []); P(L, say("The patrol woke up with your name on a piece of paper. {V} is ashamed, and has doubled the money on your head.", x, c2), "n"); } },
       { t: "Take their money, and go", lean: { thrift: 0.4 }, e: (c2, L) => { wicked(c2, 5); P(L, say("You took their money and their food, and went.", x, c2) + earn(c2, rr(30, 90) * 1000), "n"); } }],
   },
 });
-const addName = (c) => { c.bounty = Math.round((c.bounty || 60000) * 2); };
 
 /* ============================ the year ============================ */
 const shuffled = (l) => l.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);

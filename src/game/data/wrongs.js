@@ -24,20 +24,20 @@ export const WRONGS = [
     [0, "", "{V} was killed near {pl} in {y}. Nothing was missing except for a letter."],
     [1, "DX", "It was {T}{of}. Somebody had paid {T.him} for the letter."],
     [2, "D", "The letter was a list of prices for salt. {v} had been told that it was important, and {d} knew better and said nothing."],
-    [3, "T", "{t} had never opened the letter. {T.He} could not have read it."]] },
+    [3, "T", "{t} had never opened the letter, and could not have read it, because {T.he} never learned to read."]] },
   { by: "hired", only: "shin", n: "The Meeting at the Mill", parts: [
     [0, "", "{V} was found dead near {pl} in {y}, although there was no war."],
     [1, "DX", "It was {T}{of}. {foe} says that it knows nothing about it."],
     [2, "D", "{v} had seen who met at the mill near {pl}: two people from the council of {home}, and one from {foe}. {d} was afraid to write that into the report."],
-    [3, "T", "{t} had been told that {v} was carrying the plans for an attack. In the bag there were plums, and a pair of children's shoes."]] },
+    [3, "T", "{t} had been told that {v} was carrying the plans for an attack. There were no plans. In the bag were plums and a pair of children's shoes."]] },
   { by: "hired", only: "shin", n: "The Same Box", parts: [
-    [0, "", "{V} was killed near {pl} in {y}, on a mission that is not in the books."],
+    [0, "", "{V} was killed near {pl} in {y}, on a secret mission."],
     [1, "DX", "It was {T}{of}. Both of them had been sent for the same box, and {v} got to it first."],
     [2, "D", "The box was empty. {d} had opened it the evening before, and had not dared to say so."],
     [3, "T", "{t} had offered {v} to share what was in it."]] },
   { by: "clan", n: "The Boy at the River", parts: [
     [0, "", "{V} was killed near {pl} in {y}, in the fighting between the clans. {D} carried {V.him} home."],
-    [1, "DX", "It was {T}{of}. {d} had heard {T.him} shout {T.his} name before the blow, as it was the custom."],
+    [1, "DX", "It was {T}{of}. {d} had heard {T.him} shout {T.his} name before the blow, as was the custom."],
     [2, "D", "{v} had let go of the spear, because the boy who was standing there was no older than nine."],
     [3, "T", "The boy was the son of {t}. He is alive, and he has been told what {v} did."]] },
   { by: "robbers", n: "The Money for the Roof", parts: [

@@ -9,7 +9,7 @@ import { calcDmg } from "../combat/core.js";
 import { knowsNature } from "../combat/insight.js";
 import { Versus } from "../ui/natures.jsx";
 import { multHere, seenOf } from "../combat/rules.js";
-import { FOCUS, isBig, kaiChance, rangeCost } from "../combat/fight.js";
+import { FOCUS, isBig, kaiChance, rangeCost, rulesOf } from "../combat/fight.js";
 import { KINDS, ORDERS, TOGETHER, pairName } from "../combat/ally.js";
 import { fightable } from "../combat/loadout.js";
 import { techSlots } from "../core/slots.js";
@@ -22,7 +22,7 @@ const CAT_ICON = { nin: "jutsu", tai: "train", gen: "powers", sup: "rule", med: 
 
 /* why a skill cannot be used right now, or null */
 function blockedBy(m, bt) {
-  const r = m.rule || ULT_RULES[m.name];
+  const r = rulesOf(m);
   if (r) {
     if (r.once && ((bt.used || {})[m.name] || 0) >= r.once) return "spent";
     const cd = (bt.cool || {})[m.name] || 0;
@@ -117,7 +117,7 @@ export function BattleMenu({ game }) {
       <div className="bt-menu">
         <button className="bt-release" onClick={() => act({ kind: "release" })} style={{ background: "linear-gradient(120deg," + T.gold + "44," + T.panel + ")", border: "1px solid " + T.gold, color: T.text }} data-hint={"Release|" + p.weaving.move.name + " has been prepared for a whole turn, and is half as strong again."}><b>Release {p.weaving.move.name}</b><span style={{ color: T.soft }}>It is formed. Doing anything else lets it go and gives back half the chakra.</span></button>
         {ally}{bar}
-        {items.length > 0 && !ban("item") && <button className="bt-act" style={{ marginTop: 8, width: "100%", minHeight: 42, borderRadius: 10, background: T.panel2, border: "1px solid " + T.line, color: T.text }} onClick={() => setBtCat("item")}>Use an item and keep it formed</button>}
+        {items.length > 0 && !ban("item") && <button className="bt-act" style={{ marginTop: 8, width: "100%", minHeight: 42, borderRadius: "var(--rad, 10px)", background: T.panel2, border: "1px solid " + T.line, color: T.text }} onClick={() => setBtCat("item")}>Use an item and keep it formed</button>}
       </div>
     );
   }

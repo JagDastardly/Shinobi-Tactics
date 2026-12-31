@@ -1,4 +1,4 @@
-/* Lives from released versions (tests/fixtures, written by 19.1, 20.1, 21.1 and 22.0 themselves) open in today's game: everybody is there, with the same face, no page breaks, and they live on */
+/* Lives from released versions (tests/fixtures, written by 19.1, 20.1, 21.1, 22.0 and 23.0 themselves) open in today's game: everybody is there, with the same face, no page breaks, and they live on */
 const fs = require('fs'), path = require('path'), zlib = require('zlib'); const { open } = require('./lib/harness.cjs');
 const ODD = /undefined|NaN|\[object|\bnull\b/;
 (async () => {

@@ -1,6 +1,7 @@
 /* Between the game and a fight: who you are, who they are, what is in your pockets.
    The rules of the fight itself are in combat/, and combat/fight.js is the way in. */
 
+import { openWay } from "../combat/hunterTricks.js";
 import { sibsOf } from "../core/kin.js";
 import { lvlOf } from "../world/calendar.js";
 import { personFor } from "../combat/foes.js";
@@ -8,11 +9,15 @@ import { ENEMIES, NAMED, eraOf } from "../data/shinobi.js";
 import { homeOf, homes } from "../world/homes.js";
 import { STORIES } from "../data/lore.js";
 import { ask } from "../systems/registry.js";
+import { personLook } from "../data/looks.js";
 import { grade } from "../core/grades.js";
 import { pick, cl, clone, power, roll, rr, clanName } from "../core/helpers.js";
 import { HAND_SEALS, enemyFighter, playerFighter, sealSeqFor } from "../battle/engine.jsx";
 import { FORMS } from "../battle/forms.js";
 import { begin, step } from "../combat/fight.js";
+import { makeBoss } from "../combat/boss.js";
+import { skillsFor } from "../combat/foeSkills.js";
+import { firstName } from "../core/text.js";
 import { down, hurt } from "../combat/rules.js";
 import { movesOf } from "../combat/loadout.js";
 import * as Grid from "../tactics/battle.js";
@@ -22,6 +27,7 @@ import { faceFor, lookOfLife } from "../ui/figures.js";
 import { canRest } from "../ui/eyeArt.js";
 import { kgMoves } from "../clans/founding.js";
 import { holds } from "../systems/nindo.js";
+import { eyesNow, settleFates, willFall } from "../systems/fallNow.js";
 import { PERFECTS, filled, practice, quality, remembers, stepLine, stepOf } from "../core/seals.js";
 
 export const EASE = { easy: ["Gentle", 0.86, "Opponents are weaker. For when you came for the story."], std: ["Standard", 1, "As written."], hard: ["Unforgiving", 1.12, "Opponents are stronger. Read them, or lose."] };
@@ -67,19 +73,25 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   const abroad = homes(c).filter((v) => ["konoha", "suna", "kiri", "kumo", "iwa"].includes(v)), near = cx.vid || (cx.type === "patrol" || cx.type === "mission" ? pick(abroad.length ? abroad : ["konoha", "suna", "kiri", "kumo", "iwa"]) : null), who = personFor(enemyKey, { ...tpl, lvl: tpl.lvl * scale }, { name: forced && forced.name, village: near, plain: (forced && forced.auto) || cx.type === "chunin" });
   const e = enemyFighter(who.tpl, 1, false, who.name ? { ...(forced || {}), name: who.name } : forced, eraOf(c).hideVillages, enemyKey);
   if (forced && forced.same) { const k = e.kit.length, f = forced.same; if (f.kit && k) e.kit = f.kit.map((m) => ({ ...m, pow: m.pow ? Math.round(m.pow * e.lvl / Math.max(1, f.lvl || e.lvl)) : m.pow })); if (f.nature) e.nature = f.nature; if (f.traits) e.traits = f.traits.slice(); who.traits = null; who.special = f.special; }
-  if (forced && forced.look) e.lookData = forced.look; if (forced && forced.saw) e.knows = forced.saw;
+  if (forced && forced.desc) e.desc = forced.desc; if (forced && forced.look) e.lookData = forced.look; if (forced && forced.saw) e.knows = forced.saw; if (forced && forced.garb) e.lookData = ask("inGarb", e.lookData || personLook(e.name, { gender: forced.g }), forced.garb.vid, forced.garb.kind);
   if (who.traits && who.traits.length) e.traits = who.traits; if (who.tpl.rated) e.rated = who.tpl.rated; if (who.special) e.special = who.special;
   /* what is on their headband, and whether they have put a scratch through it */
   { const h = homeOf(c, enemyKey, cx, near, e.name); e.band = h.band; e.cut = h.cut; }
-  const p = playerFighter(c);
+  const p = playerFighter(c); { const S = ask("mySpike", c); if (S && cx.type !== "proving") p.spike = { ...S }; }
+  /* a nemesis, a rival, or somebody without a village: a fight in stages (combat/boss.js) */
+  { const B = cx.boss || ask("bossIn", c, e, cx, NAMED[enemyKey] ? enemyKey : null); if (B && !(cx.rules && cx.rules.turns)) makeBoss(e, B, c.combat === "grid");
+    /* what somebody this strong has learned (combat/foeSkills.js) */
+    if (!["beastRaw", "classmate"].includes(enemyKey) && !["proving", "chunin", "spar"].includes(cx.type)) e.traits = [...new Set(e.traits.concat(skillsFor(e.name, e.style, e.rated || e.lvl, e.stages ? 1 : 0)))]; }
   /* ordinary eyes until the first technique that needs more than that (tactics/battle.js and combat/fight.js set awake) */
-  { const rests = canRest(c); p.lookData = lookOfLife({ ...c, look: { ...(c.look || {}), eyesOn: undefined } }, !rests); if (rests) { p.lookAwake = lookOfLife(c, true); p.eyeMoves = c.myClan && c.clan === c.myClan.name && c.myClan.kg ? kgMoves(c.myClan.kg).map((m) => m.name) : []; } }
+  { const rests = canRest(c); p.lookData = lookOfLife({ ...c, look: c.look ? { ...c.look, eyesOn: undefined } : c.look }, !rests); delete p.lookData.feel; if (cx.hunt && c.hunter && c.hunter.wear) p.lookData = ask("myGarb", c, p.lookData) || p.lookData; if (rests) { p.lookAwake = lookOfLife(c, true); p.eyeMoves = c.myClan && c.clan === c.myClan.name && c.myClan.kg ? kgMoves(c.myClan.kg).map((m) => m.name) : []; } }
   if (cx.type === "proving") p.hp = p.max;
+  if (cx.iron) { p.max = Math.round(p.max * 1.15); p.hp = Math.round(p.hp * 1.15); } /* armor that has been tied up well */
   if (carry) { p.hp = Math.min(p.max, Math.round(carry.hp + p.max * 0.33)); p.ck = Math.min(p.ckMax, Math.round(carry.ck + p.ckMax * 0.5)); }
   const close = ["op", "terror", "raid"].includes(cx.type);
   const lines = [];
   if (opener) lines.push({ t: opener, k: adv > 0 ? "g" : adv < 0 ? "b" : "n" });
   lines.push({ t: e.name + ": " + e.title + ". " + e.desc, k: "e" });
+  if (e.stages) lines.push({ t: e.stages.open + " " + (e.stages.known ? "You know what " + firstName(e.name) + " is holding back: " + e.stages.n + "." : e.name + " is holding something back."), k: "e" });
   if (e.knows) lines.push({ t: e.name + " has fought you before and has prepared for " + e.knows + ".", k: "b" });
   if (close) lines.push({ t: "You are already on top of each other. No room for long-range work.", k: "n" });
   if (p.hp < p.max * 0.9 && cx.type !== "proving") lines.push({ t: "You came into this hurt, at " + Math.round(p.hp) + " of " + p.max + " health.", k: "b" });
@@ -89,12 +101,12 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
      it just doesn't lie about the tier when there isn't one. */
   const lv = e.rated || e.lvl, legendTier = lv >= 95 ? 3 : lv >= 85 ? 2 : lv >= 70 ? 1 : 0;
   const cinemaOn = cinema === "max";
-  const showIntro = (legendTier > 0 || cinemaOn) && !carry;
+  const showIntro = (legendTier > 0 || cinemaOn || !!e.stages) && !carry;
   if (c.combat === "grid") {
     const allies = (cx.rules || {}).solo ? [] : cx.with || Grid.companions(c, cx);
     const quest = carry ? null : goalOf(c, cx, enemyKey);
-    setBt(Grid.begin(p, e, { map: mapFor(cx, enemyKey, cx.vid || c.village, Grid.help(allies), (quest || {}).k), flip: roll(50), ctx: cx, vid: cx.vid || c.village, quest, allies, adv, lines, rules: cx.rules, more: { god: !!(c.cheats && c.cheats.god), guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro, upkeep: (c.reanimated || []).length ? game.reanimUpkeep(c) : 0 } }));
-  } else setBt(begin(p, e, { c, ctx: cx, adv, lines, rules: cx.rules, range: close ? "close" : "mid", more: { ctx: cx, guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro } }));
+    setBt(willFall(c, openWay(Grid.begin(p, e, { map: mapFor(cx, enemyKey, cx.vid || c.village, Grid.help(allies), (quest || {}).k), flip: roll(50), ctx: cx, vid: cx.vid || c.village, quest, allies, adv, lines, rules: cx.rules, more: { god: !!(c.cheats && c.cheats.god), guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro, upkeep: (c.reanimated || []).length ? game.reanimUpkeep(c) : 0 } }), cx.way), cx));
+  } else setBt(openWay(begin(p, e, { c, ctx: cx, adv, lines, rules: cx.rules, range: close ? "close" : "mid", more: { ctx: cx, guard: c.guardBattles > 0, legendTier, cinemaOn, showIntro, where: mapFor(cx, enemyKey, cx.vid || c.village, 0).id } }), cx.way));
   if (showIntro) setTimeout(() => setBt((prev) => (prev && prev.showIntro ? { ...prev, showIntro: false } : prev)), 2700);
 }
 
@@ -171,6 +183,10 @@ export function answerSealQTE(game, pickedId) {
   sealQTETimer.current = setTimeout(() => { sealQTETimer.current = null; act(game, mv, null, { acc, clean, gift }); setSealQTE(null); }, 520);
 }
 
+/* somebody of yours has gone down, and what happens to them is written into the life now, and not at the end. If an eye opens because of it, the fight waits until you have seen it */
+export function fallNow(game) { const b = Grid.openGrid(game.bt); let eye = false; b.seen = b.fell; b.fx = []; game.commit((c, L) => { eye = settleFates(c, L, b); }); if (eye) b.eyes = 1; game.setBt(b); }
+export function eyesOpen(game) { const b = Grid.openGrid(game.bt), c = game.cRef.current || game.c; delete b.eyes; b.fx = []; eyesNow(c, b, lookOfLife(c, true)); Grid.float(b, b.p, "THE EYES OPEN", "word"); game.setBt(b); }
+
 /* one of your turns. `move` is a technique or { kind: guard | focus | kai | release | together | call | range } */
 export function act(game, move0, itemId, hand) {
   let move = move0, qteAcc = hand ? hand.acc : undefined, up = ""; /* up: this technique has just become easier */
@@ -233,7 +249,7 @@ export function orderAlly(game, k) { game.setBt((b) => (b && b.ally ? { ...b, al
 export function flee(game) {
   const { bt, c, setBt } = game;
   if (bt.mode === "grid") { gridFlee(game); return; }
-  const b = clone(bt);
+  const b = clone(bt); if (b.shut) { b.log.push({ t: "There are walls of rock on every side. You cannot run away from here.", k: "b" }); setBt(b); return; }
   if (b.p.fx.pin > 0) { b.log.push({ t: "You turn to run, and your feet do not come with you.", k: "b" }); setBt(b); return; }
   const chance = cl(32 + c.stats.spd * 0.65 + (b.p.range === "far" ? 18 : b.p.range === "close" ? -12 : 0) + (b.field && b.field.k === "mist" ? 15 : 0), 18, 95);
   if (roll(chance)) {
@@ -262,6 +278,7 @@ function gridFlee(game) {
   const { bt, c, setBt } = game;
   /* leaving somebody on the ground is a choice, and it is marked */
   if (!game.leaving && holds(c, "comrades") && bt.units.some((q) => q.team === "p" && q.down && !q.bound && !q.hero && !q.ghost && q.id !== bt.p.carry && (c.team || []).some((t) => t.name === q.name && t.alive))) { game.guard("comrades", () => gridFlee({ ...game, leaving: true, c: game.cRef.current })); return; } const b = Grid.openGrid(bt), u = b.p; b.fx = []; if (b.active !== "hero" || b.acted) return;
+  if (b.shut) { b.log.push({ t: "There are walls of rock on every side. You cannot run away from here.", k: "b" }); setBt(b); return; }
   if (u.fx.pin > 0) { b.log.push({ t: "You turn to run, and your feet do not come with you.", k: "b" }); setBt(b); return; }
   const edge = u.x === 0 || u.y === 0 || u.x === b.w - 1 || u.y === b.h - 1; const close = Math.min(...Grid.team(b, "e").map((q) => Math.abs(q.x - u.x) + Math.abs(q.y - u.y)));
   if (roll(edge ? (close > 1 ? 100 : 80) : cl(12 + c.stats.spd * 0.4 + close * 6, 10, 75))) { b.over = true; b.win = false; b.fled = true; b.active = null; b.leftBehind = b.units.filter((q) => q.team === "p" && q.down && !q.bound && !q.hero && q.id !== u.carry).map((q) => q.name); if (u.carry) b.brought = (b.units.find((q) => q.id === u.carry) || {}).name; b.log.push({ t: "You are over the edge of it and gone before they have turned around. The fight is over, for now.", k: "n" }); }

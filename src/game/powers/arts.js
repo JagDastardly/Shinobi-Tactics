@@ -1,4 +1,5 @@
 /* Taijutsu, genjutsu, the scroll broker, Kage arts, beasts, epithets, your bounty */
+import { ask } from "../systems/registry.js";
 import "../story/madara.js"; /* load order: keep this line first */
 import { lvlOf } from "../world/calendar.js";
 import { BEASTS, tailed } from "../data/villages.js";
@@ -9,7 +10,6 @@ import { KAGE_LINE, addTitle } from "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { homeName, revealBeast } from "../world/incidents.js";
 import { akaCrew, akaIsThere, lives } from "../world/figures.js";
-import { roadPaying } from "../life/road.js";
 import { isDead } from "../world/named.js";
 import { P, cl, learn, money, power, roll, rr } from "../core/helpers.js";
 
@@ -219,7 +219,7 @@ export const EPITHETS = [
 ];
 
 export function checkEpithet(c, L) {
-  const earned = EPITHETS.filter((e) => { try { return e.w(c); } catch (err) { return false; } })
+  const earned = EPITHETS.concat((ask("ownNames", c) || []).map((e) => ({ ...e, w: () => true }))).filter((e) => { try { return e.w(c); } catch (err) { return false; } })
     .sort((a, b) => b.pri - a.pri)[0];
   if (!earned) return;
   const isNew = !(c.epithets || []).includes(earned.n);
@@ -282,73 +282,17 @@ export function bingoTick(c, L) {
   const rising = !c.bingo || BINGO_TIERS.findIndex((t) => t.r === tier.r) > BINGO_TIERS.findIndex((t) => t.r === c.bingo);
   c.bingo = tier.r;
   if (!rising) return;
-  c.bounty = Math.max(c.bounty || 0, Math.round((30000 + c.infamy * 9000 + power(c) * 4000) / 1000) * 1000);
+  bountyTick(c, L);
   P(L, "You are in the Bingo Book at " + tier.r + "-rank now. It says about you: " + tier.d + ".", "b");
-  newsItem(c, c.name + (c.epithet ? " " + c.epithet : "") + " is in the Bingo Book at " + tier.r + "-rank now. The bounty is " + money(c.bounty) + ", and it says: " + tier.d + ".", "BINGO BOOK", tier.r === "S" || tier.r === "A");
+  newsItem(c, c.name + (c.epithet ? " " + c.epithet : "") + " is in the Bingo Book at " + tier.r + "-rank now. " + (c.bounty ? "The bounty is " + money(c.bounty) + ", and it says: " : "It says: ") + tier.d + ".", "BINGO BOOK", tier.r === "S" || tier.r === "A");
 }
 
-
-/* ---- the price on your head: it only goes one way ----
-   Every kill adds to it at your current rank's rate, a named kill adds what that name was
-   worth (twice over for a Kage), new infamy and every tailed beast you take add more, and
-   every year you stay free the stations raise it again. There is no ceiling. */
-export const BOUNTY_PER_KILL = { C: 20000, B: 45000, A: 90000, S: 180000 };
-
-export const BOUNTY_YEARLY = { C: 10000, B: 30000, A: 80000, S: 200000 };
-
-export const BOUNTY_MARKS = [1e6, 2.5e6, 5e6, 10e6, 25e6, 50e6, 100e6, 250e6, 500e6, 1e9];
-
-export const bountyWanted = (c) => !!(c.rogue || c.wrongful) && !(c.madara && c.madara.phase === "cave");
 
 /* anyone who ever held a village's hat, by the lines the histories keep, or whose title says so */
 export const isKageId = (id) => Object.values(KAGE_LINE).some((arr) => (arr || []).some((e) => e.id === id)) || /Hokage|Kazekage|Raikage|Tsuchikage|Mizukage|Kage\b/.test((NAMED[id] && NAMED[id].title) || "");
 
-export const bountyNamed = (c, id) => { const n = NAMED[id]; return n ? Math.round(lvlOf(c, id) * lvlOf(c, id) * 70 * (isKageId(id) ? 2 : 1)) : 0; };
-
-/* what the record alone is worth, used once to bring an existing page up to date */
-export function bountyRecord(c) {
-  const tier = c.bingo || "C";
-  return Math.round((30000 + (c.infamy || 0) * 9000 + power(c) * 4000 + (c.kills || 0) * BOUNTY_PER_KILL[tier]
-    + (c.legendaryKills || []).reduce((a, id) => a + bountyNamed(c, id), 0) + (((c.akatsuki && c.akatsuki.taken) || []).length) * 1500000) / 1000) * 1000;
-}
-
-export function bountyTick(c, L, yearly) {
-  if (!bountyWanted(c)) return;
-  const beastsNow = ((c.akatsuki && c.akatsuki.taken) || []).length;
-  if (!c.bountyLog) {
-    c.bountyLog = { kills: c.kills || 0, named: (c.legendaryKills || []).length, infamy: c.infamy || 0, beasts: beastsNow, mark: 0, year: c.year, gain: 0 };
-    const rec = bountyRecord(c);
-    if (rec > (c.bounty || 0)) c.bounty = rec;
-    c.bountyLog.mark = BOUNTY_MARKS.filter((m) => (c.bounty || 0) >= m).pop() || 0;
-    return;
-  }
-  const B = c.bountyLog;
-  const tier = c.bingo || "C";
-  let add = 0;
-  const why = [];
-  const kills = Math.max(0, (c.kills || 0) - B.kills);
-  if (kills) { add += kills * BOUNTY_PER_KILL[tier]; why.push(kills + " kill" + (kills === 1 ? "" : "s")); }
-  (c.legendaryKills || []).slice(B.named).forEach((id) => { const v = bountyNamed(c, id); if (v) { add += v; why.push(NAMED[id].name); } });
-  const inf = Math.max(0, (c.infamy || 0) - B.infamy);
-  if (inf) add += inf * 12000;
-  const beasts = Math.max(0, beastsNow - B.beasts);
-  if (beasts) { add += beasts * 1500000; why.push(beasts + " tailed beast" + (beasts === 1 ? "" : "s")); }
-  /* a price grows with the years for whoever is on the run. Somebody who lives at home and was accused by mistake is not */
-  if (yearly && c.rogue && !roadPaying(c)) { add += BOUNTY_YEARLY[tier] + Math.round((c.bounty || 0) * 0.06); if (!why.length) why.push("another year at large"); }
-  B.kills = c.kills || 0; B.named = (c.legendaryKills || []).length; B.infamy = c.infamy || 0; B.beasts = beastsNow;
-  if (add <= 0) return;
-  add = Math.round(add / 1000) * 1000;
-  c.bounty = (c.bounty || 0) + add;
-  if (B.year !== c.year) { B.year = c.year; B.gain = 0; }
-  B.gain += add;
-  if (add >= 100000) P(L, "The bounty on you has gone up by " + money(add) + " (" + joinList(why) + "). It is now " + money(c.bounty) + ".", "b");
-  const mark = BOUNTY_MARKS.filter((m) => c.bounty >= m).pop();
-  if (mark && mark > (B.mark || 0)) {
-    B.mark = mark;
-    newsItem(c, "The bounty on " + c.name + (c.epithet ? ", " + c.epithet + "," : "") + " is higher than " + money(mark) + " now.", "BINGO BOOK", mark >= 10e6);
-    if (mark >= 10e6) addTitle(c, "Worth " + money(mark));
-  }
-}
+/* the price on your head is counted from what you have done: systems/price.js */
+export const bountyTick = (c, L) => ask("priceTick", c, L);
 
 
 /* ============================ THE ORGANIZATION ============================ */

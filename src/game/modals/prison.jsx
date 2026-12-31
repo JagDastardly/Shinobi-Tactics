@@ -3,11 +3,12 @@ import React from "react";
 import { SERIF, T, readable } from "../core/theme.js";
 import { firstName } from "../core/text.js";
 import { Modal, Row } from "../ui/pieces.jsx";
-import { PlacePicture } from "../ui/places.jsx";
+import { SceneView } from "../ui/sceneView.jsx";
 import { READY, STATE, prisoners, speakBlock, speakFor, speakOdds, stateOf, visitBlock, visitCell } from "../systems/second.js";
 import { vName2 } from "../world/incidents.js";
 import { grade } from "../core/grades.js";
-import { Mug } from "./person.jsx";
+import { Mug, mugOf } from "./person.jsx";
+import { NO_GEAR } from "../data/accessories.js";
 
 const up = (t) => t.charAt(0).toUpperCase() + t.slice(1), TONE = () => [T.blood, T.bad, T.gold, T.good, T.good];
 function Cell({ game, q, known }) {
@@ -28,7 +29,7 @@ export function prisonModal(game) {
   const { modal, c, setModal, accent } = game; if (modal !== "prison" || !c) return null;
   const l = prisoners(c).sort((a, b) => b.r - a.r), v = (c.vouch || []), known = (q) => !q.x || !!q.id || !!q.p;
   return <Modal wide title="PRISON" accent={accent} onClose={() => setModal(null)}>
-    <div className="pr-pic"><PlacePicture place="prison" /></div>
+    <div className="pr-pic is-wide"><SceneView c={c} scene={{ feel: { in0: "tired", in1: "guarded", in2: "sad" }, stage: "cell", time: "night", back: "", front: "candle 640 372 34", who: [] }} host={c.village} seed={3} band={312} who={l.slice(0, 3).map((q, i) => ({ id: "in" + i, x: 330 + i * 130, tall: 245, left: false, look: { ...(mugOf(c, q.n, { age: q.age, vid: q.vid, id: q.id, g: q.g, rogue: 1 }) || {}), hat: "none", ...NO_GEAR, band: null }, k: q.n })).filter((q) => q.look.head).concat([{ id: "guard1", x: 860, tall: 255, left: true }])} label="The prison" /></div>
     <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.5 }} className="mb-3">People you know, or have brought here. You can visit each of them once a year. Whoever is sorry for what has happened can be let out, if you speak for them.</p>
     {l.map((q) => <Cell key={q.n} game={game} q={q} known={known(q)} />)}
     {!l.length && <p style={{ color: T.dim, fontSize: 14.5 }}>Nobody you know is in prison.</p>}

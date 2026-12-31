@@ -1,6 +1,6 @@
 /* Things that happen to you */
 import "../core/grown.js";
-import "../systems/registry.js";
+import { ask } from "../systems/registry.js";
 import "../data/missions.js"; /* load order: keep this line first */
 import "../data/jutsu.js";
 import { NAMED } from "../data/shinobi.js";
@@ -21,6 +21,7 @@ import { door } from "../core/growth.js";
 import { lucky } from "../core/luck.js";
 import { oddsWord } from "../systems/scenes.js";
 import { firstName } from "../core/text.js";
+import { leads, lordOf } from "../core/leads.js";
 
 
 /* ============================ THINGS THAT HAPPEN TO YOU ============================ */
@@ -68,7 +69,7 @@ export const DILEMMAS = [
   { id: "feudmatch", w: () => false, t: (c) => "A Match across the Feud",
     d: (c) => "A go-between from " + ((c.dilemmaCtx || {}).fam || "the other family") + " has come to your house and offers a marriage between you and one of theirs. If both families accept it, the feud is over. Some of them are against it.",
     a: [
-      { t: "Accept the match", e: (c, L) => { const f = (c.dilemmaCtx || {}).fam; const v = (c.vendettas || []).find((x) => x.fam === f && !x.ended); const nm = givenName(c.gender === "m" ? "f" : "m") + " " + ((v && v.surname) || ""); c.spouse = { name: nm.trim(), rel: rr(45, 70) }; if (roll(60)) { vendettaEnd(c, L, f, "marriage"); momentOf(c, "The feud is over", "Two families that had fought each other are one family now.", "good"); } else if (v) { v.heat = Math.round(v.heat / 2); v.divided = c.year; chron(c, { cat: "villages", cause: v.root, line: c.name, big: true, txt: c.name + " and " + c.spouse.name + " have married. Half of " + v.fam + " came to the wedding, and the other half goes on with the feud." }); P(L, "You married " + c.spouse.name + ". Half of " + v.fam + " came to the wedding. The others go on with the feud, but there are fewer of them now.", "n"); } } },
+      { t: "Accept the match", e: (c, L) => { const f = (c.dilemmaCtx || {}).fam; const v = (c.vendettas || []).find((x) => x.fam === f && !x.ended); const nm = givenName(c.gender === "m" ? "f" : "m") + " " + ((v && v.surname) || ""); c.spouse = { name: nm.trim(), rel: rr(45, 70) }; ask("wedding", c); if (roll(60)) { vendettaEnd(c, L, f, "marriage"); momentOf(c, "The feud is over", "Two families that had fought each other are one family now.", "good"); } else if (v) { v.heat = Math.round(v.heat / 2); v.divided = c.year; chron(c, { cat: "villages", cause: v.root, line: c.name, big: true, txt: c.name + " and " + c.spouse.name + " have married. Half of " + v.fam + " came to the wedding, and the other half goes on with the feud." }); P(L, "You married " + c.spouse.name + ". Half of " + v.fam + " came to the wedding. The others go on with the feud, but there are fewer of them now.", "n"); } } },
       { t: "Decline, politely", e: (c, L) => { const v = (c.vendettas || []).find((x) => x.fam === (c.dilemmaCtx || {}).fam && !x.ended); if (v) v.heat = cl(v.heat + 8); P(L, "You declined politely. They took it as an insult all the same.", "n"); } },
     ] },
   { id: "secretfound", w: () => false, t: (c) => "The Hidden File",
@@ -79,11 +80,11 @@ export const DILEMMAS = [
       { t: "Burn the file", e: (c, L) => { const sx = (c.secrets || []).find((x) => x.id === (c.dilemmaCtx || {}).id); if (sx) sx.fate = "buried"; P(L, "You burned the file. Nobody can prove it now, and you have told nobody that you once could.", "n"); } },
     ] },
   { id: "disaster", w: () => false, t: (c) => { const dz = ((c.world || {}).disasters || [])[(c.dilemmaCtx || {}).i]; return dz ? dz.n + " at Home" : "Bad News from Home"; },
-    d: (c) => { const dz = ((c.world || {}).disasters || [])[(c.dilemmaCtx || {}).i]; return dz ? "The " + dz.n.toLowerCase() + " hit the " + landOf(dz.vid) + ". The Kage's office is looking for shinobi who can help the people there." : "The danger at home has passed."; },
+    d: (c) => { const dz = ((c.world || {}).disasters || [])[(c.dilemmaCtx || {}).i]; return dz ? (/beast/i.test(dz.n) ? "A beast has attacked the " : "The " + dz.n.toLowerCase() + " hit the ") + landOf(dz.vid) + ". " + (lordOf(c, dz.vid) ? "It is your country, and the people there are waiting for your help." : leads(c) ? "Your village has to help the people there, and you decide how." : "The Kage's office is looking for shinobi who can help the people there.") : "The danger at home has passed."; },
     a: [
       { t: "Lead the relief", e: (c, L) => disasterRelief(c, L, (c.dilemmaCtx || {}).i, "lead") },
       { t: "Give money", e: (c, L) => disasterRelief(c, L, (c.dilemmaCtx || {}).i, "give") },
-      { t: "Keep taking missions", e: (c, L) => disasterRelief(c, L, (c.dilemmaCtx || {}).i, "none") },
+      { t: (c) => (leads(c) || c.daimyoSeat ? "Leave it to others" : "Keep taking missions"), e: (c, L) => disasterRelief(c, L, (c.dilemmaCtx || {}).i, "none") },
     ] },
   { id: "ironcrisis", w: () => false, t: (c) => (c.iron && c.iron.crisis ? c.iron.crisis.n : "A crisis at Tetsu"),
     d: (c) => { const k = c.iron && c.iron.crisis; return k ? (k.d ? k.d + " " : "") + "You are the Arbiter, and the five nations are waiting for your answer. " + (k.prev ? "The last time, the court had to deal with " + k.prev + ". " : "") + "Later Arbiters will point to what you decide now." : "The nations have settled it without you."; },
@@ -104,7 +105,7 @@ export const DILEMMAS = [
     d: (c) => { const x = c.dilemmaCtx || {}; const Q = HARD_QS[x.q]; return Q ? Q.d(c, x) + (c.rank >= 6 && !c.rogue ? " You lead the village, and it is your decision." : " You are asked what you think. The council usually decides what most of the people who speak want.") : "The question has been settled without you."; },
     a: [0, 1, 2].map((i) => ({ t: (c) => { const Q = HARD_QS[(c.dilemmaCtx || {}).q]; return Q ? answerOf(Q.o[i], c.dilemmaCtx) : "…"; }, e: (c, L) => hardQDecide(c, L, i) })) },
   { id: "civilwar", w: () => false, t: (c) => { const cw = ((c.ag || {}).civil || []).find((x) => x.id === (c.dilemmaCtx || {}).id); return cw ? cw.n : "Civil war"; },
-    d: (c) => { const cw = ((c.ag || {}).civil || []).find((x) => x.id === (c.dilemmaCtx || {}).id); if (!cw) return "The fighting is over."; const kage = c.rank >= 6 && !c.rogue && cw.b === "the Kage's office"; return "In " + vName2(cw.vid) + " " + cw.a + " and " + cw.b + " are fighting each other. " + (cw.why || []).join(". ") + ". " + (kage ? "They are fighting against you, and you have to decide what to do." : "Both sides have asked you to fight for them."); },
+    d: (c) => { const cw = ((c.ag || {}).civil || []).find((x) => x.id === (c.dilemmaCtx || {}).id); if (!cw) return "The fighting is over."; const kage = c.rank >= 6 && !c.rogue && cw.b === "the Kage's office"; return "In " + vName2(cw.vid) + " " + (kage ? cw.a + " took up arms against you. " : cw.a + " and " + cw.b + " are fighting each other. ") + (cw.why || []).map((w) => (kage ? w.replace("the Kage does not want", "you do not want") : w)).join(". ") + ". " + (kage ? "You have to decide what to do." : lordOf(c, cw.vid) ? "It is your country, and both sides have asked for your support." : "Both sides have asked you to fight for them."); },
     a: [
       { t: (c) => { const cw = ((c.ag || {}).civil || []).find((x) => x.id === (c.dilemmaCtx || {}).id); return c.rank >= 6 && !c.rogue && cw && cw.b === "the Kage's office" ? "Negotiate with them" : "Stand with " + (cw ? cw.a : "the rebels"); },
         e: (c, L) => { const cw = ((c.ag || {}).civil || []).find((x) => x.id === (c.dilemmaCtx || {}).id); if (cw) civilSide(c, L, cw.id, c.rank >= 6 && !c.rogue && cw.b === "the Kage's office" ? "settle" : "a"); } },

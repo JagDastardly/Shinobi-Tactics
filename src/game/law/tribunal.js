@@ -37,7 +37,7 @@ export const BENCH_SEATS = [
     tries: ["Civilian", "Academy Student", "Genin", "Chunin", "Special Jonin", "Jonin", "ANBU"] },
   { id: "high", n: "Chief Justice of the High Bench", court: "the high bench",
     d: "The highest court of the village has three judges, and you would lead them. Nobody can change what you have decided.",
-    rank: 5, standing: 74, heard: 18,
+    rank: 4, standing: 74, heard: 18,
     tries: ["Civilian", "Academy Student", "Genin", "Chunin", "Special Jonin", "Jonin", "ANBU", "Jonin Commander", "Kage"] },
 ];
 

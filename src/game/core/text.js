@@ -2,6 +2,7 @@
    Every sentence in the game is assembled from names, and names bring their own
    articles: "The" + "The Fire Temple", "A " + "innkeeper". Fixing each sentence by hand
    only fixes that sentence, so the log, the news and the Chronicle all pass through here. */
+import { plain } from "./ids.js";
 
 /* words that start with a vowel letter and a consonant sound */
 const SOUNDS_HARD = /^(one|once|uni|use|usa|usu|uti|eu|ewe|ur[aeiou])/i;
@@ -9,7 +10,11 @@ const SOUNDS_HARD = /^(one|once|uni|use|usa|usu|uti|eu|ewe|ur[aeiou])/i;
 /* What people call somebody: the word in front of the name of the family. A few people of the story are called by the other word.
    Whoever needs a first name asks here */
 const CALLED = { "Might Guy": "Guy", "Might Duy": "Duy", "Rock Lee": "Lee", "Kashin Koji": "Koji", "Killer B": "B", "Blue B": "Blue B", "Lady Chiyo": "Chiyo" };
-export const firstName = (n) => { const t = String(n === undefined || n === null ? "" : n); return CALLED[t] || (/^the /i.test(t) ? "the " + t.slice(4) : t.split(" ")[0]); };
+/* the number that nobody can see stays with the first name, so that a text always says which of two people it means (ui/nameLayer.jsx). To compare names, use calledAs */
+/* what somebody is to you whom you have married. Only for people of an old life, of whom nothing is known, it follows from who you are */
+export const spouseWord = (c, s) => { const q = s || (c || {}).spouse || {}; return (q.gender || q.g || (c.gender === "f" ? "m" : "f")) === "f" ? "wife" : "husband"; };
+export const firstName = (n) => { const r = String(n === undefined || n === null ? "" : n), t = plain(r); return CALLED[t] || (/^the /i.test(t) ? "the " + t.slice(4) : r.split(" ")[0]); };
+export const calledAs = (n) => plain(firstName(n));
 
 /* Ren, Sora and Emi */
 export const andList = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);

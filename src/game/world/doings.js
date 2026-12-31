@@ -15,7 +15,7 @@ import { ask } from "../systems/registry.js";
 import { townOf } from "../core/facts.js";
 import { knowOf } from "./institutions.js";
 import { leftIn } from "../core/text.js";
-
+import { lordOf } from "../core/leads.js";
 const st = (W, v) => (W.stability || {})[v] === undefined ? 50 : W.stability[v], steady = (W, v, n) => { if (W.stability) W.stability[v] = cl(st(W, v) + n); };
 const clansAt = (c, vid) => CLANS.filter((x) => x.v === vid && !x.celestial && x.n !== "Civilian-born" && !(c.extinct || []).includes(x.n) && !(c.broken || []).includes(x.n)).map((x) => x.n);
 /* another village that something is true of. The ones that come first in the list are not always the ones */
@@ -56,7 +56,7 @@ export const DEEDS = [
   /* two people whom the Bingo Book knows meet on a road, and only one of them goes home */
   { k: "blood", w: 5, when: (c, v) => { if (v.id === c.village) return null; const l = notables(c, v.id).filter((p) => !p.seat), o = other(c, v, (q, F) => F.n >= 28 && !calmed(c, F)), k = o && pick(notables(c, o.id).filter((p) => !p.seat)); return l.length && k ? { p: pick(l), o, k } : null; },
     go: (c, L, v, x) => { const low = x.p.lvl > x.k.lvl + 6; return low && x.o.id === c.village ? null : low ? meet(c, x.k, x.p, x.o, v) : meet(c, x.p, x.k, v, x.o); } },
-  { k: "tax", w: 4, when: (c, v) => { const l = landAt(c, v.id); return l && l.prosper < 40 ? {} : null; },
+  { k: "tax", w: 4, when: (c, v) => { const l = landAt(c, v.id); return l && l.prosper < 40 && !lordOf(c, v.id) ? {} : null; },
     go: (c, L, v, x, W) => { steady(W, v.id, -5); landAt(c, v.id).prosper = cl(landAt(c, v.id).prosper + 4); return ["The daimyo of the " + v.land + " has no money, and has raised the taxes. " + v.name + " has to pay more as well.", "THE COURTS"]; } },
   { k: "bandits", w: 4, when: (c, v, W) => { const l = landAt(c, v.id); return l && l.prosper < 34 && st(W, v.id) < 50 ? {} : null; },
     go: (c, L, v, x, W) => { const l = landAt(c, v.id); l.price = Math.min(260, l.price + 12); steady(W, v.id, -2); return ["Bandits have closed a road in the " + v.land + ". Many of them are farmers who had nothing to eat.", "THE ROAD"]; } },

@@ -3,6 +3,8 @@ import { useLost } from "./canvases.js";
 import "./art.jsx"; /* load order: keep this line first */
 import React, { useEffect, useRef, useState } from "react";
 import { drawIris } from "./eyeArt.js";
+import { pics } from "./decisionPic.jsx";
+import { EYE_FILM, EyeFilm, eyeWait } from "./eyeFilm.jsx";
 import { SERIF } from "../core/theme.js";
 import { NATURES, NC } from "../data/jutsu.js";
 import { AH } from "../world/calendar.js";
@@ -178,7 +180,7 @@ export function SceneArt({ art, size }) {
   if (art === "eye3") return <SharinganEye lv={3} stage="rin" uchiha size={"min(250px, 58vw)"} intro />;
   if (art === "tentails") return <SharinganEye lv={3} stage="rinne" size={"min(250px, 58vw)"} intro />;
   const svg = (children, bg) => (
-    <div className="md-art" style={{ position: "relative", width: size, aspectRatio: "3 / 2", borderRadius: 14, boxShadow: "0 18px 50px rgba(0,0,0,.6)" }}>
+    <div className="md-art" style={{ position: "relative", width: size, aspectRatio: "3 / 2", borderRadius: "var(--rad, 14px)", boxShadow: "0 18px 50px rgba(0,0,0,.6)" }}>
       <div style={{ position: "absolute", inset: 0 }}>
         <svg viewBox="0 0 300 200" style={box} aria-hidden>
           <defs><linearGradient id={"sa-" + art} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={bg[0]} /><stop offset="1" stopColor={bg[1]} /></linearGradient></defs>
@@ -315,8 +317,8 @@ export function MadaraScene({ s, c, onChoose }) {
           {choices.map((ch, i) => (
             <button key={ch.id} onClick={() => onChoose(ch.id)} className={i === 0 ? "eye-btn md-choice" : "md-choice md-choice2"} data-choice={ch.id}
               style={i === 0
-                ? { background: "linear-gradient(180deg,#e3343d,#a3111b)", color: "#fff", border: "1px solid #ff6a6a", borderRadius: 10, padding: "12px 34px", fontWeight: 800, fontSize: 14.5, letterSpacing: ".08em", boxShadow: "0 10px 34px rgba(224,49,58,.35)", maxWidth: "100%" }
-                : { color: "#d4c8bd", fontSize: 13.5, padding: "8px 16px", border: "1px solid rgba(255,255,255,.14)", borderRadius: 10, background: "rgba(255,255,255,.03)", maxWidth: "100%" }}>
+                ? { background: "linear-gradient(180deg,#e3343d,#a3111b)", color: "#fff", border: "1px solid #ff6a6a", borderRadius: "var(--rad, 10px)", padding: "12px 34px", fontWeight: 800, fontSize: 14.5, letterSpacing: ".08em", boxShadow: "0 10px 34px rgba(224,49,58,.35)", maxWidth: "100%" }
+                : { color: "#d4c8bd", fontSize: 13.5, padding: "8px 16px", border: "1px solid rgba(255,255,255,.14)", borderRadius: "var(--rad, 10px)", background: "rgba(255,255,255,.03)", maxWidth: "100%" }}>
               {ch.t}{ch.sub ? <span style={{ display: "block", fontSize: 12, fontWeight: 500, letterSpacing: 0, opacity: 0.8, marginTop: 2 }}>{ch.sub}</span> : null}
             </button>
           ))}
@@ -371,7 +373,7 @@ export function TsukuyomiScene({ full, onDone }) {
           ))}
           <div className="tsk-line" style={{ color: "#ff5a5a", fontSize: 12, letterSpacing: ".46em", fontWeight: 800, marginTop: 18, animationDelay: "7.6s" }}>THE MOON'S EYE PLAN</div>
           <div className="tsk-line" style={{ color: "#fff", fontFamily: SERIF, fontWeight: 700, fontSize: "clamp(30px, 7vw, 48px)", textShadow: "0 0 40px #e0313a", animationDelay: "7.9s" }}>Infinite Tsukuyomi</div>
-          <button onClick={onDone} className="tsk-line eye-btn tsk-btn" style={{ marginTop: 18, animationDelay: "8.6s", background: "linear-gradient(180deg,#e3343d,#a3111b)", color: "#fff", border: "1px solid #ff6a6a", borderRadius: 10, padding: "12px 34px", fontWeight: 800, letterSpacing: ".08em" }}>LOOK AT WHAT YOU MADE</button>
+          <button onClick={onDone} className="tsk-line eye-btn tsk-btn" style={{ marginTop: 18, animationDelay: "8.6s", background: "linear-gradient(180deg,#e3343d,#a3111b)", color: "#fff", border: "1px solid #ff6a6a", borderRadius: "var(--rad, 10px)", padding: "12px 34px", fontWeight: 800, letterSpacing: ".08em" }}>LOOK AT WHAT YOU MADE</button>
         </div>
       ) : (
         <div className="tsk-line" style={{ position: "absolute", left: 0, right: 0, top: "62%", textAlign: "center", color: "#fff", fontFamily: SERIF, fontWeight: 700, fontSize: "clamp(26px, 6vw, 40px)", textShadow: "0 0 40px #e0313a", animationDelay: "1.4s" }}>Infinite Tsukuyomi</div>
@@ -380,7 +382,8 @@ export function TsukuyomiScene({ full, onDone }) {
   );
 }
 
-export function EyeAwakening({ a, onChoose }) {
+export function EyeAwakening({ a, onChoose, c }) {
+  /* the film first, and the words when it is nearly over (ui/eyeFilm.jsx) */ const film = !!c && EYE_FILM.includes(a.stage) && pics.get() === "all", wait = film ? eyeWait(c, a) : 0;
   const [skip, setSkip] = useState(false);
   const rin = a.stage === "rin";
   const emblem = a.stage === "tota" || a.stage === "five" || a.stage === "way";
@@ -388,21 +391,21 @@ export function EyeAwakening({ a, onChoose }) {
   const col = rin ? "#b49bff" : gold ? "#e2b553" : a.stage === "five" ? "#8cbfff" : "#e0313a";
   const btnBg = rin ? "linear-gradient(180deg,#8b6fe0,#5b43a8)" : gold ? "linear-gradient(180deg,#e2b553,#9a7420)" : a.stage === "five" ? "linear-gradient(180deg,#5b8de0,#2f5aa8)" : "linear-gradient(180deg,#e3343d,#a3111b)";
   const gains = (a.gains || []).map(([w, n]) => "+" + n + " " + w).join(", ");
-  const d = (s) => ({ animationDelay: s + "s" });
+  const d = (s) => ({ animationDelay: s + wait + "s" });
   return (
     <div className={"fixed inset-0 z-50 eye-aw" + (skip ? " eye-skip" : "")} role="dialog" aria-modal="true" aria-label={a.title} data-stage={a.stage}
       onClick={(ev) => { if (!ev.target.closest || !ev.target.closest("button")) setSkip(true); }}
       style={{ zIndex: 90, overflowY: "auto", display: "flex", flexDirection: "column", alignItems: "center", padding: "max(28px, env(safe-area-inset-top)) 16px 30px",
         background: "radial-gradient(ellipse at 50% 34%, " + (rin ? "#120b22" : gold ? "#1a1305" : a.stage === "five" ? "#0a1222" : "#1c0306") + " 0%, #050102 52%, #000 100%)" }}>
-      <div className="eye-flash" aria-hidden style={{ background: "radial-gradient(circle at 50% 36%, " + (rin ? "rgba(170,140,255,.45)" : "rgba(255,40,40,.5)") + ", transparent 62%)" }} />
-      <div style={{ margin: "auto 0", width: "100%", maxWidth: 540, textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}>
-        <div className="eye-t" style={{ color: col, fontSize: 12, letterSpacing: ".42em", fontWeight: 800, ...d(0.1) }}>{a.head}</div>
-        <div style={{ margin: "22px 0 18px" }}>
-          {emblem ? <PowerEmblem stage={a.stage} nat={a.nat} way={a.way} size="min(300px, 66vw)" intro />
+      {!film && <div className="eye-flash" aria-hidden style={{ background: "radial-gradient(circle at 50% 36%, " + (rin ? "rgba(170,140,255,.45)" : "rgba(255,40,40,.5)") + ", transparent 62%)" }} />}
+      <div style={{ margin: "auto 0", width: "100%", maxWidth: film ? "clamp(320px, calc((100vh - 340px) * 2.4), 1240px)" : 540, textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", position: "relative" }}>
+        <div className="eye-t" style={{ color: col, fontSize: 12, letterSpacing: ".42em", fontWeight: 800, ...(film ? { animationDelay: "0.1s" } : d(0.1)) }}>{a.head}</div>
+        <div style={{ margin: "22px 0 18px", ...(film ? { width: "100%" } : {}) }}>
+          {film ? <EyeFilm c={c} a={a} /> : emblem ? <PowerEmblem stage={a.stage} nat={a.nat} way={a.way} size="min(300px, 66vw)" intro />
             : <SharinganEye lv={a.lv} mk={a.mk} stage={a.stage} seed={a.seed} mk2={a.mk2} uchiha={!!a.uchiha} size="min(300px, 66vw)" intro />}
         </div>
         <div className="eye-t eye-title" style={{ fontFamily: SERIF, fontSize: "clamp(27px, 6.4vw, 40px)", lineHeight: 1.1, fontWeight: 700, color: "#f4ede6", textShadow: "0 0 34px " + col + "66", ...d(1.7) }}>{a.title}</div>
-        <div className="eye-t" style={{ color: "#cbc1b8", fontFamily: SERIF, fontSize: 15.5, lineHeight: 1.6, marginTop: 12, ...d(2.05) }}>
+        <div className="eye-t" style={{ color: "#cbc1b8", fontFamily: SERIF, fontSize: 15.5, lineHeight: 1.6, marginTop: 12, maxWidth: 560, ...d(2.05) }}>
           {a.story}{gains ? " Your body answers: " + gains + "." : ""}
         </div>
         {a.unlock && a.unlock.length > 0 && (
@@ -414,7 +417,7 @@ export function EyeAwakening({ a, onChoose }) {
         {a.replay && a.choice && <div className="eye-t" style={{ color: "#8f837a", marginTop: 8, fontSize: 12, ...d(2.9) }}>Age {a.age}. You chose: {a.choice}.</div>}
         <div className="eye-t" style={{ marginTop: 26, display: "flex", flexDirection: "column", alignItems: "center", gap: 10, ...d(3.05) }}>
           <button onClick={() => onChoose("main")} className="eye-btn"
-            style={{ background: btnBg, color: "#fff", border: "1px solid " + col, borderRadius: 10, padding: "13px 38px", fontWeight: 800, fontSize: 14.5, letterSpacing: ".08em", boxShadow: "0 10px 34px " + col + "55" }}>
+            style={{ background: btnBg, color: "#fff", border: "1px solid " + col, borderRadius: "var(--rad, 10px)", padding: "13px 38px", fontWeight: 800, fontSize: 14.5, letterSpacing: ".08em", boxShadow: "0 10px 34px " + col + "55" }}>
             {a.replay ? "CLOSE" : a.btn}
           </button>
           {!a.replay && a.btn2 && (

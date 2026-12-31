@@ -12,11 +12,11 @@ import { buildClanMembers } from "../world/village.js";
 import { P, cl, money, pick, roll, rr } from "../core/helpers.js";
 import { fieldOrder, fieldStart } from "../war/field.js";
 import { patrolEnc, patrolOdds, patrolPick, patrolStart } from "../adventure/patrol.js";
-import { FOLK_ROLES, folkDone, folkEnsure, folkReq, folkVisit, folkText, meetAnswer } from "../life/folk.js";
+import { FOLK_ROLES, folkEnsure, folkReq, folkText } from "../life/folk.js";
 import { push } from "../clans/realm.js";
 import { ask } from "../systems/registry.js";
 import { wonOver } from "../systems/ruin.js";
-
+import { noDesk } from "../core/leads.js";
 export function endWar(game, c, L) {
   const { endWar, setModal } = game;
   occupationCarry(c);
@@ -288,7 +288,7 @@ export function fieldUi(game, kind, arg) {
 export function patrolUi(game, kind, arg) {
   const { patrolUi, c, setModal, commit, spend, startBattle } = game;
   if (kind === "start") {
-    if (c.patrol && !c.patrol.done) { setModal("patrol"); return; }
+    if (c.patrol && !c.patrol.done) { setModal("patrol"); return; } if (noDesk(c)) return;
     commit((c2, L) => { spend(c2); patrolStart(c2, L); });
     setModal("patrol"); return;
   }
@@ -311,8 +311,8 @@ export function patrolUi(game, kind, arg) {
 export function folkUi(game, kind, id, arg) {
   const { folkUi, commit, setModal, c, startBattle, spend } = game;
   if (kind === "open") { commit((c2, L) => { folkEnsure(c2, L); }); setModal(id ? "folk:" + id : "folk"); return; }
-  if (kind === "visit") { commit((c2, L) => { folkVisit(c2, L, id); }); return; }
-  if (kind === "meet") { commit((c2, L) => { meetAnswer(c2, L, id, arg); }); return; }
+  if (kind === "visit") { commit((c2, L) => { ask("folkVisit", c2, L, id); }); return; }
+  if (kind === "meet") { commit((c2) => { ask("folkMeet", c2, id); }); return; }
   if (kind === "help") {
     const f = c.folk && c.folk.list.find((x) => x.id === id); const r = folkReq(f);
     if (!f || !r || c.rogue) return;
@@ -324,7 +324,7 @@ export function folkUi(game, kind, id, arg) {
     commit((c2, L) => {
       const f2 = c2.folk && c2.folk.list.find((x) => x.id === id); const r2 = folkReq(f2); if (!r2) return;
       spend(c2, "people");
-      folkDone(c2, L, id, r2.stat ? roll(patrolOdds(c2, r2.stat, r2.dc)) : true);
+      ask("folkAskShown", c2, L, id, r2.stat ? !!roll(patrolOdds(c2, r2.stat, r2.dc)) : true);
     });
   }
 }

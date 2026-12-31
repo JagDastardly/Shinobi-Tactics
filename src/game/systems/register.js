@@ -7,6 +7,7 @@ import { P, cl, makeTeam, newName, pick, power, roll, rr } from "../core/helpers
 import { note } from "../core/facts.js";
 import { spendTime } from "../core/time.js";
 import { MOVES } from "../data/jutsu.js";
+import { lookFor } from "../data/looks.js";
 import { BANDS, FROM, HELP, KINDS, LEAVE, PICS, SIZE, TEACHERS, UNTIL } from "../data/register.js";
 import { eraOf, newsItem } from "../data/shinobi.js";
 import { bond } from "./arcs.js";
@@ -69,7 +70,7 @@ export function inform(c, L, n) {
 export const WHERE = { arm: "on your forearm", neck: "on your neck", face: "on your cheek" };
 export function markMe(c, by, at) { c.reg.marks.push({ y: c.year, by, at }); if (at === "face" && c.look) c.look = { ...c.look, scar: "cross" }; note(c, "marked", { who: by, at, sign: at === "arm" ? "an old cross on the forearm" : "a cross that no accident makes" }); }
 export const covered = (c) => { const l = c.look || {}, m = ((c.reg || {}).marks || []).filter((x) => !x.gone); return m.every((x) => (x.at === "arm" ? l.hands && !["none", "band", "fingerless"].includes(l.hands) : x.at === "neck" ? ["scarf", "long"].includes(l.neck) : l.mask && l.mask !== "none")); };
-export function cover(c, L, on) { const m = c.reg.marks, l = { ...(c.look || {}) }; if (m.some((x) => x.at === "arm")) l.hands = on ? "wraps" : "none"; if (m.some((x) => x.at === "neck")) l.neck = on ? "scarf" : "none"; if (m.some((x) => x.at === "face")) l.mask = on ? "wraps" : "none"; c.look = l; (c.facts || []).filter((f) => f.k === "marked").forEach((f) => { if (on) delete f.sign; else f.sign = "a cross that no accident makes"; }); P(L, on ? "You wrapped the bandages around it. Whoever does not know will not ask." : "You took the bandages off. Whoever comes from Kirigakure knows at once what it means.", "n"); }
+export function cover(c, L, on) { const m = c.reg.marks, l = { ...(c.look || lookFor(c)) }; if (m.some((x) => x.at === "arm")) l.hands = on ? "wraps" : "none"; if (m.some((x) => x.at === "neck")) l.neck = on ? "scarf" : "none"; if (m.some((x) => x.at === "face")) l.mask = on ? "wraps" : "none"; c.look = l; (c.facts || []).filter((f) => f.k === "marked").forEach((f) => { if (on) delete f.sign; else f.sign = "a cross that no accident makes"; }); P(L, on ? "You wrapped the bandages around it. Whoever does not know will not ask." : "You took the bandages off. Whoever comes from Kirigakure knows at once what it means.", "n"); }
 const spare = (c) => { c.reg.owe -= 1; };
 scenes({
   "reg:last": { who: false, ok: (c) => c.village === "kiri" && c.rank < 2, head: "THE ACADEMY", t: "The Last Exam", scene: PICS.school,

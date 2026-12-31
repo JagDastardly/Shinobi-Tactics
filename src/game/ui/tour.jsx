@@ -1,5 +1,6 @@
 /* The tutorial on screen: one small card, and a frame round the thing it is talking about. The page stays usable under it.
    What it says is data/tour.js, and how far it has got is ui/tourState.js. */
+import { named } from "../next/nav.js";
 import React, { useEffect, useRef, useState } from "react";
 import { SERIF, T, THEME } from "../core/theme.js";
 import { TOUR, start } from "../data/tour.js";
@@ -9,13 +10,13 @@ import { Modal } from "./pieces.jsx";
 import { playChapter, put, setTour, useTour } from "./tourState.js";
 
 const under = (e) => { const top = [...document.querySelectorAll(".sl-modal-sheet")].pop(); return !!top && !top.contains(e); }; /* behind a window that is open: the step has to close it first */
-const visible = (e) => { if (under(e)) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && e.offsetParent !== null; };
+const visible = (e) => { if (under(e)) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && window.getComputedStyle(e).visibility !== "hidden"; };
 const find = (sel) => { if (!sel) return null; for (const s of sel.split(",")) { const e = [...document.querySelectorAll(s.trim())].find(visible); if (e) return e; } return null; };
 
 export function Tour({ game }) {
   const s = useTour(); const { c, bt, ui } = game; const [box, setBox] = useState(null); const was = useRef(null), at = useRef(""), moved = useRef({});
   const g = { ...game, hasOwn: hasTime(c, "own"), canPeople: hasTime(c, "people") && peopleRows(game).some((r) => !r.dis) };
-  const busy = c.alive === false || ui !== "life" || !!(game.quest || c.contractRun || game.arrival || game.yearFlash != null || game.wayAsk || c.bornAsk || (c.temperAsk || []).length || (c.nindoAsk && c.rank >= 2 && !c.pending) || (c.scenes || []).length || c.sceneOut || c.dilemma || c.scene || c.investiture || c.eyeAwake || c.chunin || c.pending || c.tourAsk);
+  const busy = c.alive === false || ui !== "life" || !!(game.quest || c.contractRun || game.arrival || game.yearFlash != null || game.wayAsk || c.bornAsk || (c.temperAsk || []).length || (c.nindoAsk && c.rank >= 2 && !c.pending) || (c.scenes || []).length || c.sceneOut || c.dilemma || c.scene || c.investiture || c.eyeAwake || c.chunin || c.trial || c.pending || c.tourAsk);
   const ch = s.cur && TOUR.find((x) => x.id === s.cur.id), step = ch && ch.steps[s.cur.i];
   /* the next chapter this life has reached */
   useEffect(() => { if (busy || s.cur || s.mode === "off" || bt) return; const n = TOUR.find((x) => !s.done.includes(x.id) && (s.mode === "all" || x.basic) && (x.where ? x.where(g) : !game.modal) && x.when(g)); if (n) put({ cur: { id: n.id, i: 0 } }); });
@@ -49,7 +50,7 @@ export function Tour({ game }) {
     {box && <div className="to-box" aria-hidden style={{ left: box[0] - 5, top: box[1] - 5, width: box[2] + 10, height: box[3] + 10, borderColor: T.gold }} />}
     <aside className={"to-card" + (low ? " is-low" : " is-high")} role="status" aria-live="polite" data-tour={ch.id} data-step={s.cur.i} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line, borderTop: "3px solid " + T.gold, boxShadow: "0 18px 44px " + T.shadow }}>
       <div className="to-h"><span style={{ color: T.gold }}>{ch.n} · {s.cur.i + 1} of {ch.steps.length}</span><button data-do="tour-end" onClick={() => put({ mode: "off", cur: null })} style={{ color: T.soft }}>Stop the tutorial</button></div>
-      <b style={{ fontFamily: SERIF }}>{step.t}</b><p style={{ color: T.soft }}>{typeof step.d === "function" ? step.d(g) : step.d}</p>
+      <b style={{ fontFamily: SERIF }}>{step.t}</b><p style={{ color: T.soft }}>{named(typeof step.d === "function" ? step.d(g) : step.d)}</p>
       {/* why there is no button to go on, and what comes after the last card of a chapter */}
       {step.done && <small className="to-wait" style={{ color: T.gold }}>{last ? "The chapter ends when you have done this." : "The next step comes when you have done this."}</small>}{last && then && <small className="to-wait" data-tour-then style={{ color: T.dim }}>Next chapter: {then.n}.{from ? " " + from : ""}</small>}
       <div className="to-f">{!box && step.at && step.go && moved.current.p === place && moved.current.ok && <button data-do="tour-back" onClick={() => step.go(g)} style={btn(true)}>Show Me</button>}{step.act && <button data-do="tour-act" onClick={() => step.act[1](g)} style={btn(true)}>{step.act[0]}</button>}{!step.done && <button data-do="tour-next" onClick={next} style={btn(true)}>{s.cur.i + 1 < ch.steps.length ? "Next" : "Done"}</button>}{step.done && <button data-do="tour-skip" onClick={next} style={btn(false)}>Skip this step</button>}<button data-do="tour-skip-chapter" onClick={() => put({ cur: null, done: s.done.concat(ch.id) })} style={btn(false)}>Skip chapter</button></div>

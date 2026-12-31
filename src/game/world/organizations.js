@@ -16,6 +16,7 @@ import { bookName } from "../powers/arts.js";
 import { ask } from "../systems/registry.js";
 import { open } from "../core/know.js";
 import { placeOf } from "../core/facts.js";
+import { hasDied } from "../core/records.js";
 import { likeFolk } from "./friction.js";
 import { overBounty } from "./wanted.js";
 import { leads } from "../core/leads.js";
@@ -97,6 +98,8 @@ export function orgTick(c, L) {
     if (o.leaderId && isDead(c, o.leaderId)) {
       if (o.id === "root") { o.gone = c.year; note("Root ended with the death of " + o.leader + ". Those who are left have gone back to ANBU.", true); if (c.org && c.org.id === "root") { c.org = null; if (L) P(L, "Root does not exist anymore. Nobody told you, but you have had no orders for months.", "n"); } return; }
       o.leaderId = null; const old = o.leader; o.leader = freshName(c, null); note(o.n + " has a new " + d.head + ", " + o.leader + ", after the death of " + old + ".");
+    } else if (!o.leaderId && o.leader && o.leader !== c.name && hasDied(c, o.leader)) { /* somebody whom others know can lead a group, and such a person can die elsewhere */
+      const old = o.leader; o.leader = freshName(c, null); note(o.n + " has a new " + d.head + ", " + o.leader + ", after the death of " + old + ".");
     } else if (!o.leaderId && o.id !== "samurai" && o.leader !== c.name && roll(4)) { /* Mifune leads the samurai, and his court speaks with his name */
       const old = o.leader, q = ["mercs", "syndicate", "network"].includes(o.id) ? ask("outlaw", c, { lvl: 38 }) : null; o.leader = q ? q.name : freshName(c, null);
       if (q) { q.p.org = o.id; note(old + ", who led " + o.n + ", is gone. " + q.name + (q.from ? ", who once left " + vName2(q.from) + "," : "") + " has taken over.", true); } else note(pick([old + ", who led " + o.n + ", has died. " + o.leader + " has taken over.", old + " has been pushed out of " + o.n + ". " + o.leader + " has taken over.", old + " has left " + o.n + " for a house by the sea. " + o.leader + " has taken over."]));
@@ -316,7 +319,7 @@ export function wrongfulTick(c, L) {
   const why = pick(WRONG_WHYS);
   const real = freshName(c, null);
   c.wrongful = { year: c.year, why, real, tries: 0 }; c.framed = { y: c.year, why, real, n: ((c.framed || {}).n || 0) + 1, over: null };
-  c.bingo = c.bingo || "B"; c.bounty = Math.max(c.bounty || 0, 160000);
+  c.bingo = c.bingo || "B"; ask("priceTick", c, L);
   c.standing = cl(c.standing - 15);
   const id = chron(c, { cat: "outlaws", line: c.name, big: true, txt: c.name + " is in the Bingo Book for " + why + ". The village says that it is looking into it.", truth: real + " did it, and " + c.name + " was accused of it.", reported: c.name + " did it.", revealed: false });
   c.wrongful.entry = id;
@@ -329,7 +332,7 @@ export function clearName(c, L, how) {
   w.tries += 1;
   const odds = how === "won" || how === "office" ? 100 : how === "scales" ? cl(40 + (c.standing || 0) / 3 + (c.iron && c.iron.npcArbiter ? 10 : 0), 20, 85) : how === "trial" ? 55 : cl(50 + (power(c) - 60) * 2, 15, 90);
   if (roll(odds)) {
-    c.wrongful = null; if (c.framed) c.framed.over = c.year; c.bingo = c.rogue ? c.bingo : null; c.bounty = c.rogue ? c.bounty : 0; if (!c.rogue) c.bountyLog = null; c.standing = cl(c.standing + 12);
+    c.wrongful = null; if (c.framed) c.framed.over = c.year; c.bingo = c.rogue ? c.bingo : null; if (!c.rogue) { c.bounty = 0; c.price = null; } c.standing = cl(c.standing + 12);
     const x = chronById(c, w.entry); if (x) x.revealed = c.year;
     bookName(c, { name: w.real, rank: "Missing-nin", tier: "B", why: w.why, by: "the Iron Scales", pw: rr(55, 72) });
     chron(c, { cat: "courts", cause: w.entry, line: c.name, big: true, txt: c.name + " has been cleared. It was " + w.real + " who did it, and who is in the Bingo Book now." });

@@ -17,7 +17,7 @@ export const DISPUTES = [
   { a: "iwa", b: "kiri", n: "the copper trade", why: "Kirigakure sank two ships with copper from the Land of Earth and calls it an accident" },
   { a: "konoha", b: "ame", n: "armies in the Land of Rain", why: "Konohagakure's teams cross the Land of Rain without asking" }, { a: "iwa", b: "ame", n: "armies in the Land of Rain", why: "Iwagakure's teams cross the Land of Rain without asking" }, { a: "suna", b: "ame", n: "the salt road", why: "the salt road leads through the Land of Rain, and the toll has doubled" },
   { a: "iwa", b: "taki", n: "medicine plants", why: "people from the Land of Earth pick medicine plants on the wrong side of the border" }, { a: "iwa", b: "kusa", n: "the grassland", why: "the Land of Earth has moved its border stones again" }, { a: "kumo", b: "yu", n: "the harbor toll", why: "ships from the Land of Lightning do not pay the harbor toll" },
-  { a: "kiri", b: "uzu", n: "seals", why: "Kirigakure wants seals that Uzushiogakure does not sell" }, { a: "konoha", b: "oto", n: "people who disappear", why: "people disappear near the border of the Land of Sound" }, { a: "kumo", b: "yuki", n: "machines", why: "somebody from Kumogakure has been buying plans for machines from the wrong people" },
+  { a: "kiri", b: "uzu", n: "seals", why: "Kirigakure wants seals that Uzushiogakure does not sell" }, { a: "konoha", b: "oto", n: "people who disappear", why: "people disappear near the border of the Land of Sound" }, { a: "kumo", b: "yuki", n: "machines", why: "Kumogakure has bought plans for machines that were stolen in the Land of Snow" },
 ];
 /* how a village behaves when it feels wronged, by what it leans to (core/lean.js). say: how its envoy talks. want: what it asks for */
 export const TONES = [

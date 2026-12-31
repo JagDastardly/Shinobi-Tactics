@@ -26,23 +26,25 @@ export function warModal(game) {
     const ERA = eraOf(c); const w = c.war; const m = w.momentum;
     const bosses = commandOf(c);
     const nextBoss = bosses.find((b) => !isDead(c, b));
+    /* whoever rules the country pays for a war, and does not stand in it */
+    if (c.daimyoSeat) return <Modal wide title={w.name.toUpperCase()} accent={T.blood} onClose={() => setModal(null)}><p style={{ color: T.soft, fontFamily: SERIF, fontSize: 15.5, lineHeight: 1.5 }}>{w.side} fights against {foeSummary(w) || w.enemyName}. The front at {w.front} stands at {w.momentum}%. With 60% or more at the end your side has won, and below 42% it has lost.</p><Bar v={w.momentum} max={100} col={w.momentum >= 60 ? T.good : w.momentum >= 35 ? T.gold : T.bad} h={8} /><p style={{ color: T.dim, fontSize: 14, margin: "10px 0" }}>Other people fight in this war, and you pay for it.</p><Row label="Go to Your Hall" sub="There you decide about the money for the village, and about the samurai." right="Go" onClick={() => setModal("court")} tone={T.gold} /></Modal>;
     return (
       <Modal wide title={w.name.toUpperCase()} accent={T.blood} onClose={() => setModal(null)}>
-        {ui === "life" ? warSwitch("war") : <button onClick={() => openWarRoom()} style={{ background: T.blood, color: "#fff", borderRadius: 8, width: "100%" }} className="py-2.5 mb-3 text-sm font-bold sl-open-warroom">Open the War Room {"\u2192"} <span style={{ fontWeight: 500, opacity: .85 }}>{w.room ? "month " + w.room.month + " of 12" : "fronts, armies, plans, production, the peace table"}</span></button>}
+        {ui === "life" ? warSwitch("war") : <button onClick={() => openWarRoom()} style={{ background: T.blood, color: "#fff", borderRadius: "var(--rad, 8px)", width: "100%" }} className="py-2.5 mb-3 text-sm font-bold sl-open-warroom">Open the War Room {"\u2192"} <span style={{ fontWeight: 500, opacity: .85 }}>{w.room ? "month " + w.room.month + " of 12" : "fronts, armies, plans, production, the peace table"}</span></button>}
         <div className="grid grid-cols-2 gap-2 mb-3">
-          <div style={{ background: T.panel2, border: "1px solid " + accent + "66", borderRadius: 8 }} className="p-3">
+          <div style={{ background: T.panel2, border: "1px solid " + accent + "66", borderRadius: "var(--rad, 8px)" }} className="p-3">
             <div style={{ color: T.dim, fontSize: 12 }} className="font-bold mb-1">Your Side</div>
             <div className="text-sm font-bold">{w.side}</div>
             <div style={{ color: T.dim }} className="text-xs mt-1">Your contribution: {w.contribution}</div>
           </div>
-          <div style={{ background: T.panel2, border: "1px solid " + T.blood + "77", borderRadius: 8 }} className="p-3">
+          <div style={{ background: T.panel2, border: "1px solid " + T.blood + "77", borderRadius: "var(--rad, 8px)" }} className="p-3">
             <div style={{ color: T.blood, fontSize: 12 }} className="font-bold mb-1">Against you</div>
             <div className="text-sm font-bold">{foeSummary(w) || w.enemyName}</div>
             <div style={{ color: T.dim }} className="text-xs mt-1">Commanded by {w.leaderName}{w.leaderTitle && w.leaderTitle !== "their command" ? ", " + w.leaderTitle : ""}</div>
           </div>
         </div>
         {liveFoes(w).length > 1 && (
-          <div style={{ background: T.panel2, border: "1px solid " + T.blood + "55", borderRadius: 8 }} className="p-3 mb-3">
+          <div style={{ background: T.panel2, border: "1px solid " + T.blood + "55", borderRadius: "var(--rad, 8px)" }} className="p-3 mb-3">
             <div style={{ color: T.blood, fontSize: 12 }} className="font-bold mb-2">{liveFoes(w).length} Fronts Open</div>
             {liveFoes(w).map((f, i) => {
               const isHere = w.foes.indexOf(f) === w.active;
@@ -59,7 +61,7 @@ export function warModal(game) {
           </div>
         )}
         {(w.allies || []).length > 0 && (
-          <div style={{ background: T.panel2, border: "1px solid " + T.good + "44", borderRadius: 8 }} className="p-3 mb-3">
+          <div style={{ background: T.panel2, border: "1px solid " + T.good + "44", borderRadius: "var(--rad, 8px)" }} className="p-3 mb-3">
             <div style={{ color: T.good, fontSize: 12 }} className="font-bold mb-2">Sworn to you</div>
             {w.allies.map((a, i) => (
               <div key={i} className="flex justify-between" style={{ fontSize: 14, color: T.soft, lineHeight: 1.45 }}>
@@ -74,7 +76,7 @@ export function warModal(game) {
             )}
           </div>
         )}
-        <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 8 }} className="p-3 mb-3">
+        <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 8px)" }} className="p-3 mb-3">
           <div className="flex justify-between text-xs mb-1">
             <span style={{ color: T.dim }}>The front at <b style={{ color: T.text }}>{w.front}</b></span>
             <b style={{ color: m >= 60 ? T.good : m >= 35 ? T.gold : T.bad }}>{m}%</b>
@@ -181,8 +183,8 @@ export function warroomModal(game) {
             <div style={{ color: T.dim, fontSize: 12 }}>{AH(c.year)} · month {R.month} of 12 · {foes.length} front{foes.length === 1 ? "" : "s"} · the war overall at {w.momentum}%</div>
           </div>
           <div className="flex gap-2 flex-wrap">
-            <button onClick={() => warRoomAct("advance", 1)} disabled={yearDone || !!bt || pending} style={{ background: yearDone || pending ? T.panel2 : RED, color: yearDone || pending ? T.dim : "#fff", borderRadius: 8, opacity: yearDone || pending ? .6 : 1 }} className="px-3 py-2 text-xs font-bold">Continue → 1 month</button>
-            <button onClick={() => warRoomAct("advance", 3)} disabled={yearDone || !!bt || pending} style={{ background: T.panel2, color: yearDone || pending ? T.dim : T.text, border: "1px solid " + RED + "88", borderRadius: 8, opacity: yearDone || pending ? .6 : 1 }} className="px-3 py-2 text-xs font-bold">Advance war → 3 months</button>
+            <button onClick={() => warRoomAct("advance", 1)} disabled={yearDone || !!bt || pending} style={{ background: yearDone || pending ? T.panel2 : RED, color: yearDone || pending ? T.dim : "#fff", borderRadius: "var(--rad, 8px)", opacity: yearDone || pending ? .6 : 1 }} className="px-3 py-2 text-xs font-bold">Continue → 1 month</button>
+            <button onClick={() => warRoomAct("advance", 3)} disabled={yearDone || !!bt || pending} style={{ background: T.panel2, color: yearDone || pending ? T.dim : T.text, border: "1px solid " + RED + "88", borderRadius: "var(--rad, 8px)", opacity: yearDone || pending ? .6 : 1 }} className="px-3 py-2 text-xs font-bold">Advance war → 3 months</button>
           </div>
         </div>
         {yearDone && <div style={{ color: T.gold, fontSize: 14, marginTop: 6, lineHeight: 1.45 }}>The year is over. Advance the year to continue the war; you get older with it.</div>}
@@ -193,7 +195,7 @@ export function warroomModal(game) {
               <div key={i} className="mt-2 pg-who"><Mug c={c} n={sp.name} size={46} /><div><div style={{ color: T.text, fontSize: 12.5 }} className="font-bold">{sp.name} <span style={{ color: T.dim, fontWeight: 500, fontSize: 12 }}>{sp.role}</span></div><div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>“{sp.line}” <span style={{ color: T.dim, fontSize: 12, fontFamily: UI }}>→ {COUNCIL_OPTS[sp.rec]}</span></div></div></div>
             ))}
             <div className="flex gap-1.5 flex-wrap mt-3">
-              {Object.entries(COUNCIL_OPTS).map(([k2, n2]) => { const n3 = R.council.sp.filter((sp) => sp.rec === k2).length; return <button key={k2} onClick={() => warRoomAct("council", k2)} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.gold + "77", borderRadius: 8 }} className="px-3 py-1.5 text-xs font-bold">{n2.toUpperCase()}{n3 ? " · " + n3 + " for" : ""}</button>; })}
+              {Object.entries(COUNCIL_OPTS).map(([k2, n2]) => { const n3 = R.council.sp.filter((sp) => sp.rec === k2).length; return <button key={k2} onClick={() => warRoomAct("council", k2)} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.gold + "77", borderRadius: "var(--rad, 8px)" }} className="px-3 py-1.5 text-xs font-bold">{n2.toUpperCase()}{n3 ? " · " + n3 + " for" : ""}</button>; })}
             </div>
             <div style={{ color: T.dim, fontSize: 12, marginTop: 6 }}>The others will remember whose advice you took.</div>
           </div>
@@ -204,7 +206,7 @@ export function warroomModal(game) {
             <div style={{ fontFamily: SERIF, fontSize: 15, marginTop: 4 }}>{R.incident.cmd} {INCIDENT_TEXT[R.incident.kind].us} at {R.incident.site}.</div>
             <div style={{ color: T.dim, fontSize: 12, marginTop: 2 }}>{R.incident.rule ? "This breaks your own rules of engagement." : "Your own rules allow it, but the other villages call it a war crime."}</div>
             <div className="flex gap-1.5 flex-wrap mt-3">
-              {[["allow", "Allow it"], ["punish", "Punish the commander"], ["deny", "Deny responsibility"], ["report", "Report it to Tetsu"]].filter(([k2]) => !(pv && k2 === "report")).map(([k2, n2]) => <button key={k2} onClick={() => warRoomAct("incident", k2)} style={{ background: T.panel2, color: T.text, border: "1px solid " + RED + "77", borderRadius: 8 }} className="px-3 py-1.5 text-xs font-bold">{n2}</button>)}
+              {[["allow", "Allow it"], ["punish", "Punish the commander"], ["deny", "Deny responsibility"], ["report", "Report it to Tetsu"]].filter(([k2]) => !(pv && k2 === "report")).map(([k2, n2]) => <button key={k2} onClick={() => warRoomAct("incident", k2)} style={{ background: T.panel2, color: T.text, border: "1px solid " + RED + "77", borderRadius: "var(--rad, 8px)" }} className="px-3 py-1.5 text-xs font-bold">{n2}</button>)}
             </div>
           </div>
         )}
@@ -218,15 +220,15 @@ export function warroomModal(game) {
         )}
         <div className="grid gap-2 mt-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}>
           {[["Your dead", R.cas.mine.toLocaleString(), RED], ["Their dead", R.cas.theirs.toLocaleString(), T.soft], ["Armies", R.armies.filter((a) => a.men > 0).length + " · " + Math.round(R.armies.reduce((s2, a) => s2 + a.men, 0) / 1000) + "k", T.soft], ["Intelligence", R.intel + "%", R.intel >= 60 ? T.good : T.gold]].map(([k2, v2, col]) => (
-            <div key={k2} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 10, padding: "7px 10px" }}><div style={{ fontFamily: SERIF, fontSize: 17, color: col, lineHeight: 1 }} className="font-bold">{v2}</div><div style={{ color: T.dim, fontSize: 12, marginTop: 2 }}>{k2}</div></div>
+            <div key={k2} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)", padding: "7px 10px" }}><div style={{ fontFamily: SERIF, fontSize: 17, color: col, lineHeight: 1 }} className="font-bold">{v2}</div><div style={{ color: T.dim, fontSize: 12, marginTop: 2 }}>{k2}</div></div>
           ))}
-          <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 10, padding: "7px 10px" }}>
+          <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)", padding: "7px 10px" }}>
             <div className="flex justify-between"><span style={{ color: T.dim, fontSize: 12 }}>War Exhaustion</span><b style={{ color: R.exhaust >= 60 ? RED : T.soft, fontSize: 12 }}>{Math.round(R.exhaust)}%</b></div>
             <div className="mt-1.5"><Bar v={R.exhaust} col={R.exhaust >= 60 ? RED : T.gold} h={5} /></div>
           </div>
         </div>
         {/* the theater: every front drawn from your village to theirs, with the line where it actually is */}
-        <div style={{ background: "radial-gradient(ellipse at 50% 55%, rgba(40,24,24,.5), rgba(6,8,12,.9))", border: "1px solid " + T.line, borderRadius: 12, overflow: "hidden", marginTop: 10 }}>
+        <div style={{ background: "radial-gradient(ellipse at 50% 55%, rgba(40,24,24,.5), rgba(6,8,12,.9))", border: "1px solid " + T.line, borderRadius: "var(--rad, 12px)", overflow: "hidden", marginTop: 10 }}>
           <svg viewBox="0 0 1000 600" style={{ width: "100%", height: "auto", display: "block", maxHeight: 260 }} className="sl-theater">
             {VILLAGES.filter((v) => MAP_POS[v.id]).map((v) => { const [x, y] = MAP_POS[v.id]; const inWar = !pv && (v.id === c.village || foes.some((f) => f.key === v.id) || committedAllies(w).some((a) => a.key === v.id)); return <g key={v.id} opacity={inWar ? 1 : pv ? .22 : .35}><circle cx={x} cy={y} r={v.id === c.village ? 46 : 38} fill={v.id === c.village ? accent : foes.some((f) => f.key === v.id) ? RED : "#8fa3b8"} opacity=".35" /><text x={x} y={y + 9} textAnchor="middle" fill="#e8e4d8" fontSize="25" fontWeight="700">{villageExists(c, v.id) ? VSHORT[v.id] || v.name : v.land.replace(/^Land of /, "")}</text></g>; })}
             {pv && (() => { const [hx, hy] = home; return <g><circle cx={hx} cy={hy} r="30" fill={accent} opacity=".55" /><text x={hx} y={hy - 38} textAnchor="middle" fill="#fff" fontSize="24" fontWeight="800">{myClanWord(c).toUpperCase()}</text></g>; })()}
@@ -254,7 +256,7 @@ export function warroomModal(game) {
           const F = R.fronts[f.key] || { line: 50, order: "hold", site: f.front };
           const ms = mine(f.key); const ts = (R.foes[f.key] || []).filter((a) => a.men > 0);
           return (
-            <div key={f.key} style={{ background: T.panel2, border: "1px solid " + (F.line <= 20 ? RED : T.line), borderRadius: 10 }} className="p-3 mt-2">
+            <div key={f.key} style={{ background: T.panel2, border: "1px solid " + (F.line <= 20 ? RED : T.line), borderRadius: "var(--rad, 10px)" }} className="p-3 mt-2">
               <div className="flex justify-between items-baseline gap-2 flex-wrap">
                 <span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{(VSHORT[f.key] || f.name).toUpperCase()} FRONT · {F.site}</span>
                 <span style={{ color: T.dim, fontSize: 12 }}>their will {Math.round(foeWill(f))} · {(F.cas || 0).toLocaleString()} dead here</span>
@@ -276,17 +278,17 @@ export function warroomModal(game) {
                 const ms = mine(f.key).reduce((s2, a) => s2 + a.men, 0); const tsn = (R.foes[f.key] || []).filter((a) => a.men > 0).reduce((s2, a) => s2 + a.men, 0);
                 const done2 = F.fought === R.clock;
                 return (
-                  <div style={{ background: "rgba(0,0,0,.35)", border: "1px solid " + T.line, borderRadius: 10, marginTop: 8 }} className="p-3 sl-battlefield">
+                  <div style={{ background: "rgba(0,0,0,.35)", border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)", marginTop: 8 }} className="p-3 sl-battlefield">
                     <div style={{ color: T.gold, fontSize: 12 }} className="font-bold">Battle of {F.site.replace(/^the /, "")}</div>
                     <div style={{ color: T.soft, fontSize: 12 }}>Terrain: {F.terrain} · Weather: {F.weather} · Your force: {ms.toLocaleString()} · Enemy: {R.intel >= 60 ? tsn.toLocaleString() : "~" + (Math.round(tsn / 5000) * 5000).toLocaleString()}</div>
                     <pre style={{ fontFamily: "ui-monospace, monospace", fontSize: 12, lineHeight: 1.25, color: T.soft, margin: "8px 0", textAlign: "center" }}>{"       " + roomShort(c, f.key).toUpperCase() + "\n   " + "█".repeat(Math.max(3, Math.min(15, Math.round(tsn / 3000)))) + "\n      ↓ ↓\n" + "─".repeat(15) + "  ← LINE " + F.line + "\n   ▲       ▲\n " + mine(f.key).slice(0, 2).map((a) => firstName(a.n) + " " + (VSHORT[c.village] || "")).join("  ")}</pre>
                     {boss ? (
                       <div className="flex gap-1.5 flex-wrap">
-                        {[["reserves", "Commit reserves"], ["retreat", "Order retreat"], ["flank", "Attack the flank"], ["commander", "Call the commander"], ["delegate", "Delegate"]].map(([k2, n2]) => <button key={k2} onClick={() => warRoomAct("field", f.key, k2)} disabled={done2} style={{ background: T.panel2, color: done2 ? T.dim : T.text, border: "1px solid " + T.line, borderRadius: 8 }} className="px-2.5 py-1 text-xs font-bold">{n2}</button>)}
-                        <button onClick={() => { setWarTab("assets"); setWrFront(f.key); }} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line, borderRadius: 8 }} className="px-2.5 py-1 text-xs font-bold">Deploy an asset</button>
+                        {[["reserves", "Commit reserves"], ["retreat", "Order retreat"], ["flank", "Attack the flank"], ["commander", "Call the commander"], ["delegate", "Delegate"]].map(([k2, n2]) => <button key={k2} onClick={() => warRoomAct("field", f.key, k2)} disabled={done2} style={{ background: T.panel2, color: done2 ? T.dim : T.text, border: "1px solid " + T.line, borderRadius: "var(--rad, 8px)" }} className="px-2.5 py-1 text-xs font-bold">{n2}</button>)}
+                        <button onClick={() => { setWarTab("assets"); setWrFront(f.key); }} style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line, borderRadius: "var(--rad, 8px)" }} className="px-2.5 py-1 text-xs font-bold">Deploy an asset</button>
                       </div>
                     ) : null}
-                    <button onClick={() => fightFront(f.key)} disabled={done2 || !!bt} style={{ background: done2 ? T.panel2 : RED, color: done2 ? T.dim : "#fff", borderRadius: 8, marginTop: 8 }} className="px-3 py-1.5 text-xs font-bold">Personally enter the battle</button>
+                    <button onClick={() => fightFront(f.key)} disabled={done2 || !!bt} style={{ background: done2 ? T.panel2 : RED, color: done2 ? T.dim : "#fff", borderRadius: "var(--rad, 8px)", marginTop: 8 }} className="px-3 py-1.5 text-xs font-bold">Personally enter the battle</button>
                     {done2 && <div style={{ color: T.dim, fontSize: 12, marginTop: 4 }}>This front's battle has been fought this month.</div>}
                   </div>
                 );
@@ -296,7 +298,7 @@ export function warroomModal(game) {
         })}
 
         {warTab === "armies" && R.armies.map((a) => (
-          <div key={a.id} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 10, opacity: a.men > 0 ? 1 : .5 }} className="p-3 mt-2">
+          <div key={a.id} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)", opacity: a.men > 0 ? 1 : .5 }} className="p-3 mt-2">
             <div className="flex justify-between items-baseline gap-2 flex-wrap">
               <span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{a.n}</span>
               <span style={{ color: T.dim, fontSize: 12 }}>{a.men.toLocaleString()} personnel · {(XP_LVL[a.xp] || XP_LVL[1])[0]}</span>
@@ -319,7 +321,7 @@ export function warroomModal(game) {
           <>
             <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mt-2">An operation has four parts: break the front, surround an army, march on their capital, and force them to give up. The troops follow this plan until you change it. After ten months without progress it ends.</p>
             {(R.ops || []).slice().reverse().map((op) => (
-              <div key={op.id} style={{ background: T.panel2, border: "1px solid " + (op.done === "success" ? T.gold : op.done ? T.line : RED + "77"), borderRadius: 10 }} className="p-3 mt-2">
+              <div key={op.id} style={{ background: T.panel2, border: "1px solid " + (op.done === "success" ? T.gold : op.done ? T.line : RED + "77"), borderRadius: "var(--rad, 10px)" }} className="p-3 mt-2">
                 <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{op.n}</span><span style={{ color: op.done === "success" ? T.gold : op.done ? T.dim : RED, fontSize: 12 }} className="font-bold">{op.done ? op.done : "Under Way"}</span></div>
                 <div style={{ color: T.dim, fontSize: 12 }}>Against {((w.foes || []).find((f) => f.key === op.key) || {}).name} · led by the {(R.armies.find((a) => a.id === op.army) || {}).n || "army on that front"}</div>
                 {OP_PHASES.map(([k3, n3, d3], i) => <div key={k3} style={{ color: i < op.phase || op.done === "success" ? T.good : i === op.phase && !op.done ? T.text : T.dim, fontSize: 14, lineHeight: 1.45 }}>{i < op.phase || op.done === "success" ? "✓" : i === op.phase && !op.done ? "▸" : "·"} Phase {["I", "II", "III", "IV"][i]}: {n3}. <span style={{ color: T.dim, fontSize: 12 }}>{d3}</span></div>)}
@@ -394,7 +396,7 @@ export function warroomModal(game) {
               const F = R.fronts[f.key]; const rt = R.routes[f.key] || {}; const ms = mine(f.key);
               const avg = ms.length ? Math.round(ms.reduce((s2, a) => s2 + a.supply, 0) / ms.length) : 0;
               return (
-                <div key={f.key} style={{ background: T.panel2, border: "1px solid " + (rt.cut ? RED : T.line), borderRadius: 10 }} className="p-3 mt-2 sl-route">
+                <div key={f.key} style={{ background: T.panel2, border: "1px solid " + (rt.cut ? RED : T.line), borderRadius: "var(--rad, 10px)" }} className="p-3 mt-2 sl-route">
                   <pre style={{ fontFamily: "ui-monospace, monospace", fontSize: 12, lineHeight: 1.3, color: T.soft, margin: 0 }}>{roomShort(c, c.village).toUpperCase() + "\n  │ supply route" + (rt.cut ? "  ✖ CUT (" + rt.cut + " months)" : "") + "\n  ▼\n" + (rt.depot || "the depot").replace(/^the /, "").toUpperCase() + "   secure " + Math.round(rt.secure || 0) + "%\n  │\n  ▼\n" + (ms.map((a) => a.n.toUpperCase()).join(", ") || "NO ARMY") + "   supply " + avg + "%\n  │\n  ▼\n" + F.site.replace(/^the /, "").toUpperCase() + " FRONT"}</pre>
                   {boss && (
                     <div className="flex gap-1.5 flex-wrap mt-2">
@@ -424,7 +426,7 @@ export function warroomModal(game) {
           </>
         )}
         {warTab === "occupation" && Object.entries(R.occ || {}).map(([k, O2]) => (
-          <div key={k} style={{ background: T.panel2, border: "1px solid " + (O2.mode ? T.line : T.gold), borderRadius: 10 }} className="p-3 mt-2">
+          <div key={k} style={{ background: T.panel2, border: "1px solid " + (O2.mode ? T.line : T.gold), borderRadius: "var(--rad, 10px)" }} className="p-3 mt-2">
             <div style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">OCCUPATION · {O2.land}</div>
             <div style={{ color: T.dim, fontSize: 12 }}>Since {O2.since}{O2.mode ? " · " + OCC_MODES[O2.mode].n : " · undecided"}</div>
             {[["Control", O2.control, T.good], ["Resistance", O2.resist, RED]].map(([n2, v2, col]) => <div key={n2} className="flex items-center gap-2 mt-1"><span style={{ minWidth: 80, color: T.dim, fontSize: 12 }}>{n2}</span><div style={{ flex: 1 }}><Bar v={v2} col={col} h={5} /></div><b style={{ fontSize: 12 }}>{Math.round(v2)}</b></div>)}
@@ -439,7 +441,7 @@ export function warroomModal(game) {
               {!C.wars && <div style={{ color: T.dim, fontSize: 14, lineHeight: 1.45 }}>You have not led a war yet.</div>}
               {C.wars > 0 && (
                 <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))" }}>
-                  {[["Wars commanded", C.wars], ["Battles", C.battles || 0], ["Victories", C.wins || 0], ["Defeats", C.defeats || 0], ["Peace settlements", C.peaces || 0], ["Generals lost", C.lost || 0], ["Major operations", C.ops || 0], ["Operations won", C.opsWon || 0]].map(([k2, v2]) => <div key={k2} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 10, padding: "7px 10px" }}><div style={{ fontFamily: SERIF, fontSize: 18, lineHeight: 1 }} className="font-bold">{v2}</div><div style={{ color: T.dim, fontSize: 12, marginTop: 2 }}>{k2}</div></div>)}
+                  {[["Wars commanded", C.wars], ["Battles", C.battles || 0], ["Victories", C.wins || 0], ["Defeats", C.defeats || 0], ["Peace settlements", C.peaces || 0], ["Generals lost", C.lost || 0], ["Major operations", C.ops || 0], ["Operations won", C.opsWon || 0]].map(([k2, v2]) => <div key={k2} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)", padding: "7px 10px" }}><div style={{ fontFamily: SERIF, fontSize: 18, lineHeight: 1 }} className="font-bold">{v2}</div><div style={{ color: T.dim, fontSize: 12, marginTop: 2 }}>{k2}</div></div>)}
                 </div>
               )}
               {dct && <div style={{ ...glass(T.gold), marginTop: 10 }} className="p-3"><div style={{ color: T.gold, fontSize: 12 }} className="font-bold">Your Doctrine</div><div style={{ fontFamily: SERIF, fontSize: 19 }} className="font-bold">{dct.n}</div><div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>It {dct.d}. People have given it this name because of how you fight.</div></div>}
@@ -453,7 +455,7 @@ export function warroomModal(game) {
           const odds = peaceOdds(c, f.key, sel);
           const toggle = (id) => setPeaceSel((m) => { const cur = m[f.key] || []; const T2 = PEACE_TERMS.find((x) => x.id === id); let nx = cur.includes(id) ? cur.filter((x) => x !== id) : cur.filter((x) => !(T2.not || []).includes(x)).concat([id]); return { ...m, [f.key]: nx }; });
           return (
-            <div key={f.key} style={{ background: T.panel2, border: "1px solid " + (R.offers[f.key] ? T.gold : T.line), borderRadius: 10 }} className="p-3 mt-2">
+            <div key={f.key} style={{ background: T.panel2, border: "1px solid " + (R.offers[f.key] ? T.gold : T.line), borderRadius: "var(--rad, 10px)" }} className="p-3 mt-2">
               <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">PEACE CONFERENCE · {f.name}</span>{R.offers[f.key] && <span style={{ color: T.gold, fontSize: 12 }} className="font-bold">They Asked for Talks</span>}</div>
               <div style={{ color: T.dim, fontSize: 12 }}>Line {F.line} · their will {Math.round(foeWill(f))}{R.mediated ? " · the Iron Scales is mediating" : ""}</div>
               {["Territory", "Resources", "Military", "Political", "Humanitarian"].map((g) => (
@@ -509,7 +511,7 @@ export function fieldModal(game) {
     const F = c.field;
     const close = () => { if (F.done) fieldUi("close"); else setModal(null); };
     const side = (lbl, name, sub, men, men0, mor, col) => (
-      <div style={{ background: T.panel2, border: "1px solid " + col + "66", borderRadius: 10 }} className="p-3">
+      <div style={{ background: T.panel2, border: "1px solid " + col + "66", borderRadius: "var(--rad, 10px)" }} className="p-3">
         <div style={{ color: col, fontSize: 12 }} className="font-bold mb-1">{lbl}</div>
         <div className="text-sm font-bold" style={{ lineHeight: 1.2 }}>{name}</div>
         <div style={{ color: T.dim, fontSize: 12 }} className="mb-2">{sub}</div>
@@ -551,7 +553,7 @@ export function fieldModal(game) {
               {F.dm > 0 ? "Momentum +" + F.dm + "%" : F.dm < 0 ? "Momentum " + F.dm + "%" : "The front did not move"}
               {c.fieldRec ? " · your field record: " + c.fieldRec.won + " won, " + c.fieldRec.lost + " lost" + (c.fieldRec.drawn ? ", " + c.fieldRec.drawn + " even" : "") : ""}
             </div>
-            <button onClick={close} style={{ background: T.gold, color: onGold(), borderRadius: 8 }} className="w-full py-2.5 mt-3 font-bold text-sm">Back to the war</button>
+            <button onClick={close} style={{ background: T.gold, color: onGold(), borderRadius: "var(--rad, 8px)" }} className="w-full py-2.5 mt-3 font-bold text-sm">Back to the war</button>
           </div>
         )}
         <Lbl>The battle so far</Lbl>

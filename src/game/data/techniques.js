@@ -46,7 +46,7 @@ Swift Style: First Step|Swift Release|3|buff|0|12|evade|-|self|You were there, a
 Swift Style: Passing Cut|Swift Release|3|nin|-|23|-|first,bleed,quick|dash5|You go past them. They notice the cut later.
 Swift Style: Afterimage|Swift Release|4|nin|-|30|-|echo,quick|dash4|The one they block is not you, and it hits them anyway.
 # Magnet Release
-Magnet Style: Sand Shell|Magnet Release|3|buff|0|15|def|-|self|Metal sand that closes around you like a hand.
+Magnet Style: Sand Shell|Magnet Release|3|buff|0|15|def|-|self|Metal sand covers you, and stops the next blows.
 Magnet Style: Magnetised Blades|Magnet Release|4|nin|-|31|-|flurry,mark|one5|One blade touches them, and every other blade wants to.
 Magnet Style: Crushing Pull|Magnet Release|5|nin|-|38|-|pull,crack,mark|one5|Everything metal near them arrives at once, and so do they.
 # Steel Release
@@ -192,7 +192,7 @@ Phoenix Descending|Fire|4|nin|77|31|-|flurry,burn|burst5|It comes down out of th
 Hundred-Year Seed|Wood Release|3|nin|-|24|-|pin,leech|one5|You threw it at them an hour ago. It has been growing.
 Quiet Hand of the Forest|-|5|heal|78|36|-|-|one3|Everybody who has ever been buried under those trees gives a little.
 # Sarutobi
-Pipe Smoke Dragon|Fire|4|nin|78|30|-|blind,rattle,burn|line5|It curls out of the bowl of a pipe, looks around, and goes.
+Pipe Smoke Dragon|Fire|4|nin|74|30|-|blind,rattle,burn|line5|It curls out of the bowl of a pipe, looks around, and goes.
 Teacher's Eye|-|3|buff|0|10|acc|-|self|You have marked this exact mistake a thousand times.
 # Hatake
 Scarecrow Step|-|3|buff|0|11|evade|-|self|They were watching a coat on a stick.
@@ -358,7 +358,8 @@ LIST.trim().split("\n").forEach((l) => {
 /* a few that were already in the game and belong to a house */
 [["Nara", "Shadow Possession Jutsu", 3], ["Nara", "Shadow Possession", 3], ["Yamanaka", "Mind Body Switch Jutsu", 3], ["Akimichi", "Butterfly Bullet Bombing", 3], ["Inuzuka", "Fang Passing Fang", 3], ["Yotsuki", "Lariat", 4], ["Uchiha", "Uchiha Flame Formation", 5]].forEach(([h, n, t]) => { if (!MOVES[n]) return; MOVES[n].house = h; if (n !== "Shadow Possession") { JUTSU[h].push([n, t]); CLAN_ARTS[h].push(n); } });
 /* two that nearly won an even fight on their own */
-["Fire Style: Great Fire Destruction", "Uchiha Flame Formation", "Phoenix Descending"].forEach((n) => { const m = MOVES[n]; if (m) m.pow = Math.round(m.pow * 0.9); });
+["Fire Style: Great Fire Destruction", "Uchiha Flame Formation", "Phoenix Descending"].forEach((n) => { const m = MOVES[n]; if (m) m.pow = Math.round(m.pow * 0.83); });
+["Pipe Smoke Dragon", "Glass Style: Splinter Rain", "Fire Style: Cat Claw Blaze", "Dust Style: Primitive World"].forEach((n) => { const m = MOVES[n]; if (m) m.pow = Math.round(m.pow * 0.94); });
 MOVES["Fire Style: Great Fire Destruction"].pow = Math.round(MOVES["Fire Style: Great Fire Destruction"].pow * 0.91);
 
 /* ---- the new releases ---- */

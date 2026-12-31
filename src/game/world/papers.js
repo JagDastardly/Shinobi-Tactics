@@ -16,6 +16,7 @@ import { headOf, liveClans } from "./village.js";
 import { planAlive } from "./minds.js";
 import { MOVEMENT_KINDS } from "./consequences.js";
 import { leftIn } from "../core/text.js";
+import { hasDied } from "../core/records.js";
 
 const one = (t) => String(t).split(/(?<=[.])\s/)[0], the = (n) => String(n).replace(/^The /, "the ");
 export const VILLAGE_LINES = {
@@ -28,7 +29,7 @@ export const VILLAGE_LINES = {
   crowd: (c, v, W) => { const m = (W.movements || []).find((x) => x.vid === v.id && !x.done && x.str >= 55); return m ? [(m.str * 60).toLocaleString("en-US") + " people in " + v.name + " belong to " + the(m.n) + " by now. The group wants to " + (MOVEMENT_KINDS[m.kind].goal || "").replace(/^./, (x) => x.toLowerCase()) + ".", "THE VILLAGES"] : null; },
   young: (c, v) => { const a = gradAge(c, v.id); return a <= 9 ? ["In " + v.name + " children can graduate from the Academy at " + a + ". In " + (alive(c).filter((o) => gradAge(c, o.id) >= 12)[0] || { name: "other villages" }).name + " they are still in their first years of school at that age.", "THE VILLAGES"] : null; },
   old: (c, v) => { const x = ((c.ag || {}).vets || []).find((q) => q.vid === v.id && q.alive && c.year - q.y >= 12); return x ? ["About " + (Math.max(1, Math.round(x.n)) * 1000).toLocaleString("en-US") + " people in " + v.name + " fought in " + the(x.war) + " and are still alive. They meet once a year.", "NOTICES"] : null; },
-  stray: (c, v) => { const p = (c.strays || []).find((q) => q.alive !== false && !q.st && q.vid !== v.id); return p ? [p.name + ", who left " + vName2(p.vid) + leftIn(p) + ", has been seen in the " + v.land + ". The bounty has not been paid out yet.", "BINGO BOOK"] : null; },
+  stray: (c, v) => { const p = (c.strays || []).find((q) => q.alive !== false && !q.st && q.vid !== v.id && !hasDied(c, q.name)); return p ? [p.name + ", who left " + vName2(p.vid) + leftIn(p) + ", has been seen in the " + v.land + ". The bounty has not been paid out yet.", "BINGO BOOK"] : null; },
   pact: (c, v, W) => { const p = (W.pacts || []).find((q) => q.a === v.id && c.year - q.y >= 5 && c.year - q.y <= 15 && !fighting(c, q.a, q.b)); return p ? ["The trade agreement between " + v.name + " and " + vName2(p.b) + " is " + (c.year - p.y) + " years old. A road has been built between them, with inns on both sides of the border.", "THE MARKETS"] : null; },
   creed: (c, v) => { const I = ((c.ag || {}).inst || {})[v.id]; const x = I && I.guilds; return c.year % 4 === 1 && x && x.p === 1 && landAt(c, v.id) && landAt(c, v.id).prosper >= 55 ? ["Traders from nine countries were at the market of " + v.name + " this summer. The guilds there sell to everybody.", "THE MARKETS"] : null; },
 };

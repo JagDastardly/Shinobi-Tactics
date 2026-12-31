@@ -19,6 +19,7 @@ export const KEEPSAKES = {
   cut: { can: (c) => !!c.rogue, n: (c) => F(c) + "'s headband, cut through", d: "People get out of the way of it. Attack +4.", v: { atk: 4 } },
   notes: { can: (c) => c.jutsu.length >= 5, n: (c) => F(c) + "'s field notebook", d: "Half technique and half shopping lists. Intellect and Control grow while you keep it.", yr: (c) => { if (c.age < 40) { c.stats.int = cl(c.stats.int + 1); if (c.year % 2) c.stats.con = cl(c.stats.con + 1); } } },
   coat: { can: () => true, n: (c) => F(c) + "'s winter coat", d: "It has been mended by four different people. Defense +5, and you are ill less often.", v: { def: 5 }, yr: (c) => { if (c.health < 80) c.health = cl(c.health + 2); } },
+  mask: { can: (c) => !!((c.hunter || c.hunter0) && ((c.hunter || c.hunter0).n || 0) >= 2), n: (c) => F(c) + "'s hunter mask", d: "Whoever has it can wear it when the hunter-nin ask. Standing in front of it one sees less in somebody's face. Composure +4.", v: { poise: 4 } },
   slate: { can: (c) => !!c.keepsSlate, n: () => "a piece of the slate of Kirigakure", d: "There is half a name on it. Whoever has it knows how the village used to treat its children, and is not easily frightened. Composure +5.", v: { poise: 5 } },
   glove: { can: (c) => !!c.keptGlove, n: () => "a glove without its pair", d: "It belonged to somebody who died in a sealing ritual. Whoever has it is more careful with seals. Control grows while you keep it.", yr: (c) => { if (c.age < 40 && c.year % 2) c.stats.con = cl(c.stats.con + 1); } },
   earrings: { can: (c) => !!c.oath3, n: (c) => F(c) + "'s earrings", d: "The children of the Nara, the Akimichi and the Yamanaka wear them until they are Chunin. Your squad gets closer to you every year.", yr: (c) => { (c.team || []).forEach((p) => { if (p && p.alive !== false && typeof p.rel === "number") p.rel = cl(p.rel + 1); }); } },
@@ -64,7 +65,7 @@ onHeir("the will", (old, nc) => {
   const kept = (old.heirlooms || []).map((h) => ({ ...h, gens: (h.gens || 1) + 1 }));
   const K = KEEPSAKES[w.keep];
   if (K) kept.push({ k: w.keep, n: K.n(old), from: old.name, y: old.year, gens: 1 });
-  nc.heirlooms = kept.slice(-5);
+  nc.heirlooms = kept.slice(-5); /* the mask of a hunter-nin (systems/hunters.js) */ { const H = old.hunter || old.hunter0; nc.maskTo = undefined; nc.hunter = null; nc.hunter0 = null; nc.brought = 0; nc.hunterNo = undefined; nc.hunterTry = undefined; if (H && (w.keep === "mask" || old.maskTo === nc.name)) nc.heirMask = { from: F(old), vid: H.vid, mk: H.own || H.mk || null, n: H.n }; else if (old.heirMask) nc.heirMask = old.heirMask; }
   nc.letter = { from: old.name, t: w.words, y: old.year, open: false };
   if (w.oath && OATHS[w.oath]) nc.oath = { k: w.oath, t: OATHS[w.oath].t(old), from: old.name, vid: old.village, n: old.jutsu.length, lv: levels(old), y: old.year };
   chron(nc, { y: old.year, cat: "people", line: old.name, txt: "The last thing " + old.name + " said was: “" + w.words + "”" });

@@ -18,20 +18,7 @@ const { open } = require('./lib/harness.cjs');
     return null;
   }, [k, re]); };
   const calm = "c.dilemma=null; c.eyeAwake=null; c.broadcast=null; c.patrol=null; c.hit=null; c.raid=null; c.canonRun=null;";
-  /* an exam is a run of attempts and fights; play it through */
-  const EXAM_BACK = 'Attempt ·|Step into the ring|CHOOSE YOUR PATH|YOUR NEXT CHAPTER';
-  const examThrough = async () => {
-    for (let i = 0; i < 24; i++) {
-      const t = await bodyTxt();
-      let ok = true;
-      if (/Step into the ring/.test(t)) { await press('^Step into the ring'); await wait(400); ok = await fightTo(EXAM_BACK); }
-      else if (/Attempt ·/.test(t)) { await press('^Attempt ·'); await wait(350); continue; }
-      else if (/Turn \d+/.test(t)) ok = await fightTo(EXAM_BACK);
-      else break;
-      if (!ok) { console.log('STUCK ' + JSON.stringify((await bodyTxt()).slice(0, 900))); await H.shot(process.env.SL_SHOT || '/tmp/stuck.png'); break; }
-    }
-    await settle();
-  };
+  const examThrough = async () => { const n = await H.trialThrough(); await settle(); return n; };
 
   /* ---------- childhood ---------- */
   await newLife({ name: 'Sora', cheats: false });
@@ -62,7 +49,7 @@ const { open } = require('./lib/harness.cjs');
   sv = await save(); const ms0 = sv.c.missions || 0;
   await cardBtn('desk', '^See the board$'); await wait(250);
   await H.oldJobs(true); await cardBtn('desk', '^C-rank mission'); await wait(300); await H.oldJobs(false); await wait(200);
-  await clickOv('It decides who has the better start'); await wait(500);
+  await H.jobFight(); await wait(500);
   await fightTo('EXPLORE'); await settle();
   sv = await save();
   T('F5 a C-rank from the mission desk card is fought and counted', (sv.c.missions || 0) === ms0 + 1, { ms0, ms: sv.c.missions });
@@ -105,12 +92,13 @@ const { open } = require('./lib/harness.cjs');
   /* ---------- love, and a child ---------- */
   await inject("const c=s.c; " + calm + " c.actions=4; c.age=Math.max(c.age, 24); c.year=(c.birthYear||0)+c.age; c.crush=null; c.spouse=null;");
   await H.charTab('bonds');
-  await press('^Look for Love'); await wait(300); await page.locator('[data-act=ask]').click(); await wait(300); await page.locator('[data-act=court0]').click(); await wait(300); await clear();
-  for (let k = 0; k < 6 && ((await save()).c.crush || {}).rel <= 70; k++) {
-    await inject("const c=s.c; " + calm + " c.actions=4;");
-    await H.charTab('bonds'); await press('^Spend the day with'); await wait(300);
+  /* since 24 somebody who is grown up chooses for themselves (systems/courting.js): meet somebody, spend days together, tell them, and ask */
+  await press('^Find Somebody'); await wait(300); await page.locator('[data-do=woo-ask-around]').click(); await wait(300); await page.locator('[data-act^=court]:not([disabled])').first().click(); await wait(300); await clear();
+  const warm = "const n = (c.crush || c.woo || {}).name || (c.woo || {}).n; [].concat((c.peers || {}).p || [], Object.values((c.web || {}).p || {}), c.crush || [], (c.suitors || {}).list || []).forEach((p) => { if (p && p.name === n) { p.rel = 97; p.bond = 97; } }); if (c.woo) c.woo.m = 9;";
+  for (const [step, to] of [['woo-tell', 1], ['woo-ask', 2]]) for (let k = 0; k < 9; k++) {
+    const w0 = (await save()).c; if (to === 1 ? w0.crush || w0.spouse : w0.spouse) break; await inject("const c=s.c; " + calm + " c.actions=4; c.standing=80; c.ryo=5e6; c.year+=1; c.age+=1; if (c.time) c.time={duty:3,own:2,people:4,any:1}; " + warm);
+    await H.charTab('bonds'); if (await press('^Spend a day with')) { await wait(300); await clear(); } await H.charTab('bonds'); await press('^You and '); await wait(300); const b = page.locator('[data-do=' + step + ']:not([disabled])'); if (await b.count()) { await b.first().click(); await wait(300); } await clear();
   }
-  await press('^Propose to'); await wait(300);
   /* two men or two women take in a child instead (under Wards), which has checks of its own */
   await inject("const c=s.c; " + calm + " c.actions=4; if (c.spouse) c.spouse.gender = c.gender === 'f' ? 'm' : 'f';");
   await H.charTab('bonds'); await press('^Have a child with'); await wait(300);

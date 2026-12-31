@@ -7,13 +7,13 @@ import { P, cl, loss, power, roll } from "../core/helpers.js";
 import { chron } from "../world/chronicle.js";
 import { provide } from "./registry.js";
 import { queueScene, scenes } from "./scenes.js";
-import { firstName } from "../core/text.js";
+import { firstName, spouseWord } from "../core/text.js";
 
 const F = (n) => firstName(n), list = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]);
 /* everybody who sleeps in your house and could be found there */
 export function household(c) {
   const out = [], add = (p, rel, g) => { if (p && p.name && p.alive !== false && !p.dead && !p.away && !p.hostage && !p.estranged) out.push({ p, rel, g: p.gender || p.g || g }); };
-  if (c.parents) { add(c.parents.f, "your father", "m"); add(c.parents.m, "your mother", "f"); } sibsOf(c).forEach((s) => add(s, (s.g || s.gender) === "f" ? "your sister" : "your brother")); add(c.spouse, c.gender === "f" ? "your husband" : "your wife", c.gender === "f" ? "m" : "f"); (c.kids || []).filter((k) => !k.relative && k.age < 26).forEach((k) => add(k, "your " + (k.gender === "f" ? "daughter" : "son"))); return out;
+  if (c.parents) { add(c.parents.f, "your father", "m"); add(c.parents.m, "your mother", "f"); } sibsOf(c).forEach((s) => add(s, (s.g || s.gender) === "f" ? "your sister" : "your brother")); add(c.spouse, "your " + spouseWord(c), c.gender === "f" ? "m" : "f"); (c.kids || []).filter((k) => !k.relative && k.age < 26).forEach((k) => add(k, "your " + (k.gender === "f" ? "daughter" : "son"))); return out;
 }
 /* parents and spouses are not given an age. Everybody else is, and a newborn is 0 */
 export const ageOf = (x) => (typeof x.p.age === "number" ? x.p.age : 40);

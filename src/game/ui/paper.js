@@ -71,3 +71,6 @@ export function sheetOf(name, w, h) { const c = drawer[name] || (drawer[name] = 
 export function rimOn(x, w) { x.fillStyle = x.strokeStyle = "#fbf1dc"; x.lineJoin = "round"; x.lineWidth = w * 2; return x; }
 /* grain over everything already on the sheet, and the colors a little less loud for it */
 export function toothOver(x, w, h, a) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-atop"; x.globalAlpha = a; x.fillStyle = x.createPattern(grain(), "repeat"); x.fillRect(0, 0, w, h); x.restore(); }
+
+/* pictures of a movement, each drawn when somebody first looks at it */
+export function lazy(n, make) { const l = []; l.length = n; const have = new Array(n); for (let i = 0; i < n; i++) Object.defineProperty(l, i, { enumerable: true, get: () => have[i] || (have[i] = make(i)) }); return l; }

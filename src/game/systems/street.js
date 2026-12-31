@@ -52,7 +52,7 @@ onYear("a life with no clan", (c, L) => {
   if (c.rank < 2 || s.y === c.year || (free(c) && s.step < 3)) return; const go = (k, d) => { if (queueScene(c, "street:" + k, d || {})) s.y = c.year; };
   if (s.step === 0 && (c.spouse || c.age >= 30)) s.step = 1; if (s.step === 0 && c.age >= 12 && people(c, 1).length) return go("room"); if (s.step === 1 && c.age >= 14 && c.year - s.y >= 2 && clansFor(c).length) return go("teacher"); if (s.step === 1 && c.age >= 21) s.step = 2;
   if (s.step === 2 && c.age >= 18 && c.year - s.y >= 2) return go("trade");
-  if (s.step === 3 && c.age >= 20 && c.year - s.y >= 2) { const l = ["fire", "shop", "child"].filter((k) => !s.seen[k]); if (l.length && roll(40)) return go(pick(l)); if (!l.length) s.step = 4; }
+  if (s.step === 3 && c.age >= 20 && c.year - s.y >= 2) { const l = ["fire", "shop", "child"].filter((k) => !s.seen[k]); if (l.length && roll(65)) return go(pick(l)); if (!l.length) s.step = 4; }
   if (s.step === 4 && c.age >= 30 && !s.end && c.year - s.y >= 1) return go("choice");
 });
 

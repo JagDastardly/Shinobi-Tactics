@@ -18,7 +18,7 @@ import { odds, oddsWord, personOf, queueScene, scenes, tryOdds } from "./scenes.
 import { ask, onYear, provide } from "./registry.js";
 import { leads } from "../core/leads.js";
 import { F, bond, depart, mark, their, them, they } from "./arcs.js";
-import { addRespect, said, cellOf, ensureCell, mend, mindOf, pickTension, postFor, respectOf, soreOf, strengthOf, warm, wrong } from "./cell.js";
+import { addRespect, ageOfMate, said, cellOf, ensureCell, mend, mindOf, pickTension, postFor, respectOf, soreOf, strengthOf, warm, wrong } from "./cell.js";
 import { clanTakes } from "./blame.js";
 
 const G = (p) => F(p); const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1); const B = (c, s) => personOf(c, s.b) || { name: "Somebody" };
@@ -40,7 +40,7 @@ scenes({
   "sq:feud:1": { head: "YOUR SQUAD", t: () => "On a rope bridge", d: (c, s, p) => G(p) + " called that all of you should go left. " + G(B(c, s)) + " did not believe it and waited, and then the bridge broke. All of you are alive, but the two of them are very angry with each other.",
     a: (c, s, p) => [
       { t: "Stop, and have it out here", s: (c2) => "Health −4", e: (c2, L) => { const b = B(c2, s); c2.health = cl(c2.health - 4); addRespect(p, 6); addRespect(b, 6); warm(c2, p, 4); warm(c2, b, 4); over(c2); P(L, "You made them stop in the rain and settle it there. By the time your clothes were dry, they were talking to each other again.", "g"); } },
-      { t: "Ask your sensei to split them up", s: "One of them leaves the squad.", can: () => !!(c.sensei && c.sensei.alive !== false), e: (c2, L) => { const b = B(c2, s), q = soreOf(p) > soreOf(b) ? p : b; wrong(c2, q, "told", 0.6); depart(c2, q, "moved to another squad", {}); over(c2); P(L, G(q) + " was moved to another squad on Monday. " + cap1(they(q)) + " left " + their(q) + " cup behind, washed.", "n"); } },
+      { t: "Ask your sensei to split them up", s: "One of them leaves the squad.", can: () => !!(c.sensei && c.sensei.alive !== false), e: (c2, L, s2) => { const b = B(c2, s), q = soreOf(p) > soreOf(b) ? p : b; s2.felt = "me sad," + (q === p ? "p away,o guarded" : "o away,p guarded"); wrong(c2, q, "told", 0.6); depart(c2, q, "moved to another squad", {}); over(c2); P(L, G(q) + " was moved to another squad on Monday. " + cap1(they(q)) + " left " + their(q) + " cup behind, washed.", "n"); } },
       { t: "Say nothing, and take the watch yourself", s: "You are tired.", e: (c2, L) => { c2.health = cl(c2.health - 6); warm(c2, p, 2); over(c2); P(L, "You took all three watches yourself, so that they did not have to share one. In the morning somebody had put a blanket over you. They still do not talk to each other.", "n"); } },
     ] },
   /* ---------- the bottom of a list ---------- */
@@ -128,7 +128,7 @@ scenes({
       { t: "Go with " + them(p) + " to the compound, and be polite", s: (c2) => oddsWord(odds(c2, "int", 40, c2.standing > 60 ? 12 : 0)), e: (c2, L) => { const w = tryOdds(odds(c2, "int", 40, c2.standing > 60 ? 12 : 0)); warm(c2, p, 8); if (w) { clanTakes(c2, L, p, "polite"); P(L, "You drank a lot of tea with the family, and nobody was angry. At the end an old woman put the box back into " + G(p) + "'s arms and said that " + they(p) + " could bring it home " + them(p) + "self, when " + they(p) + " came to visit at New Year.", "g"); } else { wrong(c2, p, "side", 0.5); P(L, "You offended the family twice without meaning to, and they kept the box. " + G(p) + " says that it was kind of you to try.", "n"); } over(c2); } },
       { t: "Make room for the box", e: (c2, L) => { warm(c2, p, 10); over(c2); P(L, "The box stands on the shelf over the kettle now, and " + G(p) + " is happy that it can stay.", "g"); } },
     ] : [
-      { t: "Ask " + them(p) + " to stay", s: (c2) => Math.round(talk(c2, p, 16)) + "% that " + they(p) + " stays", e: (c2, L) => { if (roll(talk(c2, p, 16))) { warm(c2, p, 10); clanTakes(c2, L, p, "held"); P(L, G(p) + " unpacked the bag again and is staying. “They'll be angry,” " + they(p) + " said, and did not seem to mind.", "g"); } else { depart(c2, p, "went home to the " + mindOf(c2, p).clan, {}); P(L, G(p) + " said that nobody had ever asked that before. Then " + they(p) + " thanked you, picked up the bag and left.", "n"); } over(c2); } },
+      { felt: { n: "me sad,p sad" }, t: "Ask " + them(p) + " to stay", s: (c2) => Math.round(talk(c2, p, 16)) + "% that " + they(p) + " stays", e: (c2, L) => { if (roll(talk(c2, p, 16))) { warm(c2, p, 10); clanTakes(c2, L, p, "held"); P(L, G(p) + " unpacked the bag again and is staying. “They'll be angry,” " + they(p) + " said, and did not seem to mind.", "g"); } else { depart(c2, p, "went home to the " + mindOf(c2, p).clan, {}); P(L, G(p) + " said that nobody had ever asked that before. Then " + they(p) + " thanked you, picked up the bag and left.", "n"); } over(c2); } },
       { t: "Carry it to the bridge for " + them(p), e: (c2, L) => { warm(c2, p, 12); addRespect(p, 8); depart(c2, p, "went home to the " + mindOf(c2, p).clan, {}); clanTakes(c2, L, p, "polite"); over(c2); P(L, "You carried it as far as the middle of the bridge and said goodbye there. " + G(p) + " has left the squad, and still writes to you.", "n"); } },
     ]) },
   /* ---------- what each of them swore ---------- */
@@ -232,13 +232,13 @@ scenes({
 
 /* ============================ SOMEBODY ON THE GROUND ============================ */
 /* dead, for good. how: what the record says. blame: how the clan will see it */
-export function dies(c, L, p, how, blame) {
+export function dies(c, L, p, how, blame, seen) {
   if (!p || p.alive === false || p.dead) return; const mate = (c.team || []).includes(p), kid = (c.kids || []).includes(p), wed = c.spouse === p; p.alive = false; p.diedY = c.year; if (kid) { p.dead = true; p.diedAt = p.age; } if ((c.students || []).includes(p)) ask("pupilLost", c, L, p, how); if ((c.formerStudents || []).includes(p)) p.dead = c.year; if (wed) { c.widowed = { name: p.name, y: c.year }; c.spouse = null; } c.lostMates = (c.lostMates || 0) + 1; chron(c, { cat: "deaths", line: c.name, big: true, txt: p.name + ", " + (mate ? "of the squad of " + c.name : wed ? "married to " + c.name : kid ? "child of " + c.name : "fighting beside " + c.name) + ", dies " + how + "." }); clanTakes(c, L, p, blame);
-  cellOf(c).forEach((q) => { if (["mission", "left"].includes(blame)) wrong(c, q, "lead"); else warm(c, q, 3); }); (c.pairs || []).filter((x) => x.who === p.name).forEach((x) => { x.gone = c.year; }); loss(c, L, p.name, { g: p.gender || p.g }); if (c.cell && !c.cell.over && cellOf(c).length < 2) c.cell.until = Math.min(c.cell.until, c.year + 1);
+  cellOf(c).forEach((q) => { if (["mission", "left"].includes(blame)) wrong(c, q, "lead"); else warm(c, q, 3); }); (c.pairs || []).filter((x) => x.who === p.name).forEach((x) => { x.gone = c.year; }); loss(c, L, p.name, { g: p.gender || p.g, ...(seen || {}) }); if (c.cell && !c.cell.over && cellOf(c).length < 2) c.cell.until = Math.min(c.cell.until, c.year + 1);
 }
 /* they went down somewhere, and it is not decided yet. what: "job" while the mission can still be finished, "lost" after a defeat, "war", "climb" */
 /* it is rare: once in eight years at most, and even then more often than not they are only hurt */
-const FALLS = 8, DOWN = 29;
+export const FALLS = 8; const DOWN = 29;
 export function fallen(c, L, p, where, what) { if (!p || p.alive === false || p.dead) return; if (c.fellY && c.year - c.fellY < FALLS || !roll(DOWN * Math.max(0.35, 1 - ((ask("villageFx", c) || {}).medic || 0) / 100))) { p.hurtY = c.year; P(L, G(p) + " was hurt, and will need some months to recover.", "b"); return; } c.fellY = c.year; if (c.watching || !queueScene(c, "sq:fall", { name: p.name, where, what })) { if (roll(38)) dies(c, L, p, "at " + where, "trying"); else { p.hurtY = c.year + 1; P(L, p.name + " was carried home from " + where + ", and lived.", "n"); } } }
 const carryOdds = (c, p) => cl(52 + (c.stats.str || 0) * 0.2 + (c.stats.spd || 0) * 0.16 + (mindOf(c, p).tal > 5 ? 5 : 0), 20, 92);
 const medOdds = (c) => cl((c.specialty === "med" ? 66 : 28) + (c.stats.con || 0) * 0.36 + ((c.jutsu || []).includes("Mystical Palm Jutsu") ? 16 : 0), 10, 95);
@@ -265,5 +265,6 @@ onYear("the squad's year", (c, L) => {
   if (C.over) return;
   if ((c.year >= C.until || leads(c)) && (c.scenes || []).length < 2) { all.forEach((p) => { p.post = postFor(c, p); }); const dead = (c.team || []).some((p) => p.alive === false), ups = all.filter((p) => p.upY && c.year - p.upY <= 2).length; queueScene(c, "sq:end", { why: leads(c) ? "kage" : dead ? "loss" : c.war && roll(50) ? "war" : ups >= 1 && c.rank >= 3 ? "promo" : pick(["sensei", "posts", "years"]) }); return; }
   if (!C.picked && c.year > C.since) pickTension(c); const t = C.tension; if (!t || t.done || c.year < t.next) return; const a = all.find((p) => p.name === t.a), b = t.b ? all.find((p) => p.name === t.b) : null; if (!a || t.b && !b && ["feud", "sweet", "belief"].includes(t.k)) { t.done = true; return; }
+  if (t.k === "sweet" && t.step > 0 && flag(c) !== "warned" && Math.min(ageOfMate(c, a), ageOfMate(c, b)) < 19) { t.next = c.year + 1; return; } /* a wedding waits until both are grown */
   if (t.ease >= 2 && t.step > 0) { t.done = true; P(L, "The trouble between you and " + G(a) + " is over. You had done your part to end it.", "g"); return; } queueScene(c, "sq:" + t.k + ":" + t.step, { name: a.name, b: t.b });
 });

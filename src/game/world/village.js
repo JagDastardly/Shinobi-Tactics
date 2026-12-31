@@ -11,8 +11,9 @@ import { landAt } from "./lands.js";
 import { firstName } from "../core/text.js";
 import { pairsOf } from "./friction.js";
 import { P, cl, givenName, money, pick, randName, rr, clanName } from "../core/helpers.js";
-import { leads } from "../core/leads.js";
+import { leads, lordOf } from "../core/leads.js";
 import { ask } from "../systems/registry.js";
+import { own } from "../core/ids.js";
 
 /* ============================ THE VILLAGE ============================ */
 export const ORDINALS = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth", "Eleventh", "Twelfth"];
@@ -65,7 +66,7 @@ export function ownNames(c) {
   const F = [c.parents && c.parents.f, c.parents && c.parents.m, c.sibling, c.spouse].concat(c.sibs || [], c.kids || [], c.ancestors || []).filter((p) => p && p.name), at = (p) => (typeof p.b === "number" ? c.year - p.b : p.by ? c.year - p.by : p.age), used = new Set(F.map((p) => firstName(p.name)).concat(firstName(c.name || "")));
   Object.entries(c.clanMembers || {}).forEach(([clan, l]) => (Array.isArray(l) ? l : []).forEach((m) => {
     if (!m || !m.name) return; const p = m.name === c.name ? { name: c.name, b: c.birthYear } : F.find((q) => q.name === m.name); if (!p) return; const old = at(p); if (!(p.alive === false || p.dead) && (old === undefined || Math.abs(old - (m.age || 0)) <= 6)) return;
-    const was = m.name; m.name = givenName(m.gender, [...used].concat(l.map((q) => firstName(q.name)))) + " " + clan; used.add(firstName(m.name)); if ((c.clanHeads || {})[clan] === was && !c.clanHeadIsYou) c.clanHeads[clan] = m.name;
+    const was = m.name; m.name = own(givenName(m.gender, [...used].concat(l.map((q) => firstName(q.name)))) + " " + clan); used.add(firstName(m.name)); if ((c.clanHeads || {})[clan] === was && !c.clanHeadIsYou) c.clanHeads[clan] = m.name;
   })); return c;
 }
 export function buildClanMembers(clan) {
@@ -203,13 +204,13 @@ export function greatWarTick(c, L) {
   P(L, "The " + (ORDINALS[g.no - 1] || "") + " Great Ninja War. " + (g.all
       ? "Every great nation against every other: " + vName2(mine) + " against " + joinList(foes.map(nameOf)) + "."
       : ourSide + " against " + joinList(foes.map(nameOf)) + ", and everybody who can hold a kunai is in it.")
-    + (c.age < 12 ? " You are " + c.age + ", and too young to be sent. If the war lasts, they will call up your year as well." : " You have been posted to a front."), "e");
+    + (c.age < 12 ? " You are " + c.age + ", and too young to be sent. If the war lasts, they will call up your year as well." : leads(c) ? " You lead your village through it." : lordOf(c, c.village) ? " The shinobi of your country fight in it, and you have to pay for it." : c.retired ? " You sit with the elders, and nobody sends you to a front anymore." : " You have been posted to a front."), "e");
   if (c.age >= 12 && !c.war) {
     beginWar(c, L, villageFoes.length ? villageFoes : null, true, mates); /* the Akatsuki are no village. Before 23 the Fourth War was announced, and then there was none */
     if (c.war) {
       c.war.great = true; c.war.no = g.no;
       /* one line, and it says where */
-      const n = L.findIndex((x) => String(x.txt || "").startsWith(c.war.name + " has begun")); if (n >= 0) L.splice(n, 1); const m = L.find((x) => / You have been posted to a front[.]$/.test(x.txt || "")); if (m) m.txt = m.txt.replace("You have been posted to a front.", (leads(c) ? "You lead your army at " : "You have been sent to ") + lowerName(c.war.front) + ".");
+      const n = L.findIndex((x) => String(x.txt || "").startsWith(c.war.name + " has begun")); if (n >= 0) L.splice(n, 1); const m = L.find((x) => / (You have been posted to a front|You lead your village through it)[.]$/.test(x.txt || "")); if (m) m.txt = m.txt.replace(/You have been posted to a front[.]|You lead your village through it[.]/, (leads(c) ? "You lead your army at " : "You have been sent to ") + lowerName(c.war.front) + ".");
     }
     c.greatWar.enrolled = true;
   }

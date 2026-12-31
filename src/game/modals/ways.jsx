@@ -48,7 +48,7 @@ export function waysOverlay(game) {
   if (wayAsk) { const W = NINDO[wayAsk.id]; return <Ask k="break" head="THIS BREAKS YOUR NINJA WAY" title={W.n} tone={T.bad}>
     <Say>You swore to live by this{c.nindo && c.nindo.m ? ": “" + c.nindo.m + "”" : ""}. If you go on, it is broken for good. You lose what it gives you, you cannot choose another, and the people close to you will know.</Say>
     <div className="ch-acts"><Go k="keep-way" l="Keep my word" tone={T.gold} on={() => answerWay(false)} /><Go k="break-way" l="Break it" quiet on={() => answerWay(true)} /></div></Ask>; }
-  if (bt || quest || arrival || yearFlash != null || c.dilemma || c.scene || c.investiture || c.eyeAwake || c.chunin || c.raid || c.hit || c.sceneOut) return null;
+  if (bt || quest || arrival || yearFlash != null || c.dilemma || c.scene || c.investiture || c.eyeAwake || c.chunin || c.trial || c.raid || c.hit || c.sceneOut) return null;
   if (c.bornAsk) return <Born game={game} />;
   if (c.tourAsk) return <TourAsk game={game} Ask={Ask} Say={Say} Go={Go} />;
   /* after whatever has happened this year, so that two questions never lie one over the other */

@@ -6,8 +6,9 @@ import { villageExists } from "../world/kagelines.js";
 import { Culture, hasCulture } from "../ui/culture.jsx";
 import { Crest } from "../ui/art.jsx";
 import { Modal } from "../ui/pieces.jsx";
+import { Looks } from "../next/looks.jsx";
 
-export function cultureModal(game) { return game.c && game.modal === "culture" ? <Cultures game={game} /> : null; }
+export function cultureModal(game) { return game.c && game.modal === "culture" ? (game.next ? <Looks game={game} /> : <Cultures game={game} />) : null; }
 function Cultures({ game }) {
   const { c, setModal, accent } = game, l = VILLAGES.filter((v) => hasCulture(v.id) && villageExists(c, v.id)), [at, set] = useState(l.some((v) => v.id === c.village) ? c.village : (l[0] || {}).id), V = l.find((v) => v.id === at);
   return <Modal wide title="LIFE IN THE VILLAGES" accent={accent} onClose={() => setModal(null)}>

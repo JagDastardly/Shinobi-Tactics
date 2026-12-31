@@ -4,6 +4,7 @@
      sibYear(c, s, quiet)   one year of one of them. s.log, s.rank, s.wed, s.job, s.pw, s.plain: never was a shinobi
      lifeOf(c, s)           what they do today, in a few words, for the lists
    Who they are: core/kin.js, sibsOf(c). */
+import { own as ownName } from "../core/ids.js";
 import { givenName, roll, rr } from "../core/helpers.js";
 import { settleKin, sibAge, sibChild, sibsOf } from "../core/kin.js";
 import { talentOf, topAt } from "../core/grown.js";
@@ -27,7 +28,7 @@ const SKIP = ["death", "rogue", "quarrel", "wound", "out"];
 export function sibYear(c, s, quiet) {
   const age = c.year - s.by; if (age < 11 || s.hostage || (s.st && s.st !== "out")) return null; const n0 = s.kids || 0, bond = s.bond, p = Object.assign(s, { age, b: s.by, alive: true, fam: 1, vid: s.vid || c.village });
   if (s.plain && !s.job && age >= 16) s.job = TRADES[Math.floor(talentOf({ name: s.name + "job" }) * TRADES.length)]; if (s.plain) s.pw = Math.min(s.pw, 20); const t = year1(c, p, quiet !== false, { skip: SKIP.concat(s.wed ? ["wed"] : []), wed: 1.8, plain: !!s.plain, keep: s.plain ? 1 : 0 }); if (bond !== undefined) s.bond = bond;
-  if ((s.kids || 0) > n0) { const g = roll(50) ? "m" : "f", sur = (s.g === "f" && typeof s.wed === "string" && s.wed.includes(" ") ? s.wed : s.name).split(" ").slice(1).join(" "), n = givenName(g, [firstName(c.name)].concat((c.kids || []).map((k) => firstName(k.name)))) + " " + sur; sibChild(c, s, n, g); const x = s.log.slice().reverse().find((q) => q.k === "child" && q.y === c.year); if (x) x.t = "had a " + (g === "f" ? "daughter" : "son") + ", " + firstName(n); return x ? x.t : t; }
+  if ((s.kids || 0) > n0) { const g = roll(50) ? "m" : "f", sur = (s.g === "f" && typeof s.wed === "string" && s.wed.includes(" ") ? s.wed : s.name).split(" ").slice(1).join(" "), n = ownName(givenName(g, [firstName(c.name)].concat((c.kids || []).map((k) => firstName(k.name)))) + " " + sur); sibChild(c, s, n, g); const x = s.log.slice().reverse().find((q) => q.k === "child" && q.y === c.year); if (x) x.t = "had a " + (g === "f" ? "daughter" : "son") + ", " + firstName(n); return x ? x.t : t; }
   delete s.fam; return t;
 }
 /* somebody whose years nobody has written down yet lives through them now */

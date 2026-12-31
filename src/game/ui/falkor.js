@@ -1,5 +1,6 @@
 /* Falkor. A small dog, cut out of the same paper as everybody else. Three ages, and asleep.
      drawFalkor(g, u, { stage: 0 puppy | 1 shaggy | 2 groomed, t: seconds, asleep, blink })
+                        head: 1 (only the head of the puppy), before / over: functions that draw something behind and on top of it, lid: 0 to 1, still: he does not tilt his head (ui/luckDragon.js)
    u is how tall he is sitting up, his feet are at 0, and he looks to the right. He is made of locks of hair, back to front:
    the far ones first, and the ones that fall over his face last. */
 import { dk, limb, lock, lt, mix, oval, scissors, smooth } from "./paper.js";
@@ -40,7 +41,7 @@ export function drawFalkor(g, u, o) {
 
   /* ---------- the first three years ---------- */
   function puppy() {
-    const q = M(0.06, -0.5, tilt * 1.1 + 0.03), W2 = mix(SOFT, FUR, 0.45);
+    const q = M(0.06, -0.5, O.head ? O.turn || 0 : tilt * 1.1 + 0.03), W2 = mix(SOFT, FUR, 0.45); if (O.before) O.before({ S, F, near, comb, q, flat }); if (!O.head) {
     /* a tail that has only just been discovered, carried like a flag */
     comb([[-0.26, -0.16, -0.52, -0.42 + wag * 0.05, 0.13, 0.3, 0.02, mix(SOFT, TAN, 0.3)], [-0.27, -0.17, -0.42, -0.5 + wag * 0.06, 0.12, 0.26, 0.02, FUR], [-0.27, -0.15, -0.54, -0.3 + wag * 0.04, 0.09, 0.28, 0.02, W2]], 0.45);
     F(smooth([[-0.3, 0.0, 1], [-0.36, -0.14], [-0.28, -0.32], [-0.12, -0.46], [0.2, -0.46], [0.3, -0.26], [0.28, 0.0, 1]]), W2); near(mix(FUR, TAN, 0.24), smooth([[-0.29, -0.22], [-0.2, -0.36], [-0.08, -0.4], [-0.12, -0.28], [-0.22, -0.18]]), 0.08);
@@ -48,15 +49,15 @@ export function drawFalkor(g, u, o) {
     /* front legs, together, very straight. He has seen somebody do it */
     [[-0.005, W2], [0.17, FUR]].forEach(([x, c]) => { F(limb([[x + 0.01, -0.34], [x, -0.18], [x + 0.005, -0.04]], [0.17, 0.145, 0.145]), c); near(c, smooth([[x - 0.085, -0.065], [x + 0.01, -0.1], [x + 0.115, -0.055], [x + 0.112, 0.0, 1], [x - 0.085, 0.0, 1]])); [0.03, 0.068].forEach((k) => S.strip([[x + k, -0.045], [x + k + 0.003, -0.006]], 0.01, dk(PAW, 0.2), { plain: 1 })); });
     /* the beginning of a mane */
-    comb([[-0.1, -0.44, -0.18, -0.24, 0.13, 0.1, 0.05, SOFT], [0.26, -0.44, 0.33, -0.24, 0.13, -0.1, 0.05, SOFT], [-0.02, -0.42, -0.07, -0.19, 0.13, 0.08, 0.05, FUR], [0.18, -0.42, 0.22, -0.19, 0.13, -0.08, 0.05, FUR], [0.08, -0.42, 0.08, -0.14, 0.15, 0.02, 0.04, W2]], 0.35);
+    comb([[-0.1, -0.44, -0.18, -0.24, 0.13, 0.1, 0.05, SOFT], [0.26, -0.44, 0.33, -0.24, 0.13, -0.1, 0.05, SOFT], [-0.02, -0.42, -0.07, -0.19, 0.13, 0.08, 0.05, FUR], [0.18, -0.42, 0.22, -0.19, 0.13, -0.08, 0.05, FUR], [0.08, -0.42, 0.08, -0.14, 0.15, 0.02, 0.04, W2]], 0.35); }
     /* ears the color of toast */
     [[-1, -0.24], [1, 0.38]].forEach(([m, x]) => { F(q(smooth([[x - m * 0.12, -0.9], [x + m * 0.02, -0.86], [x + m * 0.12, -0.68], [x + m * 0.1, -0.47], [x + m * 0.01, -0.4], [x - m * 0.08, -0.5], [x - m * 0.12, -0.7]])), TAN, { hold: 0.6 }); comb([[x - m * 0.03, -0.86, x + m * 0.07, -0.43, 0.1, -m * 0.12, 0.03, RUST], [x - m * 0.07, -0.86, x - m * 0.01, -0.42, 0.09, -m * 0.08, 0.03, mix(TAN, RUST, 0.4)]], 0.22, q); });
     F(q(smooth([[-0.24, -0.62], [-0.23, -0.84], [-0.1, -0.99], [0.07, -1.02], [0.24, -0.99], [0.37, -0.84], [0.38, -0.62], [0.27, -0.46], [0.07, -0.41], [-0.13, -0.46]])), FUR);
     /* a flame on the brow, where the parting is going to be */
     near(mix(TAN, FUR, 0.3), q(smooth([[0.07, -0.95, 1], [0.105, -0.86], [0.095, -0.79], [0.07, -0.765], [0.045, -0.79], [0.035, -0.86]])), 0.06); near(mix(FUR, TAN, 0.2), q(smooth([[-0.17, -0.66], [-0.1, -0.74], [-0.02, -0.68], [-0.06, -0.58], [-0.15, -0.58]])), 0.05); near(mix(FUR, TAN, 0.2), q(smooth([[0.31, -0.66], [0.24, -0.74], [0.16, -0.68], [0.2, -0.58], [0.29, -0.58]])), 0.05);
-    face(0.07, -0.665, 1.0, q, 0, mix(FUR, TAN, 0.14), true);
+    face(0.07, -0.665, 1.0, q, O.lid || 0, mix(FUR, TAN, 0.14), true);
     comb([[0.04, -0.575, -0.1, -0.505, 0.07, -0.2, 0.03, FUR], [0.1, -0.575, 0.24, -0.505, 0.07, 0.2, 0.03, FUR]], 0.18, q); snout(0.07, -0.615, 0.05, q); S.strip(q([[0.005, -0.548], [0.036, -0.515], [0.07, -0.54], [0.104, -0.515], [0.135, -0.548]]), 0.014, LIP, { plain: 1 });
-    comb([[0.06, -1.0, -0.17, -0.82, 0.1, 0.2, 0.03, W2], [0.08, -1.0, 0.31, -0.82, 0.1, -0.2, 0.03, W2], [0.06, -1.0, -0.09, -0.88, 0.07, 0.24, 0.03, FUR], [0.08, -1.0, 0.23, -0.88, 0.07, -0.24, 0.03, FUR], [0.07, -0.99, 0.01, -1.08 + br, 0.035, 0.26, 0.04, FUR], [0.07, -0.99, 0.14, -1.1 + br, 0.035, -0.26, 0.04, W2]], 0.2, q);
+    comb([[0.06, -1.0, -0.17, -0.82, 0.1, 0.2, 0.03, W2], [0.08, -1.0, 0.31, -0.82, 0.1, -0.2, 0.03, W2], [0.06, -1.0, -0.09, -0.88, 0.07, 0.24, 0.03, FUR], [0.08, -1.0, 0.23, -0.88, 0.07, -0.24, 0.03, FUR], [0.07, -0.99, 0.01, -1.08 + br, 0.035, 0.26, 0.04, FUR], [0.07, -0.99, 0.14, -1.1 + br, 0.035, -0.26, 0.04, W2]], 0.2, q); if (O.over) O.over({ S, F, near, comb, q, flat });
   }
 
   /* ---------- all of it, down to the floor, like a robe ---------- */

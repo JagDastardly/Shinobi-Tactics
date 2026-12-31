@@ -13,7 +13,7 @@ import { Crest, glass } from "../ui/art.jsx";
 import { Lbl, Modal, Row, Sure } from "../ui/pieces.jsx";
 import { SceneView, courtLook, envoyLook, samuraiLook, someLook } from "../ui/sceneView.jsx";
 import { Mug } from "./person.jsx";
-
+import { costText, mayTake } from "../systems/offices.js";
 const DARK = "#12161d", short = (v) => vName2(v).replace("gakure", "");
 const Say = ({ children, col, t }) => <div className="jc-say" style={{ background: T.panel2, borderColor: T.line, borderLeftColor: col || IRON }}>{t && <b style={{ color: readable(col || T.text) }}>{t}</b>}<span style={{ color: T.soft }}>{children}</span></div>;
 /* something that needs an answer, with what you can do about it */
@@ -157,7 +157,7 @@ export function ironModal(game) {
     {!I.seated && <><Picture c={c} ns={ns} out={closed || !fit.ok ? ns : []} /><div style={{ ...glass(IRON), marginTop: 12 }} className="jc-top"><h3 style={{ fontFamily: SERIF, color: T.text }}>{closed ? "The court is closed" : "The Iron Scales"}</h3>
       <p style={{ color: T.soft }}>{closed ? "The Land of Iron closed the court in " + I.ended + ". It can open again in " + (I.ended + 15) + "." : !fit.ok ? fit.why : "The five villages bring their quarrels to a court in the Land of Iron, because it belongs to none of them. They need a judge. “The five can't agree on anything,” says Mifune, the general of the samurai, “except that they'd all come here. The pay's bad, and sooner or later each of them will hate you.”"}</p>
       {c.ironToken && !closed && fit.ok && <p style={{ color: T.dim }}>You have had an iron token since {c.ironToken}. It means that the Land of Iron wants you.</p>}
-      {!closed && fit.ok && <><Row label="Become the judge" sub="You are the Arbiter of the Iron Scales from then on. You get a few cases every year, and can stay in your village." right="Accept" onClick={() => ironAct("accept")} disabled={c.actions < 1} tone={IRON} /><Row label="Not now" sub="You can come back later." right="Leave" onClick={() => ironAct("decline")} /></>}</div>{I.record && <RecordOf R={I.record} who={I.record.name} from={I.record.since} to={I.record.until} />}</>}
+      {!closed && fit.ok && <><Row label="Become the judge" sub={"You are the Arbiter of the Iron Scales from then on. You get a few cases every year, and can stay in your village." + costText(c, "iron")} right="Accept" onClick={() => ironAct("accept")} disabled={c.actions < 1 || !!mayTake(c, "iron").no} tone={IRON} /><Row label="Not now" sub="You can come back later." right="Leave" onClick={() => ironAct("decline")} /></>}</div>{I.record && <RecordOf R={I.record} who={I.record.name} from={I.record.since} to={I.record.until} />}</>}
     {cs && K && <Case key={cs.no} game={game} I={I} cs={cs} K={K} />}
     {I.seated && !cs && <Office game={game} I={I} ns={ns} />}
   </Modal>;

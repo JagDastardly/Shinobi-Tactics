@@ -1,5 +1,6 @@
 /* Land, then a house, then a clan. Buying and building, what a clan is for, how its blood grows, and handing it on.
    The buildings are in data/house.js, the choices about blood in data/blood.js. */
+import { cut } from "./cuts.js";
 import { MOST_RELEASES, fits, roadsOf, roomOf } from "../core/clanRel.js";
 import { CALLINGS, callingOf } from "../data/powers.js";
 import { depthOf } from "../core/relblood.js";
@@ -75,6 +76,7 @@ onYear("what the blood asks for", (c, L) => {
 export function growBlood(c, L, how) {
   const [way, also] = String(how).split(":"); if (way === "more" && (!CALLINGS[also] || c.myClan.kg.also || callingOf(c.myClan.kg) === also)) return false; if (growBlock(c) || !WAYS[way] || (way === "mixed" && !mixWith(c))) return false; const kg = c.myClan.kg; if (way === "more") { kg.calling = callingOf(kg); kg.also = also; } if (way === "mixed") { kg.mix = MIXES[mixWith(c)]; kg.mixOf = mixWith(c); } c.bt.n -= growCost(c); kg.stage = (kg.stage || 0) + 1; kg.ways = (kg.ways || []).concat([way]); c.grewBlood = c.year; registerClanKG(c); const mv = kgMoves(kg)[kg.stage];
   learn(c, L, mv.name, "Nobody in your family has ever been able to do this before you."); P(L, kg.name + ": " + kgStageName(kg).toLowerCase() + ". " + WAYS[way].n + ". " + WAYS[way].d, "e"); if (kg.cost === "sight") { c.eyeStrain = (c.eyeStrain || 0) + 1; P(L, "Your eyes have become worse. You cannot see things that are far away clearly anymore.", "b"); }
+  if (kg.kind === "dojutsu") cut(c, { k: "owneye" + kg.stage, head: "THE BLOOD OF THE " + c.myClan.name.toUpperCase(), t: kgStageName(kg), frames: [{ txt: "You have trained until your eyes hurt. When you open them again, you see something that nobody in your family has ever seen.", pic: "land train|dawn||me 500 resolved|shot eye own mastery||", k: "e" }] });
   { const rel = joins(kg); if (rel) gotJoined(c, L, rel); }
   chron(c, { cat: "people", line: c.name, big: true, txt: "In " + c.name + ", the blood of the " + c.myClan.name + " goes further than it had." }); return true;
 }

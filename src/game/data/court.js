@@ -8,9 +8,10 @@
                    =picture. ct:t, ct:c, ct:h, ct:m, ct:p and ct:d are the people of the court
      {d} is the daimyo, {t} the treasurer, {c} the commander of the samurai, {h} the heir, {m} the speaker of the merchants, {p} the high priest.
    In the source material the daimyo pay for the hidden villages, order missions, and confirm every new Kage */
+import { daysWithFeel } from "./sceneFeel.js";
 export const COURTIERS = {
   t: { n: "Treasurer", d: "Pays for everything in the country, your village included.", tempers: ["suspicious", "greedy", "patient"], top: "robe", coat: "haori" },
-  c: { n: "Commander of the Samurai", d: "Leads the guards of the residence and the soldiers of the country.", tempers: ["blunt", "stubborn", "loyal"], top: "armor", coat: "none", carry: "hip" },
+  c: { n: "Commander of the Samurai", d: "Leads the guards of the residence and the soldiers of the country.", tempers: ["blunt", "stubborn", "loyal"], top: "armor", coat: "none", side: "hip" },
   h: { n: "Heir", d: "Will rule the country one day.", tempers: ["curious", "charming", "reckless", "gentle"], top: "robe", coat: "cape", young: 1 },
   m: { n: "Speaker of the Merchants", d: "Tells the daimyo what the trading houses want.", tempers: ["greedy", "charming", "curious"], top: "shirt", coat: "haori" },
   p: { n: "High Priest", d: "Looks after the temples, and after the people who come to them for help.", tempers: ["gentle", "merciful", "patient"], top: "monk", coat: "none" },
@@ -111,3 +112,5 @@ export const DAYS_AT = DECK.trim().split("\n").reduce((l, line) => {
   else if (line[0] === "=") { const [st, time, back, who, front] = line.slice(1).split("|"), [stage, place] = st.split(" "); l[l.length - 1].pic = { stage, place, time, back, front, who: who.split(",").map((q) => { const f = q.trim().split(" "), left = f.includes("<"), n = f.filter((z) => z !== "<"); return { id: n[0], x: +n[1], tall: +n[2] || 240, y: 0, left }; }) }; }
   else { const [w, t, d] = line.split("|"); l.push({ id: w + (l.filter((q) => q.post === w).length + 1), post: w, t, d, a: [] }); } return l;
 }, []);
+/* what the people in them feel (data/sceneFeel.js) */
+daysWithFeel(DAYS_AT);

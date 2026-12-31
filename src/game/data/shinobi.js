@@ -13,6 +13,7 @@ import { thanks, whoMinds } from "../world/grief.js";
 import { attachDeathViews, chainStart, surnameOf, vendettaStart } from "../world/consequences.js";
 import { addTitle, calledIn, handOverSeat, namedTitle, villageExists } from "../world/kagelines.js";
 import { P, R, RANKS, cl, money, pick, randName, roll, rr, clanName } from "../core/helpers.js";
+import { keepFor, stay } from "../core/ids.js";
 import { isPlayerNamed } from "../world/court.js";
 
 
@@ -233,6 +234,7 @@ export const NAMED = {
   urashiki: N("Urashiki Otsutsuki", "The chakra thief", 96, 54, "Chakra", "He steals chakra from people, and can go back in time.", [["Time Rewind", 0, "guard"], ["Chakra Siphon Rod", 1.3, "nin"], ["Fishing Rod Snare", 1.2, "tai"]], "Chakra Siphon Rod"),
   momoshiki: N("Momoshiki Otsutsuki", "The harvester", 106, 54, "Chakra", "He eats the chakra of whole worlds, and absorbs every technique.", [["Absorb and Amplify", 1.4, "nin"], ["Rinnegan Shrink", 1.35, "nin"], ["Golden Barrier", 0, "guard"]], "Absorb and Amplify"),
 };
+keepFor(Object.values(NAMED).map((x) => x.name));
 
 /* reverse lookup — a student's name to whichever NAMED entry it belongs to, if any.
    a canon figure already has a real death year and a real history tracked elsewhere;
@@ -269,10 +271,9 @@ export function killFolk(c, name) {
 
 export function freshName(c, clan) {
   if (!c) return clan ? clanName(roll(50) ? "m" : "f", clan) : randName(roll(50) ? "m" : "f");
-  if (!c.usedNames) c.usedNames = [];
   for (let i = 0; i < 30; i++) {
     const n = (clan ? clanName(roll(50) ? "m" : "f", clan) : randName(roll(50) ? "m" : "f"));
-    if (!c.usedNames.includes(n) && !folkDead(c, n)) { c.usedNames.push(n); return n; }
+    if (!folkDead(c, n) && !(Array.isArray(c.kinW) && c.kinW.some((w) => w.name === n))) return stay(n); /* and nobody who is not family has the name of somebody who is */
   }
   return clan ? clanName(roll(50) ? "m" : "f", clan) : randName(roll(50) ? "m" : "f");
 }

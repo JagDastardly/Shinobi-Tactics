@@ -8,7 +8,7 @@ const DECK = `
 Any|The First Morning|{s} has put two rice balls on a tree stump and says that there are four of you. You have until noon to decide what happens with them.
 -Break both of them in half|kind 1,trust 1|You gave everybody a half, {s} as well. {s} ate it, stood up and told all three of you to come back tomorrow at six.|sab
 -Take one before the others do|bold 1,kind -1|You ate one, and {b} ate the other. {s} sent all of you home, and you had to repeat the morning a week later.|-a
--Ask what the point of it is|wonder 1,bold 1|{s} said that a team begins when somebody asks. Then you divided the rice together.|s
+-Ask what the point of it is|wonder 1,bold 1|{s} said that it was a test of whether you would share. Then you divided the rice together.|s
 =land forest|day|bowl 640 340 60|a 160,me 280,b 400,sensei 800 280 <|
 Any|A Boy at the Road|You are guarding a wagon of salt. A boy at the side of the road says that his father is stuck under a cart in the forest, and {s} asks what you want to do.
 -Go with him, all of you|kind 2,trust 1|The father was there, and you lifted the cart together. Two sacks of salt were stolen in the meantime, and {s} paid for them.|ab
@@ -34,15 +34,15 @@ Compassion|A Thief of Medicine|You have caught the thief from the hospital. She 
 -Bring her and the medicine back, and speak for her|kind 1,trust 1|The hospital treated the brother, and she worked there for a month to pay for it. {a} visited them twice.|a
 -Let her go|kind 2,bold 1|The brother lived. {s} found out, and you had to explain it to the director yourself.|-s
 -Hand her over, as it was ordered|wait 1,kind -1|She was sentenced to three months. The mission was finished, and {b} did not speak to you on the way home.|-b
-=land village|evening||hurt 640 210 <,me 420,a 300,b 200|medic 560 390 50
+=land village|evening||girl 640 210 <,me 420,a 300,b 200|medic 560 390 50
 Freedom|The Order That Did Not Come|{s} wanted to be back by the evening, and it is morning now. The client asks who decides.
 -Decide it yourself, and go on|bold 2|You brought the client home a day early. {s} had been held up at a broken bridge and was proud of you.|s
--Vote, with the client as well|trust 1,wonder 1|Three voices were for going on, and you did. {b} had been against it and did the most on the way.|ab
+-Vote, with the client as well|trust 1,wonder 1|It was three votes to one for going on, and you did. {b} had voted against it, and still did the most on the way.|ab
 -Wait until noon|wait 2|{s} arrived an hour before noon. Nobody had to look for anybody.|s
 =land wild|day||client 300 250,me 440,a 560,b 670|bag 200 395 60
 Strength|The Third Round|{s} has beaten all three of you twice this morning. There is one more round before the sun goes down.
 -Attack alone, as fast as you can|bold 2|You lasted longer than before and lost a sleeve. {s} showed you afterward which step had been wrong.|s
--Go for {s} together|trust 2|{a} held the arm, {b} the leg, and you took the bell from the belt. It was the only round that you won all year.|sab
+-Go for {s} together|trust 2|{a} held an arm, {b} held a leg, and you threw {s} to the ground. It was the only round that you won all year.|sab
 -Ask to stop, because {b} is limping|kind 1,trust 1|{s} had not seen it. {b} was angry with you until the evening, and then said thank you.|b
 =land wild|evening||a 200,me 330,b 450,sensei 760 285 <|
 Secrecy|A Letter You Should Not Read|You carry a letter to the border. The seal broke when you fell into a stream, and you can see the first line.
@@ -57,12 +57,12 @@ Order|The Late Team|You are late for the report, because {b} forgot the maps and
 =hall|day||chief 840 270 <,me 400,a 280,b 520|desk 760 392 100
 Duty|The Watch at the Gate|It is your watch, it is cold, and the festival of the village can be heard from here. {a} says that nobody would notice if you went for an hour.
 -Stay, and send {a}|kind 1,wait 1|{a} came back with hot chestnuts for you. Nothing happened at the gate that night.|a
--Go together|bold 1,wait -1|{s} was standing at the gate when you came back, and stood your watch until the morning.|-s
+-Go together|bold 1,wait -1|{s} was standing at the gate when you came back. {s} was angry, and kept your watch until the morning.|-s
 -Stay, all three of you|wait 2,trust 1|You counted the rockets from the wall. {s} brought the three of you a blanket at midnight.|sab
 =land village|night|gate 520 330 170|me 330,a 230,b 700 <|light 430 300 9
 Endurance|The Long March|The new post is three days away, and there is water for two. {b} has drunk too much on the first day.
 -Share what is left, and walk at night|wait 1,kind 1|You arrived at dawn on the third day, thirsty and together. {b} has carried a second bottle since then.|b
--Go ahead and bring water back|bold 2|You ran half a day alone and came back with two skins full. {s} said that you should have told somebody before you left.|a
+-Go ahead and bring water back|bold 2|You ran half a day alone and came back with two full water skins. {s} said that you should have told somebody before you left.|a
 -Look for water on the way|wonder 2|You found a spring under a dead tree and marked it on the map. The village uses it to this day.|s
 =land wild|day||b 220,a 340,me 470,sensei 640 270|bag 760 395 60
 Craft|A Broken Bridge|The rope bridge has torn, and the merchants on the other side have been waiting since yesterday.
@@ -76,8 +76,8 @@ Knowledge|The Question in the Archive|You are sorting old scrolls for a week, an
 -Put it back and say nothing|wait 1,trust -1|You finished sorting on time. You read about that battle again years later, and the mistake was still in every book.|
 =hall|day|book 500 130 80|me 430,a 300,b 640|rolled 520 392 60,rolled 580 396 50
 Trade|The Client Who Cannot Pay|The farmer has told you after the mission that he has no money. He offers you his second ox.
--Take rice instead, over the winter|thrift 1,kind 1,wait 1|He brought a sack to the desk every month until spring. The office made a new form for it.|s
--Take the ox|thrift 2,kind -1|The village sold it for more than the mission had cost. The farmer pulled his plow himself that year, and {a} knew it.|-a
+-Take rice instead, over the winter|thrift 1,kind 1,wait 1|He brought a sack to the desk every month until spring. The mission was paid for in full.|s
+-Take the ox|thrift 2,kind -1|The village sold it for more than the mission had cost. The farmer had to pull his plow himself that year, and {a} blamed you for it.|-a
 -Do it for nothing|kind 2,thrift -1|{s} paid your share out of a private purse and asked you to talk about such things before you decide.|b
 =land fields|day||old 740 240 <,me 440,a 320,b 200,sensei 900 260 <|bag 620 395 60
 Faith|The Bell on the Mountain|You have carried new ropes to a temple, and the monk asks you to stay for the evening bell. You would be home a day later.
@@ -87,6 +87,7 @@ Faith|The Bell on the Mountain|You have carried new ropes to a temple, and the m
 =land shrine|evening|bell 700 180 110|old 820 240 <,me 430,a 310,b 200|candle 600 385 40
 `;
 const ask = (t) => Object.fromEntries(t.split(",").map((x) => { const [k, n] = x.trim().split(" "); return [k, +n]; }));
+import { daysWithFeel } from "./sceneFeel.js";
 export const DAYS = []; let day = null;
 /* another file can add days in the same form */
 export function addDays(text) {
@@ -102,3 +103,5 @@ export const REPORT = {
   bold: ["Decided, and did not wait for me.", "Thought before moving."], kind: ["Looked after the others first.", "Finished the task, whatever it cost others."], trust: ["Works with the team, and not beside it.", "Keeps things from the team."],
   thrift: ["Knows what a mission costs.", "Gives more than the village can pay."], wonder: ["Asked a question that nobody else had asked.", "Did it the way it has always been done."], wait: ["Was still there when the others were tired.", "Was already gone when the others were ready."],
 };
+/* what the people in them feel (data/sceneFeel.js) */
+daysWithFeel(DAYS);

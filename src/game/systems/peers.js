@@ -28,7 +28,7 @@ import { namedClan, namedVillage } from "../world/named.js";
 import { ORDINALS } from "../world/village.js";
 import { F, their, them, they } from "./arcs.js";
 import { ask, onHeir, onYear } from "./registry.js";
-import { firstName } from "../core/text.js";
+import { calledAs, firstName } from "../core/text.js";
 
 export const peersOf = (c) => (c.peers || {}).p || [];
 /* whoever has become your rival is kept as c.rival, and still belongs to their squad. Those whom you have taught (systems/pupils.js) live on in the same way, and are in c.formerStudents with p.pupil */
@@ -62,10 +62,10 @@ export const aimOf = (p) => weigh(Object.keys(AIMS).filter((k) => !AIMS[k].own &
 export const wants = (p) => (AIMS[p.aim] || AIMS.rank).w(p);
 
 /* ---- making them ---- */
-const used = (c) => [].concat(c.name, (c.team || []).map((t) => t.name), c.rival || [], (c.child && c.child.friend) || [], (c.child && c.child.foe) || [], c.sibling || []).map((x) => (x && x.name) || x).filter(Boolean).map((n) => firstName(n));
+const used = (c) => [].concat(c.name, (c.team || []).map((t) => t.name), c.rival || [], (c.child && c.child.friend) || [], (c.child && c.child.foe) || [], c.sibling || []).map((x) => (x && x.name) || x).filter(Boolean).map((n) => calledAs(n));
 export function makeOne(c, b, no) {
   const g = roll(50) ? "m" : "f", clans = eraOf(c).hideVillages && c.clan !== "Civilian-born" ? [{ n: c.clan }] : clansIn(c.village).filter((x) => !ask("clanOver", c, x.n)), cl2 = eraOf(c).hideVillages ? clans[0] : roll(42) && clans.length ? pick(clans) : null;
-  let n = ""; for (let i = 0; i < 20; i++) { n = cl2 && cl2.n !== "Civilian-born" ? clanName(g, cl2.n) : randName(g); if (!no.includes(firstName(n))) break; } no.push(firstName(n));
+  let n = ""; for (let i = 0; i < 20; i++) { n = cl2 && cl2.n !== "Civilian-born" ? clanName(g, cl2.n) : randName(g); if (!no.includes(calledAs(n))) break; } no.push(calledAs(n));
   const p = { name: n, g, b, age: c.year - b, clan: cl2 && cl2.n !== "Civilian-born" ? cl2.n : null, vid: c.village, temper: pick(TEMPERS), rank: 1, pw: 8, rel: rr(34, 52), alive: true, log: [] }; p.aim = aimOf(p); p.at = 0; return p;
 }
 /* people of the series who are the same age as you and live in your village go to the Academy with you */
@@ -118,7 +118,7 @@ export const LIFE = [
   { k: "mask", w: (c, p) => (p.rank >= 3 && active(p) && !p.mask && p.age >= 18 && p.age <= 40 && p.pw >= 54 && !wildNow(c) ? 1.2 + (p.pw - 54) / 14 : 0), do: (c, p) => { p.mask = c.year; return "joined the ANBU"; } },
   { k: "mask", w: (c, p) => (p.mask > 1 && active(p) && c.year - p.mask >= 4 && p.pw >= 64 && !p.maskTop ? 3 : 0), do: (c, p) => { p.maskTop = 1; return "leads a unit of the ANBU now"; } },
   { k: "art", w: (c, p) => (p.rank >= 3 && active(p) && p.pw >= 52 && (p.learned || []).length < (p.pw >= 74 ? 3 : p.pw >= 62 ? 2 : 1) ? 2.4 : 0), do: (c, p) => { const n = ask("highArt", c, p); if (!n) return null; p.learned = (p.learned || []).concat(n); return "can use " + n + " now, after " + rr(2, 5) + " years of practice"; } },
-  { k: "head", w: (c, p) => (p.rank === 4 && active(p) && p.pw >= 70 && p.age >= 28 && p.age <= 56 && c.rank !== 5 && !everyPeer(c).some((q) => q !== p && q.rank === 5 && living(q)) && !wildNow(c) ? 1.6 : 0), do: (c, p) => { p.rank = 5; return "was made Jonin commander of the village"; } },
+  { k: "head", w: (c, p) => (p.rank === 4 && active(p) && (p.pw >= 75 || (p.pw >= 58 && !everyPeer(c).some((q) => q !== p && living(q) && !q.rogue && (q.pw || 0) > p.pw))) && p.age >= 28 && p.age <= 56 && c.rank !== 5 && !everyPeer(c).some((q) => q !== p && q.rank === 5 && living(q)) && !wildNow(c) ? 1.6 : 0), do: (c, p) => { p.rank = 5; return "was made Jonin commander of the village"; } },
   { k: "teach", w: (c, p) => (p.rank >= 4 && active(p) && !p.teaches && p.age >= 26 ? 5 + (leanP(p).kind || 0) * 2 + (leanP(p).wait || 0) : 0), do: (c, p) => { p.teaches = c.year; return wildNow(c) ? "was given three children of the clan to train" : "was given three Genin to teach"; } },
   { k: "rogue", w: (c, p, S) => (p.rank >= 2 && active(p) && p.age >= 16 && !p.wed && sinceOf(p) && c.year - p.shaken.y <= 5 && p.turn === "bitter" ? 7 - (leanP(p).trust || 0) * 2 + (p.side === "evil" ? 12 : 0) : 0), do: (c, p, S) => { p.st = "rogue"; p.rogue = true; matesOf(c, p).forEach((q) => { if (!q.id) shake(c, q, "betrayed", "found out that " + p.name + ", from the same squad, had left the " + (wildNow(c) ? "clan" : "village"), S.quiet); }); if (!S.quiet && !wildNow(c)) newsItem(c, p.name + " has left " + vName2(c.village) + " without permission and is wanted.", "BINGO BOOK"); return (wildNow(c) ? "left the clan without a word." : "left the village without permission.") + " It began when " + they(p) + " " + p.shaken.t; } },
 ];

@@ -3,7 +3,9 @@
    it has got to, the year the next scene can come, and flags that earlier choices set.
    To add one: put its key and weight in ARC_KINDS, and its scenes in scenes({ ... }) as
    "arc:<key>:<step>". A choice moves it on with go(), or finishes it with end(). */
-import { P, cl, freshPick, pick, roll, rr } from "../core/helpers.js";
+import { base, likeOf } from "../core/where.js";
+import { RITE } from "../data/regions.js";
+import { P, cl, freshPick, newName, pick, roll, rr } from "../core/helpers.js";
 import { VILLAGES } from "../data/villages.js";
 import { NAMED_ID_OF } from "../world/pulse.js";
 import { eraOf, newsItem } from "../data/shinobi.js";
@@ -16,12 +18,14 @@ import { ask, onYear } from "./registry.js";
 import { leads } from "../core/leads.js";
 import { lucky } from "../core/luck.js";
 import { firstName } from "../core/text.js";
+import { isWoman } from "../data/looks.js";
 
 export const F = (p) => firstName((p && p.name) || "");
-export const M = (p) => (p.gender || p.g) === "f";
-export const they = (p) => (M(p) ? "she" : (p.gender || p.g) ? "he" : "they");
-export const them = (p) => (M(p) ? "her" : (p.gender || p.g) ? "him" : "them");
-export const their = (p) => (M(p) ? "her" : (p.gender || p.g) ? "his" : "their");
+/* parents, husbands and wives of old lives have no gender written down: then the name says it */
+export const M = (p) => ((p.gender || p.g) ? (p.gender || p.g) === "f" : isWoman(p.name));
+export const they = (p) => (M(p) ? "she" : "he");
+export const them = (p) => (M(p) ? "her" : "him");
+export const their = (p) => (M(p) ? "her" : "his");
 export const bond = (p, n) => { if (p.rel !== undefined) p.rel = cl(p.rel + n); else p.bond = cl((p.bond || 50) + n); };
 export const mem = (c, p, t, w, o) => remember(c, p.name, t, w, o);
 
@@ -47,6 +51,8 @@ export function depart(c, p, how, extra) {
   c.gone = (c.gone || []).filter((x) => x !== p).concat([p]).slice(-12); if (extra && extra.rogue) ask("bookMate", c, p);
 }
 
+/* the surgeon is somebody as well. The name is written down with the story, so that it is the same one before the operation and after it */
+const cutter = (c, p) => { const f = p.arc.f; if (!f.sn) { f.sn = newName(c, "f"); f.sg = "f"; } if (!(c.met || {})[f.sn]) c.met = { ...(c.met || {}), [f.sn]: { g: f.sg || "f", k: "surgeon", b: c.year - 57, vid: c.village } }; return { n: f.sn, g: f.sg || "f" }; };
 const up = (t) => t.charAt(0).toUpperCase() + t.slice(1), self = (p) => (them(p) === "her" ? "herself" : them(p) === "him" ? "himself" : "themselves");
 scenes({
   /* ---------- the truth about a father ---------- */
@@ -143,7 +149,7 @@ scenes({
   },
   "arc:letters:2": {
     head: "HOW IT ENDS", t: (c, s, p) => (p.arc.f.clear ? F(p) + " is getting married" : F(p) + " has to choose"),
-    d: (c, s, p) => (p.arc.f.clear ? "The two villages have allowed it. Half of the guests are from " + vName2(p.arc.f.vid) + ", and everybody has left their weapons at home, or says so. " + F(p) + " would like you to stand next to " + them(p) + " at the wedding." : F(p) + " could live in " + vName2(p.arc.f.vid) + ", with the one who wrote the letters. If " + they(p) + " goes, " + they(p) + " cannot come back. " + F(p) + " asks you what you would do."),
+    d: (c, s, p) => (p.arc.f.clear ? "The two villages have allowed it. The wedding is " + (RITE[likeOf(c, base(c))] || RITE.konoha)[0] + ". Half of the guests are from " + vName2(p.arc.f.vid) + ", and everybody has left their weapons at home, or says so. " + F(p) + " would like you to stand next to " + them(p) + " at the wedding." : F(p) + " could live in " + vName2(p.arc.f.vid) + ", with the one who wrote the letters. If " + they(p) + " goes, " + they(p) + " cannot come back. " + F(p) + " asks you what you would do."),
     a: (c, s, p) => (p.arc.f.clear ? [
       { t: "Stand next to {him}", e: (c2, L, s2, q) => { bond(q, 18); c2.health = cl(c2.health + 5); end(c2, q, "wed"); mark(c2, q, q.name + " marries somebody from " + vName2(q.arc.f.vid) + ". " + c2.name + " is the witness."); newsItem(c2, "A wedding between " + vName2(c2.village) + " and " + vName2(q.arc.f.vid) + " passed off without incident. There was a goat.", "THE VILLAGES"); P(L, "You stood next to " + F(q) + " and gave a speech, and it went well. " + up(they(q)) + " is married now, and very happy.", "e"); } },
       { t: "Stay at the back", e: (c2, L, s2, q) => { bond(q, 4); end(c2, q, "wed"); P(L, F(q) + " is married now. " + up(they(q)) + " had hoped that you would stand next to " + them(q) + ", and brought you a plate of food.", "g"); } },
@@ -169,17 +175,17 @@ scenes({
     a: [
       { t: "Sign it", s: "It is not quite true.", e: (c, L, s, p) => { bond(p, 18); go(c, p, 1, 2, { free: true }); mem(c, p, "You signed me out", 9); P(L, "You signed, and the clerk accepted it. " + F(p) + " can leave the service, and will never forget what you did.", "g"); } },
       { t: "Sign it, and pay for the shop", s: "¥60,000", can: (c) => c.ryo >= 60000, e: (c, L, s, p) => { bond(p, 26); c.ryo -= 60000; go(c, p, 1, 1, { free: true, paid: true }); mem(c, p, "You signed me out and paid for the window", 10); P(L, "You signed, and paid for the shop as well. " + F(p) + " did not want to take the money at first, and insists on paying it back. " + up(they(p)) + " can leave the service now.", "e"); } },
-      { t: "Refuse", s: "It is not true, and you were there.", e: (c, L, s, p) => { bond(p, -14); go(c, p, 2, 4, { free: false }); P(L, F(p) + " accepted it. “No. You're right,” " + they(p) + " said. " + up(they(p)) + " has to stay in the service, and is disappointed in you.", "b"); } },
+      { t: "Refuse", s: "It is not true, and you were there.", e: (c, L, s, p) => { bond(p, -14); go(c, p, 2, 4, { free: false }); cutter(c, p); P(L, F(p) + " accepted it. “No. You're right,” " + they(p) + " said. " + up(they(p)) + " has to stay in the service, and is disappointed in you.", "b"); } },
     ],
   },
   "arc:out:2": {
     head: "AFTER", t: (c, s, p) => (p.arc.f.free ? F(p) + " has opened a tea shop" : F(p) + " is dying"),
-    d: (c, s, p) => (p.arc.f.free ? "It is on the corner by the baths, and there is a list of cakes on the wall, in the handwriting that you know from the reports. " + F(p) + " has put on a little weight, and has kept a chair for you with a view of both doors." : F(p) + " would have left the service in the spring. On an ordinary C-rank mission " + they(p) + " was too slow by half a step. " + F(p) + " is in the hospital, and will not live until the morning without an operation."),
+    d: (c, s, p) => (p.arc.f.free ? "It is on the corner by the baths, and there is a list of cakes on the wall, in the handwriting that you know from the reports. " + F(p) + " has put on a little weight, and has kept a chair for you with a view of both doors." : F(p) + " wanted to leave the service in the spring. On an ordinary C-rank mission " + they(p) + " was too slow by half a step, and a blade went in under the ribs. The medics have stopped the bleeding, and cannot do more than that. Without an operation " + they(p) + " will not live until the morning."),
     a: (c, s, p) => (p.arc.f.free ? [
       { t: "Sit down", s: "You can always come back here.", e: (c2, L, s2, q) => { bond(q, 14); c2.health = cl(c2.health + 8); end(c2, q, "shop"); mark(c2, q, q.name + " puts down the headband and opens a tea shop in " + vName2(c2.village) + "."); depart(c2, q, "keeping a tea shop", { shop: true }); P(L, F(q) + " has left the service, and is happy with the shop. You can rest there whenever you like, and your health will improve a little every year.", "e"); } },
     ] : [
-      { t: "Send for the best surgeon there is", s: "¥150,000. It is a long operation: 60%.", can: (c2) => c2.ryo >= 150000, e: (c2, L, s2, q) => { c2.ryo -= 150000; if (roll(60)) { bond(q, 20); end(c2, q, "shop"); mark(c2, q, q.name + " leaves the service on one good leg and opens a tea shop in " + vName2(c2.village) + "."); depart(c2, q, "keeping a tea shop", { shop: true }); P(L, "The operation took nine hours, and " + F(q) + " lived. " + up(they(q)) + " walks with a stick now, has left the service, and has opened a tea shop.", "e"); } else { end(c2, q, "died"); q.alive = false; c2.lostSomeone = (c2.lostSomeone || 0) + 1; mark(c2, q, q.name + " dies on the operating table in " + vName2(c2.village) + ", a season short of leaving."); P(L, "The surgeon could not save " + F(q) + ". She did not take any money for it.", "b"); c2.ryo += 150000; } } },
-      { t: "Stay with {him}, and talk about the shop", s: "{He} will not live until the morning.", lean: { kind: 0.8 }, e: (c2, L, s2, q) => { end(c2, q, "died"); q.alive = false; c2.lostSomeone = (c2.lostSomeone || 0) + 1; mark(c2, q, q.name + " dies of wounds in " + vName2(c2.village) + ", a season short of leaving."); P(L, "You talked about the shop all night: where the window would be, and which cakes there would be. " + F(q) + " died in the morning.", "b"); } },
+      { t: (c2, s2, q) => "Send for " + cutter(c2, q).n, s: (c2, s2, q) => "¥150,000. " + up(cutter(c2, q).g === "f" ? "she" : "he") + " is the best surgeon in " + vName2(c2.village) + ". It is a long operation, and " + oddsWord(60) + ".", can: (c2) => c2.ryo >= 150000, e: (c2, L, s2, q) => { const z = cutter(c2, q), it = z.g === "f" ? "she" : "he"; s2.sn = z.n; s2.sg = z.g; s2.end = "cut"; c2.ryo -= 150000; if (roll(60)) { bond(q, 20); end(c2, q, "shop"); mark(c2, q, q.name + " leaves the service on one good leg and opens a tea shop in " + vName2(c2.village) + "."); depart(c2, q, "keeping a tea shop", { shop: true }); P(L, z.n + " operated for nine hours, and " + F(q) + " lived. " + up(they(q)) + " walks with a stick now, has left the service, and has opened a tea shop.", "e"); } else { end(c2, q, "died"); q.alive = false; c2.lostSomeone = (c2.lostSomeone || 0) + 1; mark(c2, q, q.name + " dies on the operating table in " + vName2(c2.village) + ", a season short of leaving."); P(L, z.n + " could not save " + F(q) + ". " + up(it) + " came out in the morning to tell you so, and did not take any money for it.", "b"); c2.ryo += 150000; } } },
+      { t: "Stay with {him}, and talk about the shop", s: "{He} will not live until the morning.", lean: { kind: 0.8 }, e: (c2, L, s2, q) => { s2.end = "talk"; end(c2, q, "died"); q.alive = false; c2.lostSomeone = (c2.lostSomeone || 0) + 1; mark(c2, q, q.name + " dies of wounds in " + vName2(c2.village) + ", a season short of leaving."); P(L, "You talked about the shop all night: where the window would be, and which cakes there would be. " + F(q) + " died shortly before it got light.", "b"); } },
     ]),
   },
 
@@ -260,7 +266,7 @@ function startArc(c, p) {
   const canon = !!NAMED_ID_OF(p.name);
   if (!p.gender && !p.g) p.gender = /^(Sakura Haruno|Hinata Hyuga|Ino Yamanaka|Tenten|Temari|Rin Nohara|Tsunade|Sarada Uchiha|Konan|Himawari)/.test(p.name) ? "f" : "m";
   const had = (p.arcs || []).map((x) => x.k); const busy = (c.team || []).map((x) => x.arc && !x.arc.done && x.arc.k);
-  const ks = Object.keys(ARC_KINDS).filter((k) => (!canon || ARC_KINDS[k].canon) && !had.includes(k) && !busy.includes(k) && !(k === "letters" && eraOf(c).hideVillages) && !(k === "truth" && eraOf(c).hideVillages));
+  const ks = Object.keys(ARC_KINDS).filter((k) => (!canon || ARC_KINDS[k].canon) && !had.includes(k) && !busy.includes(k) && !(k === "letters" && (eraOf(c).hideVillages || (typeof p.age === "number" ? p.age : c.age) < 20)) && !(k === "truth" && eraOf(c).hideVillages));
   if (!ks.length) return;
   const k = freshPick(ks, p.name + c.birthYear);
   const f = {};

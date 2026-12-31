@@ -17,13 +17,15 @@ async function open(opts = {}) {
   page.setDefaultTimeout(15000);
   /* a reload goes straight back into the life, the way it does for somebody in the middle of one. tests/menu.cjs leaves this out */
   if (!opts.title) await page.addInitScript(() => { try { sessionStorage.setItem('shinobiLife.in', '1'); } catch (e) { /* not on this page */ } });
+  /* the old front unless NX=1 asks for the new one. Without this the width of the window would decide (src/ShinobiLife.jsx) */
+  await page.addInitScript((on) => { window.NEW_FRONT = on; }, !!process.env.NX);
   const errs = [];
   page.on('pageerror', (e) => errs.push('PAGEERR: ' + e.message + ' @ ' + String(e.stack || '').split('\n').slice(1, 4).map((l) => l.trim().replace(/https?:\/\/[^/]+\//, '')).join(' < ')));
   page.on('console', (m) => { if ((m.type() === 'error' && !m.text().includes('404')) || /tick failed/.test(m.text())) errs.push('CONSOLE: ' + m.text().slice(0, 200)); });
   await page.goto(URL, { waitUntil: 'load' });
   /* prefs: quiet visuals so tests are fast. opts.ui pins an interface; leaving it out
      lets the game choose, which is how a returning player sees it */
-  const prefs = { engineMode: 'off', motion: 'reduced', themeId: 'deep', bgMode: 'none', layout: 'stacked', cinema: 'off', touchFx: 'off', tourAsk: 'never', ...(opts.prefs || {}) };
+  const prefs = { engineMode: 'off', motion: 'reduced', themeId: 'deep', bgMode: 'none', layout: 'stacked', cinema: 'off', touchFx: 'off', tourAsk: 'never', opening: false, next: !!process.env.NX, ...(opts.prefs || {}) };
   if (opts.ui) { prefs.ui = opts.ui; prefs.v13 = true; }
   await page.evaluate((p) => { localStorage.clear(); localStorage.setItem('shinobiLife.prefs.v1', JSON.stringify(p)); }, prefs);
   /* hints would sit over whatever a suite wants to press. tests/qol.cjs turns them on */
@@ -42,9 +44,10 @@ function helpers(page, browser, errs, opt) {
   };
   /* close whatever overlay is open, the way a player would: Back if there is one */
   const clear = async () => {
-    for (let g = 0; g < 16; g++) {
+    for (let g = 0, more = 0; g < 16; g++) {
       const has = await page.evaluate(() => !!document.querySelector('.fixed.inset-0.z-50'));
-      if (!has) return;
+      /* the second scene of a year comes up a moment after the first one has closed */
+      if (!has) { if (g > 0 && more < 2 && await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('shinobiLife.save.v1') || 'null'); return !!(v && v.c && v.c.alive !== false && ((v.c.scenes || []).length || v.c.sceneOut)); })) { more += 1; await wait(350); continue; } return; }
       await page.evaluate(() => {
         const ov = document.querySelector('.fixed.inset-0.z-50');
         const bk = ov.querySelector('button[aria-label="Back"]');
@@ -52,7 +55,7 @@ function helpers(page, browser, errs, opt) {
         /* what the game asks once in a life: what you were born with, a temperament, a Ninja Way */
         const go = ov.querySelector('[data-do=born-go], [data-do=temper-go], [data-do=way-later], [data-do=keep-way], [data-do=tour-off]') || ov.querySelector('[data-temper]');
         if (go) { go.click(); return; }
-        const bs = [...ov.querySelectorAll('button')].filter((x) => !x.disabled);
+        const bs = [...ov.querySelectorAll('button')].filter((x) => !x.disabled && !x.closest('.pv-box')); /* the small photograph in the corner of a memory is no answer */
         if (bs.length) bs[0].click();
       });
       await wait(210);
@@ -84,7 +87,10 @@ function helpers(page, browser, errs, opt) {
     return null;
   }, re);
   /* press an enabled, visible button anywhere */
-  const press = (re) => page.evaluate((re) => {
+  /* on the new front a place has to be opened before its buttons are there */
+  const DOOR = [[/See the board/, 'desk'], [/Practice or take a trial/, 'proving'], [/Enter the Chunin Exams|Watch the/, 'desk']];
+  const press = async (re) => { const t = await press1(re); if (t || !process.env.NX) return t; const d = DOOR.find(([q]) => q.test(String(re))); if (!d) return t; await page.evaluate((k) => { const b = document.querySelector('.nx-side [data-door="' + k + '"]'); if (b) b.click(); }, d[1]); await wait(260); return press1(re); };
+  const press1 = (re) => page.evaluate((re) => {
     const r = [...document.querySelectorAll('button')].find((x) => new RegExp(re).test(x.innerText.trim()) && !x.disabled && x.offsetParent !== null);
     if (r) { const t = r.innerText.split('\n')[0]; r.click(); return t; }
     return null;
@@ -95,21 +101,23 @@ function helpers(page, browser, errs, opt) {
     await clear();
     const ok = await page.evaluate((n) => {
       const b = [...document.querySelectorAll('.v13-tab, .v13-bt')].find((x) => x.getAttribute('aria-label') === n && x.offsetParent !== null);
-      if (b) { b.click(); return true; }
+      if (b) { b.click(); return true; } const nx = document.querySelector('.nx-roof [data-dest="' + ({ Home: "home", Explore: "explore", Character: "character", World: "world", Chronicle: "chronicle" }[n] || "?") + '"]'); if (nx) { nx.click(); return true; }
       return false;
     }, n);
     await wait(250);
     return ok;
   };
   /* a place on Explore that is only a line until it is pressed */
-  const place = async (k) => { const ok = await page.evaluate((k) => { const b = document.querySelector('[data-place-line="' + k + '"]'); if (b) b.click(); return !!b; }, k); await wait(150); return ok; };
+  const place = async (k) => { const ok = await page.evaluate((k) => { const b = document.querySelector('[data-place-line="' + k + '"]') || document.querySelector('.nx-side [data-door="' + k + '"]'); if (b) b.click(); return !!b; }, k); await wait(150); return ok; };
   const ageOnce = async () => {
     await clear();
     await page.evaluate(() => {
-      const a = [...document.querySelectorAll('button')].find((x) => /Advance Year →|^Advance year|^Advance to/.test(x.innerText.trim()) && !x.disabled && x.offsetParent !== null);
+      const a = document.querySelector('.nx-end[data-do=year]:not(:disabled)') || [...document.querySelectorAll('button')].find((x) => /Advance Year →|^Advance year|^Advance to|^End the Year/i.test(x.innerText.trim()) && !x.disabled && x.offsetParent !== null);
       if (a) a.click();
     });
     await wait(500);
+    /* the new front asks first when there is time left */
+    await page.evaluate(() => { const b = document.querySelector('[data-do=end-anyway], [data-do=year-go]'); if (b) b.click(); }); await wait(process.env.NX ? 500 : 0);
     await clear();
     /* scenes wait for the year to finish turning on screen */
     if (await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('shinobiLife.save.v1') || 'null'); return !!(v && v.c && v.c.alive !== false && ((v.c.scenes || []).length || v.c.sceneOut)); })) { await wait(1000); await clear(); }
@@ -137,6 +145,14 @@ function helpers(page, browser, errs, opt) {
   });
   const inBattle = () => page.evaluate(() => /Turn \d+/.test(document.body.innerText));
   /* fight until the battle is over and the text re appears (a window, a heading) */
+  /* the graduation exam, the first battle or the judgment of the head of a clan, from the first part to the end. o.fight: with the fight of the last part. Without it the surest answer is given every time */
+  const trialThrough = async (o) => {
+    for (let i = 0; i < 24; i++) {
+      const s = await page.evaluate((fight) => { const d = document.querySelector('[data-trial]'); if (!d) return 'none'; const b = [...d.querySelectorAll('button')].filter((x) => !/^Not today/.test(x.innerText.trim())), odds = (x) => (/A fight/.test(x.innerText) ? -1 : +((/(\d+)%/.exec(x.innerText) || [])[1] || 100)); if (d.dataset.stage !== 'part') { b[b.length - 1].click(); return 'on'; } const f = fight && b.find((x) => /A fight/.test(x.innerText)), w = f || b.slice().sort((x, y) => odds(y) - odds(x))[0]; w.click(); return f ? 'fight' : 'answer'; }, !!(o || {}).fight);
+      if (s === 'none') return i; if (s === 'fight') { await wait(500); await fightTo('Go on|Hear the result|Go to '); } await wait(330);
+    }
+    return 0;
+  };
   const fightTo = async (re, flee) => {
     for (let s = 0; s < 160; s++) {
       const st = await page.evaluate((re) => ({ vs: !!document.querySelector('.vs-wrap'), turn: /Turn \d+/.test(document.body.innerText), back: new RegExp(re).test([...document.querySelectorAll('.fixed.inset-0')].map((o) => o.innerText).join(' ') + ' ' + document.body.innerText) }), re);
@@ -198,9 +214,10 @@ function helpers(page, browser, errs, opt) {
   };
   /* a fresh life: civilian-born, nobody from the histories, then the cheats a suite asks for */
   const newLife = async (o = {}) => {
-    if (await page.locator('.tm').count()) await page.click('[data-do=new-life]');
+    if (await page.locator('.tm').count() || await page.locator('[data-do=new-life]').count()) await page.locator('[data-do=new-life]').first().click();
     await page.locator('text=Somebody new').first().click();
-    await page.click('text=Continue →'); await page.click('text=Continue →');
+    const era = async () => { await wait(150); const l = page.locator('[data-era="' + o.era + '"]'); if (o.era && await l.count()) await l.first().click(); };
+    await era(); await page.click('text=Continue →'); await era(); await page.click('text=Continue →');
     await page.fill('input[placeholder*="Name"]', o.name || 'Summit');
     await page.click('text=Continue →');
     await page.click('[data-clan="Civilian-born"]');
@@ -217,10 +234,13 @@ function helpers(page, browser, errs, opt) {
   };
   /* missions are drawn by lot, and many are decided without a fight. With this on, the lot always falls on one of the older ones, which begin with a fight */
   const oldJobs = async (on) => page.evaluate((o) => { if (o) { window.__rnd = window.__rnd || Math.random; Math.random = () => 0.985; } else if (window.__rnd) { Math.random = window.__rnd; window.__rnd = null; } }, on);
+  /* what happens on the way to such a mission, until it comes to the fight. The first answer each time */
+  const jobFight = async () => { for (let i = 0; i < 14; i++) { const r = await page.evaluate(() => { const old = [...document.querySelectorAll('.fixed button')].find((b) => /It decides who has the better start/.test(b.innerText)); if (old) { old.click(); return 'fight'; } const x = document.querySelector('[data-case]'); if (!x) return 'none'; const l = [...x.querySelectorAll('button')].filter((b) => !/^Do not take it/.test(b.innerText.trim())), f = l.find((b) => /^Fight\b/.test(b.innerText.trim())); if (f || l[0]) { (f || l[0]).click(); return f ? 'fight' : 'on'; } return 'none'; }); if (r !== 'on') return r; await wait(220); } return 'none'; };
   /* one tab of the Character page */
-  const charTab = async (k) => { await dest('Character'); await page.click('[data-char-tab=' + k + ']'); await wait(200); };
+  /* a scene of the year can come up late, when the computer is busy. Then it is answered first */
+  const charTab = async (k) => { for (let i = 0; i < 4; i++) { await dest('Character'); if (await page.click('[data-char-tab=' + k + ']', { timeout: i < 3 ? 2500 : 15000 }).then(() => true, (e) => { if (i === 3) throw e; return false; })) break; await clear(); } await wait(200); };
   /* any window, through the search box under More: old names work too */
-  const find = async (q) => { await clear(); await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => (x.innerText.trim() === 'More' || x.getAttribute('aria-label') === 'More') && x.offsetParent); if (b) b.click(); }); await wait(200); await page.fill('[data-more-find]', q); await wait(150); const n = await page.evaluate(() => { const b = document.querySelector('.mm-l button:not(:disabled)'); if (!b) return null; const t = b.querySelector('b').innerText; b.click(); return t; }); await wait(300); return n; };
+  const find = async (q) => { await clear(); if (process.env.NX) { await page.evaluate(() => document.activeElement && document.activeElement.blur()); await page.keyboard.press('/'); await wait(250); } await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => (x.innerText.trim() === 'More' || x.getAttribute('aria-label') === 'More') && x.offsetParent); if (b) b.click(); }); await wait(200); await page.fill('[data-more-find]', q); await wait(150); const n = await page.evaluate(() => { const b = document.querySelector('.mm-l button:not(:disabled)'); if (!b) return null; const t = b.querySelector('b').innerText; b.click(); return t; }); await wait(300); return n; };
   /* Appearance shows one part at a time: go to it, then press the choice */
   const partTab = async (slot) => { const c = page.locator('[data-look-part="' + slot + '"]'); if (await c.count()) { await c.click(); await wait(90); } };
   const pickPart = async (slot, id, o) => { await partTab(slot); await page.click('[data-part="' + slot + ':' + id + '"]', o); };
@@ -231,7 +251,7 @@ function helpers(page, browser, errs, opt) {
     await browser.close();
     process.exitCode = fail || errs.length ? 1 : 0;
   };
-  return { oldJobs, page, browser, errs, wait, T, clear, save, prefs, inject, modalTxt, ovTxt, bodyTxt, clickOv, press, tile, dest, place, ageOnce, age, step, inBattle, chuninThrough, fightTo, settle, ownerPanel, cheat, charTab, find, partTab, pickPart, newLife, shot, done };
+  return { oldJobs, jobFight, page, browser, errs, wait, T, clear, save, prefs, inject, modalTxt, ovTxt, bodyTxt, clickOv, press, tile, dest, place, ageOnce, age, step, inBattle, chuninThrough, trialThrough, fightTo, settle, ownerPanel, cheat, charTab, find, partTab, pickPart, newLife, shot, done };
 }
 
 module.exports = { open, URL };

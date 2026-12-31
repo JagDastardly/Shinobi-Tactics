@@ -5,7 +5,6 @@ import { optionNote, suits } from "../systems/temper.js";
 import { Moment } from "./scene.jsx";
 import { Case } from "./case.jsx";
 import { SERIF, T } from "../core/theme.js";
-import { TT } from "../data/shinobi.js";
 import { AH } from "../world/calendar.js";
 import { trustOf } from "../world/minds.js";
 import { cap } from "../world/kagelines.js";
@@ -23,9 +22,9 @@ function Band({ c, k, s, label }) { const pic = React.useMemo(() => picAt(c, k, 
 export function questModal(game) {
   const { quest, accent, c, choose, startBattle, setQuest } = game;
   if (quest && quest.type === "case") return <Case game={game} />;
-  return (quest && quest.type !== "exam" && (
+  return (quest && (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3" style={{ background: "rgba(4,5,8,.9)" }}>
-      <div style={{ background: T.ink, border: "1px solid " + T.line, borderRadius: 14 }} className="w-full max-w-lg p-5">
+      <div style={{ background: T.ink, border: "1px solid " + T.line, borderRadius: "var(--rad, 14px)" }} className="w-full max-w-lg p-5">
         <Band c={c} k={"one:" + quest.story.t} label={quest.story.t} />
         <Lbl c={accent}>{RISK[quest.key] || quest.key + "-Rank"}</Lbl>
         <h2 className="text-xl font-bold mb-2">{quest.story.t}</h2>
@@ -36,29 +35,9 @@ export function questModal(game) {
             {quest.story.c.a.map((o, i) => <Row key={i} label={o.t} sub={STAT_KEYS.find((s) => s[0] === o.stat)[1] + ", you have " + grade(c.stats[o.stat]) + ". It decides who has the better start"} right={Math.round(cl(50 + (c.stats[o.stat] - o.dc) * 2.2, 15, 92)) + "%"} onClick={() => choose(i)} />)}
           </>
         ) : (
-          <button onClick={() => startBattle(quest.story.e, { type: quest.type, key: quest.key, story: quest.story }, 0)} style={{ background: accent, color: ON(), borderRadius: 8 }} className="w-full py-3 font-bold">Engage</button>
+          <button onClick={() => startBattle(quest.story.e, { type: quest.type, key: quest.key, story: quest.story }, 0)} style={{ background: accent, color: ON(), borderRadius: "var(--rad, 8px)" }} className="w-full py-3 font-bold">Engage</button>
         )}
         <button onClick={() => setQuest(null)} style={{ color: T.dim }} className="w-full text-xs mt-2 py-2">Back out</button>
-      </div>
-    </div>
-  ));
-}
-
-export function examModal(game) {
-  const { quest, accent, c, examNeed, attemptStep } = game;
-  return (quest && quest.type === "exam" && (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3" style={{ background: "rgba(4,5,8,.9)" }}>
-      <div style={{ background: T.ink, border: "1px solid " + T.line, borderRadius: 14 }} className="w-full max-w-lg p-5">
-        {quest.kind === "academy" && <Band c={c} k="grad:academy" label={TT(c, "grad")} />}
-        <Lbl c={accent}>{(quest.kind === "academy" ? TT(c, "grad") : TT(c, "exam")).replace(/^the /, "The ").replace(/^./, (x) => x.toUpperCase())}{quest.steps.length > 1 ? " · Stage " + (quest.step + 1) + " of " + quest.steps.length : ""}</Lbl>
-        <h2 className="text-xl font-bold mb-1">{quest.steps[quest.step].n}</h2>
-        <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">{quest.steps[quest.step].d}</p>
-        <div className="flex gap-2 mb-4">{quest.steps.map((s, i) => <span key={i} style={{ flex: 1, height: 4, borderRadius: 99, background: i < quest.step ? accent : T.line }} />)}</div>
-        {(quest.did || []).length > 0 && <ul data-did style={{ listStyle: "none", padding: 0, margin: "0 0 12px" }}>{quest.did.map(([n, ok]) => <li key={n} style={{ color: ok ? T.good : T.bad, fontSize: 14.5 }}>{ok ? "\u2713 " : "\u2717 "}{n}: {ok ? "passed" : "failed"}</li>)}</ul>}
-        <div style={{ color: T.dim }} className="text-xs mb-3">{quest.steps.length === 1 ? "One fight. Win it." : "Won so far: " + quest.passes + ". You need " + examNeed(quest.steps.length) + " of " + quest.steps.length + "."}</div>
-        <button onClick={attemptStep} style={{ background: accent, color: ON(), borderRadius: 8 }} className="w-full py-3 font-bold">
-          {quest.steps[quest.step].battle ? "Step into the ring" : "Attempt · " + STAT_KEYS.find((s) => s[0] === quest.steps[quest.step].stat)[1] + " " + grade(c.stats[quest.steps[quest.step].stat]) + " vs " + grade(quest.steps[quest.step].dc)}
-        </button>
       </div>
     </div>
   ));

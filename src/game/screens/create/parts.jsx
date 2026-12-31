@@ -19,13 +19,13 @@ export const STEPS = [
   ["Appearance", "What do you look like?", "You can change your hair and your clothes at any time during the game."],
   ["Ready", "Is this right?", "Anything marked Random is decided when you begin."],
 ];
-export const DARK = { on: "#f4efe4", soft: "#cfc8b8", dim: "#a9a294" }; /* this screen is dark whatever the theme is */
+export const DARK = { on: "var(--pr-on, #f4efe4)", soft: "var(--pr-soft, #cfc8b8)", dim: "var(--pr-dim, #a9a294)" }; /* this screen is dark whatever the theme is */
 export const startOf = (d) => CANON_STARTS.find((x) => x.id === d.canon) || CANON_STARTS[0];
 export const eraOfDraft = (d) => ERAS.find((e) => e.id === d.era) || ERAS[4];
 export const villageOfDraft = (d) => VILLAGES.find((v) => v.id === d.village) || VILLAGES[0];
 export const bornIn = (d) => eraSpan(d.era).from - 12;
 
-export const Pick = ({ on, accent, children, className, ...p }) => <button type="button" {...p} aria-pressed={!!on} className={"cr-pick in-card " + (className || "")} style={{ background: on ? "linear-gradient(160deg," + accent + "26, rgba(6,8,14,.78))" : "rgba(10,12,19,.55)", borderColor: on ? accent : "rgba(255,255,255,.1)", color: DARK.on }}>{children}</button>;
+export const Pick = ({ on, accent, children, className, ...p }) => <button type="button" {...p} aria-pressed={!!on} className={"cr-pick in-card " + (className || "")} style={{ background: on ? "linear-gradient(160deg," + accent + "26, var(--pr-card, rgba(6,8,14,.78)))" : "var(--pr-card, rgba(10,12,19,.55))", borderColor: on ? accent : "var(--pr-line, rgba(255,255,255,.1))", color: DARK.on }}>{children}</button>;
 export const Box = ({ accent, children, className, ...p }) => <section {...p} className={"cr-box " + (className || "")} style={{ ...glass(accent), color: T.text }}>{children}</section>;
 /* [what, value] in rows. A row with nothing to say is left out */
 export const Facts = ({ rows }) => <dl className="cr-facts">{rows.filter((r) => r && r[1]).map(([k, v]) => <div key={k} style={{ borderColor: T.line }}><dt style={{ color: T.dim }}>{k}</dt><dd style={{ color: T.text }}>{v}</dd></div>)}</dl>;

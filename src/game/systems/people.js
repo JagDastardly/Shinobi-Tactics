@@ -37,10 +37,11 @@ import { COURTIERS } from "../data/court.js";
 import { arcWant } from "./arcs.js";
 import { temperOfRuler } from "./daimyoCourt.js";
 import { firstName } from "../core/text.js";
-
+import { vName2 } from "../world/incidents.js";
 const F = (n) => firstName(n || ""), live = (p) => !!p && p.alive !== false && !p.dead, G = (p, d) => p.gender || p.g || d || (p.name && isWoman(p.name) ? "f" : "m"), sur = (n) => String(n || "").split(" ").slice(1).join(" ");
 const exists = inRecord, up1 = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 const CLOSE = [[0, "Does not seek you out anymore"], [20, "Is polite to you, and keeps a distance"], [40, "Is a steady companion, and helps when you ask"], [62, "Is close to you, and goes out of the way for you"], [80, "Would risk everything for you"]], thinks = (v, new1) => (v < 20 && new1 ? "Hardly knows you" : CLOSE.filter((r) => v >= r[0]).pop()[1]);
+const MET = { surgeon: "Surgeon" };
 export function everybody(c) {
   const o = {}, put = (p, as, x) => { const n = p && p.name; if (!n || n === c.name) return; const w = o[n]; if (w) { if (as && !w.as.includes(as)) w.as.push(as); return; } o[n] = { n, p, as: as ? [as] : [], alive: live(p), g: G(p), age: typeof p.age === "number" ? p.age : null, died: p.diedY || p.died || null, clan: p.clan || null, vid: p.vid || p.fromVid || c.village, ...(x || {}) }; };
   const P = c.parents || {}, she = (p) => G(p) === "f";
@@ -52,11 +53,13 @@ export function everybody(c) {
   if (c.sensei) put({ ...c.sensei, age: c.sensei.age || Math.max(30, 40) }, "Your sensei"); (c.team || []).forEach((t) => put({ age: c.age, ...t }, YOURS.mate)); if (c.rival) put({ age: c.age, ...c.rival }, YOURS.rival); if (c.crush) put({ age: c.age, ...c.crush }, YOURS.crush);
   everyPeer(c).forEach((p) => { if (p !== c.rival) put(p, p.rv && !p.rv.over ? (p.rv.k === "nemesis" ? YOURS.nemesis : YOURS.rival) : p.pupil ? YOURS.oldPupil : early(c, YOURS.year), { died: p.diedY }); }); (c.foes || []).forEach((p) => put(p, p.rv && !p.rv.over ? YOURS.nemesis : p.friend ? YOURS.made : YOURS.fought, { died: p.diedY, vid: p.vid }));
   if (c.child && c.child.friend) put({ age: c.age, ...c.child.friend }, YOURS.childhood); (c.gone || []).forEach((p) => put({ age: c.age, ...p }, p.shop ? YOURS.street : YOURS.oldMate)); ((c.cmd || {}).team || []).forEach((s) => put(s, YOURS.served)); (c.students || []).forEach((s) => put(s, YOURS.pupil, { died: s.diedY })); (c.formerStudents || []).forEach((s) => put(s, YOURS.oldPupil)); (c.wards || []).forEach((s) => put(s, YOURS.ward));
-  ((c.folk || {}).list || []).forEach((f) => put({ ...f, rel: f.bond }, early(c, (FOLK_ROLES[f.role] || {}).s || "") || YOURS.village, { street: 1 }));
+  ((c.folk || {}).list || []).forEach((f) => put({ ...f, rel: f.bond }, early(c, (FOLK_ROLES[f.role] || {}).s || "") || YOURS.village, { street: 1 })); ((c.folk || {}).past || []).forEach((f) => put({ ...f, rel: f.bond, age: f.alive === false ? (f.diedY || f.y) - f.b : c.year - f.b }, f.role === "apprentice" ? "Followed you as a child" : "Your former neighbor", { street: 1, died: f.diedY || null, ...(f.to ? { at: vName2(f.to) } : {}) }));
   rosterOf(c).forEach((m) => { if (m && m.name && inClan(c)) put(m, asOf(c, m), { clanf: 1, clan: c.clan, died: m.diedY || null, how: m.how || "" }); });
   if (c.court && c.court.folk && c.court.folk.t) { Object.entries(c.court.folk).forEach(([k, f]) => put({ ...f, rel: f.trust, mind: { temper: f.temper } }, COURTIERS[k].n + " at the daimyo's court", { court: k, vid: null })); const d = (c.daimyo || {})[c.village]; if (d && d.name !== c.name) put({ name: d.name, rel: c.court.favor || 0, mind: { temper: temperOfRuler(d.name) } }, YOURS.daimyo, { court: "d", g: null, vid: null }); }
   everyPeer(c).forEach((p) => { const s = squadOf(c, p); if (s && !s.own && s.sensei && s.sensei.name) put({ ...s.sensei }, early(c, YOURS.otherSensei)); if (p.wed && !o[p.wed] && p.wed !== c.name) put({ name: p.wed, age: p.age, alive: true, ...(p.wedAt ? { st: "away", loc: p.wedAt } : {}) }, roleWord("wed", 0, isWoman(p.wed) ? "f" : "m", F(p.name))); });
   inLawsOf(c).forEach((q) => put({ name: q.n, g: q.g, age: q.age, alive: true }, YOURS.sibLaw(q.g), { fam: 1, of: q.s.name }));
+  /* people who are in one story and nowhere else, but are somebody all the same: c.met = { name: { g, k, b, vid } } */
+  Object.entries(c.met || {}).forEach(([n, m]) => put({ name: n, g: m.g, age: c.year - m.b, alive: c.year - m.b < 88, vid: m.vid, rank: 4, job: MET[m.k] }, m.k === "surgeon" ? "The best surgeon you know of" : "", { met: m.k, g: m.g }));
   webIn(c, o, put); [...new Set(livingRoster(c).concat(Object.keys(NAMED)))].filter((id) => exists(c, id)).forEach((id) => { const n = namedName(c, id), lost = id === "obitoYoung" && c.year >= 971, dead = lost || isGone(c, id); if (!n || o[n]) { if (o[n]) o[n].id = id; return; } const age = dead ? null : namedAge(c, id); put({ name: n, alive: !dead, age }, age !== null && age < 13 ? (age < 2 ? "A baby" : "A child of " + age) : namedTitle(c, id) || NAMED[id].title || "", { id, clan: namedClan(id), vid: namedVillage(id), died: dead ? (lost ? 971 : DEATH_YEAR[id] || null) : null, g: null }); });
   return o;
 }

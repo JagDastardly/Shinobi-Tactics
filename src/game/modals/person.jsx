@@ -1,5 +1,6 @@
 /* The page of a person, and the list of everybody. From one person you can go on to everybody who belongs to them, living or dead, and back again.
    What can be told about them, and why, comes from systems/people.js, what they have behind them from systems/roots.js, and what you make of it from systems/threads.js. Opened with game.look({ n: name }) or game.look({ all: 1 }) */
+import { plain } from "../core/ids.js";
 import { whenWord } from "../data/callings.js";
 import { peer } from "../systems/peers.js";
 import { along, alongBlock, isLeft } from "../systems/leftover.js";
@@ -9,9 +10,9 @@ import { SERIF, T } from "../core/theme.js";
 import { aboutIt, askOf, closeTo, knows, knowsPart, locOf, nextPart, partKey, storiesOf } from "../core/web.js";
 import { circleOf, everybody, readOf, storyOf } from "../systems/people.js";
 import { agedLook, describe, isWoman } from "../data/looks.js";
-import { faceFor, kinFace, lookOf, lookOfLife } from "../ui/figures.js";
+import { asMade, faceFor, kinFace, lookOf, lookOfLife } from "../ui/figures.js";
 import { FOLK_ROLES as WORKERS } from "../life/folk.js";
-import { courtLook, folkLook } from "../ui/sceneView.jsx";
+import { courtLook, folkLook, someLook } from "../ui/sceneView.jsx";
 import { homeOf } from "../world/homes.js";
 import "../data/shinobi.js";
 import { lvlOf } from "../world/calendar.js";
@@ -20,6 +21,7 @@ import { HOW, canTell, knownBy, pastsFor, tellAbout } from "../systems/pasts.js"
 import { askAbout, asked, asksFor, byLetter, partText } from "../systems/roots.js";
 import { weave, woven } from "../systems/beginnings.js";
 import { askOut, canAsk, canVisit, endLove, sway, visit } from "../systems/bonds.js";
+import { GROWN, canCourt, loveOf, start } from "../systems/courting.js";
 import { prisoner, stateOf, visitBlock, visitCell } from "../systems/second.js";
 import { begin, callOf, drop, goals, nextOf, offersFor, workOn } from "../systems/threads.js";
 import { hasTime } from "../core/time.js";
@@ -29,17 +31,19 @@ import { WebPic, toneOf } from "../ui/webPic.jsx";
 import { Modal, Sure } from "../ui/pieces.jsx";
 import { vName2 } from "../world/incidents.js";
 import { andList, firstName } from "../core/text.js";
+import { NO_GEAR } from "../data/accessories.js";
 
 const F = (n) => firstName(n || ""), up = (t) => String(t || "").replace(/^./, (q) => q.toUpperCase()), Lab = ({ children, id }) => <div className="in-lab" id={id} style={{ color: T.text }}>{children}</div>;
 /* somebody from the story who lives in your village has a face like everybody there. The others are covered (ui/figures.js) */
 const ours = (c, x) => !c.rogue && x.vid === c.village && x.st !== "rogue";
-export function faceOf(c, x) {
-  try { if (x.court) return courtLook(c, { ...x.p, office: x.court === "d" ? null : x.court, ruler: x.court === "d" }); if (x.p && x.p.role && WORKERS[x.p.role]) return folkLook(c, x.p); if (x.me) return lookOfLife(c); if (x.id) return lookOf({ name: x.n, ...homeOf(c, x.id), team: ours(c, x) ? "p" : "e", key: x.id, look: x.id, named: true, boss: true, lvl: lvlOf(c, x.id) }); if (x.look) return kinFace(c, x, x.age || 40); const l = faceFor(c, { ...x.p, gender: x.g, ...(x.age ? { age: x.age } : {}), rogue: x.st === "rogue" || (x.p || {}).rogue }); return l && l.kid && x.age >= 15 ? { ...l, kid: 0 } : l; } catch (e) { return null; }
+export const faceOf = (c, x) => { const l = faceOf0(c, x); return l && !x.me ? asMade(l, x.id, x.n, x.age) : l; };
+function faceOf0(c, x) {
+  try { if (x.court) return courtLook(c, { ...x.p, office: x.court === "d" ? null : x.court, ruler: x.court === "d" }); if (x.p && x.p.role && WORKERS[x.p.role]) return folkLook(c, x.p); if (x.me) return lookOfLife(c); if (x.met === "surgeon") return { ...someLook(c, x.vid || c.village, "surgeon " + x.n, { nin: 1, age: 57, g: x.g }), coat: "medic", coatC: "#f1ece0", ...NO_GEAR }; if (x.id) return lookOf({ name: x.n, ...homeOf(c, x.id), team: ours(c, x) ? "p" : "e", key: x.id, look: x.id, named: true, boss: true, lvl: lvlOf(c, x.id) }); if (x.look) return kinFace(c, x, x.age || 40); const l = faceFor(c, { ...x.p, gender: x.g, ...(x.age ? { age: x.age } : {}), rogue: x.st === "rogue" || (x.p || {}).rogue }); return l && l.kid && x.age >= 15 ? { ...l, kid: 0 } : l; } catch (e) { return null; }
 }
 /* The face of somebody by name, for rows and lists on every page. h: what the page knows about people whom you do not know: { g, age, vid, id, rogue } */
 const found = new WeakMap(), all = (c) => { let A = found.get(c); if (!A) { try { A = everybody(c); } catch (e) { A = {}; } found.set(c, A); } return A; };
 export function mugOf(c, n, h) {
-  if (n === c.name) return lookOfLife(c); if (all(c)[n]) return faceOf(c, all(c)[n]); const l = faceOf(c, { alive: true, ...h, n, g: (h || {}).g || (isWoman(n) ? "f" : "m"), p: { name: n, vid: (h || {}).vid, age: (h || {}).age } });
+  if (n === c.name) return lookOfLife(c); if (all(c)[n]) return faceOf(c, all(c)[n]); const l = faceOf(c, { alive: true, ...h, n, g: (h || {}).g || (isWoman(n) ? "f" : "m"), p: { name: n, vid: (h || {}).vid, age: (h || {}).age, ...((h || {}).rogue ? { rogue: true } : {}) } });
   return l && h && h.age >= 15 && !h.id ? agedLook({ ...l, kid: 0 }, h.age) : l;
 }
 export function Mug({ c, n, h, size }) { const w = size || 44, l = useMemo(() => (n ? mugOf(c, n, h) : null), [c, n]); return l ? <span className="pg-mug" aria-hidden style={{ width: w, height: w, borderColor: T.line, filter: (h || {}).dead ? "grayscale(.85)" : undefined }}><Figure look={l} w={w - 2} h={w - 2} crop="face" still /></span> : null; }
@@ -101,14 +105,16 @@ function Person({ game, start }) {
     {way.length > 1 && <nav className="pp-way" aria-label="The way you came">{way.map((q, i) => <React.Fragment key={i}>{i > 0 && <i aria-hidden style={{ color: T.dim }}>·</i>}<button type="button" aria-current={i === way.length - 1 ? "page" : undefined} onClick={() => setWay(way.slice(0, i + 1))} style={{ color: i === way.length - 1 ? T.text : T.gold }}>{F(q)}</button></React.Fragment>)}<button type="button" data-do="person-close" onClick={() => setModal(inspect.back || null)} style={{ color: T.soft, marginLeft: "auto" }}>Close all</button></nav>}
     <div className="pn-top" data-person-page={n}>
       <div className="pn-me"><div className="in-pic" style={{ borderColor: T.line, filter: x.alive || me ? undefined : "grayscale(.8)" }}>{face && <Figure look={face} w={150} h={190} scene={x.alive || me ? "day" : "dusk"} label={n} />}</div>
-        <div className="in-who"><h3 style={{ fontFamily: SERIF, color: T.text }}>{n}</h3><p style={{ color: T.soft }}>{x.as.filter(Boolean).join(". ")}</p><p style={{ color: T.dim }}>{[x.clan && x.clan !== "Civilian-born" ? "Of the " + x.clan : "", x.vid ? "From " + vName2(x.vid) : "", years].filter(Boolean).join(". ")}{x.clan || x.vid || years ? "." : ""}</p>{!me && (x.st || (x.p || {}).st) && WHERE[x.st || x.p.st] && <p data-where style={{ color: T.gold }}>{whereIs(x)}.</p>}{job && x.alive && <p style={{ color: T.dim }}>{/^(a|an|somebody|the|who) /.test(job) ? "Is " + job : up(job)}.</p>}{hurt && <p style={{ color: T.dim }}>Cannot use {hurt} anymore.</p>}{face && !me && <p style={{ color: T.dim }}>{describe(face)}</p>}{face && !me && seenOn(face) && <p data-blood style={{ color: T.soft }}>{seenOn(face)}</p>}</div>
+        <div className="in-who"><h3 style={{ fontFamily: SERIF, color: T.text }}>{n}</h3>{!me && face && x.alive !== undefined && <button type="button" className="v13-link pp-look" data-do="their-look" onClick={() => setModal("theirlook")} style={{ color: T.gold }}>Change how {F(n)} looks</button>}<p style={{ color: T.soft }}>{x.as.filter(Boolean).join(". ")}</p><p style={{ color: T.dim }}>{[x.clan && x.clan !== "Civilian-born" ? "Of the " + x.clan : "", x.vid ? "From " + vName2(x.vid) : "", years].filter(Boolean).join(". ")}{x.clan || x.vid || years ? "." : ""}</p>{!me && (x.st || (x.p || {}).st) && WHERE[x.st || x.p.st] && <p data-where style={{ color: T.gold }}>{whereIs(x)}.</p>}{job && x.alive && <p style={{ color: T.dim }}>{/^(a|an|somebody|the|who) /.test(job) ? "Is " + job : up(job)}.</p>}{hurt && <p style={{ color: T.dim }}>Cannot use {hurt} anymore.</p>}{face && !me && <p style={{ color: T.dim }}>{describe(face)}</p>}{face && !me && seenOn(face) && <p data-blood style={{ color: T.soft }}>{seenOn(face)}</p>}</div>
         {me && pasts.length > 0 && <section><Lab>Your Past</Lab><ul className="pp-pasts pn-pasts">{pasts.map((q) => <li key={q.id} data-past={q.id} style={{ background: T.panel, border: "1px solid " + T.line }}><b style={{ color: T.gold }}>{q.n}</b><span style={{ color: T.text }}>{q.t}</span><i style={{ color: T.dim }}>{q.who.length ? (q.who.length > 4 ? q.who.length + " people around you know about it" : andList(q.who.map((w) => F(w.n))) + (q.who.length === 1 ? " knows" : " know") + " about it") + "." : "Nobody around you knows about it."}</i></li>)}</ul></section>}
         {!me && <Between c={c} x={x} facts={facts} />}
         {!me && <div className="pn-act">
           {canVisit(c, x) && <button type="button" className="ch-b" data-do="visit" disabled={!hasTime(c, "people")} onClick={() => act((d, L) => visit(d, L, everybody(d)[n]))} style={{ border: "1px solid " + T.line, color: T.text }}><b>Spend an evening with {F(n)}</b><span style={{ color: T.soft }}>{hasTime(c, "people") ? "People time. The two of you get to know each other better." : "No time for people left this year."}</span></button>}
           {cell && <button type="button" className="ch-b" data-do="cell" disabled={!!cellNo} onClick={() => act((d) => visitCell(d, n))} style={{ border: "1px solid " + T.line, color: T.text }}><b>Visit {F(n)} in prison</b><span style={{ color: T.soft }}>{cellNo || "People time. " + stateOf(cell.r)[1] + " so far. Whoever is sorry can be let out, if you speak for them."}</span></button>}
           {!me && isLeft(c, n) && alongBlock(c, peer(c, n)) !== "no" && <button type="button" className="ch-b" data-do="along" disabled={!!alongBlock(c, peer(c, n))} onClick={() => act((d, L) => along(d, L, n))} style={{ border: "1px solid " + T.gold, color: T.text }}><b>Take {F(n)} along on your missions</b><span style={{ color: T.soft }}>{alongBlock(c, peer(c, n)) || "People time. " + F(n) + " has no squad. After two years the mission desk notices, and finds a place."}</span></button>}
-          {canAsk(c, x) && <button type="button" className="ch-b" data-do="askout" onClick={() => act((d, L) => askOut(d, L, everybody(d)[n]))} style={{ border: "1px solid #e0728f88", color: T.text }}><b>Tell {F(n)} how you feel</b><span style={{ color: T.soft }}>You do not know what {F(n)} will say.</span></button>}
+          {canCourt(c, x) && <button type="button" className="ch-b" data-do="court" onClick={() => { act((d, L) => start(d, L, n)); game.toLove(); }} style={{ border: "1px solid #e0728f88", color: T.text }}><b>Get to know {F(n)} as more than a friend</b><span style={{ color: T.soft }}>It costs no time. You see what speaks for you, and what stands between you.</span></button>}
+          {!me && loveOf(c) && loveOf(c).n === n && <button type="button" className="ch-b" data-do="to-love" onClick={() => game.toLove()} style={{ border: "1px solid #e0728f88", color: T.text }}><b>You and {F(n)}</b><span style={{ color: T.soft }}>Spend a day together, tell {(x.g === "f" ? "her" : "him")} how you feel, or marry.</span></button>}
+          {c.age < GROWN && canAsk(c, x) && <button type="button" className="ch-b" data-do="askout" onClick={() => act((d, L) => askOut(d, L, everybody(d)[n]))} style={{ border: "1px solid #e0728f88", color: T.text }}><b>Tell {F(n)} how you feel</b><span style={{ color: T.soft }}>You do not know what {F(n)} will say.</span></button>}
           {!me && x.alive && owing(c).some((q) => q.n === n) && <button type="button" className="ch-b" data-do="owed" onClick={() => { act((d) => askBack(d, n)); setModal(null); }} style={{ border: "1px solid " + T.gold, color: T.text }}><b>Ask {F(n)} to pay you back</b><span style={{ color: T.soft }}>It costs no time. You decide what you want when you meet.</span></button>}
           {seeing && <Sure ask={<b>Really end it?</b>} className="ch-b" data-do="endlove" onSure={() => act((d, L) => endLove(d, L))} style={{ border: "1px solid " + T.line, color: T.text }}><b>End it</b><span style={{ color: T.soft }}>You have been seeing each other.</span></Sure>}
         </div>}
@@ -134,10 +140,10 @@ export function Unfinished({ game, bare }) {
 }
 const SORT = [["all", "Everybody", () => true], ["fam", "Family", (x) => x.fam], ["near", "People you know", (x) => !x.fam && !x.id && !x.web && !(x.clanf && ((x.p || {}).rel || 0) < 52)], ["clan", "Your clan", (x) => !!x.clanf], ["web", "Friends of friends", (x) => x.web], ["hist", "Famous people", (x) => !!x.id], ["dead", "Dead", (x) => !x.alive]];
 function Index({ game }) {
-  const { c, setModal, inspect, accent, look } = game, A = useMemo(() => everybody(c), [c.name, c.year]), [k, setK] = useState("near"), [q, setQ] = useState(""), f = SORT.find((s) => s[0] === k)[2], w = q.trim().toLowerCase(), all = Object.values(A), l = all.filter((x) => (w ? (x.n + " " + x.as.join(" ") + " " + (x.clan || "")).toLowerCase().includes(w) : f(x))); // eslint-disable-line react-hooks/exhaustive-deps
+  const { c, setModal, inspect, accent, look } = game, A = useMemo(() => everybody(c), [c.name, c.year]), [k, setK] = useState("near"), [q, setQ] = useState(""), f = SORT.find((s) => s[0] === k)[2], w = q.trim().toLowerCase(), all = Object.values(A), l = all.filter((x) => (w ? (plain(x.n) + " " + x.as.join(" ") + " " + (x.clan || "")).toLowerCase().includes(w) : f(x))); // eslint-disable-line react-hooks/exhaustive-deps
   return <Modal wide title="EVERYBODY" accent={accent} onClose={() => setModal(inspect.back || null)}>
     <Unfinished game={game} />
-    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for a name, a clan, or who they are to you" aria-label="Search" className="w-full px-3 py-2 outline-none" style={{ background: T.ink, border: "1px solid " + T.line, color: T.text, borderRadius: 8, marginTop: 8 }} />
+    <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for a name, a clan, or who they are to you" aria-label="Search" className="w-full px-3 py-2 outline-none" style={{ background: T.ink, border: "1px solid " + T.line, color: T.text, borderRadius: "var(--rad, 8px)", marginTop: 8 }} />
     <div role="group" aria-label="Who to show" style={{ display: "flex", flexWrap: "wrap", gap: 7, margin: "10px 0" }}>{SORT.map(([id, n, g]) => <button key={id} data-sort={id} aria-pressed={!w && k === id} onClick={() => { setQ(""); setK(id); }} style={{ background: !w && k === id ? accent + "2e" : T.panel, border: "1px solid " + (!w && k === id ? accent : T.line), color: T.text, borderRadius: 99, padding: "5px 12px", fontSize: 13 }}>{n} <span style={{ color: T.dim }}>{all.filter(g).length}</span></button>)}</div>
     <div className="pp-g"><div>{l.slice(0, 90).map((x) => <Chip key={x.n} c={c} x={x} as={x.as[0] || ""} on={() => look({ n: x.n, back: inspect.back })} />)}</div></div>{!l.length && <p style={{ color: T.dim }}>Nobody.</p>}
   </Modal>;

@@ -14,6 +14,7 @@ import { CANON_HEADS, ORDINALS } from "./village.js";
 import { P, cl, learn, pick, roll, rr } from "../core/helpers.js";
 import { CANON_STARTS, SQUADS } from "../life/starts.js";
 import { firstName } from "../core/text.js";
+import { ask } from "../systems/registry.js";
 
 
 /* ============================ THE TRANSMIGRANTS ============================ */
@@ -94,42 +95,8 @@ export const isPlayerNamed = (c, id) => !!id && playerNamedId(c) === id;
 export const COURT_POSTS = [
   { id: "guard", n: "Captain of the Guard", d: "You lead the guards who protect the daimyo, and decide who gets close.", need: { rank: 4, standing: 55 }, favor: 12 },
   { id: "envoy", n: "Court Envoy", d: "You travel to other countries and speak there for the daimyo.", need: { rank: 3, int: 60 }, favor: 9 },
-  { id: "advisor", n: "Military Advisor", d: "You explain to the court how shinobi work, and what they can and cannot do.", need: { rank: 5, int: 75 }, favor: 16 },
+  { id: "advisor", n: "Military Advisor", d: "You explain to the court how shinobi work, and what they can and cannot do.", need: { rank: 4, int: 75 }, favor: 16 },
 ];
-
-export const DAIMYO_ACTS = [
-  { id: "stipend", n: "Set the village stipend", d: "The hidden villages in your country live on your money. If you pay well, they are loyal. If you do not, they are angry with you." },
-  { id: "tax", n: "Raise the land tax", d: "You have more money then, and more people are angry with you." },
-  { id: "appoint", n: "Appoint the Kage", d: "The village suggests somebody, and you have to agree." },
-  { id: "court", n: "Hold court", d: "You listen to petitions and settle quarrels for a whole day, and people like you more for it." },
-  { id: "levy", n: "Raise a standing army", d: "Samurai, and not shinobi. They are expensive and slow, but they only obey you." },
-  { id: "decree", n: "Issue an edict", d: "A law for the whole country. The villages have to obey it as well." },
-];
-
-export function daimyoTick(c, L) {
-  if (!c.daimyoSeat) return;
-  const ds = c.daimyoSeat;
-  const income = Math.round(rr(180000, 420000) * (1 + (ds.tax || 0) * 0.35));
-  c.ryo += income;
-  ds.years = (ds.years || 0) + 1;
-  /* the court is never entirely still */
-  if (roll(14)) {
-    const bad = roll(50);
-    if (bad) { ds.unrest = cl((ds.unrest || 20) + rr(5, 14)); P(L, pick([
-      "A minister has been telling everybody for months that you rule badly. You heard about it from a servant.",
-      "The merchants have written to you about the tax. They will move to another country if it stays like this.",
-      "One of the provinces has not paid its taxes this year.",
-    ]), "b"); }
-    else { ds.unrest = cl((ds.unrest || 20) - rr(5, 12)); P(L, "The harvest was good, and it was quiet at the border. There is enough money, and nobody at court is complaining.", "g"); }
-  }
-  if ((ds.unrest || 20) >= 80 && roll(22)) {
-    P(L, "Strangers got into the residence tonight to kill you, and the guards stopped them. Too many people are angry with you.", "b");
-    newsItem(c, "Somebody has tried to kill the Daimyo of the " + ds.land + ". The court does not say who it was.", "THE COURTS", true);
-    ds.unrest = cl(ds.unrest - 20);
-    c.health = cl(c.health - rr(8, 20));
-  }
-}
-
 
 /* ============================ THE PEOPLE ON THE ROLL ============================ */
 /* a village is not a number per rank. it is people with names, ages and power,
@@ -200,7 +167,8 @@ export function rollTick(c, L) {
     /* people get old and stop. a roll of eighty-year-old jonin is not a village. */
     if (p2.age >= 58 && roll((p2.age - 56) * 6)) {
       list.splice(i, 1);
-      if (p2.rank === "Jonin" && roll(30)) {
+      /* somebody you know has a story of their own, and nobody writes about a stranger with the same name */
+      if (p2.rank === "Jonin" && roll(30) && !(ask("everybody", c) || {})[p2.name]) {
         newsItem(c, pick([
           p2.name + ", a Jonin of " + vName2(vid) + ", has retired at " + p2.age + ", after " + (p2.age - 12) + " years as a shinobi.",
           p2.name + ", a Jonin of " + vName2(vid) + ", has retired at " + p2.age + ". Many Jonin of today learned from " + firstName(p2.name) + ".",

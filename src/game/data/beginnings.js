@@ -23,7 +23,7 @@ export const LATER = [
   { k: "found", a: [15, 24], w: (F) => (F.q > 0.12 ? 4 : 1.5), t: (P) => "was seen training alone at five in the morning by " + P.M + ", who took " + P.him + " as a student the same day" },
   { k: "place", a: [14, 22], w: (F) => (F.war ? 4 : 1.5), t: (P) => "got a place in a squad at " + P.a + ", after somebody there had been killed" },
   { k: "watch", a: [14, 18], w: () => 3, t: (P) => "was given the night watch at the gate, and did it for " + P.n + " years" },
-  { k: "one", a: [24, 40], w: (F) => (F.q < 0.6 ? 2 : 1), t: (P) => "had practiced one single throw for ten years, and nobody in " + P.v + " can do it better" },
+  { k: "one", a: [24, 40], w: (F) => (F.q < 0.6 ? 2 : 1), t: (P) => "practiced one single throw for ten years, and nobody in " + P.v + " can do it better now" },
   { k: "genin", a: [30, 44], low: 1, w: (F) => (F.q < 0.35 ? 4 : 0.5), t: (P) => "took the Chunin Exams for the " + ["ninth", "tenth", "eleventh"][P.n % 3] + " time, and failed again" },
 ];
 /* somebody good, who lost the squad and does not want to lead anybody again */
@@ -45,7 +45,7 @@ export const EVENTS = [
   { sh: 1, a: [12, 16], t: (P) => "looked for a rich lady's " + P.of(["cat", "parrot", "little dog"]) + " for three days, and found it " + P.of(["in " + P.his + " own backpack", "on the roof of the bathhouse", "asleep in the lady's own bed"]) },
   { sh: 1, a: [16, 50], war: 1, t: (P) => "fought in " + P.war + " for " + P.of(["one year", "two years", "a winter"]) },
   { sh: 1, a: [12, 20], war: 1, t: (P) => "carried " + P.of(["letters", "medicine", "food"]) + " to the front in " + P.war },
-  { sh: 1, a: [15, 45], war: 1, t: (P) => "spent " + P.of(["four months", "half a year"]) + " in an enemy prison in " + P.war + ", and was exchanged for " + P.of(["a captain", "six barrels of oil", "two of theirs"]) },
+  { sh: 1, a: [15, 45], war: 1, t: (P) => "spent " + P.of(["four months", "half a year"]) + " in an enemy prison in " + P.war + ", and was exchanged for " + P.of(["a captain", "six barrels of oil", "two enemy prisoners"]) },
   { sh: 1, a: [24, 50], vil: 1, t: (P) => "taught at the Academy for " + P.of(["one year", "two years", "three years"]) + ", and went back to missions because they were quieter" },
   { sh: 1, a: [22, 45], t: (P) => "bought a small house near the " + P.of(["east gate", "river", "old wall", "bathhouse"]) + ", and repaired " + P.of(["the roof", "the floor", "the kitchen"]) + " " + P.self },
   { sh: 1, a: [14, 45], t: (P) => "was ill with a fever for a whole winter, and learned to " + P.of(["play Go", "knit", "play the flute", "write with the left hand"]) + " in the hospital" },
@@ -60,7 +60,7 @@ export const EVENTS = [
   { sh: 1, a: [15, 40], t: (P) => "failed to protect a client near " + P.pl + ", and sent money to the family for years" },
   { sh: 1, a: [22, 50], t: (P) => "worked out a new " + P.of(["way to hide a message", "knot for wire traps", "way to seal a wound", "hand signal for the dark"]) + ", which others use as well now" },
   { sh: 1, a: [14, 30], t: (P) => "got a scar on the " + P.of(["chin", "left arm", "neck"]) + " near " + P.pl + ", and tells a different story about it every time" },
-  { sh: 1, a: [25, 55], vil: 1, t: (P) => "was asked to join the ANBU, and said " + P.of(["no the same day", "that " + P.he + " snores", "no, because somebody has to feed the dog"]) },
+  { sh: 1, a: [25, 55], vil: 1, t: (P) => "was asked to join the ANBU, and said " + P.of(["no the same day", "no, because " + P.he + " snores", "no, because somebody has to feed the dog"]) },
   { sh: 1, a: [13, 40], t: (P) => "was lost in the snow near " + P.pl + " for " + P.of(["two days", "four days"]) + ", and was found by " + P.of(["a woodcutter", "a dog", "children on their way to school"]) },
   { sh: 1, a: [20, 50], t: (P) => "gave the reward for a mission near " + P.pl + " back, because the client was poorer than " + P.he },
   { sh: 1, a: [16, 36], t: (P) => "did not talk to a teammate for a whole year after a quarrel about " + P.of(["a map", "a broken promise", "who had been asleep on watch"]) },

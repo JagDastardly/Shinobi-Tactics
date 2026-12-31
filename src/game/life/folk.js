@@ -84,6 +84,9 @@ export function folkEnsure(c, L) {
   if (c.rogue) return c.folk || null;
   if (!c.folk) return folkInit(c);
   if (c.folk.home !== folkHome(c)) {
+    /* whoever comes back finds the people they knew, some years older */
+    const W = (c.folkWas = c.folkWas || {}), was = c.folk, back = W[folkHome(c)]; W[was.home] = { ...was, now: {}, said: null, left: c.year }; delete W[folkHome(c)]; Object.keys(W).slice(0, -2).forEach((k) => delete W[k]);
+    if (back) { c.folk = back; back.list.forEach((f) => { if (typeof f.b === "number") f.age = c.year - f.b; f.req = null; f.bond = cl((f.bond || 0) - Math.min(20, (c.year - (back.left || c.year)) * 3)); }); if (L) P(L, "You are back in " + folkVillageName(c) + ", and most of the people you knew are still here.", "g"); return c.folk; }
     if (L) P(L, "You left the people you knew behind. It will take a while to get to know anybody in the new place.", "n");
     return folkInit(c);
   }
@@ -97,26 +100,6 @@ export function folkReqFor(c, f) {
   /* the most famous thing they could ask, more often than not */
   const top = opts.filter((r) => r.min === Math.max(...opts.map((x) => x.min)));
   return (roll(55) ? pick(top) : pick(opts)).id;
-}
-
-export function folkVisit(c, L, id) {
-  const F = folkEnsure(c, L); if (!F) return;
-  const f = F.list.find((x) => x.id === id); if (!f || f.seen === c.year) return;
-  f.seen = c.year;
-  const tier = fameTier(c);
-  if (c.rogue) {
-    if (!roll(patrolOdds(c, "spd", 45))) { c.infamy = cl(c.infamy + 2); P(L, "Somebody in the street where " + f.name + " lives recognized you. You got away before the guard came, but you did not see " + f.name + ".", "b"); return; }
-    f.bond = cl(f.bond + rr(2, 5));
-    P(L, "You visited " + f.name + " after dark for a few minutes. Nobody asked where you had been.", "n");
-    return;
-  }
-  const add = rr(3, 7) + tier;
-  f.bond = cl(f.bond + add);
-  const line = FOLK_SAY[f.role][Math.min(tier, FOLK_SAY[f.role].length - 1)];
-  F.said = { id: f.id, y: c.year, t: folkText(c, f, line) }; P(L, "You stopped by at " + f.name + "'s. " + F.said.t, "n");
-  if (f.role === "cook" && roll(30)) c.health = cl(c.health + 3);
-  if (!f.req && roll(35)) { f.req = folkReqFor(c, f); f.reqY = c.year; }
-  folkPerkCheck(c, L, f);
 }
 
 export function folkPerkCheck(c, L, f) {
@@ -157,10 +140,10 @@ export function folkTick(c, L) {
   const tier = fameTier(c);
   F.list.forEach((f) => {
     if (f.alive === false) return;
-    f.age += 1;
+    f.age = typeof f.b === "number" ? c.year - f.b : f.age + 1;
     if (f.role === "apprentice") {
       /* whoever follows you around is smaller than you are. Before 23 a child of six could be followed by one of nine */
-      if (f.rank === 0 && c.age < 14 && f.age > c.age - 2) f.age = Math.max(1, c.age - rr(3, 4));
+      if (f.rank === 0 && c.age < 14 && f.age > c.age - 2) { f.age = Math.max(1, c.age - rr(3, 4)); f.b = c.year - f.age; }
       const was = f.rank;
       if (f.rank === 0 && f.age >= gradAge(c)) f.rank = 1;
       else if (f.rank === 1 && f.age >= Math.max(13, gradAge(c) + 2) && roll(28 + (f.mentor || 0) * 8)) f.rank = 2;
@@ -187,6 +170,7 @@ export function folkTick(c, L) {
     if (f.req && f.reqY === undefined) f.reqY = c.year; if (f.req && c.year - f.reqY >= 2) { f.req = null; f.missed = c.year; f.bond = cl(f.bond - 2); }
     else if (!f.req && roll(40)) { f.req = folkReqFor(c, f); f.reqY = c.year; }
   });
+  ask("streetYear", c, L); /* who comes and who goes (systems/streetFolk.js) */
   if (tier > (F.tier || 0)) {
     F.tier = tier;
     P(L, ["", "People in your street have begun to say hello to you first.", "People in " + V + " talk about you when you walk into a room.", "Everybody in " + V + " knows your name now."][tier], "n");

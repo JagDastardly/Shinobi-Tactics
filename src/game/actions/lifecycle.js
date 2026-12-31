@@ -31,6 +31,7 @@ import { historicOf, KAGE_LINE, VILLAGE_FOUNDED, addTitle, advanceLines, buildLi
 import { beginWar, committedAllies, enemyReinforce, focusFoe, freeSites, joinList, knockFoeOut, liveFoes, reportWithdrawals, warYear } from "../war/greatwars.js";
 import { vName2, worldEnsure, there } from "../world/incidents.js";
 import { worldTick } from "../clans/feuds.js";
+import { inStory, own as ownName } from "../core/ids.js";
 import { fightsFor, folkOf } from "../core/clanfolk.js";
 import { fillFolk, moreFolk, newHead } from "../systems/clanlife.js";
 import { VILLAGE_EVENTS, buildClanMembers, clanHeadTick, councilLoyalty, greatWarTick, headOf, initClanHeads, initVillage, kageTitleFor, karaTick, liveClans, ownNames } from "../world/village.js";
@@ -43,7 +44,7 @@ import { fieldEnd } from "../war/field.js";
 import { folkTick } from "../life/folk.js";
 import "../data/missions.js";
 import { DILEMMAS } from "../life/dilemmas.js";
-import { daimyoTick, rollTick, transmigrantTick } from "../world/court.js";
+import { rollTick, transmigrantTick } from "../world/court.js";
 import { assignSenseiSquad, clanLadderTick, studentTitleTick } from "../clans/ladder.js";
 import { KG_KINDS, kgMoves, registerClanKG } from "../clans/founding.js";
 import { adopt, elsewhere, movedHere, worldFor } from "../core/made.js";
@@ -64,12 +65,13 @@ import { tollTick } from "../world/doings.js";
 import { orgsInit, safeTick } from "../world/organizations.js";
 import { landsInit } from "../world/lands.js";
 import { firstName } from "../core/text.js";
+import { planFilm } from "../ui/villageFilm.js";
 
 export function begin(game) {
   const { begin, preview, draft, setC, setLog, setScreen, setModal, setArrival, setArrivalLeaving } = game;
   const ok = preview && preview.clanChoice === draft.clan && preview.village === draft.village && preview.era === draft.era && preview.gender === draft.gender && preview.otsuEyeChoice === draft.otsuEye;
   const ch = ok ? clone(preview) : newChar(draft.name.trim(), draft.gender, draft.village, draft.clan, draft.era, draft.otsuEye);
-  if (draft.name.trim()) { ch.name = fullName(draft.name, ch.clan, draft.single); if (!ch.name.includes(" ")) ch.family = ch.clan !== "Civilian-born" ? ch.clan : String(((ch.parents || {}).f || {}).name || "").split(" ").pop() || null; }
+  if (draft.name.trim()) { ch.name = fullName(draft.name, ch.clan, draft.single); if (draft.canon === "own" && inStory(ch.name)) ch.name = ownName(ch.name); /* somebody who happens to be called like one of the histories is not that person */ if (!ch.name.includes(" ")) ch.family = ch.clan !== "Civilian-born" ? ch.clan : String(((ch.parents || {}).f || {}).name || "").split(" ").pop() || null; }
   if (ch.clan === "Hyuga" && draft.house) ch.houseWish = draft.house;
   if (draft.noStory && draft.canon === "own") ch.noStory = draft.noStory === 2 ? 2 : 1; ch.combat = draft.combat || "grid"; ch.look = draft.look ? mend(draft.look) : null;
   const made = draft.canon === "own" ? worldFor(draft.world) : null, own = (CLANS.find((x) => x.n === ch.clan) || {}).made || null; if (made) { if (made.people !== true) ch.noStory = made.people === "kage" ? 2 : 1; ch.madeWorld = made; ch.extinct = made.gone.slice(); if (made.sim !== "chronicle") ch.simMode = made.sim; }
@@ -190,6 +192,7 @@ export function begin(game) {
   /* and so have the countries and the groups in them: their pages are not empty in the first year */
   { const W = worldEnsure(ch); if (!W.lands) W.lands = landsInit(ch); if (!ch.orgs) ch.orgs = orgsInit(ch); }
   setC(ch); setLog(L); setScreen("play"); setModal(null);
+  const plan = game.setFilm && game.opening !== false ? planFilm(ch) : null; if (plan) { game.setFilm(plan); return; }
   if (villageExists(ch, ch.village)) {
     setArrival(ch.village);
     setTimeout(() => setArrivalLeaving(true), 4000);
@@ -255,14 +258,14 @@ export function ageUp(game) {
     if (nowEra !== c.era) {
       const to = ERAS.find((e) => e.id === nowEra);
       c.era = nowEra;
-      c.rankName = c.rogue ? "Missing-nin" : c.rank === 6 ? c.rankName : rankLabel(c, c.rank);
+      c.rankName = c.rogue ? "Missing-nin" : c.rank === 6 || c.retired || c.daimyoSeat ? c.rankName : rankLabel(c, c.rank); if (c.daimyoSeat && !c.retired && c.rank < 6) c.daimyoSeat.rn = rankLabel(c, c.rank);
       if (!(greatWarAt(c.year) && !greatWarAt(c.year - 1))) P(L, "A new time has begun: " + to.n.replace(/^The /, "the ") + ". " + (to.turn || to.d), "e");
     }
     /* feudal lords die too */
     if (roll(7)) {
-      const v = pick(VILLAGES);
+      const v = pick(VILLAGES.filter((q) => !(c.daimyoSeat && c.daimyoSeat.vid === q.id))), g = roll(50) ? "m" : "f"; /* never you */
       const old = c.daimyo[v.id] ? c.daimyo[v.id].name : randName("m");
-      c.daimyo[v.id] = { name: randName(roll(50) ? "m" : "f"), since: c.year };
+      c.daimyo[v.id] = { name: randName(g), g, since: c.year };
       newsItem(c, old + ", the daimyo of the " + v.land + ", has died. The new daimyo is " + c.daimyo[v.id].name + ".", "THE COURTS");
     }
     if (c.examCooldown > 0) c.examCooldown -= 1;
@@ -346,7 +349,7 @@ export function ageUp(game) {
         "There is a free place among the Jonin this year. Nobody says why. Whoever wants it can apply to " + TT(c, "council") + ".",
       ]), "n");
     }
-    daimyoTick(c, L);
+    ask("ruleYear", c, L);
     transmigrantTick(c, L);
     beastTick(c, L);
     relationTick(c, L);
@@ -354,6 +357,7 @@ export function ageUp(game) {
     karaTick(c, L);
     clanHeadTick(c, L);
     otsutsukiTick(c, L);
+    ask("yearOpens", c);
     rollTick(c, L);
     eyeTick(c, L);
     wayTick(c, L);
@@ -363,7 +367,7 @@ export function ageUp(game) {
     bountyTick(c, L, true);
     folkTick(c, L);
     milestoneTick(c, L);
-    runYearly(c, L); /* systems/index.js */
+    runYearly(c, L); /* systems/index.js */ ask("yearCloses", c); /* and a storyteller, if there is one, takes what fits (systems/storyteller.js) */
     if (c.age >= ownGradAge(c) && c.rank === 1 && (c.age - ownGradAge(c)) % 5 === 0) P(L, TT(c, "grad").charAt(0).toUpperCase() + TT(c, "grad").slice(1) + " is being held this year. " + (gradEarly(c) ? gradEarly(c) + " " : "") + "You can take it now, from your home page.", "e");
     if (c.dilemma && !DILEMMAS.some((d) => d.id === c.dilemma)) c.dilemma = null; /* a save from before 23 */
     clanLadderTick(c, L);
@@ -452,8 +456,8 @@ export function ageUp(game) {
       const r = c.roster.filter((x) => NAMED[x] && !c.dead.includes(x) && lvlOf(c, x) <= 60 + c.infamy * 0.5 && namedVillage(x) === c.village);
       if (r.length) { c.pendingAmbush = pick(r); P(L, "Somebody well known has decided to hunt you down personally.", "b"); }
     }
-    if (c.rogue && !(c.madara && c.madara.phase === "cave") && unlucky(c, 16 + c.infamy / 5 + Math.min(20, (c.bounty || 0) / 2000000))) {
-      if (lucky(c, cl(50 + (power(c) - (30 + c.infamy / 2)) * 2, 10, 95))) { c.huntersBeaten = (c.huntersBeaten || 0) + 1; P(L, "Hunter-nin found your camp. You killed four of them and got away without leaving a trail.", "g"); c.kills += rr(2, 5); c.infamy = cl(c.infamy + 6); }
+    if (c.rogue && !(c.madara && c.madara.phase === "cave") && unlucky(c, 16 + c.infamy / 5 + Math.min(20, (c.bounty || 0) / 200000) + (ask("noticed", c) || 0))) {
+      if (c.age >= 14 && !c.pendingAmbush && !c.hunt && c.preyY !== c.year - 1 && ask("prey", c)) { c.preyY = c.year; P(L, "Hunter-nin from your old village have found your trail.", "b"); } else      if (lucky(c, cl(50 + (power(c) - (30 + c.infamy / 2)) * 2, 10, 95))) { c.huntersBeaten = (c.huntersBeaten || 0) + 1; P(L, "Hunter-nin found your camp. You killed four of them and got away without leaving a trail.", "g"); c.kills += rr(2, 5); c.infamy = cl(c.infamy + 6); }
       else { const d = rr(12, 30); c.health = cl(c.health - d); c.huntersBeaten = (c.huntersBeaten || 0) + 1; P(L, "Hunter-nin attacked you, and you only just got away. −" + d + " health.", "b"); }
     }
 
@@ -557,7 +561,7 @@ export function nextGeneration(game, forcedName, kidIdx, live) {
     nc.daimyo = clone(old.daimyo);
     nc.feuds = clone(old.feuds || []);
     nc.deadFolk = clone(old.deadFolk || []);
-    nc.usedNames = clone(old.usedNames || []);
+    nc.ids = clone(old.ids || null); if (!nc.ids) delete nc.ids; if (old.usedNames) nc.usedNames = clone(old.usedNames);
     nc.pacts = clone(old.pacts || {});
     nc.tribute = clone(old.tribute || {});
     nc.vdamage = clone(old.vdamage || {});
@@ -753,7 +757,6 @@ export function reclaimSeat(game) {
       c.rank = 6; c.rankName = kt; c.standing = 100; addTitle(c, kt);
       initVillage(c, V2 ? V2.name : su.seat, kageWordFor(c, su.vid));
       c.kages[su.vid] = { named: null, name: c.name, title: kt };
-      if (c.anbu) { addTitle(c, TT(c, "anbuName") + " (retired)"); c.anbu = null; }
       P(L, "You were elected for what you have done yourself, not for what your parent did. You are " + kt + " of " + (V2 ? V2.name : su.seat) + ".", "e");
       stageInvestiture(c, { title: kt, seat: V2 ? V2.name : su.seat, vid: su.vid, how: "earned",
         line: "It is the seat their parent held, taken " + (c.year - su.since) + " years after " + su.holder + " was handed it." });

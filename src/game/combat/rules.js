@@ -1,5 +1,8 @@
 /* What happens when something lands. Every hit in the game, yours or theirs, goes through hit().
    b is the fight: { p, e, ally, field, log, turn }. Nothing here knows about the screen. */
+import { skillAfter, skillHit, skillIron } from "./foeSkills.js";
+import { duelAfter, duelled } from "./deeds.js";
+import { clearEyes, seesThrough } from "./clearEyes.js";
 import { cl, roll } from "../core/helpers.js";
 import { groundOf, rolesOf } from "../data/skillRoles.js";
 import { NC } from "../data/jutsu.js";
@@ -8,6 +11,7 @@ import { noteMove } from "./insight.js";
 import { habitMiss, habitMult } from "./passives.js";
 import { actsAs, edge, isOwn, partsOf } from "../data/natures.js";
 import { effectMult, effectTick, lay, meet, reactionOf, slipOf } from "./effects.js";
+import { giftAim, giftBack, giftInto, giftLanded, giftOut, giftSave, giftSeen } from "./clanGifts.js";
 import { fallen, onHitBy, onStruck } from "./traits.js";
 
 export const say = (b, t, k) => b.log.push({ t, k: k || "n" });
@@ -54,7 +58,7 @@ export function rattle(b, f, n, why) {
   if (b.field && b.field.k === "charge") n *= 1.3;
   f.poise = Math.min(f.poiseMax, f.poise + Math.round(n));
   if (f.poise < f.poiseMax) return false;
-  f.poise = 0; f.fx.stun = 1; f.fx.open = 2; f.guard = false; f.steady = BREAK_REST + 1; f.fx.evade = 0;
+  if (skillIron(b, f)) return false; f.poise = 0; f.fx.stun = 1; f.fx.open = 2; f.guard = false; f.steady = BREAK_REST + 1; f.fx.evade = 0;
   if (f.weaving) unweave(b, f, "break");
   say(b, f.side === "p" ? "You lose your composure, and your guard is open." : f.name + " loses composure, and is open to attacks now." + (why ? " " + why : ""), bad(f));
   b.broke = f.side;
@@ -102,9 +106,9 @@ export function hurt(b, f, d, opt) {
 /* ---------- the hit itself ---------- */
 /* the chance of missing here and now, for the engine and for the labels */
 export function missHere(b, a, d, kind) {
-  let m = missChance(a, d, kind) + slipOf(d) + habitMiss(a, kind); if (d.fx.mark > 0) return 1;
+  let m = missChance(a, d, kind) + slipOf(d) + habitMiss(a, kind) - giftAim(a, kind); if (d.fx.mark > 0) return 1;
   if (a.fx.blind > 0) m += 28;
-  if (b && b.field && b.field.k === "mist" && !(a.fx.acc > 0)) m += 13;
+  if (b && b.field && b.field.k === "mist" && !(a.fx.acc > 0) && !clearEyes(a)) m += 13;
   if (b && b.field && b.field.k === "earth") m -= 7;
   if (d.guard && d.spec === "sen") m += 14;
   /* a few points of it are luck. This is what the forecast reads as well, so what you are shown is what is rolled */
@@ -123,9 +127,10 @@ export function multHere(b, a, d, m, roles, o) {
   if (roles.includes("finish") && d.hp < d.max * 0.34) x *= 1.5;
   if (d.fx.stun > 0 || d.fx.open > 0) x *= 1.3;
   if (a.fx.fear > 0) x *= 0.75;
+  if (m.kind === "gen" && seesThrough(d, a, m)) x *= 0.6;
   if (a.fx.seal > 0 && (m.kind === "nin" || m.kind === "gen")) x *= 0.67;
   if (a.side === "p") { const s = SEEN[seenOf(b, m)]; x *= a.pas && a.pas.fresh && seenOf(b, m) === 1 ? 1 : s; }
-  x *= habitMult(b, a, d, m, o);
+  x *= habitMult(b, a, d, m, o) * giftOut(b, a, d, m) * giftInto(b, a, d, m);
   if (o && o.woven) x *= a.spec === "nin" ? 1.75 : 1.5;
   if (a.gp && a.gp.edge && d.fx.bleed > 0) x *= 1 + 0.12 * a.gp.edge;
   return x;
@@ -146,7 +151,7 @@ export function poiseOf(a, m, roles, crit) {
 /* for the screen: what was just done, and by whom. ui/fxStage.jsx draws the last few */
 export function show(b, side, m, miss) { b.showN = (b.showN || 0) + 1; b.shows = (b.shows || []).concat([{ n: b.showN, side, miss: !!miss, m: { name: m.name, lv: m.lv || 0, ups: m.ups, kind: m.kind, nature: m.nature || null, tier: m.tier || 2, eff: m.eff || null, roles: m.roles || rolesOf(m), tint: m.tint, made: m.made, look: m.look, house: m.house, aim: m.aim ? { a: m.aim.a, dash: m.aim.dash } : null } }]).slice(-4); }
 
-export function hit(b, a, m, o) { const r = strikeAt(b, a, m, o); if (a.side) show(b, a.side, m, r && r.miss); return r; }
+export function hit(b, a, m0, o) { const m = b.grid ? m0 : duelled(m0), r = strikeAt(b, a, m, o); if (!b.grid) duelAfter(b, a, a === b.p ? b.e : b.p, m, r && r.miss); if (a.side) show(b, a.side, m, r && r.miss); return r; }
 function strikeAt(b, a, m, o) {
   const opt = o || {}; const d = other(b, a); const roles = m.roles || rolesOf(m); const has = (k) => roles.includes(k);
   noteMove(a, m); const mine = a.side === "p"; const phys = m.kind === "tai" || m.kind === "ken" || m.kind === "wep";
@@ -167,7 +172,7 @@ function strikeAt(b, a, m, o) {
   }
 
   /* how hard */
-  const n = has("flurry") ? 3 : 1; const mult = multHere(b, a, d, m, roles, opt) * (opt.mult || 1);
+  const n = has("flurry") ? 3 : 1; const mult = multHere(b, a, d, m, roles, opt) * (opt.mult || 1); giftSeen(b, a, d, m);
   let total = 0, crits = 0;
   for (let i = 0; i < n; i++) {
     let x = calcDmg(a, d, m.kind, m.pow, m.nature, m.pierce) * mult * (n > 1 ? 0.37 : 1);
@@ -183,7 +188,7 @@ function strikeAt(b, a, m, o) {
     else { guarded = true; total *= d.gp && d.gp.wall ? 0.34 : 0.45; }
   }
   total = Math.max(mine ? 2 : 1, Math.round(total));
-  if (opt.kill) total = 999999;
+  total = giftSave(b, d, skillHit(b, a, d, m, total)); if (opt.kill) total = 999999;
   const nm = natMult(m.nature, d.nature, d.natures);
   let line = mine
     ? m.name + (n > 1 ? " lands three times. " : crits ? " hits. Critical. " : " hits. ") + total + " damage."
@@ -203,6 +208,7 @@ function strikeAt(b, a, m, o) {
   if (d.fx.thorn > 0 && phys && !b.apart) { const r = Math.max(3, Math.round(total * 0.14)); say(b, is(a, "You hurt yourself on the spikes. ", a.name + " cuts themselves on you. ") + r + " damage.", bad(a)); hurt(b, a, r, { soft: true }); }
   a.momentum = Math.min(5, (a.momentum || 0) + 1.1); d.momentum = Math.max(-5, (d.momentum || 0) - 1);
 
+  { const G = giftBack(b, a, d, m, dealt); if (G.dmg > 0 && !b.apart) { say(b, (a.side === "p" ? "It costs you something to touch them. " : a.name + " is hurt by touching you. ") + G.dmg + " damage.", bad(a)); hurt(b, a, G.dmg, { soft: true }); } if (G.poise) rattle(b, a, G.poise); }
   /* for the screen */
   const col = m.nature ? NC[m.nature] || "#e2b24a" : m.kind === "gen" ? "#b47fe0" : mine ? "#e0dcd0" : "#c0392b";
   if (mine) Object.assign(b, { shake: (b.shake || 0) + 1, flash: col, pop: total, crit: crits > 0, burstNature: m.nature || null });
@@ -219,14 +225,14 @@ function strikeAt(b, a, m, o) {
 
   /* and what else it does */
   /* somebody who knows a technique by heart takes the hit and nothing else */
-  if (!(mine && seenOf(b, m) > 1)) land(b, a, d, m, roles, { guarded, total, react: met });
+  if (!(mine && seenOf(b, m) > 1)) { land(b, a, d, m, roles, { guarded, total, react: met }); giftLanded(b, a, d, m); }
   if (guarded && phys && d.hp > 0 && !b.apart) {
     if (d.side === "p" && (d.spec === "ken" || (d.gp && d.gp.riposte)) || d.side === "e" && d.traits.includes("parry")) {
       const r = Math.max(4, Math.round(calcDmg(d, a, "tai", 14, null, true) * 0.6));
       say(b, d.side === "p" ? "You turn the attack aside and hit back. " + r + " damage." : d.name + " turns it aside and hits back. " + r + " damage.", good(d)); hurt(b, a, r);
     }
   }
-  onHitBy(b, a, d, m, dealt);
+  onHitBy(b, a, d, m, dealt); skillAfter(b, a, d, m, dealt);
   return { dealt: total, crit: crits > 0, met };
 }
 
@@ -234,8 +240,9 @@ function strikeAt(b, a, m, o) {
 function land(b, a, d, m, roles, r) {
   const mine = a.side === "p"; const tell = (t) => say(b, t, good(a)); const D = d.side === "p" ? "You" : d.name; const s = d.side === "p" ? "" : "s";
   const long = a.spec === "fuin" ? 1 : 0;
+  /* whoever sees that it is not real is hurt a little by the chakra in it, and by nothing else */ const clear = seesThrough(d, a, m); if (clear) say(b, mine ? d.name + " sees through the illusion." : "You see through the illusion.", bad(a));
   roles.forEach((k) => {
-    if (lay(b, a, d, k, r, tell)) return;
+    if (clear && ["blind", "fear", "pin", "rattle"].includes(k)) return; if (lay(b, a, d, k, r, tell)) return;
     if (k === "burn" && !(d.fx.soak > 0) && !(d.fx.burn > 1)) { d.fx.burn = 2; tell(D + (mine ? " is" : " are") + " burning."); }
     if (k === "snap" && d.weaving) unweave(b, d);
     if (k === "bleed" && !r.guarded) { d.fx.bleed = 3; d.fx.bleedN = Math.min(3, (d.fx.bleedN || 0) + 1); tell(D + (mine ? " is bleeding" : " are bleeding") + (d.fx.bleedN > 1 ? " from " + d.fx.bleedN + " places." : ".")); }
@@ -253,7 +260,7 @@ function land(b, a, d, m, roles, r) {
   });
   /* the wheel turns: what beats the nature they are forming puts it out before it leaves their hands. Not with something they have just seen */
   if (d.weaving && m.nature && !r.guarded && !(mine && seenOf(b, m)) && edge(m.nature, d.weaving.move.nature) > 0) { tell(m.nature.replace(" Release", "") + " beats " + d.weaving.move.nature.replace(" Release", "") + "."); unweave(b, d); }
-  if (m.kind === "gen") holdIn(b, a, d);
+  if (m.kind === "gen" && !clear && !(m.fitted && /shadow/i.test(m.name))) holdIn(b, a, d);
   if (m.eff === "burn") { d.fx.burn = 3; tell(m.name === "Amaterasu" ? "The black flame burns " + (d.side === "p" ? "you" : d.name) + ", and will not go out." : D + (mine ? " is" : " are") + " burning, and it does not stop soon."); }
   if (a.gp && !r.guarded && ["tai", "ken", "wep"].includes(m.kind)) {
     if (a.gp.serrated && roll(30 * a.gp.serrated)) { d.fx.bleed = 3; d.fx.bleedN = Math.min(3, (d.fx.bleedN || 0) + 1); tell(D + (mine ? " is" : " are") + " bleeding from the serrated blade."); }

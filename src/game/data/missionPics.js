@@ -27,7 +27,7 @@ job:census:1|office|day||me 340,man2 690 <|desk 690 395 100,scroll 640 318 40
 job:bones|land fields|evening||me 340,n 640 <|flag 500 380 60
 job:bones:1|land fields|evening||me 360,n 650 <|band 500 392 74
 job:medicine|land pass|day||me 330,n 640 <|sack 490 404 72
-job:medicine:1|ward|day||me 270,n 860 <|cot 450 400 118,cot 690 402 118
+job:medicine:1|ward|day||child bed pain,me 624 by worried,n 850 < worried|
 job:actor|theater|evening|lamp 490 182 18,lamp 830 188 18|me 330,man 640 <|
 job:actor:1|theater|night|lamp 490 182 18,lamp 830 188 18|me 340,man2 650 <|
 job:horses|land fields|night|horse 470 398 200,horse 790 394 192 1,horse 930 404 186 1|me 300,n 620 <|
@@ -43,10 +43,10 @@ job:bridge2|land river|day||me 300,n 430,guard 760 <|
 job:bridge2:1|land river|evening||me 340,n 480|
 job:auction|hall|night|lamp 450 182 18,lamp 860 188 18|me 300,mask 600 <,mask2 720 <|
 job:auction:1|hall|night|lamp 590 182 18,lamp 930 188 18|me 330,mask2 820 <|desk 600 395 110,scroll 600 316 52
-job:hostageswap|land gorge|evening||me 270,guard 380,guard2 660 <,man 800 230 < down|
+job:hostageswap|land gorge|evening||me 230,guard 340,guard2 640 <,man 850 230 < down|
 job:hostageswap:1|land gorge|evening||me 330,guard 460|
-job:body|cell|night||me 320|cot 620 400 158,candle 800 372 36
-job:body:1|cell|night||me 310,medic 770 <|cot 540 400 158
+job:body|cell|night||me 320|shroud 620 400 158,candle 800 372 36
+job:body:1|cell|night||me 310,medic 770 <|shroud 540 400 158
 job:body:2|land pass|evening||me 420||o
 job:town|land market|day||me 280,man 560 <,woman 670 <,old 790 <||o
 job:town:1|land market|evening||me 340,oldw 640 <||o
@@ -82,8 +82,8 @@ job:orphanage|office|day||me 340,n 690 <|desk 690 395 100,scroll 640 318 40
 job:orphanage:1|land fields|day|hut 890 404 178|me 260,child 530 <,child2 620 <,child3 705 <,teen 795 <||o
 job:whirl|land harbor|day||me 360,old 640 <||uzu
 job:whirl:1|hall|night||me 400|candle 640 372 40|uzu
-job:sealwar|home|evening||me 300|cot 560 400 164,jar 790 394 80
-job:sealwar:1|home|night||me 300|cot 560 400 164,jar 790 394 80
+job:sealwar|home|evening||old bed pain,me 624 by resolved|
+job:sealwar:1|home|night||old bed pain,me 624 by resolved|
 job:sealwar:2|office|day||me 320,child3 440,chief 690 <,old 810 <|
 job:forestfire|land forest|day||me 360|stag 640 404 150 1
 job:forestfire:1|home|evening||me 340,man 670 <|table 505 404 80
@@ -95,9 +95,9 @@ job:famine:1|cell|day||me 310,man 760 <|sack 490 404 84,sack 560 404 76,sack 625
 job:wedding|home|day||me 380|table 610 404 90,pot 790 378 92
 job:wedding:1|home|evening||me 210,old 400,man2 510,woman2 740 <,oldw 850 <|table 625 404 90
 job:prisoner|cell|night||me 330,man 660 <|
-job:dream|ward|day||me 300,woman 810 <|cot 550 400 158
-job:dream:1|ward|evening||me 330|cot 600 400 164
-job:dream:2|ward|day||me 270,medic 860 <|cot 450 400 118,cot 690 402 118
+job:dream|ward|day||man bed guarded,me 700 thinking,woman 850 < worried|
+job:dream:1|ward|evening||man bed thinking,me 720 thinking|
+job:dream:2|ward|day||man bed guarded,me 700 thinking,medic 850 < worried board|
 job:takenroad|land @pl|night||me 400|
 job:takenroad:1|land forest|night|hut 720 404 231|me 320|light 720 326 10
 job:takenhouse|land village|day|arch 680 348 190|me 300,guard 620 <,guard2 740 <||o
@@ -120,7 +120,7 @@ job:x:coins:1|hall|night||me 320,fo 700 <|
 job:x:release|cell|day||me 340,merchant 660 <||v
 job:x:release:1|land post|day||me 320,merchant 450,fo 760 <||v
 job:x:fever|land @pl|day||me 330,fo 640 <,fo2 750 <|
-job:x:fever:1|ward|day||me 260,fo 860 <|cot 440 400 118,cot 680 402 118
+job:x:fever:1|ward|day||child bed pain,me 700 worried,fo 850 <|
 job:x:steel|land river|night||me 300|wagon 600 402 116,wagon 800 398 100|v
 job:x:steel:1|land river|evening||me 290,fo 690 <||v
 job:x:family|home|night||me 280,man 510 <,woman 615 <,boy 710 <,oldw 810 <||v
@@ -167,7 +167,7 @@ one:The Shrine That Screams|land shrine|night||me 330,teen 660 <|tag 790 384 44
 one:Supply Depot Sabotage|land post|night||me 320,guard 690 <,guard2 800 <||o
 one:The Informant|land wild|night|hut 850 404 178|me 320,hunter 660 <||o
 one:The Envoy's Road|land pass|day||me 340,chief 470|
-one:The Puppet Workshop|hall|night||me 280|puppet 530 340 180,puppet 670 340 180,puppet 810 340 180
+one:The Puppet Workshop|hall|night||me 280|marionette 540 372 190,marionette 690 380 200,marionette 840 372 190
 one:Blade of the Mist|land harbor|day||me 310,man 700 <||kiri|fog
 one:The Ceasefire Courier|land fields|evening||me 380|scroll 500 390 50||embers
 one:Bloodline Recovery|land gorge|evening||me 330,mask 700 <|
@@ -176,7 +176,7 @@ one:The Vessel|land post|night||me 300,woman2 700 <|||embers
 one:Beast Without a Host|land market|night||me 280|fire 640 404 120,fire 830 404 100||embers
 one:Convoy Robbery|land wild|day||me 270,merchant 580 <,guard 690 <|wagon 860 402 124
 one:Records House|office|night||me 350|desk 610 395 110,scroll 600 316 48,candle 710 298 28|o
-one:The Advisor|land village|night|wall 700 316 230|me 300,guard 540 <||o
+one:The Advisor|land village|night|stall 730 404 220|me 300,guard 540 <||o
 one:Forbidden Scroll|office|night||me 330,hunter 760 <|scroll 550 390 60|o
 one:Silence the Squad|land wild|night||me 280,mask 590 <,mask2 700 <,mask3 810 <|
 one:Take the Vessel|land wild|evening||me 320,woman2 690 <|||embers
@@ -197,7 +197,7 @@ dl:beaten|land wild|evening||me 330,man 650 240 < down|
 dl:feudwon|land fields|day||me 330,man 640 230 < down,old 830 <|
 dl:takealive|land wild|evening||me 330,guard 650 230 < bound|
 dl:infiltration|land wild|night||me 280,man 560 <,cloak 760 <|
-dl:injurycareer|ward|day||me 340,medic 660 <|
+dl:injurycareer|ward|day||me bed sad,medic 800 < sad board|
 grad:academy|class|day||me 340,chief 700 <|desk 700 395 104
 atk:temple|land shrine|evening|lamp 230 186 18,lamp 770 186 18|monk 330 down,cloak 660 <||v|embers
 atk2:temple|land shrine|evening|lamp 230 186 18,lamp 770 186 18|monk 330 down,cloak 610 <,cloak2 730 <||v|embers

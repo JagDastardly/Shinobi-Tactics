@@ -70,7 +70,7 @@ scenes({
     a: [{ t: "Say that it does not matter", e: (c, L, s, p) => { p.rel = cl(p.rel + 2); P(L, "You said that it does not matter. Both of you know that it did, a little.", "n"); } },
       { t: "Laugh until {he} does", temper: "charming", e: (c, L, s, p) => { p.rel = cl(p.rel + 9); P(L, F(p) + " laughed as well in the end, and bought you dinner. " + F(p) + " has remembered every one of your birthdays since then.", "g"); } },
       { t: "Say that it did matter", temper: "blunt", e: (c, L, s, p) => { p.rel = cl(p.rel + 7); remember(c, p.name, "You told me when I had hurt you", 5); P(L, "“All right,” said " + F(p) + " after a while. “Tell me the next time as well.”", "g"); } },
-      { t: "Tell {him} when {his} is, to the hour", temper: "loyal", e: (c, L, s, p) => { p.rel = cl(p.rel + 8); P(L, F(p) + " had not known that you remember it, and was close to tears.", "g"); } }] },
+      { t: "Tell {him} when {his} birthday is, to the hour", temper: "loyal", e: (c, L, s, p) => { p.rel = cl(p.rel + 8); P(L, F(p) + " had not known that you remember it, and was close to tears.", "g"); } }] },
 });
 const MOMENTS = ["tm:purse", "tm:door", "tm:fight", "tm:prisoner", "tm:beaten", "tm:wall", "tm:cards"];
 

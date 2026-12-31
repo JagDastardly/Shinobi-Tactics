@@ -3,6 +3,7 @@
    - when the year turns, the save from just before it is kept beside the slot as a spare
    - a save that cannot be read is set aside, never deleted, and the spare is used instead
    - a save that cannot be written tells the player (onSaveTrouble) */
+import { plain } from "./ids.js";
 import "../ui/pieces.jsx"; /* load order: keep this line first */
 import { migrate } from "./migrate.js";
 import { fromStore } from "./american.js";
@@ -111,7 +112,7 @@ export function clearSave(n) {
 export const saveText = (c, log) => JSON.stringify({ game: "shinobi-life", at: new Date().toISOString(), c, log });
 
 export function saveFileName(c) {
-  return (String(c.name || "life").replace(/[^A-Za-z0-9āēīōūĀĒĪŌŪ]+/g, "-") + "-" + c.year + "AH-age-" + c.age + ".json").replace(/^-+/, "");
+  return (plain(String(c.name || "life")).replace(/[^A-Za-z0-9āēīōūĀĒĪŌŪ]+/g, "-") + "-" + c.year + "AH-age-" + c.age + ".json").replace(/^-+/, "");
 }
 
 export function downloadSave(c, log) {

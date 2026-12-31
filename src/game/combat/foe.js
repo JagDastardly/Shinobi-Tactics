@@ -1,5 +1,7 @@
 /* The other side of the table: what they mean to do next, how much of it you can read, and doing it.
    The plan is made at the end of your turn and kept, so what you are shown is what will happen. */
+import { rest, restOf, restsNow } from "../data/rests.js";
+import { seesThrough } from "./clearEyes.js";
 import { planOf } from "./senses.js";
 import { reactionOf } from "./effects.js";
 import { STYLES } from "../data/fighters.js";
@@ -18,7 +20,7 @@ export function plan(b) {
   if (e.weaving) { b.intent = { act: "release", m: e.weaving.move }; return; }
   const list = [];
   e.kit.forEach((m) => {
-    if (e.last === m.name && e.kit.length > 2 && !attack(m)) return;
+    if (restsNow(e, m)) return; if (e.last === m.name && e.kit.length > 2 && !attack(m)) return;
     const r = attack(m) ? m.roles || rolesOf(m) : [];
     let w = 10 * (W[m.kind === "evade" ? "evade" : m.kind] === undefined ? 1 : W[m.kind === "evade" ? "evade" : m.kind]);
     if (e.last === m.name) w *= 0.45;
@@ -30,7 +32,7 @@ export function plan(b) {
     if (attack(m) && reactionOf(p, m, r)) w *= 1.7;
     if (r.includes("finish") && hpP < 0.34) w *= 2.6;
     if (r.includes("first") && p.poise <= 0) w *= 1.6;
-    if (m.kind === "gen" && (p.doujutsu || p.fx.held >= 3)) w *= 0.3;
+    if (m.kind === "gen" && (p.doujutsu || p.fx.held >= 3)) w *= seesThrough(p, e, m) ? 0.12 : 0.3;
     if (m.kind === "guard") w *= hpE < 0.4 ? 1.6 : b.turn === 1 ? 0.4 : 0.8;
     if (m.kind === "buff") w *= e.fx.atk > 0 ? 0.05 : b.turn < 3 ? 1.3 : 0.7;
     if (m.kind === "evade") w *= e.fx.evade > 0 || e.fx.pin > 0 ? 0 : 1;
@@ -79,7 +81,7 @@ export const pressure = (b) => 0.82 + Math.min(0.6, (b.turn || 1) * 0.035);
 export function act(b) {
   const { p, e } = b; const i = b.intent || { act: "tai", m: e.kit[0] };
   if (e.fx.stun > 0) { say(b, e.name + (e.fx.izanami ? " is still caught in the loop, and loses this turn." : " has no Composure left, and loses this turn."), "g"); return; }
-  e.guard = false; const m = i.m; e.last = m ? m.name : i.act;
+  e.guard = false; const m = i.m; e.last = m ? m.name : i.act; if (m) rest(e, m, restOf(m));
   const go = (mv, o) => hit(b, e, mv, { mult: pressure(b), ...(o || {}) });
   if (i.act === "reel") { say(b, e.name + " has recovered.", "n"); return; }
   if (i.act === "release") { if (!e.weaving) { say(b, e.name + " has lost the technique that they were forming.", "g"); return; } e.weaving = null; go(m, { woven: true }); return; }

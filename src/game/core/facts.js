@@ -12,7 +12,7 @@ export const PLACES = {
   kumo: ["the Genbu ridge", "the Tetsuno mines", "the cable bridge", "Raiko pass", "the terraces at Inazuma", "the northern pines", "Hibari village", "the cloud road"],
   iwa: ["the quarry at Doto", "Kikyo pass", "the red canyon", "Ganseki village", "the old mine tunnel", "Tsuchi ford", "the western wall", "Hokori post"],
   /* the bridges Kannabi and Tenchi are in the Land of Grass in the series as well */
-  kusa: ["Kannabi bridge", "the Tenchi bridge", "Kayano", "the high grass", "the mushroom woods", "Susuki ford", "Ogihara"],
+  kusa: ["Kannabi bridge", "the Tenchi bridge", "Kayano", "the tall grass", "the mushroom woods", "Susuki ford", "Ogihara"],
   ame: ["Shigure", "Amagasa", "the iron bridge", "the flooded fields", "Tsuyu pass", "the pipe road", "the old front line"],
   taki: ["Takitsubo", "Mizuochi", "the lower falls", "the rope bridge", "the moss stairs", "Kawase ford", "the north gorge"],
   oto: ["Suzuna", "Tanbo", "the rice fields at Inaho", "the bell road", "Fue pass", "the border woods", "the old mill"],

@@ -11,6 +11,7 @@ import { canSign, habitSlots, nextSlots } from "../core/slots.js";
 import { powersOf } from "../core/growth.js";
 import { POWERS } from "../data/gifts.js";
 import { artParts } from "./training.jsx";
+import { giftOf } from "../combat/clanGifts.js";
 import { earned, habitsOf } from "../combat/passives.js";
 import { sigOf, signable, yours } from "../combat/loadout.js";
 import { FORBIDDEN, FORMS, KIN_COST, RITUALS, ULT_RULES } from "../battle/forms.js";
@@ -40,6 +41,7 @@ export function Habits({ game }) {
   const { c } = game; const max = habitSlots(c), on = habitsOf(c), have = earned(c).map((p) => p.id); const nx = nextSlots(c);
   const later = PASSIVES.filter((p) => !have.includes(p.id) && (!p.spec || p.spec === c.specialty));
   return <>
+    {giftOf(c) && <div className="ld-row" data-gift={giftOf(c).id} style={{ background: T.panel, border: "1px solid " + T.line, color: T.text, marginBottom: 12 }}><b>{giftOf(c).g.n}</b><span style={{ color: T.soft }}>{giftOf(c).g.d}</span><span style={{ color: T.dim }}>In your blood, always active. It takes no place</span></div>}
     <Head t="Battle Habits" x={max ? on.length + " of " + max + " in use" : ""} col={T.gold} />
     <Note>{max ? "Always on in a fight. Choose the ones you want." : "Always on in a fight. A Genin can keep one."}{nx && nx.habits > 0 ? " One more at " + rankLabel(c, nx.rank) + "." : ""}{max && on.length >= max && have.length > max ? " To use another, put one down first." : ""}</Note>
     <div className="ld-grid">{on.concat(have.filter((id) => !on.includes(id))).map((id) => { const p = PAS[id], y = on.includes(id), full = !y && on.length >= max; return <button key={id} className="ld-row" data-habit={id} aria-pressed={y} aria-disabled={full} onClick={() => !full && toggleHabit(game, id)} style={{ background: y ? T.gold + "22" : T.panel, border: "1px solid " + (y ? T.gold : T.line), color: T.text, opacity: full ? 0.6 : 1 }}><b>{p.n}</b><span style={{ color: T.soft }}>{p.d}</span></button>; })}</div>

@@ -130,7 +130,7 @@ const { open } = require('./lib/harness.cjs');
   const body = await page.evaluate(()=>document.body.innerText);
   T('S10 a mark left too long goes cold at the new year', !sv.c.hit && /trail on Konan went cold/.test(body), { hit: sv.c.hit });
   /* a village shinobi does not get any of this */
-  await inject(`const c=s.c; c.dilemma=null; c.rogue=false; c.akatsuki=null; c.hit=null; c.rankName='Jonin';`);
+  await inject(`const c=s.c; c.dilemma=null; c.rogue=false; c.akatsuki=null; c.hit=null; c.hunt=null; c.cuts=undefined; c.rankName='Jonin';`);
   await clear(); await tile('^Hostile Operations'); await page.waitForTimeout(300);
   T('S11 a shinobi with a village does not see STRIKES', !(await page.evaluate(()=>!!document.querySelector('.sl-strikes'))) && /HOSTILE OPERATIONS/i.test(await modalTxt()));
     await H.done();

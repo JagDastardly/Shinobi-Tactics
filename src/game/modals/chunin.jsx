@@ -62,7 +62,7 @@ export function chuninModal(game) {
     <H>{E.champ === c.name ? "You won it" : pass ? "They read out your name" : "Not this year"}</H>
     <Txt>{E.failed ? "It is a long walk home, with people who have decided to be cheerful about it." : pass ? "The judges were looking for somebody who could be trusted with other people's lives. You marked " + Math.max(0, E.score) + ", and they wanted " + PASS_MARK + "." : "The judges talked for a long time. You marked " + Math.max(0, E.score) + ", and they wanted " + PASS_MARK + "."}</Txt>
     {E.line && E.line.length > 0 && <Bracket E={E} me={c.name} />}
-    <button onClick={act((c2, L) => { const ok = closeChunin(c2, L); finishExam(c2, L, "chunin", ok ? 3 : 0, 3); })} style={{ background: accent, color: ON(), borderRadius: 10 }} className="w-full py-3 font-bold">{pass ? "Take the vest" : "Go home"}</button>
+    <button onClick={act((c2, L) => { const ok = closeChunin(c2, L); finishExam(c2, L, "chunin", ok ? 3 : 0, 3); })} style={{ background: accent, color: ON(), borderRadius: "var(--rad, 10px)" }} className="w-full py-3 font-bold">{pass ? "Take the vest" : "Go home"}</button>
   </>); }
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 cx-root" style={{ background: T.bg + "f2" }}>

@@ -1,6 +1,8 @@
 /* Blood feuds, from your side of them. A feud is c.vendettas[i]; its heat, 0 to 100, is how much they still want it.
    At nothing, it is over. Everything here can be done in any year: nobody has to wait for them to move first.
    Force works, and it is never free: every death can harden the ones who are left, and enough of them brings friends. */
+import { bout } from "./cuts.js";
+import { isWoman } from "../data/looks.js";
 import { P, cl, money, pick, randName, roll, rr } from "../core/helpers.js";
 import { ENEMIES } from "../data/shinobi.js";
 import { newsItem } from "../data/shinobi.js";
@@ -59,10 +61,11 @@ export function feudFight(c, fam, k) {
   if (k === "ambush") return { key: LADDER[Math.max(0, LADDER.indexOf(x.key) - 1)], name: null, title: "Sent by " + v.fam, text: "They had been waiting for some time. One of them says your name, to be sure." };
   return { key: x.key, name: null, title: "Of " + v.fam, text: "You went to their house at night. A dog barked, and the lights went on." };
 }
+const champPic = (c, v, won) => { const x = v.champ; if (!x || !x.name) return; bout(c, { n: x.name, g: x.g || x.gender || (isWoman(x.name) ? "f" : "m"), vid: c.village, age: x.age || 34 }, won, c.village, won ? "None of the witnesses has said a word the whole time. When " + x.name + " does not get up anymore, one of them takes out a brush, and writes down your name." : "You want to get up, and your knee does not. " + x.name + " waits until the witnesses have seen it, and then bows, as is usual."); };
 export function feudFought(c, L, ctx, b) {
   const v = byFam(c, ctx.fam); if (!v) return; if (ctx.act === "duel") v.duelY = c.year; if (ctx.act === "strike") v.strikeY = c.year; if (b.win) c.wins = (c.wins || 0) + 1;
-  if (!b.win) { if (b.fled) { v.heat = cl(v.heat + 4); P(L, "You got away from them. They will tell everybody that you ran.", "b"); return; } c.health = cl(c.health - rr(12, 26)); if (ctx.act === "duel") { v.heat = cl(v.heat - 7); P(L, "You lost, and there were witnesses. " + cap(v.fam) + " are a little less angry now.", "n"); } else { v.heat = cl(v.heat + 5); P(L, cap(v.fam) + " beat you and left you lying there. They are more confident now.", "b"); } return; }
-  if (ctx.act === "duel") { v.beat = (v.beat || 0) + 1; c.dilemma = "feudwon"; c.dilemmaCtx = { fam: v.fam, name: (v.champ || {}).name || "Their champion" }; return; }
+  if (!b.win) { if (b.fled) { v.heat = cl(v.heat + 4); P(L, "You got away from them. They will tell everybody that you ran.", "b"); return; } c.health = cl(c.health - rr(12, 26)); if (ctx.act === "duel") { v.heat = cl(v.heat - 7); champPic(c, v, false); P(L, "You lost, and there were witnesses. " + cap(v.fam) + " are a little less angry now.", "n"); } else { v.heat = cl(v.heat + 5); P(L, cap(v.fam) + " beat you and left you lying there. They are more confident now.", "b"); } return; }
+  if (ctx.act === "duel") { v.beat = (v.beat || 0) + 1; champPic(c, v, true); c.dilemma = "feudwon"; c.dilemmaCtx = { fam: v.fam, name: (v.champ || {}).name || "Their champion" }; return; }
   if (ctx.act === "ambush") { if (!cool(c, L, v, rr(12, 18), "force")) P(L, "There were three of them, and you beat all of them. " + cap(v.fam) + " will think twice before they send anybody else.", "g"); return; }
   const n = rr(2, 4); const hard = killed(c, L, v, n); if (!cool(c, L, v, hard ? rr(10, 16) : rr(26, 38), "force")) P(L, n + " of them are dead. " + (hard ? "The others are not afraid. They hate you more than before." : "The others argued about whether it is worth going on."), hard ? "b" : "g");
 }

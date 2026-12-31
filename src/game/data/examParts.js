@@ -76,7 +76,7 @@ eye|whether you hold your ground|Stayed calm and held the position, although it 
 idea|a Chunin has to keep a secret, even under pressure
 rule|Keep It Secret|Whoever tells others what happened in a part is out, even afterward|trust
 eye|what you give away without wanting to|Learned what we wanted to hide, and did not tell anybody.|Told three people too much.
-1|A Paper That Nobody Can Solve|The questions are too difficult for a Genin, and everybody knows it. You are not allowed to cheat, and there are six people who watch for it.
+1|A Paper That Nobody Can Solve|The questions are too difficult for a Genin, and they are meant to be. You are not allowed to cheat, and there are six people who watch for it.
 -Copy, and do not get caught|trust -1,wonder 1,bold 1|You used the reflection in the water jug. You were seen once. Up to four times is allowed, so you passed.
 -Find out who is only pretending to be a Genin|wonder 2,trust -1|The boy in the third row knew every answer, because the examiners had put him there. You copied from him and passed.
 -Answer only what you know|wait 1,trust 1|You answered one question of nine. In the end the examiner asked who wanted to give up. Whoever stayed passed, and you stayed.

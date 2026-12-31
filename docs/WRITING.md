@@ -12,6 +12,14 @@ Read the line once as somebody who sees only this line and has never played.
 
 If one of these has no answer, the line is not finished. Then read it for sound. If it would fit on a film poster, write it again.
 
+## Clear before beautiful
+
+The first question to every line is: **is it clear what is happening?** A plain word for a strong thing ("a roaring fire") is welcome now and then. A picture that somebody has to solve is not. When a scene has to be dramatic, the drama comes from what somebody wants, what it costs them and what they do, and from the order in which the reader finds out. It never comes from the words.
+
+You do not have to explain who, what, when, where, why and how in every line. You have to know all six yourself while you write it, so that no line contradicts them, and somebody who reads the whole scene can answer them.
+
+A great moment is told in this order: what it looks like it will be, one beat in which nothing happens, what somebody does, and how the others look at it. Say each of these in one plain sentence.
+
 ## Say what happened
 
 1. **The cause comes first, then the result.** Say who does it, and to whom. "The money arrived a day too late, and Riku was killed."

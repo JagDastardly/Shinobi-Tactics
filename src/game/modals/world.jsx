@@ -30,6 +30,7 @@ import { stateOf } from "../systems/discover.js";
 import { bitterOf } from "../systems/bitter.js";
 import { CREEDS, INST12, KNOW12, POSTS12, instOf, instWhy, knowOf, postHeldBy } from "../world/institutions.js";
 import { HIST_BIAS, SOFT_KINDS, civilTension, distOf, histReadings, softPower } from "../world/legacy.js";
+import { Bill } from "../ui/bill.jsx";
 import { Outlook } from "../ui/outlook.jsx";
 import { saidOf, GREAT_WARS, VILLAGE_FOUNDED, cap, eraAtYear, kageWordFor, villageExists } from "../world/kagelines.js";
 import { CAT_COL, MAP_MODES, MAP_POS, ORG_HOME, SECTION_OF, TIMES_SECTIONS, V11_HUBS } from "../world/news.js";
@@ -50,6 +51,7 @@ import { costWord } from "../core/time.js";
 import { firstName } from "../core/text.js";
 import { grade } from "../core/grades.js";
 import { pageOf } from "../systems/page.js";
+import { FamilyTree } from "./familyTree.jsx";
 
 export function bingoModal(game) {
   const { modal, c, accent, setModal, pw, clearUi, indictScopeOf, openIndict, openVault, bookAct, setAmnestyFor,
@@ -71,12 +73,12 @@ export function bingoModal(game) {
                 <div className="text-sm font-bold">{c.name}{c.epithet ? ": " + c.epithet : ""}</div>
                 <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mt-0.5">
                   {cap((BINGO_TIERS.find((t) => t.r === (c.bingo || "C")) || {}).d || "a nuisance with a name")}.
-                  {c.bounty ? " Bounty " + money(c.bounty) + (c.bountyLog && c.bountyLog.year === c.year && c.bountyLog.gain ? " (up " + money(c.bountyLog.gain) + " this year)" : "") + "." : ""}
+                  {c.bounty ? " Bounty " + money(c.bounty) + "." : ""}
                 </div>
               </div>
               <div style={{ color: T.blood, fontSize: 12, whiteSpace: "nowrap" }} className="font-bold">Lvl {grade(pw)}</div>
             </div>
-            <div data-page="you" style={{ color: T.soft, fontSize: 14, lineHeight: 1.5 }} className="mt-2 pt-2">{pageOf(c).map((x) => <p key={x} className="mb-1">{x}</p>)}</div>
+            <Bill c={c} /><div data-page="you" style={{ color: T.soft, fontSize: 14, lineHeight: 1.5 }} className="mt-2 pt-2">{pageOf(c).map((x) => <p key={x} className="mb-1">{x}</p>)}</div>
           </div>
         )}
         {c.wrongful && (
@@ -103,8 +105,8 @@ export function bingoModal(game) {
         {/* the doors out of the book: who can put a name in, and where the living ones go */}
         {(indictScopeOf(c) || (c.vault && c.vault.known) || vaultKnown(c)) && (
           <div className="flex gap-2 flex-wrap mb-3">
-            {indictScopeOf(c) && <button onClick={() => openIndict()} style={{ background: T.blood, color: "#fff", borderRadius: 8 }} className="px-3 py-1.5 text-xs font-bold">{indictScopeOf(c) === "world" ? "Indict a shinobi of the five nations" : "Indict a shinobi of " + homeName(c)}</button>}
-            {((c.vault && c.vault.known) || vaultKnown(c)) && <button onClick={() => openVault()} style={{ background: T.panel2, border: "1px solid " + IRON + "66", color: inkOf(IRON), borderRadius: 8 }} className="px-3 py-1.5 text-xs font-bold">The Iron Vault</button>}
+            {indictScopeOf(c) && <button onClick={() => openIndict()} style={{ background: T.blood, color: "#fff", borderRadius: "var(--rad, 8px)" }} className="px-3 py-1.5 text-xs font-bold">{indictScopeOf(c) === "world" ? "Indict a shinobi of the five nations" : "Indict a shinobi of " + homeName(c)}</button>}
+            {((c.vault && c.vault.known) || vaultKnown(c)) && <button onClick={() => openVault()} style={{ background: T.panel2, border: "1px solid " + IRON + "66", color: inkOf(IRON), borderRadius: "var(--rad, 8px)" }} className="px-3 py-1.5 text-xs font-bold">The Iron Vault</button>}
           </div>
         )}
         {/* names somebody's court put in the book */}
@@ -115,7 +117,7 @@ export function bingoModal(game) {
               const squad = (c.bookHunts || []).find((h) => h.name === e.name && !h.done);
               const odds = cl(50 + (pw - (e.pw || 60)) * 2.2, 3, 97);
               return (
-                <div key={"bk" + i} style={{ background: T.panel2, border: "1px solid " + T.line, borderLeft: "3px solid " + T.blood, borderRadius: 10 }} className="p-3 mb-2">
+                <div key={"bk" + i} style={{ background: T.panel2, border: "1px solid " + T.line, borderLeft: "3px solid " + T.blood, borderRadius: "var(--rad, 10px)" }} className="p-3 mb-2">
                   <div className="flex justify-between items-baseline gap-3">
                     <div className="text-sm font-bold">{e.name}{e.kage ? " · " + e.rank : ""}{(c.gone || []).some((x) => x.name === e.name) ? <span data-own style={{ color: T.gold, fontWeight: 400 }}> · once of your squad</span> : null}</div>
                     <div style={{ color: T.blood, fontSize: 12, whiteSpace: "nowrap" }} className="font-bold">{e.tier}-rank</div>
@@ -174,7 +176,7 @@ export function recordsModal(game) {
         const e = ERAS.find((x) => x.id === t.id); const now = t.id === c.era;
         const lived = c.birthYear <= t.to && c.year >= t.from;
         return (
-          <div key={t.id} style={{ background: now ? T.panel2 : T.panel, border: "1px solid " + (now ? accent : T.line), borderLeft: "3px solid " + (now ? accent : lived ? T.gold : T.line), borderRadius: 8 }} className="p-2.5 mb-2">
+          <div key={t.id} style={{ background: now ? T.panel2 : T.panel, border: "1px solid " + (now ? accent : T.line), borderLeft: "3px solid " + (now ? accent : lived ? T.gold : T.line), borderRadius: "var(--rad, 8px)" }} className="p-2.5 mb-2">
             <div className="flex justify-between items-baseline">
               <span className="text-sm font-semibold">{e.n}</span>
               <span style={{ color: T.dim }} className="text-xs">{t.from}–{t.to} AH</span>
@@ -248,7 +250,7 @@ export function eventModal(game) {
     const related = (c.chron || []).filter((y) => y.id !== x.id && !ch.up.some((u) => u.id === y.id) && !ch.down.some((d) => d.id === y.id) && (() => { const s2 = subjOf(c, y); return s2.p.some((p) => sj.p.includes(p)) || (sj.v.length === 1 && s2.v.includes(sj.v[0]) && Math.abs(y.y - x.y) <= 3); })()).sort((a, b) => Math.abs(a.y - x.y) - Math.abs(b.y - x.y)).slice(0, 8);
     const annivs = (c.news || []).filter((n) => n.cat === "HISTORY" && n.txt.includes(shortTxt(x.txt, 60).replace(/…$/, "").slice(0, 40)));
     const Node = ({ e, cur, ind }) => (
-      <button onClick={() => setEventId(e.id)} className="w-full text-left" style={{ marginLeft: (ind || 0) * 18, width: "calc(100% - " + (ind || 0) * 18 + "px)", background: cur ? G + "1c" : T.panel2, border: "1px solid " + (cur ? G : T.line), borderRadius: 10, padding: "7px 11px", boxShadow: cur ? "0 0 22px " + G + "33" : "none" }}>
+      <button onClick={() => setEventId(e.id)} className="w-full text-left" style={{ marginLeft: (ind || 0) * 18, width: "calc(100% - " + (ind || 0) * 18 + "px)", background: cur ? G + "1c" : T.panel2, border: "1px solid " + (cur ? G : T.line), borderRadius: "var(--rad, 10px)", padding: "7px 11px", boxShadow: cur ? "0 0 22px " + G + "33" : "none" }}>
         <div style={{ color: cur ? G : T.dim, fontSize: 12, fontWeight: 800 }}>{e.y} AH{e.big ? " · Major" : ""}</div>
         <div style={{ color: cur ? T.text : T.soft, fontFamily: SERIF, fontSize: cur ? 14 : 12.5, fontWeight: cur ? 700 : 400 }}>{cur ? e.txt : shortTxt(e.txt, 110)}</div>
       </button>
@@ -259,7 +261,7 @@ export function eventModal(game) {
         <div style={{ color: G, fontSize: 12 }} className="font-bold">{x.y} AH · {(CHRON_CATS.find((k) => k[0] === x.cat) || [0, "Record"])[1]}</div>
         <div style={{ fontFamily: SERIF, fontSize: 22, lineHeight: 1.18 }} className="font-bold mt-1">{shortTxt(x.txt, 140)}</div>
 
-        {(() => { const ch = (c.chains || []).find((q) => !q.done && (q.ids || []).includes(x.id)); return ch ? <button onClick={() => goTo({ affair: ch.id })} style={{ border: "1px solid " + G, color: G, borderRadius: 9, padding: "7px 13px", fontSize: 13, marginTop: 10 }} className="font-semibold">This is part of {ch.name}. See what can be done</button> : null; })()}
+        {(() => { const ch = (c.chains || []).find((q) => !q.done && (q.ids || []).includes(x.id)); return ch ? <button onClick={() => goTo({ affair: ch.id })} style={{ border: "1px solid " + G, color: G, borderRadius: "var(--rad, 9px)", padding: "7px 13px", fontSize: 13, marginTop: 10 }} className="font-semibold">This is part of {ch.name}. See what can be done</button> : null; })()}
         <H col={G}>What Happened <Src s={srcOf(c, x)} /></H>
         <div style={{ color: T.text, fontSize: 14, lineHeight: 1.5 }}>{x.truth && !x.revealed && !know ? x.txt : x.txt}</div>
 
@@ -338,7 +340,7 @@ export function mapModal(game) {
         <div className="flex gap-1 mb-2 overflow-x-auto sl-quick">
           {MAP_MODES.map(([k2, n2]) => <button key={k2} onClick={() => setMapMode(k2)} style={{ flexShrink: 0, background: mapMode === k2 ? G : "transparent", color: mapMode === k2 ? onGold() : T.soft, border: "1px solid " + (mapMode === k2 ? G : T.line), borderRadius: 6, padding: "0 9px", height: 26, fontSize: 12, fontWeight: 700 }}>{n2}</button>)}
         </div>
-        <div style={{ background: "#4f8ea7", border: "1px solid " + T.line, borderRadius: 12, overflow: "hidden" }}>
+        <div style={{ background: "#4f8ea7", border: "1px solid " + T.line, borderRadius: "var(--rad, 12px)", overflow: "hidden" }}>
           <svg viewBox="0 0 1000 600" style={{ width: "100%", height: "auto", display: "block" }} className="sl-map">
             <defs>
               <marker id="slArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill={G} /></marker>
@@ -369,10 +371,10 @@ export function mapModal(game) {
             })}
             {mapMode === "orgs" && (c.orgs || []).filter((o) => !o.gone).map((o, i) => { const home = ORG_HOME[o.id] || VILLAGES[(o.n.length * 7) % VILLAGES.length].id; const [x, y] = MAP_POS[home] || pos(home); const [dx, dy] = off(i + 3, i); return <g key={o.id}><circle cx={x + dx} cy={y + dy} r={4 + o.str / 12} fill={G} stroke="#fffaf0" strokeWidth="1.4" filter="url(#pwTop)" /><text x={x + dx + 8} y={y + dy + 4} fill="#2c1a14" stroke="#fbf1d8" strokeWidth="3" strokeLinejoin="round" paintOrder="stroke" fontWeight="700" fontSize="11">{o.n.replace(/^The /, "")}</text></g>; })}
             {mapMode === "fugitives" && fug.map((e, i) => { const vid = vidOfLand(e.loc); if (!vid) return null; const [x, y] = pos(vid); const [dx, dy] = off(i + 11, i); return <g key={e.name}><circle cx={x + dx} cy={y + dy} r="6" fill={T.blood} stroke="#fffaf0" strokeWidth="1.4" filter="url(#pwTop)" /><text x={x + dx + 7} y={y + dy + 4} fill="#2c1a14" stroke="#fbf1d8" strokeWidth="3" strokeLinejoin="round" paintOrder="stroke" fontWeight="700" fontSize="11">{e.name}{e.seen ? " (" + e.seen + ")" : ""}</text></g>; })}
-            {(mapMode === "history" || mapMode === "war") && places.filter((p) => mapMode === "history" || p.kind === "battlefield").map((p, i) => { const [x, y] = pos(p.vid); const [dx, dy] = off(p.id, i); return <g key={p.id} onClick={() => setPlaceId(p.id)} style={{ cursor: "pointer" }}><text x={x + dx} y={y + dy} textAnchor="middle" fill={p.kind === "battlefield" ? T.blood : p.kind === "grave" ? "#6d6258" : "#8a5a12"} stroke="#fbf1d8" strokeWidth="3" paintOrder="stroke" fontSize="16">{PK[p.kind] || "●"}</text>{mapMode === "history" && <text x={x + dx + 9} y={y + dy} fill="#2c1a14" stroke="#fbf1d8" strokeWidth="3" strokeLinejoin="round" paintOrder="stroke" fontWeight="700" fontSize="10.5">{p.n.replace(/^The /, "")}</text>}</g>; })}
+            {(mapMode === "history" || mapMode === "war") && places.filter((p) => mapMode === "history" || p.kind === "battlefield").map((p, i) => { const [x, y] = pos(p.vid); const [dx, dy] = off(p.id, i); return <g key={p.id} onClick={() => setPlaceId(p.id)} style={{ cursor: "pointer" }}><text x={x + dx} y={y + (Math.abs(dy) < 20 ? dy - 28 : dy)} textAnchor="middle" fill={p.kind === "battlefield" ? T.blood : p.kind === "grave" ? "#6d6258" : "#8a5a12"} stroke="#fbf1d8" strokeWidth="3" paintOrder="stroke" fontSize="16">{PK[p.kind] || "●"}</text>{mapMode === "history" && <text x={x + dx + 9} y={y + dy} fill="#2c1a14" stroke="#fbf1d8" strokeWidth="3" strokeLinejoin="round" paintOrder="stroke" fontWeight="700" fontSize="10.5">{p.n.replace(/^The /, "")}</text>}</g>; })}
           </svg>
         </div>
-        <div style={{ color: T.dim, fontSize: 12, marginTop: 6 }}>{(MAP_MODES.find((m) => m[0] === mapMode) || [0, 0, ""])[2]} Press a country for its profile{mapMode === "history" || mapMode === "war" ? ", a marker for its place" : ""}.</div>
+        <div style={{ color: T.dim, fontSize: 12, marginTop: 6 }}>{(MAP_MODES.find((m) => m[0] === mapMode) || [0, 0, ""])[2]} Press a country for its profile{mapMode === "history" || mapMode === "war" ? ", a sign for its place" : ""}.{mapMode === "war" && places.some((p) => p.kind === "battlefield") ? " A red cross is where a battle was fought." : ""}</div>
         {pl && (
           <div style={{ ...glass(G), marginTop: 10 }} className="p-3.5">
             <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{pl.n}</span><span style={{ color: G, fontSize: 12 }} className="font-bold">{((PLACE_STAGES[pl.kind] || [])[pl.stage] || ["Place"])[0]}</span></div>
@@ -404,7 +406,7 @@ export function storyModal(game) {
         </div>
         <div className="grid gap-2 mt-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))" }}>
           {[["Years", st.years], ["Generations", st.gens], ["Wars begun", st.wars], ["Arbiters in the family", st.arbiters], ["Villages destroyed or annexed", st.destroyed], ["Major events", st.big], ["Longest peace", yrsOf(st.peace)], ["Longest war", yrsOf(st.war)], ["Named crises", st.chains]].map(([k2, v2]) => (
-            <div key={k2} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 10, padding: "8px 10px" }}>
+            <div key={k2} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)", padding: "8px 10px" }}>
               <div style={{ fontFamily: SERIF, fontSize: 20, color: v2 && v2 !== "None" ? G : T.dim, lineHeight: 1 }} className="font-bold">{v2}</div>
               <div style={{ color: T.dim, fontSize: 12, marginTop: 3 }}>{k2}</div>
             </div>
@@ -431,7 +433,7 @@ export function hubModal(game) {
     const Bar = ({ v, col }) => <div style={{ height: 4, background: "rgba(0,0,0,.5)", borderRadius: 99 }}><div style={{ width: cl(v) + "%", height: "100%", background: col, borderRadius: 99 }} /></div>;
     const Door = ({ n, sub, on, tone, badge, why }) => (
       <button onClick={(e) => { if (why) return; ripple(e); on(); }} disabled={!!why} data-locked={why ? 1 : undefined} className="sl-card text-left w-full"
-        style={{ opacity: why ? .75 : 1, background: T.panel2, border: "1px solid " + (tone ? tone + "55" : T.line), borderRadius: 10, padding: "10px 12px", marginBottom: 6 }}>
+        style={{ opacity: why ? .75 : 1, background: T.panel2, border: "1px solid " + (tone ? tone + "55" : T.line), borderRadius: "var(--rad, 10px)", padding: "10px 12px", marginBottom: 6 }}>
         <div className="flex justify-between items-baseline gap-2">
           <span style={{ fontFamily: SERIF, fontSize: 14.5, color: tone || T.text }} className="font-bold">{n}</span>
           {badge != null && badge !== 0 && <span style={{ color: T.dim, fontSize: 12 }}>{badge}</span>}
@@ -457,7 +459,7 @@ export function hubModal(game) {
         <div style={{ fontFamily: SERIF, fontSize: 19, lineHeight: 1.15 }} className="font-bold mt-0.5">{n}</div>
         {line && <div style={{ color: T.soft, fontSize: 14, marginTop: 3, lineHeight: 1.45 }}>{line}</div>}
         <div className="grid gap-1.5 mt-2.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))" }}>
-          {stats.map(([a2, b2]) => <div key={a2} style={{ background: "rgba(0,0,0,.25)", borderRadius: 8, padding: "5px 8px" }}><div style={{ fontFamily: SERIF, fontSize: 17, lineHeight: 1, color: b2 ? T.text : T.dim }} className="font-bold">{b2}</div><div style={{ color: T.dim, fontSize: 12, marginTop: 2 }}>{a2}</div></div>)}
+          {stats.map(([a2, b2]) => <div key={a2} style={{ background: "rgba(0,0,0,.25)", borderRadius: "var(--rad, 8px)", padding: "5px 8px" }}><div style={{ fontFamily: SERIF, fontSize: 17, lineHeight: 1, color: b2 ? T.text : T.dim }} className="font-bold">{b2}</div><div style={{ color: T.dim, fontSize: 12, marginTop: 2 }}>{a2}</div></div>)}
         </div>
       </div>
     );
@@ -493,7 +495,7 @@ export function hubModal(game) {
             {!vds.length && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }}>Nobody has sworn anything against your family. Kill somebody famous and that will change.</div>}
             {vds.map((v) => {
               return (
-                <div key={v.fam} style={{ background: T.panel2, border: "1px solid " + T.blood + "44", borderRadius: 10 }} className="p-3 mb-2">
+                <div key={v.fam} style={{ background: T.panel2, border: "1px solid " + T.blood + "44", borderRadius: "var(--rad, 10px)" }} className="p-3 mb-2">
                   <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{cap(v.fam)}</span><span style={{ color: T.dim, fontSize: 12 }}>since {v.since}{v.by !== c.name ? " · started by your " + (relOf(c, v.by) || "family") : ""}{v.divided ? " · divided" : ""}</span></div>
                   <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>Over {v.why}. {v.strikes ? "They have struck " + v.strikes + " time" + (v.strikes === 1 ? "" : "s") + "." : "They have not struck yet."}</div>
                   {whyEl("vd" + v.fam, whyFeud(c, v))}
@@ -526,7 +528,7 @@ export function hubModal(game) {
               const last = chronById(c, ch.last);
               return (
                 <button key={ch.id} onClick={() => goTo({ affair: ch.id })} className="w-full text-left mb-2"
-                  style={{ background: T.panel2, border: "1px solid " + T.line, borderLeft: "3px solid " + G, borderRadius: 8, padding: "8px 10px" }}>
+                  style={{ background: T.panel2, border: "1px solid " + T.line, borderLeft: "3px solid " + G, borderRadius: "var(--rad, 8px)", padding: "8px 10px" }}>
                   <div style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{ch.name}</div>
                   <div style={{ color: T.dim, fontSize: 12 }}>Part {ch.stage + 1} of {(CHAIN_STAGES[ch.kind] || []).length} · since {ch.y}</div>
                   {last && <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>Latest: {last.txt}</div>}
@@ -551,7 +553,7 @@ export function hubModal(game) {
             <div className="flex gap-1.5 overflow-x-auto sl-quick pb-1">
               {recentBig.map((x) => (
                 <button key={x.id} onClick={() => { setEventId(x.id); setModal("event"); }}
-                  style={{ flexShrink: 0, maxWidth: 220, background: T.s0, border: "1px solid " + T.line, borderRadius: 10, padding: "6px 10px", textAlign: "left" }}>
+                  style={{ flexShrink: 0, maxWidth: 220, background: T.s0, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)", padding: "6px 10px", textAlign: "left" }}>
                   <div style={{ color: T.gold, fontSize: 12, fontWeight: 800 }}>{x.y} AH</div>
                   <div style={{ color: T.soft, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.45 }}>{x.txt}</div>
                 </button>
@@ -569,7 +571,7 @@ export function hubModal(game) {
             <p style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mb-2">How people tell something after one, three, five and thirty years.</p>
             {!((c.ag || {}).tales || []).length && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }}>No story has changed by being told again and again yet.</div>}
             {((c.ag || {}).tales || []).slice().reverse().slice(0, 8).map((t) => (
-              <div key={t.id} className="mb-2 sl-tale" style={{ background: T.panel2, border: "1px solid " + (t.stage >= 3 ? T.gold + "66" : T.line), borderRadius: 10, padding: "8px 11px" }}>
+              <div key={t.id} className="mb-2 sl-tale" style={{ background: T.panel2, border: "1px solid " + (t.stage >= 3 ? T.gold + "66" : T.line), borderRadius: "var(--rad, 10px)", padding: "8px 11px" }}>
                 <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{t.stage >= 3 ? t.name : "A story about " + t.subj}</span><span style={{ color: T.dim, fontSize: 12 }} className="font-bold">{["The Record", "Teahouse Talk", "A Hundred, Now", "A Legend", "A Children's Story"][t.stage]}</span></div>
                 {t.lines.map((l, i) => <div key={i} style={{ color: i === t.lines.length - 1 ? T.text : T.dim, fontFamily: SERIF, fontSize: 12, fontStyle: i ? "italic" : "normal" }}><span style={{ fontSize: 12, fontStyle: "normal" }}>{l.y}</span> {l.t} <span style={{ color: T.dim, fontSize: 12, border: "1px solid " + T.line, borderRadius: 3, padding: "0 4px", fontStyle: "normal" }}>{l.s}</span></div>)}
               </div>
@@ -578,7 +580,7 @@ export function hubModal(game) {
             <p style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mb-2">What people who have died did with their lives, and what is said about them now.</p>
             {!Object.keys((c.ag || {}).rep || {}).length && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }}>Nobody yet.</div>}
             {Object.values((c.ag || {}).rep || {}).sort((a, b) => (b.y || 0) - (a.y || 0)).slice(0, 8).map((r) => (
-              <div key={r.name} className="mb-2 sl-rep" style={{ background: T.panel2, border: "1px solid " + (isAncestor(c, r.name) ? G + "66" : T.line), borderRadius: 10, padding: "8px 11px" }}>
+              <div key={r.name} className="mb-2 sl-rep" style={{ background: T.panel2, border: "1px solid " + (isAncestor(c, r.name) ? G + "66" : T.line), borderRadius: "var(--rad, 10px)", padding: "8px 11px" }}>
                 <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{r.name}</span><span style={{ color: T.dim, fontSize: 12 }}>{isAncestor(c, r.name) ? "your " + (relOf(c, r.name) || "family") + " · " : ""}died {r.y}{!r.way && r.phil && r.phil.n !== "No philosophy" ? " · " + r.phil.n : ""}</span></div>
                 <div className="grid gap-2 mt-1" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
                   {r.way ? <><div style={{ gridColumn: "1 / -1", color: T.soft, fontSize: 14, lineHeight: 1.45 }}><b style={{ color: T.text }}>{r.way.n}.</b> {r.way.o}{r.way.why.map((q) => <div key={q.t} style={{ fontSize: 13, marginTop: 3 }}><span style={{ color: T.gold }}>{q.a === undefined ? "In all" : "At " + q.a}</span> {q.t}.</div>)}</div>{(r.says || []).slice(0, 3).map((v) => <div key={v.n}><div style={{ color: T.dim, fontSize: 12.5 }}><b>{v.n}</b>, {v.who.charAt(0).toLowerCase() + v.who.slice(1)}</div><div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>{/^what the/i.test(v.who) ? v.t : "“" + v.t + "”"}</div></div>)}</> : [["What they were", r.actual], ["What people say", r.pub + (r.pub2 ? " " + r.pub2 : "")], ["The official version", r.off], ["What the family says", r.fam]].filter((x) => x[1]).map(([h2, t2]) => <div key={h2}><div style={{ color: T.dim, fontSize: 12.5 }} className="font-bold">{h2}</div><div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>{t2}</div></div>)}
@@ -591,7 +593,7 @@ export function hubModal(game) {
             <H col={T.gold}>Secrets of the Archives</H>
             <p style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mb-2">This is what the villages say officially. Not all of it is true. You can search the archives to find out.</p>
             {secrets.map((sx) => (
-              <div key={sx.id} style={{ background: T.panel2, border: "1px solid " + (sx.found ? T.gold + "88" : T.line), borderRadius: 10 }} className="p-3 mb-2">
+              <div key={sx.id} style={{ background: T.panel2, border: "1px solid " + (sx.found ? T.gold + "88" : T.line), borderRadius: "var(--rad, 10px)" }} className="p-3 mb-2">
                 <div style={{ color: T.dim, fontSize: 12 }} className="font-bold">The Official Story · {sx.y} AH</div>
                 <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>{cap(sx.cover)}.</div>
                 {(sx.threads || []).map((th, i) => <div key={i} style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}> {cap(th.t)}. <span style={{ color: T.dim, fontSize: 12, border: "1px solid " + T.line, borderRadius: 3, padding: "0 4px" }}>{th.src}</span></div>)}
@@ -629,7 +631,7 @@ export function hubModal(game) {
             <H col={G}>Movements</H>
             {!mvs.length && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }}>There are no movements at the moment. They begin when people are unhappy, for example in a war or a famine.</div>}
             {mvs.map((m) => (
-              <div key={m.id} style={{ background: T.panel2, border: "1px solid " + (m.vid === c.village ? G + "88" : T.line), borderRadius: 10 }} className="p-3 mb-2 pg-who"><Mug c={c} n={m.leader} h={{ vid: m.vid }} size={52} /><div>
+              <div key={m.id} style={{ background: T.panel2, border: "1px solid " + (m.vid === c.village ? G + "88" : T.line), borderRadius: "var(--rad, 10px)" }} className="p-3 mb-2 pg-who"><Mug c={c} n={m.leader} h={{ vid: m.vid }} size={52} /><div>
                 <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{m.n}</span><span style={{ color: T.dim, fontSize: 12 }}>{vName2(m.vid)} · since {m.founded}</span></div>
                 <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>{m.goal}. Led by {m.leader}.{m.you ? " You have spoken " + (m.you > 0 ? "for" : "against") + " it." : ""}</div>
                 {whyEl("mv" + m.id, whyMovement(c, m))}
@@ -667,7 +669,7 @@ export function hubModal(game) {
             {prisonersEl()}
             {(c.occupations || []).length > 0 && <H col={T.blood}>Occupations</H>}
             {(c.occupations || []).map((O2) => (
-              <div key={O2.key} style={{ background: T.panel2, border: "1px solid " + (O2.resist >= 50 ? T.blood + "88" : T.line), borderRadius: 10 }} className="p-3 mb-2 sl-post-occ">
+              <div key={O2.key} style={{ background: T.panel2, border: "1px solid " + (O2.resist >= 50 ? T.blood + "88" : T.line), borderRadius: "var(--rad, 10px)" }} className="p-3 mb-2 sl-post-occ">
                 <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{O2.land}</span><span style={{ color: T.dim, fontSize: 12 }}>since {O2.since} · {OCC_MODES[O2.mode].n}</span></div>
                 <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>Held since {O2.war}. Control {O2.control}, resistance {O2.resist}.{O2.resist >= 50 ? " There is an insurgency." : ""}</div>
                 <div className="flex gap-2 flex-wrap mt-1.5">{Object.entries(OCC_MODES).filter(([m2]) => m2 !== O2.mode).map(([m2, M2]) => <button key={m2} onClick={() => occUi(O2.key, m2)} disabled={c.rank < 6} style={{ color: c.rank < 6 ? T.dim : m2 === "withdraw" ? T.good : T.soft, fontSize: 12 }} className="font-semibold">{M2.n}</button>)}</div>
@@ -716,7 +718,7 @@ export function hubModal(game) {
           const tn = civilTension(c, vid, true);
           const kage = c.rank >= 6 && !c.rogue;
           const changed = Object.values(I).reduce((a, x) => a + (x.hist || []).filter((h) => c.year - h.y <= 20).length, 0);
-          const Card = ({ children, tone }) => <div className="mb-2" style={{ background: T.panel2, border: "1px solid " + (tone || T.line), borderRadius: 10, padding: "8px 11px" }}>{children}</div>;
+          const Card = ({ children, tone }) => <div className="mb-2" style={{ background: T.panel2, border: "1px solid " + (tone || T.line), borderRadius: "var(--rad, 10px)", padding: "8px 11px" }}>{children}</div>;
           return (
             <div className="sl-society">
               <Hero k="Village Institutions" n={vName2(vid)} line={"Civil tension " + tn.t + "/100" + (tn.why.length ? ": " + tn.why.slice(0, 2).join("; ") + "." : ". There are no quarrels between them at the moment.")}
@@ -727,7 +729,7 @@ export function hubModal(game) {
                 const x = I[k]; const D = INST12[k];
                 const canOrder = kage || postHeldBy(c, vid, k) === c.name;
                 return (
-                  <div key={k} className="mb-2 sl-inst" style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 10, padding: "8px 11px" }}>
+                  <div key={k} className="mb-2 sl-inst" style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)", padding: "8px 11px" }}>
                     <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{D.n}</span><span style={{ color: T.dim, fontSize: 12 }}>since {x.since}{(x.hist || []).length ? " · changed " + x.hist.length + "×" : ""}</span></div>
                     <div style={{ color: G, fontFamily: SERIF, fontSize: 13, fontStyle: "italic" }}>{"“"}{D.phils[x.p]}.{"”"}</div>
                     {whyEl("inst" + k, instWhy(c, vid, k))}
@@ -891,7 +893,7 @@ export function newsModal(game) {
         {/* lead story */}
         {timesSec !== "rumors" && lead && (
           <div className={"sl-in mb-4" + (lead.kage ? " news-kage" : "")} style={lead.kage
-            ? { border: "1px solid " + T.gold + "77", background: "linear-gradient(160deg," + T.gold + "14, rgba(6,8,14,.6))", borderRadius: 12, padding: 14, marginBottom: 16, boxShadow: "0 0 40px " + T.gold + "1c" }
+            ? { border: "1px solid " + T.gold + "77", background: "linear-gradient(160deg," + T.gold + "14, rgba(6,8,14,.6))", borderRadius: "var(--rad, 12px)", padding: 14, marginBottom: 16, boxShadow: "0 0 40px " + T.gold + "1c" }
             : { borderBottom: "1px solid " + T.line, paddingBottom: 12 }}>
             {lead.kage && <div style={{ color: T.gold, fontSize: 12 }} className="font-bold mb-1.5">◆ The Seat Changes Hands ◆</div>}
             <div style={{ color: lead.kage ? T.gold : (CAT_COL[lead.cat] ? inkOf(CAT_COL[lead.cat]) : accent), fontSize: 12 }} className="font-bold mb-1">{lead.cat}</div>
@@ -1021,7 +1023,7 @@ export function landsModal(game) {
                     {gs.map((g) => <div key={g.id} style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}><b>{g.n}</b> ({g.y}): they believe {(CREEDS[g.creed] || {}).d}. Influence {g.str}.</div>)}
                     {sc.length > 0 && <H col={T.blood}>Old Grudges</H>}
                     {sc.map(([k2, s2]) => { const o = k2.split("|").find((y2) => y2 !== vid2); return <div key={k2} style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>Against <b>{vName2(o)}</b>, {Math.round(s2.n)} of 100{s2.gen ? ", after " + s2.gen + " generation" + (s2.gen === 1 ? "" : "s") : ""}. It comes from {s2.why.slice(-3).map((w) => w.t.replace(/^(The|A|An)\b/, (q) => q.toLowerCase()) + " (" + w.y + ")").join(", and ")}.</div>; })}
-                    {!eraOf(c).hideVillages && <button type="button" onClick={() => setModal("friction")} style={{ color: G, fontSize: 14, marginTop: 4 }} className="font-semibold">See who is angry with whom, and what can lead to a war</button>}
+                    {!eraOf(c).hideVillages && <button type="button" onClick={() => setModal("friction")} style={{ color: G, fontSize: 14, marginTop: 4 }} className="font-semibold">See which villages are angry with each other, and what can lead to a war</button>}
                     {cw.length > 0 && <H col={T.blood}>Civil Wars</H>}
                     {cw.map((x2) => <div key={x2.id} style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}><b>{x2.n}</b> ({x2.y}{x2.done ? "–" + x2.done : ", still going"}): {x2.a} against {x2.b}{x2.done ? ". " + (x2.win === "draw" ? "It ended in a settlement." : cap(x2.win === "a" ? x2.a : x2.b) + " won.") : "."}</div>)}
                   </div>
@@ -1056,7 +1058,7 @@ export function landsModal(game) {
               const foes = atWarWith(c, v.id);
               const pcol = Ld.prosper >= 60 ? T.good : Ld.prosper >= 35 ? G : T.blood;
               return (
-                <div key={v.id} style={{ background: T.panel2, border: "1px solid " + (v.id === c.village ? G + "88" : T.line), borderRadius: 10 }} className="p-3 mb-2">
+                <div key={v.id} style={{ background: T.panel2, border: "1px solid " + (v.id === c.village ? G + "88" : T.line), borderRadius: "var(--rad, 10px)" }} className="p-3 mb-2">
                   <div className="flex justify-between items-baseline gap-2 flex-wrap">
                     <button onClick={() => setLandPick(v.id)} style={{ fontFamily: SERIF, fontSize: 14.5, textAlign: "left" }} className="font-bold">{v.land}{v.id === c.village ? " · home" : ""} <span style={{ color: G, fontSize: 12 }}>{"\u203a"}</span></button>
                     <span style={{ color: T.dim, fontSize: 12 }}>{(Ld.pop * 1000).toLocaleString()} people {"·"} prices {Ld.price}{Ld.price > 110 ? " ↑" : Ld.price < 98 ? " ↓" : ""}</span>
@@ -1122,7 +1124,7 @@ export function chronicleModal(game) {
     const relWord = (r) => (r >= 75 ? "close" : r >= 55 ? "warm" : r >= 35 ? "cool" : "estranged");
     const H = ({ children, col }) => <Lbl c={col}>{children}</Lbl>;
     const Rec = ({ a, live }) => (
-      <div style={{ background: T.panel2, border: "1px solid " + (a.impact === "Legendary" ? GOLD : T.line), borderLeft: "3px solid " + (a.impact === "Legendary" || a.impact === "Major" ? GOLD : T.line), borderRadius: 10 }} className="p-3 mb-2">
+      <div style={{ background: T.panel2, border: "1px solid " + (a.impact === "Legendary" ? GOLD : T.line), borderLeft: "3px solid " + (a.impact === "Legendary" || a.impact === "Major" ? GOLD : T.line), borderRadius: "var(--rad, 10px)" }} className="p-3 mb-2">
         <div className="flex justify-between items-baseline gap-2">
           <span style={{ fontFamily: SERIF, fontSize: 15.5 }} className="font-bold">{a.name}{live ? "" : ", a historical record"}</span>
           <span style={{ color: GOLD, fontSize: 12, whiteSpace: "nowrap" }} className="font-bold">{a.impact}</span>
@@ -1187,7 +1189,7 @@ export function chronicleModal(game) {
                 <div key={x.id}>
                   {era !== prevEra && <H col={GOLD}>{((ERAS.find((e) => e.id === era) || {}).n || "")}</H>}
                   <button onClick={() => setChronOpen(open ? null : x.id)} className="w-full text-left mb-1.5"
-                    style={{ background: open ? T.panel2 : "transparent", border: "1px solid " + (open ? GOLD + "66" : "transparent"), borderLeft: "3px solid " + (catCol[x.cat] || T.line), borderRadius: 8, padding: "6px 10px" }}>
+                    style={{ background: open ? T.panel2 : "transparent", border: "1px solid " + (open ? GOLD + "66" : "transparent"), borderLeft: "3px solid " + (catCol[x.cat] || T.line), borderRadius: "var(--rad, 8px)", padding: "6px 10px" }}>
                     <div className="flex gap-2 items-baseline">
                       <span style={{ color: T.dim, fontSize: 12, minWidth: 54, fontVariantNumeric: "tabular-nums" }}>{x.y} AH</span>
                       <span style={{ color: x.big ? T.text : T.soft, fontSize: 14, flex: 1, lineHeight: 1.45 }}>{x.txt}</span>
@@ -1251,7 +1253,7 @@ export function chronicleModal(game) {
                 </div>
               );
             })}
-            {shown.length > list.length && <button onClick={() => setChronLimit((n) => n + 150)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft, borderRadius: 8 }} className="px-3 py-1.5 text-xs font-bold mt-2">Earlier ({shown.length - list.length} more)</button>}
+            {shown.length > list.length && <button onClick={() => setChronLimit((n) => n + 150)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft, borderRadius: "var(--rad, 8px)" }} className="px-3 py-1.5 text-xs font-bold mt-2">Earlier ({shown.length - list.length} more)</button>}
           </>
         )}
 
@@ -1262,6 +1264,7 @@ export function chronicleModal(game) {
           const studs = (c.formerStudents || []).concat(c.lineStudents || []);
           return (
             <>
+              <FamilyTree game={game} />
               {(() => {
                 const fh = familyHistory(c);
                 return (
@@ -1269,7 +1272,7 @@ export function chronicleModal(game) {
                     <H col={GOLD}>Family History</H>
                     <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(118px, 1fr))" }}>
                       {[["Years in the record", fh.years], ["Lives", fh.gens], ["Kage", fh.kage], ["Missing-nin", fh.missing], ["Famous members", fh.famous], ["Precedents set", fh.precedents], ["Marriages", fh.marriages], ["Feuds unresolved", fh.feudsOpen], ["Feuds ended", fh.feudsEnded], ["Recorded events", fh.events]].map(([k2, v2]) => (
-                        <div key={k2} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 10, padding: "8px 10px" }}>
+                        <div key={k2} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)", padding: "8px 10px" }}>
                           <div style={{ fontFamily: SERIF, fontSize: 20, color: v2 ? GOLD : T.dim, lineHeight: 1 }} className="font-bold">{v2}</div>
                           <div style={{ color: T.dim, fontSize: 12, marginTop: 3 }}>{k2}</div>
                         </div>
@@ -1283,7 +1286,7 @@ export function chronicleModal(game) {
               <H col={GOLD}>Family Reputation</H>
               {!fam.length && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }}>Nobody in your family has done anything yet that is remembered.</div>}
               {fam.map((f) => (
-                <div key={f.tag} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 10 }} className="p-2.5 mb-1.5">
+                <div key={f.tag} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)" }} className="p-2.5 mb-1.5">
                   <div className="flex justify-between gap-2"><span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{(FAMILY_TAGS[f.tag] || { n: f.tag }).n}</span><span style={{ color: T.dim, fontSize: 12 }}>from your {f.rel}, {f.who}</span></div>
                   <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>{(FAMILY_TAGS[f.tag] || { d: "" }).d}</div>
                 </div>
@@ -1306,7 +1309,7 @@ export function chronicleModal(game) {
                 const last = (st.path || []).slice(-1)[0];
                 const status = st.dead ? "dead" : st.rogue ? "missing-nin" : st.rank || "Chunin";
                 return (
-                  <div key={i} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 10 }} className="p-2.5 mb-1.5">
+                  <div key={i} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)" }} className="p-2.5 mb-1.5">
                     <div className="flex justify-between gap-2 items-baseline">
                       <span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{st.name}</span>
                       <span style={{ color: st.dead ? T.dim : st.rogue ? T.blood : T.soft, fontSize: 12 }}>{status}{st.rel != null && !st.dead ? " · " + relWord(st.rel) : ""}</span>
@@ -1345,7 +1348,7 @@ export function historiesModal(game) {
         <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">
           What has happened in the world before you were born, and since then. {AH(c.year)}, and you are {c.age}.
         </p>
-        <button onClick={() => setModal("chronicle")} style={{ background: T.gold, color: onGold(), borderRadius: 8 }} className="px-3 py-1.5 text-xs font-bold mb-3">Open the Shinobi Chronicle</button>
+        <button onClick={() => setModal("chronicle")} style={{ background: T.gold, color: onGold(), borderRadius: "var(--rad, 8px)" }} className="px-3 py-1.5 text-xs font-bold mb-3">Open the Shinobi Chronicle</button>
         <div className="flex gap-1.5 mb-3 overflow-x-auto sl-quick">
           {TABS.map(([k, n2]) => (
             <button key={k} onClick={(e) => { ripple(e); setHistTab(k); }}
@@ -1489,7 +1492,7 @@ export function reanimModal(game) {
         <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">
           You bring back somebody who is dead, by sacrificing a living person. You can bring back as many as you like, but each of them costs you chakra on every turn of a fight. If you do not have enough, none of them can move.
         </p>
-        <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 8 }} className="p-3 mb-3 text-xs">
+        <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 8px)" }} className="p-3 mb-3 text-xs">
           <div className="flex justify-between"><span style={{ color: T.dim }}>Souls bound</span><b>{c.reanimated.length}</b></div>
           <div className="flex justify-between mt-1"><span style={{ color: T.dim }}>Upkeep per turn</span><b style={{ color: reanimUpkeep(c) > maxCK(c) / 4 ? T.bad : T.ck }}>{reanimUpkeep(c)} chakra</b></div>
           <div className="flex justify-between mt-1"><span style={{ color: T.dim }}>Your chakra pool</span><b style={{ color: T.ck }}>{maxCK(c)}</b></div>

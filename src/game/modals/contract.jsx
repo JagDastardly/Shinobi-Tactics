@@ -8,12 +8,14 @@ import { WAYS } from "../data/teaching.js";
 import { ON } from "../ui/art.jsx";
 import { faceFor, lookOfLife } from "../ui/figures.js";
 import { roadUrl } from "../ui/lands.js";
+import { builtOf } from "../core/building.js";
 import { shave } from "../data/looks.js";
 import { Figure } from "../ui/look.jsx";
 import { Modal } from "../ui/pieces.jsx";
 import { F } from "../systems/arcs.js";
 
 export function contractModal(game) { const c = game.c; if (!c || c.alive === false || game.bt) return null; return c.contractRun ? <Journey game={game} /> : game.modal === "contract" ? <Offer game={game} /> : null; }
+const in1 = (t) => String(t || "").replace(/^The (?=[a-z])/, "the "); /* the name of a place in the middle of a sentence */
 const HEAD = { fontFamily: SERIF, fontSize: 19, fontWeight: 700, get color() { return T.text; }, margin: "14px 0 4px" };
 const TEXT = { fontFamily: SERIF, fontSize: 15.5, lineHeight: 1.55, get color() { return T.text; }, margin: "0 0 10px" }; /* the theme can change while the game is open, so a color is never read once and kept */
 const studentLook = (c, s) => ({ ...shave(faceFor(c, { name: s.name, gender: s.g, age: s.age, grad: true }), { gender: s.g, age: Math.min(15, s.age) }), beard: "none", kid: s.age < 14 ? 1 : 0 });
@@ -25,7 +27,7 @@ function Offer({ game }) {
   return <Modal wide title={"THE JOURNEY OF " + t.n.toUpperCase()} accent={accent} onClose={() => setModal(null)}>
     <p style={TEXT}>{t.n} is {t.who}, {t.age} years old. {t.d} {t.foe}</p>
     {o.sides.map((s) => <p key={s} style={{ ...TEXT, borderLeft: "3px solid " + T.gold, paddingLeft: 11 }}>{o.sides.length > 1 ? (s === "guard" ? "About defending: " : "About attacking: ") : ""}{reasonFor(c, t, s)}</p>)}
-    <p style={{ ...TEXT, color: T.soft }}>You lead three Genin on the road from {t.from} to {t.to}. It takes four days. Every evening you choose a plan for the next day and a student who leads it, and an attack can be fought by you or by your people. {(c.students || []).filter((s) => s.alive).length >= 3 ? "Your own students come with you." : (c.students || []).some((s) => s.alive) ? "Your own students come with you, and the village lends you others." : "You have no students of your own, so the village lends you three."}</p>
+    <p style={{ ...TEXT, color: T.soft }}>You lead three Genin on the road from {in1(t.from)} to {in1(t.to)}. It takes four days. Every evening you choose a plan for the next day and a student who leads it, and an attack can be fought by you or by your people. {(c.students || []).filter((s) => s.alive).length >= 3 ? "Your own students come with you." : (c.students || []).some((s) => s.alive) ? "Your own students come with you, and the village lends you others." : "You have no students of your own, so the village lends you three."}</p>
     <div className="ct-ops">{o.sides.map((s) => <button key={s} type="button" data-side={s} disabled={no} onClick={() => { commit((x, L) => { if (take(x, L, s)) spend(x); }); setModal(null); }} style={{ borderColor: accent, background: T.panel, color: T.text }}><b style={{ fontFamily: SERIF }}>{s === "guard" ? "Bring " + t.n + " to " + t.to : "Stop " + t.n}</b><span style={{ color: T.soft }}>{s === "guard" ? "You are the defenders. " + t.n + " has to arrive alive." : "You are the attackers. You decide at the end what happens to " + t.n + "."}</span></button>)}</div>
     {no && <p style={{ color: T.gold }}>You have no action left this year.</p>}
     {o.sides.length > 1 ? <p style={{ color: T.dim, fontSize: 13.5 }}>Both sides have asked your village. It takes only one of the two contracts.</p> : null}
@@ -37,8 +39,9 @@ function Offer({ game }) {
 function Road({ c, M, t }) {
   const planning = !M.over && !M.meet && !M.event, at = placeAt(M, Math.min(DAYS - 1, M.over ? DAYS - 1 : M.day));
   const people = [lookOfLife(c)].concat(M.side === "guard" && M.alive ? [targetLook(c, t)] : [], M.squad.map((s) => studentLook(c, s)));
-  return <><div className="ct-road" style={{ backgroundImage: "url(" + roadUrl(at.id, (M.lands || [])[Math.min(DAYS - 1, M.day)] || c.village, planning && !M.event) + ")" }} role="img" aria-label={at.n + (planning ? " in the evening" : "") + ". You and your three students" + (M.side === "guard" && M.alive ? ", with " + t.n : "")}>{people.map((l, i) => <Figure key={i} look={l} w={104} h={150} left={i % 2 === 1} still />)}</div>
-    <ol className="ct-days" style={{ padding: 0 }}>{M.places.map((p, i) => { const E = M.log[i]; return <li key={p} data-on={i === M.day && !M.over ? 1 : 0} style={{ borderColor: E ? (E.good ? T.good : T.bad) : i === M.day && !M.over ? T.gold : T.line, color: i === M.day && !M.over ? T.text : T.dim }}><span aria-hidden style={{ backgroundImage: "url(" + roadUrl(p, (M.lands || [])[i] || c.village) + ")" }} />Day {i + 1}<br />{placeAt(M, i).n}<i style={{ display: "block", fontStyle: "normal", color: T.dim }}>{landNow(M, i)}</i></li>; })}</ol></>;
+  const landAt = (i) => (M.lands || [])[Math.min(DAYS - 1, i)] || c.village; /* and the years show on the road as well */
+  return <><div className="ct-road" style={{ backgroundImage: "url(" + roadUrl(at.id, landAt(M.day), planning && !M.event, builtOf(c, landAt(M.day))) + ")" }} role="img" aria-label={at.n + (planning ? " in the evening" : "") + ". You and your three students" + (M.side === "guard" && M.alive ? ", with " + t.n : "")}>{people.map((l, i) => <Figure key={i} look={l} w={104} h={150} left={i % 2 === 1} still />)}</div>
+    <ol className="ct-days" style={{ padding: 0 }}>{M.places.map((p, i) => { const E = M.log[i]; return <li key={p} data-on={i === M.day && !M.over ? 1 : 0} style={{ borderColor: E ? (E.good ? T.good : T.bad) : i === M.day && !M.over ? T.gold : T.line, color: i === M.day && !M.over ? T.text : T.dim }}><span aria-hidden style={{ backgroundImage: "url(" + roadUrl(p, landAt(i), false, builtOf(c, landAt(i))) + ")" }} />Day {i + 1}<br />{placeAt(M, i).n}<i style={{ display: "block", fontStyle: "normal", color: T.dim }}>{landNow(M, i)}</i></li>; })}</ol></>;
 }
 /* the journey can be put aside to look something up. A line at the bottom brings it back */
 function Journey({ game }) {

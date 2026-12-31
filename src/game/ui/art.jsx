@@ -2,6 +2,7 @@
 import "../clans/founding.js"; /* load order: keep this line first */
 import { ERA_SKY } from "./eras.js";
 import { carvedOf } from "./mountain.js";
+import { cityOn } from "../core/building.js";
 import { PlacePicture, TownPicture } from "./places.jsx";
 import { builtOf } from "../core/building.js";
 import React from "react";
@@ -17,7 +18,7 @@ export const card = {
   get background() { return T.panel; },
   get border() { return "1px solid " + T.line; },
   get color() { return T.text; },
-  borderRadius: 10,
+  borderRadius: "var(--rad, 10px)",
 };
 
 /* text that sits ON an accent color — dark ink on light themes, near-black on dark ones */
@@ -25,23 +26,25 @@ export const ON = () => (THEME.light ? "#f6f0e0" : "#08090d");
 
 /* glass: layered translucent panel material used across the play screen */
 export const glass = (key) => {
+  /* the new front: a flat card with a rule around it. Nothing on a page throws a shadow */
+  if (THEME.own) return { background: T.panel, border: "1px solid " + T.line, borderRadius: "var(--rad, 12px)" };
   if (THEME.light) {
     /* ink on paper: opaque card, warm border, soft drop — no white-on-white wash */
     return {
       background: "linear-gradient(158deg, " + T.ink + " 0%, " + T.panel + " 100%)",
       border: "1px solid " + T.line,
       boxShadow: "0 1px 0 rgba(255,255,255,.6) inset, 0 6px 18px " + T.shadow + (key ? ", 0 0 26px " + key + "22" : ""),
-      borderRadius: 14,
+      borderRadius: "var(--rad, 14px)",
     };
   }
   if (THEME.flat) {
-    return { background: T.panel, border: "1px solid " + T.line, borderRadius: 12 };
+    return { background: T.panel, border: "1px solid " + T.line, borderRadius: "var(--rad, 12px)" };
   }
   return {
     background: "linear-gradient(158deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,.018) 30%, rgba(0,0,0,.30) 100%)",
     border: "1px solid rgba(255,255,255,.09)",
     boxShadow: "inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.45)" + (key ? ", 0 0 44px " + key + "18" : ""),
-    borderRadius: 16,
+    borderRadius: "var(--rad, 16px)",
     backdropFilter: "blur(10px)",
   };
 };
@@ -76,7 +79,7 @@ export const ICONS = {
 };
 
 /* ---------- the six ages: cut in ui/eras.js ---------- */
-export function EraArt({ era, height = 190, dim }) { return <div style={{ height, width: "100%", opacity: dim ? 0.5 : 1 }}><PlacePicture place={"era-" + (ERA_SKY["era-" + era] ? era : "naruto")} /></div>; }
+export function EraArt({ era: e0, height = 190, dim }) { const era = e0 === "boruto" && !cityOn() ? "naruto" : e0; return <div style={{ height, width: "100%", opacity: dim ? 0.5 : 1 }}><PlacePicture place={"era-" + (ERA_SKY["era-" + era] ? era : "naruto")} /></div>; }
 
 /* ---------- village marks: the same shapes as on the headbands in the pictures, see data/marks.js ---------- */
 export function Mark({ band, color }) { const M = MARKS[band]; return M ? <g fill="none" stroke={color} strokeWidth={M.w} strokeLinecap="round" strokeLinejoin="round">{(M.l || []).map((l, i) => <path key={i} d={markPath(l)} />)}{(M.f || []).map((l, i) => <path key={"f" + i} d={markPath(l) + "Z"} fill={color} stroke="none" />)}</g> : null; }

@@ -58,7 +58,7 @@ const { open } = require('./lib/harness.cjs');
   sv = await save(); const sr0 = sv.c.sensei.rel; const a2 = sv.c.actions;
   const visit = await btnIn('.rd-person[data-who="sensei"]', '^Visit \\(');
   await wait(300); sv = await save();
-  T('R10 visiting your sensei costs the year an action, says the risk in words, and moves them', !!visit && /unlikely to be seen|they may notice you|they are watching the road/.test(visit) && sv.c.sensei.rel > sr0 && sv.c.actions === a2 - 1 && /Seen this year/.test(await txt('.rd-person[data-who="sensei"]')), { visit, sr0, rel: sv.c.sensei.rel });
+  T('R10 visiting your sensei costs the year an action, says the risk in words, and moves them', sv.c.sensei.alive === false ? !visit && !(await txt('.rd-person[data-who="sensei"]')) /* a sensei can die in the year that has just passed */ : !!visit && /unlikely to be seen|they may notice you|they are watching the road/.test(visit) && sv.c.sensei.rel > sr0 && sv.c.actions === a2 - 1 && /Seen this year/.test(await txt('.rd-person[data-who="sensei"]')), { visit, sr0, rel: sv.c.sensei.rel, alive: sv.c.sensei.alive, a2, a: sv.c.actions });
 
   /* ---------- the way back ---------- */
   await inject("const c=s.c; " + calm + " c.actions=4; c.ryo=400000;");

@@ -67,15 +67,11 @@ export function council(game, kind, arg) {
   setModal(null);
 }
 
-export function leaveAnbu(game, reason) {
-  const { leaveAnbu, commit, setModal } = game;
+export function leaveAnbu(game) {
+  const { commit, setModal } = game;
   commit((c, L) => {
-    if (!c.anbu) return;
-    const code = c.anbu.code;
-    addTitle(c, TT(c, "anbuName") + " (retired)");
-    c.anbu = null;
-    if (reason === "kage") P(L, "You left the ANBU on the day you became Kage. Your ANBU name, " + code + ", will not be used again, because nobody can give those orders and answer for them at the same time.", "e");
-    else { c.standing = cl(c.standing - 3); P(L, "You left the ANBU and gave back your mask. Your ANBU name was " + code + ". You may not tell anybody what you did in those years.", "n"); }
+    if (!c.anbu) return; const code = c.anbu.code, lead = c.anbu.captain || c.anbu.commander, out = ask("quit", c, "anbu", "given");
+    c.standing = cl(c.standing - 3); P(L, "You left the ANBU and gave back your mask. Your ANBU name was " + code + "." + (lead && out && out.who ? " " + out.who : "") + " You may not tell anybody what you did in those years.", "n");
     newsItem(c, "Somebody has left " + TT(c, "anbuName") + ". The name is secret.", "THE VILLAGES");
   });
   setModal(null);
@@ -308,15 +304,15 @@ export function promote(game, target) {
       }
       if (power(c) < 52) { P(L, "You applied, but the others have been doing this for ten years, and you are not as good as they are yet.", "b"); return; }
       if (roll(joninOdds(c))) {
-        c.joninVacancy = false; c.rank = 4; c.rankName = rankLabel(c, 4); P(L, TT(c, "joninPass"), "e");
+        c.joninVacancy = false; c.rank = 4; c.rankName = rankLabel(c, 4); P(L, TT(c, "joninPass"), "e"); ask("vestNow", c, 4);
         newsItem(c, c.name + " is a Jonin of " + vName2(c.village) + " now.", "THE VILLAGES", true); } else P(L, pick([
       "You were turned down. There was one free place, and somebody else got it.",
       cap(TT(c, "council")) + " read your file and turned you down. The place went to somebody with ten more years of experience.",
       "You were turned down. They want to see another year of missions first.",
     ]), "b"); }
     if (target === 5) {
-    if (roll(cl(20 + (power(c) - 68) * 2.5 + c.standing * 0.25, 3, 88))) {
-      c.rank = 5; c.rankName = rankLabel(c, 5); addTitle(c, c.rankName);
+    if (roll(ask("headOdds", c))) {
+      ask("headChanged", c); c.rank = 5; c.rankName = rankLabel(c, 5); addTitle(c, c.rankName);
       P(L, eraOf(c).hideVillages ? "You command the war bands of the clan now. No captain does anything without telling you." : "You were made " + c.rankName + ". Every Jonin in the village takes orders from you now, and you have a place at the Kage's table.", "e");
       newsItem(c, c.name + " is " + c.rankName + (eraOf(c).hideVillages ? " of the " + c.clan : " of " + vName2(c.village)) + " now.", "THE VILLAGES");
     } else P(L, "The Kage's office chose somebody else for " + rankLabel(c, 5) + " this year.", "b");
@@ -347,14 +343,13 @@ export function promote(game, target) {
           P(L, "The elders have chosen you. You are the " + kt + " of the " + c.clan + " now.", "e");
           newsItem(c, c.name + " has been named " + kt + " of the " + c.clan + " clan.", "THE COURTS", true);
         } else {
-          const kt = eraOf(c).kage || V.kage;
+          ask("room", c, L, "kage"); const kt = eraOf(c).kage || V.kage;
           const ln = c.line[c.village] || (c.line[c.village] = buildLine(c, c.village));
           const before = ln.current && ln.current.name;
           const beforeId = ln.current && ln.current.id;
           ln.past.push({ ...ln.current, to: c.year - 1 });
           ln.current = { id: null, name: c.name, from: c.year, term: 999, player: true };
           c.rank = 6; c.rankName = kageOrdinal(ln) + " " + kageWordFor(c, c.village); c.standing = 100;
-          if (c.anbu) { const cd = c.anbu.code; addTitle(c, TT(c, "anbuName") + " (retired)"); c.anbu = null; P(L, "You left the ANBU in the same week. Your ANBU name, " + cd + ", will not be used again. Nobody can hold the seat and wear the mask.", "n"); }
           addTitle(c, c.rankName);
           initVillage(c, V.name, kageWordFor(c, c.village)); c.vil.gen = ln.past.length + 1;
           c.kages[c.village] = { named: null, name: c.name, title: c.rankName };
@@ -384,7 +379,6 @@ export function foundVillage(game) {
     const title = "First " + kageWord;
     c.founded = { name: nm, land, title, kageWord, y: c.year, clans: c.coalition.slice(), ...(life ? { like: life } : {}), ...(spot ? { spot } : {}), ...(built ? { built } : {}), sign: SIGNS[c.camp.sign] ? c.camp.sign : "sun" }; c.camp = null; if (life) moveHome(c, life); c.rank = 6; c.rankName = title; c.standing = 100; c.rogue = false; c.bingo = null;
     stageInvestiture(c, { title, seat: nm, how: "founded", line: "The village was founded this year." });
-    if (c.anbu) { const cd2 = c.anbu.code; addTitle(c, TT(c, "anbuName") + " (retired)"); c.anbu = null; P(L, "You left the ANBU before the village was founded. Your ANBU name was " + cd2 + ". The founder of a village cannot be in the ANBU.", "n"); }
     initVillage(c, nm, kageWord);
     addTitle(c, title, "Village Founder");
     P(L, "You have founded a village in " + land + ", together with the " + c.coalition.join(", the ") + ". The first children have begun at its Academy.", "e");

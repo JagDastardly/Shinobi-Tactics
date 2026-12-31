@@ -2,6 +2,7 @@
      part|stage and place|time|things behind|who stands where|things in front
    who: me, a, b (your team), chief (the examiner), rival, rival2, hurt, client, child, old, hunter (a hunter-nin of the host), guard.
    A number after the place in the row is how tall somebody is, "<" turns them to the left. ui/sceneMaker.js draws it in the colors of the country */
+import { withFeel } from "./sceneFeel.js";
 const LINES = `
 Community:Three Rooms, One Result|hall|day|wallp 355 300 1,wallp 645 300 1|a 215,me 500,b 785|desk 215 390 95,desk 500 390 95,desk 785 390 95
 Community:The Rope|land gorge|day||a 120,me 215,b 310,rival 760 190 <,rival2 850 190 <|line 240 270 60 740 300
@@ -40,4 +41,4 @@ Faith:The Shrine|land shrine|evening||me 400,old 720 240 <|candle 560 385 50,bel
 Faith:The Pilgrims|land wild|night||old 200 230,child 290 160,client 390 230,me 640,a 740,b 840|light 235 300 9,light 320 330 7,light 425 290 9
 Faith:The Oath|arena|evening|candle 440 300 60,candle 560 300 60|me 340 270,rival 660 270 <,chief 500 220|
 `;
-export const EXAM_SCENES = Object.fromEntries(LINES.trim().split("\n").map((l) => { const [id, st, time, back, who, front] = l.split("|"), [stage, place] = st.split(" "); return [id, { stage, place, time, back, front, who: who.split(",").map((q) => { const f = q.trim().split(" "), left = f.includes("<"), n = f.filter((x) => x !== "<"); return { id: n[0], x: +n[1], tall: +n[2] || 250, y: +n[3] || 0, left }; }) }]; }));
+export const EXAM_SCENES = withFeel(Object.fromEntries(LINES.trim().split("\n").map((l) => { const [id, st, time, back, who, front] = l.split("|"), [stage, place] = st.split(" "); return [id, { stage, place, time, back, front, who: who.split(",").map((q) => { const f = q.trim().split(" "), left = f.includes("<"), n = f.filter((x) => x !== "<"); return { id: n[0], x: +n[1], tall: +n[2] || 250, y: +n[3] || 0, left }; }) }]; })));

@@ -1,0 +1,26 @@
+/* Who loves whom, and how old they are, in whole lives without a browser:
+     nobody marries before eighteen, no adult is together with somebody who is not one, and people of the same age are never more than two years apart before that.
+   It holds for everybody the game writes down: ties, weddings in a list, whoever you are with, and what is told about the years before you were born */
+const { load, person, runner, fails } = require('./lib/years.cjs');
+let pass = 0, fail = 0; const T = (n, ok, x) => { if (ok) pass += 1; else fail += 1; console.log(n + ': ' + (ok ? 'PASS' : 'FAIL') + ' ' + JSON.stringify(x === undefined ? '' : x).slice(0, 1100)); };
+(async () => {
+  const g = await load('export { everybody } from "./systems/people.js"; export { migrate } from "./core/migrate.js";'), seen = new Set(), odd = [], n = { wed: 0, love: 0, ex: 0, crush: 0, kids: 0 }; let i = 0;
+  const born = (c, A, name) => { if (name === c.name) return c.birthYear; const p = ((c.web || {}).p || {})[name] || (A[name] || {}).p; if (p && typeof p.b === 'number') return p.b; if (p && typeof p.by === 'number') return p.by; const x = A[name]; return x && typeof x.age === 'number' ? c.year - x.age : p && typeof p.age === 'number' ? c.year - p.age : null; };
+  const pair = (c, A, a, b, k, y, why) => { const p = born(c, A, a), q = born(c, A, b); if (p === null || q === null) return; const s = y - p, t = y - q, lo = Math.min(s, t), hi = Math.max(s, t); n[k] = (n[k] || 0) + 1; if (k === 'wed' ? lo < 18 : hi >= 18 ? lo < 18 : hi - lo > 2) odd.push([k, a, s, b, t, y, why]); };
+  for (const [era, year, village, clan, age] of [['warring', 868, 'konoha', 'Senju', 4], ['warring', 872, 'kiri', 'Kaguya', 14], ['founding', 905, 'konoha', 'Nara', 4], ['sannin', 940, 'suna', 'Civilian-born', 6], ['third', 962, 'iwa', 'Civilian-born', 4], ['naruto', 972, 'konoha', 'Hyuga', 4], ['naruto', 975, 'kumo', 'Yotsuki', 12], ['naruto', 984, 'kiri', 'Hozuki', 5], ['naruto', 986, 'konoha', 'Civilian-born', 4], ['boruto', 1003, 'konoha', 'Uchiha', 8], ['boruto', 1008, 'yuki', 'Yuki', 4], ['naruto', 978, 'ame', 'Civilian-born', 15]]) {
+    const c = person(g, { era, year, village, age, rank: 0, i: i++ }); Object.assign(c, { clan, rank: 0, rankName: 'Child' }); const r = runner(g, c, true);
+    for (let k = 0; k < 34 && c.alive !== false; k++) {
+      [[12, 2, 'Genin'], [16, 3, 'Chunin'], [24, 4, 'Jonin']].forEach(([a, m, w]) => { if (c.age >= a && c.rank < m) { c.rank = m; c.rankName = w; } }); c.health = 100; c.scenes = []; c.dilemma = null; r.year(); if (k % 4 && k < 33) continue;
+      const A = g.everybody(c); (c.web ? c.web.t : []).forEach((t) => { if (!['wed', 'love', 'ex', 'crush'].includes(t.k)) return; const id = i + ':' + t.id + t.k + t.y; if (seen.has(id)) return; seen.add(id); pair(c, A, t.a, t.b, t.k, t.y, t.why); });
+      Object.values(A).forEach((x) => { const w = x.p && x.p.wed, id = i + ':' + x.n + w; if (!w || typeof w !== 'string' || seen.has(id)) return; seen.add(id); const b = born(c, A, x.n); if (b !== null && c.year - b < 18) odd.push(['married', x.n, c.year - b, w, null, c.year]); if (A[w]) pair(c, A, x.n, w, 'wed', c.year, 'a list'); });
+      const P = c.parents || {}; [P.m, P.f].forEach((q) => { if (!q || typeof q.b !== 'number') return; [c.birthYear].concat([c.sibling].concat(c.sibs || []).filter((s) => s && typeof s.by === 'number' && !s.half && !s.taken).map((s) => s.by)).forEach((y) => { n.kids += 1; if (y - q.b < 18) odd.push(['a child', q.name, y - q.b, null, null, y]); }); });
+    }
+  }
+  T('T1 nobody marries before eighteen, and nobody grown is together with somebody who is not', !odd.length && n.wed > 30 && n.love + n.ex > 12, [n, odd.length, odd.slice(0, 6)]);
+  { /* a life from 23.0 in which it had happened */
+    const c = person(g, { era: 'naruto', year: 990, village: 'konoha', age: 30, i: 1 }), P = (name, b, x) => { c.web.p[name] = { name, g: 'f', gender: 'f', b, vid: 'konoha', clan: null, temper: 'patient', rank: 3, alive: true, lvl: 30, st: '', rel: 20, ...(x || {}) }; }; const r = runner(g, c); r.year(); c.web = c.web || { p: {}, t: [], s: [], k: {}, g: [], had: {}, id: 0 };
+    P('Ena Test', 950); P('Oki Test', 948); P('Uta Test', 972); P('Emi Test', 960); P('Kei Test', 974, { wed: 'Uta Test' }); P('Rio Test', 951); const t = (id, a, b, k, y) => { c.web.t.push({ id, a, b, k, y, why: 'x', h: 0 }); }; t('q1', 'Ena Test', 'Oki Test', 'wed', 965); t('q2', 'Uta Test', 'Emi Test', 'love', 987); t('q3', 'Ena Test', 'Rio Test', 'love', 966); t('q4', 'Oki Test', 'Rio Test', 'wed', 975); c.sv = 14;
+    const s = g.migrate(JSON.parse(JSON.stringify({ v: 1, c, log: [] }))), of = (id) => s.c.web.t.find((x) => x.id === id) || {}; T('T3 what 23.0 had written down wrongly is put right when the life is opened again, and nothing else changes', of('q1').k === 'wed' && of('q1').y === 970 && of('q2').k === 'friend' && of('q3').k === 'love' && of('q3').y === 966 && of('q4').y === 975 && !s.c.web.p['Kei Test'].wed, ['q1', 'q2', 'q3', 'q4'].map(of).concat(s.c.web.p['Kei Test'].wed)); }
+  T('T2 nothing failed quietly', !fails.length, fails.slice(0, 3));
+  console.log('SUMMARY pass=' + pass + ' fail=' + fail); process.exit(fail ? 1 : 0);
+})().catch((e) => { console.log('T0 ran: FAIL ' + e.stack.slice(0, 900)); process.exit(1); });

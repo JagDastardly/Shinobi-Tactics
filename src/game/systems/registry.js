@@ -3,17 +3,20 @@
    yearly function once a year; one that throws is skipped and the year still turns.
    Add the file to systems/index.js and it is part of the game. */
 export const YEARLY = [];
-export function onYear(name, fn) { YEARLY.push({ name, fn }); }
+/* first: it is asked before the others. Two scenes a year are all there is room for, and what comes seldom would otherwise never get one */
+export function onYear(name, fn, first) { YEARLY[first ? "unshift" : "push"]({ name, fn }); }
 
+/* whoever is new has a number of their own (core/ids.js, systems/roots.js) */
+const numbered = (c) => { try { ask("names", c); } catch (err) { console.error("names", err); } };
 export function runYearly(c, L) {
-  YEARLY.forEach(({ name, fn }) => { try { fn(c, L); } catch (err) { console.error("yearly system failed: " + name, err); } });
+  YEARLY.forEach(({ name, fn }) => { try { fn(c, L); } catch (err) { console.error("yearly system failed: " + name, err); } }); numbered(c);
 }
 
 /* what passes to whoever plays on after you: (old life, new life) */
 export const HEIRS = [];
 export function onHeir(name, fn) { HEIRS.push({ name, fn }); }
 export function runHeirs(old, nc) {
-  HEIRS.forEach(({ name, fn }) => { try { fn(old, nc); } catch (err) { console.error("inheritance failed: " + name, err); } });
+  HEIRS.forEach(({ name, fn }) => { try { fn(old, nc); } catch (err) { console.error("inheritance failed: " + name, err); } }); numbered(nc);
 }
 
 /* what the world and the core may ask of a system without importing it, which would tie the load order in a knot.

@@ -3,6 +3,8 @@
    decides whether they really went down. */
 import { roll } from "../core/helpers.js";
 import { PHASE_LINE } from "../data/fighters.js";
+import { bossTurn, ownWake } from "./boss.js";
+import { skillTurn } from "./foeSkills.js";
 
 const say = (b, t, k) => b.log.push({ t, k: k || "n" });
 const T = (e, k) => e.traits && e.traits.includes(k);
@@ -38,7 +40,7 @@ export function onHitBy(b, a, d, m, dealt) {
 /* once a turn, after both have acted */
 export function eachTurn(b) {
   const { p, e } = b; const t = b.turn;
-  if (e.hp <= 0 || p.hp <= 0) return;
+  if (e.hp <= 0 || p.hp <= 0) return; skillTurn(b);
   if (T(e, "regen") && !(e.fx.bleed > 0 || e.fx.poison > 0) && e.hp < e.max) e.hp = Math.min(e.max, e.hp + Math.round(e.max * 0.025));
   if (T(e, "clones") && t % 4 === 0) { b.cloneUp = true; say(b, e.name + " makes a clone. Your next attack may hit the wrong one.", "b"); }
   if (T(e, "flash") && t % 4 === 0 && !(e.fx.pin > 0)) e.fx.evade = 2;
@@ -58,9 +60,10 @@ export function eachTurn(b) {
 /* half health: the fight they were not going to show you */
 export function phase(b) {
   const { e } = b;
-  if (e.hp <= 0) return;
+  if (!b.grid) ownWake(b, b.p); if (e.hp <= 0) return; const staged = bossTurn(b);
   if (T(e, "gates") && !e.gated && e.hp < e.max * 0.5) { e.gated = true; e.phase = 2; e.atk = Math.round(e.atk * 1.35); e.fx.stun = 0; e.steady = 4; say(b, e.name + " opens the gates, and is much stronger now. It is killing them.", "b"); return; }
   if (T(e, "beast") && !e.beastOut && e.hp < e.max * 0.5) { e.beastOut = true; e.phase = 2; ["atk", "nin", "gen"].forEach((k) => { e[k] = Math.round(e[k] * 1.18); }); e.hp = Math.min(e.max, e.hp + Math.round(e.max * 0.1)); e.poise = 0; say(b, "The tailed beast in " + e.name + " takes over, and hits much harder.", "b"); return; }
+  if (staged) return;
   const need = e.phase === 1 && e.lvl >= 66 ? 0.5 : e.phase === 2 && e.lvl >= 95 && e.named ? 0.22 : 0;
   if (!need || e.hp > e.max * need) return;
   e.phase += 1; e.poise = 0; e.steady = Math.max(e.steady, 2);

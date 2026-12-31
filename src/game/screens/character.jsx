@@ -30,6 +30,7 @@ import { KEEPSAKES } from "../systems/heirlooms.js";
 import { arcWant } from "../systems/arcs.js";
 import { HOME_ACTS, kidBlock, marriageWord } from "../systems/family.js";
 import { canChoose, vowsOf } from "../systems/nindo.js";
+import { GROWN, feelNow, loveOf, meetBlock } from "../systems/courting.js";
 import { temperOf } from "../systems/nature.js";
 import { lookOfLife } from "../ui/figures.js";
 import { Figure } from "../ui/look.jsx";
@@ -126,9 +127,11 @@ export function peopleRows(game) {
     if (c.sensei && c.sensei.alive) rows.push({ k: "sen", l: "Train with " + c.sensei.name, s: "Your " + TT(c, "sensei"), r: "Bond " + c.sensei.rel, on: () => socialize("sensei"), dis: no });
     if (c.rival) rows.push({ k: "riv", l: "Challenge " + c.rival.name, s: "Your rival", r: "Bond " + c.rival.rel, on: () => socialize("rival"), dis: no });
     sibsOf(c).slice(0, 6).forEach((s) => { const small = sibAge(c, s) < 6, w = lifeOf(c, s); rows.push({ k: "sib", l: (small ? "Spend the day with " : "Train with ") + firstName(s.name), s: "Your " + (s.g === "f" ? "sister" : "brother") + (w ? ", " + w : ""), r: typeof s.rel === "number" ? "Bond " + s.rel : "Together", on: () => socialize("sibling", s.name), dis: no }); });
-    if (!c.crush && !c.spouse && c.age >= 15) rows.push({ k: "seek", l: "Look for Love", s: "You meet somebody you could fall in love with.", r: "Find", on: () => setModal("family"), dis: no, tone: accent });
-    if (c.crush) rows.push({ k: "date", l: "Spend the day with " + firstName(c.crush.name), s: c.crush.rel > 70 ? "They would say yes." : "You are not close enough yet. Spend more time together first.", r: "Bond " + c.crush.rel, on: () => socialize("date"), dis: no });
-    if (c.crush && c.crush.rel > 70 && c.age >= 18) rows.push({ k: "wed", l: "Propose to " + firstName(c.crush.name), s: "If you marry, you live together.", r: "Propose", on: () => socialize("marry"), dis: no, tone: T.gold });
+    /* love: whoever is grown up chooses for themselves, and gets to know them first (systems/courting.js) */
+    const love = loveOf(c), busy1 = love && meetBlock(c, love), her = love && love.g === "f" ? "her" : "him";
+    if (!c.crush && !c.spouse && !love && c.age >= 15) rows.push({ k: "seek", l: c.age >= GROWN ? "Find Somebody" : "Look for Love", s: c.age >= GROWN ? "Choose who you want to get to know, or meet somebody new." : "You meet somebody you could fall in love with.", r: "Open", on: () => game.toLove(), dis: c.age >= GROWN ? false : no, tone: accent });
+    if (love) { rows.push({ k: "date", l: "Spend a day with " + firstName(love.n), s: feelNow(c, love), r: busy1 || "1 People action", on: () => game.familyDo("day"), dis: !!busy1 }); rows.push({ k: "love", l: "You and " + firstName(love.n), s: love.step === 1 ? "What stands between you, and when you can marry." : love.step ? "You are married in secret." : "What stands between you, and how to tell " + her + ".", r: "Open", on: () => game.toLove(), tone: T.gold }); }
+    if (c.crush && !love) rows.push({ k: "date", l: "Spend the day with " + firstName(c.crush.name), s: c.crush.rel > 70 ? "You get on very well." : "You are not very close yet. Spend more time together first.", r: "Bond " + c.crush.rel, on: () => socialize("date"), dis: no });
     if (c.spouse && c.spouse.want) Object.keys(HOME_ACTS).forEach((k) => { const h = HOME_ACTS[k]; if (k !== "evening" && !h.can(c) && !(k === "want" && (c.spouse.done || 0) < 2)) return; rows.push({ k: "home" + k, l: h.l(c), s: h.s(c), r: k === "evening" ? "Bond " + c.spouse.rel : "Together", on: () => socialize("home", k), dis: no || !h.can(c), tone: k === "talk" ? T.bad : null }); });
         (c.kids || []).forEach((k, i) => { if (!k.dead && k.estranged) rows.push({ k: "mend" + i, l: "Go and see " + firstName(k.name), s: "They have stopped coming by.", r: "Knock", on: () => socialize("mend", i), dis: no, tone: T.bad }); });
         if (c.spouse) rows.push({ k: "kid", l: "Have a child with " + firstName(c.spouse.name), s: kidBlock(c) || (c.kids.length ? c.kids.length + " already" : "Your first"), r: "Family", on: () => socialize("kid"), dis: no || !!kidBlock(c) });
@@ -136,7 +139,7 @@ export function peopleRows(game) {
   return rows;
 }
 function Bonds({ game }) {
-  const { c, accent, setModal, setChronTab, setHub } = game; const rows = peopleRows(game); const fam = ["home", "kd", "sib", "seek", "date", "wed", "mend", "kid"];
+  const { c, accent, setModal, setChronTab, setHub } = game; const rows = peopleRows(game); const fam = ["home", "kd", "sib", "seek", "date", "love", "mend", "kid"];
   const known = [
     c.spouse ? ["Married to", c.spouse.name + (c.spouse.want ? " · " + marriageWord(c.spouse).toLowerCase() : "")] : c.crush ? ["Seeing", c.crush.name] : null,
     c.team && c.team.some((t) => t.alive) ? [TT(c, "squad") || "Squad", c.team.filter((t) => t.alive).map((t) => firstName(t.name)).join(", ")] : null,
@@ -167,8 +170,12 @@ function CareerTab({ game }) {
     <Parts name="Career" list={[["rank", "Rank and Duties", () => <Inline>{careerModal({ ...game, modal: "path" })}</Inline>], c.age >= 12 && ["work", "Profession", part("work")], c.age >= 35 && ["retire", "Retirement", part("retire")]]} /></Card>;
 }
 
+/* which of its parts a life has yet */
+export const tabsOf = (c) => { const small = c.age < 6 && c.rank < 1; return CHAR_TABS.filter(([k]) => !(small && ["career", "combat"].includes(k)) && !(k === "clan" && c.clan === "Civilian-born" && !c.house && (c.age < 14 || c.rogue)) && !(small && k === "arts" && !c.beast && !c.eye && c.clan === "Civilian-born")); };
+/* one part alone, for the new front */
+export const CharTab = ({ game, k }) => (k === "overview" ? <Overview game={game} /> : k === "skills" ? <SkillsTab game={game} /> : k === "combat" ? <CombatTab game={game} /> : k === "arts" ? <Card wide><HiddenArts game={game} /></Card> : k === "bonds" ? <Bonds game={game} /> : k === "career" ? <CareerTab game={game} /> : k === "clan" ? <ClanTab game={game} /> : null);
 export function CharacterPage({ game, placeName }) {
-  const { c, charTab, setCharTab } = game; const small = c.age < 6 && c.rank < 1; const tabs = CHAR_TABS.filter(([k]) => !(small && ["career", "combat"].includes(k)) && !(k === "clan" && c.clan === "Civilian-born" && !c.house && (c.age < 14 || c.rogue)) && !(small && k === "arts" && !c.beast && !c.eye && c.clan === "Civilian-born")); const cur = tabs.some(([k]) => k === charTab) ? charTab : "overview";
+  const { c, charTab, setCharTab } = game; const tabs = tabsOf(c); const cur = tabs.some(([k]) => k === charTab) ? charTab : "overview";
   /* whatever a press on this page led to, said where it was pressed */
   const [mark, setMark] = useState(null); const log = game.log || [], fresh = mark === null ? [] : log.slice(mark).filter((e) => e && e.txt).slice(-3);
   const go = (i) => { const k = tabs[(i + tabs.length) % tabs.length][0]; setCharTab(k); setTimeout(() => { const el = document.querySelector('[data-char-tab="' + k + '"]'); if (el) el.focus(); }, 0); };

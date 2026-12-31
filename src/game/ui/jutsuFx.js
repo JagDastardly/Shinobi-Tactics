@@ -8,6 +8,7 @@ import { FORMS_OF, formOf } from "./jutsuForms.js";
 import { icon, TREE } from "./stepIcon.js";
 import { sign, signOf } from "./stepSigns.js";
 import { LOOKS_OF } from "./jutsuLooks.js";
+import { actOf, play, runOf } from "./actList.js";
 import { MADE_OF } from "../data/natures.js";
 
 const S = Math.sin, K = Math.cos, TAU = Math.PI * 2; const up = (p) => S(Math.min(1, Math.max(0, p)) * Math.PI); const ease = (p) => 1 - (1 - p) * (1 - p);
@@ -84,6 +85,8 @@ export function stuffOf(nature) { if (BY_NATURE[nature]) return BY_NATURE[nature
 /* what the jutsu maker offers. free: anybody can choose these, whatever the nature */
 export const MATERIALS = { chakra: "Chakra", light: "Light", shadow: "Shadow", smoke: "Smoke", ink: "Ink", petals: "Petals", thread: "Thread", bone: "Bone", sand: "Sand", sound: "Sound", seal: "Paper seals", chain: "Chains", insect: "Insects", blade: "Steel", fist: "Force", mind: "Illusion", poison: "Poison" };
 /* what a technique is made of. The result is kept, because it is asked for on every frame */
+/* acts whose matter may take the color of the older list: an aura, a sign, a hand. Everything else has the color of what it is made of */
+const DYE = ["aura", "sense", "step", "mend", "coat", "beams", "rasengan", "giant", "strike", "palms"];
 /* how large it is, from the first time to the last (core/practice.js). 0 is a technique of somebody whose level nobody counts */
 const BY_LEVEL = [1, 0.82, 0.92, 1, 1.12, 1.24, 1.38];
 export function specOf(m) {
@@ -93,7 +96,9 @@ export function specOf(m) {
   if (m.kind === "heal") el = "heal"; else if (m.kind === "buff" || m.kind === "guard") el = m.eff === "evade" ? "step" : m.eff === "def" || m.eff === "guard" || m.kind === "guard" ? "guard" : m.eff === "acc" ? "sight" : "aura";
   else { el = made || (m.kind === "gen" ? "mind" : m.kind === "wep" || m.kind === "ken" ? "blade" : m.kind === "tai" ? "fist" : (m.roles || []).includes("poison") ? "poison" : "chakra"); if (m.kind === "gen" && !L.el && !own && !["shadow", "blaze", "petals", "smoke", "light", "sound"].includes(el)) el = "mind"; if (m.kind === "tai" && !own && !L.el && !(by && by[1]) && m.house !== "Kaguya" && m.house !== "Hyuga") el = "fist"; }
   const self = SELFISH.includes(el), mat = self && made && !SELFISH.includes(made) ? made : null; const mark = m.step && (self || el === "mind") ? signOf(m) : null, house = mark && TREE[m.step.split(":")[0]]; const c = m.tint || L.c || (house && lt(house, 0.3)) || (made && STUFF[made].c) || STUFF[el].c; const a = m.aim; const sh = self ? "self" : a ? (a.dash ? "dash" : a.a) : null; const form = L.form === "none" ? null : L.form || (self || m.made ? null : formOf(nm)); const c2 = L.tint2 || L.c2 || lt(c, 0.45);
-  const s = { el, mat, c, cs: [c, c2, dk(c, 0.3)], form: FORMS_OF[form] ? form : null, sh, tint: m.made || m.blood ? m.tint || null : L.c || null, tier: m.tier || 2, big: (m.tier || 0) >= 5, k: (L.size === "big" ? 1.28 : L.size === "small" ? 0.78 : 1) * (BY_LEVEL[m.lv || 0] || 1) * ((m.ups || []).includes("strong") || (m.ups || []).includes("heal") ? 1.1 : 1), roles: m.roles || [], lv: m.lv || 0, name: nm, sign: mark, card: mark ? nm : null }; known[key] = s; return s;
+  const s = { el, mat, c, cs: [c, c2, dk(c, 0.3)], form: FORMS_OF[form] ? form : null, sh, tint: m.made || m.blood ? m.tint || null : L.c || null, tier: m.tier || 2, big: (m.tier || 0) >= 5, k: (L.size === "big" ? 1.28 : L.size === "small" ? 0.78 : 1) * (BY_LEVEL[m.lv || 0] || 1) * ((m.ups || []).includes("strong") || (m.ups || []).includes("heal") ? 1.1 : 1), roles: m.roles || [], lv: m.lv || 0, name: nm, sign: mark, card: mark ? nm : null, wall: !!a && a.a === "wall" };
+  /* how it happens: ui/actList.js. k2 is a size that somebody has chosen, not one that comes with practice */
+  s.act = actOf(m, s); s.tint2 = m.made || m.blood ? L.tint2 || null : L.c2 || null; if (s.act && !(m.made || m.blood)) s.tint = DYE.includes(s.act.k) ? s.tint : null; s.k2 = L.size === "big" ? 1.25 : L.size === "small" ? 0.8 : 1; s.run = s.act ? runOf(s.act) : 0; known[key] = s; return s;
 }
 /* two techniques that would look the same have the same one of these. tests/v19.cjs counts them */
 export const looksLike = (m) => { const s = specOf(m); return [s.el, s.mat, s.form, s.sh, s.tier >= 5 ? "big" : "", s.roles.slice(0, 2).join("+"), s.tint || "", s.card || ""].join(); };
@@ -106,10 +111,12 @@ function marks(C, x, y, s, p, roles) {
     else if (r === "ward") C.cut(crescent(X, Y, s * 0.2, s * 0.1, -1.57), "#e6c26a", { a }); else if (r === "fear") [-1, 1].forEach((j) => C.cut(lock(X + j * s * 0.05, Y - s * 0.14, X + j * s * 0.05, Y + s * 0.12, s * 0.06, 0), "#6c4490", { a })); else if (r === "leech" || r === "drain") ring(4, (t) => C.cut(oval(x + K(t) * s * (0.8 - q * 0.6), y - s * 0.3 + S(t) * s * (0.5 - q * 0.4), s * 0.05), r === "drain" ? "#d8504a" : "#7fb8ea", { a }));
     else if (r === "sunder" || r === "crack") C.cut(zig(X - s * 0.12, Y - s * 0.16, X + s * 0.1, Y + s * 0.18, s * 0.03, 4, 4), "#fbf1dc", { a }); else if (r === "mark") { C.cut(crescent(x, y - s * 0.2, s * 0.6 * (1.2 - q * 0.3), s * 0.05, 0.8), "#d8504a", { a }); C.cut(crescent(x, y - s * 0.2, s * 0.6 * (1.2 - q * 0.3), s * 0.05, 3.9), "#d8504a", { a }); } });
 }
+/* how far some of them reach beyond the tiles that they cover, in pieces of s */
+const TALL = { kirin: 7.4, thunder: 7.4, fall: 8.4, rain: 7, bomb: 6.6, chibaku: 5.6, puppets: 6, lotus: 5.6, vortex: 5.4, giant: 5.4, dragon: 5 };
 /* one moment. to: [[x, y, delay 0..1], …], from: [x, y]. still: somebody has asked for less motion, so only the result is
    shown. It is cut out on a sheet of its own first, so that the whole effect has one pale edge and one grain, like a person has */
 export function paint(g, sp, from, to, p, s, o) {
-  if (!sp || !to.length) return; const all = from ? to.concat([from]) : to, pad = s * (sp.big ? 2.9 : 2.4) * (sp.k || 1); const x0 = Math.min(...all.map((q) => q[0])) - pad, y0 = Math.min(...all.map((q) => q[1])) - pad, wide = Math.max(...all.map((q) => q[0])) + pad - x0, high = Math.max(...all.map((q) => q[1])) + pad - y0;
+  if (!sp || !to.length) return; const all = from ? to.concat([from]) : to, pad = sp.act ? s * (TALL[sp.act.k] || 4.4) * (sp.k2 || 1) : s * (sp.big ? 2.9 : 2.4) * (sp.k || 1); const x0 = Math.min(...all.map((q) => q[0])) - pad, y0 = Math.min(...all.map((q) => q[1])) - pad, wide = Math.max(...all.map((q) => q[0])) + pad - x0, high = Math.max(...all.map((q) => q[1])) + pad - y0;
   const m = g.getTransform(), z = Math.min(Math.hypot(m.a, m.b) || 1, 1.75, 1700 / Math.max(wide, high)), W = Math.ceil(wide * z), H = Math.ceil(high * z); const top = sheetOf("fx", W, H), under = sheetOf("fxRim", W, H); [top.x, under.x].forEach((x) => { x.save(); x.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); }); rimOn(under.x, Math.max(0.8 / z, s * (sp.el === "thread" || sp.el === "light" || sp.el === "sound" ? 0.014 : 0.03)));
   moment(top.x, under.x, sp, from, to, p, s, o || {}); top.x.restore(); under.x.restore(); toothOver(top.x, W, H, 0.17);
   g.save(); const a = g.globalAlpha; g.globalAlpha = a * 0.94; g.drawImage(under.c, 0, 0, W, H, x0, y0, wide, high); g.globalAlpha = a; g.drawImage(top.c, 0, 0, W, H, x0, y0, wide, high); g.restore(); if (sp.sign && !(o && o.bare)) card(g, sp, from, to, p, s, o || {});
@@ -141,6 +148,7 @@ function flourish(C, x, y, s, q, lv, c) {
 }
 function moment(g, rim, sp, from, to, p, s, O) {
   const D = STUFF[sp.el] || STUFF.chakra, X = scissors(g, s * 1.6, { rough: 1, rim }), C = dye(X, sp.tint); const n = to.length, size = s * (sp.big ? 1.22 : 1) * (sp.k || 1), F = sp.form ? FORMS_OF[sp.form] : null, M = sp.mat ? STUFF[sp.mat] : null;
+  if (sp.act && !sp.sign) { play(g, rim, sp, from, to, p, s, O); return; }
   /* the middle of what it covers: where a form goes to */
   const mid = to.reduce((a, q) => [a[0] + q[0] / n, a[1] + q[1] / n], [0, 0]); const fs = size * (n > 3 ? 1.35 : 1.05); const face = from ? Math.atan2(mid[1] - from[1], mid[0] - from[0]) : -0.2;
   if (sp.sign) { to.forEach(([x, y]) => sign(C, sp.sign.k, x, y - s * 0.3, s * 1.2, O.still ? 0.6 : p, sp.c)); return; }

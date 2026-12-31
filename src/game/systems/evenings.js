@@ -5,7 +5,7 @@
 import { sibsOf } from "../core/kin.js";
 import { P, cl, pick, rr } from "../core/helpers.js";
 import { placeIn } from "../core/made.js";
-import { onYear } from "./registry.js";
+import { ask, onYear } from "./registry.js";
 import { notHere } from "../core/records.js";
 import { firstName } from "../core/text.js";
 
@@ -32,7 +32,7 @@ const HAPPENED = [
 export function evening(c, L) {
   if (eveningBlock(c)) return false; const l = guests(c); c.evening = c.year; l.forEach((x) => raise(x.p, x.kind === "child" ? rr(4, 7) : x.kind === "rival" ? rr(2, 4) : rr(3, 6))); const t = tableOf(c), big = l.filter((x) => (x.p.age || 20) >= 10), few = big.length > 1 ? big : l, a = pick(few), b = pick(few.filter((x) => x !== a)), kid = l.find((x) => (x.p.age || 20) < 10), old = c.eveningSaid || [], said = pick(HAPPENED.map((_, i) => i).filter((i) => !old.includes(i)));
   c.health = cl((c.health || 0) + 3);
-  P(L, "You invited everybody who is close to you, and " + (l.length > 2 ? "all " + l.length + " of them" : "both of them") + " came. You sat " + t[0] + " and ate " + t[1] + ". " + (big.length > 1 ? HAPPENED[said](F(a.p), F(b.p)) : "") + (kid && (kid.p.age || 0) >= 3 ? " " + F(kid.p) + pick([" was allowed to stay up, and fell asleep under the table.", " wanted to hear the same story three times.", " counted the bowls and announced the result."]) : ""), "g"); c.eveningSaid = old.concat([said]).slice(-8); return true;
+  P(L, "You invited everybody who is close to you, and " + (l.length > 2 ? "all " + l.length + " of them" : "both of them") + " came. You sat " + t[0] + " and ate " + t[1] + ". " + (big.length > 1 ? HAPPENED[said](F(a.p), F(b.p)) : "") + (kid && (kid.p.age || 0) >= 3 ? " " + F(kid.p) + pick([" was allowed to stay up, and fell asleep under the table.", " wanted to hear the same story three times.", " counted the bowls and announced the result."]) : ""), "g"); c.eveningSaid = old.concat([said]).slice(-8); /* and somebody mentions the old days (systems/tales.js) */ ask("nightOut", c, L, l.map((x) => x.n)); return true;
 }
 /* what the time went into that nobody had planned. {w}: one to four people. The first three also fit somebody who has no home */
 const SPENT = [

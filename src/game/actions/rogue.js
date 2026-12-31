@@ -292,11 +292,11 @@ export function emigrate(game, vid) {
     if (c.ryo < cost) return;
     c.ryo -= cost;
     const oldHome = villageExists(c, c.village) ? VILLAGES.find((x) => x.id === c.village).name : "the " + c.land;
-    c.village = vid; c.land = v.land; c.movedY = c.year;
+    const from = c.village; c.village = vid; c.land = v.land; c.movedY = c.year;
     c.standing = 25; c.team = null; c.sensei = null; c.rule.allies = [];
     if (c.rank > 3) { c.rank = 3; c.rankName = rankLabel(c, 3); }
     P(L, "You left " + oldHome + ", and live in " + (villageExists(c, vid) ? v.name : "the " + v.land) + " now. " + (villageExists(c, vid) ? "You wear its headband, and people do not trust you yet." : "People do not trust you yet."), "e");
-    newsItem(c, c.name + " has settled in " + (villageExists(c, vid) ? v.name : "the " + v.land) + " after leaving " + oldHome + ".", "THE COURTS");
+    newsItem(c, c.name + " has settled in " + (villageExists(c, vid) ? v.name : "the " + v.land) + " after leaving " + oldHome + ".", "THE COURTS"); ask("movedAway", c, L, from, vid);
   });
   setModal(null);
 }
@@ -308,7 +308,7 @@ export function seekPardon(game) {
     const best = roadBest(c);
     if (roll(pardonOdds(c))) {
       const root = c.v13m && c.v13m.leftRoot;
-      c.rogue = false; c.infamy = cl(c.infamy - 40); c.bingo = null; c.bounty = 0; c.bountyLog = null; c.rank = 2; c.rankName = rankLabel(c, 2); c.standing = 20; c.pardonedY = c.year;
+      c.rogue = false; c.infamy = cl(c.infamy - 40); c.bingo = null; c.bounty = 0; c.price = null; c.rank = 2; c.rankName = rankLabel(c, 2); c.standing = 20; c.pardonedY = c.year;
       const why = best.f >= 1 ? { pardon: "The favors had been counted, every one of them.", debt: "The whole debt had been paid.", cause: "Many of them had seen that you fought at their side." }[best.k] + " " : "";
       P(L, why + "The village has taken you back on probation, because somebody in the Kage's office vouched for you. People do not trust you yet.", "e");
       const txt = c.name + " came home to " + vName2(c.village) + ".";

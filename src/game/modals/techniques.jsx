@@ -1,10 +1,12 @@
 /* Your techniques: how well you do each of them, what the next level brings, how it changes, what is new, and scrolls (core/practice.js, systems/practice.js) */
 import React, { useMemo, useState } from "react";
+import { restWords } from "../data/rests.js";
 import { SERIF, T } from "../core/theme.js";
 import { money } from "../core/helpers.js";
 import { studyPace } from "../core/growth.js";
 import { hasTime } from "../core/time.js";
-import { LEVELS, TOP, capOf, depthOf, giftFor, highest, levelOf, nextAt, pointsAt, rowOf, skillFor, studyBase, studyNeed, upgrade, upgradesOf, waiting, wantFor } from "../core/practice.js";
+import { LEVELS, TOP, capOf, depthOf, giftFor, highest, levelOf, nextAt, offered, pointsAt, rowOf, skillFor, studyBase, studyNeed, upgrade, upgradesOf, waiting, wantFor } from "../core/practice.js";
+import { FAMILY, FAMILY_NAME, deedOf, formsOf, wordsOf } from "../data/deeds.js";
 import { MOVES, NC, SPECIALTIES } from "../data/jutsu.js";
 import { ROLES, rolesOf } from "../data/skillRoles.js";
 import { SKILL_TEXT } from "../data/skillText.js";
@@ -14,8 +16,11 @@ import { NEVER_IN_FIGHT } from "../battle/forms.js";
 import { loadOf, yours } from "../combat/loadout.js";
 import { SKILL, canRead, scrollWorth } from "../systems/practice.js";
 import { aimOf, shapeText } from "../tactics/shapes.js";
+import { Reach, drawable } from "../ui/reach.jsx";
+import { FRONT } from "../next/nav.js";
+import { TechStage } from "../next/techStage.jsx";
 import { FxPicture } from "../ui/fxStage.jsx";
-import { grade } from "../core/grades.js";
+import { grade, lacks } from "../core/grades.js";
 import { Modal, Row, Sure } from "../ui/pieces.jsx";
 import { firstName } from "../core/text.js";
 
@@ -25,27 +30,40 @@ const facts = (m) => [m.pow > 0 && m.pow < 900 && ["Power", m.pow], ["Chakra", m
 /* the same technique at another level, to show what practice will bring */
 const later = (c, n, lv) => yours({ ...c, stats: { ...c.stats, [skillFor(MOVES[n])]: 100 }, disc: null, master: { tech: n }, house: { rooms: { dojo: 3, library: 3, pond: 3 } }, jl: { ...(c.jl || {}), [n]: { ...rowOf(c, n), p: pointsAt(n, lv) } } }, n);
 
+/* the same technique with one of its forms, to look at before choosing */
+const withForm = (c, n, f, mine) => { const lv = Math.max(f.at, levelOf(c, n)), o = later({ ...c, jl: { ...(c.jl || {}), [n]: { ...rowOf(c, n), old: 9, u: (mine || []).concat(["f:" + f.id]) } } }, n, lv); return o; };
+/* the way of a technique: every level, and the two places where it becomes something else */
+function Way({ c, n, lv, gift, show, see, take, setShow, setSee, col }) {
+  const F = formsOf(MOVES[n]), mine = (rowOf(c, n).u || []), can = offered(c, n), step = (i) => <button key={i} type="button" className={"tw-s" + (i <= lv ? " is-got" : "")} data-lv={i} aria-pressed={!see && (show || lv) === i} onClick={() => { setShow(i); setSee(null); }}><i>{i}</i><b>{LEVELS[i]}</b></button>;
+  const fork = (at) => <div className="tw-f">{F.filter((f) => f.at === at).map((f) => { const id = "f:" + f.id, got = mine.includes(id), now = can.includes(id), lost = !got && !now && lv >= at; return <button key={f.id} type="button" data-form={f.id} className={"tw-c" + (got ? " is-got" : now ? " is-now" : lost ? " is-lost" : "")} aria-pressed={see === f.id} onClick={() => { setSee(see === f.id ? null : f.id); setShow(0); }}><b>{f.n}</b><span>{f.d}</span>{got ? <em>Yours</em> : now ? <em>You can choose this</em> : null}</button>; })}</div>;
+  void take; void col; return <div className="tw">{[1, 2].map(step)}<div className="tw-b">{step(3)}{F.length > 0 && fork(3)}</div>{step(4)}<div className="tw-b">{step(5)}{F.length > 0 && fork(5)}</div>{gift && step(6)}</div>;
+}
 const MORE = "Better schools in your village, the rooms and the arts of your family, or a teacher would change that.";
 function One({ game, n, close }) {
-  const { c, artDo, accent } = game, m0 = MOVES[n], m = yours(c, n), lv = levelOf(c, n), cap = capOf(c, n), r = rowOf(c, n), top = highest(c, n), deep = depthOf(c, n), gift = giftFor(c, n) && lv >= 2, nx = nextAt(n, lv, gift ? 6 : 5), from = pointsAt(n, lv), pct = nx ? Math.min(100, Math.round(((r.p - from) / Math.max(1, nx - from)) * 100)) : 100, wait = waiting(c, n), ups = upgradesOf(n), own = hasTime(c, "own"), stuck = nx && lv >= cap && lv < top, wall = nx && lv >= top, slow = nx && !gift && !stuck && !wall && lv >= deep.n, col = colOf(m0), nm = nx ? later(c, n, lv + 1) : null, k = SKILL[skillFor(m0)], [show, setShow] = useState(0), pic = show && show !== lv ? later(c, n, show) : m;
+  const { c, artDo, accent } = game, m0 = MOVES[n], m = yours(c, n), lv = levelOf(c, n), cap = capOf(c, n), r = rowOf(c, n), top = highest(c, n), deep = depthOf(c, n), gift = giftFor(c, n) && lv >= 2, nx = nextAt(n, lv, gift ? 6 : 5), from = pointsAt(n, lv), pct = nx ? Math.min(100, Math.round(((r.p - from) / Math.max(1, nx - from)) * 100)) : 100, wait = waiting(c, n), ups = upgradesOf(n), own = hasTime(c, "own"), stuck = nx && lv >= cap && lv < top, wall = nx && lv >= top, slow = nx && !gift && !stuck && !wall && lv >= deep.n, col = colOf(m0), nm = nx ? later(c, n, lv + 1) : null, k = SKILL[skillFor(m0)], [show, setShow] = useState(0), [see, setSee] = useState(null), [ask, setAsk] = useState(null), F = formsOf(m0), sf = see && F.find((f) => f.id === see), pic = sf ? withForm(c, n, sf, (r.u || []).filter((u) => { const q = F.find((f) => "f:" + f.id === u); return !q || q.at < sf.at; })) : show && show !== lv ? later(c, n, show) : m, D = deedOf(pic), old = sf ? wordsOf(deedOf(later(c, n, Math.max(sf.at, lv)))) : [], fam = D && FAMILY[D.fam], canTake = sf && offered(c, n).includes("f:" + sf.id);
   return <section className="tq-one" data-tech={n} style={{ background: T.panel, border: "1px solid " + col + "66" }}>
     {close && <button type="button" className="v13-link tq-close" onClick={close} style={{ color: T.gold }}>← All techniques</button>}
-    <FxPicture move={pic} h={150} />
-    <div className="tq-lv" role="group" aria-label="How it looks at each level">{[1, 2, 3, 4, 5].concat(gift ? [6] : []).map((i) => <button key={i} type="button" data-lv={i} aria-pressed={(show || lv) === i} onClick={() => setShow(i)} style={{ color: i <= lv ? T.text : T.dim, background: (show || lv) === i ? col + "33" : "transparent", border: "1px solid " + ((show || lv) === i ? col : T.line) }}>{LEVELS[i]}</button>)}</div>
+    <div className="tq-l">{FRONT.on ? <TechStage c={c} move={pic} h={310} /> : <FxPicture move={pic} h={150} />}
     <h3 style={{ fontFamily: SERIF, color: T.text }}>{n}</h3><p style={{ color: T.soft }}>{SKILL_TEXT[n] || ""}</p>
-    <dl className="tq-facts">{facts(pic).map(([a, b]) => { const o = nm && pic === m && facts(nm).find((q) => q[0] === a); return <div key={a}><dt style={{ color: T.dim }}>{a}</dt><dd style={{ color: T.text }}>{b}{o && o[1] !== b && <span style={{ color: T.good }}> → {o[1]}</span>}</dd></div>; })}</dl>
     <div className="tq-bar"><b style={{ color: T.text }}>{LEVELS[lv]}</b><span style={{ color: T.dim }}>{nx ? "Next: " + LEVELS[lv + 1] : "It cannot be done any better"}</span></div>{nx && <div className="tq-line" style={{ background: T.line }}><i style={{ width: pct + "%", background: col }} /></div>}
-    {gift && <p data-gift style={{ color: T.gold }}>You have a gift for this technique. You learn it faster than other people, and can take it further than anybody around you.</p>}
-    {wall && <p style={{ color: T.gold }}>Nobody around you can take it any further. {MORE}</p>}{slow && <p style={{ color: T.gold }}>You do it as well as people around you ever learn to. You can still get better, but every step takes four times as much practice. {MORE}</p>}
-    {stuck && <p style={{ color: T.gold }}>Your {k} has to be {grade(wantFor(n, lv + 1))} before you can do it any better. It is {grade((c.stats || {})[skillFor(m0)] || 0)}.</p>}
-    {(r.u || []).length > 0 && <ul className="tq-ups">{r.u.map((u) => <li key={u} style={{ color: T.soft }}><b style={{ color: T.gold }}>{upgrade(u).n}.</b> {upgrade(u).d}</li>)}</ul>}
-    {wait > 0 && <div className="tq-pick" style={{ border: "1px solid " + T.gold, background: T.gold + "14" }}><b style={{ color: T.gold }}>Choose how it changes</b>{ups.filter((u) => !(r.u || []).includes(u)).map((u) => <button key={u} type="button" data-up={u} onClick={() => artDo("up", n, u)} style={{ border: "1px solid " + T.line, background: T.panel, color: T.text }}><b>{upgrade(u).n}</b><span style={{ color: T.soft }}>{upgrade(u).d}</span></button>)}</div>}
-    {!wait && ups.length > 1 && lv < TOP && <p style={{ color: T.dim }}>{lv < 3 ? "At the step called Skilled you choose how it changes, and once more at Perfected." : "You choose once more at Perfected."}</p>}
     <div className="tq-acts"><button type="button" className="ch-b is-main" data-do="drill" disabled={!own || ((stuck || wall) && r.p >= Math.min(nx, 999) - 0.1) || !nx || wall} onClick={() => artDo("drill", n)} style={{ background: own && nx ? accent : T.panel, color: own && nx ? T.ink : T.dim }}>{own ? "Train It" : "No Training actions left"}</button>
       <button type="button" className="ch-b" data-do="focus" aria-pressed={c.focus === n} onClick={() => artDo("focus", n)} style={{ border: "1px solid " + (c.focus === n ? T.gold : T.line), color: c.focus === n ? T.gold : T.text }}>{c.focus === n ? "✓ You practice it every year. Stop" : "Practice It Every Year"}</button></div>
+    {sf ? <div className="tq-see"><b style={{ color: T.gold }}>{sf.n}</b><p style={{ color: T.text }}>{sf.d}</p>{canTake && <button type="button" className="ch-b is-main" data-up={"f:" + sf.id} onClick={() => { artDo("up", n, "f:" + sf.id); setSee(null); }} style={{ background: accent, color: T.ink }}>Choose This</button>}</div> : ask && offered(c, n).includes(ask) ? <div className="tq-see"><b style={{ color: T.gold }}>{upgrade(ask, n).n}</b><p style={{ color: T.text }}>{upgrade(ask, n).d}</p><button type="button" className="ch-b is-main" data-take={ask} onClick={() => { artDo("up", n, ask); setAsk(null); }} style={{ background: accent, color: T.ink }}>Choose This</button></div> : null}</div>
+    <div className="tq-r"><Way c={c} n={n} lv={lv} gift={gift} show={show} see={see} setShow={setShow} setSee={setSee} col={col} /></div>
+    <div className="tq-m">
+    {D && wordsOf(D).length > 0 && <div className="tq-does"><b style={{ color: T.text }}>What it does{sf ? " then" : show && show !== lv ? " at this level" : ""}</b><ul style={{ color: T.soft }}>{wordsOf(D).concat(restWords(m)).map((t) => <li key={t} style={sf && !old.includes(t) ? { color: T.good, fontWeight: 700 } : undefined}>{t}</li>)}</ul></div>}
+    {drawable(pic) && <Reach s={{ id: n, how: pic }} />}
+    {fam && <dl className="tq-facts is-deed"><div><dt style={{ color: T.dim }}>Needs</dt><dd style={{ color: T.text }}>{fam.needs}</dd></div><div><dt style={{ color: T.dim }}>Goes with</dt><dd style={{ color: T.text }}>{(fam.with || []).map(FAMILY_NAME).join(", ") || "Anything"}</dd></div><div><dt style={{ color: T.dim }}>Ends when</dt><dd style={{ color: T.text }}>{fam.ends}</dd></div></dl>}
+    <dl className="tq-facts">{facts(pic).map(([a, b]) => { const o = nm && pic === m && facts(nm).find((q) => q[0] === a); return <div key={a}><dt style={{ color: T.dim }}>{a}</dt><dd style={{ color: T.text }}>{b}{o && o[1] !== b && <span style={{ color: T.good }}> → {o[1]}</span>}</dd></div>; })}</dl>
+    {gift && <p data-gift style={{ color: T.gold }}>You have a gift for this technique. You learn it faster than other people, and can take it further than anybody around you.</p>}
+    {wall && <p style={{ color: T.gold }}>Nobody around you can take it any further. {MORE}</p>}{slow && <p style={{ color: T.gold }}>You do it as well as people around you ever learn to. You can still get better, but every step takes four times as much practice. {MORE}</p>}
+    {stuck && <p style={{ color: T.gold }}>Your {k} has to be {lacks(wantFor(n, lv + 1), (c.stats || {})[skillFor(m0)] || 0)}. Then you can do it better.</p>}
+    {(r.u || []).length > 0 && <ul className="tq-ups">{r.u.map((u) => <li key={u} style={{ color: T.soft }}><b style={{ color: T.gold }}>{upgrade(u, n).n}.</b> {upgrade(u, n).d}</li>)}</ul>}
+    {wait > 0 && <div className="tq-pick" style={{ border: "1px solid " + T.gold, background: T.gold + "14" }}><b style={{ color: T.gold }}>Choose how it changes</b><p style={{ color: T.soft }}>You take one of these, and it stays. {lv < 5 ? "The next choice comes when it is Perfected." : "This is the last choice."}</p>{offered(c, n).map((u) => u.slice(0, 2) === "f:" ? <button key={u} type="button" data-up={u} onClick={() => { setSee(u.slice(2)); setShow(0); }} style={{ border: "1px solid " + T.gold, background: T.panel, color: T.text }}><b>{upgrade(u, n).n}</b><span style={{ color: T.soft }}>{upgrade(u, n).d} Press it to see it.</span></button> : <button key={u} type="button" data-up={u} aria-pressed={ask === u} onClick={() => { setAsk(ask === u ? null : u); setSee(null); }} style={{ border: "1px solid " + (ask === u ? T.gold : T.line), background: T.panel, color: T.text }}><b>{upgrade(u, n).n}</b><span style={{ color: T.soft }}>{upgrade(u, n).d}</span></button>)}</div>}
+    {!wait && ups.length > 1 && lv < TOP && <p style={{ color: T.dim }}>{lv < 3 ? "When you are Skilled it becomes something else, and once more when it is Perfected. You choose what." : "You choose once more at Perfected."}</p>}
     <details className="tq-why"><summary style={{ color: T.gold }}>How far people get here: {LEVELS[deep.n]}</summary><ul>{deep.why.map(([k, t], i) => <li key={i} style={{ color: T.soft }}>{i ? "One level more: " : LEVELS[3] + ": "}{t}.</li>)}</ul></details>
     <p style={{ color: T.dim }}>It also gets better whenever you use it in a fight, and when you train with your squad.</p>
-  </section>;
+  </div></section>;
 }
 function Mine({ game }) {
   const { c } = game, l = useMemo(() => [...new Set(c.jutsu || [])].filter((n) => MOVES[n] && !NEVER_IN_FIGHT.includes(n) && !MOVES[n].keeps), [c.jutsu]), load = loadOf(c), first = l.find((n) => waiting(c, n)) || (l.includes(c.focus) ? c.focus : load[0] || l[0]), [on, setOn] = useState(first), [q, setQ] = useState(""), cur = l.includes(on) ? on : first;
@@ -76,7 +94,7 @@ function Scrolls({ game }) {
 }
 export function Techniques({ game, arts }) {
   const { c, setModal, accent } = game, some = (c.jutsu || []).some((n) => MOVES[n]), [tab, setTab] = useState(some ? "mine" : "learn"), TimeLeft = game.TimeLeft; const w = (c.jutsu || []).filter((n) => waiting(c, n)).length;
-  return <Modal wide title="TECHNIQUES" accent={accent} onClose={() => setModal(null)}>{TimeLeft}
+  return <Modal huge title="TECHNIQUES" accent={accent} onClose={() => setModal(null)}>{TimeLeft}
     <div className="tq-tabs" role="tablist">{[["mine", "Your Techniques" + (w ? " (" + w + " to choose)" : "")], ["learn", "Learn a New One"], ["scrolls", "Scrolls" + ((c.scrolls || []).length ? " (" + c.scrolls.length + ")" : "")]].map(([k, t]) => <button key={k} type="button" role="tab" data-tq-tab={k} aria-selected={tab === k} onClick={() => setTab(k)} style={{ color: tab === k ? T.text : T.soft, background: tab === k ? accent + "2e" : "transparent", border: "1px solid " + (tab === k ? accent : T.line) }}>{t}</button>)}</div>
     {tab === "mine" ? <Mine game={game} /> : tab === "learn" ? <Learn game={game} arts={arts} /> : <Scrolls game={game} />}</Modal>;
 }

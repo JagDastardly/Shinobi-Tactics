@@ -14,11 +14,13 @@ const BAD = [
   [/^(?![^]*[{}=;()|[\]])[^]*?(?:\b(fav|harb|neighb|hon|arm|col|lab|rum|behavi|hum|vap|savi|splend|val|vig)our|\b(organ|recogn|apolog|real|author|mobil|critic|special|emphas)is(e|ed|es|ing|ation|ations)\b|\b(defence|offence|licence|grey|towards|theatre|centre|metres?|sabre|judgement|cancelled|travelled|travelling|traveller|labelled|practis(e|ed|es|ing)|fulfil|skilful|storey|ageing|learnt|moustache|manoeuvre|programme|cosy)\b)/i, 'British spelling: the game is written in American English'],
   [/ (—|\\u2014) /, 'an em dash: use a full stop, a comma or a colon'],
   [/[a-z]{3}\. [a-z]{2}(?![a-z.]*[.@/])/, 'a sentence that starts with a small letter'],
-  [/\b(\w{3,}) \1\b(?!-)/, 'the same word twice'],
+  [/^(?!.*data:image).*\b([A-Za-z]{3,}) \1\b(?!-)/, 'the same word twice'],
   [/\bAge up\b|\bNinja [Pp]ath\b|What you are made of|in What you bring|under Special\b|the Proving Ground|scroll broker|Your next chapter/, 'a name that changed in 17.5: see docs/ARCHITECTURE.md'],
 ];
 const FINE = /that that|had had|changelog|very very|now, now|yes, yes|no, no|again again/i; let n = 0, read = 0;
 walk(SRC).filter((f) => !/changelog|changes\.js/.test(f)).forEach((f) => { const s = fs.readFileSync(f, 'utf8'); for (const m of s.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)) { const x = m[1]; /* every string is taken, short ones too, or the rest of the line would be read inside out */ if (x.length < 24 || (x.match(/ /g) || []).length < 4 || /rgba|gradient|px |^import|=>|className/.test(x)) continue; read += 1; BAD.forEach(([re, why]) => { if (re.test(x) && !FINE.test((x.match(re) || [''])[0])) { n += 1; console.log(path.relative(SRC, f) + ':' + (s.slice(0, m.index).split('\n').length) + '  ' + why + '\n    ' + x.slice(0, 170)); } }); } });
+/* the long lists that are one text in a file (`part|1|clone|…`): every field of every line that is a sentence */
+walk(SRC).filter((f) => /[\\/](data|systems)[\\/]/.test(f) && !/changelog|changes\.js/.test(f)).forEach((f) => { const s = fs.readFileSync(f, 'utf8').replace(/\/\*[^]*?\*\//g, (x) => x.replace(/[^\n`]/g, ' ').replace(/`/g, ' ')); for (const m of s.matchAll(/= `\n([^`]*)`/g)) m[1].split('\n').forEach((l, i) => l.split('|').forEach((x) => { if (x.length < 24 || (x.match(/ /g) || []).length < 4 || /\d \d/.test(x)) return; read += 1; BAD.forEach(([re, why]) => { if (re.test(x) && !FINE.test((x.match(re) || [''])[0])) { n += 1; console.log(path.relative(SRC, f) + ':' + (s.slice(0, m.index).split('\n').length + 1 + i) + '  ' + why + '\n    ' + x.slice(0, 170)); } }); })); });
 /* stiff or British English: docs/WRITING.md, rule 26. Everything that is not a comment is read here, also the long lists in data/ */
 const STIFF = [
   [/\b(?!(?:to|for|by|with|from|about|against|of|on|in|at|under|and|or|behind|after|before)\b)[a-z]{2,} whom (?=(?:you|he|she|they|we|I|it|nobody|somebody|everybody|the|your|his|her|their|a|no|one)\b)/g, 'nobody says “whom” here: “somebody you know”, “who you know”'],

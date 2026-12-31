@@ -1,4 +1,5 @@
 /* The Byakugan grows too. Three steps, earned with Control and age: c.eye.lv 1 to 3 */
+import { cut } from "./cuts.js";
 import { P, cl, learn } from "../core/helpers.js";
 import { lucky } from "../core/luck.js";
 import { MOVES } from "../data/jutsu.js";
@@ -14,5 +15,6 @@ const has = (c) => !!c.eye && c.eye.t === "Byakugan" && !c.eye.tenseigan; export
 onYear("the Byakugan", (c, L) => {
   if (!has(c) || c.alive === false || c.watching) return; const n = stepOf(c), N = BYAKUGAN[n]; if (!N || (c.eye.graft && !c.eye.graft.born) || c.age < N.age || c.stats.con < N.con || !lucky(c, 40)) return; c.eye.lv = n + 1; c.stats.con = cl(c.stats.con + 3);
   P(L, "Your Byakugan reached its " + N.n.toLowerCase() + ". " + N.d, "e"); if (MOVES[N.j]) learn(c, L, N.j); chron(c, { txt: c.name + "'s Byakugan reached its " + N.n.toLowerCase() + ".", cat: "legend", line: c.name });
+  cut(c, { k: "byakugan" + n, head: "BYAKUGAN", t: N.n, frames: [{ txt: "You have trained until you could not stand anymore, and then you open your eyes once more. " + N.d, pic: "land train|dawn||me 500 resolved|shot eye by " + (n === 1 ? "mastery" : "edge"), k: "g" }] });
 });
 GEAR_BONUS.push((c, k) => { if (!has(c)) return 0; const n = stepOf(c) - 1; return k === "read" ? n * 5 : k === "eva" ? n * 2 : 0; });

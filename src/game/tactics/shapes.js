@@ -1,6 +1,7 @@
 /* How far a technique goes and what it covers, worked out from what it is. A few are set by hand.
    { r: range, a: "one" | "burst" | "line" | "cone" | "ring", s: size, sight, on: "foe" | "friend" | "self" | "tile", dash } */
 import { rolesOf } from "../data/skillRoles.js";
+import { unseen } from "./sight.js";
 import { DIRS, at, dirTo, sees, stand, TERRAIN, unitAt } from "./board.js";
 
 export const THROW = { name: "Shuriken", kind: "tai", pow: 9, cost: 0, nature: null, seals: 0, roles: [], thrown: true };
@@ -22,6 +23,7 @@ const memo = {};
 export function aimOf(m, u) {
   const sen = u && u.spec === "med" && m.kind === "heal" ? 1 : 0;
   if (m.lv && m.aim && !m.thrown) return sen ? { ...m.aim, r: m.aim.r + sen } : m.aim; /* changed by whoever practiced it (core/practice.js) */
+  if (m.fitted && m.aim) return sen ? { ...m.aim, r: m.aim.r + sen } : m.aim;
   const k = m.name + "|" + m.kind + "|" + (m.tier || 0) + (m.big ? "!" : ""); let a = memo[k];
   if (!a) {
     const t = m.tier || (m.big ? 5 : 3); const n = m.name;
@@ -48,6 +50,7 @@ export function inRange(b, from, x, y, aim) {
   const t = at(b, x, y); if (!t || TERRAIN[t.k].hole) return false;
   const d = Math.abs(from.x - x) + Math.abs(from.y - y);
   if (aim.r === 0) return d === 0;
+  if (aim.a === "one" && aim.on === "foe" && from.team) { const q = unitAt(b, x, y); if (q && unseen(b, from, q)) return false; }
   if (aim.on === "tile" && aim.r === 1) return d === 1;
   if (aim.a === "line" || aim.a === "cone") return d >= 1 && d <= aim.r && (from.x === x || from.y === y);
   if (aim.via) { const o = unitAt(b, x, y); if (o && b.units.some((q) => q.team === aim.via && !q.gone && !q.down && Math.abs(q.x - x) + Math.abs(q.y - y) <= 3 && Math.abs(q.x - from.x) + Math.abs(q.y - from.y) <= 3)) return true; }
@@ -64,7 +67,7 @@ export function covers(b, from, x, y, aim) {
   else if (aim.a === "line" || aim.a === "cone") {
     const [dx, dy] = DIRS[dirTo(from, { x, y })];
     for (let i = 1; i <= aim.s; i++) { const cx = from.x + dx * i, cy = from.y + dy * i, t = at(b, cx, cy); if (!t || TERRAIN[t.k].hole) { if (aim.a === "line") continue; break; } const wall = TERRAIN[t.k].tall && t.h + TERRAIN[t.k].tall > at(b, from.x, from.y).h + 2; if (aim.a === "line") { add(cx, cy); if (wall) break; } else { const w = i === 1 ? 0 : 1; for (let j = -w; j <= w; j++) add(cx + (dy ? j : 0), cy + (dx ? j : 0)); if (wall) break; } }
-  } else if (aim.a === "wall") { const d = dirTo(from, { x, y }); const [dx, dy] = d % 2 ? [0, 1] : [1, 0]; for (let j = -1; j <= 1; j++) if (stand(at(b, x + dx * j, y + dy * j))) add(x + dx * j, y + dy * j); }
+  } else if (aim.a === "wall") { const d = dirTo(from, { x, y }); const [dx, dy] = d % 2 ? [0, 1] : [1, 0]; for (let L = aim.long || 1, j = -L; j <= L; j++) if (stand(at(b, x + dx * j, y + dy * j))) add(x + dx * j, y + dy * j); }
   return out;
 }
-export const shapeText = (aim) => (aim.on === "self" && aim.a === "one" ? "On yourself." : aim.a === "ring" ? "Everybody within " + aim.s + " of you." : aim.dash ? "Reaches " + aim.r + ", and takes you there." : aim.a === "wall" ? "Raises three tiles up to " + aim.r + " away." : (aim.r === 1 ? "The next tile." : "Reaches " + aim.r + ".") + (aim.a === "burst" ? " Covers " + (aim.s === 1 ? "5" : "13") + " tiles." : aim.a === "line" ? " Everything in a straight line." : aim.a === "cone" ? " A cone in front of you." : ""));
+export const shapeText = (aim) => (aim.on === "self" && aim.a === "one" ? "On yourself." : aim.a === "ring" ? "Everybody within " + aim.s + " of you." : aim.dash ? "Reaches " + aim.r + ", and takes you there." : aim.a === "wall" ? "Raises " + (aim.long ? "five" : "three") + " tiles up to " + aim.r + " away." : (aim.r === 1 ? "The next tile." : "Reaches " + aim.r + ".") + (aim.a === "burst" ? " Covers " + (aim.s === 1 ? "5" : "13") + " tiles." : aim.a === "line" ? " Everything in a straight line." : aim.a === "cone" ? " A cone in front of you." : ""));

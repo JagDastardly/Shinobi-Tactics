@@ -5,15 +5,15 @@ export const SAYS = {
   /* beaten, and still alive */
   down: {
     hard: ["“Well? Get on with it.”", "“You won. Do you want me to clap?”", "“If you want me to beg, you'll have to wait.”"],
-    sharp: ["“What do you want for it? Everybody wants something.”", "“You were lucky. We both know that.”", "“I know things. Names. Don't be stupid.”"],
-    calm: ["“I have nothing left. Decide.”", "“I knew that it could end like this.”", "“My knife is in the left boot. I tell you so that you don't get hurt when you search me.”"],
-    warm: ["“The others are only boys. Leave them out of it, please.”", "“If you see my sister, tell her that it was quick.”", "“Is the boy alive, the one with the green scarf? Then I don't mind so much.”"],
+    sharp: ["“What do you want for it? Everybody wants something.”", "“You were lucky. We both know that.”", "“Let me live and I'll give you names. You'll want them.”"],
+    calm: ["“I have nothing left. Decide.”", "“I knew that it could end like this.”", "“My knife is in the left boot. I'm telling you so that you don't get hurt when you search me.”"],
+    warm: ["“I won't run anymore. Please make it quick.”", "“If you see my sister, tell her that it was quick.”", "“If this is the end, please send my knife home to my family.”"],
     bright: ["“How did you do that, at the end? I've never seen it before.”", "“I'd offer you a drink, but I can't stand up.”", "“I had a very good plan for this evening, you know.”"],
   },
   /* asked why they keep coming */
   why: {
     hard: ["“{why}. Did you think that I'd forget it?”", "“You know exactly why. {why}.”"], sharp: ["“{why}. And afterward nobody even said your name to me without laughing.”", "“{why}. Do you know what it cost me? You've never asked.”"], calm: ["“{why}. I've thought about it every day since then.”", "“{why}. I gave my word that I'd answer for it.”"],
-    warm: ["“{why}. There were people who counted on me, and I had to go home and tell them.”", "“{why}. I've tried to let it go. I have really tried.”"], bright: ["“{why}. It sounds small when I say it out loud, does it not?”", "“{why}. And then it became a habit, looking for you. I don't know what I'd do on Sundays without it.”"],
+    warm: ["“{why}. There were people who counted on me, and I had to go home and tell them.”", "“{why}. I've tried to let it go. I have really tried.”"], bright: ["“{why}. It sounds small when I say it out loud, doesn't it?”", "“{why}. And then it became a habit, looking for you. I don't know what I'd do on Sundays without it.”"],
   },
   /* let go, and grateful enough to stop */
   thanks: {
@@ -27,22 +27,22 @@ export const SAYS = {
   },
   /* let go, and ashamed of it */
   shame: {
-    hard: ["“You should have killed me. I'd have killed you.”", "“Next time I won't talk first.”"], sharp: ["“Don't look at me like that. I didn't ask you for anything.”", "“You want me to be grateful. That's what this is.”"], calm: ["“You'll be sorry for that. I'm not finished.”", "“A life isn't a present. You'll get it back.”"],
-    warm: ["“How am I supposed to go home now, after you let me go like a child?”", "“They'll ask me why I'm alive and the others aren't. What do I say?”"], bright: ["“Everybody will know about this by tomorrow, and it'll be a very funny story. For them.”", "“Pity? From you? I'd have preferred the sword.”"],
+    hard: ["“You should have killed me. I'd have killed you.”", "“Next time I won't talk first.”"], sharp: ["“Don't look at me like that. I didn't ask you for anything.”", "“You want me to be grateful. That's what this is.”"], calm: ["“You'll be sorry for that. I'm not finished.”", "“I didn't ask you to spare me. We'll meet again.”"],
+    warm: ["“How am I supposed to go home now, after you let me go like a child?”", "“They'll ask me at home why I'm still alive. What do I say?”"], bright: ["“Everybody will know about this by tomorrow, and it'll be a very funny story. For them.”", "“Pity? From you? I'd have preferred the sword.”"],
   },
   /* a change of heart */
   heart: {
-    hard: ["“I'm tired of it. I've been tired of it for years.”", "“Nobody has shouted at me less than you have, and I listened to all of the others. Fine.”"], sharp: ["“And if I stop, what do I have then? No, wait. I want to find out.”", "“I've counted it all up many times, and it never comes out right. Maybe you should have the list.”"], calm: ["“You're the first one who has asked me what I want instead.”", "“I've been walking in one direction for so long that I forgot I could stop.”"],
+    hard: ["“I'm tired of it. I've been tired of it for years.”", "“Everybody else has only ever shouted at me. You talked to me. Fine, I'll stop.”"], sharp: ["“And if I stop, what do I have then? No, wait. I want to find out.”", "“I've counted up a hundred times what people owe me, and it has never made me any happier. I'll stop.”"], calm: ["“You're the first one who has asked me what I want instead.”", "“I've been walking in one direction for so long that I forgot I could stop.”"],
     warm: ["“My mother said the same thing to me. I didn't listen to her.”", "“My sister still sets a place for me at the table. I could be there on Thursday.”"], bright: ["“I've always wondered what else I'd be good at.”", "“There's a boat builder at the harbor who once said that I have good hands.”"],
   },
   /* nothing will change their mind */
   no: {
-    hard: ["“Save it. I've heard speeches before.”", "“You have your life and I have mine. Leave it.”"], sharp: ["“You only talk like that because you're the one who's standing.”", "“And who gives me back the ten years? You?”"], calm: ["“I've made up my mind. Yours won't change it.”", "“If I stop now, it was all for nothing.”"],
-    warm: ["“You may be right. But they're dead, and I promised them.”", "“I wish that I could believe you.”"], bright: ["“That was a good speech. Really. No.”", "“Ask me again when I'm old.”"],
+    hard: ["“Save it. I've heard speeches before.”", "“You have your life and I have mine. Leave it.”"], sharp: ["“You only talk like that because you're the one who's standing.”", "“And who gives me back the years I've lost? You?”"], calm: ["“I've made up my mind. Yours won't change it.”", "“If I stop now, it was all for nothing.”"],
+    warm: ["“You may be right. But I've lived like this for too long to stop.”", "“I wish that I could believe you.”"], bright: ["“That was a good speech. Really. No.”", "“Ask me again when I'm old.”"],
   },
   /* they have found you again */
   back: {
-    hard: ["“There you are. {n}.”", "“No talking today. You know what this is about.”"], sharp: ["“You didn't even check who was sitting behind you. You have become careless.”", "“I've been paying a boy to tell me where you eat. He's very reliable.”"], calm: ["“I said that I wasn't finished.”", "“I've come a long way. I'd like to do this properly.”"],
+    hard: ["“There you are. {n}.”", "“No talking today. You know what this is about.”"], sharp: ["“You didn't even check who was walking behind you. You've become careless.”", "“I've been paying a boy to tell me where you eat. He's very reliable.”"], calm: ["“I said that I wasn't finished.”", "“I've come a long way. I'd like to do this properly.”"],
     warm: ["“I hoped that I wouldn't find you. But I have.”", "“I'm sorry that it has to be here. It's a beautiful road.”"], bright: ["“You look older. So do I. Shall we?”", "“I had a speech for this, and now I've forgotten it.”"],
   },
   /* somebody who wants to be better than you */

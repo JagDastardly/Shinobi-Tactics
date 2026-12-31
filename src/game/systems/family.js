@@ -6,6 +6,7 @@ import "../data/shinobi.js";
 import { chron } from "../world/chronicle.js";
 import { remember } from "../world/memory.js";
 import "../world/incidents.js";
+import { isWoman } from "../data/looks.js";
 import { F, bond } from "./arcs.js";
 import { ageWord, gradAge } from "./gradlaw.js";
 import { odds, oddsWord, queueScene, scenes, tryOdds } from "./scenes.js";
@@ -19,7 +20,8 @@ export const WANTS = {
   quiet: { n: "somewhere quiet", mem: "You bought the old house by the river for me", d: "Wants a house where you cannot see the village wall.", act: "Look at a house by the river", cost: 45000, said: "You bought an old house by the river. It needs a new floor, and you have started to repair it together." },
   family: { n: "a full house", mem: "You invited thirty people because I wanted a full house", d: "Wants a house full of people.", act: "Fill the house for a festival", cost: 12000, said: "You invited thirty people for a festival. It was loud, a door was broken, and everybody stayed until morning." },
 };
-const isF = (c) => c.gender !== "f"; /* the game writes a husband or a wife by who you are */
+/* who they are says it. Only for somebody from an old life, of whom nothing is known, it follows from who you are */
+const isF = (c, q = c.spouse) => { const g = q && (q.gender || q.g); return g ? g === "f" : q && q.name ? isWoman(q.name) : c.gender !== "f"; };
 const they = (c) => (isF(c) ? "she" : "he"), them = (c) => (isF(c) ? "her" : "him"), their = (c) => (isF(c) ? "her" : "his");
 
 export function spouseSetup(c) {
@@ -68,7 +70,7 @@ scenes({
   },
   "sp:dark": {
     head: "AT HOME", t: (c, s, p) => F(p) + " has been waiting for you",
-    d: (c, s, p) => "The hospital had told " + them(c) + " that you might not survive. That was " + them(c) + " eleven days ago. Now you have come home, and " + F(p) + " is still awake at the table. " + F(p) + " asks whether you go on dangerous missions because you have to or because you want to.",
+    d: (c, s, p) => "The hospital had told " + them(c) + " that you might not survive. That was eleven days ago. Now you have come home, and " + F(p) + " is still awake at the table. " + F(p) + " asks whether you go on dangerous missions because you have to or because you want to.",
     a: [
       { t: "“Want.”", s: "It is the truth, and you have never admitted it.", e: (c, L, s, p) => { bond(p, 6); c.spouse.knows = true; P(L, "“Thank you for telling me the truth,” " + F(p) + " said. It did not solve anything, but you both know now what you are talking about.", "n"); } },
       { t: "Promise to take fewer", s: "Your standing goes down a little, and your marriage gets better.", e: (c, L, s, p) => { bond(p, 18); c.standing = cl(c.standing - 5); c.health = cl(c.health + 10); c.spouse.last = c.year; P(L, "You turned down the next two missions and stayed at home. " + F(p) + " noticed it and was grateful.", "g"); } },
@@ -77,7 +79,7 @@ scenes({
   },
   "sp:letter": {
     head: "AT HOME", t: "A letter from an old love",
-    d: (c, s, p) => "It is addressed to " + F(p) + " has received a letter from somebody " + them(c) + " was in love with before you met. " + F(p) + " has put it on the table where you can see it. " + F(p) + " has not said anything about it, but " + they(c) + " wants you to ask.",
+    d: (c, s, p) => F(p) + " has received a letter from somebody " + they(c) + " was in love with before you met. It is lying on the table, where you can see it. " + F(p) + " has not said anything about it, and seems to be waiting for you to ask.",
     a: [
       { t: "Ask", e: (c, L, s, p) => { bond(p, 12); P(L, "You asked. It was a farewell letter: the man is dying, and he wanted to say goodbye. " + F(p) + " cried, and you stayed up together.", "e"); } },
       { t: "Leave it there", e: (c, L, s, p) => { bond(p, -8); P(L, "You did not ask about it, and after four days the letter was gone. You both know that you saw it.", "b"); } },
@@ -98,7 +100,7 @@ scenes({
     d: (c, s, p) => "There is a packed bag by the door. “I'm not angry,” " + F(p) + " says. “But you were at home for only nineteen evenings this year. I counted them.”",
     a: [
       { t: "Ask {him} to stay, and mean what it costs", s: (c, s, p) => oddsWord(odds(c, "int", 45, 20)), e: (c, L, s, p) => { const w = tryOdds(odds(c, "int", 45, 20)); if (w) { p.rel = 46; c.spouse.last = c.year; c.standing = cl(c.standing - 8); P(L, "You gave back two postings on the same day and promised to be at home more often. " + F(p) + " stayed, and unpacked the bag a week later.", "e"); } else part(c, L, p, F(p) + " listened to you and said that it came too late. “You should have said that three years ago,” " + they(c) + " told you, and left."); } },
-      { t: "Carry the bag to the gate", e: (c, L, s, p) => { remember(c, p.name, "You carried my bag to the gate on the day I left you", 5); part(c, L, p, "You carried the bag to the corner of the street. " + F(p) + " thanked you for not making it harder, " + they(c) + " said goodbye and left."); } },
+      { t: "Carry the bag to the gate", e: (c, L, s, p) => { remember(c, p.name, "You carried my bag to the gate on the day I left you", 5); part(c, L, p, "You carried the bag to the corner of the street. " + F(p) + " thanked you for not making it harder, said goodbye, and left."); } },
       { t: "Let {him} go without a word", e: (c, L, s, p) => { remember(c, p.name, "I told you that I was leaving, and you did not say a word", -6); c.health = cl(c.health - 8); part(c, L, p, "You did not say anything, and went on working. When you looked up, you were alone in the house."); } },
     ],
   },
@@ -108,7 +110,7 @@ scenes({
     a: [
       { t: "Stop, and be there for it", s: "You give up the rest of the year.", e: (c, L, s, p) => { bond(p, 20); c.spouse.last = c.year; c.standing = cl(c.standing - 4); c.actions = Math.max(0, c.actions - 2); mark(c, c.name + " stays at home to look after " + p.name + "."); P(L, "You stayed at home for the rest of the year. On some mornings " + F(p) + " did not know who you were, and you introduced yourself again.", "e"); } },
       { t: "Find the best medic alive", s: "¥50,000", can: (c) => c.ryo >= 50000, e: (c, L, s, p) => { c.ryo -= 50000; bond(p, 10); c.spouse.span = (c.spouse.span || 80) + 3; P(L, "You found the best medic in the country. She said that it cannot be cured, but her medicine slows it down.", "g"); } },
-      { t: "Go on working as before", e: (c, L, s, p) => { bond(p, -8); P(L, "A neighbor looks after " + them(c) + " while you work. You leave the house before it is light, so that you do not have to say goodbye.", "b"); } },
+      { felt: "me ashamed,p sad", t: "Go on working as before", e: (c, L, s, p) => { bond(p, -8); P(L, "A neighbor looks after " + them(c) + " while you work. You leave the house before it is light, so that you do not have to say goodbye.", "b"); } },
     ],
   },
 
@@ -118,7 +120,7 @@ scenes({
     d: (c, s, p) => F(p) + " is " + p.age + ", " + TEMPERS[p.temper] + ", and is holding your headband. “Is it so that people know who you are,” " + kT(p) + " asks, “or so that they know who you belong to?”",
     a: [
       { t: "“So that people know who will come if somebody hurts me.”", e: (c, L, s, p) => { bond(p, 8); p.lean = "duty"; P(L, F(p) + " asked whether you would come as well if somebody hurt a child. You said yes at once.", "g"); } },
-      { t: "“Whom I belong to. Think about that before you want one.”", e: (c, L, s, p) => { bond(p, 6); p.lean = "own"; P(L, F(p) + " put the headband down again, and has asked about other jobs since then.", "n"); } },
+      { t: "“So that they know who I belong to. Think about that before you want one.”", e: (c, L, s, p) => { bond(p, 6); p.lean = "own"; P(L, F(p) + " put the headband down again, and has asked about other jobs since then.", "n"); } },
       { t: "“That isn't a toy. Give it back.”", e: (c, L, s, p) => { bond(p, -6); P(L, F(p) + " gave it back. The next day you found a doll with a paper headband that looked like yours.", "b"); } },
     ],
   },
@@ -133,7 +135,7 @@ scenes({
   },
   "kid:blood": {
     head: "YOUR CHILD", t: (c, s, p) => F(p) + " has killed somebody",
-    d: (c, s, p) => F(p) + " is " + p.age + ". On the last mission somebody attacked the squad, and " + F(p) + " killed him. Since then " + kR(p) + " has not been able to sleep. " + F(p) + " asks you whether it is normal to feel like this.",
+    d: (c, s, p) => F(p) + " is " + p.age + ". On the last mission somebody attacked the squad, and " + F(p) + " killed him. Since then " + kT(p) + " has not been able to sleep. " + F(p) + " asks you whether it is normal to feel like this.",
     a: [
       { t: "“Yes. Be glad it does.”", e: (c, L, s, p) => { bond(p, 14); ask("teachKid", c, p, 3); P(L, F(p) + " cried, and slept in your room that night.", "e"); } },
       { t: "Talk about the first time you killed somebody", e: (c, L, s, p) => { bond(p, 18); c.health = cl(c.health - 3); P(L, "You had never told anybody in the family about it. " + F(p) + " listened to all of it and felt less alone.", "e"); } },
@@ -164,9 +166,9 @@ onYear("the marriage", (c, L) => {
   /* time you do not give it is time it loses */
   if (away >= 2) s.rel = cl(s.rel - Math.min(5, away) - (s.want === "home" ? 1 : 0) - (c.war ? 1 : 0)); else s.rel = cl(s.rel + 1);
   if (s.age >= 60 && s.age >= (s.span || (s.span = rr(68, 92))) && roll(35)) {
-    const nm = s.name; mark(c, nm + ", who was married to " + c.name + " for " + yrs + " years, dies at home at " + s.age + ".", true);
-    c.widowed = { name: nm, y: c.year }; c.spouse = null; loss(c, L, nm, { g: isF(c) ? "f" : "m", how: "natural" });
-    P(L, F({ name: nm }) + " died peacefully at night, in " + their(c) + " own bed. You had been married for " + yrs + " years, and you were there.", "b"); c.health = cl(c.health - 10); return;
+    const nm = s.name, fem = isF(c), own = their(c); mark(c, nm + ", who was married to " + c.name + " for " + yrs + " years, dies at home at " + s.age + ".", true);
+    c.widowed = { name: nm, y: c.year }; c.spouse = null; loss(c, L, nm, { g: fem ? "f" : "m", how: "natural" });
+    P(L, F({ name: nm }) + " died peacefully at night, in " + own + " own bed. You had been married for " + yrs + " years, and you were there.", "b"); c.health = cl(c.health - 10); return;
   }
   if (s.rel <= 16) { queueScene(c, "sp:end", { name: s.name }); return; }
   const once = (k, when) => { s.seen = s.seen || []; if (!when || s.seen.includes(k)) return false; if (!queueScene(c, k, { name: s.name })) return false; s.seen.push(k); return true; };

@@ -13,7 +13,7 @@ import { CHILD_KINDS } from "./childhood.js";
 import { temperOf } from "./nature.js";
 import { levels } from "../data/house.js";
 import { provide } from "./registry.js";
-import { firstName } from "../core/text.js";
+import { firstName, spouseWord } from "../core/text.js";
 
 const F = (n) => firstName(n || ""), list = (l) => (l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]), an = (w) => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
 const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], num = (n) => NUM[n] || String(n), yrs = (n) => num(n) + (n === 1 ? " year" : " years"), times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : num(n) + " times");
@@ -107,7 +107,7 @@ export function remembered(c, most) {
   const row = Object.entries(o).filter(([n, x]) => n !== c.name && !dead(x.p) && !(["father", "mother"].includes(x.rel) && c.age > 60)).map(([n, { p, rel }]) => {
     const mem = ((c.mem || {})[n] || []).filter((m) => (!m.by || m.by === c.name) && m.t && /^You /.test(m.t)).sort((a, b) => Math.abs(b.w) - Math.abs(a.w))[0], love = p.rel !== undefined ? p.rel : p.bond === undefined ? 50 : p.bond; let t = null, q = false;
     if (mem) { t = mem.t; q = true; } else if (rel === "spouse") t = ours.length ? "You had " + list(ours.map((k) => F(k.name))) + " together." : "Outlived you."; else if (rel === "child") t = p.estranged ? "Has not been home for a long time." : p.trained ? "You taught " + (p.gender === "f" ? "her" : p.gender === "m" ? "him" : "them") + " for " + yrs(p.trained) + "." : (p.age || 0) < 6 ? "Too young to remember much of you." : null; else if (rel === "mate" && band && c.year - band.y > 1) t = "On your squad since you were " + band.a + "."; else if (rel === "student") t = "You trained " + (p.gender === "f" ? "her" : p.gender === "m" ? "him" : "them") + "."; else if (rel === "teacher" && band) t = "Taught you from the day you got your headband."; else if (rel === "sibling") t = "Grew up in the same house.";
-    return t && { n, rel, who: rel === "spouse" ? (c.gender === "f" ? "Your husband" : "Your wife") : rel === "child" ? (p.gender === "f" ? "Your daughter" : p.gender === "m" ? "Your son" : WHO.child) : WHO[rel], t, q, bad: !!mem && mem.w < 0, p, s: (q ? 5 + Math.abs(mem.w) * 0.6 : 0) + ({ spouse: 8, child: 6, mate: 5, student: 4, teacher: 3 }[rel] || 2) + love / 40 }; }).filter(Boolean).sort((a, b) => b.s - a.s);
+    return t && { n, rel, who: rel === "spouse" ? "Your " + spouseWord(c, p) : rel === "child" ? (p.gender === "f" ? "Your daughter" : p.gender === "m" ? "Your son" : WHO.child) : WHO[rel], t, q, bad: !!mem && mem.w < 0, p, s: (q ? 5 + Math.abs(mem.w) * 0.6 : 0) + ({ spouse: 8, child: 6, mate: 5, student: 4, teacher: 3 }[rel] || 2) + love / 40 }; }).filter(Boolean).sort((a, b) => b.s - a.s);
   const out = [], M = most || 4; row.forEach((r) => { if (out.length >= M || out.some((x) => x.t === r.t) || (r.bad && out.some((x) => x.bad)) || out.filter((x) => x.rel === r.rel).length >= 2) return; out.push(r); }); return out;
 }
 /* one line, for under the name: what they were, and the one thing that says most about them */

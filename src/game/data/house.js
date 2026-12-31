@@ -2,7 +2,7 @@
    in it gets what is in it. fx uses the same words as a trait (see data/gifts.js); the odd ones out are read
    where they matter: kin (children inherit more), points (legacy points), keep (money for the heir), warm (bonds). */
 export const WORKS = 3; /* that one life can have done */
-export const PRICE = [60000, 220000, 600000], PLOT = 40000;
+export const PRICE = [90000, 280000, 800000], PLOT = 40000;
 export const ROOMS = {
   hearth:  { n: "The Main Hall", x: 0.8, d: "The room where everybody meets.", say: ["Everybody in the house gets on a little better every year, and you recover a little health.", "More of both.", "Much more of both."], fx: (l) => ({ warm: l, heal: l * 0.7 }) },
   dojo:    { n: "The Dojo", x: 1, d: "The room where the family trains.", say: ["Taijutsu, speed and strength come a little faster.", "Faster again.", "Much faster."], fx: (l) => ({ learn: { tai: 0.05 * l, spd: 0.05 * l, str: 0.05 * l } }) },

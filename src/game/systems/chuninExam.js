@@ -19,6 +19,7 @@ import { bond } from "./arcs.js";
 import { senseiShare } from "./geninYears.js";
 import { judgedBy, openRing } from "./exams.js";
 import { firstName } from "../core/text.js";
+import { lived } from "./scenes.js";
 
 const V = (id) => VILLAGES.find((v) => v.id === id), hash = (a, b) => { let h = 7; for (const x of a + "|" + b) h = Math.imul(h ^ x.charCodeAt(0), 16777619) >>> 0; return h; };
 const clansOf = (c, id) => CLANS.filter((k) => k.v === id && !k.celestial && k.n !== "Civilian-born").map((k) => ({ n: k.n, cares: CLAN_CARES[k.n] || [], s: ((c.realm || {}).k || {})[k.n] ? c.realm.k[k.n].p || 0 : hash(k.n, id) % 50 })).sort((a, b) => b.s - a.s);
@@ -41,7 +42,7 @@ export function prepareExam(c) { if (!canPrepare(c)) return false; const E = c.c
 export const partNow = (E) => E.ex.parts[E.ans.length] || null;
 export function answer(c, i) {
   const E = c.chunin, p = partNow(E), a = p && p.a[i]; if (!a || E.stage !== "part") return false; E.ans.push(i); E.stage = "told"; const k = (a.ask.kind || 0) + (a.ask.trust || 0);
-  E.kind += Math.max(-2, Math.min(2, a.ask.kind || 0)); E.mates.forEach((m) => { const t = (c.team || []).find((q) => q.name === m.name); if (t && k) bond(t, k * 2); }); E.last = [{ txt: a.r, k: "n" }]; return true;
+  E.kind += Math.max(-2, Math.min(2, a.ask.kind || 0)); E.mates.forEach((m) => { const t = (c.team || []).find((q) => q.name === m.name); if (t && k) bond(t, k * 2); }); E.last = [{ txt: a.r, k: "n" }]; lived(c, { lean: Object.fromEntries(Object.entries(a.ask).map(([x, n]) => [x, n / 2])) }, p.n, a.t); return true; /* what you do in front of the judges is also what you become */
 }
 export function goOn(c) { const E = c.chunin; E.last = []; if (E.stage === "brief") { E.stage = "part"; c.examUsed = (c.examUsed || []).concat(E.ex.parts.map((p) => p.id), E.ex.parts.filter((p) => p.clan).map((p) => "clan:" + p.clan.clan)).slice(-12); } else if (E.stage === "told") E.stage = partNow(E) ? "part" : "offer"; else if (E.stage === "offer") E.stage = "result"; }
 export function enterRing(c) { const E = c.chunin; if (E.stage !== "offer") return; E.last = []; openRing(c, E); }

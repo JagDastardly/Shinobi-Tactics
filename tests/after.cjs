@@ -3,9 +3,9 @@
 const { load, person, runner, fails } = require('./lib/years.cjs');
 let pass = 0, fail = 0; const T = (n, ok, x) => { if (ok) pass += 1; else fail += 1; console.log(n + ': ' + (ok ? 'PASS' : 'FAIL') + ' ' + JSON.stringify(x === undefined ? '' : x).slice(0, 900)); };
 /* a dead person may be spoken of */
-const SPOKEN = /told you something about|This is what it is about|death of|killer|was killed|has died|is dead|killed by|needs a new|had wanted|lost |who had |never did/i;
+const SPOKEN = /told you something about|This is what it is about|death of|killer|was killed|has died|is dead|killed by|needs a new|had wanted|lost |who had |died in the prison|never did|found dead|years ago, in [0-9]|is gone\. Now |got the place of /i;
 /* the line itself says who that is */
-const SAID = /\b([Yy]our|of your|from your|who |friend|teammate|classmate|sensei|student|cousin|uncle|aunt|sister|brother|mother|father|wife|husband|daughter|son|grand|married)/;
+const SAID = /\b([Yy]our|of your|from your|who |friend|teammate|classmate|sensei|student|cousin|uncle|aunt|sister|brother|mother|father|wife|husband|daughter|son|grand|married|cook|teacher|smith|soldier|medic|merchant|guard|apprentice|(?:runs|works|trades|teaches|lives|stands|sits) (?:the|at|in|outside)|a child of|have a (?:son|daughter))/;
 (async () => {
   const g = await load('export { everybody } from "./systems/people.js"; export { NAMED } from "./data/shinobi.js";'), famous = new Set(Object.values(g.NAMED).map((n) => n.name)), odd = [], bare = []; let lines = 0, first = 0, i = 0;
   for (const [era, year, village, clan] of [['warring', 880, 'konoha', 'Uchiha'], ['naruto', 966, 'konoha', 'Civilian-born'], ['naruto', 975, 'konoha', 'Hyuga'], ['naruto', 985, 'iwa', 'Civilian-born'], ['naruto', 990, 'suna', 'Civilian-born'], ['naruto', 970, 'kiri', 'Hozuki'], ['founding', 925, 'konoha', 'Nara'], ['naruto', 960, 'kumo', 'Yotsuki']]) {

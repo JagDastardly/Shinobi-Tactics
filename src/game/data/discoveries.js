@@ -167,7 +167,7 @@ Mind and Dream|Secrecy,Knowledge|Genjutsu 10|People study illusions. Genjutsu is
 #What do people do with what they know about chakra?
 Measured Chakra|Knowledge,Order|kids 2,all 2|A machine shows the talents of every child. The children in your family get stronger faster, because everybody knows what suits them.
 Shared Chakra|Community,Compassion|ck 6,bond 1|Many people can lend their chakra to one. You have more chakra in every fight, and squads grow closer.
-Quiet Chakra|Faith,Secrecy|safe 18,Scout 6|Everybody in the village learns to hide their chakra. Hardly anybody finds you who should not.
+Quiet Chakra|Faith,Secrecy|safe 18,Scout 6|Everybody in the village learns to hide their chakra. It is hard for enemies to find you.
 `;
 export const FIELDS = [];
 T.trim().split("\n").forEach((l) => { if (l[0] === "@") { const [n, d] = l.slice(1).split("|"); FIELDS.push({ n, d, q: [] }); } else if (l[0] === "#") FIELDS[FIELDS.length - 1].q.push({ t: l.slice(1), a: [] }); else { const [n, v, fx, d] = l.split("|"), q = FIELDS[FIELDS.length - 1].q; q[q.length - 1].a.push({ n, v: v.split(","), fx: Object.fromEntries(fx.split(",").map((x) => { const i = x.lastIndexOf(" "), m = Number(x.slice(i + 1)); return i < 0 || Number.isNaN(m) ? [x, 1] : [x.slice(0, i), m]; })), d }); } });

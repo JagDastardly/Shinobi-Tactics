@@ -24,8 +24,7 @@ import { ORDINALS, greatWarTick } from "./village.js";
 import { P, R, cl, money, pick, roll, rr, familyName } from "../core/helpers.js";
 import { isPlayerNamed } from "./court.js";
 import { isWoman } from "../data/looks.js";
-
-
+import { lordOf } from "../core/leads.js";
 /* ============================================================
    V11 — THE GREAT SHINOBI LIFE UPDATE
    Everything below reads from and writes to the same Chronicle. A disaster
@@ -252,7 +251,7 @@ export const HEARSAY = [
   (c) => { const x = lately(c, 3); return x ? "Before " + x.ln.current.name + " became the leader of " + x.v.name + ", somebody else is said to have been asked first, and to have said no." : null; },
   (c) => { const l = Object.entries((c.disc || {}).V || {}).flatMap(([v, S]) => Object.entries(S.got).filter(([, g]) => g.how === "stolen" && c.year - g.y <= 3).map(([n, g]) => [v, n, g.from])), x = pick(l); return x ? "Somebody in Tanzaku is selling the plans for " + x[1] + ", which " + vName2(x[0]) + " has stolen from " + vName2(x[2]) + "." : null; },
   (c) => { const id = ((c.world || {}).loose || [])[0], b = BEASTS.find((q) => q.id === id); return b ? "The " + tailed(b.tails) + " is said to be roaming the " + pick(VILLAGES.filter((v) => there(c, v.id))).land + ". No village admits that it has lost a beast." : null; },
-  (c) => { const l = Object.entries((c.world || {}).lands || {}).filter(([v, x]) => there(c, v) && x.prosper < 30), x = pick(l); return x ? "The daimyo of the " + landOf(x[0]) + " has not been seen in public since the taxes were raised." : null; },
+  (c) => { const l = Object.entries((c.world || {}).lands || {}).filter(([v, x]) => there(c, v) && x.prosper < 30 && !lordOf(c, v)), x = pick(l); return x ? "The daimyo of the " + landOf(x[0]) + " has not been seen in public since the taxes were raised." : null; },
   (c) => { const x = ((c.ag || {}).vets || []).filter((v) => c.year - v.y >= 2 && c.year - v.y <= 12)[0]; return x ? "Farmers say that they still find weapons in their fields from " + String(x.war).replace(/^The /, "the ") + ", and that somebody pays well for them." : null; },
 ];
 
@@ -562,7 +561,7 @@ export function disasterTick(c, L) {
 
 export function disasterRelief(c, L, i, how) {
   const W = c.world || {}; const dz = (W.disasters || [])[i]; if (!dz) return;
-  const Ld = landAt(c, dz.vid);
+  const Ld = landAt(c, dz.vid), mine = lordOf(c, dz.vid); if (mine) c.daimyoSeat.unrest = cl((c.daimyoSeat.unrest || 20) + ({ lead: -10, give: -7, help: -7 }[how] || 9)); /* it is their own country */
   if (how === "lead") {
     c.health = cl(c.health - rr(2, 8)); c.standing = cl(c.standing + 6); dz.relief += 2; if (Ld) Ld.prosper = cl(Ld.prosper + 5);
     chron(c, { cat: "villages", cause: dz.root, line: c.name, txt: c.name + " leads the relief in the " + landOf(dz.vid) + " after the " + dz.n.toLowerCase() + "." });
@@ -573,7 +572,7 @@ export function disasterRelief(c, L, i, how) {
   } else if (how === "help") {
     c.standing = cl(c.standing + 3); dz.relief += 1; if (Ld) Ld.prosper = cl(Ld.prosper + 3);
     P(L, "You spent a season helping in the " + landOf(dz.vid) + " after the " + dz.n.toLowerCase() + ". The people you dug out know your name.", "g");
-  } else { c.standing = cl(c.standing - 2); P(L, "You left the relief to others, and went on with your missions.", "n"); }
+  } else { c.standing = cl(c.standing - 2); P(L, "You left the relief to others" + (mine ? ". People in the country have noticed that you did not come." : (c.rank || 0) >= 6 ? "." : ", and went on with your missions."), "n"); }
 }
 
 

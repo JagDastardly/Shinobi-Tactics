@@ -14,6 +14,7 @@ import { P, cl } from "../core/helpers.js";
    its destination and from More. It only decides what comes first. */
 export function lifeStage(c) {
   if (!c) return "child";
+  if (c.daimyoSeat) return "daimyo";
   if (c.retired) return "retired";
   if (c.akatsuki) return "akatsuki";
   if (c.rogue) return "rogue";
@@ -33,7 +34,7 @@ export function lifeChapter(c) {
   const s = lifeStage(c);
   if (s === "child" || s === "academy") return { n: "The Beginning", d: "Family, the Academy, first friends and first rivals." };
   if (s === "genin" || s === "chunin") return { n: "The Shinobi", d: "Missions, teammates, promotions and the choices that define you." };
-  if (s === "kage" || s === "arbiter" || s === "retired" || c.age >= 55) return { n: "The Legacy", d: "What you lead, who you raise, and what survives you." };
+  if (s === "kage" || s === "daimyo" || s === "arbiter" || s === "retired" || c.age >= 55) return { n: "The Legacy", d: "What you lead, who you raise, and what survives you." };
   return { n: "The Path", d: "Your own way now: a specialist, a leader, a missing-nin, or something stronger." };
 }
 

@@ -1,9 +1,11 @@
 /* modals/system */
+import { FRONT } from "../next/nav.js";
 import { early } from "../core/oldwords.js";
 import { askReport } from "../core/now.js";
 import { LEVELS, setSound, sound, soundLevel } from "../ui/sounds.js";
-import { whistle } from "../systems/falkor.js";
+import { called, waits } from "../systems/falkor.js";
 import { ask } from "../systems/registry.js";
+import { PAPERS } from "../next/papers.js";
 import React from "react";
 import { smithStock } from "../systems/spoils.js";
 import { Piece } from "./armory.jsx";
@@ -27,7 +29,7 @@ import { folkVillageName } from "../life/folk.js";
 import { Bar, EraArt, Icon, VillageArt } from "../ui/art.jsx";
 import { Choice, Btn, Modal, Row, Lbl } from "../ui/pieces.jsx";
 import { clearSave } from "../core/save.js";
-import { TipOptions } from "../ui/tips.jsx";
+import { Switch, TipOptions } from "../ui/tips.jsx";
 import { TERMS } from "../data/terms.js";
 import { BattleOptions } from "./loadout.jsx";
 import { DETAILS, GROUPS } from "../data/changes.js";
@@ -45,15 +47,15 @@ export function shopModal(game) {
       </div>
       <div className="ar-acts" style={{ marginBottom: 12 }}><button className="ar-b" onClick={() => setModal("armory")} style={{ background: T.panel2, border: "1px solid " + accent + "88", color: T.text }}>Armory</button></div>
       <div className="bt-lab" style={{ color: T.gold }}>The Smith, This Year</div>
-      <div className="ar-list" style={{ marginBottom: 14 }}>{smithStock(c).map((it) => { const own = Object.values(c.gear).concat(c.bag || []).some((g) => g && g.id === it.id); return <Piece key={it.id} it={it} now={c.gear[it.slot] || null}><button className="ar-b" disabled={c.ryo < it.cost} onClick={() => buy(it)} style={{ background: T.panel2, border: "1px solid " + (c.ryo < it.cost ? T.line : T.gold + "88"), color: c.ryo < it.cost ? T.dim : T.text }}>{money(it.cost)}</button>{own && <span style={{ color: T.dim }}>You have one.</span>}</Piece>; })}</div>
+      <div className="ar-list is-grid" style={{ marginBottom: 14 }}>{smithStock(c).map((it) => { const own = Object.values(c.gear).concat(c.bag || []).some((g) => g && g.id === it.id); return <Piece key={it.id} it={it} now={c.gear[it.slot] || null}><button className="ar-b" disabled={c.ryo < it.cost} onClick={() => buy(it)} style={{ background: T.panel2, border: "1px solid " + (c.ryo < it.cost ? T.line : T.gold + "88"), color: c.ryo < it.cost ? T.dim : T.text }}>Buy {money(it.cost)}</button>{own && <span style={{ color: T.dim }}>You have one.</span>}</Piece>; })}</div>
       {["gear", "item", "perk", "svc"].map((kind) => (
         <div key={kind} className="mb-3">
           <Lbl>{kind === "gear" ? "Always on the shelf" : kind === "perk" ? "Permanent Upgrades" : kind === "item" ? "Battle Items" : "Services"}</Lbl>
-          {SHOP.filter((s) => s.kind === kind && (s.rank || 1) <= Math.max(c.rank, 1) + 1).map((it) => {
+          <div className="sh-rows">{SHOP.filter((s) => s.kind === kind && (s.rank || 1) <= Math.max(c.rank, 1) + 1).map((it) => {
             const owned = (it.kind === "gear" && c.gear[it.slot] && c.gear[it.slot].id === it.id) || (it.kind === "perk" && c.perks.includes(it.perk));
             if (it.id === "scroll") return <Row key={it.id} label={it.n} sub={it.d} right="Browse" onClick={() => setModal("scrolls")} />;
             return <Row key={it.id} label={it.n} sub={it.d + (it.need && !c.jutsu.includes(it.need) ? ", you do not know it yet." : "")} right={owned ? "Owned" : money(it.cost)} onClick={() => buy(it)} disabled={owned || c.ryo < it.cost || ((it.id === "tutor" || it.id === "retreat") && c.actions < 1) || (it.need && !c.jutsu.includes(it.need))} />;
-          })}
+          })}</div>
         </div>
       ))}
     </Modal>
@@ -70,7 +72,7 @@ export function ownerModal(game) {
       <div className="grid grid-cols-3 gap-2 mb-4">
         {[["god", "God mode", "Unkillable, never ages out"], ["infActions", "Infinite actions", "Never run out of turns"], ["oneShot", "One-hit kills", "Every hit deletes them"]].map(([k, n, d]) => (
           <button key={k} onClick={() => cheat((c) => { c.cheats[k] = !c.cheats[k]; if (k === "god" && c.cheats[k]) c.health = 100; })}
-            style={{ background: c.cheats && c.cheats[k] ? T.epic : T.panel, color: c.cheats && c.cheats[k] ? onGold() : T.text, border: "1px solid " + (c.cheats && c.cheats[k] ? T.epic : T.line), borderRadius: 8 }} className="px-2 py-2.5 text-left">
+            style={{ background: c.cheats && c.cheats[k] ? T.epic : T.panel, color: c.cheats && c.cheats[k] ? onGold() : T.text, border: "1px solid " + (c.cheats && c.cheats[k] ? T.epic : T.line), borderRadius: "var(--rad, 8px)" }} className="px-2 py-2.5 text-left">
             <div className="text-xs font-bold">{n}</div>
             <div style={{ opacity: .7, fontSize: 12, lineHeight: 1.25 }}>{d}</div>
           </button>
@@ -171,17 +173,19 @@ export function lookModal(game) {
 }
 const OPT_TABS = [["play", "Gameplay"], ["display", "Display"], ["access", "Accessibility"]];
 function Options({ game }) {
-  const { accent, setModal, themeId, ripple, setThemeId, ui, setUi, layout, setLayout, bgMode, setBgMode, c, traitFade, setTraitFade, warnAttack, setWarnAttack, motion, setMotion, cinema, setCinema, engineFailed, engineMode, setEngineFailed, setEngineMode, touchFx, setTouchFx, v12Act, textSize, setTextSize, startAge, setStartAge, sealMode, setSealMode, sealFull, setSealFull } = game;
+  const { accent, setModal, themeId, ripple, setThemeId, ui, setUi, layout, setLayout, bgMode, setBgMode, city, setCityLook, c, traitFade, setTraitFade, warnAttack, setWarnAttack, motion, setMotion, cinema, setCinema, engineFailed, engineMode, setEngineFailed, setEngineMode, touchFx, setTouchFx, v12Act, textSize, setTextSize, startAge, setStartAge, sealMode, setSealMode, sealFull, setSealFull } = game;
   const [tab, setTab] = React.useState("play"), [, redraw] = React.useState(0);
   return (
     <Modal wide title="OPTIONS" accent={accent} onClose={() => setModal(null)}>
       <div className="ar-tabs ch-parts" role="tablist" aria-label="Options">{OPT_TABS.map(([k, n]) => <button key={k} role="tab" data-opt-tab={k} aria-selected={tab === k} onClick={() => setTab(k)} style={{ color: tab === k ? T.text : T.soft, background: tab === k ? accent + "2e" : "transparent", border: "1px solid " + (tab === k ? accent : T.line) }}>{n}</button>)}</div>
       {tab === "play" && <>
       <Lbl>Hints and Labels</Lbl>
-      <TipOptions />
+      <TipOptions /><div className="ts-l" style={{ marginTop: 8 }}><Switch id="front" on={!!game.next} n="New Look" d="The game as sheets of paper on the picture of your village. Made for a large screen. Turn it off, and everything is where it was before." set={game.setNext} /></div>
       <div className="ch-acts"><button className="ch-b" data-do="open-tour" onClick={() => setModal("tour")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Tutorial</button><button className="ch-b" onClick={() => setModal("guide")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Guide</button></div>
       <Lbl>Start new lives at</Lbl>
       {[["0", "Birth", "The first four years pass one moment at a time."], ["4", "Age 4", "The first years are answered for you and written into your Personal History. You start by choosing a temperament."]].map(([id, n2, d2]) => <Choice key={id} label={n2} sub={d2} on={startAge === id} onClick={() => setStartAge(id)} />)}
+      <Lbl>Opening Scene</Lbl>
+      <div data-set="opening">{[[true, "On", "A new game begins with a short film about your village and how people live there."], [false, "Off", "A new game begins right away."]].map(([on, n2, d2]) => <Choice key={n2} label={n2} sub={d2} on={game.opening === on} onClick={() => game.setOpening(on)} />)}</div>
       <Lbl>Playing on as your heir</Lbl>
       <div data-set="playon">{[["off", "At the end", "You choose who comes next when a life is over."], ["on", "From 45 on", "You can become an elder of the family and go on as one of your children. You find it under Relationships."]].map(([id, n2, d2]) => <Choice key={id} label={n2} sub={d2} on={(playOn() || "off") === id} onClick={() => { setPlayOn(id); redraw((q) => q + 1); }} />)}</div>
       {c && <BattleOptions game={game} />}
@@ -221,7 +225,7 @@ function Options({ game }) {
           return (
             <button key={th.id} onClick={(e) => { ripple(e); setThemeId(th.id); }}
               className="sl-card3 text-left p-3"
-              style={{ borderRadius: 13, cursor: "pointer", color: th.p.gold,
+              style={{ borderRadius: "var(--rad, 13px)", cursor: "pointer", color: th.p.gold,
                 background: on ? th.p.panel2 : th.p.panel,
                 border: "1px solid " + (on ? th.p.gold : th.p.line),
                 boxShadow: on ? "0 0 22px " + th.p.gold + "33" : "none" }}>
@@ -246,12 +250,14 @@ function Options({ game }) {
         <Choice key={id} label={n2} sub={d2} on={bgMode === id} onClick={() => setBgMode(id)} />
       ))}
       {c && villageExists(c, c.village) && bgMode !== "none" && (
-        <div style={{ borderRadius: 12, overflow: "hidden", marginTop: 10, border: "1px solid " + T.line }}>
+        <div style={{ borderRadius: "var(--rad, 12px)", overflow: "hidden", marginTop: 10, border: "1px solid " + T.line }}>
           {bgMode === "village" ? <VillageArt vid={c.village} c={c} height={150} /> : <EraArt era={c.era} height={150} />}
         </div>
       )}
+      <Lbl>The New Era</Lbl>
+      {[[true, "Villages become cities", "From 1002 on they grow every year: towers, shops, streets and a railway."], [false, "Villages stay as they were", "They keep the look of the years before. Only the pictures are different, and not what happens."]].map(([on, n2, d2]) => <Choice key={n2} label={n2} sub={d2} on={city === on} onClick={() => setCityLook(on)} />)}
       <Lbl>Sound</Lbl>
-      <SoundChoice />
+      <SoundChoice />{ask("musicChoice", Choice, Lbl)}
       <Lbl>Interface</Lbl>
       <div style={{ color: T.dim, fontSize: 12, marginBottom: 8, lineHeight: 1.5 }}>
         How the pages are arranged. The Character page is the same in all three.
@@ -306,9 +312,12 @@ function Options({ game }) {
       {tab === "access" && <>
       <Lbl>Text Size</Lbl>
       {[["1", "Normal", "Nothing is smaller than 12 pixels."], ["1.13", "Large", "Everything about an eighth larger."], ["1.27", "Largest", "Everything about a quarter larger."]].map(([id, n2, d2]) => <Choice key={id} label={n2} sub={d2} on={textSize === id} onClick={() => setTextSize(id)} />)}
+      <Lbl>Paper</Lbl>
+      {game.dress === "night" && <div style={{ color: T.dim, fontSize: 13, marginBottom: 8 }}>You see it by day. At night the paper is always dark.</div>}
+      {Object.entries(PAPERS).map(([id, q]) => <Choice key={id} label={q.n} sub={q.d} on={game.paper === id} onClick={() => game.setPaper(id)} />)}
       <Lbl>Motion</Lbl>
       {[["full", "Full motion", "All animations: clouds and rain over the village, the scene when you are born, and effects in a battle."],
-        ["reduced", "Reduced motion", "Backgrounds do not move, and scenes appear at once. You still see what happens in a battle, with less motion."]].map(([id, n2, d2]) => (
+        ["reduced", "Reduced motion", "Backgrounds do not move, and scenes appear at once. You still see what happens in a battle, with less motion. Cutscenes show how they end, without music."]].map(([id, n2, d2]) => (
         <Choice key={id} label={n2} sub={d2} on={motion === id} onClick={() => setMotion(id)} />
       ))}
       <Lbl>Contrast</Lbl>
@@ -320,7 +329,7 @@ function Options({ game }) {
 }
 
 /* how loud. Each choice plays itself, so that you hear what you have chosen */
-function SoundChoice() { const [n, set] = React.useState(soundLevel()); return LEVELS.map((l, i) => <Choice key={l} label={l} sub={["No sounds at all.", "Very quiet.", "Soft sounds of paper and wood, and a sound of its own when you buy or learn something.", "The same, for quiet speakers."][i]} on={n === i} onClick={() => { setSound(i); set(i); if (i) sound("learn"); }} />); }
+function SoundChoice() { const [n, set] = React.useState(soundLevel()); return LEVELS.map((l, i) => <Choice key={l} label={l} sub={["No sounds at all.", "Very quiet.", "Soft sounds of paper and wood. A few things have their own: skills, money, doors, and a technique that grows.", "The same, for quiet speakers."][i]} on={n === i} onClick={() => { setSound(i); set(i); if (i) sound("learn"); }} />); }
 
 /* the same history at two lengths. Simplified is data/patches.js and, before that, the first lines of each version */
 export function changelogModal(game) { return game.modal === "changelog" ? <Changes game={game} /> : null; }
@@ -334,8 +343,11 @@ export function Version({ v, long, first, accent, onSeven }) {
 }
 function Changes({ game }) {
   const { accent, setModal, longNotes } = game; const [n, setN] = React.useState(8);
-  return <Modal wide title="CHANGELOG" accent={accent} onClose={() => setModal(null)}><LongShort game={game} />{CHANGELOG.slice(0, n).map((v, i) => <Version key={v.v} v={v} long={longNotes} first={i === 0} accent={accent} onSeven={i === 0 && game.c && !game.c.falkor ? () => { game.commit((x) => { whistle(x); }); setModal(null); } : undefined} />)}{n < CHANGELOG.length && <button className="ch-b" onClick={() => setN(CHANGELOG.length)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Every older version ({CHANGELOG.length - n})</button>}</Modal>;
+  return <Modal wide title="CHANGELOG" accent={accent} onClose={() => setModal(null)}><LongShort game={game} />{CHANGELOG.slice(0, n).map((v, i) => <Version key={v.v} v={v} long={longNotes} first={i === 0} accent={accent} onSeven={i === 0 && !game.luck ? () => game.setLuck(1) : undefined} />)}{n < CHANGELOG.length && <button className="ch-b" onClick={() => setN(CHANGELOG.length)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Every older version ({CHANGELOG.length - n})</button>}</Modal>;
 }
+
+/* what happens when the Luck Dragon has flown past (ui/luck.jsx): somebody who is old enough meets him at once, anybody else later, and without a life he waits for the next one */
+export function luckLands(game) { const c = game.c; game.setLuck(null); if (c && c.falkor) return; if (!c || c.alive === false || c.canonId || c.watching) { if (!c || !c.canonId) waits.set(); return; } let now = false; game.commit((x) => { now = called(x); }); if (now) game.setModal(null); }
 
 export function moreModal(game) {
   const { modal, setModal, setDest, ui, setUi, c, openWarRoom, acts, patrolUi, folkUi, setStrikeSel, setHub,
@@ -358,8 +370,9 @@ export function moreModal(game) {
         E("c7", "Lasting Injuries", (c.injuries || []).length ? c.injuries.length + " to look at" : "None at the moment", () => setModal("body"), { x: "body and work health wounds hospital treat" }),
         E("c8", "Titles and Record", "Missions, battles, titles and epithets", () => setModal("record"), { x: "profile" }),
         E("c9", "Appearance", "Hair, clothes and unlocks", () => setModal("mirror"), { x: "mirror looks cosmetics headband mask" }),
+        E("c9c", "Your Room", "Furniture and decorations from every country", () => setModal("room"), { x: "furniture decorate house home rug lamp scroll" }),
         E("c9b", "Your Things", "Everything that you own, on one page", () => setModal("things"), { x: "inventory items bag scrolls heirlooms materials equipment" }),
-        E("c10", "Armory", "Worn, bag, workbench, materials", () => setModal("armory"), { x: "gear equipment" }),
+        E("c10", "Armory", "Worn, bag, workbench, materials", () => setModal("armory"), { x: "gear equipment weapons armor blade" }),
       ]],
       ["FAMILY AND PEOPLE", [
         E("f0", "Find a Person", "Anybody you know or have heard of, living or dead", () => game.look({ all: 1 }), { x: "everybody people dead npc character sheet connections" }),
@@ -367,21 +380,21 @@ export function moreModal(game) {
         c.rank >= 2 || c.rogue ? E("party", "Who Goes With You", "Choose who fights beside you, and their techniques", () => setModal("party:home"), { x: "squad team companions allies loadout mission party" }) : null,
         c.age >= 6 ? E("peers", early(c, "Classmates"), "The other squads of your age, and your rivals", () => setModal("peers"), { x: "your year squads rivals nemeses peers classmates" }) : null,
         c.age >= 6 ? E("f2", "Family", "Marriage, children, the house, and favors", () => setModal("family"), { x: "spouse kids match favors people you can ask owe debts" }) : null,
-        c.age >= 6 ? E("trees", "Your Trees", ((c.sp || {}).n ? c.sp.n + " skill points to spend. " : "") + "Your clan, the eight skills, releases and professions", () => setModal("trees"), { x: "skill tree points talents perks learn abilities steps" }) : null,
-        E("f3", "Lineage", "Your family across the generations", () => { setChronTab("line"); setModal("chronicle"); }, { x: "your line ancestors family tree" }),
+        c.age >= 6 ? E("trees", "Skill Trees", ((c.sp || {}).n ? c.sp.n + " skill points to spend. " : "") + "Your clan, the eight skills, releases and professions", () => setModal("trees"), { x: "your trees rings wheel skill tree points talents perks learn abilities steps genjutsu taijutsu ninjutsu" }) : null,
+        E("f3", "Lineage", "Your family across the generations", () => { setChronTab("line"); setModal("chronicle"); }, { x: "your line ancestors family tree succession heir dynasty" }),
         E("f4", "Deeds of the Age", "What your family has done", () => { setChronTab("deeds"); setModal("chronicle"); }, { x: "achievements" }),
         E("hub:people", "Where You Stand", "Who is on your side, who is against you, and what they want", () => { setHub("people"); setModal("hub"); }, { x: "trust relationships grudges plans life plans trusts allies enemies" }),
         E("hub:life", "Family Feuds", "Who has sworn something against you", () => setModal("feuds"), { x: "your life feuds vendetta grudge clan" }),
         c.age >= 6 ? E("folk", c.rogue ? "The people you left behind" : "Walk through " + folkVillageName(c), "The people who live there", () => folkUi("open"), { x: "streets villagers" }) : null,
       ]],
       ["WHAT YOU CAN DO", [c.war ? E("warroom", c.war.name, "Your part in it, and the War Room", () => (warLeadOf(c) || c.rank < 2 ? openWarRoom() : setModal("war")), { tone: T.blood }) : null].concat(acts.filter((a) => a.grp !== "know" && !["path", "powers", "allegiance", "hostile", "armory"].includes(a.id)).map(fromA)).concat([
-        E("scrolls", "Scroll Shop", "Buy the technique you want", () => setModal("scrolls"), { x: "scroll broker" }),
+        E("scrolls", "Scroll Shop", "Buy the technique you want", () => setModal("scrolls"), { x: "scroll broker" + " mist fire water wind earth lightning genjutsu learn buy money" }),
         adult && !c.founded ? E("newhome", "A New Village", "Gather clans, build a camp, found a village", () => setModal("newhome"), { x: "found own village settle land snow camp clans" }) : null,
         adult ? E("allegiance", "Allegiance", "Move, defect, be pardoned, found a village", () => setModal("allegiance"), { x: "ninja path emigrate leave country rogue pardon defect" }) : null,
         adult ? E("hostile", "Hostile Operations", "Strikes, invasions, coups", () => setModal("hostile"), { x: "ninja path strike assassinate terror raze march betrayal", tone: T.blood }) : null,
         c.broadcast && !c.broadcast.answered ? E("broadcast", "Happening now: " + c.broadcast.targetName, "Being broadcast live", () => setModal("broadcast"), { tone: T.blood }) : null,
       ])],
-      ["WORLD AND HISTORY", acts.filter((a) => a.grp === "know" && a.id !== "myclan").map(fromA).concat([
+      ["WORLD AND HISTORY", acts.filter((a) => a.grp === "know" && !["myclan", "peers"].includes(a.id)).map(fromA).concat([
         E("news", "The Shinobi Times", c.news.length + " stories", () => setModal("news"), { x: "newspaper" }),
         E("board", "Ongoing Matters", situationOf(c).length + " of them, worst first", () => setModal("board"), { x: "everything ongoing needs attention" }),
         E("map", "World Map", "Villages, wars and people on one map", () => setModal("map")),
@@ -420,10 +433,10 @@ function MoreList({ game, groups, go }) {
   const score = (e) => { const l = clean(e.l); return !w ? 0 : l.startsWith(w) ? 3 : l.includes(w) ? 2 : clean(e.x).includes(w) ? 1 : 0; }; const top = (l) => Math.max(...l.map(score));
   let list = groups.map(([t, l]) => [t, l.filter(Boolean).filter(hit)]).filter(([, l]) => l.length); if (w) list = list.map(([t, l]) => [t, l.slice().sort((a, b) => score(b) - score(a))]).sort((a, b) => top(b[1]) - top(a[1])); const terms = w.length > 2 ? Object.entries(TERMS).filter(([, t]) => clean(t.n).includes(w)).slice(0, 3) : [];
   return (
-    <Modal wide title="MORE" accent={accent} onClose={() => setModal(null)}>
+    <Modal wide title={FRONT.on ? "FIND" : "MORE"} accent={accent} onClose={() => setModal(null)}>
       <label className="gd-q" style={{ color: T.soft, marginTop: 0 }}>Find anything by name<input value={q} data-more-find onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && list.length && w && !list[0][1][0].dis) list[0][1][0].on(); }} placeholder="Traits, injuries, options" style={{ background: T.panel2, color: T.text, border: "1px solid " + T.line }} /></label>
       {!w && <><button className="mm-b" data-do="title" onClick={toTitle} style={{ background: T.panel2, border: "1px solid " + T.gold + "88", color: T.text }}><span><b>Main menu</b><span style={{ color: T.soft }}>Your other lives, and a new one. This one is saved.</span></span></button>
-      <div className="flex gap-1.5 mb-3 flex-wrap sl-more-dests">{destsOf(c).map(([k, n, ic]) => <button key={k} onClick={go(k)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: 99, display: "flex", alignItems: "center", gap: 6 }} className="px-3 py-1.5 text-xs font-semibold"><Icon name={ic} size={13} color={accent} />{n}</button>)}</div></>}
+      <div className="flex gap-1.5 mb-3 flex-wrap sl-more-dests" style={FRONT.on ? { display: "none" } : undefined}>{destsOf(c).map(([k, n, ic]) => <button key={k} onClick={go(k)} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: 99, display: "flex", alignItems: "center", gap: 6 }} className="px-3 py-1.5 text-xs font-semibold"><Icon name={ic} size={13} color={accent} />{n}</button>)}</div></>}
       {terms.map(([id, t]) => <div key={id} className="gd-t" style={{ border: "1px solid " + T.gold + "88", background: T.panel, marginBottom: 8 }}><b style={{ fontFamily: SERIF, color: T.text }}>{t.n}</b><p style={{ color: T.soft }}>{t.d}</p></div>)}
       {!list.length && !terms.length && <p style={{ color: T.soft }}>Nothing has that name. Try the Guide.</p>}
       {list.map(([t, l]) => <details key={t} className="mm-g sl-more-group" open={!!w || t === "CHARACTER" || t === "GAME"}><summary style={{ color: T.text }}>{t.charAt(0) + t.slice(1).toLowerCase()}<span style={{ color: T.dim }}>{l.length}</span></summary><div className="mm-l">{l.map((e) => <button key={e.key} data-more={e.key} disabled={!!e.dis} onClick={e.on} style={{ border: "1px solid " + (e.tone ? e.tone + "77" : T.line), background: T.panel, color: e.dis ? T.dim : T.text }}><b>{e.l}</b><span style={{ color: e.dis ? T.dim : T.soft }}>{e.s}</span></button>)}</div></details>)}

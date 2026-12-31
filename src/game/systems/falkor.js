@@ -1,35 +1,75 @@
-/* Falkor. He comes home with the first person a family brings back, and he stays with that family.
-     c.falkor = { y: the year he came, by: who brought him, told: the last age that was mentioned }
-   He is chosen under Appearance, in Accessories, and drawn by ui/falkor.js. */
+/* Falkor. Everybody sees a small dog. He is a luck dragon, and only the people he has chosen know it.
+     c.luck   = { by: "destiny" | "press" | "name", y }     he has chosen somebody and comes when they are old enough
+     c.falkor = { y, by, born, seen, told, days }           he is there. y: the year he came. born: from the first day on. seen: the year in which they saw who he is. told: the last age that was mentioned
+   He comes to somebody once, whatever happens first:
+     - they were born with a Destiny of 100
+     - they are the one Senju in a thousand who has had him from the beginning. That is a roll of its own
+     - somebody has pressed the right thing often enough (modals/system.jsx), and he has flown past them (ui/luck.jsx)
+   He stays with their family after that. He is chosen under Appearance, drawn by ui/falkor.js, and as a dragon by ui/luckDragon.js. The evening on which they meet is a film (ui/luckFilm.js).
+   What he does in the scenes of others: data/falkorMoments.js */
 import { P, cl, pick } from "../core/helpers.js";
 import { AGES_OF, falkorAge } from "../data/worn.js";
+import { WITH_FALKOR } from "../data/falkorMoments.js";
 import { lookFor, noteEarned } from "../data/looks.js";
 import { talentOf } from "../core/grown.js";
 import { onHeir, onYear, provide } from "./registry.js";
-import { queueScene, scenes } from "./scenes.js";
+import { joins, queueScene, scenes } from "./scenes.js";
 import { firstName } from "../core/text.js";
 
-const F = (n) => firstName(n);
-const TAG = "Nobody had told you his name. You said the first one that came to you, and he looked up: Falkor.";
-function stays(c, L, say, by) { if (!c.falkor) c.falkor = { y: c.year, by: by || null, told: 0 }; noteEarned(c); c.look = { ...lookFor(c), pet: "falkor" }; c.health = cl(c.health + 10); P(L, say + " " + TAG, "e"); P(L, "Falkor will go where you go. He is under Appearance, in Accessories.", "n"); }
+/* how old somebody has to be, and how many Senju there are for every one who has him from the start */
+export const MEET = 5, ONE_IN = 1000;
+const F = (n) => firstName(n), family = (c) => !!(c.falkor || (c.fam || {}).falkor), out = (c) => !c || !!c.canonId || c.alive === false || !!c.watching;
+const TAG = "You said the first name that came to you, and he looked up: Falkor.";
+
+/* he has made up his mind. false: he is there already, or it is somebody he would not come to */
+export function chosen(c, by) { if (out(c) || family(c) || c.luck) return false; c.luck = { by, y: c.year }; return true; }
+function comes(c, o) { if (!c.falkor) c.falkor = { y: c.year, by: null, told: 0, ...(o || {}) }; delete c.luck; noteEarned(c); c.look = { ...lookFor(c), pet: "falkor" }; }
+
+/* pressed on the title page, where nobody is alive yet: he waits for the next life that begins */
+const WAIT = "shinobiLife.luck.v1";
+export const waits = { set: () => { try { localStorage.setItem(WAIT, "1"); } catch (e) { /* then he waits until the page is closed */ } }, take: () => { try { const v = localStorage.getItem(WAIT); localStorage.removeItem(WAIT); return v === "1"; } catch (e) { return false; } } };
+export function bornLucky(c) {
+  if (out(c) || family(c)) return; if (waits.take()) { chosen(c, "press"); return; }
+  if (c.destiny === 100) { chosen(c, "destiny"); return; }
+  if (c.clan === "Senju" && Math.random() * ONE_IN < 1) comes(c, { y: (c.year || 0) - (c.age || 0), born: 1 });
+}
+provide("bornLucky", bornLucky);
+
+/* the film has told his name already. Whoever was brought home by somebody has not heard it yet */
+function stays(c, L, s, say) { comes(c, null); c.falkor.seen = c.year; c.health = cl(c.health + 10); P(L, say + (s.by ? " " + TAG : ""), "e"); P(L, "Falkor will go where you go. You find him under Appearance.", "n"); }
+const known = (c, L, say, k) => { c.falkor.seen = c.year; c.health = cl(c.health + 8); P(L, say, k || "e"); };
 scenes({
-  "falkor:gate": { who: false, head: "AT THE GATE", t: "A puppy", d: (c, s) => (s.by ? F(s.by) + " walked the last mile with both arms folded. At the gate they came unfolded, and there was a puppy in there." : "He is sitting in the exact middle of your step, and there is nobody else in the street.") + " He is white, with ears the color of toast. He looked at everybody who was there, one at a time, and then he looked at you.",
+  "falkor:gate": { who: false, once: true, head: "THE LUCK DRAGON", t: "A puppy", film: (c, s) => (s.by ? null : { k: "luck" }),
+    d: (c, s) => (s.by ? F(s.by) + " walked the last mile with both arms folded. At the gate they came unfolded, and there was a puppy in there." : "The dragon is gone. A puppy is sitting where he was. He has the same eyes, and he is looking at you."),
     a: [
-      { t: "Pick him up", e: (c, L, s) => stays(c, L, "He put his chin on your arm and was asleep before you had finished standing up.", s.by) },
-      { t: "Sit down next to him", e: (c, L, s) => stays(c, L, "He thought about it. Then he climbed into your lap, turned around three times, and sighed.", s.by) },
-      { t: "“I can't keep a dog.”", e: (c, L, s) => stays(c, L, "He followed you home, four steps behind. When you opened the door he went in first.", s.by) },
+      { t: "Pick him up", e: (c, L, s) => stays(c, L, s, "He put his chin on your arm and was asleep before you had finished standing up.") },
+      { t: "Sit down next to him", e: (c, L, s) => stays(c, L, s, "He thought about it. Then he climbed into your lap, turned around three times, and sighed.") },
+      { t: "“I can't keep a dog.”", e: (c, L, s) => stays(c, L, s, "He followed you home, four steps behind. When you opened the door he went in first.") },
+    ] },
+  "falkor:known": { who: false, once: true, head: "THE LUCK DRAGON", t: "Falkor is not a dog", ok: (c) => !!c.falkor, film: () => ({ k: "luck", known: 1 }),
+    d: (c) => (c.falkor && c.falkor.born ? "He has been with you since you were born, and nobody has ever told you what he is. Maybe nobody knows it." : "He has been with your family for " + Math.max(1, c.year - ((c.falkor || {}).y || c.year)) + " years, and all of you thought that he was a dog."),
+    a: [
+      { t: "Promise not to tell anybody", e: (c, L) => known(c, L, "You promised it. He licked your hand and went home with you, as he does every evening.") },
+      { t: "“Can you still fly?”", e: (c, L) => known(c, L, "He looked at the sky for a long time, and then at you. Then he yawned. You think that it means yes.") },
+      { t: "Scratch him behind the ear", e: (c, L) => known(c, L, "He still likes it. Nothing has changed between the two of you.") },
     ] },
 });
-provide("someoneHome", (c, p) => { if (!c.falkor && !(c.fam || {}).falkor) queueScene(c, "falkor:gate", { by: p.name }); });
-/* for somebody who knows where to press */
-export const whistle = (c) => { if (c.falkor || c.canonId || c.alive === false) return false; c.scenes = (c.scenes || []).slice(0, 1); return queueScene(c, "falkor:gate", {}); };
+/* whoever has been chosen meets him as soon as they are old enough. Whoever has had him for years finds out who he is */
+const waiting = (c) => (c.scenes || []).some((s) => /^falkor:/.test(s.k)), meet = (c) => { c.scenes = (c.scenes || []).slice(0, 1); return queueScene(c, "falkor:gate", {}); };
+/* somebody has pressed the right thing. true: he comes at once */
+export function called(c) { if (!chosen(c, "press") && !(c && c.luck)) return false; return !out(c) && !c.falkor && c.age >= MEET && !waiting(c) ? meet(c) : false; }
 
-/* and there is somebody he has always known. He finds them when they are old enough to lift him */
+/* and there is somebody he has always known */
 const KNOWN = 473356759;
 onYear("falkor finds somebody", (c) => {
-  if (c.falkor || c.age < 4 || c.canonId || c.watching || c.alive === false || (c.legacy && c.legacy.from) || (c.scenes || []).some((s) => s.k === "falkor:gate")) return;
-  if (Math.round(talentOf({ name: F(String(c.name || "").trim()).toLowerCase() }) * 1e9) === KNOWN) { c.scenes = (c.scenes || []).slice(0, 1); queueScene(c, "falkor:gate", {}); }
+  if (out(c) || waiting(c)) return;
+  if (!c.falkor && !(c.legacy && c.legacy.from) && Math.round(talentOf({ name: F(String(c.name || "").trim()).toLowerCase() }) * 1e9) === KNOWN) chosen(c, "name");
+  if (c.luck && !c.falkor) { if (c.age >= MEET) meet(c); return; }
+  if (c.falkor && !c.falkor.seen && c.age >= 7 && (c.scenes || []).length < 2 && Math.random() < 0.5) queueScene(c, "falkor:known", {});
 });
+
+/* what he does while something else happens. If he is chosen under Appearance he already sits at your feet in every picture, and then he does it somewhere else (nopet) */
+joins((c, s, p) => { const m = c.falkor && !c.watching && WITH_FALKOR[s.k]; if (!m) return null; const [x, y, size, left, how] = String(m.at || "").split(" "); return { d: m.d, a: m.a, nopet: 1, front: x ? ["falkor", x, y, size, left || 0, falkorAge(c), how || "sit"].join(" ") : "" }; });
 
 /* one line now and then, and never the same one twice in a life */
 const DAYS = [
@@ -51,5 +91,5 @@ onYear("falkor", (c, L) => {
   const f = c.falkor; if (!f || c.watching || c.alive === false) return; const a = falkorAge(c); if (a > (f.told || 0)) { f.told = a; P(L, GROWN[a], "e"); return; }
   if (Math.random() > 0.34) return; const had = (f.days = f.days || []), left = DAYS.map((x, i) => i).filter((i) => !had.includes(i)); if (!left.length) return; const i = pick(left); had.push(i); c.health = cl(c.health + 2); P(L, DAYS[i], "g");
 });
-onHeir("falkor", (old, nc) => { if (!old.falkor) return; nc.falkor = { ...old.falkor, days: [] }; if ((old.look || {}).pet === "falkor") nc.look = { ...lookFor(nc), pet: "falkor" }; });
+onHeir("falkor", (old, nc) => { if (!old.falkor) { bornLucky(nc); return; } nc.falkor = { ...old.falkor, days: [] }; if ((old.look || {}).pet === "falkor") nc.look = { ...lookFor(nc), pet: "falkor" }; });
 export { AGES_OF };

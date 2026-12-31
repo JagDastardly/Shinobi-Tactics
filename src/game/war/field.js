@@ -89,7 +89,7 @@ export function fieldLieutenants(c) {
   (c.team || []).forEach((t) => { if (t.alive) out.push(t.name); });
   if (c.sibling && c.sibling.alive) out.push(c.sibling.name);
   (c.students || []).forEach((s) => { if (s.alive) out.push(s.name); });
-  ((c.folk && c.folk.list) || []).forEach((f) => { if (f.role === "apprentice" && f.rank >= 1 && f.bond >= FOLK_ROLES.apprentice.perk) out.unshift(f.name); });
+  ((c.folk && c.folk.list) || []).concat((c.folk || {}).past || []).forEach((f) => { if (f.role === "apprentice" && f.alive !== false && f.how !== "away" && f.rank >= 1 && f.bond >= FOLK_ROLES.apprentice.perk) out.unshift(f.name); });
   while (out.length < 2) out.push(freshName(c, preVillage(c) && c.clan !== "Civilian-born" ? c.clan : null));
   return out.filter((x, i, a) => a.indexOf(x) === i).slice(0, 3);
 }

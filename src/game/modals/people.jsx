@@ -35,17 +35,19 @@ import { CLAN_GATES, CLAN_LADDER, bornClan, clanRankIdx } from "../clans/ladder.
 import { Chip, ON, glass } from "../ui/art.jsx";
 import { Modal, Row, Lbl } from "../ui/pieces.jsx";
 import { Mug, mugOf } from "./person.jsx";
+import { GROWN, feelNow, loveOf, meetBlock } from "../systems/courting.js";
 import { grade } from "../core/grades.js";
 import { backIn } from "../systems/ruin.js";
-import { firstName } from "../core/text.js";
+import { firstName, spouseWord } from "../core/text.js";
+import { NO_GEAR } from "../data/accessories.js";
 
 export function peopleModal(game) {
-  const { modal, accent, setModal, c, folkUi, socialize, look } = game, pic = (n, h) => <Mug c={c} n={n} h={h} />, how = (p) => { const f = (p.gender || p.g || (isWoman(p.name) ? "f" : "m")) === "f"; return (f ? "She " : "He ") + relState(p.rel).d.replace("their", f ? "her" : "his") + "."; };
+  const { modal, accent, setModal, c, folkUi, socialize, look } = game, love = modal === "people" && c ? loveOf(c) : null, pic = (n, h) => <Mug c={c} n={n} h={h} />, how = (p) => { const f = (p.gender || p.g || (isWoman(p.name) ? "f" : "m")) === "f"; return (f ? "She " : "He ") + relState(p.rel).d.replace("their", f ? "her" : "his") + "."; };
   return (modal === "people" && (
     <Modal title="PEOPLE YOU KNOW" accent={accent} onClose={() => setModal(null)}>
       <Row label="Find a Person" sub="Anybody you know or have heard of, living or dead, and everybody who belongs to them." right="Open" onClick={() => look({ all: 1 })} />
       {c.age >= 6 && <Row time="people" label="Invite Everybody" sub={"One evening for all of the people who are close to you" + (guests(c).length > 1 ? ": " + guests(c).slice(0, 4).map((x) => firstName(x.n)).join(", ") + (guests(c).length > 4 ? " and " + (guests(c).length - 4) + " more" : "") : "") + "."} right={eveningBlock(c) || "1 People action"} disabled={!!eveningBlock(c)} onClick={() => socialize("evening")} />}
-      <div className="lk-people">{[{ k: "you", n: c.name, l: lookOfLife(c) }].concat(c.spouse && c.spouse.alive !== false ? [{ n: c.spouse.name, l: faceFor(c, c.spouse), p: c.spouse, title: "Your " + (c.gender === "f" ? "husband" : "wife") }] : [], (c.kids || []).filter((k) => !k.dead).map((k) => ({ n: k.name, l: { ...faceFor(c, k), ...(k.age < 12 ? { hat: "none", carry: "none" } : {}) }, p: k, title: "Your child, " + k.age })), c.crush ? [{ n: c.crush.name, l: mugOf(c, c.crush.name), go: 1 }] : [], ["f", "m"].map((k) => c.parents[k]).filter((p) => p && p.alive).map((p) => ({ n: p.name, l: mugOf(c, p.name), go: 1 })), c.sibling && c.sibling.alive ? [{ n: c.sibling.name, l: mugOf(c, c.sibling.name), go: 1 }] : [], (c.team || []).filter((t) => t.alive).map((t) => ({ n: t.name, l: faceFor(c, t), p: t, who: "mate" })), c.sensei && c.sensei.alive ? [{ n: c.sensei.name, l: faceFor(c, c.sensei), p: c.sensei, title: "Your " + TT(c, "sensei") }] : [], c.rival ? [{ n: c.rival.name, l: faceFor(c, c.rival), p: c.rival, title: "Your rival" }] : []).slice(0, 10).map((q, i) => { const id = q.p && NAMED_ID_BY_NAME[q.p.name]; const pic = <><Figure look={q.l} w={58} h={88} /><span className="lk-n">{firstName(q.n)}</span></>; return q.p || q.go ? <button key={i} data-person={q.n} onClick={() => look(q.go ? { n: q.n } : { p: { ...q.p, look: q.l }, id, who: q.who, title: q.title })} aria-label={"About " + q.n} data-hint={"Inspect|Look properly at " + q.n + "."}>{pic}</button> : <figure key={i}>{pic}</figure>; })}</div>
+      <div className="lk-people">{[{ k: "you", n: c.name, l: lookOfLife(c) }].concat(c.spouse && c.spouse.alive !== false ? [{ n: c.spouse.name, l: faceFor(c, c.spouse), p: c.spouse, title: "Your " + spouseWord(c) }] : [], (c.kids || []).filter((k) => !k.dead).map((k) => ({ n: k.name, l: { ...faceFor(c, k), ...(k.age < 12 ? { hat: "none", ...NO_GEAR } : {}) }, p: k, title: "Your child, " + k.age })), c.crush ? [{ n: c.crush.name, l: mugOf(c, c.crush.name), go: 1 }] : [], ["f", "m"].map((k) => c.parents[k]).filter((p) => p && p.alive).map((p) => ({ n: p.name, l: mugOf(c, p.name), go: 1 })), c.sibling && c.sibling.alive ? [{ n: c.sibling.name, l: mugOf(c, c.sibling.name), go: 1 }] : [], (c.team || []).filter((t) => t.alive).map((t) => ({ n: t.name, l: faceFor(c, t), p: t, who: "mate" })), c.sensei && c.sensei.alive ? [{ n: c.sensei.name, l: faceFor(c, c.sensei), p: c.sensei, title: "Your " + TT(c, "sensei") }] : [], c.rival ? [{ n: c.rival.name, l: faceFor(c, c.rival), p: c.rival, title: "Your rival" }] : []).slice(0, 10).map((q, i) => { const id = q.p && NAMED_ID_BY_NAME[q.p.name]; const pic = <><Figure look={q.l} w={58} h={88} /><span className="lk-n">{firstName(q.n)}</span></>; return q.p || q.go ? <button key={i} data-person={q.n} onClick={() => look(q.go ? { n: q.n } : { p: { ...q.p, look: q.l }, id, who: q.who, title: q.title })} aria-label={"About " + q.n} data-hint={"Inspect|Look properly at " + q.n + "."}>{pic}</button> : <figure key={i}>{pic}</figure>; })}</div>
       <Row label={c.rogue ? "The people you left behind" : "Walk through " + folkVillageName(c)}
         sub={c.rogue ? "After dark, if you are quick and nobody sees you." : (c.folk ? c.folk.list.filter((f) => folkReq(f)).length + " of them could use your help. " : "") + "The people who live there: the cook, the teacher, the smith, the old soldier and the rest."}
         right="Visit" onClick={() => folkUi("open")} tone={accent} />
@@ -63,10 +65,11 @@ export function peopleModal(game) {
       {c.sensei && c.sensei.alive && <Row art={pic(c.sensei.name)} label={c.sensei.name} sub={"Your " + TT(c, "sensei") + ". " + how(c.sensei)} right="Train with" onClick={() => socialize("sensei")} disabled={c.actions < 1} />}
       {c.rival && <Row art={pic(c.rival.name)} label={c.rival.name} sub={"Your rival. " + how(c.rival)} right="Challenge" onClick={() => socialize("rival")} disabled={c.actions < 1} />}
       {(c.crush || c.spouse || c.age >= 15) && <Lbl>Love</Lbl>}
-      {!c.crush && !c.spouse && c.age >= 15 && <Row label="Look for Love" sub="There is nobody at the moment." right="Find" onClick={() => setModal("family")} tone={accent} />}
-      {c.crush && <Row art={pic(c.crush.name)} label={c.crush.name} sub={"The two of you are together. " + how(c.crush)} right="Spend the day" onClick={() => socialize("date")} disabled={c.actions < 1} />}
-      {c.crush && c.crush.rel > 70 && <Row label={"Propose to " + c.crush.name} sub={c.age < 18 ? "You can marry at eighteen." : "If you marry, " + (c.crush.gender === "f" ? "she" : "he") + " moves in with you."} onClick={() => socialize("marry")} disabled={c.actions < 1 || c.age < 18} />}
-      {c.spouse && <Row art={pic(c.spouse.name)} label={c.spouse.name} sub={"Your " + (c.gender === "f" ? "husband" : "wife") + ". You have " + (c.kids.length ? c.kids.length + (c.kids.length === 1 ? " child" : " children") : "no children") + "."} right="Have a child" onClick={() => socialize("kid")} disabled={!!kidBlock(c) || c.actions < 1} tone={c.kids.length ? null : accent} />}
+      {!c.crush && !c.spouse && c.age >= 15 && !love && <Row label={c.age >= GROWN ? "Find Somebody" : "Look for Love"} sub={c.age >= GROWN ? "Choose who you want to get to know, or meet somebody new." : "There is nobody at the moment."} right="Open" onClick={() => game.toLove()} tone={accent} />}
+      {love && <Row time="people" art={pic(love.n)} label={love.n} sub={(love.step ? "The two of you are together. " : "You are getting to know each other. ") + feelNow(c, love)} right={meetBlock(c, love) || "Spend a day"} onClick={() => { game.familyDo("day"); setModal(null); }} disabled={!!meetBlock(c, love)} />}
+      {love && <Row label={love.step === 1 ? "The Two of You" : "You and " + firstName(love.n)} sub={love.step === 1 ? "What speaks for the two of you, what stands between you, and when you can marry." : "What speaks for you, what stands between you, and how to tell " + (love.g === "f" ? "her" : "him") + "."} right="Open" onClick={() => game.toLove()} tone={accent} />}
+      {c.crush && !love && <Row art={pic(c.crush.name)} label={c.crush.name} sub={"The two of you are together. " + how(c.crush)} right="Spend the day" onClick={() => socialize("date")} disabled={c.actions < 1} />}
+      {c.spouse && <Row art={pic(c.spouse.name)} label={c.spouse.name} sub={"Your " + spouseWord(c) + ". You have " + (c.kids.length ? c.kids.length + (c.kids.length === 1 ? " child" : " children") : "no children") + "."} right="Have a child" onClick={() => socialize("kid")} disabled={!!kidBlock(c) || c.actions < 1} tone={c.kids.length ? null : accent} />}
       {c.spouse && c.spouse.want && Object.keys(HOME_ACTS).map((k) => { const h = HOME_ACTS[k]; return h.can(c) ? <Row key={k} label={h.l(c)} sub={k === "evening" ? marriageWord(c.spouse) + "." : h.s(c)} right="Together" onClick={() => socialize("home", k)} disabled={c.actions < 1} /> : null; })}
       <Lbl>Your Family</Lbl>
       {c.kids.map((k, i) => (k.estranged && !k.dead ? <Row key={"m" + i} art={pic(k.name)} label={"Go and see " + k.name} sub="The two of you have not talked for a long time." right="Knock" onClick={() => socialize("mend", i)} disabled={c.actions < 1} tone={T.bad} /> : null))}
@@ -151,7 +154,7 @@ export function lifeModal(game, one) {
               const I = INJURIES.find((y) => y.id === x.id); if (!I) return null;
               const cut = c.career && c.career.id === "medic" ? 0.5 : 1;
               return (
-                <div key={x.id} style={{ background: T.panel2, border: "1px solid " + (x.treated ? T.line : T.blood + "55"), borderRadius: 10 }} className="p-3 mb-2">
+                <div key={x.id} style={{ background: T.panel2, border: "1px solid " + (x.treated ? T.line : T.blood + "55"), borderRadius: "var(--rad, 10px)" }} className="p-3 mb-2">
                   <div className="flex justify-between items-baseline gap-2"><span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{I.n}</span><span style={{ color: T.dim, fontSize: 12 }}>since {x.y}{x.treated ? " · treated " + x.treated : ""}</span></div>
                   <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }}>{I.seen}</div>
                   <div style={{ color: T.dim, fontSize: 12 }}>{Object.entries(I.fx).map(([k2, v2]) => (v2 > 0 ? "+" : "") + v2 + " " + k2).join(", ")}</div>
@@ -228,15 +231,15 @@ export function myclanModal(game) {
             Your family has no compound, no elders and no ranks. There have never been many Otsutsuki, and most of them are dead, sealed or on the moon. You are stronger than any human, and can decide what you want to do with this world.
           </div>
           <div className="flex gap-2 mt-3 flex-wrap">
-            <div style={{ flex: 1, minWidth: 130, background: T.ink, border: "1px solid " + T.epic + "44", borderRadius: 10 }} className="px-3 py-2">
+            <div style={{ flex: 1, minWidth: 130, background: T.ink, border: "1px solid " + T.epic + "44", borderRadius: "var(--rad, 10px)" }} className="px-3 py-2">
               <div style={{ color: T.dim, fontSize: 12 }}>Celestial Chakra</div>
               <div style={{ color: T.epic, fontVariantNumeric: "tabular-nums" }} className="text-lg font-bold">{ch}</div>
             </div>
-            <div style={{ flex: 1, minWidth: 130, background: T.ink, border: "1px solid " + T.line, borderRadius: 10 }} className="px-3 py-2">
+            <div style={{ flex: 1, minWidth: 130, background: T.ink, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)" }} className="px-3 py-2">
               <div style={{ color: T.dim, fontSize: 12 }}>The Fruit</div>
               <div style={{ color: c.fruit ? T.gold : T.dim }} className="text-sm font-bold">{c.fruit ? "Eaten" : "Not yet"}</div>
             </div>
-            <div style={{ flex: 1, minWidth: 130, background: T.ink, border: "1px solid " + T.line, borderRadius: 10 }} className="px-3 py-2">
+            <div style={{ flex: 1, minWidth: 130, background: T.ink, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)" }} className="px-3 py-2">
               <div style={{ color: T.dim, fontSize: 12 }}>Your Eyes</div>
               <div style={{ color: T.blood }} className="text-sm font-bold">{c.eye ? (c.eye.rinnegan ? "Rinnegan" : c.eye.tenseigan ? "Tenseigan" : c.eye.t || "Byakugan") : "Byakugan"}</div>
             </div>
@@ -267,7 +270,7 @@ export function myclanModal(game) {
           </>
         ) : null; })()}
         <button onClick={() => { setModal(null); setTimeout(() => setModal("otsu"), 120); }}
-          style={{ background: T.epic + "22", border: "1px solid " + T.epic, color: T.epic, borderRadius: 10 }}
+          style={{ background: T.epic + "22", border: "1px solid " + T.epic, color: T.epic, borderRadius: "var(--rad, 10px)" }}
           className="w-full mt-4 py-2.5 font-bold text-xs tracking-widest">OPEN THE CELESTIAL</button>
       </Modal>
     );
@@ -300,7 +303,7 @@ export function myclanModal2(game) {
           </div>
           <div className="flex gap-1.5 mt-3">
             {CLAN_LADDER.map((r, i) => (
-              <div key={r} style={{ flex: 1, textAlign: "center", padding: "5px 3px", borderRadius: 8,
+              <div key={r} style={{ flex: 1, textAlign: "center", padding: "5px 3px", borderRadius: "var(--rad, 8px)",
                 background: i <= idx ? T.epic + "22" : "rgba(255,255,255,.03)",
                 border: "1px solid " + (i === idx ? T.epic : i < idx ? T.epic + "44" : "rgba(255,255,255,.07)"),
                 color: i <= idx ? T.text : T.dim, fontSize: 12, fontWeight: 700 }}>{r}</div>

@@ -14,7 +14,7 @@ import { Figure } from "../../ui/look.jsx";
 import { StatWeb } from "../../ui/web.jsx";
 import { Box, DARK, Head, eraOfDraft, startOf, villageOfDraft } from "./parts.jsx";
 
-const Choice = ({ k, on, accent, n, d, art, attr, go }) => <button role="radio" aria-checked={on} {...{ [attr]: k }} onClick={go} className="cr-choice in-card" style={{ background: on ? "linear-gradient(160deg," + accent + "26, rgba(6,8,14,.78))" : "rgba(10,12,19,.55)", borderColor: on ? accent : "rgba(255,255,255,.1)", color: DARK.on }}>{art}<span><b>{n}</b><i>{d}</i></span></button>;
+const Choice = ({ k, on, accent, n, d, art, attr, go }) => <button role="radio" aria-checked={on} {...{ [attr]: k }} onClick={go} className="cr-choice in-card" style={{ background: on ? "linear-gradient(160deg," + accent + "26, var(--pr-card, rgba(6,8,14,.78)))" : "var(--pr-card, rgba(10,12,19,.55))", borderColor: on ? accent : "var(--pr-line, rgba(255,255,255,.1))", color: DARK.on }}>{art}<span><b>{n}</b><i>{d}</i></span></button>;
 export function Ready({ draft, set, accent, goTo, game, okay }) {
   const cs = startOf(draft), canon = !!cs.era, E = eraOfDraft(draft), V = villageOfDraft(draft), g = draft.gifts || {}, p = game.preview, name = canon ? cs.n : fullName(draft.name, draft.clan, draft.single);
   /* what you see here is what you get: the skills are rolled for these choices, and kept when you begin */

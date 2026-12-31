@@ -1,0 +1,16 @@
+/* The life as it was in an earlier year, for pictures only. Everybody is as old as they were, wears what they wore then, and the dead are alive.
+     backTo(c, y)        a copy that no rule may ever write to: c itself is not touched
+     ageThen(c, p, y)    how old somebody was
+   So every picture of the game can also be drawn as a memory (ui/pastView.jsx, systems/tales.js) */
+const LISTS = ["team", "gone", "kids", "sibs", "students", "formerStudents", "strays", "foes"], ONES = ["spouse", "sensei", "rival", "sibling", "crush"];
+export const ageThen = (c, p, y) => { const now = typeof p.b === "number" ? (p.alive === false && p.diedY ? p.diedY : c.year) - p.b : p.alive === false && (p.diedY || p.diedAt) ? p.diedAt || p.age : p.age, at = typeof p.b === "number" ? y - p.b : typeof now === "number" ? now - ((p.alive === false && p.diedY ? p.diedY : c.year) - y) : undefined; return typeof at === "number" ? Math.max(4, at) : undefined; };
+/* what somebody has only gotten since then: a rank, a scar, a new life outside the village */
+const rankThen = (p, y) => { const up = (p.log || []).filter((e) => e.k === "rank" && e.y > y).length; return Math.max(p.rank ? 1 : 0, (p.rank || 0) - up); };
+export function backTo(c, y) {
+  const seen = new Map(), was = (p) => { if (!p || typeof p !== "object" || !p.name) return p; if (seen.has(p)) return seen.get(p); const a = ageThen(c, p, y), q = { ...p, ...(a === undefined ? {} : { age: a }), alive: true, dead: undefined, diedY: undefined, rank: rankThen(p, y), rogue: p.rogue && p.rogueY && p.rogueY <= y ? p.rogue : undefined, st: undefined, shaken: null, feel: undefined }; seen.set(p, q); return q; };
+  const o = { ...c, year: y, age: Math.max(4, c.age - (c.year - y)), rogue: false, health: 100, war: null, jail: null, anbu: null, hunter: null, daimyoSeat: null, eye: c.eye ? { ...c.eye, mangekyo: false, rinnegan: false, tenseigan: false, lv: c.eye.t === "Byakugan" ? 1 : c.age - (c.year - y) < 13 ? 0 : c.eye.lv } : c.eye, team: [] };
+  o.rank = ((c.marks || []).filter((m) => m.k === "rank" && m.y <= y).slice(-1)[0] || {}).to || (o.age < 12 ? 0 : 1); LISTS.forEach((k) => { if (Array.isArray(c[k])) o[k] = c[k].map(was); }); ONES.forEach((k) => { if (c[k]) o[k] = was(c[k]); });
+  if (c.parents) o.parents = { ...c.parents, m: was(c.parents.m), f: was(c.parents.f) }; if (c.child && c.child.friend) o.child = { ...c.child, friend: was(c.child.friend) }; if (c.peers && c.peers.p) o.peers = { ...c.peers, p: c.peers.p.map(was) }; if (c.folk) o.folk = { ...c.folk, list: (c.folk.list || []).map(was), past: (c.folk.past || []).map(was) }; if (c.web && c.web.p) o.web = { ...c.web, p: Object.fromEntries(Object.entries(c.web.p).map(([k, p]) => [k, was(p)])) };
+  /* a mask of the road, a patch over an eye and gray hair came later */ if (c.look) { const L = c.look, young = o.age < 14; o.look = { ...L, mask: c.rogue || young ? "none" : L.mask, ...(c.rogue ? { coat: /^r-/.test(L.coat || "") ? "none" : L.coat, over: /^r-/.test(L.over || "") ? "none" : L.over, pad: "none", claw: undefined } : {}), ...(young ? { scar: "none", glasses: /^patch/.test(L.glasses || "") ? "none" : L.glasses, coat: "none", over: "none", neck: "none", carry: "none", side: "none", thigh: "none", sling: "none" } : {}) }; }
+  return o;
+}

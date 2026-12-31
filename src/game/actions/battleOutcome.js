@@ -11,6 +11,7 @@ import { spoils } from "../systems/spoils.js";
 import { challenged } from "../systems/register.js";
 import { provingDone, stairFoe, stairLevel } from "../systems/proving.js";
 import { chuninFought } from "../systems/exams.js";
+import { trialFought } from "../systems/trials.js";
 import { BEASTS, VILLAGES, tailed } from "../data/villages.js";
 import "../data/jutsu.js";
 import { NAMED, TT, eraOf, freshName, killFeat, killNamed, newsItem, setClanHead } from "../data/shinobi.js";
@@ -34,7 +35,7 @@ import { eyeBattle, vNameOf, wayFinish, wayTick } from "../powers/eyes.js";
 import { madaraBeat, madaraTick } from "../story/madara.js";
 import { fieldDuelResult } from "../war/field.js";
 import { patrolPick } from "../adventure/patrol.js";
-import { folkDone, folkReq } from "../life/folk.js";
+import { folkReq } from "../life/folk.js";
 import { hitFinish, stageLvl } from "../adventure/strikes.js";
 import { CANON_MISSIONS } from "../data/missions.js";
 import { door } from "../core/growth.js";
@@ -50,13 +51,14 @@ import { fallen, dies, ownBeaten } from "../systems/cellScenes.js";
 import { fought, warm, wrong } from "../systems/cell.js";
 import { circle } from "../systems/party.js";
 import { beaten } from "../systems/beaten.js";
+import { settleFates } from "../systems/fallNow.js";
 import { firstName } from "../core/text.js";
 
 /* the teammates who were there for it */
 const hereWith = (c, b) => { const n = b.units ? b.units.filter((u) => u.team === "p" && !u.hero).map((u) => u.name) : b.ally ? [b.ally.n] : []; return circle(c).map((m) => m.p).filter((p) => n.includes(p.name)); };
 export function finishBattle(game) {
   const { finishBattle, bt, commit, spend, availableJutsu, die, endWar, setModal, startBattle, removeFromRoll,
-    V, stageInvestiture, killedBy, finishExam, setQuest, setC, setBt } = game;
+    V, stageInvestiture, killedBy, setC, setBt } = game;
   const b = bt; const ctx = b.ctx;
   /* a bloodline that asks for temper: every third fight in which it is used leaves something behind */
   if (b.temper && ctx.type !== "proving") commit((c, L) => { c.heat = (c.heat || 0) + 1; if (c.heat % 3) return; const k = roll(60) ? "kind" : "wait"; moved(c, k, -0.8, "You used the power of your family in several fights"); if (c.heat === 3) P(L, "You have used the power of your family in three fights now, and you get angry faster than before. Under Inner Mind you can work against it.", "n"); });
@@ -69,7 +71,7 @@ export function finishBattle(game) {
     return;
   }
   commit((c, L) => {
-    const kills0 = c.kills || 0; battleNote(c, b); fromFight(c, L, b); fought(c, L, b, ctx); ask("keepUsed", c, L, b.mode === "grid" ? (b.units.find((u) => u.hero) || {}).used || {} : b.used || {}, b); if (b.shielded) { const q = circle(c).map((m) => m.p).find((x) => x.name === b.shielded); if (q) fallen(c, L, q, ctx.story ? ctx.story.t : "a fight that was yours", "lost"); }
+    const kills0 = c.kills || 0; battleNote(c, b); fromFight(c, L, b); fought(c, L, b, ctx); settleFates(c, L, b); ask("keepUsed", c, L, b.mode === "grid" ? (b.units.find((u) => u.hero) || {}).used || {} : b.used || {}, b); if (b.shielded) { const q = circle(c).map((m) => m.p).find((x) => x.name === b.shielded); if (q) fallen(c, L, q, ctx.story ? ctx.story.t : "a fight that was yours", "lost"); }
     if (c.guardBattles > 0 && (b.mode === "grid" ? (b.units || []).some((u) => u.name === "Your hired sword" || u.n === "Your hired sword") : b.ally && b.ally.n === "Your hired sword")) c.guardBattles -= 1; /* he is paid for the fights he was in */
     /* on the board there is more than one way for it to end */
     const alive1 = b.win && b.mode === "grid" && b.e && b.e.bound, away = b.win && b.how && b.e && b.e.left;
@@ -83,7 +85,7 @@ export function finishBattle(game) {
         c.ryo += pay; c.wins += 1; if (!alive1 && !away) c.kills += 1;
         const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(2, 4));
         c.health = cl(c.health - rr(3, 12));
-        if (ctx.type === "mission") { const here = hereWith(c, b), hurt = here.filter((p) => b.units && b.units.some((u) => u.name === p.name && u.down)); ask("studentsCame", c, L, here, hurt, true); if (here.length && ctx.story && roll(hurt.length ? 34 : ["A", "S"].includes(ctx.key) ? 6 : 0)) fallen(c, L, pick(hurt.length ? hurt : here), ctx.story.t, "job"); c.missions += 1; if (ctx.key === "S") c.sMissions += 1; c.standing = cl(c.standing + (ctx.key === "S" ? 16 : ctx.key === "A" ? 11 : ctx.key === "B" ? 7 : 4)); if (ctx.story && ctx.story.stake) missionStake(c, L, ctx.story, true); }
+        if (ctx.type === "mission") { const here = hereWith(c, b), hurt = here.filter((p) => b.units && b.units.some((u) => u.name === p.name && u.down) && ((b.fates || {})[p.name] || {}).k !== "spared"); ask("studentsCame", c, L, here, hurt, true); if (here.length && ctx.story && roll(hurt.length ? 28 : ["A", "S"].includes(ctx.key) ? 6 : 0)) fallen(c, L, pick(hurt.length ? hurt : here), ctx.story.t, "job"); c.missions += 1; if (ctx.key === "S") c.sMissions += 1; c.standing = cl(c.standing + (ctx.key === "S" ? 16 : ctx.key === "A" ? 11 : ctx.key === "B" ? 7 : 4)); if (ctx.story && ctx.story.stake) missionStake(c, L, ctx.story, true); }
         else {
           const inf = ctx.key === "High" ? 22 : ctx.key === "Mid" ? 12 : 5; c.infamy = cl(c.infamy + (hidden(c.look) ? Math.ceil(inf * 0.6) : inf)); if (hidden(c.look)) P(L, "Nobody at the place where it happened saw your face, because you wore the ANBU mask.", "n");
           /* the work gets into the paper whether you want it there or not */
@@ -632,13 +634,13 @@ export function finishBattle(game) {
       }
     }
     if (ctx.type === "bounty") {
-      spend(c);
-      const bt2 = c.bounties[ctx.i];
+      if (!ctx.hunt) spend(c);
+      const bt2 = (ctx.name && c.bounties.find((x) => x.name === ctx.name)) || c.bounties[ctx.i] || { name: b.e.name, pay: 0 }, alive1 = ctx.how ? ctx.how === "take" : b.win && b.mode === "grid" && b.e && b.e.bound;
       if (b.win) {
         const live = alive1 ? Math.round(bt2.pay * 0.25) : 0; c.ryo += bt2.pay + live; if (!alive1) c.kills += 1; c.wins += 1; c.health = cl(c.health - rr(4, 14));
         if (c.rogue) c.infamy = cl(c.infamy + 8); else c.standing = cl(c.standing + 6);
         const k = pick(STAT_KEYS)[0]; c.stats[k] = cl(c.stats[k] + rr(1, 4));
-        c.bounties = c.bounties.filter((x, i2) => i2 !== ctx.i); overBounty(c, bt2, alive1 ? "taken" : "dead");
+        c.bounties = c.bounties.filter((x) => x !== bt2); overBounty(c, bt2, alive1 ? "taken" : "dead");
         P(L, (alive1 ? "You brought " + bt2.name + " in alive" : "You killed " + bt2.name) + ", and got the bounty of " + money(bt2.pay) + (live ? ", and " + money(live) + " more because " + firstName(bt2.name) + " is alive" : "") + ".", "g");
       } else {
         const d = rr(15, 35); c.health = cl(c.health - d);
@@ -688,7 +690,6 @@ export function finishBattle(game) {
           c.kages[c.village] = { named: null, name: c.name, title: kt };
           P(L, K.name + " is dead, and you have taken the seat by force. Half of the village accepts you as Kage, and the other half calls it murder.", "e");
           stageInvestiture(c, { title: c.rankName, seat: V.name, how: "seized", line: "The last Kage was killed in the fight, and half of the village accepts it." });
-          if (c.anbu) { const cd3 = c.anbu.code; addTitle(c, TT(c, "anbuName") + " (retired)"); c.anbu = null; P(L, "Your ANBU name, " + cd3 + ", was retired the same night. Nobody can be Kage and ANBU at once.", "n"); }
         } else {
           c.rogue = true; c.rankName = "Missing-nin"; c.standing = 0; c.infamy = 100; c.bingo = "S";
           c.team = null; c.sensei = null; addTitle(c, "Kage Killer");
@@ -782,7 +783,7 @@ export function finishBattle(game) {
           if (!c.canRaze.includes(ctx.vid)) c.canRaze.push(ctx.vid);
           if (canBurnVillage(c)) P(L, "Nobody is defending it anymore. With " + (hasDestructive(c) ? "your nature" : "Fury") + " you could burn what is left.", "b");
           c.raid = null;
-        } else P(L, b.e.name + " was killed. Nobody has ever got this far into " + v.name + " before.", "g");
+        } else P(L, b.e.name + " was killed. Nobody has ever gotten this far into " + v.name + " before.", "g");
       } else {
         const d = rr(30, 55); c.health = cl(c.health - d); c.raid = null;
         P(L, "The attack on " + v.name + " failed, and your people carried you out. −" + d + " health.", "b");
@@ -790,7 +791,7 @@ export function finishBattle(game) {
       }
     }
     if (ctx.type === "named") {
-      spend(c);
+      if (!ctx.hunt) spend(c);
       const nm = NAMED[ctx.id];
       heard(c, L, { id: ctx.id, n: nm.name, vid: namedVillage(ctx.id), lvl: lvlOf(c, ctx.id), st: hasDefected(c, ctx.id) ? "rogue" : "free" }, ctx.duel ? "duel" : !b.win ? "lost" : c.captureThem ? "take" : "kill"); delete c.bookHow;
       if (b.win) {
@@ -867,7 +868,7 @@ export function finishBattle(game) {
       if (f && r && r.id === ctx.req) {
         if (b.win) c.wins += 1;
         else if (!b.fled && !r.spar) { const d = rr(8, 20); c.health = cl(c.health - d); P(L, "-" + d + " health.", "b"); }
-        folkDone(c, L, ctx.fid, b.win);
+        ask("folkAskShown", c, L, ctx.fid, !!b.win, L.length);
         if (c.health <= 0) die(c, L, "was killed helping " + f.name);
       }
     }
@@ -895,15 +896,9 @@ export function finishBattle(game) {
         }
       }
     }
-    if (c.alive !== false) { spoils(c, L, b); ask("fightOver", c, L, b, { die }); }
+    if (c.alive !== false) { spoils(c, L, b); ask("fightOver", c, L, b, { die }); ask("huntFought", c, L, b, ctx); }
     if (ctx.type === "chunin") chuninFought(c, b.win);
-    if (ctx.type === "exam") {
-      const q = ctx.quest;
-      const passes = q.passes + (b.win ? 1 : 0);
-      P(L, b.win ? "You won your match." : "You lost your match.", b.win ? "g" : "b");
-      if (q.step + 1 >= q.steps.length) finishExam(c, L, q.kind, passes, q.steps.length);
-      else setTimeout(() => setQuest({ ...q, step: q.step + 1, passes, did: (q.did || []).concat([[q.steps[q.step].n, b.win]]) }), 60);
-    }
+    if (ctx.type === "exam") trialFought(c, L, b.win);
   });
   setTimeout(() => setC((prev) => (prev && prev.killFlash ? { ...prev, killFlash: null } : prev)), 3400);
   setBt(null);

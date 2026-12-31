@@ -18,13 +18,15 @@ import { akaIsThere, beastStageName, canJoinAkatsuki } from "../powers/arts.js";
 import { bornClan } from "../clans/ladder.js";
 import { kgStageName } from "../clans/founding.js";
 import { hasTime } from "../core/time.js";
+import { noDesk } from "../core/leads.js";
+import { mood } from "../systems/ruling.js";
 import { firstName } from "../core/text.js";
 
 export function deckActions(game) {
   const { setModal, c, studyJutsu, itemCount, hasPowers, canAcademy, canExam, isLeader, summitAct, benchAct } = game;
   return [
     { id: "train", need: "own", grp: "do", icon: "train", label: "Train", sub: hasTime(c, "own") ? "Pick a regimen" : "None left this year", onClick: () => setModal("train"), disabled: c.age < 4 },
-    { id: "mission", need: "duty", grp: "do", icon: "mission", label: c.rogue ? "Contracts" : "Missions", sub: c.rogue ? "Bounties and jobs" : "D through S rank", onClick: () => setModal("mission"), disabled: c.rank < 2 },
+    { id: "mission", need: "duty", grp: "do", icon: "mission", label: c.rogue ? "Contracts" : "Missions", sub: noDesk(c) || (c.rogue ? "Bounties and jobs" : "D through S rank"), onClick: () => setModal("mission"), disabled: c.rank < 2 || !!noDesk(c) },
     { id: "jutsu", need: "own", grp: "do", icon: "jutsu", label: "Study Techniques", sub: c.study ? "Working on " + c.study.name : "Choose what to learn", onClick: studyJutsu, disabled: c.rank < 1, badge: c.study ? "\u2026" : null },
     (c.rank >= 4 || c.students) && { id: "students", grp: "do", icon: "people", tone: T.gold, label: c.students ? "Your Students" : "Take Students", sub: c.students ? c.students.filter((x) => x.alive !== false).map((x) => firstName(x.name)).join(", ") : "Three Genin to teach", onClick: () => setModal("students"), disabled: false },
     { id: "proving", grp: "do", icon: "train", label: "Practice Battles", sub: "Practice, trials, the stair", onClick: () => setModal("proving"), badge: null },
@@ -45,7 +47,7 @@ export function deckActions(game) {
       badge: c.summit ? c.summit.kills.length || "!" : "!" },
     c.age >= 6 && { id: "peers", grp: "know", icon: "people", label: early(c, "Classmates"), sub: "The other squads, rivals and nemeses", onClick: () => setModal("peers") },
     c.age >= 5 && { id: "mind", grp: "know", icon: "powers", label: "Inner Mind", sub: "Who you are, and what you want to change", onClick: () => setModal("mind") },
-    !eraOf(c).hideVillages && { id: "friction", grp: "know", icon: "war", label: "Villages and Lands", sub: "Who is angry with whom, and why", onClick: () => setModal("friction") },
+    !eraOf(c).hideVillages && { id: "friction", grp: "know", icon: "war", label: "Villages and Lands", sub: "Which villages are angry, and why", onClick: () => setModal("friction") },
     { id: "bingo", grp: "know", icon: "bingo", label: "Bingo Book", sub: "Named shinobi of the age", tone: T.blood, onClick: () => setModal("bingo"), disabled: c.rank < 2 },
     eraOf(c).hideVillages && { id: "clans", grp: "know", icon: "clans", label: "Clan Members", sub: "Rosters and heads", onClick: () => setModal("clans") },
     { id: "realm", grp: "know", icon: "clans", tone: c.clanWar ? T.blood : T.gold, label: "Clan Relations", sub: c.clanWar ? "At war with the " + c.clanWar.foe : "Who is rising, who is going, and what they think of you", onClick: () => setModal("realm"), badge: c.clanWar ? "WAR" : null },
@@ -80,10 +82,10 @@ export function deckActions(game) {
         : "The court for shinobi who have broken the law. You can become a judge.",
       onClick: () => benchAct("open"),
       badge: c.bench && c.bench.incoming ? "!" : (c.bench && c.bench.seat && (c.bench.docket || []).filter((x) => !x.done).length) || null },
-    (c.rank >= 3 || c.daimyoSeat) && { id: "court", grp: "do", icon: "rule", tone: T.gold, label: c.daimyoSeat ? "The " + c.daimyoSeat.land : "The Court", sub: c.daimyoSeat ? "You rule the country \u00b7 unrest " + (c.daimyoSeat.unrest || 20) : "Talk to the people around the daimyo, and ask for help.", onClick: () => setModal("court"), badge: c.daimyoSeat ? "DAIMYO" : null },
+    (c.rank >= 3 || c.daimyoSeat) && { id: "court", grp: "do", icon: "rule", tone: T.gold, label: c.daimyoSeat ? "The " + c.daimyoSeat.land : "The Court", sub: c.daimyoSeat ? "You rule the country. " + mood(c.daimyoSeat.unrest) + "." : "Talk to the people around the daimyo, and ask for help.", onClick: () => setModal("court"), badge: c.daimyoSeat ? "DAIMYO" : null },
     { id: "villageroll", grp: "know", icon: "path", label: "The Village Roll", sub: "Who holds which rank, and who is strongest", onClick: () => setModal("villageroll") },
     { id: "records", grp: "know", icon: "records", label: "Kage and Ages", sub: "Kage lines, eras, the world", onClick: () => setModal("records") },
     !c.rogue && c.age >= 10 && prisoners(c).length > 0 && { id: "prison", grp: "do", icon: "rule", label: "The Prison", sub: "People you know, and who could get a second chance", onClick: () => setModal("prison") },
-    { id: "bounty", need: "duty", grp: "do", icon: "bounty", label: "Bounty Board", sub: ((orgNow(c) || {}).n ? orgNow(c).n + " and " : "") + "missing-nin", onClick: () => setModal("bounty"), disabled: c.rank < 2 },
+    { id: "bounty", need: "duty", grp: "do", icon: "bounty", label: "Bounty Board", sub: ((orgNow(c) || {}).n ? orgNow(c).n + " and " : "") + "missing-nin", onClick: () => setModal("bounty"), disabled: c.rank < 2 || !!noDesk(c) },
   ].filter(Boolean);
 }

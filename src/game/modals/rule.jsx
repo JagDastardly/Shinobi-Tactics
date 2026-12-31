@@ -1,4 +1,6 @@
 /* modals/rule */
+import { askHunt, canHunter, headOdds, headOf as postHeldBy, hunterOdds, postBar, wayOf } from "../systems/hunters.js";
+import { hostOf } from "../systems/wonWars.js";
 import { costWord } from "../core/time.js";
 import { slateHangs } from "../systems/register.js";
 import { lvlOf } from "../world/calendar.js";
@@ -19,10 +21,11 @@ import { EYE_STAT_WORD, WAYS, kageTargets, strongestAlive, wayReady } from "../p
 import { KAGE_JUTSU, VILLAGE_JUTSU } from "../powers/arts.js";
 import { Bar, Chip, ON, glass } from "../ui/art.jsx";
 import { Modal, Row, Lbl } from "../ui/pieces.jsx";
-import { grade } from "../core/grades.js";
+import { grade, lacks } from "../core/grades.js";
 import { isAnnexed, ledBy, there } from "../world/incidents.js";
 import { Annexed } from "../ui/annexed.jsx";
-
+import { asWord, costText, mayTake, officesOf } from "../systems/offices.js";
+import { noDesk } from "../core/leads.js";
 /* the age children may graduate at, and the council's answer to moving it */
 function GradLaw({ game }) {
   const { c, commit, spend } = game;
@@ -108,15 +111,25 @@ const an = (w) => (/^[AEIOU]/.test(w) ? "an " : "a ") + w;
 function Ranks({ game }) {
   const { accent, setModal, c, pw, canAcademy, openExam, canExam, canJonin, joninOdds, promote, canAnbu, joinAnbu, canElite, V, canKage } = game; if (c.rogue) return null;
   const old = eraOf(c).hideVillages, kage = eraOf(c).kage || V.kage, N = (i) => rankLabel(c, i), had = {}; (c.facts || []).forEach((f) => { if (f.k === "rank" && f.r && !had[f.r]) had[f.r] = f.y; }); const past = [2, 3, 4, 5, 6].filter((i) => had[i] && i <= c.rank), left = (n) => (n === 1 ? "one more year" : n + " more years"), exam = chuninAge(c);
-  const next = [], later = [];
-  if (c.rank < 2) next.push(<Row key="g" label={old ? "Go to your first battle" : "Take " + TT(c, "grad")} sub={canAcademy ? (old ? "There is no exam. They give you a weapon and show you the enemy." : "Three parts: clones, throwing at a target, and a practice fight.") : c.rank < 1 ? "You begin at the Academy when you are six." : "You are not old enough for it yet."} right={canAcademy ? "Begin" : null} onClick={() => openExam("academy")} disabled={!canAcademy} tone={accent} />);
-  if (c.rank === 2) next.push(<Row key="c" label={old ? "Prove yourself in the field" : "Enter " + TT(c, "exam")} sub={canExam ? (old ? "Two fights in front of the head of the clan. You have to win both of them." : "A written test, the forest, and then the arena. If you pass, you are " + an(N(3)) + ".") : c.age < exam ? "You can enter when you are " + exam + "." : "You have entered this year. You can try again next year."} right={canExam ? "Begin" : null} onClick={() => openExam("chunin")} disabled={!canExam} tone={accent} />); else if (c.rank < 2) later.push([N(3), "through " + TT(c, "exam")]);
+  const bar = postBar(c, "head"), head = c.rank === 4 ? postHeldBy(c) : null, secret = postBar(c, "anbu"), next = [], later = [];
+  if (c.rank < 2) next.push(<Row key="g" label={old ? "Go to your first battle" : "Take " + TT(c, "grad")} sub={canAcademy ? (old ? "One day with the war band. You decide three times what you do, and you do not have to fight." : "It has three parts, and you need two of them. There is more than one way through each of them.") : c.rank < 1 ? "You begin at the Academy when you are six." : "You are not old enough for it yet."} right={canAcademy ? "Begin" : null} onClick={() => openExam("academy")} disabled={!canAcademy} tone={accent} />);
+  if (c.rank === 2) next.push(<Row key="c" label={old ? "Prove yourself in the field" : "Enter " + TT(c, "exam")} sub={canExam ? (old ? "One day in the field. Afterward four people say what they think of you. If three of them are for you, you are " + an(N(3)) + "." : "Three parts, and in the end the judges say what they think of you. If they are for you, you are " + an(N(3)) + ".") : c.age < exam ? "You can enter when you are " + exam + "." : "You have entered this year. You can try again next year."} right={canExam ? "Begin" : null} onClick={() => openExam("chunin")} disabled={!canExam} tone={accent} />); else if (c.rank < 2) later.push([N(3), "through " + TT(c, "exam")]);
   if (c.rank === 3) next.push(<Row key="j" label={"Ask to become " + an(N(4))} sub={!canJonin ? "You have to be " + an(N(3)) + " for one more year." : c.joninVacancy ? "One place is free. You have power " + grade(pw) + ", a standing of " + c.standing + ", and " + c.jutsu.length + " techniques." : "There are already fifty of them, and that is the limit. Somebody has to die or retire before a place is free. You see it here."} right={canJonin && c.joninVacancy ? Math.round(joninOdds(c)) + "%" : null} onClick={() => promote(4)} disabled={!canJonin || !c.joninVacancy} tone={accent} />); else if (c.rank < 3) later.push([N(4), "a year as " + an(N(3)) + ", and a free place"]);
-  if (c.rank === 4) next.push(<Row key="e" label={"Ask to become " + an(N(5))} sub={canElite ? "Every other " + N(4) + " takes orders from you, and you have a say in the village." : "You have to be " + an(N(4)) + " for " + left(Math.max(1, 2 - (c.joninYears || 0))) + "."} right={canElite ? Math.round(cl(20 + (pw - 68) * 2.5 + c.standing * 0.25, 3, 88)) + "%" : null} onClick={() => promote(5)} disabled={!canElite} tone={accent} />); else if (c.rank < 4) later.push([N(5), "two years as " + an(N(4))]);
-  if (c.rank >= 4 && c.rank < 6) next.push(<Row key="k" label={"Stand for " + kage} sub={canKage ? "The village votes about it." : "You need " + [c.age < 22 ? "to be 22" : null, c.standing < 65 ? "a standing of 65. Yours is " + c.standing : null].filter(Boolean).join(", and ") + "."} right={canKage ? "Begin" : null} onClick={() => promote(6)} disabled={!canKage} tone={accent} />); else if (c.rank < 4) later.push([kage, "the rank of " + N(4) + ", 22 years, and a standing of 65"]);
+  if (c.rank === 4) next.push(<Row key="e" label={"Ask to become " + an(N(5))} sub={canElite ? "Every other " + N(4) + " takes orders from you, and you have a say in the village." + (bar.low ? " " + bar.why : "") + costText(c, "head") : mayTake(c, "head").no ? mayTake(c, "head").no + "." : (c.joninYears || 0) < 2 ? "You have to be " + an(N(4)) + " for " + left(Math.max(1, 2 - (c.joninYears || 0))) + (bar.ok ? "." : ", and have S rank.") : bar.ok ? "There is somebody in this post." : bar.why + (head ? " " + head.n + " has the post now." : "")} right={canElite ? headOdds(c) + "%" : null} onClick={() => promote(5)} disabled={!canElite} tone={accent} />); else if (c.rank < 4) later.push([N(5), "two years as " + an(N(4)) + ", and S rank"]);
+  if (c.rank >= 4 && c.rank < 6) next.push(<Row key="k" label={"Stand for " + kage} sub={canKage ? "The village votes about it." + costText(c, "kage") : "You need " + [c.age < 22 ? "to be 22" : null, c.standing < 65 ? "a standing of 65. Yours is " + c.standing : null].filter(Boolean).join(", and ") + "."} right={canKage ? "Begin" : null} onClick={() => promote(6)} disabled={!canKage} tone={accent} />); else if (c.rank < 4) later.push([kage, "the rank of " + N(4) + ", 22 years, and a standing of 65"]);
   return <section data-ranks>{past.length > 0 && <p className="in-p" style={{ color: T.soft }}>{past.map((i) => N(i) + " since " + had[i]).join(", ")}.</p>}{next}
     {later.length > 0 && <p className="in-p" style={{ color: T.dim }}>What comes later: {later.map(([n, t]) => n + " (" + t + ")").join(", ")}.</p>}
-    {(!old || c.anbu) && c.rank >= 2 && <><Lbl>{TT(c, "anbuName")}</Lbl><Row label={c.anbu ? "You are " + c.anbu.code + (c.anbu.alias ? ", " + c.anbu.alias : "") : "Answer " + TT(c, "anbu")} sub={c.anbu ? "Your file, and the missions without a number." : canAnbu ? "Secret missions with a mask. Nobody may know that it is you." : c.anbuTry === c.year ? "You have answered this year. They may ask again next year." : "They ask nobody who is younger than 11 or has less than power C."} right={c.anbu ? "Open" : canAnbu ? "Join" : null} onClick={() => (c.anbu ? setModal("anbu") : joinAnbu())} disabled={!c.anbu && !canAnbu} tone={T.epic} /></>}</section>;
+    {(!old || c.anbu) && c.rank >= 2 && <><Lbl>{TT(c, "anbuName")}</Lbl><Row label={c.anbu ? "You are " + c.anbu.code + (c.anbu.alias ? ", " + c.anbu.alias : "") : "Answer " + TT(c, "anbu")} sub={c.anbu ? "Your file, and the missions without a number." : canAnbu ? "Secret missions with a mask. Nobody may know that it is you." + costText(c, "anbu") : mayTake(c, "anbu").no ? mayTake(c, "anbu").no + "." : c.anbuTry === c.year ? "You have answered this year. They may ask again next year." : c.hunter ? "You belong to the hunter-nin. Nobody wears two masks." : c.age < 11 ? "They ask nobody who is younger than 11." : secret.why} right={c.anbu ? "Open" : canAnbu ? "Join" : null} onClick={() => (c.anbu ? setModal("anbu") : joinAnbu())} disabled={!c.anbu && !canAnbu} tone={T.epic} />
+      {(c.hunter || c.rank >= 3) && <Row label={c.hunter ? "You are one of " + wayOf(c, c.village).n : "Go to the hunter-nin"} sub={c.hunter ? "Your mask, your clothes, and how they work." : c.anbu ? "You wear a mask already. Nobody wears two." : canHunter(c) ? "They go after those who have left the village. You get a mask, and clothes that nobody else wears." + costText(c, "hunter") : mayTake(c, "hunter").no ? mayTake(c, "hunter").no + "." : c.hunterTry === c.year ? "You have answered this year. They may ask again next year." : c.rank < 4 ? "They take nobody below " + N(4) + ", and it takes somebody of A rank." : postBar(c, "hunter").why || "They take nobody at the moment."} right={c.hunter ? "Open" : canHunter(c) ? hunterOdds(c) + "%" : null} onClick={() => (c.hunter ? setModal("hunter") : (game.commit((c2) => { askHunt(c2); }), setModal(null)))} disabled={!c.hunter && !canHunter(c)} tone={T.epic} />}</>}</section>;
+}
+/* what somebody is besides their rank. One of them at a time (systems/offices.js) */
+const PAGE = { kage: "rule", daimyo: "court", anbu: "anbu", hunter: "hunter", court: "court", bench: "bench", clan: "myclan" };
+const WHAT = { kage: "You lead the village, and nobody there gives you orders.", daimyo: "You rule the country, and pay for its village.", iron: "You judge the quarrels of the five nations.", head: "Every Jonin takes orders from you.", anbu: "You work at night, and nobody may know who you are.", hunter: "You look for people who have left the village.", court: "You serve the daimyo.", bench: "You decide what happens to shinobi who have broken the law.", clan: "You decide what your clan does. It goes with most of the other offices." };
+function Office({ game }) {
+  const { c, setModal, officeAct, openIron } = game, l = officesOf(c); if ((c.age < 12 && !l.length) || (c.rogue && !l.length) || (eraOf(c).hideVillages && !l.length)) return null; const up = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  return <section data-office><Lbl s="Nobody can have two of them. Whoever takes another one gives up the first, and somebody else gets it.">{l.length > 1 ? "Your Offices" : "Your Office"}</Lbl>
+    {l.map((k) => { const go = k === "iron" ? openIron : PAGE[k] ? () => setModal(PAGE[k]) : null; return <Row key={k} label={up(asWord(c, k))} sub={WHAT[k] + ((c.offY || {})[k] ? " Since " + c.offY[k] + "." : "")} right={go ? "Open" : "Give Up"} sure={go ? undefined : "Somebody else gets it, and you are an ordinary Jonin again."} onClick={go || (() => officeAct(k))} />; })}
+    {!l.length && <p className="in-p" style={{ color: T.soft }}>You do not have one. You could lead the village or command its Jonin, judge in its court, serve the daimyo or even rule the country, or wear a mask for ANBU or the hunter-nin.</p>}</section>;
 }
 /* everything about your rank and the work that comes with it */
 function Career({ game }) {
@@ -124,9 +137,11 @@ function Career({ game }) {
   return <>
     {(c.rank < 1 && !c.rogue) && <p style={{ color: T.soft, fontFamily: SERIF }}>Your career begins at six, with the Academy.</p>}
     {c.rogue && <p style={{ color: T.soft, fontFamily: SERIF }} className="mb-2">A missing-nin has no rank. The way back is a pardon, under Allegiance.</p>}
+    {c.daimyoSeat && <p style={{ color: T.soft, fontFamily: SERIF }} className="mb-2">You rule the {c.daimyoSeat.land}, so no village sends you anywhere. If you give up the seat, you are {/^[AEIOU]/.test(c.daimyoSeat.rn || "") ? "an" : "a"} {c.daimyoSeat.rn || "shinobi"} of the village again.</p>}
     {c.founded && <p style={{ color: T.soft, fontFamily: SERIF }} className="mb-2">You are {c.rankName} of {c.founded.name}, {c.founded.land}. There is no rank above this one.</p>}
     {!c.founded && <Ranks game={game} />}
-      {!c.rogue && c.rank >= 2 && (
+    <Office game={game} />
+      {!c.rogue && c.rank >= 2 && !noDesk(c) && (
         <>
           <Lbl>Border Patrol</Lbl>
           <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mb-2">You stop at three places along the border, and decide what to do about whatever you find there.</div>
@@ -135,7 +150,7 @@ function Career({ game }) {
             : <Row label="Walk the border patrol" sub={(c.patrols ? "Walked " + c.patrols + " time" + (c.patrols === 1 ? "" : "s") + ". " : "") + "You may meet smugglers, enemy scouts, missing-nin or wild animals" + (c.war ? " and enemy patrols" : "") + ". It brings money and standing, and makes your chakra and your speed a little better."} right={costWord(c, "duty")} onClick={() => patrolUi("start")} disabled={c.actions < 1} tone={accent} />}
         </>
       )}
-      {!c.rogue && c.rank >= 3 && (() => {
+      {!c.rogue && c.rank >= 3 && !noDesk(c) && (() => {
         /* the work that comes with the rank, rather than the mission board
            a twelve-year-old picks from. Repeatable, one action each. */
         const mine = DUTIES.filter((d) => d.id !== "border" && c.rank >= d.min && c.rank <= d.max && (!d.vill || !eraOf(c).hideVillages));
@@ -228,13 +243,13 @@ export function hostileModal(game) {
         <>
           <Lbl c={T.blood}>Invade a Village</Lbl>
           <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mb-3">
-            You have to win three fights: against the guards, against their best fighters and against the Kage. If you do, the village belongs to you. You need power A, and yours is {grade(pw)}. If you attack your own village, you are a missing-nin from that moment on.
+            You have to win three fights: against the guards, against their best fighters and against the Kage. If you do, the village has fallen, and you take what is in its treasury. Your Power has to be {lacks(70, pw)}. If you attack your own village, you are a missing-nin from that moment on.
           </div>
           {c.raid ? <Row label={"Continue the assault on " + VILLAGES.find((v) => v.id === c.raid.vid).name} sub={"Stage " + (c.raid.stage + 1) + " of 3: " + raidStage(c, c.raid.vid, c.raid.stage).n} right="Fight" onClick={() => { setModal(null); raidFight(); }} tone={T.blood} />
             : VILLAGES.filter((v) => there(c, v.id) && c.kages[v.id]).map((v) => {
               const gone = c.destroyed.includes(v.name);
               return <Row key={v.id} label={v.name} sub={gone ? "Already taken" : ledBy(c, v) + (v.id === c.village ? " (your own village)" : "")}
-                right={gone ? "Fallen" : pw < 70 ? "Needs power A" : "Invade"} onClick={() => startRaid(v.id)} disabled={gone || pw < 70} tone={v.id === c.village ? T.blood + "66" : null} />;
+                right={gone ? "Fallen" : pw < 70 ? "Not strong enough" : "Invade"} onClick={() => startRaid(v.id)} disabled={gone || pw < 70} tone={v.id === c.village ? T.blood + "66" : null} />;
             })}
           {!c.raid && <Annexed c={c} />}
         </>
@@ -279,7 +294,7 @@ export function settlementModal(game) {
         <Row label="Take their archives" sub="You can read their technique scrolls, and learn two techniques from them. They will hate you for it more than for the lost war." right="+2 jutsu" onClick={() => settle("scrolls")} tone={T.epic} />
         <Row label="Take hostages" sub="Children of their most important families have to live in your village. As long as they do, their village will not attack you." right="Guarantee" onClick={() => settle("hostage")} />
         <Row label="Bind them to your next war" sub="They have to fight for you in your next war." right="Conscript" onClick={() => settle("conscript")} tone={T.blood} />
-        <Row label="Demand their jinchuriki" sub="They have to give you the person who carries their tailed beast. Other villages will say that this is wrong." right="+20 infamy" onClick={() => settle("beast")} tone={T.epic} />
+        {hostOf(c, st.foes[0].key) && <Row label="Demand their jinchuriki" sub={(hostOf(c, st.foes[0].key).h.name || "Somebody there") + " carries " + hostOf(c, st.foes[0].key).b.name + ", and has to live in your village from now on. Other villages will say that this is wrong."} right="+20 infamy" onClick={() => settle("beast")} tone={T.epic} />}
         <Row label="Try their commanders" sub="Their commanders come before a court of your village for what they did in the war." right="+14 standing" onClick={() => settle("trial")} tone={T.gold} />
         <Row label="Offer terms that they can accept" sub="They keep their walls and their Kage. They will not hate you, and other villages will respect you for it." right="+18 standing" onClick={() => settle("terms")} />
       </Modal>
@@ -297,7 +312,7 @@ export function ruleModal(game) {
         <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">You are {c.rankName}. The seat pays {money(40000 + c.rule.built.length * 20000 + (c.rule.built.includes("anbu") ? 40000 : 0))} a year on its own.</p>
         {c.vil && (
           <>
-            <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 8 }} className="p-3 mb-3">
+            <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 8px)" }} className="p-3 mb-3">
               <div className="flex justify-between items-baseline mb-2">
                 <div className="text-sm font-bold">{c.vil.name}</div>
                 <div style={{ color: T.gold }} className="text-xs font-bold">Treasury {money(c.vil.treasury)}</div>
@@ -319,7 +334,7 @@ export function ruleModal(game) {
             )}
             <Lbl>The Council</Lbl>
             {c.vil.council.map((m, i) => (
-              <div key={i} style={{ background: T.panel, border: "1px solid " + T.line, borderRadius: 8 }} className="p-2.5 mb-2">
+              <div key={i} style={{ background: T.panel, border: "1px solid " + T.line, borderRadius: "var(--rad, 8px)" }} className="p-2.5 mb-2">
                 <div className="flex justify-between items-baseline">
                   <div><span className="text-sm font-semibold">{m.name}</span> <span style={{ color: T.dim }} className="text-xs">· {m.role} · {m.stance}</span></div>
                   <b style={{ color: m.loyalty < 35 ? T.bad : m.loyalty > 70 ? T.good : T.gold }} className="text-xs">{m.loyalty}</b>
@@ -416,7 +431,7 @@ export function ruleModal(game) {
                 const on = warPick.includes(t.key);
                 return (
                   <button key={t.key} onClick={() => setWarPick(on ? warPick.filter((x) => x !== t.key) : warPick.concat([t.key]))}
-                    style={{ background: on ? T.blood + "22" : T.panel, border: "1px solid " + (on ? T.blood : T.line), borderRadius: 8 }}
+                    style={{ background: on ? T.blood + "22" : T.panel, border: "1px solid " + (on ? T.blood : T.line), borderRadius: "var(--rad, 8px)" }}
                     className="w-full text-left px-3 py-2.5 mb-1.5 flex items-center gap-3">
                     <span style={{ width: 16, height: 16, borderRadius: 4, border: "1px solid " + (on ? T.blood : T.line), background: on ? T.blood : "transparent", color: "#fff", fontSize: 12, lineHeight: "15px", textAlign: "center" }}>{on ? "\u2713" : ""}</span>
                     <span style={{ flex: 1 }}>
@@ -428,7 +443,7 @@ export function ruleModal(game) {
               })}
               {!clanMode && <Annexed c={c} />}
               {n > 0 && (
-                <div style={{ background: T.panel2, border: "1px solid " + T.blood + "66", borderRadius: 8 }} className="p-3 mt-2">
+                <div style={{ background: T.panel2, border: "1px solid " + T.blood + "66", borderRadius: "var(--rad, 8px)" }} className="p-3 mt-2">
                   <div style={{ fontSize: 14.5, lineHeight: 1.45 }} className="mb-1">
                     {n === 1 ? "One war." : n + " at once: " + joinList(warPick.map((k) => clanMode ? "the " + k : (VILLAGES.find((v) => v.id === k) || {}).name)) + "."}
                   </div>
@@ -438,7 +453,7 @@ export function ruleModal(game) {
                     {c.rule.allies.length ? " " + c.rule.allies.length + " sworn to you, none of them committed until you call them." : " You have nobody sworn to you."}
                   </div>
                   <button onClick={() => { rule(clanMode ? "declareClan" : "declare", warPick.slice()); setWarPick([]); }}
-                    style={{ background: T.blood, color: "#fff", borderRadius: 8 }} className="w-full py-2.5 font-bold text-sm">
+                    style={{ background: T.blood, color: "#fff", borderRadius: "var(--rad, 8px)" }} className="w-full py-2.5 font-bold text-sm">
                     Declare war on {n === 1 ? "them" : "all " + n}
                   </button>
                 </div>

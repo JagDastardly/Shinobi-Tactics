@@ -33,7 +33,7 @@ import { ageWord, gradAge } from "./gradlaw.js";
 import { ADJ, aimOf, changeHeart, everyPeer, jot, leanP, living, makeOne, peer, shake, wants } from "./peers.js";
 import { oddsWord, queueScene, scenes, tryOdds } from "./scenes.js";
 import { onHeir, onYear, provide } from "./registry.js";
-import { firstName } from "../core/text.js";
+import { calledAs, firstName } from "../core/text.js";
 
 const up = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1), join = (l) => (l.length < 2 ? l[0] || "" : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]), self = (p) => (M(p) ? "herself" : "himself");
 const HARD = ["reckless", "blunt", "jealous", "greedy", "suspicious", "stubborn"], hash = (t) => { let h = 7; for (const x of String(t)) h = (h * 31 + x.charCodeAt(0)) >>> 0; return h; };
@@ -65,7 +65,7 @@ function begin1(c, p) {
   const W = WAYS.find((w) => w.k === k), he = p.g === "f" ? "she" : "he"; jot(c, p, W.t({ a: p.age, n: S.n, he, his: p.g === "f" ? "her" : "his", him: p.g === "f" ? "her" : "him" }, S.F), "school"); p.way = k;
 }
 export function takePupils(c, L) {
-  if (c.students) return false; const b = c.year - gradAge(c), no = [c.name].concat(everyPeer(c).map((p) => p.name), (c.team || []).map((p) => p.name), (c.kids || []).map((k) => k.name), (c.formerStudents || []).map((p) => p.name)).map((n) => firstName(n)), seen = Math.min(3, c.scouted || 0), skill = SKILLS.slice().sort(() => Math.random() - 0.5), out = [], kid = roll(65) ? childOf(c, b, no) : null, mine = fromClass(c, b).slice(0, 3);
+  if (c.students) return false; const b = c.year - gradAge(c), no = [c.name].concat(everyPeer(c).map((p) => p.name), (c.team || []).map((p) => p.name), (c.kids || []).map((k) => k.name), (c.formerStudents || []).map((p) => p.name)).map((n) => calledAs(n)), seen = Math.min(3, c.scouted || 0), skill = SKILLS.slice().sort(() => Math.random() - 0.5), out = [], kid = roll(65) ? childOf(c, b, no) : null, mine = fromClass(c, b).slice(0, 3);
   mine.forEach((w, i) => { if (i === 0 || roll(70)) out.push(known1(c, w, no)); }); if (kid && out.length < 3) out.push(kid); while (out.length < 3) { const p = makeOne(c, b, no), had = out.map((q) => q.temper); if (had.includes(p.temper)) { p.temper = pick(TEMPERS.filter((t) => !had.includes(t))); p.aim = aimOf(p); } out.push(p); }
   out.sort(() => Math.random() - 0.5).forEach((p, i) => Object.assign(p, { rank: 2, age: c.year - p.b, pw: rr(12, 20) + (i < seen ? rr(3, 6) : 0) + Math.round(classOf(c, c.village, b) * 6) + Math.min(6, (p.help || 0) * 2), skill: skill[i], trust: p.mine ? 58 : 45, rel: p.mine ? Math.max(56, p.rel || 0) : rr(38, 50), y0: c.year, gift: (typeof p.gift === "number" ? p.gift : 1) * giftOf(c, c.village, b) })); out.forEach((p) => begin1(c, p));
   c.students = out; c.studentBond = rr(30, 44); c.studentYears = 0; c.studentSquad = "Team " + firstName(c.name); c.scouted = 0; const old = out.find((p) => p.of);
@@ -131,7 +131,7 @@ const WHYS = { jealous: (a, b) => F(a) + " says that you have more time for " + 
 const endOf = (c, w) => { const P = c.parents || {}, p = w.who === "your father" ? P.f : w.who === "your mother" ? P.m : null, how = [w.how, p && p.how].find((t) => /^(was|died|fell|drowned|did not) /.test(t || "")) || "died", y = (p && p.diedY) || w.y; return how + (/ in \d+$/.test(how) ? "" : " in " + y); };
 const worst = (c) => (c.facts || []).filter((x) => ["death", "loss"].includes(x.k) && x.who && c.year - x.y > 1).pop() || null;
 scenes({
-  "pu:first": { head, who: false, faces: all3, t: "The first morning with your students", ok: (c) => three(c).length > 0,
+  "pu:first": { head, urgent: 1, who: false, faces: all3, t: "The first morning with your students", ok: (c) => three(c).length > 0,
     d: (c) => "The Academy has written a few lines about each of them. " + three(c).map((p) => F(p) + " is " + ADJ[p.temper] + (p.of ? ", and is the " + (M(p) ? "daughter" : "son") + " of " + p.of + ", who was at the Academy with you" : "")).join(". ") + ". The three of them are waiting to hear what comes first.",
     a: [
       { t: "“What do you want to become?”", lean: { trust: 1 }, e: (c, L) => { three(c).forEach((p) => { p.told = 1; bond(p, 5); }); P(L, "All of them answered. " + three(c).map((p) => F(p) + " wants " + wants(p)).join(". ") + ". They like you better for having asked.", "g"); } },
@@ -200,10 +200,10 @@ scenes({
     ]; } },
   "pu:loss": { head, who: false, faces: all3, ok: (c) => three(c).length > 0, t: (c, s) => "You have to tell the others that " + F({ name: s.n }) + " is dead", d: (c, s) => s.n + " " + s.how + ". " + names(c) + (three(c).length === 1 ? " is" : " are") + " waiting on the training ground, and " + (three(c).length === 1 ? "does" : "do") + " not know it yet.",
     a: (c, s) => { const hit = (c2, turn, n) => three(c2).forEach((p) => { shake(c2, p, "loss", "lost " + s.n + ", who was in the same squad"); if (!p.side) { p.turn = turn; p.turnY = c2.year; } bond(p, n); }), D = F({ name: s.n }); return [
-      { t: "“It was my fault.”", lean: { trust: 1.5 }, e: (c2, L) => { hit(c2, "gentle", 7); P(L, names(c2) + " did not blame you for it. They trust you more, because you did not look for somebody else to blame, and they are more careful now.", "n"); } },
-      { t: "Go to " + D + "'s family together", lean: { kind: 1.5 }, e: (c2, L) => { hit(c2, "close", 10); c2.studentBond = cl((c2.studentBond || 40) + 12); P(L, "All of you went to " + D + "'s family, and stayed until night. " + names(c2) + " and you are closer than before.", "n"); } },
-      { t: "“" + D + " made a mistake. Learn from it.”", lean: { kind: -1.5 }, e: (c2, L) => { hit(c2, "driven", -12); three(c2).forEach((p) => { p.hard = (p.hard || 0) + 1; p.pw += 2; }); P(L, names(c2) + " trained until dark without saying a word. They are getting stronger, and will not forget how you said it.", "b"); } },
-      { t: "Let the office tell them", lean: { bold: -1, trust: -1 }, e: (c2, L) => { hit(c2, "bitter", -16); three(c2).forEach((p) => { p.hard = (p.hard || 0) + 2; p.left = s.n; }); P(L, "They heard it from a clerk, and know that you had known it since the morning. They hold it against you.", "b"); } },
+      { felt: "me grief,pu0 sad,pu1 grief,pu2 sad", t: "“It was my fault.”", lean: { trust: 1.5 }, e: (c2, L) => { hit(c2, "gentle", 7); P(L, names(c2) + " did not blame you for it. They trust you more, because you did not look for somebody else to blame, and they are more careful now.", "n"); } },
+      { felt: "me grief,pu0 sad,pu1 grief,pu2 sad", t: "Go to " + D + "'s family together", lean: { kind: 1.5 }, e: (c2, L) => { hit(c2, "close", 10); c2.studentBond = cl((c2.studentBond || 40) + 12); P(L, "All of you went to " + D + "'s family, and stayed until night. " + names(c2) + " and you are closer than before.", "n"); } },
+      { felt: "me grief,pu0 sad,pu1 grief,pu2 sad", t: "“" + D + " made a mistake. Learn from it.”", lean: { kind: -1.5 }, e: (c2, L) => { hit(c2, "driven", -12); three(c2).forEach((p) => { p.hard = (p.hard || 0) + 1; p.pw += 2; }); P(L, names(c2) + " trained until dark without saying a word. They are getting stronger, and will not forget how you said it.", "b"); } },
+      { felt: "me grief,pu0 sad,pu1 grief,pu2 sad", t: "Let the office tell them", lean: { bold: -1, trust: -1 }, e: (c2, L) => { hit(c2, "bitter", -16); three(c2).forEach((p) => { p.hard = (p.hard || 0) + 2; p.left = s.n; }); P(L, "They heard it from a clerk, and know that you had known it since the morning. They hold it against you.", "b"); } },
     ]; } },
   "pu:over": { head: (c, s, p) => (p.pupil ? "A FORMER STUDENT" : head), ok: (c, s) => living(one(c, s.name)), t: (c, s, p) => F(p) + " has beaten you", d: (c, s, p) => "It was only a training fight, but you did your best, and " + they(p) + " was better. " + up(they(p)) + " is helping you up, and does not know what to say.",
     a: (c, s, p) => [

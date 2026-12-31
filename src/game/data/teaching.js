@@ -43,7 +43,7 @@ export const EVENTS = [
   { id: "secret", a: [8, 12], t: "Something {n} Is Not Telling You", d: "{n} has hardly eaten for a week. {He} knows something about a friend and has promised not to tell anybody.", o: [
     { w: "safe", t: "Promise that nobody will be punished", y: "{n} tells you. The friend wanted to run away, and you can talk to the parents in time.", l: "loyal", x: "secret" },
     { w: "ask", t: "Ask only whether somebody is in danger", y: "{n} thinks for a while and says yes. {He} takes you to the friend, who tells you the rest.", l: "gentle", x: "secret" },
-    { w: "show", t: "Tell {him} about a promise that you kept for too long", y: "{n} asks many questions about it, and then tells you about the friend.", l: "merciful", x: "secret" }], no: "{n} says that you would not understand. A week later the friend is gone.", nl: "suspicious" },
+    { w: "show", t: "Tell {him} about a promise that you kept for too long", y: "{n} asks many questions about it, and then tells you about the friend.", l: "merciful", x: "secret" }], no: "{n} says that you would not understand. A week later the friend has run away from home.", nl: "suspicious" },
   { id: "death", a: [7, 12], t: "Will You Come Back?", d: "A man from the house across the street has been killed in a fight. {n} asks whether you will always come back.", o: [
     { w: "show", t: "Say that you do not know, and that it frightens you too", y: "{n} is quiet for a long time. Then {he} says that {he} will practice more, so that you are not alone out there.", l: "blunt", x: "practice" },
     { w: "safe", t: "Promise that you will", y: "{n} believes you and sleeps well again. From now on {he} waits at the gate each time.", l: "loyal" },
@@ -51,7 +51,7 @@ export const EVENTS = [
   { id: "better", a: [8, 12], t: "Somebody Is Better", d: "Another child has learned in one week what {n} has been practicing for months. {n} does not come to dinner.", o: [
     { w: "hard", t: "Wake {him} an hour earlier from tomorrow on", y: "{n} complains every morning for a month, and then can do it too.", l: "stubborn", x: "practice" },
     { w: "ask", t: "Ask what the other child does differently", y: "{n} goes there and sees that the other child puts the feet differently. {He} tries it the same way, and it works.", l: "curious", x: "practice" },
-    { w: "bond", t: "Let the two of them train together", y: "They argue the whole first week. After that nobody ever sees one without the other.", l: "charming", x: "friend" },
+    { w: "bond", t: "Let the two of them train together", y: "They argue for the whole first week. After that they train together every day.", l: "charming", x: "friend" },
     { w: "race", t: "Let the two of them compete every week, and write down who wins", y: "{n} loses five weeks in a row and wins the sixth. Both of them want to go on.", l: "jealous", x: "practice" }], no: "{n} tells everybody that the other child cheated. The two of them will not forget it.", nl: "jealous", nx: "rival" },
   { id: "market", a: [9, 13], t: "Twice the Price", d: "{n} has sold {his} training weapons at the market, and got twice as much for them as you had paid.", o: [
     { w: "try", t: "Let {him} buy new ones, and keep the rest", y: "By spring {n} is trading in used weapons, and most children in the neighborhood buy from {him}.", l: "greedy" },
@@ -63,13 +63,13 @@ export const EVENTS = [
     { w: "hard", t: "Bandage them, and write a plan with days of rest", y: "{n} keeps to the plan, and gets further in a month than before in three.", l: "patient", x: "practice" },
     { w: "try", t: "Say nothing, and put bandages next to the bed", y: "{n} uses the bandages and goes on. {He} learns how much {he} can take, and when {he} has to stop.", l: "stubborn", x: "practice", hurt: 20 }], no: "{n} trains at night from now on, where you cannot see it.", nl: "reckless", nh: 25 },
   { id: "scroll", a: [10, 14], t: "A Scroll Nobody Knows", d: "{n} has found a scroll in the ruins of a camp. It describes a technique that you have never seen, and {he} has already read half of it.", o: [
-    { w: "try", t: "Try it out with {him}, far away from the houses", y: "It burns a large hole into a hill. {n} is very happy, and knows now how to begin it and how to end it.", l: "reckless", x: "practice", hurt: 20 },
+    { w: "try", t: "Try it out with {him}, far away from the houses", y: "It burns a large hole into a hill. {n} is very happy, and knows now how to start the technique and how to stop it.", l: "reckless", x: "practice", hurt: 20 },
     { w: "ask", t: "Ask {him} to explain to you how it works", y: "It takes {him} two weeks. {He} finds a mistake in the scroll, which would have hurt somebody.", l: "curious", x: "practice" },
     { w: "safe", t: "Lock it away until {he} is older", y: "{n} asks about it once a year. You have promised to give it to {him} when {he} is grown up.", l: "patient" },
     { w: "test", t: "Say that {he} may use it when {he} can explain every line", y: "{n} comes back after a month and explains all of it without looking. Then you try it together.", l: "patient", x: "practice" }], no: "{n} has already copied the scroll in secret, and tries it out without you.", nl: "jealous" },
   { id: "scout", a: [11, 15], t: "The Man in the Hut", d: "{n} has found a wounded scout from another clan. {He} has hidden him in a hut in the woods and has brought him food for three days.", o: [
     { w: "ask", t: "Ask {him} what should happen to the man", y: "{n} wants to take him to the border at night. You go together. The man tells you his name, and from now on you know somebody in the other clan.", l: "merciful", x: "friend" },
-    { w: "hard", t: "Report it, and let {him} do the talking", y: "{n} explains everything to the elders without leaving anything out. The scout is exchanged for one of yours.", l: "blunt" },
+    { w: "hard", t: "Report it, and let {him} do the talking", y: "{n} explains everything to the elders without leaving anything out. The scout is exchanged for a prisoner from your own clan.", l: "blunt" },
     { w: "safe", t: "Send {n} home, and take the man to the border yourself", y: "The man gets home. {n} asks you for weeks whether that is true, and in the end believes you.", l: "suspicious" }], no: "When you get to the hut, it is empty. {n} had warned the man, because {he} did not trust you with it.", nl: "merciful" },
   { id: "fight", a: [12, 15], t: "After the First Fight", d: "{n} has come home from {his} first real fight. Nobody from your family or your squad is hurt, but {he} has not said a word since.", o: [
     { w: "bond", t: "Bring everybody together who was there", y: "They talk until morning. {n} hears that all of them had been afraid.", l: "loyal", x: "friend" },
@@ -77,7 +77,7 @@ export const EVENTS = [
     { w: "hard", t: "Go through the fight once more, move by move", y: "{n} finds the two moments that had been dangerous, and knows what {he} will do the next time.", l: "patient", x: "practice" },
     { w: "test", t: "Ask {him} to write a report, as for every other mission", y: "The report is four pages long. On the third page {n} writes that {he} was afraid.", l: "blunt" }], no: "{n} says that it was easy, and asks when the next one is.", nl: "reckless" },
   { id: "money", a: [12, 15], t: "An Offer from Somebody Else", d: "Another family wants {n} to live with them. They have more money and a better teacher, and they have asked {him} directly.", o: [
-    { w: "try", t: "Let {him} live there for a month and then choose", y: "After three weeks {n} comes back and wants to stay with you. {He} has learned a new way to stand there, and shows it to you.", l: "curious", x: "practice" },
+    { w: "try", t: "Let {him} live there for a month and then choose", y: "After three weeks {n} comes back and wants to stay with you. {He} has learned a new stance from their teacher, and shows it to you.", l: "curious", x: "practice" },
     { w: "bond", t: "Ask the other family to teach {him} together with you", y: "They agree. {n} now has two teachers and a second home.", l: "charming", x: "friend" },
     { w: "show", t: "Take {him} along on your most important work of this year", y: "{n} sees what you do and why. When the other family asks again, {he} tells them {himself} that {he} wants to stay with you.", l: "loyal" },
     { w: "race", t: "Let {him} compete with the son of that family for a month", y: "{n} wins, turns the offer down, and has learned most of what their teacher knows.", l: "jealous", x: "practice" }], no: "{n} goes there every evening now, and does not talk about it.", nl: "greedy" },
@@ -85,7 +85,7 @@ export const EVENTS = [
     { w: "try", t: "Give {him} a lamp and let {him} look", y: "It is a cat with three kittens. {n} brings them milk every evening after that.", l: "curious" },
     { w: "safe", t: "Stay with {him} until morning", y: "{n} falls asleep after an hour. You hear the steps yourself, and find a cat.", l: "gentle" },
     { w: "ask", t: "Ask how heavy somebody must be to sound like that", y: "{n} thinks about it, and says: about as heavy as a cat. {He} is asleep a little later.", l: "patient" },
-    { w: "test", t: "Say that {he} gets the lamp back when {he} has found out what it is", y: "{n} sits at the window for two nights. It is a cat, and {he} does not need the lamp after that.", l: "curious" }], no: "{n} lies awake every night for a month, and does not tell you.", nl: "suspicious" },
+    { w: "test", t: "Take the lamp away until {he} has found out what it is", y: "{n} sits at the window for two nights. It is a cat, and {he} does not need the lamp after that.", l: "curious" }], no: "{n} lies awake every night for a month, and does not tell you.", nl: "suspicious" },
   { id: "game", a: [6, 10], t: "The Rules of the Game", d: "The children are playing war, and {n} has won three times by cheating. The others have begun to notice.", o: [
     { w: "hard", t: "Let {him} tell the others", y: "{n} tells them. They are angry for a day, and then they want to know how {he} did it.", l: "blunt" },
     { w: "ask", t: "Ask whether a trick in a real fight is cheating too", y: "{n} thinks about it for a week, and then invents a game where tricks are allowed.", l: "curious", x: "friend" },
@@ -100,11 +100,11 @@ export const EVENTS = [
     { w: "hard", t: "Practice with {him} until {he} can beat the boy", y: "In spring {n} challenges him, wins, and then helps him up.", l: "stubborn", x: "practice" },
     { w: "ask", t: "Ask why somebody would say such a thing", y: "{n} finds out that the boy lost his father in a fight against your family. They never become friends, and they never fight again.", l: "merciful" },
     { w: "show", t: "Go to the boy's family and talk to them", y: "{n} is standing next to you and hears how you keep calm. At home {he} wants to know how you do it.", l: "patient" },
-    { w: "race", t: "Enter {him} in the same contest as the boy", y: "{n} loses to him by one point, and they shake hands in front of everybody.", l: "jealous", x: "practice" }], no: "{n} waits for the boy with two friends and a stick.", nl: "reckless", nx: "rival" },
+    { w: "race", t: "Enter {him} in the same contest as the boy", y: "{n} loses to him by one point, and they shake hands in front of everybody.", l: "jealous", x: "practice" }], no: "{n} waits for the boy with two friends and a stick, and they beat him up.", nl: "reckless", nx: "rival" },
   { id: "animal", a: [7, 12], t: "A Fox in the Trap", d: "{n} has freed a young fox from your neighbor's trap and brought it home. The neighbor has lost six hens this winter.", o: [
-    { w: "bond", t: "Go to the neighbor with {him} and offer to repair the henhouse", y: "It takes two days. The neighbor brings eggs, and nobody talks about the fox.", l: "merciful", x: "friend" },
+    { w: "bond", t: "Go to the neighbor with {him} and offer to repair the henhouse", y: "It takes two days. The neighbor gives you eggs, and the fox goes back to the forest.", l: "merciful", x: "friend" },
     { w: "try", t: "Let {him} keep it if {he} looks after it alone", y: "The fox stays for one summer. {n} gets up before sunrise every day and is never late again.", l: "loyal" },
-    { w: "safe", t: "Take the fox to the forest together, far away", y: "{n} cries on the way there, and tells you on the way back that it was right.", l: "gentle" }], no: "{n} hides the fox in the shed. The neighbor finds it.", nl: "stubborn" },
+    { w: "safe", t: "Take the fox to the forest together, far away", y: "{n} cries on the way there, and tells you on the way back that it was right.", l: "gentle" }], no: "{n} hides the fox in the shed. The neighbor finds it and takes it away.", nl: "stubborn" },
   { id: "exam", a: [11, 14], t: "The Easy Way", d: "Somebody has offered {n} the answers for the next exam. Three others in the class already have them.", o: [
     { w: "try", t: "Say that it is {his} own decision", y: "{n} does not take them, and is only fourth. {He} is proud of being fourth.", l: "stubborn" },
     { w: "ask", t: "Ask what the person who sells them wants", y: "{n} finds out that he wants a favor from each of them later. {He} tells the others.", l: "suspicious", x: "secret" },
@@ -122,7 +122,7 @@ export const EVENTS = [
   { id: "master", a: [10, 13], at: ["suna", "iwa", "uzu"], t: "The Master Sends for {n}", d: "In your village every child learns from one master. The master who wants {n} is the best in the village, and none of her pupils has ever stayed longer than a year.", o: [
     { w: "try", t: "Let {him} go, and see what happens", y: "{n} stays for two years. {He} does not tell you why the others left.", l: "stubborn", x: "practice" },
     { w: "bond", t: "Ask whether two of the children can go together", y: "The master takes both, and says that they cost her less sleep than one alone.", l: "loyal", x: "friend" },
-    { w: "show", t: "Go to the first lessons with {him}", y: "The master corrects you more often than {n}, and {he} enjoys every lesson of it.", l: "charming" },
+    { w: "show", t: "Go to the first lessons with {him}", y: "The master corrects you more often than {n}, and {he} enjoys that very much.", l: "charming" },
     { w: "race", t: "Send two children, and let her keep the better one", y: "She keeps {n}. The other child is glad to be home again.", l: "greedy", x: "practice" }], no: "{n} leaves her after a month, and does not want to talk about it.", nl: "blunt" },
   { id: "leader", a: [12, 15], t: "The One Who Decides", d: "{n} has led other children into the forest for an exercise. They got lost, and one of them has a broken arm.", o: [
     { w: "show", t: "Tell {him} about a mission where you decided wrongly", y: "{n} visits the child with the broken arm every day until it has healed.", l: "loyal", x: "friend" },
@@ -137,7 +137,7 @@ export const LATER = {
   animal: ["{n} and your old neighbor still argue about the fox. He says that it was seven hens.", 0],
   market: ["The people {n} had warned about an attack come to thank your family.", 4, [1]],
   insult: ["The older boy who once insulted your family asks {n} to teach his son. {n} has not answered yet.", 0, [0, 2]],
-  left: ["{n} is invited to a wedding by one of the children who would not play with {him} thirty years ago. The two of them laugh about it.", 0],
+  left: ["{n} is invited to a wedding by one of the children who would not play with {him} back then. The two of them laugh about it.", 0],
   gift: ["{n} has seen the wooden bird again. It stands on a shelf in a house on the other side of the village, and one wing has been glued.", 0, [1]],
   apart: ["{n}'s best friend from childhood is visiting. They have not seen each other for years, and talk until it is light.", 0],
 };

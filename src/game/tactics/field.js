@@ -1,5 +1,6 @@
 /* The weather, why you are here, and what you can do with your hands: pick somebody up, tie somebody up.
    The fight itself is battle.js, which asks this file at the right moments. */
+import { clearEyes } from "../combat/clearEyes.js";
 import { TERRAIN, alive, at, dist, free, near, stand } from "./board.js";
 import { cl, roll } from "../core/helpers.js";
 import { aimAt } from "../data/aims.js";
@@ -24,7 +25,7 @@ const LAND = { ame: ["rain", 40], kiri: ["fog", 25], suna: ["sand", 20], yuki: [
 export function weatherFor(map, vid) { const l = SKY[map]; if (!l) return null; if (LAND[vid] && roll(LAND[vid][1])) return LAND[vid][0]; let x = Math.random() * 100; for (const [k, n] of l) { x -= n; if (x < 0) return k; } return null; }
 export const skyOf = (b) => WEATHER[b.weather] || null;
 export const skyMult = (b, m) => { const w = skyOf(b); return (w && m.nature && w.nat[m.nature]) || 1; };
-export const skyMiss = (b, a, d) => { const w = skyOf(b); return w && w.far && dist(a, d) > w.far[0] ? w.far[1] : 0; };
+export const skyMiss = (b, a, d) => { const w = skyOf(b); return w && w.far && !clearEyes(a) && dist(a, d) > w.far[0] ? w.far[1] : 0; };
 
 /* ---------- standing on water ---------- */
 export const WADE = 6;

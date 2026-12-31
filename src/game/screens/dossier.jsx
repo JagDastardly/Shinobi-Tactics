@@ -79,7 +79,7 @@ export function dossierPart(game) {
         </div>
         {owner && (
           <button onClick={() => setModal("owner")} aria-label="Owner panel"
-            style={{ background: T.epic + "1c", border: "1px solid " + T.epic + "88", color: T.epic, borderRadius: 12 }}
+            style={{ background: T.epic + "1c", border: "1px solid " + T.epic + "88", color: T.epic, borderRadius: "var(--rad, 12px)" }}
             className="px-3 py-2.5 text-sm font-bold shrink-0 sl-ab">◆</button>
         )}
       </div>
@@ -116,7 +116,7 @@ export function dossierPart(game) {
               color: c.actions > 0 ? T.soft : ON(),
               border: "1px solid " + (c.actions > 0 ? T.line : accent),
               boxShadow: c.actions > 0 ? "none" : "0 0 18px " + accent + "66",
-              borderRadius: 10, padding: "0 12px", height: 32, lineHeight: 1, cursor: bt ? "not-allowed" : "pointer",
+              borderRadius: "var(--rad, 10px)", padding: "0 12px", height: 32, lineHeight: 1, cursor: bt ? "not-allowed" : "pointer",
               opacity: bt ? .4 : 1, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 4,
             }}
             className="sl-tap text-xs font-bold">
@@ -147,7 +147,7 @@ export function dossierPart(game) {
         {V11_HUBS.map(([k2, n2, ic]) => (
           <button key={k2} onClick={(e) => { ripple(e); setHub(k2); setModal("hub"); }}
             style={{ position: "relative", overflow: "hidden", flexShrink: 0, background: "linear-gradient(160deg," + accent + "22," + T.s0 + ")", border: "1px solid " + accent + "55",
-              color: T.text, borderRadius: 8, padding: "5px 11px", display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", height: 30, lineHeight: 1, letterSpacing: ".02em" }}
+              color: T.text, borderRadius: "var(--rad, 8px)", padding: "5px 11px", display: "flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", height: 30, lineHeight: 1, letterSpacing: ".02em" }}
             className="sl-tap">
             <Icon name={ic} size={13} color={accent} />{n2}
           </button>
@@ -262,11 +262,11 @@ export function dossierPart(game) {
             </div>
           ))}
           <div className="flex gap-2 pt-1.5">
-            <div style={{ flex: 1, background: T.ink, border: "1px solid " + T.line, borderRadius: 8 }} className="px-2 py-1.5">
+            <div style={{ flex: 1, background: T.ink, border: "1px solid " + T.line, borderRadius: "var(--rad, 8px)" }} className="px-2 py-1.5">
               <div style={{ color: T.dim, fontSize: 12 }}>Battle HP</div>
               <div style={{ fontVariantNumeric: "tabular-nums" }} className="text-sm font-bold">{maxHP(c)}</div>
             </div>
-            <div style={{ flex: 1, background: T.ink, border: "1px solid " + T.ck + "44", borderRadius: 8 }} className="px-2 py-1.5">
+            <div style={{ flex: 1, background: T.ink, border: "1px solid " + T.ck + "44", borderRadius: "var(--rad, 8px)" }} className="px-2 py-1.5">
               <div style={{ color: T.dim, fontSize: 12 }}>Chakra</div>
               <div style={{ color: T.ck, fontVariantNumeric: "tabular-nums" }} className="text-sm font-bold">{maxCK(c)}</div>
             </div>
@@ -392,7 +392,7 @@ export function dossierPart(game) {
           {[["people", "People"], ["profile", "Profile"]].map(([k, lab]) => (
             <button key={k} onClick={() => setModal(k)}
               style={{
-                position: "relative", overflow: "hidden", color: T.text, borderRadius: 14,
+                position: "relative", overflow: "hidden", color: T.text, borderRadius: "var(--rad, 14px)",
                 background: "linear-gradient(158deg," + T.s2 + " 0%," + T.s0 + " 34%, rgba(0,0,0,.34) 100%)",
                 border: "1px solid rgba(255,255,255,.10)",
                 boxShadow: "inset 0 1px 0 " + T.edgeHi + ", inset 0 -2px 0 rgba(0,0,0,.55), 0 6px 18px " + T.shadow,
@@ -404,7 +404,7 @@ export function dossierPart(game) {
           {/* the dock keeps the two things you press most within thumb reach on a phone */}
           {c.broadcast && !c.broadcast.answered && (
             <button onClick={() => setModal("broadcast")}
-              style={{ background: T.blood + "18", border: "1px solid " + T.blood, color: T.blood, borderRadius: 10 }}
+              style={{ background: T.blood + "18", border: "1px solid " + T.blood, color: T.blood, borderRadius: "var(--rad, 10px)" }}
               className="sl-ab col-span-2 py-2.5 font-bold text-xs tracking-widest">
 <span className="sl-live" style={{ display: "inline-flex", verticalAlign: "-2px", marginRight: 6 }}><Icon name="live" size={13} color={T.blood} /></span>LIVE — {c.broadcast.org.toUpperCase()} AT {c.broadcast.targetName.toUpperCase()}
             </button>
@@ -412,7 +412,7 @@ export function dossierPart(game) {
           <button onClick={ageUp}
             style={{
               background: "linear-gradient(140deg," + accent + " 0%," + skin.key2 + " 100%)",
-              color: ON(), borderRadius: 14, border: "1px solid " + accent,
+              color: ON(), borderRadius: "var(--rad, 14px)", border: "1px solid " + accent,
               boxShadow: "0 8px 26px " + skin.glow + ", inset 0 1px 0 rgba(255,255,255,.3), inset 0 -2px 0 rgba(0,0,0,.2)",
               position: "relative", overflow: "hidden",
             }}
@@ -428,7 +428,7 @@ export function dossierPart(game) {
           </button>
         </div>
         {owner && (
-          <button onClick={() => setModal("owner")} style={{ background: T.epic + "1c", border: "1px solid " + T.epic + "77", color: T.epic, borderRadius: 10 }} className="w-full mt-2 py-2.5 font-bold text-xs tracking-widest">
+          <button onClick={() => setModal("owner")} style={{ background: T.epic + "1c", border: "1px solid " + T.epic + "77", color: T.epic, borderRadius: "var(--rad, 10px)" }} className="w-full mt-2 py-2.5 font-bold text-xs tracking-widest">
             ◆ OWNER PANEL {c.cheats && c.cheats.god ? "· GOD" : ""}{c.cheats && c.cheats.infActions ? " · ∞ACT" : ""}{c.cheats && c.cheats.oneShot ? " · 1HIT" : ""}
           </button>
         )}
@@ -474,7 +474,7 @@ export function dossierPart(game) {
                   ))}
                 </div>
               ))}
-              <button onClick={() => setModal("news")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: 8 }} className="w-full py-2 text-xs font-semibold">Full archive · {c.news.length} stories</button>
+              <button onClick={() => setModal("news")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: "var(--rad, 8px)" }} className="w-full py-2 text-xs font-semibold">Full archive · {c.news.length} stories</button>
             </>
           );
         })()}
@@ -517,8 +517,8 @@ export function dossierPart(game) {
       <div style={card} className="p-3">
         <div style={{ color: T.dim, fontSize: 12 }} className="mb-2 font-bold">Shinobi Tactics</div>
         <div style={{ color: T.dim }} className="text-xs mb-2">Version {CHANGELOG[0].v}: {CHANGELOG[0].n}</div>
-        <button onClick={(e) => { ripple(e); setModal("look"); }} style={{ background: T.panel2, border: "1px solid " + accent + "55", color: accent, borderRadius: 8, position: "relative", overflow: "hidden" }} className="sl-tap w-full py-2 text-xs font-bold mb-2">Options</button>
-        <button onClick={() => setModal("changelog")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: 8 }} className="w-full py-2 text-xs font-semibold">Changelog</button>
+        <button onClick={(e) => { ripple(e); setModal("look"); }} style={{ background: T.panel2, border: "1px solid " + accent + "55", color: accent, borderRadius: "var(--rad, 8px)", position: "relative", overflow: "hidden" }} className="sl-tap w-full py-2 text-xs font-bold mb-2">Options</button>
+        <button onClick={() => setModal("changelog")} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: "var(--rad, 8px)" }} className="w-full py-2 text-xs font-semibold">Changelog</button>
       </div>
     </div>
   </div>

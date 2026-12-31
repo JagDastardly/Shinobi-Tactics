@@ -112,15 +112,26 @@ export function eyeStory(lv, cz) {
       : [Who + " was killed in front of you, and your eyes turned red, with one tomoe in each of them. You have the Sharingan.",
          "You had to watch how " + who + " was killed, and saw every moment of it. Your eyes have a second tomoe now.",
          Who + " was killed in front of you. Your eyes have a third tomoe now, and your Sharingan is complete."],
+    /* you thought that they were dead, and they are not */
+    feared: cz.how === "spared"
+      ? [eyeUp(foe) + " was standing over " + who + " with a blade, and you were too far away. Your eyes turned red, with one tomoe in each of them. Then " + foe + " lowered the blade. " + Who + " is alive, and you have the Sharingan.",
+         eyeUp(foe) + " could have killed " + who + ", and you could only watch. Your eyes have a second tomoe now. " + Who + " is alive, because " + foe + " wanted it so.",
+         "You saw the blade at the throat of " + who + ", and could not get there in time. Your eyes have a third tomoe now, and your Sharingan is complete. " + eyeUp(foe) + " let " + who + " live."]
+      : [Who + " went down and did not move, and you thought that it was over. Your eyes turned red, with one tomoe in each of them. Then you saw " + who + " breathe. You have the Sharingan.",
+         "For a moment you were sure that " + who + " was dead. Your eyes have a second tomoe now. " + Who + " is badly hurt, and alive.",
+         "You saw " + who + " go down, and everything became quiet. Your eyes have a third tomoe now, and your Sharingan is complete. " + Who + " is still breathing."],
     near: [eyeUp(foe) + " had nearly killed you, and suddenly you could see the blow coming, as if it were slow. Your eyes had turned red, with one tomoe in each of them. You have the Sharingan.",
          "You were losing a lot of blood in the fight against " + foe + ", and knew the next attack before it came. Your eyes have a second tomoe now.",
          "You had nearly lost your life in the fight against " + foe + ", and got up again. Your eyes have a third tomoe now, and your Sharingan is complete."],
+    guard: [eyeUp(foe) + " was about to kill " + who + ", and you had to be faster. Your eyes turned red, with one tomoe in each of them, and " + who + " is alive. You have the Sharingan.",
+         "You stood between " + who + " and " + foe + ", and saw every attack before it came. Your eyes have a second tomoe now.",
+         eyeUp(foe) + " had " + who + ", and there was no time left. Your eyes have a third tomoe now, and your Sharingan is complete. " + Who + " is alive."],
     kill: [eyeUp(foe) + " is dead, and you did it. It shook you so much that your eyes turned red, with one tomoe in each of them. You have the Sharingan.",
          "You have killed again, and your eyes will not let you forget it. They have a second tomoe now.", "You have killed again. Your eyes have a third tomoe now, and your Sharingan is complete."],
     edge: ["You have survived many fights where you could have died. One morning your eyes had turned red, with one tomoe in each of them. You have the Sharingan.",
          "You have survived many fights where you could have died. Your eyes have a second tomoe now.",
          "You have been in danger for years. In the middle of a fight your eyes got their third tomoe, and your Sharingan is complete."],
-    mastery: ["You have practiced genjutsu for years, and this evening your eyes turned red, with one tomoe in each of them. You have the Sharingan, and nobody had to die for it.",
+    mastery: ["You have practiced genjutsu for years, and this evening your eyes turned red, with one tomoe in each of them. You have the Sharingan, and you did not have to lose anybody for it.",
          "You have become so good at genjutsu that your eyes have a second tomoe now. You got it by practicing, and not because somebody died.",
          "Your eyes have a third tomoe now, only from practice. The elders of the clan had said that this is impossible. Your Sharingan is complete."] };
   return (T3[cz.k] || T3.edge)[lv - 1];
@@ -128,10 +139,13 @@ export function eyeStory(lv, cz) {
 
 export function eyeButtons(cz, mk) {
   const pr = cz.g === "m" ? "HIM" : cz.g === "f" ? "HER" : "THEM", pl = pr.toLowerCase();
+  /* the fight is not over yet */ if (cz.now) return cz.k === "loss" ? ["I will kill you for this", "Finish it with a clear head", 16] : [cz.how === "spared" ? "You should not have let me see that" : "Get away from " + pr, "Stand in front of " + (cz.who || "them"), 8];
+  if (cz.k === "feared") return ["I will never be this weak again", "Go to " + (cz.who || "them"), 8];
   if (cz.k === "loss") return cz.how === "natural" ? (mk ? ["I will never forgive this", "Accept it", 22] : ["I will never forget them", "Say goodbye to " + pl, 12])
     : mk ? ["They will pay for this", "Accept it", 22] : ["I will avenge " + pr, "Bury " + pl + " first", 16];
   if (cz.k === "grief") return ["I will never forgive this", "Accept it", 20];
   if (cz.k === "near") return ["Finish the fight", "Get up for the others", 12];
+  if (cz.k === "guard") return ["Go after the one who did this", "Stay with " + (cz.who || "them"), 6];
   if (cz.k === "kill") return ["DON'T LOOK AWAY", "Close your eyes", 10];
   if (cz.k === "edge") return ["KEEP FIGHTING", "Go home for a while", 8];
   return ["OPEN YOUR EYES", null, 0];
@@ -139,10 +153,11 @@ export function eyeButtons(cz, mk) {
 
 export function eyeShow(c, a) {
   const e = c.eye;
-  a.y = c.year; a.age = c.age; a.next = eyeNext(c);
+  if (a.who && !a.seen) { const w = ask("eyeWho", c, a.who); if (w) a.seen = w; }
+  a.y = c.year; a.age = c.age; a.next = a.next !== undefined ? a.next : eyeNext(c);
   c.eyeAwake = a;
   if (!e.hist) e.hist = [];
-  e.hist.push({ stage: a.stage, lv: a.lv, mk: a.mk || null, seed: a.seed || null, title: a.title, head: a.head, story: a.story, gains: a.gains, unlock: a.unlock, y: a.y, age: a.age, k: a.k, choice: null });
+  e.hist.push({ stage: a.stage, lv: a.lv, mk: a.mk || null, seed: a.seed || null, title: a.title, head: a.head, story: a.story, gains: a.gains, unlock: a.unlock, y: a.y, age: a.age, k: a.k, who: a.who, foe: a.foe, how: a.how, seen: a.seen, choice: null });
   if (e.hist.length > 10) e.hist.splice(0, e.hist.length - 10);
 }
 
@@ -160,7 +175,7 @@ export function eyeAwaken(c, L, cz) {
   P(L, story + " " + gains.map(([w, n]) => "+" + n + " " + w).join(", ") + ".", "e");
   if (e.lv === 3) addTitle(c, "Three tomoe");
   chron(c, { txt: c.name + "'s Sharingan " + (e.lv === 1 ? "awakened" : "matured to " + e.lv + " tomoe") + (cz.k === "loss" ? " the year " + cz.who + " died" : cz.k === "mastery" ? " through genjutsu alone" : " in the field") + ".", cat: "legend", line: c.name });
-  eyeShow(c, { stage: "t" + e.lv, lv: e.lv, k: cz.k, head: st.head, title: st.title, story, gains, unlock: st.unlock.slice(), btn, btn2, dh });
+  eyeShow(c, { stage: "t" + e.lv, lv: e.lv, k: cz.k, head: st.head, title: st.title, story, gains, unlock: st.unlock.slice(), btn, btn2, dh, who: cz.who, foe: cz.foe, how: cz.how, now: cz.now || undefined });
   return true;
 }
 
@@ -182,7 +197,7 @@ export function mangekyoOpen(c, L, cz) {
   newsItem(c, c.name + " has the Mangekyo Sharingan. Nobody in the clan has ever seen this pattern before.", "BINGO BOOK", true);
   chron(c, { txt: c.name + " awakened the Mangekyo Sharingan" + (cz.k === "loss" ? " when " + who + " died" : "") + ". Its power: " + mk.n + ".", cat: "legend", big: true, line: c.name });
   const [btn, btn2, dh] = eyeButtons(cz, true);
-  eyeShow(c, { stage: "mk", lv: 3, mk: e.pattern || mk.id, k: cz.k, head: "YOUR EYES CHANGE", title: "Mangekyo Sharingan", story, gains: [["Genjutsu", 12]], unlock: [mk.j], seed: e.seed, btn, btn2, dh });
+  eyeShow(c, { stage: "mk", lv: 3, mk: e.pattern || mk.id, k: cz.k, head: "YOUR EYES CHANGE", title: "Mangekyo Sharingan", story, gains: [["Genjutsu", 12]], unlock: [mk.j], seed: e.seed, btn, btn2, dh, who: cz.who, foe: cz.foe, how: cz.how });
   return true;
 }
 
@@ -203,7 +218,7 @@ export function eyeChoose(c, L, side) {
   if (!a.btn2 || !a.dh) { if (h) h.choice = a.btn; return; }
   const hate = side !== "calm";
   e.heart = cl((e.heart || 0) + (hate ? a.dh : -a.dh), -100, 100);
-  if (h) h.choice = hate ? a.btn : a.btn2;
+  if (h) { h.choice = hate ? a.btn : a.btn2; h.side = hate ? "hate" : "calm"; }
   if (hate) {
     c.stats.gen = cl(c.stats.gen + 1);
     P(L, "You are angry, and your eyes have become stronger because of it. " + eyeHeartWord(e.heart) + " (" + e.heart + ").", "b");
@@ -214,6 +229,12 @@ export function eyeChoose(c, L, side) {
   }
 }
 
+/* you were afraid for somebody, and for a moment you thought that you had lost them. Less likely than when they really die, and more likely if you love them */
+export function eyeFear(c, L, cz, dear) {
+  const e = c.eye; if (!e || e.t !== "Sharingan" || e.mangekyo || e.rinnegan || (e.lv || 0) >= 3 || c.age < 6 || madaraHold(c, "brother1")) return false;
+  if (lucky(c, [58, 44, 34][e.lv || 0] + (dear ? 12 : 0)) && eyeAwaken(c, L, cz)) return true; eyeEdge(c, L, 12); return false;
+}
+
 /* a fight is where the eye is fed */
 export function eyeBattle(c, L, b, kills0) {
   const e = c.eye;
@@ -221,6 +242,9 @@ export function eyeBattle(c, L, b, kills0) {
   const foe = b.e && b.e.name ? b.e.name : "them";
   if (b.win) {
     const hp = b.p && b.p.max ? b.p.hp / b.p.max : 1;
+    /* not only fear for yourself opens it. Somebody of yours was nearly killed next to you */
+    const mine = (b.units || []).find((u) => u.team === "p" && u.id !== "me" && u.name && u.name !== c.name && !u.clone && u.max && u.hp / u.max < 0.3 && !(b.fates || {})[u.name] && (c.team || []).concat(c.cmd ? c.cmd.team || [] : []).some((t) => t && t.name === u.name && (t.rel || 0) >= 45));
+    if (mine && !e.mangekyo && !e.rinnegan && (e.lv || 0) < 3 && !madaraHold(c, "brother1") && lucky(c, e.lv ? 50 : 80) && eyeAwaken(c, L, { k: "guard", foe, who: mine.name })) return;
     if (!e.mangekyo && !e.rinnegan && (e.lv || 0) < 3 && hp < 0.25 && !madaraHold(c, "brother1") && lucky(c, e.lv ? 55 : 85) && eyeAwaken(c, L, { k: "near", foe })) return;
     if (!kills0 && (c.kills || 0) > 0 && !e.lv && !madaraHold(c, "brother1") && eyeAwaken(c, L, { k: "kill", foe })) return;
     if (c.canonId && e.mangekyo && !e.rinnegan && hp < 0.2 && power(c) >= 85 && !madaraHold(c, "rings") && lucky(c, 15) && rinneganOpen(c, L, "sage")) return;
@@ -394,7 +418,7 @@ export function rinneganOpen(c, L, how) {
 }
 
 /* the Byakugan, gone as far as it goes */
-export function tenseiganOpen(c, L) { if (!c.eye || c.eye.t !== "Byakugan" || c.eye.tenseigan) return false; c.eye.tenseigan = true; addTitle(c, "Tenseigan"); ["Tenseigan Chakra Mode", "Truth-Seeking Orbs"].forEach((j) => learn(c, L, j)); c.stats.nin = cl(c.stats.nin + 10); c.stats.cha = cl(c.stats.cha + 10); P(L, "Your eyes have changed: they are pale blue now. You have the Tenseigan, which no Hyuga has ever had.", "e"); newsItem(c, c.name + " has eyes that no Hyuga has ever had before. The elders of the clan do not want to say anything about it.", "BINGO BOOK", true); chron(c, { txt: c.name + " awakened the Tenseigan.", cat: "legend", big: true, line: c.name }); return true; }
+export function tenseiganOpen(c, L) { if (!c.eye || c.eye.t !== "Byakugan" || c.eye.tenseigan) return false; c.eye.tenseigan = true; addTitle(c, "Tenseigan"); ["Tenseigan Chakra Mode", "Truth-Seeking Orbs"].forEach((j) => learn(c, L, j)); c.stats.nin = cl(c.stats.nin + 10); c.stats.cha = cl(c.stats.cha + 10); P(L, "Your eyes have changed: they are pale blue now. You have the Tenseigan, which no Hyuga has ever had.", "e"); newsItem(c, c.name + " has eyes that no Hyuga has ever had before. The elders of the clan do not want to say anything about it.", "BINGO BOOK", true); chron(c, { txt: c.name + " awakened the Tenseigan.", cat: "legend", big: true, line: c.name }); eyeShow(c, { stage: "te", lv: 0, mk: null, k: "edge", head: "THE EYES OF THE MOON", title: "Tenseigan", story: "The veins beside your eyes stand out, and then the white of your eyes turns pale blue. You can push and pull whatever you look at, and your own chakra is so strong that you glow.", gains: [["Ninjutsu", 10], ["Chakra", 10]], unlock: ["Tenseigan Chakra Mode", "Truth-Seeking Orbs"], next: "", btn: "Look up", btn2: null, dh: 0 }); return true; }
 
 export const beastsHeld = (c) => {
   const s = new Set();

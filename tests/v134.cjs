@@ -45,7 +45,7 @@ const { open } = require('./lib/harness.cjs');
   T('N8 a teammate comes to you with what they want', /Aiko wants to be a Jonin/.test(await ovTxt()));
   await press('^Train with her every morning'); await wait(250);
   const after = await ovTxt(); T('N9 the choice shows what came of it, and is remembered', /every morning for five months/.test(after) && (await save()).c.team[0].arc.f.trained === true && (await save()).c.mem['Aiko Mori'].length > 0);
-  await press('^Continue$'); await wait(200); T('N10 and then lets you go', !(await visible('.sl-scene')));
+  for (let i = 0; i < 3 && await visible('.sl-scene'); i++) { await press('^Continue$'); await wait(400); } T('N10 and then lets you go', !(await visible('.sl-scene')), (await ovTxt()).slice(0, 300));
 
   /* ---------- a marriage you can do something about ---------- */
   await inject("const c=s.c;" + calm + "c.actions=4;c.spouse={name:'Hana Ito',rel:40};c.crush=null;"); await g.ageOnce(); await inject("const c=s.c;" + calm + "c.actions=4;c.spouse.rel=40;"); await dest('Character'); await page.click('[data-char-tab=bonds]'); await wait(200);

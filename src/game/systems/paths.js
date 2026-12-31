@@ -6,6 +6,8 @@ import { P, cl, learn, pick, power, roll, rr } from "../core/helpers.js";
 import { capacity, destinyOf, door, grit, powersOf, refuses } from "../core/growth.js";
 import { hasTime, spendTime } from "../core/time.js";
 
+import { POWERS } from "../data/gifts.js";
+import { grade } from "../core/grades.js";
 import { JUTSU, MOVES, NC } from "../data/jutsu.js";
 import { GATES, SAGE_TYPES, SUMMONS } from "../data/lore.js";
 import { EXTRA_KG } from "../data/missions.js";
@@ -16,6 +18,7 @@ import { newsItem } from "../data/shinobi.js";
 import { addTitle } from "../world/kagelines.js";
 import { ask, onHeir, onYear, provide } from "./registry.js";
 import { queueScene, scenes } from "./scenes.js";
+import { causeOf, conflictNow, hasTale, tale, tell, victory } from "./sagas.js";
 
 /* how far off each kind is. from: the youngest it can start. pw: strength asked at the trial. look: chance in a year of
    asking about it. luck: chance in a year of hearing by itself. work: years. odds: first try, and step for each failure */
@@ -59,13 +62,15 @@ export const kindOf = (id) => Kof(id); export const needWork = (id) => Kof(id).w
 export function possible(c, id) { const t = look(c), R = ROADS[id]; return !t.leads[id] && !t.gone[id] && !t.shut[id] && !R.has(c) && c.age >= (R.from || Kof(id).from) && !!R.can(c); }
 const lookOf = (id) => ROADS[id].look || Kof(id).look; /* some are harder to hear about than others of their kind */
 const lucky = (c) => 0.8 + destinyOf(c) / 250;
+/* a line about a path, with the people of its story (systems/sagas.js) */
+export const told = (c, id, t) => (/\{/.test(t || "") && hasTale(id) ? tell(c, tale(c, id), t, id) : t);
 /* what somebody asking about this sort of thing could turn up */
 export const inTheme = (c, th) => Object.keys(ROADS).filter((id) => PATHS[id].theme === th && possible(c, id));
 export function chanceOf(c, th) { return 1 - inTheme(c, th).reduce((a, id) => a * (1 - Math.min(0.9, lookOf(id) * lucky(c))), 1); }
 export const chanceWord = (p) => (p <= 0 ? "Nobody knows anything new" : p < 0.13 ? "A long shot" : p < 0.3 ? "It could take a few years" : "Somebody will know something");
 
 function give(c, id, extra) { const t = trails(c); t.leads[id] = { y: c.year, ...(extra || {}) }; const n = (t.notes[id] || 0) + (ROADS[id].head ? ROADS[id].head(c) : 0); if (n && !t.w[id]) t.w[id] = Math.min(0.6, n) * needWork(id); }
-export function lead(c, id) { if (!possible(c, id)) return false; if (id === "blood") return secret(c); if (!queueScene(c, "road:lead", { id })) return false; give(c, id); return true; }
+export function lead(c, id) { if (!possible(c, id)) return false; if (id === "blood") return secret(c); if (!queueScene(c, "road:lead", { id, ...(hasTale(id) ? { cast: causeOf(c, id).cast } : {}) })) return false; give(c, id); return true; }
 /* a season of asking about it. One a year */
 export function askAround(c, L, th) {
   c.yr = c.yr || {}; if (c.yr.asked) return null; if (!spendTime(c, "people")) return false; c.yr.asked = th; const ids = inTheme(c, th).sort(() => Math.random() - 0.5);
@@ -75,10 +80,11 @@ export function askAround(c, L, th) {
 
 /* ---- the one you are following ---- */
 export const onRoad = (c) => { const t = look(c); return t.on && ROADS[t.on] && !ROADS[t.on].has(c) ? t.on : null; };
-export function follow(c, L, id) { const t = trails(c); if (!t.leads[id] || t.shut[id]) return; if (!t.w[id]) { t.w[id] = destinyOf(c) >= 70 ? 0.08 * needWork(id) + Math.random() * 0.06 * needWork(id) : Math.random() * 0.05 * needWork(id); P(L, "You have begun to work toward " + PATHS[id].n.replace(/^The /, "the ").replace(/^A /, "a ") + ". " + PATHS[id].follow, "g"); } else P(L, "You have gone back to an earlier path: " + PATHS[id].n.replace(/^The /, "the ").replace(/^A /, "a ") + ".", "g"); t.on = id; }
+export function follow(c, L, id) { const t = trails(c); if (!t.leads[id] || t.shut[id]) return; if (!t.w[id]) { t.w[id] = destinyOf(c) >= 70 ? 0.08 * needWork(id) + Math.random() * 0.06 * needWork(id) : Math.random() * 0.05 * needWork(id); P(L, "You have begun to work toward " + PATHS[id].n.replace(/^The /, "the ").replace(/^A /, "a ") + ". " + told(c, id, PATHS[id].follow), "g"); } else P(L, "You have gone back to an earlier path: " + PATHS[id].n.replace(/^The /, "the ").replace(/^A /, "a ") + ".", "g"); t.on = id; }
 export const drop = (c) => { trails(c).on = null; };
 export function bury(c, id) { const t = trails(c); t.gone[id] = 1; if (id === "blood" && t.leads[id]) t.kept = t.leads[id].kg; delete t.leads[id]; if (t.on === id) t.on = null; }
-export const paceFor = (c) => (0.7 + destinyOf(c) / 170) * Math.max(0.6, Math.min(1.4, 0.6 + power(c) / 110));
+/* working at it is slow. What pushes somebody forward are the things that happen to them, and those happen more often to somebody with a great destiny (push, below) */
+export const paceFor = (c) => 0.8 * (0.7 + destinyOf(c) / 170) * Math.max(0.6, Math.min(1.4, 0.6 + power(c) / 110));
 /* which step the work has got to, counting from 0. Past the last one, there is only the trial */
 export const stepOf = (c, id) => { const n = PATHS[id].steps.length; return Math.min(n, Math.floor(((look(c).w[id] || 0) / needWork(id)) * n + 1e-9)); };
 export const ready = (c, id) => stepOf(c, id) >= PATHS[id].steps.length;
@@ -88,8 +94,9 @@ export function workOn(c, L) {
   const id = onRoad(c); if (!id || ready(c, id) || !spendTime(c, "own")) return false; const t = trails(c), before = stepOf(c, id); c.yr = c.yr || {}; const n = c.yr.path || 0; c.yr.path = n + 1; c.yr.study = (c.yr.study || 0) + 1;
   const was = (t.w[id] || 0) / needWork(id); t.w[id] = (t.w[id] || 0) + paceFor(c) * [1, 0.45, 0.2, 0.1][Math.min(3, n)]; const now = t.w[id] / needWork(id);
   if (was < ASK && now >= ASK) { const R = ROADS[id], why = R.power && !R.has(c) ? refuses(c, R.power) : null; if (why) { t.w[id] = needWork(id) * ASK; if (queueScene(c, why === "fate" ? "road:shut" : "road:full", { id })) { if (why === "fate") t.shut[id] = 1; return true; } } else if (R.power) t.past = { ...(t.past || {}), [R.power]: 1 }; }
-  const at = stepOf(c, id); if (at > before) { for (let i = before + 1; i <= at; i++) { const S = PATHS[id].steps[i - 1]; if (S[1]) P(L, S[1], "e"); if (ROADS[id].gift) ROADS[id].gift(c, L, i); } if (at >= PATHS[id].steps.length) P(L, "There is only one step left on this path. " + PATHS[id].trial.t + ".", "g"); }
-  else P(L, pick(["You worked on it for another season. " + (n ? "You are tired, and you have made hardly any progress." : "You have made a little progress."), "You went on with it: " + PATHS[id].steps[before][0].toLowerCase() + ".", "You made slow progress, and wrote down what you had learned this year."]), "n"); return true;
+  if (now >= 0.42 && now < 0.98) conflictNow(c, id);
+  const at = stepOf(c, id); if (at > before) { for (let i = before + 1; i <= at; i++) { const S = PATHS[id].steps[i - 1]; if (S[1]) P(L, told(c, id, S[1]), "e"); if (ROADS[id].gift) ROADS[id].gift(c, L, i); } if (at >= PATHS[id].steps.length) P(L, "There is only one step left on this path. " + told(c, id, PATHS[id].trial.t) + ".", "g"); }
+  else P(L, pick(["You worked on it for another season. " + (n ? "You are tired, and you have made hardly any progress." : "You have made a little progress."), "You went on with it: " + told(c, id, PATHS[id].steps[before][0].replace(/^./, (x) => x.toLowerCase())) + ".", "You made slow progress, and wrote down what you had learned this year."]), "n"); return true;
 }
 /* the last thing. Power is asked for first, because this is where people die of not having it */
 export const needPower = (id) => ROADS[id].pw || Kof(id).pw;
@@ -103,14 +110,14 @@ export const wayOf = (id, w) => PATHS[id].trial.ways.find((x) => x[0] === w);
 /* how much Destiny leans on a trial, a point at a time from the middle: more for the stronger ones, and not at all for the Gates */
 const LEANS = { craft: 0.06, hard: 0.16, rare: 0.22, legend: 0.24, age: 0.3 };
 export const fated = (c, id) => (ROADS[id].power === "gates" ? 0 : (destinyOf(c) - 50) * LEANS[ROADS[id].k]);
-export function trialOdds(c, id, w) { const W = wayOf(id, w), K = Kof(id); return Math.round(cl(K.odds - (ROADS[id].stern || 0) + (id === "beast" ? ask("sealHand", c) || 0 : 0) + (look(c).tries[id] || 0) * (ROADS[id].step || K.step) * (1 + 0.6 * grit(c)) + fated(c, id) + W[4] + Math.max(-8, Math.min(10, ((c.stats[W[3]] || 0) - K.pw) * 0.3)), 4, 92)); }
+export function trialOdds(c, id, w) { const W = wayOf(id, w), K = Kof(id); if (id === "mangekyo") return ask("mangekyoOdds", c, look(c).tries[id] || 0, W[4] + Math.max(-6, Math.min(8, ((c.stats[W[3]] || 0) - K.pw) * 0.2)) + fated(c, id) * 0.5, w); /* what you have lived through: systems/eyeHeart.js */ return Math.round(cl(K.odds - (ROADS[id].stern || 0) + (id === "beast" ? ask("sealHand", c) || 0 : 0) + (look(c).tries[id] || 0) * (ROADS[id].step || K.step) * (1 + 0.6 * grit(c)) + fated(c, id) + W[4] + Math.max(-8, Math.min(10, ((c.stats[W[3]] || 0) - K.pw) * 0.3)), 4, 92)); }
 /* nobody faces a trial for something they could not hold: the page says so before the years of work, and before the trial */
 export const noRoom = (c, id) => { const p = (ROADS[id] || {}).power; return !!(p && !ROADS[id].has(c) && refuses(c, p) === "full"); };
 export function wayBlock(c, id, w) { if (noRoom(c, id)) return "You cannot carry another great power"; if (id === "mangekyo" && w === "loss" && !(c.lostSomeone > 0)) return "You have not lost anybody like that"; if (id === "mangekyo" && w === "betray" && !(c.rogue || (c.rival && (c.rival.rel || 0) < 30) || (c.team || []).concat(c.gone || []).some((p) => p && (p.rel || 0) < 20))) return "Nobody has done that to you"; return null; }
 export function faceTrial(c, L, w) {
   const id = onRoad(c); if (!id || !ready(c, id) || !strongEnough(c, id) || tried(c, id) || wayBlock(c, id, w) || !spendTime(c, "own")) return false; const t = trails(c), W = wayOf(id, w), o = trialOdds(c, id, w); t.last[id] = c.year;
-  if (roll(o)) { const n = PATHS[id].n; const R = ROADS[id]; if (R.power && !R.has(c) && !door(c, L, R.power)) return true; if (R.grant(c, L, w) === false) return true; t.on = null; delete t.leads[id]; t.done[id] = c.year; if (id === "beast") { t.w.beast = 0; t.tries.beast = 0; } c.standing = cl((c.standing || 0) + 4); if (!["mangekyo", "rinnegan", "dust"].includes(id)) chron(c, { txt: c.name + ", at " + c.age + ": " + (id === "blood" ? c.kg : n.replace(/^The /, "the ")) + ".", cat: "legend", big: R.k === "age" || R.k === "legend", line: c.name }); return true; }
-  t.tries[id] = (t.tries[id] || 0) + 1; const h = Math.round(W[5] * (0.6 + Math.random() * 0.5)); c.health = Math.max(4, c.health - h); P(L, PATHS[id].fail + (h ? " It cost you " + h + " health." : "") + (left(c, id) < 1 ? "" : " You know more than you did, so your chances will be better next time." + (left(c, id) === 1 ? " You have one more try." : "")), "b"); if (left(c, id) < 1) { t.shut[id] = 1; t.on = null; delete t.leads[id]; queueScene(c, "road:spent", { id }) || spent(c, id); } return true;
+  if (roll(o)) { const n = PATHS[id].n; const R = ROADS[id]; if (R.power && !R.has(c) && !door(c, L, R.power)) return true; if (R.grant(c, L, w) === false) return true; if (id !== "beast") victory(c, id); /* the beast is only yours after the ritual: systems/sealing.js */ t.on = null; delete t.leads[id]; t.done[id] = c.year; if (id === "beast") { t.w.beast = 0; t.tries.beast = 0; } c.standing = cl((c.standing || 0) + 4); if (!["mangekyo", "rinnegan", "dust"].includes(id)) chron(c, { txt: c.name + ", at " + c.age + ": " + (id === "blood" ? c.kg : n.replace(/^The /, "the ")) + ".", cat: "legend", big: R.k === "age" || R.k === "legend", line: c.name }); return true; }
+  t.tries[id] = (t.tries[id] || 0) + 1; const h = Math.round(W[5] * (0.6 + Math.random() * 0.5)); c.health = Math.max(4, c.health - h); P(L, told(c, id, PATHS[id].fail) + (h ? " It cost you " + h + " health." : "") + (left(c, id) < 1 ? "" : " You know more than you did, so your chances will be better next time." + (left(c, id) === 1 ? " You have one more try." : "")), "b"); if (left(c, id) < 1) { t.shut[id] = 1; t.on = null; delete t.leads[id]; queueScene(c, "road:spent", { id }) || spent(c, id); } return true;
 }
 
 /* a path walked to the end without arriving. It is not nothing */
@@ -120,7 +127,7 @@ function spent(c, id, silent) { const t = trails(c); t.on = null; delete t.leads
 const HIDDEN = () => EXTRA_KG.filter((k) => k.n !== "Dust Release").concat(["Mud Release", "Magnet Release"].filter((n) => (JUTSU[n] || []).length).map((n) => ({ n, nat: n, d: n === "Mud Release" ? "Water and earth at once. The ground does what you ask." : "You can move metal without touching it.", v: n === "Mud Release" ? "iwa" : "suna", j: JUTSU[n] })));
 export const kgOf = (n) => HIDDEN().find((k) => k.n === n) || null;
 export function rollSecret(c) { const all = HIDDEN(), near = all.filter((k) => k.v === c.village); return pick(near.length && roll(60) ? near : all).n; }
-export function secret(c) { const t = trails(c); if (t.leads.blood || t.gone.blood || !ROADS.blood.can(c) || c.age < 6) return false; const kg = t.kept0 || rollSecret(c); if (!queueScene(c, "road:secret", { id: "blood", how: pick(Object.keys(SECRETS)), kg })) return false; give(c, "blood", { kg }); return true; }
+export function secret(c) { const t = trails(c); if (t.leads.blood || t.gone.blood || !ROADS.blood.can(c) || c.age < 6) return false; const kg = t.kept0 || rollSecret(c); if (!queueScene(c, "road:secret", { id: "blood", how: pick(Object.keys(SECRETS)), kg, ...(hasTale("blood") ? { cast: causeOf(c, "blood").cast } : {}) })) return false; give(c, "blood", { kg }); return true; }
 const under = { "Ice Release": "Water", "Boil Release": "Water", "Explosion Release": "Earth", "Steel Release": "Earth", "Storm Release": "Lightning", "Scorch Release": "Fire", "Crystal Release": "Earth", "Swift Release": "Wind", "Lava Release": "Fire", "Mud Release": "Earth", "Magnet Release": "Wind" };
 function secretStep(c, L, i) {
   const kg = (trails(c).leads.blood || {}).kg, k = kgOf(kg); if (!k) return;
@@ -132,11 +139,14 @@ function bloodGrant(c, L) {
   P(L, "The bloodline of your ancestors has come back in you. You have " + k.n + ". You practiced it until it was dark.", "e"); newsItem(c, "A bloodline that was struck off the register three generations ago has been seen again. It is " + k.n + ", and the name attached to it is " + c.name + ".", "THE VILLAGES", true); return true;
 }
 
-const say = (c, id) => { const y = Kof(id); return "It takes " + y.n.toLowerCase() + ". You can only follow one path at a time."; };
+/* some powers only open for somebody with a great destiny. It is said before the first year of work, and as a grade */
+export const fateNeed = (c, id) => { const p = (ROADS[id] || {}).power, need = p ? (POWERS[p] || {}).need || 0 : 0; return need > 20 ? { need, has: destinyOf(c), ok: refuses(c, p) !== "fate" } : null; };
+const say = (c, id) => { const y = Kof(id), f = fateNeed(c, id); return "It takes " + y.n.toLowerCase() + ". You can only follow one path at a time." + (f ? " It asks for Destiny " + grade(f.need) + ", and yours is " + grade(f.has) + "." : ""); };
 scenes({
-  "road:lead": { who: false, head: "SOMETHING YOU HEARD", t: (c, s) => PATHS[s.id].n, d: (c, s) => PATHS[s.id].lead,
+  "road:lead": { who: false, wide: 1, head: (c, s) => (hasTale(s.id) ? PATHS[s.id].n.toUpperCase() : "SOMETHING YOU HEARD"), t: (c, s) => (hasTale(s.id) ? causeOf(c, s.id).t : PATHS[s.id].n), line: (c, s) => (hasTale(s.id) ? causeOf(c, s.id).line : null),
+    d: (c, s) => { if (!hasTale(s.id)) return PATHS[s.id].lead; const q = causeOf(c, s.id); return [q.text, q.who, "This is where the path to " + PATHS[s.id].n.replace(/^The /, "the ") + " begins. " + PATHS[s.id].d].filter(Boolean).join(" "); },
     a: (c, s) => [{ t: look(c).on ? "Follow this, and stop with “" + (PATHS[look(c).on] || {}).n + "” for now" : "Follow it", s: say(c, s.id) + " " + PATHS[s.id].price, e: (c2, L, s2) => follow(c2, L, s2.id) }, { t: "Not now", s: "It is kept under Hidden Arts.", e: (c2, L) => P(L, "You wrote the clue down. It is under Hidden Arts.", "n") }, { t: "Leave it alone", s: "You will not hear about it again in this life.", e: (c2, L, s2) => { bury(c2, s2.id); P(L, "You did not follow the clue.", "n"); } }] },
-  "road:secret": { who: false, head: "AT HOME", t: "A family secret", d: (c, s) => SECRETS[s.how][0] + " " + SECRETS[s.how][1] + " " + (HINTS[s.kg] || ""),
+  "road:secret": { who: false, wide: 1, head: "A FAMILY SECRET", t: (c, s) => (hasTale("blood") ? causeOf(c, "blood").t : "A family secret"), line: (c, s) => (hasTale("blood") ? causeOf(c, "blood").line : null), d: (c, s) => { const q = hasTale("blood") ? causeOf(c, "blood") : null; return (q ? [q.text, q.who, "Your family had a bloodline once, and it was hidden and forgotten."].filter(Boolean).join(" ") : SECRETS[s.how][0] + " " + SECRETS[s.how][1]) + " " + (HINTS[s.kg] || ""); },
     a: (c, s) => [{ t: look(c).on ? "Follow it, and leave your other path for now" : "Follow it", s: say(c, s.id) + " It would change what you are. " + PATHS.blood.price, e: (c2, L, s2) => follow(c2, L, s2.id) }, { t: "Not now", s: "The clue is kept under Hidden Arts.", e: (c2, L) => P(L, "You put it back where it was. The clue is under Hidden Arts.", "n") }, { t: "Leave it buried", s: "It will not come up again in this life. Your children may find it.", e: (c2, L, s2) => { bury(c2, s2.id); P(L, "You left the family secret alone and did not tell anybody.", "n"); } }] },
   "road:shut": { who: false, head: "THE ROAD ENDS", t: (c, s) => PATHS[s.id].n, d: (c, s) => PATHS[s.id].shut || "You cannot get this power in this life. It is decided at birth, and nothing that you do can change it. What you have learned on the way stays with you.",
     a: (c, s) => [{ t: "Write down everything you have learned", s: "Whoever comes after you in the family starts further along.", e: (c2, L, s2) => { const t = trails(c2); t.wrote = { ...(t.wrote || {}), [s2.id]: 1 }; t.on = null; delete t.leads[s2.id]; c2.stats.int = cl(c2.stats.int + 3); P(L, "You filled two books with what you have learned, for somebody in your family who wants to go on with it.", "g"); } }, { t: "Keep what it taught you", s: "Two breakthroughs, for the years you put in.", e: (c2, L, s2) => { const t = trails(c2); t.on = null; delete t.leads[s2.id]; c2.bt = c2.bt || {}; c2.bt.n = (c2.bt.n || 0) + 2; c2.health = cl(c2.health + 6); P(L, "You went home, stronger than when you had left. Two breakthroughs.", "n"); } }] },
@@ -146,11 +156,17 @@ scenes({
     a: () => [{ t: "Stop here, and keep what you have", s: "The work is kept, in case that changes.", e: (c2, L) => { trails(c2).on = null; P(L, "You stopped there, and kept the powers that you have.", "n"); } }, { t: "Write it down for whoever is next", s: "Whoever comes after you in the family starts further along.", e: (c2, L, s2) => { const t = trails(c2); t.wrote = { ...(t.wrote || {}), [s2.id]: 1 }; t.on = null; c2.stats.int = cl(c2.stats.int + 2); P(L, "You filled two books with what you have learned, for somebody in your family who wants to go on with it.", "g"); } }] },
 });
 
+/* Something happens that brings somebody closer to a power than a year of practice would. With little destiny it is one year in five, with a great one it is every second year */
+provide("sagaPush", (c, id0, n) => { const t = trails(c), id = t.on && (t.on === id0 || (id0 === "gates" && t.on === "gates7")) ? t.on : id0; if (!ROADS[id] || !t.leads[id]) return; t.w[id] = Math.min(needWork(id) * 0.985, (t.w[id] || 0) + needWork(id) * n); });
+provide("roadHas", (c, id) => (id === "beast" ? !!c.beast : !!(ROADS[id] && ROADS[id].has(c))));
+const PUSH = ["You wanted to give up this year. Then you thought of why you had begun: “{vow}.” You trained through a whole night, and learned more in it than in the year before.", "You were in a fight that you were losing, and for one second you could do it: {pn}. You do not know how. It was enough to win.", "You dreamed of it every night for a month. When you tried it in the morning, it was much easier than before.", "{T} watched you practice, and stopped you, and changed one single thing. Since that day it has been going better.", "{L} asked you to show what you have learned. You had not noticed yourself how far you had come."];
+function push(c, L) { const id = onRoad(c); if (!id || ready(c, id) || c.pushY === c.year || !hasTale(id)) return; if (Math.random() > 0.12 + destinyOf(c) / 260) return; c.pushY = c.year; const was = stepOf(c, id); ask("sagaPush", c, id, 0.05 + destinyOf(c) / 2000); P(L, told(c, id, pick(PUSH).replace("{pn}", PATHS[id].n.replace(/^The /, "the ").replace(/^A /, "a "))), "g"); if ((look(c).w[id] || 0) / needWork(id) >= 0.42) conflictNow(c, id); return was; }
 /* once a year: something might reach you by itself */
 onYear("paths", (c, L) => {
   if (c.watching || c.alive === false || c.canonId || c.age < 6) return; const t = trails(c); if (t.on && (ROADS[t.on] === undefined || ROADS[t.on].has(c))) t.on = null;
   /* a path somebody was already well along in an older version is not asked about again */
   Object.keys(t.w).forEach((id) => { const R = ROADS[id]; if (R && R.power && !t.shut[id] && t.w[id] >= needWork(id) * 0.5 && !(t.past || {})[R.power]) t.past = { ...(t.past || {}), [R.power]: 1 }; });
+  push(c, L);
   if ((c.scenes || []).length >= 2) return;
   if (c.age >= 8 && c.age <= 40 && ROADS.blood.can(c) && !t.leads.blood && !t.gone.blood && Math.random() < 0.006 * (t.kept0 ? 6 : 1)) { if (secret(c)) return; }
   const ids = Object.keys(ROADS).filter((id) => id !== "blood" && possible(c, id)).sort(() => Math.random() - 0.5);

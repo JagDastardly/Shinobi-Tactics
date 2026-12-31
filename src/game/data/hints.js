@@ -14,7 +14,7 @@ import { mastBlock } from "../systems/masteries.js";
 const home = (g) => !g.modal && !g.bt && g.c.alive !== false; const grid = (g) => g.bt && g.bt.mode === "grid" && !g.bt.over; const duel = (g) => g.bt && g.bt.mode !== "grid" && !g.bt.over;
 const walls = (c) => STAT_KEYS.filter(([k]) => atWall(c, k)).length;
 export const HINTS = [
-  { id: "moved23", t: "Some things have moved", d: "You began this life in an older version. The search box under More knows the old names, and the changelog says what is new.", when: (g) => home(g) && !g.c.from },
+  { id: "moved23", t: "Some things have moved", d: "You began this life in an older version. Press Find or the slash key and type the old name. The changelog says what is new.", when: (g) => home(g) && !g.c.from },
   { id: "report", t: "Something wrong or unclear?", d: "Press F8 at any time, or the small tab on the left edge. The game adds the version and what is going on, and you decide where the report goes.", when: (g) => home(g) && g.c.age >= 8 && (g.c.year - (g.c.birthYear || g.c.year)) >= 8 && g.c.rank >= 1 },
   /* fights */
   { id: "grid", ch: "fight", t: "Your turn", d: "Move and act once each, in either order, then choose which way to face. Hits from behind are harder and cannot be dodged, and high ground helps whoever has it.", when: (g) => grid(g) && g.bt.turn <= 2 },

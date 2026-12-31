@@ -63,7 +63,7 @@ function Guides({ c }) {
   const g = guides(c), all = Math.min(1, guidance(c)), none = !c.clan || c.clan === "Civilian-born", tips = [];
   if (!g.some(([n]) => c.sensei && n === c.sensei.name) && c.sensei && c.sensei.alive !== false) tips.push("get closer to " + c.sensei.name); if (!c.master) tips.push("find a master"); if (c.myClan) tips.push("build up your clan"); else if (!none) tips.push("rise in the clan"); else if (c.age >= 18) tips.push("found a clan, or marry into one");
   return <div className="self-stat" data-guides={Math.round(all * 100)} style={{ border: "1px solid " + T.line, background: T.panel }}><div className="flex justify-between items-baseline"><b style={{ fontSize: 14 }}>Teachers and clan</b><span style={{ color: T.gold, fontSize: 13 }}>{all >= 0.85 ? "The best there is" : all >= 0.5 ? "Well taught" : all >= 0.2 ? "Some help" : g.length ? "Very little help" : "On your own"}</span></div>
-    <span style={{ display: "block", height: 6, borderRadius: 9, background: T.line, overflow: "hidden", margin: "6px 0" }}><i style={{ display: "block", height: "100%", width: Math.round(all * 100) + "%", background: T.gold }} /></span>
+    <span style={{ display: "block", height: 6, borderRadius: "var(--rad, 9px)", background: T.line, overflow: "hidden", margin: "6px 0" }}><i style={{ display: "block", height: "100%", width: Math.round(all * 100) + "%", background: T.gold }} /></span>
     <span style={{ color: T.soft, fontSize: 13 }}>{g.length ? "Every skill grows faster because of " + g.map((x) => x[0]).join(", ").replace(/^The /, "the ").replace(/, The /g, ", the ") + "." : "Nobody is teaching you, so everything grows slowly."}{tips.length && all < 0.85 ? " To grow faster: " + tips.join(", ") + "." : ""}</span></div>;
 }
 

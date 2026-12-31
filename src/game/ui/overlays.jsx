@@ -56,7 +56,7 @@ export function investitureOverlay(game) {
             of {iv.seat}, in {AH(iv.year)}, aged {iv.age}. {line}
           </div>
           <button className="inv-btn sl-ab" onClick={() => commit((c2) => { c2.investiture = null; })}
-            style={{ marginTop: 26, background: "linear-gradient(140deg," + T.gold + ",#6d4d17)", color: ON(), border: "1px solid " + T.gold, borderRadius: 12, padding: "13px 34px", fontWeight: 800, fontSize: 14, boxShadow: "0 10px 34px " + T.gold + "44" }}>
+            style={{ marginTop: 26, background: "linear-gradient(140deg," + T.gold + ",#6d4d17)", color: ON(), border: "1px solid " + T.gold, borderRadius: "var(--rad, 12px)", padding: "13px 34px", fontWeight: 800, fontSize: 14, boxShadow: "0 10px 34px " + T.gold + "44" }}>
             Take the hat
           </button>
         </div>

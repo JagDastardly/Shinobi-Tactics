@@ -4,6 +4,7 @@
      formerSquad(nc, old, kid)   makes them. old is the life before, or null when an older save is mended (core/migrate.js)
      squadLine(c)                one or two sentences about who they are
      askBlock(c), newSquad(c, L) whoever has nobody left can ask for a new squad. askBlock says why not */
+import { own } from "../core/ids.js";
 import { P, cl, givenName, newName, pick, roll, rr } from "../core/helpers.js";
 import { placeOf } from "../core/facts.js";
 import { hasTime, spendTime } from "../core/time.js";
@@ -44,7 +45,7 @@ export function formerSquad(nc, old, kid) {
   /* somebody who never went to the Academy is put into a squad now, later than everybody else */
   const late = !!kid && kid.path === "civilian", g0 = (kid && kid.grad ? kid.grad : 0) - nc.birthYear, y0 = late ? nc.year : Math.min(nc.year, nc.birthYear + (g0 >= 7 && g0 <= 15 ? g0 : 12)), years = nc.year - y0, t = [], said = [];
   for (let i = 0; i < 2; i++) { const g = roll(50) ? "m" : "f"; t.push({ name: newName(nc, g, t), gender: g, rel: rr(46, 62), alive: true }); } nc.team = t; ask("squadOfThree", nc);
-  if (!t.some((p) => p.mind) && old) { const l = parents(old, nc.birthYear); t.forEach((p) => { if (!l.length || !roll(52)) return; const x = l.splice(Math.floor(Math.random() * l.length), 1)[0]; x.x.taught = 1; const n = givenName(p.gender, [nc.name].concat(t.map((q) => q.name)).map(firstName)) + " " + x.last; p.name = n; p.of = x.p.name; mindOf(nc, p); tie(nc, n, x.p.name, "family", firstName(n) + " is the " + (p.gender === "f" ? "daughter" : "son") + " of " + x.p.name + ", whom your " + parentWord(old) + " has known since they were young", { y: nc.birthYear, h: 0 }); }); }
+  if (!t.some((p) => p.mind) && old) { const l = parents(old, nc.birthYear); t.forEach((p) => { if (!l.length || !roll(52)) return; const x = l.splice(Math.floor(Math.random() * l.length), 1)[0]; x.x.taught = 1; const n = own(givenName(p.gender, [nc.name].concat(t.map((q) => q.name)).map(firstName)) + " " + x.last); p.name = n; p.of = x.p.name; mindOf(nc, p); tie(nc, n, x.p.name, "family", firstName(n) + " is the " + (p.gender === "f" ? "daughter" : "son") + " of " + x.p.name + ", whom your " + parentWord(old) + " has known since they were young", { y: nc.birthYear, h: 0 }); }); }
   withClans(nc); t.forEach((p) => { const m = mindOf(nc, p), a = nc.age; p.per = IS_PER[m.temper]; p.rank = a < 14 ? 2 : a < 18 ? (roll(48) ? 3 : 2) : a < 24 ? (roll(86) ? 3 : 2) : roll(38 + m.tal * 2) ? 4 : 3; near(nc, p.name); });
   /* the squad itself, which has often ended by now */
   const until = y0 + rr(3, 5); nc.cell = { since: y0, until, over: null, tension: null, picked: years > 2, had: 1 }; if (nc.year > until) { nc.cell.over = { y: until, why: "years" }; t.forEach((p) => { p.post = postFor(nc, p); p.free = true; }); }

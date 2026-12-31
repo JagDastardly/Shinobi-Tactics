@@ -14,6 +14,8 @@ import { natMult } from "../combat/core.js";
 import { allyFighter, flash, float, forecast, paint, place, settleFallen, shove, strike, team, unit } from "./battle.js";
 import { think } from "./ai.js";
 import { readPlan } from "./plans.js";
+import { notYet, price, rises, shut } from "./deeds.js";
+import { unseen } from "./sight.js";
 
 /* a rule that several clans share: how is "always:key" in data/treesClans.js */
 export const pass = (u, k) => !!(u && u.steps && u.steps.some((id) => STEPS[id] && STEPS[id].how === "always:" + k));
@@ -24,14 +26,14 @@ const SHADOWS = ["forest", "marsh", "gorge", "ruin"], PALE = ["fog", "rain", "st
 const hall = (b, u) => b.units.filter((q) => q.kind === "puppet" && q.team === u.team && alive(q));
 
 export function blocked(b, u, m) {
-  if (u.tired && tech(m)) return "No technique this turn"; if ((u.body > 0 || (u.hard && u.hard.nonin)) && ["nin", "gen", "heal"].includes(m.kind)) return "Only your body for now"; if (!m.step) return null;
+  if (u.tired && tech(m)) return "No technique this turn"; { const no = notYet(b, u, m); if (no) return no; } if (shut(u) && ["nin", "gen", "heal", "buff"].includes(m.kind)) return "You cannot form anything right now"; if ((u.body > 0 || (u.hard && u.hard.nonin)) && ["nin", "gen", "heal"].includes(m.kind)) return "Only your body for now"; if (!m.step) return null;
   const w = (u.wait || {})[m.step]; if (w > u.turns) return w - u.turns > 50 ? "Once in a fight" : w - u.turns + (w - u.turns === 1 ? " turn" : " turns"); const o = OPS[m.op]; return o && o.can ? o.can(b, u, m) : null;
 }
 /* said on the label of a technique */
 export const waitWord = (m) => (m.wait ? (m.wait > 50 ? "Once in a fight." : "It works again after " + (m.wait - 1) + " turns.") : null);
 export const waitOf = (u, m) => (m.wait ? { ...(u.wait || {}), [m.step]: u.turns + m.wait } : null);
 export function priceOf(b, u, m, cost, real) {
-  let c = cost; if (m.op === "all") c = u.ck; else if (m.mine && knows(u, "Ninjutsu:M")) c = Math.round(c * 0.67);
+  let c = price(b, u, m, cost); if (m.op === "all") c = u.ck; else if (m.mine && knows(u, "Ninjutsu:M")) c = Math.round(c * 0.67);
   if (m.kind === "nin" && !u.scroll && pass(u, "scroll")) { c = 0; if (real) { u.scroll = true; float(b, u, "FROM THE SCROLL", "word"); } }
   if (c >= 30 && knows(u, "Chakra:B2") && m.op !== "all") { const q = b.units.find((x) => x !== u && x.team === u.team && alive(x) && dist(x, u) === 1 && x.ck >= Math.ceil(c / 2)); if (q) { const h = Math.ceil(c / 2); c -= h; if (real) { q.ck -= h; float(b, q, "−" + h + " CHAKRA", "word"); say(b, q.name + " pays half of " + m.name + ".", "g"); } } }
   return c;
@@ -138,7 +140,7 @@ export const OPS = {
   both: { needs: (d, b, u) => b.units.some((q) => q !== u && q.team === u.team && alive(q) && dist(q, d) <= 3), why: "A teammate has to be close to them", after(b, u, m, hits) { OPS.stop.after(b, u, m, hits); } },
   ring: { after(b, u) { paint(b, near(b, u.x, u.y, 2, () => true), "fire", 70); } }, fog: { after(b, u, m, hits, from, tiles) { paint(b, tiles, "mist", 40); } }, fog9: { instead(b, u) { paint(b, near(b, u.x, u.y, 3, () => true).concat([[u.x, u.y]]), "mist", 50); OK(b, u, "Nobody can see much around you now."); } },
   flood: { after(b, u, m, hits, from, tiles) { paint(b, tiles.concat([[u.x, u.y]]), "water", 70); } }, charged: { after(b, u, m, hits, from, tiles) { paint(b, tiles, "charge", 40); } },
-  wood: { after(b, u, m, hits, from, tiles) { OPS.root.after(b, u, m, hits); paint(b, tiles, "earth", 200); } }, dry: { after(b, u, m, hits, from, tiles) { tiles.forEach(([x, y]) => { const t = at(b, x, y); if (t.g && ["water", "mist"].includes(t.g.k)) t.g = null; if (t.k === "m") t.k = "d"; }); } },
+  wood: { after(b, u, m, hits, from, tiles) { OPS.root.after(b, u, m, hits); paint(b, tiles, "earth", 200); } }, dry: { after(b, u, m, hits, from, tiles) { tiles.forEach(([x, y]) => { const t = at(b, x, y); if (t.g && t.g.k === "water") t.g = null; if (t.a && t.a.k === "mist") t.a = null; if (t.k === "m") t.k = "d"; }); } },
   mud: { after(b, u, m, hits, from, tiles) { muddy(b, tiles); } }, swamp: { after(b, u, m, hits, from, tiles) { muddy(b, tiles); OPS.root.after(b, u, m, hits.filter((d) => d.team !== u.team)); } },
   room: { after(b, u, m, hits) { hits.forEach((d) => { if (d.team === u.team) return; d.fx.pin = Math.max(d.fx.pin || 0, 2); d.air = 3; float(b, d, "NO AIR", "word"); }); } }, dome: { after(b, u, m, hits) { paint(b, b.tiles.map((_, i) => [i % b.w, Math.floor(i / b.w)]), "water", 90); hits.forEach((d) => { if (d.team !== u.team) d.air = 3; }); } }, queen: {},
   power: { after(b, u) { const n = Math.min(u.hp - 1, Math.round(u.max * 0.33)); u.hp -= n; float(b, u, "−" + n, "dmg"); say(b, "It costs you " + n + " health.", "b"); } }, late: { after(b, u) { u.late = true; } },
@@ -164,7 +166,7 @@ export const OPS = {
   blink: { tile: (b, u, x, y) => free(b, x, y), instead(b, u, m, x, y) { u.x = x; u.y = y; OK(b, u, "You are somewhere else."); } }, blaststep: { tile: (b, u, x, y) => free(b, x, y), instead(b, u, m, x, y) { const l = team(b, "e").filter((d) => dist(d, u) === 1); l.forEach((d) => shove(b, u, d, 2)); u.x = x; u.y = y; OK(b, u, "The explosion throws you through the air."); } },
   /* the releases and the professions */
   blaze: { after(b, u, m, hits, from, tiles) { paint(b, tiles, "fire", 50); } }, wet: { after(b, u, m, hits, from, tiles) { paint(b, tiles, "water", 80); } }, smoke: { instead(b, u, m, x, y) { paint(b, near(b, x, y, 1, () => true).concat([[x, y]]), "mist", 40); OK(b, u, "Smoke rises, and nobody can see through it."); } },
-  clear: { instead(b, u) { let n = 0; near(b, u.x, u.y, 5, () => true).concat([[u.x, u.y]]).forEach(([x, y]) => { const t = at(b, x, y); if (t && t.g && t.g.k === "mist") { t.g = null; n += 1; } }); team(b, "e").forEach((d) => { d.fx.evade = 0; }); if (b.weather === "fog") b.weather = null; OK(b, u, n ? "The wind takes the mist away, and there they are." : "The wind clears the air."); } },
+  clear: { instead(b, u) { let n = 0; near(b, u.x, u.y, 5, () => true).concat([[u.x, u.y]]).forEach(([x, y]) => { const t = at(b, x, y); if (t && t.a && t.a.team !== u.team) { t.a = null; n += 1; } }); team(b, "e").forEach((d) => { d.fx.evade = 0; }); if (b.weather === "fog") b.weather = null; OK(b, u, n ? "The wind takes the mist away, and there they are." : "The wind clears the air."); } },
   aloft: { instead(b, u) { u.steel = u.turns + 1; u.aloft = u.turns + 1; OK(b, u, "You are standing on the air, where hardly anything can hurt you."); } }, raise: { instead(b, u, m, x, y) { at(b, x, y).h += 2; const d = unitAt(b, x, y); OK(b, u, d ? "The ground lifts " + (d.hero ? "you" : d.name) + " up." : "The ground rises."); } },
   under: { instead(b, u) { u.fast = u.turns + 1; u.dug = true; OK(b, u, "You sink into the ground. No enemy can aim at you."); } },
   current: { can: (b, u) => (team(b, "e").some((d) => wetTile(at(b, d.x, d.y))) ? null : "No enemy stands in water"), instead(b, u) { team(b, "e").filter((d) => wetTile(at(b, d.x, d.y))).forEach((d) => { shove(b, u, d, 2); d.fx.pin = Math.max(d.fx.pin || 0, 2); }); OK(b, u, "The water pulls their feet away."); } },
@@ -222,6 +224,8 @@ export function dodge(b, a, d, m) {
     if ((d.duel && d.duel.till > (unit(b, "hero") || d).turns && d.duel.with !== a.id && b.units.some((q) => q.id === d.duel.with && alive(q)))) return stop(a.name + " keeps out of the duel.", "A DUEL");
     if (d.screen) { const q = unit(b, d.screen); d.screen = null; if (q && alive(q) && q !== a && dist(q, d) <= 1) { const r = stop("The attack hits " + q.name + " instead of you.", "HUMAN SHIELD"); strike(b, a, q, { ...m, sure: true, answer: true }, {}); return r; } }
     if (m.kind === "gen" && pass(d, "mind")) return stop("The illusion does nothing to you.", "CALM"); if (d.hero && pass(d, "notes") && tech(m) && !(d.seenOnce || []).includes(a.id)) { d.seenOnce = (d.seenOnce || []).concat([a.id]); return stop("You have read about " + m.name + ", and step aside.", "KNOWN"); }
+    if (m.kind === "nin" && d.sip > 0 && !m.sure) { d.sip -= 1; const n = Math.round(10 + (m.cost || 12) * 0.8); d.ck = Math.min(d.ckMax, d.ck + n); const r = stop((d.hero ? "You swallow " : d.name + " swallows ") + m.name + ". +" + n + " chakra.", "SWALLOWED"); if (d.sipBack) strike(b, d, a, { ...m, pow: Math.round((m.pow || 0) * 0.8), cost: 0, sure: true, answer: true, fitted: 0 }, {}); return r; }
+    if (d.windy > d.turns - 1 && (m.thrown || m.kind === "wep" || /shuriken|kunai|senbon|needle/i.test(m.name)) && roll(70)) return stop("The wind around " + (d.hero ? "you" : d.name) + " throws it aside.", "BLOWN AWAY");
     if (m.kind === "nin" && pass(d, "catchscroll") && !d.scrolled) { d.scrolled = true; d.kept = true; return stop("You catch " + m.name + " in a scroll.", "IN THE SCROLL"); }
     if (d.take && phys) return null; if (phys && pass(d, "parry") && roll(25)) return stop("You turn the blow aside.", "PARRIED");
     if (d.wards > 0) { d.wards -= 1; const r = stop("The attack on " + (d.hero ? "you" : d.name) + " is stopped.", "STOPPED"); if (d.blade && dist(a, d) <= 2) { d.blade = false; strike(b, d, a, { name: "The sword", kind: "nin", pow: 46, cost: 0, roles: [], sure: true, answer: true }, {}); } return r; }
@@ -249,19 +253,19 @@ export function burst(b, u) { if (!u.steam || u.burst) return; u.burst = true; c
 
 /* ---------- a turn ---------- */
 /* whether an enemy can aim at somebody */
-export const seesYou = (u, q) => !(q.hero && u.team === "e" && (u.noSee || q.fast > q.turns || (knows(q, "Control:C2") && !q.openly && q.turns < 3)));
+export const seesYou = (u, q) => !(q.team !== u.team && q.fast > q.turns) && !(q.hero && u.team === "e" && (u.noSee || q.fast > q.turns || (knows(q, "Control:C2") && !q.openly && q.turns < 3)));
 export const show = (b, u) => { if (!u.hero) return; u.openly = true; b.units.forEach((q) => { q.noSee = false; }); };
 /* returns true if they lose this turn */
 export function turnStart(b, u) {
   u.saved2 = false; u.tired = !!u.tireNext; u.tireNext = false; if (u.two) u.two = 0; if (u.built && u.built < u.turns) u.built = 0; if (u.body > 0) { u.body -= 1; u.fx.pin = 0; } if (u.trap) u.trap = false; b.extra = 0; if (u.empty) u.ck = 0;
   if (u.spin) { u.spin = false; u.wards = 0; } if (u.staff >= u.turns) u.wards = Math.max(u.wards || 0, 1);
   if (u.hard && u.hard.till <= u.turns) { const h = u.hard; u.hard = null; if (h.legs) u.move -= h.legs; if (h.toll) { const n = Math.min(u.hp - 1, Math.round(u.max * 0.2)); u.hp -= n; u.tired = true; float(b, u, "−" + n, "dmg"); say(b, "The pills stop working. You lose " + n + " health, and cannot use a technique in this turn.", "b"); } }
-  if (u.dug) { u.dug = false; const d = team(b, "e").sort((p, q) => dist(p, u) - dist(q, u))[0], c = d && near(b, d.x, d.y, 1, (x, y) => free(b, x, y))[0]; if (c) { u.x = c[0]; u.y = c[1]; d.fx.mark = Math.max(d.fx.mark || 0, 2); say(b, "You come up out of the ground next to " + d.name + ".", "e"); } }
+  if (u.dug) rises(b, u);
   if (u.air > 0) { u.air -= 1; const n = Math.max(3, Math.round(u.max * (u.boss ? 0.035 : 0.06))); u.hp -= n; float(b, u, "−" + n, "dmg"); say(b, u.name + " cannot breathe. " + n + ".", "g"); settleFallen(b, null, u); if (!alive(u)) return true; }
   if (u.hero && b.hang) { const h = b.hang; h.n -= 1; const l = team(b, "e"); if (l.length) { if (h.k === "storm") { const d = l.slice().sort((p, q) => (q.fx.soak || 0) - (p.fx.soak || 0) || Math.random() - 0.5)[0], n = Math.round(u.nin * 0.42 + 12); d.hp -= n; flash(b, [[d.x, d.y]], "#c9a6ff", "burst", d); float(b, d, "−" + n, "dmg"); say(b, "Lightning strikes " + d.name + ". " + n + ".", "g"); settleFallen(b, u, d); } else l.forEach((d) => { const n = Math.round(u.nin * 0.24 + 7); d.hp -= n; float(b, d, "−" + n, "dmg"); settleFallen(b, u, d); }); if (h.k === "sun") say(b, "The heat costs every enemy health.", "g"); } if (h.n < 1) b.hang = null; if (b.over) return true; }
   if (knows(u, "Hozuki:B1") || u.body > 0 || pass(u, "rooted") || (u.hard && u.hard.root)) u.fx.pin = 0;
   if (u.choke) { const q = unit(b, u.choke.by); if (!alive(q) || (q.hitAt || 0) > (u.choke.hit || 0) || u.choke.n < 1) { u.choke = null; say(b, "The shadow lets go of " + u.name + ".", "n"); } else { const n = Math.max(4, Math.round(u.max * (u.boss ? 0.05 : 0.08))); u.choke.n -= 1; u.hp -= n; float(b, u, "−" + n, "dmg"); say(b, "The shadow closes around " + u.name + "'s neck. " + n + ".", "g"); settleFallen(b, q, u); if (!alive(u)) return true; } }
-  if (u.still) { const k = u.still.k; u.still = null; u.freeTill = u.turns + 2; say(b, u.name + (k === "AFRAID" ? " cannot move for fear." : " is held, and cannot do anything."), u.team === "e" ? "g" : "b"); return true; }
+  if (u.still) { const k = u.still.k; u.still = null; u.freeTill = u.turns + (u.boss ? 3 : 2); say(b, u.name + (k === "AFRAID" ? " cannot move for fear." : " is held, and cannot do anything."), u.team === "e" ? "g" : "b"); return true; }
   if (u.bluffed) { u.bluffed = false; u.freeTill = u.turns + 2; u.guard = true; say(b, u.name + " guards against something that is not coming.", "g"); float(b, u, "GUARD", "word"); return true; }
   if (u.hero && (knows(u, "Intellect:0") || u.wary > u.turns || (pass(u, "ahead") && u.turns < 2))) { const d = team(b, "e").filter((q) => q.turns >= 2 && !q.still).sort((p, q) => dist(u, p) - dist(u, q))[0]; if (d) { let p = null; try { p = think(b, d, null, true); } catch (e) { p = null; } const o = p && p.act && p.act.m && unitAt(b, p.act.x, p.act.y); say(b, d.name + (p && p.act && p.act.m ? " is going to use " + p.act.m.name + (o ? " on " + (o.hero ? "you" : o.name) : "") + ", if nothing changes." : " is going to wait."), "e"); } }
   return false;
@@ -278,7 +282,7 @@ export function prepare(b) {
   if (pass(u, "field")) { const d = team(b, "e").sort((p, q) => dist(p, u) - dist(q, u))[0]; if (d) near(b, Math.round((u.x + d.x) / 2), Math.round((u.y + d.y) / 2), 2, (x, y) => free(b, x, y) && dist({ x, y }, d) > 1 && dist({ x, y }, u) > 1).filter((_, i) => i % 3 === 0).slice(0, 3).forEach(([x, y]) => { at(b, x, y).trap = { k: "bomb", by: u.id }; }); }
   const early = knows(u, "Nara:2") || pass(u, "first"); if (pass(u, "firsthit")) u.wards = (u.wards || 0) + 1; if (pass(u, "meal")) mates.concat(u).forEach((q) => { q.shield = (q.shield || 0) + Math.round(q.max * 0.1); q.poiseMax = Math.round((q.poiseMax || 0) * 1.25); });
   if (pass(u, "draw")) { const d = team(b, "e").sort((p, q) => dist(u, p) - dist(u, q))[0]; if (d && (dist(u, d) <= 4 || b.w < 12)) { say(b, "Your blade is out before anybody has moved.", "e"); strike(b, u, d, { name: "Quick Draw", kind: "tai", pow: 34, cost: 0, roles: ["bleed"], sure: true, answer: true }, {}); } }
-  if (early || knows(u, "Intellect:A2")) { mates.concat(early ? u : []).forEach((q) => { q.ct = Math.max(q.ct, 92); }); say(b, "Everybody on your side knows what to do first.", "g"); }
+  if (early || knows(u, "Intellect:A2")) { mates.concat(early ? u : []).forEach((q) => { q.ct = Math.max(q.ct, 92); }); say(b, mates.length ? "Everybody on your side knows what to do first." : "You know what to do first.", "g"); }
   if (knows(u, "Intellect:A2")) mates.forEach((q) => { q.shield = (q.shield || 0) + Math.round(q.max * 0.15); });
   if (knows(u, "Speed:A2")) u.ct = 110;
   if (knows(u, "Kazekari:L1") && !b.rules) { bring(b, u, 1, { n: "Free Puppet", lvl: Math.round((u.puppetLv || 30) * 0.5) }); say(b, "Your Free Puppet has come along by itself.", "g"); }
@@ -286,5 +290,5 @@ export function prepare(b) {
 /* guarding, for people with a strong life force */
 export function guarded(b, u) { if (!pass(u, "guardheal")) return; const n = Math.round(u.max * 0.05 + u.max * 0.02 * team(b, u.team).filter((q) => q !== u && dist(q, u) === 1).length); u.hp = Math.min(u.max, u.hp + n); float(b, u, "+" + n, "heal"); }
 /* once in a fight, somebody gets up again */
-export function getsUp(b, u) { if (!u.hero || u.stoodUp || !pass(u, "revive")) return false; u.stoodUp = true; u.hp = Math.round(u.max * 0.33); float(b, u, "NOT YET", "word"); say(b, "You were on the ground, and now you are standing again.", "e"); return true; }
+export function getsUp(b, u) { if (u.hearts) { u.hearts = 0; u.hp = Math.round(u.max * 0.25); float(b, u, "ANOTHER HEART", "word"); say(b, (u.hero ? "One of your hearts stops, and another one beats on." : "One of " + u.name + "'s hearts stops, and another one beats on."), u.team === "p" ? "e" : "b"); return true; } if (!u.hero || u.stoodUp || !pass(u, "revive")) return false; u.stoodUp = true; u.hp = Math.round(u.max * 0.33); float(b, u, "NOT YET", "word"); say(b, "You were on the ground, and now you are standing again.", "e"); return true; }
 export const fixed = (d) => pass(d, "rooted") || !!(d.hard && d.hard.root);

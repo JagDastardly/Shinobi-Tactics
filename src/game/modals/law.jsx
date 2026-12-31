@@ -16,7 +16,7 @@ import { joinList } from "../war/greatwars.js";
 import { vName2, there, ledBy } from "../world/incidents.js";
 import { headOf, liveClans } from "../world/village.js";
 import { cl, money, power } from "../core/helpers.js";
-import { DAIMYO_ACTS } from "../world/court.js";
+import { Ruling } from "./ruling.jsx";
 import { ON, glass } from "../ui/art.jsx";
 import { Modal, Row, Lbl, Sure } from "../ui/pieces.jsx";
 import { grade } from "../core/grades.js";
@@ -38,7 +38,7 @@ export function summitraidModal(game) {
           style={{ position: "relative", overflow: "hidden", textAlign: "left", cursor: t.dead ? "default" : "pointer",
             background: t.dead ? "rgba(255,255,255,.02)" : "linear-gradient(158deg," + T.s2 + " 0%," + T.s0 + " 34%, rgba(0,0,0,.34) 100%)",
             border: "1px solid " + (t.dead ? "rgba(255,255,255,.05)" : (kind === "kage" ? T.blood + "55" : T.line)),
-            borderRadius: 12, padding: "10px 11px", opacity: t.dead ? .45 : 1 }}
+            borderRadius: "var(--rad, 12px)", padding: "10px 11px", opacity: t.dead ? .45 : 1 }}
           className="sl-ab">
           <div className="flex items-baseline justify-between gap-2">
             <span style={{ fontFamily: SERIF, fontSize: 13.5, color: t.dead ? T.dim : T.text, textDecoration: t.dead ? "line-through" : "none" }} className="font-bold">{t.name}</span>
@@ -109,7 +109,7 @@ export function summitraidModal(game) {
           {c.actions < 1 ? " You have no actions left this year." : ""}
         </div>
         <button onClick={() => summitAct("leave")}
-          style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: 10 }}
+          style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text, borderRadius: "var(--rad, 10px)" }}
           className="w-full mt-4 py-2.5 font-bold text-xs tracking-widest">
           {s2.kills.length ? "LEAVE" : "LEAVE WITHOUT A FIGHT"}
         </button>
@@ -140,14 +140,14 @@ export function vaultModal(game) {
             <span>Emergencies Called <b style={{ color: T.text, letterSpacing: 0, fontSize: 12 }}>{V.incidents || 0}</b></span>
           </div>
           <div className="flex gap-2 mt-3 flex-wrap">
-            <button onClick={() => { setRuleSec(null); setModal("rulebook"); }} style={{ background: T.panel2, border: "1px solid " + IRON + "66", color: inkOf(IRON), borderRadius: 8 }} className="px-3 py-1.5 text-xs font-bold">Read the Rules</button>
-            <button onClick={() => vaultAct("spar")} disabled={c.actions < 1} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft, borderRadius: 8 }} className="px-3 py-1.5 text-xs font-bold">Spar with the Warden</button>
+            <button onClick={() => { setRuleSec(null); setModal("rulebook"); }} style={{ background: T.panel2, border: "1px solid " + IRON + "66", color: inkOf(IRON), borderRadius: "var(--rad, 8px)" }} className="px-3 py-1.5 text-xs font-bold">Read the Rules</button>
+            <button onClick={() => vaultAct("spar")} disabled={c.actions < 1} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft, borderRadius: "var(--rad, 8px)" }} className="px-3 py-1.5 text-xs font-bold">Spar with the Warden</button>
           </div>
         </div>
         {V.alert && V.inmates[V.alert.i] && (() => {
           const x = V.inmates[V.alert.i]; const dg = vDesig(vaultDesig(c, x));
           return (
-            <div style={{ background: "rgba(60,0,0,.45)", border: "1px solid " + T.blood, borderLeft: "4px solid " + T.blood, borderRadius: 12 }} className="p-3 mt-3">
+            <div style={{ background: "rgba(60,0,0,.45)", border: "1px solid " + T.blood, borderLeft: "4px solid " + T.blood, borderRadius: "var(--rad, 12px)" }} className="p-3 mt-3">
               <Lbl c={T.blood}>Iron Vault Alert {"·"} Cell {V.alert.cell} has been breached</Lbl>
               <div style={{ color: T.soft, fontSize: 14, lineHeight: 1.45 }} className="mb-2">{x.name}, <span style={{ color: readable(dg.col) }}>{dg.n}</span>, power {grade(x.pw)}, has broken out. Code {V.alert.code} has been called: {(vaultCode(V.alert.code) || { n: "" }).n.toLowerCase()}. The Warden is keeping the corridor closed, and waits for your order.</div>
               {auth || (c.iron && c.iron.seated) ? VAULT_ALERT_OPTS.map((o) => (
@@ -172,7 +172,7 @@ export function vaultModal(game) {
               {here.map((x) => {
                 const PR = x.protocol ? AKATSUKI_PROTOCOLS[x.protocol] : null;
                 return (
-                  <div key={x.i} style={{ background: T.panel2, border: "1px solid " + (PR ? T.blood + "55" : T.line), borderRadius: 10 }} className="p-3 mb-2 pg-who"><Mug c={c} n={x.name} h={{ age: x.age, vid: x.from, rogue: 1, id: x.id, g: x.g }} size={60} /><div>
+                  <div key={x.i} style={{ background: T.panel2, border: "1px solid " + (PR ? T.blood + "55" : T.line), borderRadius: "var(--rad, 10px)" }} className="p-3 mb-2 pg-who"><Mug c={c} n={x.name} h={{ age: x.age, vid: x.from, rogue: 1, id: x.id, g: x.g }} size={60} /><div>
                     <div className="flex justify-between items-baseline gap-2">
                       <span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{x.name}</span>
                       <span style={{ color: inkOf(IRON), fontSize: 12, whiteSpace: "nowrap" }}>Power {grade(x.pw)}</span>
@@ -210,7 +210,7 @@ export function vaultModal(game) {
         {(V.log || []).length > 0 && (
           <>
             <Label>THE DUTY LOG</Label>
-            <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 10 }} className="p-3">
+            <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)" }} className="p-3">
               {(V.log || []).slice(-14).reverse().map((l, i) => (
                 <div key={i} style={{ fontSize: 12, marginBottom: 6 }}>
                   <span style={{ color: l.code === "ADMISSION" || l.code === "INTERROGATION" ? inkOf(IRON) : T.blood, fontSize: 12, fontWeight: 800 }}>{l.y} {"·"} {l.code}</span>
@@ -258,7 +258,7 @@ export function rulebookModal(game) {
         {shown.map((k) => {
           const PR = AKATSUKI_PROTOCOLS[k];
           return (
-            <div key={k} style={{ background: T.panel2, border: "1px solid " + T.line, borderLeft: "3px solid " + T.blood, borderRadius: 10 }} className="p-3 mb-3">
+            <div key={k} style={{ background: T.panel2, border: "1px solid " + T.line, borderLeft: "3px solid " + T.blood, borderRadius: "var(--rad, 10px)" }} className="p-3 mb-3">
               <div className="flex justify-between items-baseline gap-2">
                 <span style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{PR.n}</span>
                 <span style={{ color: T.blood, fontSize: 12, fontWeight: 800 }}>Code {PR.code}</span>
@@ -277,7 +277,7 @@ export function rulebookModal(game) {
             <H>VI. Emergency Procedures</H>
             <Pp>There is one word for every kind of emergency. As soon as somebody shouts it, every guard does what is written here, in this order.</Pp>
             {VAULT_CODES.map((cd) => (
-              <div key={cd.code} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 10 }} className="p-3 mb-2">
+              <div key={cd.code} style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 10px)" }} className="p-3 mb-2">
                 <div className="flex justify-between items-baseline gap-2">
                   <span style={{ color: cd.code === "FINAL SEAL" ? T.blood : inkOf(IRON), fontSize: 12, fontWeight: 800 }}>Code {cd.code}</span>
                   <span style={{ color: T.dim, fontSize: 12 }}>{cd.n}</span>
@@ -330,7 +330,7 @@ export function indictModal(game) {
           </div>
         )}
         {sel && (
-          <div style={{ background: "rgba(0,0,0,.35)", border: "1px solid " + T.blood + "77", borderLeft: "3px solid " + T.blood, borderRadius: 12 }} className="p-3 mb-3">
+          <div style={{ background: "rgba(0,0,0,.35)", border: "1px solid " + T.blood + "77", borderLeft: "3px solid " + T.blood, borderRadius: "var(--rad, 12px)" }} className="p-3 mb-3">
             <Lbl c={T.blood}>The Indictment</Lbl>
             <div style={{ fontFamily: SERIF, fontSize: 16 }} className="font-bold">{sel.name}</div>
             <div style={{ color: T.dim, fontSize: 12 }}>{sel.rank} {"·"} {vName2(sel.from)}{sel.age ? " · age " + sel.age : ""} {"·"} power {grade(sel.pw)}</div>
@@ -346,7 +346,7 @@ export function indictModal(game) {
             <div className="flex gap-1.5">
               {["S", "A", "B", "C"].map((t) => (
                 <button key={t} onClick={() => setIndict((d) => ({ ...d, tier: t }))}
-                  style={{ background: indict.tier === t ? T.blood : T.panel2, color: indict.tier === t ? "#fff" : T.soft, border: "1px solid " + T.line, borderRadius: 8, minWidth: 44 }}
+                  style={{ background: indict.tier === t ? T.blood : T.panel2, color: indict.tier === t ? "#fff" : T.soft, border: "1px solid " + T.line, borderRadius: "var(--rad, 8px)", minWidth: 44 }}
                   className="px-3 py-1.5 text-xs font-bold">{t}-rank</button>
               ))}
             </div>
@@ -361,8 +361,8 @@ export function indictModal(game) {
             <div style={{ color: T.dim, fontSize: 14, marginTop: 4, lineHeight: 1.45 }}>{(WARRANTS.find((w) => w.id === (indict.warrant || "capture")) || WARRANTS[0]).d}</div>
             {sel.kage && <div style={{ color: T.blood, fontSize: 14, marginTop: 8, lineHeight: 1.45 }}>This is a sitting Kage. {sc === "world" ? "Their village will say that the court has taken a side, and may leave it." : "Your own village will see it as an attack on its leader."}</div>}
             <div className="flex gap-2 mt-3">
-              <button onClick={() => indictAct()} disabled={c.actions < 1} style={{ background: T.blood, color: "#fff", borderRadius: 8 }} className="px-4 py-2 text-xs font-bold">Enter them in the Bingo Book</button>
-              <button onClick={() => setIndict((d) => ({ ...d, sel: null }))} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft, borderRadius: 8 }} className="px-3 py-2 text-xs">Not this one</button>
+              <button onClick={() => indictAct()} disabled={c.actions < 1} style={{ background: T.blood, color: "#fff", borderRadius: "var(--rad, 8px)" }} className="px-4 py-2 text-xs font-bold">Enter them in the Bingo Book</button>
+              <button onClick={() => setIndict((d) => ({ ...d, sel: null }))} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.soft, borderRadius: "var(--rad, 8px)" }} className="px-3 py-2 text-xs">Not this one</button>
             </div>
           </div>
         )}
@@ -385,58 +385,7 @@ export function indictModal(game) {
   })());
 }
 
-export function courtModal(game) {
-  const { modal, V, c, setModal, daimyoAct, courtAct, pw } = game;
-  return (modal === "court" && (() => {
-    const land = V ? V.land : c.land;
-    const ct = c.court || { favor: 0, post: null };
-    const ds = c.daimyoSeat;
-    const dm = c.daimyo && c.daimyo[c.village] ? c.daimyo[c.village] : null;
-    if (ds) {
-      return (
-        <Modal wide title={("DAIMYO OF THE " + ds.land).toUpperCase()} accent={T.gold} onClose={() => setModal(null)}>
-          <div style={{ ...glass(T.gold) }} className="p-4 mb-3">
-            <div className="flex items-start justify-between gap-3 flex-wrap">
-              <div>
-                <div style={{ fontFamily: SERIF, fontSize: 22, lineHeight: 1 }} className="font-bold">The {ds.land}</div>
-                <div style={{ color: T.dim, fontSize: 12, marginTop: 4 }}>
-                  Held since {AH(ds.since)} · {ds.years || 0} year{(ds.years || 0) === 1 ? "" : "s"} on the seat · {ds.how === "seized" ? "taken by force" : "named by the court"}
-                </div>
-              </div>
-              <div className="text-right">
-                <div style={{ color: (ds.unrest || 20) > 65 ? T.bad : (ds.unrest || 20) > 40 ? T.gold : T.good, fontSize: 12, fontWeight: 800 }}>Unrest {ds.unrest || 20}</div>
-                <div style={{ color: T.dim, fontSize: 12 }}>tax {["none", "raised", "heavy", "crushing"][ds.tax || 0]}{ds.army ? " · " + ds.army * 1200 + " samurai" : ""}</div>
-              </div>
-            </div>
-            <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mt-2">
-              You pay for every hidden village in this country, and no Kage can take the seat without your signature. No other person in the country has so much influence.
-            </div>
-          </div>
-          {DAIMYO_ACTS.map((a) => {
-            if (a.id === "stipend") return (
-              <div key={a.id} className="mb-2">
-                <Row label={a.n} sub={a.d} right={ds.stipend ? cap(ds.stipend) : "Unset"} disabled />
-                <div className="grid grid-cols-3 gap-2 mb-2">
-                  {[["generous", "Generous", "-" + money(300000)], ["hold", "Hold it", "no change"], ["lean", "Lean", "+" + money(200000)]].map(([k, n2, sub]) => (
-                    <button key={k} onClick={() => daimyoAct("stipend", k)} disabled={c.actions < 1}
-                      style={{ background: ds.stipend === k ? T.gold + "22" : T.panel, border: "1px solid " + (ds.stipend === k ? T.gold : T.line), color: T.text, borderRadius: 10 }} className="sl-ab px-2 py-2 text-left">
-                      <div className="text-xs font-bold">{n2}</div><div style={{ color: T.dim, fontSize: 12 }}>{sub}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            );
-            return <Row key={a.id} label={a.n} sub={a.d}
-              right={a.id === "tax" ? ["none", "raised", "heavy", "crushing"][ds.tax || 0] : a.id === "levy" ? money(400000) : a.id === "decree" ? (ds.edicts || 0) + " issued" : "Do it"}
-              onClick={() => daimyoAct(a.id)} disabled={c.actions < 1 || (a.id === "tax" && (ds.tax || 0) >= 3)}
-              tone={a.id === "court" ? T.good : a.id === "levy" ? T.blood : null} />;
-          })}
-        </Modal>
-      );
-    }
-    void dm; void pw; return <Court game={game} land={land} />;
-  })());
-}
+export function courtModal(game) { const { modal, V, c } = game; return modal !== "court" ? null : c.daimyoSeat ? <Ruling game={game} /> : <Court game={game} land={V ? V.land : c.land} />; }
 
 export function summitModal(game) {
   const { modal, isLeader, c, summitAgenda, V, setModal, setSummitAgenda, summitPick, setSummitPick, rule } = game;
@@ -462,7 +411,7 @@ export function summitModal(game) {
         <Lbl c={T.gold}>The Agenda</Lbl>
         {AGENDAS.map((a) => (
           <button key={a.id} onClick={() => setSummitAgenda(a.id)}
-            style={{ background: summitAgenda === a.id ? T.gold + "22" : T.panel, border: "1px solid " + (summitAgenda === a.id ? T.gold : T.line), borderRadius: 8 }}
+            style={{ background: summitAgenda === a.id ? T.gold + "22" : T.panel, border: "1px solid " + (summitAgenda === a.id ? T.gold : T.line), borderRadius: "var(--rad, 8px)" }}
             className="w-full text-left px-3 py-2 mb-1.5">
             <div className="text-sm font-semibold" style={{ color: summitAgenda === a.id ? T.gold : T.soft }}>{a.n}{a.cost ? " \u00b7 " + money(a.cost) : ""}</div>
             <div style={{ color: T.dim, fontSize: 12, lineHeight: 1.3 }}>{a.d}</div>
@@ -477,7 +426,7 @@ export function summitModal(game) {
           const pact = c.pacts && c.pacts[st.key] > c.year;
           return (
             <button key={st.key} onClick={() => setSummitPick(on ? summitPick.filter((x) => x !== st.key) : summitPick.concat([st.key]))}
-              style={{ background: on ? T.gold + "18" : T.panel, border: "1px solid " + (on ? T.gold : T.line), borderRadius: 8 }}
+              style={{ background: on ? T.gold + "18" : T.panel, border: "1px solid " + (on ? T.gold : T.line), borderRadius: "var(--rad, 8px)" }}
               className="w-full text-left px-3 py-2.5 mb-1.5 flex items-center gap-3">
               <span style={{ width: 16, height: 16, borderRadius: 4, border: "1px solid " + (on ? T.gold : T.line), background: on ? T.gold : "transparent", color: ON(), fontSize: 12, lineHeight: "15px", textAlign: "center" }}>{on ? "\u2713" : ""}</span>
               <span style={{ flex: 1 }}>
@@ -490,12 +439,12 @@ export function summitModal(game) {
           );
         })}
         {summitPick.length > 0 && (
-          <div style={{ background: T.panel2, border: "1px solid " + T.gold + "66", borderRadius: 8 }} className="p-3 mt-2">
+          <div style={{ background: T.panel2, border: "1px solid " + T.gold + "66", borderRadius: "var(--rad, 8px)" }} className="p-3 mt-2">
             <div style={{ fontSize: 14.5, lineHeight: 1.45 }} className="mb-2">
               {ag.n}: {summitPick.length} seat{summitPick.length === 1 ? "": "s"} at the table.
             </div>
             <button onClick={() => { rule("summit", { agenda: summitAgenda, invited: summitPick.slice() }); setSummitPick([]); }}
-              style={{ background: T.gold, color: ON(), borderRadius: 8 }} className="w-full py-2.5 font-bold text-sm">Open the summit</button>
+              style={{ background: T.gold, color: ON(), borderRadius: "var(--rad, 8px)" }} className="w-full py-2.5 font-bold text-sm">Open the summit</button>
           </div>
         )}
       </Modal>

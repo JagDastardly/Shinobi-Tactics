@@ -4,6 +4,7 @@ import { REACTIONS } from "../combat/effects.js";
 import { FS, SERIF, T, THEME } from "../core/theme.js";
 import { NAMED } from "../data/shinobi.js";
 import { matchLine, partsOf, weakTo } from "../data/natures.js";
+import { CutIn } from "./cutIn.jsx";
 import { RANGE_LABEL, natureFx } from "../battle/engine.jsx";
 import { LEVELS, known, knowsNature, statusOf } from "../combat/insight.js";
 import { GROUND } from "../combat/rules.js";
@@ -13,6 +14,7 @@ import { SealQTEPanel } from "../ui/pieces.jsx";
 import { lookOf, lookOfLife } from "../ui/figures.js";
 import { canRest } from "../ui/eyeArt.js";
 import { Face, Figure } from "../ui/look.jsx";
+import { DuelScene } from "../ui/duelScene.jsx";
 import { BattleMenu } from "./battleMenu.jsx";
 import { Tactics } from "./tactics.jsx";
 import { BeastFace, BeastPicture, FxStage, nineOf } from "../ui/fxStage.jsx";
@@ -67,9 +69,9 @@ function Intent({ bt }) {
 /* the breath before a fight that matters */
 export function FaceOff({ game }) {
   const { bt, setBt, c, accent } = game;
-  if (!bt.showIntro) return null; const small = typeof window !== "undefined" && window.innerWidth < 640;
+  if (!bt.showIntro) return <CutIn game={game} />; const small = typeof window !== "undefined" && window.innerWidth < 640;
         const nCol = natureFx(bt.e.nature);
-        const tierLabel = bt.legendTier >= 3 ? "LEGENDARY BOUT" : bt.legendTier >= 2 ? "S-RANK BOUT" : bt.legendTier >= 1 ? "NAMED BOUT" : "THE ENGAGEMENT";
+        const tierLabel = bt.e.stages ? { nemesis: "YOUR NEMESIS", rival: "YOUR RIVAL", pupil: "YOUR STUDENT", sensei: "YOUR TEACHER", friend: "SOMEBODY YOU KNOW", kin: "YOUR OWN BLOOD", home: "ONCE OF YOUR VILLAGE", hunter: "THE HUNTER", stranger: "MISSING-NIN", strong: "A DANGEROUS OPPONENT" }[bt.e.stages.tie] || "THE ENGAGEMENT" : bt.legendTier >= 3 ? "LEGENDARY BOUT" : bt.legendTier >= 2 ? "S-RANK BOUT" : bt.legendTier >= 1 ? "NAMED BOUT" : "THE ENGAGEMENT";
         const tierCol = bt.legendTier >= 3 ? T.gold : bt.legendTier >= 2 ? T.epic : bt.legendTier >= 1 ? T.blood : accent;
         return (
           <div className="vs-wrap" onClick={() => setBt((prev) => (prev ? { ...prev, showIntro: false } : prev))}
@@ -90,7 +92,7 @@ export function FaceOff({ game }) {
             <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 16px" }}>
               <div className="vs-tier" style={{ color: tierCol, fontSize: FS(12, 12), letterSpacing: ".5em", fontWeight: 800, textAlign: "center" }}>{tierLabel}</div>
               <div className="flex items-end justify-center gap-3 sm:gap-6 mt-4" style={{ width: "100%", maxWidth: nineOf(bt.e) ? 820 : 640 }}>
-                <div className="vs-name-p" style={{ flex: 1, textAlign: "right", minWidth: 0 }}><div style={{ display: "flex", justifyContent: "flex-end" }}><Figure look={lookOfLife({ ...c, look: { ...(c.look || {}), eyesOn: undefined } }, !canRest(c))} w={small ? 104 : 150} h={small ? 156 : 224} /></div>
+                <div className="vs-name-p" style={{ flex: 1, textAlign: "right", minWidth: 0 }}><div style={{ display: "flex", justifyContent: "flex-end" }}><Figure look={lookOfLife({ ...c, look: c.look ? { ...c.look, eyesOn: undefined } : c.look }, !canRest(c))} w={small ? 104 : 150} h={small ? 156 : 224} /></div>
                   <div style={{ fontFamily: SERIF, fontSize: FS(19, 28), fontWeight: 700, color: "#f4f2ea", lineHeight: 1.1, textShadow: "0 2px 18px rgba(0,0,0,.7)" }} className="truncate">{c.name}</div>
                   <div style={{ color: T.dim, fontSize: FS(12, 12), marginTop: 2 }}>{c.rankName}</div>
                 </div>
@@ -105,7 +107,8 @@ export function FaceOff({ game }) {
                 <div className="vs-sweep" aria-hidden style={{ position: "absolute", top: -6, bottom: -6, width: "30%",
                   background: "linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent)" }} />
               </div>
-              <div style={{ color: "#8b8f9a", fontSize: FS(12, 12), marginTop: 18, letterSpacing: ".1em" }}>tap anywhere to begin</div>
+              {bt.e.stages && <p style={{ fontFamily: SERIF, fontStyle: "italic", color: "#efe6d2", fontSize: FS(17, 21), marginTop: 18, textAlign: "center" }}>{bt.e.stages.open}</p>}
+              <div style={{ color: "#8b8f9a", fontSize: FS(12, 12), marginTop: 14, letterSpacing: ".1em" }}>tap anywhere to begin</div>
             </div>
           </div>
         );
@@ -128,12 +131,12 @@ export function Result({ game }) {
               )}
               <div style={{ color: bt.win ? T.good : T.bad, letterSpacing: ".35em", position: "relative", textShadow: "0 0 " + (big ? "44px" : "30px") + " " + (bt.win ? T.good : T.bad) + "77" }}
                 className={(big ? "vs-clash " : "") + "font-bold mb-2 " + (big ? "text-4xl" : "text-2xl")}>{bt.win ? "VICTORY" : bt.fled ? "WITHDREW" : "DEFEAT"}</div>
-              {big && (
+              {(big || bt.mode === "grid") && (
                 <div style={{ color: T.dim, fontFamily: SERIF, fontSize: FS(12, 13.5), position: "relative", marginBottom: 8 }}>
                   {(bt.win ? "You beat " : bt.fled ? "You got away from " : "You lost to ") + bt.e.name + (bt.turn > 1 ? " in " + bt.turn + " turns" : "") + ". " + (bt.win ? "You have " + Math.max(1, Math.round(bt.p.hp)) + " of " + bt.p.max + " health left." : bt.fled ? "" : firstName(bt.e.name) + " had " + Math.max(1, Math.round((bt.e.hp / bt.e.max) * 100)) + "% health left.")}
                 </div>
               )}
-              <button onClick={finishBattle} style={{ background: accent, color: ON(), borderRadius: 10, position: "relative" }} className="w-full py-3 font-bold">Continue</button>
+              <button onClick={finishBattle} style={{ background: accent, color: ON(), borderRadius: "var(--rad, 10px)", position: "relative" }} className="w-full py-3 font-bold">Continue</button>
             </div>
           );
 }
@@ -165,7 +168,7 @@ export function battleScreen(game) {
       <div className={"bt-stage" + (bt.over ? " is-over" : "")}>
         <div className="bt-fighters">
           <FxStage shows={bt.shows} />
-          <Fighter side="p" lv={4} onLook={() => game.look({ u: "hero" })} f={bt.p} name={c.name} title={c.rankName} col={accent} hpCol={T.good} fx={{ shake: bt.shakeP, flash: bt.flashP, crit: bt.critP, pop: bt.popP, word: bt.wordP }} cinema={bt.cinemaOn} mark={<Face look={lookOfLife({ ...c, look: { ...(c.look || {}), eyesOn: undefined } }, !canRest(c) || !!bt.p.awake, bt.p.form)} size={44} />} extra={[...(c.reanimated || []).filter((id) => NAMED[id]).map((id) => [NAMED[id].name, T.epic])]} />
+          <Fighter side="p" lv={4} onLook={() => game.look({ u: "hero" })} f={bt.p} name={c.name} title={c.rankName} col={accent} hpCol={T.good} fx={{ shake: bt.shakeP, flash: bt.flashP, crit: bt.critP, pop: bt.popP, word: bt.wordP }} cinema={bt.cinemaOn} mark={<Face look={lookOfLife({ ...c, look: c.look ? { ...c.look, eyesOn: undefined } : c.look }, !canRest(c) || !!bt.p.awake, bt.p.form)} size={44} />} extra={[...(c.reanimated || []).filter((id) => NAMED[id]).map((id) => [NAMED[id].name, T.epic])]} />
           <div className="bt-mid" style={{ color: T.dim }}>
             <b style={{ color: accent, fontFamily: SERIF }}>Turn {bt.turn}{bt.rules && bt.rules.turns ? " of " + bt.rules.turns : ""}</b>
             <span>{RANGE_LABEL[bt.p.range] || "Mid range"}</span><button type="button" className="bt-help" data-do="fighthelp" onClick={() => game.setModal("fighthelp")} style={{ color: T.soft, borderColor: T.line }}>How it works</button>
@@ -175,9 +178,9 @@ export function battleScreen(game) {
           <Intent bt={bt} />
         </div>
 
-        <div ref={btRef} className="bt-log" role="log" aria-live="polite" style={{ ...glass() }}>
+        <div className="bt-left"><DuelScene game={game} /><div ref={btRef} className="bt-log" role="log" aria-live="polite" style={{ ...glass() }}>
           {bt.log.map((l, i) => <div key={i} style={{ fontFamily: SERIF, color: l.k === "g" ? T.good : l.k === "b" ? T.bad : l.k === "e" ? T.epic : T.text, opacity: i < bt.log.length - 8 ? .62 : 1 }} className="text-sm py-1 leading-snug">{l.t}</div>)}
-        </div>
+        </div></div>
 
         <div className="bt-side">
         {bt.over ? <Result game={game} /> : sealQTE ? (

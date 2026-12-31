@@ -56,9 +56,10 @@ const { open } = require('./lib/harness.cjs');
   T('F2 the field window: both sides, round 1 of 6, the scouts read with a confidence, the orders', /FIELD COMMAND · KANNABI BRIDGE/i.test(m) && /YOUR DIVISION/i.test(m) && /AGAINST YOU/i.test(m) && /ROUND 1 OF 6/i.test(m) && /scouts are about \d+% sure/.test(m) && ['Charge','Hold the line','Flank','Ninjutsu barrage','Lead from the front','Fall back'].every(x=>m.includes(x)) && /Go after /.test(m), m.slice(0, 700));
   let sv = await save(); const mom0 = sv.c.war.momentum;
   for (let i=0;i<6;i++){ const o = await page.evaluate(()=>!!document.querySelector('.sl-field-done')); if (o) break; await clickOv(i % 2 ? '^Lead from the front' : '^(Charge|Flank)$'); await page.waitForTimeout(250); }
+  for (let i=0;i<4 && /Your First Kill/.test(await modalTxt());i++){ await clickOv('^Skip this'); await page.waitForTimeout(250); } /* a first kill has its own scene */
   sv = await save(); m = await modalTxt();
   const F = sv.c.field;
-  T('F3 orders play out round by round and the battle ends with a result, moving the war and the record', F && F.done && F.round >= 1 && F.log.length >= 3 && sv.c.fieldRec && (sv.c.fieldRec.won + sv.c.fieldRec.lost + sv.c.fieldRec.drawn) === 1 && sv.c.war.momentum === Math.max(0, Math.min(100, mom0 + F.dm)) && /THEIR LINE BROKE|THE FIELD IS YOURS|NEITHER SIDE GAVE|DRIVEN OFF|YOUR LINE BROKE/i.test(m), { done: F && F.done, round: F && F.round, dm: F && F.dm, mom0, mom: sv.c.war.momentum, rec: sv.c.fieldRec, log: F && F.log.slice(0,3).map(x=>x.t) });
+  T('F3 orders play out round by round and the battle ends with a result, moving the war and the record', F && F.done && F.round >= 1 && F.log.length >= 3 && sv.c.fieldRec && (sv.c.fieldRec.won + sv.c.fieldRec.lost + sv.c.fieldRec.drawn) === 1 && sv.c.war.momentum === Math.max(0, Math.min(100, mom0 + F.dm)) && /THEIR LINE BROKE|THE FIELD IS YOURS|NEITHER SIDE GAVE|DRIVEN OFF|YOUR LINE BROKE/i.test(m), { done: F && F.done, round: F && F.round, dm: F && F.dm, mom0, mom: sv.c.war.momentum, rec: sv.c.fieldRec, m: m.slice(0, 300), log: F && F.log.slice(0,3).map(x=>x.t) });
   const fnews = (sv.c.news||[]).filter(x=>/Kannabi Bridge|KANNABI BRIDGE/.test(x.txt)).map(x=>x.txt);
   T('F4 the paper writes the battle up', fnews.length >= 1 || F.done === 'withdrew', fnews.slice(0,2));
   await clickOv('^Back to the war$'); await page.waitForTimeout(300);
@@ -143,11 +144,13 @@ const { open } = require('./lib/harness.cjs');
   const cook = sv.c.folk.list.find(f=>f.role==='cook'); const b0 = cook.bond;
   await page.evaluate(()=>{ const b=document.querySelector('[data-do=visit-cook]'); if(b) b.click(); });
   await page.waitForTimeout(300);
+  /* a visit is a scene since 24: somebody talks to you, and you answer */
+  await clear(); await openPeople(); await clickOv('^Walk through '); await page.waitForTimeout(400); await goTo('cook');
   sv = await save(); m = await modalTxt();
   const cook2 = sv.c.folk.list.find(f=>f.role==='cook');
   T('V3 stopping by is free, raises the bond and is once a year', cook2.bond > b0 && cook2.seen === sv.c.year && /Seen This Year/i.test(m) && sv.c.actions >= 4, { b0, b1: cook2.bond, seen: cook2.seen });
   /* a legend, with requests waiting */
-  await inject(`const c=s.c; c.dilemma=null; c.rank=6; c.standing=97; const L=c.folk.list; const g=(r)=>L.find(f=>f.role===r); g('teacher').req='speech'; g('cook').req='racket'; g('smith').bond=58; g('smith').perked=false; c.stats.tai=50; g('apprentice').age=11; g('apprentice').rank=0; g('apprentice').bond=60;`);
+  await inject(`const c=s.c; c.dilemma=null; c.rank=6; c.standing=97; if (c.age<20) { c.age=20; c.birthYear=c.year-20; } /* whoever is under 14 is followed by somebody smaller */ const L=c.folk.list; const g=(r)=>L.find(f=>f.role===r); g('teacher').req='speech'; g('cook').req='racket'; g('smith').bond=58; g('smith').perked=false; c.stats.tai=50; g('apprentice').age=11; g('apprentice').b=c.year-11; g('apprentice').rank=0; g('apprentice').bond=60;`);
   await openPeople(); await clickOv('^Walk through '); await page.waitForTimeout(400);
   await goTo('teacher'); m = await modalTxt();
   T('V4 at legend tier the street talks differently and asks for legend-sized things', /a living legend/.test(m) && /Speak at the graduation/.test(m), m.slice(0, 300));
@@ -164,7 +167,7 @@ const { open } = require('./lib/harness.cjs');
   m = await modalTxt();
   if (!/Here you are/.test(m)) { await openPeople(); await clickOv('^Walk through '); await page.waitForTimeout(400); }
   await goTo('smith'); await page.evaluate(()=>{ const cards=[...document.querySelectorAll('.sl-folk')]; const sm=cards.find(x=>/Weaponsmith/.test(x.innerText)); const b=sm && sm.querySelector('.sl-folk-visit'); if(b) b.click(); });
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); await clear();
   sv = await save();
   const sm = sv.c.folk.list.find(f=>f.role==='smith');
   T('V7 close enough to the smith and you get a blade made for your hand ', sm.perked && sv.c.stats.tai >= 50, { bond: sm.bond, perked: sm.perked, tai: sv.c.stats.tai });
@@ -180,12 +183,12 @@ const { open } = require('./lib/harness.cjs');
   T('V10 once they wear a headband and trust you, your apprentice is one of your lieutenants', sv.c.field && sv.c.field.lt.includes(ap.name), { lt: sv.c.field && sv.c.field.lt, ap: ap.name });
   await clickOv('^Fall back'); await page.waitForTimeout(250); await clickOv('^Back to the war$'); await page.waitForTimeout(250);
   /* a wedding makes the paper */
-  await inject(`const c=s.c; c.dilemma=null; c.war=null; c.field=null; c.crush={ name:'Aya Mori', rel:90 }; c.spouse=null; c.actions=4;`);
-  await openPeople(); await clickOv('^Propose to '); await page.waitForTimeout(350);
+  await inject(`const c=s.c; c.dilemma=null; c.war=null; c.field=null; c.crush={ name:'Aya Mori', rel:90 }; c.spouse=null; c.actions=4; c.temperAsk=null; c.temperTwo=2;`);
+  await page.evaluate(() => { window.__r = Math.random; Math.random = () => 0.01; }); await openPeople(); await clickOv('^The Two of You'); await page.waitForTimeout(350); await page.click('[data-do=woo-ask]'); await page.waitForTimeout(400); await clear(); await page.evaluate(() => { Math.random = window.__r; });
   sv = await save();
   T('V11 a legend\'s wedding is front-page news', !!sv.c.spouse && (sv.c.news||[]).some(x=>/were married/.test(x.txt) && x.big), (sv.c.news||[]).filter(x=>/married/.test(x.txt)).map(x=>x.txt));
   /* gone rogue */
-  await inject(`const c=s.c; c.dilemma=null; c.rogue=true; c.rankName='Missing-nin'; c.folk.list.forEach(f=>{ f.seen=null; });`);
+  await inject(`const c=s.c; c.dilemma=null; c.scenes=[]; c.sceneOut=null; c.spike={ k:'none', y:c.year }; c.rogue=true; c.rankName='Missing-nin'; c.folk.list.forEach(f=>{ f.seen=null; });`);
   await openPeople();
   m = await modalTxt();
   const rogueRow = /The people you left behind/.test(m);

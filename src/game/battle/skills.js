@@ -1,6 +1,8 @@
 /* What a technique does, in words, worked out from the same rules the fight uses.
    Used by the battle menu, the hover labels and every list of techniques. */
+import { deedOf, wordsOf } from "../data/deeds.js";
 import { matchLine, partsOf } from "../data/natures.js";
+import { restOf } from "../data/rests.js";
 import { MOVES, NC } from "../data/jutsu.js";
 import { SKILL_TEXT } from "../data/skillText.js";
 import { FORMS, RITUALS, ULT_RULES } from "./forms.js";
@@ -12,6 +14,7 @@ import { isBig } from "../combat/fight.js";
 import { waitWord } from "../tactics/steps.js";
 import { whoLine } from "../core/know.js";
 import { inHand } from "../core/affinity.js";
+import { aimOf, inRange } from "../tactics/shapes.js";
 
 /* the battle menu, in order. `is` decides which techniques belong; the first match wins. */
 export const SKILL_CATS = [
@@ -49,20 +52,21 @@ export function skillFacts(name0, move, ctx) {
   const does = [], cost = [], warn = [];
   const attack = !["buff", "heal", "range", "focus"].includes(m.kind);
   const p = ctx && ctx.p, e = ctx && ctx.e;
-  const roles = attack ? m.roles || rolesOf(m) : [];
+  const roles = attack ? m.roles || rolesOf(m) : [], D = deedOf(m), deeds = wordsOf(D);
   /* a step of a tree says what it does itself. What is said of ordinary illusions and techniques would be wrong here */
   if (m.step && m.op && (m.quiet || !attack)) return { name, cat, nature: m.nature, col: m.nature ? NC[m.nature] : null, tier: m.tier, text: skillText(name0, m), does: [m.free ? "You can still act in the same turn." : "It takes your action for this turn.", attack && m.aim.on === "foe" ? "It does no damage, and it can miss." : "It does no damage.", waitWord(m)].filter(Boolean), warn: ctx && ctx.p && (m.cost || 0) > (ctx.p.ck || 0) ? ["You do not have enough chakra for it."] : [], cost: m.cost ? m.cost + " chakra" : "No chakra" };
+  if (m.quiet && D) return { name, cat, nature: m.nature, col: m.nature ? NC[m.nature] : null, tier: m.tier, text: skillText(m.base || name0, m), does: ["It hurts nobody by itself."].concat(deeds), warn: p && (m.cost || 0) > (p.ck || 0) ? ["You do not have enough chakra for it."] : [], cost: m.cost ? m.cost + " chakra" : "No chakra" };
   if (attack) {
     const b = ctx && ctx.b;
     if (p && e && m.pow) {
       const blocked = e.guard && m.kind !== "gen" && !roles.includes("crack") && !m.pierce;
       const mid = Math.max(1, Math.round(calcDmg(p, e, m.kind, m.pow, m.nature, m.pierce, 0.5) * multHere(b || null, p, e, m, roles, { woven: isBig(m) }) * (roles.includes("flurry") ? 1.11 : 1) * (blocked ? 0.45 : 1)));
       const slip = e.fx && e.fx.evade > 0 && !(e.fx.pin > 0);
-      does.push("About " + mid + " damage to " + e.name + " from here" + (slip ? ". They are set to slip your next attack." : ", " + Math.round(100 - Math.min(75, missHere(b || null, p, e, m.kind) + seenOf(b, m) * 5)) + "% to land."));
+      const near = !(b && b.tiles && p.x !== undefined && e.x !== undefined) || inRange(b, p, e.x, e.y, aimOf(m, p)); if (!near) warn.push(e.name + " is out of reach from here."); does.push("About " + mid + " damage to " + e.name + (near ? " from here" : " from closer") + (slip ? ". They are set to slip your next attack." : ", " + Math.round(100 - Math.min(75, missHere(b || null, p, e, m.kind) + seenOf(b, m) * 5)) + "% to land."));
       if (blocked) warn.push("Their guard is up. This does less than half.");
       if (seenOf(b, m)) warn.push("They have seen it recently, so it does " + Math.round((1 - SEEN[seenOf(b, m)]) * 100) + "% less" + (seenOf(b, m) > 1 ? ", and nothing but damage" : "") + ". Use something else for a while.");
     } else if (m.pow) does.push("Deals damage. Power " + m.pow + ", and it grows with your " + (cat.k === "tai" ? "Taijutsu and Strength" : cat.k === "gen" ? "Genjutsu and Intellect" : "Ninjutsu and Chakra") + ".");
-    roles.forEach((r) => does.push(ROLES[r].d));
+    deeds.forEach((t) => does.push(t)); roles.forEach((r) => does.push(ROLES[r].d));
     if (e && e.fx) { const k = reactionOf(e, m, roles); if (k) does.push("Right now it " + { conducts: "conducts", freezes: "freezes", setoff: "sets off the bomb on them", goesup: "sets the oil alight", steam: "turns the fire to steam", flares: "makes the fire flare", shatters: "shatters the frost", tainted: "gets into the blood" }[k] + ". " + REACTIONS[k].d); }
     if (m.eff === "stun" && !roles.includes("rattle")) does.push("Hits their composure hard.");
     if (m.kind === "gen") does.push("Traps them in an illusion, up to three layers. It hurts every turn, makes them miss, and ignores guards. A heavy hit can wake them.");
@@ -73,7 +77,7 @@ export function skillFacts(name0, move, ctx) {
     if (m.eff === "evade") does.push("Also sets you up to slip their next attack.");
     if (m.eff === "atk") does.push("Also raises your attack for the next two turns.");
     if (m.eff === "izanami") does.push("Closes the loop: anyone short of a legend stops fighting for good. A legend loses four turns.");
-    if (groundOf(m)) does.push("Leaves " + GROUND[groundOf(m)].n.toLowerCase() + ". " + GROUND[groundOf(m)].d);
+    if (groundOf(m) && !(D && (D.zone || D.ground || D.air))) does.push("Leaves " + GROUND[groundOf(m)].n.toLowerCase() + ". " + GROUND[groundOf(m)].d);
     if (isBig(m)) warn.push("Takes a turn to form and lands on the next, half as hard again. A hard hit or an interruption can stop it.");
     does.push(cat.k === "tai" ? "Strongest at close range, weak at long." : cat.k === "gen" ? "Strongest at mid or long range." : m.kind === "nin" ? "Strongest at long range, awkward up close." : "Range makes no difference.");
     if (e && m.nature && e.nature) { const nm = natMult(m.nature, e.nature, e.natures); if (nm > 1.15) does.push(m.nature + " beats their " + e.nature + "."); else if (nm < 0.85) warn.push("Their " + e.nature + " blunts " + m.nature + "."); }
@@ -82,7 +86,7 @@ export function skillFacts(name0, move, ctx) {
   } else if (m.kind === "heal") {
     does.push(m.pow >= 900 ? "Heals you completely." : "Heals you for up to " + (m.pow || 20) + " HP."); does.push("Stops bleeding and poison, and you go on mending for two turns.");
   } else if (m.kind === "buff") {
-    const E = m.eff || "atk";
+    const E = m.eff || "atk"; deeds.forEach((t) => does.push(t));
     if (E === "evade") does.push("You slip the next attack. Every time you lean on a dodge in the same fight it costs more and fools them less.");
     if (E === "atk") does.push("Attack up 60% on your next turn and 30% on the one after.");
     if (E === "def") does.push("Closes your guard for this turn, and leaves a shield worth an eighth of your health. It does not stop illusions.");
@@ -98,7 +102,7 @@ export function skillFacts(name0, move, ctx) {
   const who = whoLine(ctx && ctx.c ? ctx.c : null, m.base || name0); if (who) does.push(who); if (m.weak) warn.push("Without the blood for it, it does " + Math.round((1 - m.weak) * 100) + "% less.");
   if (m.cost) cost.push(m.cost + " chakra"); else if (m.kind !== "focus") cost.push("No chakra");
   if (m.seals !== undefined && m.kind !== "range") cost.push(m.seals > 0 ? plural(m.seals, "hand seal") : "instant");
-  const r = ULT_RULES[name];
+  const r = m.rule || ULT_RULES[name] || restOf(m);
   if (r) {
     if (r.once) warn.push((r.once === 1 ? "Once" : r.once === 2 ? "Twice" : r.once + " times") + " a fight.");
     if (r.cd && r.cd < 90) warn.push("Then " + plural(r.cd, "turn") + " before you can use it again.");

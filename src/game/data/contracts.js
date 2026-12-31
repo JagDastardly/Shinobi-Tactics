@@ -45,7 +45,7 @@ export const WORK = {
   yu: { work: "kind", guard: "Yugakure does not like fighting, but guests are protected there, and {n} has been a guest.", bad: "Yugakure has not sent anybody out to attack for years. It makes an exception for {n}, and hopes that {he} can be brought back alive." },
   oto: { work: "strong", guard: "The leader of Otogakure wants something that {n} knows, and it is worth nothing if {he} is dead.", kill: "The leader of Otogakure wants what {n} carries, and has not told you what it is for.", bad: "The leader of Otogakure does not care what {n} has done. {He} has something that is useful." },
   yuki: { work: "need", guard: "The payment is enough for a winter's coal, so Yukigakure is glad to have this contract.", kill: "The council in Yukigakure did not like this contract. The coal for the winter has to be paid for, and so it said yes.", bad: "The payment is enough for a winter's coal, and nobody in Yukigakure feels sorry for {n}." },
-  uzu: { work: "kind", guard: "Uzushiogakure protects travelers, as it always has, and takes only what somebody can pay.", bad: "Uzushiogakure has old rules about who it may attack. {n} is one of the few people they protect." },
+  uzu: { work: "kind", guard: "Uzushiogakure protects travelers, as it always has, and takes only what somebody can pay.", bad: "Uzushiogakure has old rules about who it may attack. {n} is one of the few people they allow it to attack." },
 };
 /* good: what a place is good or bad for. lands: where it can be. Left out, it can be anywhere */
 export const PLACES = [

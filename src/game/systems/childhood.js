@@ -9,7 +9,7 @@ import { F } from "./arcs.js";
 import { SCENES, queueScene, scenes } from "./scenes.js";
 import { wayDay } from "./nindo.js";
 import { ask, onYear } from "./registry.js";
-import { firstName } from "../core/text.js";
+import { calledAs } from "../core/text.js";
 
 export const CHILD_KINDS = {
   bold: { n: "a bold child", d: "You tried things first and thought about them afterward.", s: { tai: 3, spd: 3 }, squad: "goes in ahead of everybody" },
@@ -96,7 +96,7 @@ onYear("growing up", (c, L) => {
   if (!must && (!usable.length || (c.age >= 4 && !roll(72)))) return;
   const pickOne = must || usable[Math.floor(Math.random() * usable.length)];
   const data = {};
-  if (pickOne.k === "friend" || pickOne.k === "foe") { const g = roll(50) ? "m" : "f"; let n = randName(g); for (let i = 0; i < 8 && takenGiven(c).includes(firstName(n)); i++) n = randName(g); Object.assign(data, { pn: n, fn: firstName(n), g, per: pickOne.k === "friend" ? ["loyal", "cheerful", "quiet", "reckless"][rr(0, 3)] : ["arrogant", "cold", "hot-headed"][rr(0, 2)] }); }
+  if (pickOne.k === "friend" || pickOne.k === "foe") { const g = roll(50) ? "m" : "f"; let n = randName(g); for (let i = 0; i < 8 && takenGiven(c).includes(calledAs(n)); i++) n = randName(g); Object.assign(data, { pn: n, fn: calledAs(n), g, per: pickOne.k === "friend" ? ["loyal", "cheerful", "quiet", "reckless"][rr(0, 3)] : ["arrogant", "cold", "hot-headed"][rr(0, 2)] }); }
   if (pickOne.k === "promise") data.name = C.friend.name;
   if (queueScene(c, "child:" + pickOne.k, data)) C.seen.push(pickOne.k);
 });
@@ -123,7 +123,7 @@ const DAY = {
 export function kidTime(c, L, k) {
   if (!c.child) c.child = { t: {}, seen: [] }; const C = c.child;
   if (k === "pal" && C.friend) { C.friend.rel = cl((C.friend.rel || 60) + rr(5, 9)); add(c, "kind"); st(c, ["spd", "tai", "gen"][rr(0, 2)], rr(1, 2)); P(L, "You and " + F(C.friend) + [" built a dam in the stream.", " played ninja all day.", " found a hiding place behind the bathhouse that nobody else knows about."][rr(0, 2)], "g"); return; }
-  if (k === "newpal") { const g = roll(50) ? "m" : "f"; let n = randName(g); for (let i = 0; i < 8 && takenGiven(c).includes(firstName(n)); i++) n = randName(g); C.seen.push("friend"); if (queueScene(c, "child:friend", { pn: n, fn: firstName(n), g, per: ["loyal", "cheerful", "quiet", "reckless"][rr(0, 3)] })) P(L, "You went out to look for somebody to play with.", "n"); return; }
+  if (k === "newpal") { const g = roll(50) ? "m" : "f"; let n = randName(g); for (let i = 0; i < 8 && takenGiven(c).includes(calledAs(n)); i++) n = randName(g); C.seen.push("friend"); if (queueScene(c, "child:friend", { pn: n, fn: calledAs(n), g, per: ["loyal", "cheerful", "quiet", "reckless"][rr(0, 3)] })) P(L, "You went out to look for somebody to play with.", "n"); return; }
   const d = (DAY[k] || DAY.elder)[rr(0, (DAY[k] || DAY.elder).length - 1)]; st(c, d[1], rr(1, 2)); c.health = cl(c.health + 3); P(L, d[0], "g");
 }
 

@@ -13,6 +13,7 @@ import { GATES, LEGENDS, canPursue } from "../data/lore.js";
 import { cl, money, power } from "../core/helpers.js";
 import { DOJUTSU_PATHS, otsuAvailable } from "../life/starts.js";
 import { FORBIDDEN, KIN_COST, RITUALS, forbiddenOpen } from "../battle/forms.js";
+import { chanceNow, painWord } from "../systems/eyeHeart.js";
 import { EYE_DRILLS, EYE_GEN_AT, KEKKEI_TOTA, MANGEKYO_POWERS, RINNEGAN_PATHS, TOMOE, beastsHeld, eyeHeartWord, eyeNext, natureLine, rinneReady, totaOdds, totaTeacher } from "../powers/eyes.js";
 import { BEAST_ACTS, BEAST_BOND, SCROLL_PRICE, SCROLL_TABS, beastStageName, scrollList, scrollTag } from "../powers/arts.js";
 import { Bar, glass } from "../ui/art.jsx";
@@ -23,7 +24,7 @@ import { eyePower, sidesOf } from "../systems/mangekyo.js";
 import { Modal, Row, Lbl } from "../ui/pieces.jsx";
 import { gainWord, tired, worked } from "../data/training.js";
 import "../core/growth.js";
-import { grade } from "../core/grades.js";
+import { grade, lacks } from "../core/grades.js";
 import { hasTime } from "../core/time.js";
 import { TimeLeft } from "../ui/timebar.jsx";
 import { BeastPicture } from "../ui/fxStage.jsx";
@@ -140,7 +141,7 @@ export function artParts(game) {
         const bd = BEASTS.find((x) => x.id === c.beast.id);
         return (
           <>
-            <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: 8 }} className="p-3 mb-3">
+            <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 8px)" }} className="p-3 mb-3">
               <BeastPicture id={c.beast.id} h={190} />
               <div className="text-sm font-bold" style={{ color: T.epic }}>{c.beast.name} · {c.beast.tails}-Tails</div>
               <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mt-1">{bd.t}</div>
@@ -200,12 +201,12 @@ export function artParts(game) {
               </div>
             </div>
             {e.bent && <p style={{ color: T.soft }} className="text-xs mt-2" data-bent={e.bent}><b style={{ color: T.text }}>Best at: {BENTS[e.bent].n}.</b> {BENTS[e.bent].d}</p>}
-            {e.mangekyo && !e.rinnegan && <div className="grid gap-2 sm:grid-cols-2 mt-3">{sidesOf(c).map(({ id, side }) => { const p = eyePower(id); return <div key={side} data-eye={side} data-power={id || ""} style={{ border: "1px solid " + (p ? T.blood + "66" : T.line), background: "rgba(0,0,0,.25)", borderRadius: 10, padding: "9px 11px", fontSize: 13 }}><div style={{ color: T.dim, fontSize: 12 }}>{side === "left" ? "Left eye" : "Right eye"}</div>{p ? <><b style={{ color: T.text, fontFamily: SERIF, fontSize: 16 }}>{p.n}</b><p style={{ color: T.soft }}>{p.d}</p>{p.j2 && <p style={{ color: T.dim, fontSize: 12, marginTop: 3 }}>{c.jutsu.includes(p.j2) ? "Second technique: " + p.j2 : "Second technique: not learned yet"}</p>}</> : <p style={{ color: T.dim }}>Not open yet</p>}</div>; })}</div>}
+            {e.mangekyo && !e.rinnegan && <div className="grid gap-2 sm:grid-cols-2 mt-3">{sidesOf(c).map(({ id, side }) => { const p = eyePower(id); return <div key={side} data-eye={side} data-power={id || ""} style={{ border: "1px solid " + (p ? T.blood + "66" : T.line), background: "rgba(0,0,0,.25)", borderRadius: "var(--rad, 10px)", padding: "9px 11px", fontSize: 13 }}><div style={{ color: T.dim, fontSize: 12 }}>{side === "left" ? "Left eye" : "Right eye"}</div>{p ? <><b style={{ color: T.text, fontFamily: SERIF, fontSize: 16 }}>{p.n}</b><p style={{ color: T.soft }}>{p.d}</p>{p.j2 && <p style={{ color: T.dim, fontSize: 12, marginTop: 3 }}>{c.jutsu.includes(p.j2) ? "Second technique: " + p.j2 : "Second technique: not learned yet"}</p>}</> : <p style={{ color: T.dim }}>Not open yet</p>}</div>; })}</div>}
             {!e.mangekyo && !e.rinnegan && (
               <>
                 <div className="flex gap-1.5 mt-3 mb-2">
                   {TOMOE.map((t, i) => (
-                    <div key={t.n} style={{ flex: 1, textAlign: "center", padding: "4px 2px", borderRadius: 7, fontSize: 12, fontWeight: 700,
+                    <div key={t.n} style={{ flex: 1, textAlign: "center", padding: "4px 2px", borderRadius: "var(--rad, 7px)", fontSize: 12, fontWeight: 700,
                       background: i < lv ? T.blood + "22" : "rgba(255,255,255,.03)",
                       border: "1px solid " + (i === lv - 1 ? T.blood : i < lv ? T.blood + "44" : "rgba(255,255,255,.07)"),
                       color: i < lv ? T.text : T.dim }}>{t.n}</div>
@@ -227,6 +228,10 @@ export function artParts(game) {
                 )}
               </>
             )}
+            {lv >= 3 && !e.mangekyo && !e.rinnegan && !c.canonId && <div className="mt-3" data-eyepain={Math.round(e.pain || 0)}>
+              <div className="flex justify-between" style={{ fontSize: 12, color: T.dim }}><span>What your eyes have seen</span><span style={{ color: T.soft, fontWeight: 700 }}>{chanceNow(c)}% the next time</span></div>{bar(e.pain || 0, T.blood)}
+              <div style={{ color: T.dim, fontSize: 12 }} className="mt-1">{painWord(c)}. Losing people, being betrayed, nearly dying, revenge and killing somebody close to you fill this. Whenever it happens, the eyes can change at once, and every time they do not, the next time is likelier. Your trial under Hidden Arts becomes easier in the same way.</div>
+            </div>}
             {(lv > 0 || e.mangekyo) && !e.rinnegan && (
               <div className="mt-3 sl-eyeheart">
                 <div className="flex justify-between" style={{ fontSize: 12, color: T.dim }}>
@@ -241,6 +246,7 @@ export function artParts(game) {
                   {e.mangekyo ? (h >= 25 ? "Hatred is making you go blind faster." : h <= -25 ? "Resolve is slowing your blindness." : "Neither one affects your sight yet.")
                     : "Hatred makes attack powers more likely, and the Mangekyo takes your sight faster. Resolve makes space and control powers more likely, and the eyes last longer."}
                 </div>
+                {(e.felt || []).length > 0 && <details className="cs-fold mt-2" data-eyefelt={e.felt.length}><summary style={{ color: T.dim, fontSize: 12.5 }}>What has moved it</summary>{e.felt.slice().reverse().map((x, i) => <p key={i} style={{ color: T.soft, fontSize: 12.5, margin: "3px 0" }}>{x.y}. {x.t}. <b style={{ color: x.h > 0 ? T.blood : x.h < 0 ? T.good : T.dim }}>{x.h > 0 ? "Toward Hatred" : x.h < 0 ? "Toward Resolve" : "Neither way"}{Math.abs(x.h) >= 10 ? ", strongly" : ""}</b></p>)}</details>}
               </div>
             )}
             {e.mangekyo && !e.eternal && !e.rinnegan && bar(e.blind || 0, T.blood)}
@@ -313,7 +319,7 @@ function Legends({ game }) {
         const prog = c.mastery[l.j] || 0;
         const mv = MOVES[l.j];
         return (
-          <div key={l.j} data-skill={l.j} style={{ background: known ? T.gold + "1a" : T.panel, border: "1px " + (open || known ? "solid " : "dashed ") + (known ? T.gold + "88" : T.line), opacity: open || known ? 1 : .8, borderRadius: 8 }} className="p-3 mb-2">
+          <div key={l.j} data-skill={l.j} style={{ background: known ? T.gold + "1a" : T.panel, border: "1px " + (open || known ? "solid " : "dashed ") + (known ? T.gold + "88" : T.line), opacity: open || known ? 1 : .8, borderRadius: "var(--rad, 8px)" }} className="p-3 mb-2">
             <div className="flex justify-between items-start gap-3">
               <div className="min-w-0">
                 <div className="text-sm font-bold" style={{ color: known ? T.gold : T.text }}>{l.j}</div>
@@ -326,7 +332,7 @@ function Legends({ game }) {
                 <div style={{ color: open ? T.soft : T.bad }} className="text-xs mt-2">Requires: {l.rq}</div>
                 {prog > 0 && <div className="mt-2"><Bar v={prog} max={100} col={T.gold} h={5} /></div>}
                 <button onClick={() => pursue(l)} disabled={!open || !hasTime(c, "own")}
-                  style={{ background: open ? T.panel2 : T.panel, border: "1px solid " + (open ? T.gold + "66" : T.line), color: open ? T.gold : T.dim, borderRadius: 8, opacity: open && c.actions > 0 ? 1 : .5 }}
+                  style={{ background: open ? T.panel2 : T.panel, border: "1px solid " + (open ? T.gold + "66" : T.line), color: open ? T.gold : T.dim, borderRadius: "var(--rad, 8px)", opacity: open && c.actions > 0 ? 1 : .5 }}
                   className="w-full mt-2 py-2 text-xs font-bold">
                   {open ? (prog > 0 ? "Keep training: " + prog + "% mastered" : "Begin the pursuit") : "Locked"}
                 </button>
@@ -402,7 +408,7 @@ export function otsuModal(game) {
           right="Descend" onClick={() => otsuAct("descend", v.id)} time="own" disabled={power(c) < 70}
           tone={T.blood} />
       ))}
-      {power(c) < 70 && <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mt-1">You need power A to attack a village alone. You have {grade(pw)}.</div>}
+      {power(c) < 70 && <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mt-1">To attack a village alone, your Power has to be {lacks(70, pw)}.</div>}
 
       {(() => {
         const remaining = GREAT_VILLAGES.filter((vid2) => there(c, vid2) && !c.razed.includes((VILLAGES.find((v) => v.id === vid2) || {}).name));
@@ -479,7 +485,7 @@ export function beastModal(game) {
           <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mt-2">{(BEAST_BOND[st] || BEAST_BOND[0]).d}</p>
           <div className="flex gap-1.5 mt-3">
             {BEAST_BOND.map((sg, i) => (
-              <div key={sg.n} style={{ flex: 1, textAlign: "center", padding: "5px 2px", borderRadius: 8, fontSize: 12, fontWeight: 700,
+              <div key={sg.n} style={{ flex: 1, textAlign: "center", padding: "5px 2px", borderRadius: "var(--rad, 8px)", fontSize: 12, fontWeight: 700,
                 background: i <= st ? T.epic + "22" : "rgba(255,255,255,.03)",
                 border: "1px solid " + (i === st ? T.epic : i < st ? T.epic + "44" : "rgba(255,255,255,.07)"),
                 color: i <= st ? T.text : T.dim }}>{sg.n}</div>

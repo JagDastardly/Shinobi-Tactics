@@ -18,6 +18,8 @@ import { bornClan } from "../clans/ladder.js";
 import { KG_KINDS, kgMoves, registerClanKG } from "../clans/founding.js";
 import { RAID, courtAct, declare, endWar, proposeLaw, raidBlock, repair, sue, termOpen, like, push } from "../clans/realm.js";
 import { askAround, court } from "../systems/matches.js";
+import { letGo, meet, meetNew, propose, start, tell } from "../systems/courting.js";
+import { endLove } from "../systems/bonds.js";
 import { lesson, together } from "../systems/raising.js";
 import { favor } from "../systems/favors.js";
 import { canPass } from "../core/affinity.js";
@@ -112,7 +114,9 @@ export function landAct(game, kind, arg) { game.commit((c, L) => { if (kind === 
 export function clanDo(game, kind, a, b) { game.commit((c, L) => { const did = kind === "court" ? courtAct(c, L, a, b) : kind === "declare" ? declare(c, L, a) : kind === "sue" ? sue(c, L) : kind === "terms" ? termOpen(c, a) && endWar(c, L, "won", a) : kind === "law" ? proposeLaw(c, L, a) : kind === "hunt" ? startHunt(c, L, a) : false; if (kind === "unhunt") stopHunt(c, L); if (kind === "yield") giveIn(c, L); if (did) game.spend(c, "duty"); }); }
 export function clanRaid(game) { const { c, startBattle, setModal } = game; if (!c.clanWar || c.actions < 1 || raidBlock(c)) return; setModal(null); startBattle(...RAID(c)); }
 export function ruinFight(game, kind) { const { c, startBattle, setModal } = game; if (c.actions < 1 || (kind === "end" ? huntFightBlock(c) : siegeBlock(c))) return; setModal(null); startBattle(...(kind === "end" ? HUNT(c) : SIEGE_FIGHT(c))); }
-export function familyDo(game, kind, a, b) { game.commit((c, L) => { if (kind === "ask") { askAround(c); return; } if (kind === "tutor") { lesson(c, L, a, b, true); return; } if (kind === "favor") { const n = c.actions; if (n > 0) { game.spend(c, "people"); if (!favor(c, L, a)) c.actions = n; } return; } const did = kind === "court" ? court(c, L, a) : kind === "lesson" ? lesson(c, L, a, b, false) : kind === "together" ? (together(c, L, a), true) : false; if (did) game.spend(c, "people"); }); }
+export function familyDo(game, kind, a, b) { game.commit((c, L) => { if (kind === "ask") { askAround(c); return; } /* courting: systems/courting.js. What costs time takes it there */ if (WOO[kind]) { WOO[kind](c, L, a); return; } if (kind === "tutor") { lesson(c, L, a, b, true); return; } if (kind === "favor") { const n = c.actions; if (n > 0) { game.spend(c, "people"); if (!favor(c, L, a)) c.actions = n; } return; } const did = kind === "court" ? court(c, L, a) : kind === "lesson" ? lesson(c, L, a, b, false) : kind === "together" ? (together(c, L, a), true) : false; if (did) game.spend(c, "people"); }); }
+
+const WOO = { woo: (c, L, n) => start(c, L, n), day: (c) => meet(c), place: (c, L, k) => meetNew(c, k), tell: (c) => tell(c), propose: (c) => propose(c), letgo: (c, L) => (c.crush ? endLove(c, L) : letGo(c, L)), who: (c, L, g) => { c.wooG = g || null; } };
 
 /* serving the house you were born into */
 export function bornClanAct(game, kind) {

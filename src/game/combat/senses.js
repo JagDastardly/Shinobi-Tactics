@@ -4,6 +4,7 @@
      and the best sense wins, a little sharper when a second one agrees with it
 
    -26, -4, 16 and 40 are the steps between nothing, a rough idea, a fair one, a good one and everything. */
+import { clearEyes } from "./clearEyes.js";
 import { NAMED } from "../data/shinobi.js";
 import { STYLES } from "../data/fighters.js";
 import { BORN, BY_MOVE, EYES, FACTS, SENSES } from "../data/senses.js";
@@ -40,7 +41,7 @@ const FOGGY = { fog: 1, sand: 1, snow: 0.5, rain: 0.2, storm: 0.3 };
 /* what stands between you and them, for each sense */
 export function hiding(p, e, b, eye, range) {
   const l = e.lvl || 30, W = (STYLES[e.style] || {}).w || {}, fx = p.fx || {}; const plain = (W.tai || 1) > 1.2 && (W.nin === undefined ? 1 : W.nin) < 0.9; const sly = e.style === "trickster";
-  const E = EYES[eye] || { dark: 1 }; const far = b && b.units && p.x !== undefined && e.x !== undefined ? Math.abs(p.x - e.x) + Math.abs(p.y - e.y) : 0; const mist = (b && b.weather && FOGGY[b.weather] ? FOGGY[b.weather] : 0) + (b && b.field && b.field.k === "mist" ? 1 : 0);
+  const clear = clearEyes(p), E = EYES[eye] || { dark: 1 }; const far = b && b.units && p.x !== undefined && e.x !== undefined ? Math.abs(p.x - e.x) + Math.abs(p.y - e.y) : 0; const mist = clear ? 0 : (b && b.weather && FOGGY[b.weather] ? FOGGY[b.weather] : 0) + (b && b.field && b.field.k === "mist" ? 1 : 0);
   const dim = (fx.blind > 0 ? 40 : 0) + Math.min(1, mist) * 14; const held = (fx.held || 0) * 10; const sharp = (fx.acc > 0 ? 26 : 0) + (fx.sage > 0 ? 8 : 0);
   return {
     seen: l * 0.4 + (sly ? 5 : 0) + dim * E.dark + held * 0.5 + Math.max(0, far - (range || 4)) * 6 - sharp * 0.5,

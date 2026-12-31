@@ -21,7 +21,7 @@ export function Piece({ it, now, children }) {
       <div className="ar-top"><b style={{ color: T.text }}>{it.n}</b><span style={{ color: col }}>{it.legend && q === "plain" ? "One of a kind" : Q_NAME[q]}</span></div>
       <div style={{ color: T.soft }} className="ar-stat">{statLine(it) || it.d}</div>
       {it.perk && <div className="ar-stat" style={{ color: T.gold }}>{GEAR_PERKS[it.perk]}</div>}
-      {now !== undefined && diff(it, now).length > 0 && <div className="ar-stat">{diff(it, now).map(([k, n]) => <span key={k} style={{ color: n > 0 ? T.good : T.bad, marginRight: 9 }}>{(n > 0 ? "+" : "−") + Math.abs(n)} {STAT_SHORT[k] || k}</span>)}<span style={{ color: T.dim }}>against what you have on</span></div>}
+      {now && diff(it, now).length > 0 && <div className="ar-stat">{diff(it, now).map(([k, n]) => <span key={k} style={{ color: n > 0 ? T.good : T.bad, marginRight: 9 }}>{(n > 0 ? "+" : "−") + Math.abs(n)} {STAT_SHORT[k] || k}</span>)}<span style={{ color: T.dim }}>against your {now.n}</span></div>}
       {it.from && <div className="ar-stat" style={{ color: T.dim, fontFamily: SERIF }}>From {it.from}.</div>}
       {children && <div className="ar-acts">{children}</div>}
     </div>

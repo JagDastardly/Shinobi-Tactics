@@ -61,7 +61,7 @@ Ishikoridome: Answering Mirror|-|6|nin|100|44|-|ward,thorn|one6|The mirror retur
 Uzume|-|5|gen|122|32|stun|pull,fear|one6|The target walks toward you and cannot stop.|petals|lotus|#e07a9a|#ffe0ea|2|3
 Uzume: Dawn Dance|-|6|gen|140|46|stun|pull,fear|burst6|Nobody nearby can look away or fight back.|petals|wings|#e07a9a|#ffe8b0|1|6
 Kukurihime|-|5|heal|92|30|-|-|one4|You give your own strength to heal someone.|light|lotus|#c0d88a|#ffffff|2|3
-Kukurihime: Borrowed Life|-|6|nin|124|44|-|leech,drain|one6|You take their life and keep it.|thread|hand|#a03a4a|#f0c0b0|1|6
+Kukurihime: Borrowed Life|-|6|nin|124|44|-|leech,drain|one6|You take health from the target and add it to your own.|thread|hand|#a03a4a|#f0c0b0|1|6
 Yatagarasu|-|5|gen|108|34|-|blind,mark|burst6|Crows cover the field. Enemies lose sight of you.|shadow|crow|#2a2630|#7a6a90|2|3
 Yatagarasu: Black Flock|-|6|gen|116|46|-|blind,mark|burst6|Hundreds of crows, and every one of them is watching.|shadow|crow|#2a2630|#c0503a|1|6
 Susanoo: Flame Sword|Fire|6|nin|110|44|burn|burn,sunder|line5|The giant swings a sword wrapped in black flame.|blaze|blade|#b04a3a|#f0a060|1|4

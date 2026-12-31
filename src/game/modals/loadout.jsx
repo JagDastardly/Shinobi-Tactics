@@ -1,4 +1,5 @@
 /* The techniques you bring, and how hard fights are */
+import { deedOf, shortOf, together } from "../data/deeds.js";
 import React from "react";
 import { T } from "../core/theme.js";
 import { MOVES, NC } from "../data/jutsu.js";
@@ -40,13 +41,14 @@ export function loadoutModal(game) {
   const [out, setOut] = [c.loadOut || null, (n) => setC((p) => ({ ...p, loadOut: n }))];
   const swap = (n) => { if (load.includes(n)) { setOut(out === n ? null : n); return; } if (load.length < LOAD_MAX) { put(load.concat(n)); return; } if (out && load.includes(out)) { setC((p) => ({ ...p, load: load.map((x) => (x === out ? n : x)), loadOut: null })); } };
   const row = (n) => { const m = yours(c, n), lv = levelOf(c, n), on = load.includes(n), sel = out === n; const col = m.nature ? NC[m.nature] || T.gold : accent;
-    return <button key={n} data-skill={n} data-load={on ? "in" : "out"} aria-pressed={on} onClick={() => swap(n)} className="ld-row" style={{ background: sel ? T.gold + "26" : on ? col + "20" : T.panel, border: "1px solid " + (sel ? T.gold : on ? col + "88" : T.line), color: T.text, opacity: on || load.length < LOAD_MAX || out ? 1 : 0.6 }}>
-      <b>{S && S.j === n && S.n ? S.n : n} <Pips lv={lv} col={col} /></b><span style={{ color: T.soft }}>{m.cost} chakra{m.pow && !["buff"].includes(m.kind) ? " · power " + (m.pow >= 900 ? "full" : m.pow) : ""}{rolesOf(m).length ? " · " + rolesOf(m).map((r) => ROLES[r].t).join(", ") : ""}</span></button>; };
+    return <button key={n} data-skill={n} data-move={JSON.stringify(m)} data-load={on ? "in" : "out"} aria-pressed={on} onClick={() => swap(n)} className="ld-row" style={{ background: sel ? T.gold + "26" : on ? col + "20" : T.panel, border: "1px solid " + (sel ? T.gold : on ? col + "88" : T.line), color: T.text, opacity: on || load.length < LOAD_MAX || out ? 1 : 0.6 }}>
+      <b>{S && S.j === n && S.n ? S.n : n} <Pips lv={lv} col={col} /></b><span style={{ color: T.soft }}>{m.cost} chakra{m.pow && !["buff"].includes(m.kind) ? " · power " + (m.pow >= 900 ? "full" : m.pow) : ""}{(() => { const w = shortOf(deedOf(m)), l = w.length ? w.slice(0, 3) : rolesOf(m).map((r) => ROLES[r].t); return l.length ? " · " + l.join(", ") : ""; })()}</span></button>; };
   return (
     <Modal wide title="BATTLE TECHNIQUES" accent={accent} onClose={() => { setOut(null); setModal(null); }}>
       <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">You bring {LOAD_MAX} techniques to a fight. Strike, guard, focus and movement are always there.{nx && nx.n > 0 ? " " + nx.n + " more at " + rankLabel(c, nx.rank) + "." : ""} {known.length <= LOAD_MAX ? "You know " + known.length + ", so all of them come with you." : out ? "Now choose what replaces " + out + "." : "Press one you have chosen, then the one to replace it with."}</p>
       <div className="bt-lab" style={{ color: T.text }}>Chosen {load.length}/{LOAD_MAX}</div>
       <div className="ld-grid">{load.map(row)}</div>
+      {together(load).length > 0 && <div className="ld-with"><div className="bt-lab" style={{ color: T.text, marginTop: 12 }}>What goes together</div><ul style={{ color: T.soft }}>{together(load).map(([a, b, t]) => <li key={a + b}><b style={{ color: T.text }}>{a}</b> and <b style={{ color: T.text }}>{b}</b>. {t}</li>)}</ul></div>}
       {known.length > LOAD_MAX && <div className="ar-acts" style={{ margin: "10px 0" }}><button className="ar-b" onClick={() => put(bestLoad(c, []))} style={{ background: T.panel2, border: "1px solid " + T.line, color: T.text }}>Choose for me</button></div>}
       {known.length > LOAD_MAX && CAT_ORDER.map((k) => { const l = known.filter((n) => !load.includes(n) && catOf(MOVES[n]).k === k); return l.length ? <div key={k}><div className="bt-lab" style={{ color: T.text, marginTop: 10 }}>{catInfo(k).n}</div><div className="ld-grid">{l.map(row)}</div></div> : null; })}
       {!bt && <BattleOptions game={game} />}
