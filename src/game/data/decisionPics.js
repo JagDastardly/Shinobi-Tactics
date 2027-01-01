@@ -616,6 +616,8 @@ seal:told|home|evening||me 370,n 630 <|table 500 404 70
 seal:host|home|night||me 350,n 620 < kneel knees|candle 760 372 36
 risk:beast|land market|night||me 300,man 660 <,man2 780 <|
 risk:gates|ward|day||me bed tired,medic 800 < worried board|
+gatelife|ward|day||me bed tired,p 624 by relieved|
+gatelife?alone|ward|day||me bed tired,medic 800 < worried board|
 risk:sage|land forest|day||me 470|
 fam:people|land village|day|arch 730 348 170|me 340,child2 590 <,child 690 <|
 fam:wealth|home|day||me 350,merchant 670 <|table 510 404 80

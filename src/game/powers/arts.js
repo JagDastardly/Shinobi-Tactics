@@ -41,8 +41,6 @@ export const EXTRA_ARTS = [
   { n: "Iron Fist Combination", t: 4, k: "tai", p: 78, c: 22, e: null, pool: "general" },
   { n: "Falling Heaven Kick", t: 4, k: "tai", p: 82, c: 26, e: "stun", pool: "general" },
   { n: "Whirlwind Heel Drop", t: 3, k: "tai", p: 60, c: 15, e: null, pool: "general" },
-  { n: "Front Lotus", t: 5, k: "tai", p: 104, c: 26, e: null, pool: "general" },
-  { n: "Morning Peacock", t: 5, k: "tai", p: 112, c: 30, e: "burn", pool: "general" },
   { n: "Pressure Point Strike", t: 4, k: "tai", p: 66, c: 20, e: "stun", pool: "general" },
   { n: "Interception Stance", t: 3, k: "buff", p: 0, c: 10, e: "def", pool: "general" },
   /* --- weapons and blades --- */

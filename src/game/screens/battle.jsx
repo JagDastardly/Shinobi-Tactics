@@ -1,7 +1,7 @@
 /* The battle screen */
 import React from "react";
 import { REACTIONS } from "../combat/effects.js";
-import { FS, SERIF, T, THEME } from "../core/theme.js";
+import { FS, SERIF, T, THEME, inkOf } from "../core/theme.js";
 import { NAMED } from "../data/shinobi.js";
 import { matchLine, partsOf, weakTo } from "../data/natures.js";
 import { CutIn } from "./cutIn.jsx";
@@ -174,7 +174,7 @@ export function battleScreen(game) {
             <span>{RANGE_LABEL[bt.p.range] || "Mid range"}</span><button type="button" className="bt-help" data-do="fighthelp" onClick={() => game.setModal("fighthelp")} style={{ color: T.soft, borderColor: T.line }}>How it works</button>
             {bt.field && <span className="bt-ground" tabIndex={0} data-hint={GROUND[bt.field.k].n + "|" + GROUND[bt.field.k].d + (bt.field.left > 20 ? "" : " It fades in " + bt.field.left + " turn" + (bt.field.left === 1 ? "" : "s") + ".")} style={{ color: THEME.light ? T.text : GROUND[bt.field.k].col, borderColor: GROUND[bt.field.k].col }}>{GROUND[bt.field.k].n}{bt.field.left > 20 ? "" : " · " + bt.field.left}</span>}
           </div>
-          <Fighter side="e" f={bt.e} name={bt.e.name} title={bt.e.title} col={T.blood} hpCol={T.blood} fx={{ shake: bt.shake, flash: bt.flash, crit: bt.crit, pop: bt.pop, word: bt.word }} cinema={bt.cinemaOn} mark={nineOf(bt.e) ? <BeastFace id={nineOf(bt.e)} size={52} /> : <Face look={lookOf(bt.e.look ? bt.e : { ...bt.e, team: "e", look: bt.e.key })} size={44} />} lv={eye.lv} onLook={() => game.look({ u: "boss" })} extra={(knowsNature(bt.p, bt.e, c, bt) && partsOf(bt.e.nature).length ? [[bt.e.nature.replace(" Release", "") + (weakTo(bt.e.nature).length ? ", weak to " + weakTo(bt.e.nature).join(" and ") : ""), natureFx(bt.e.nature), bt.e.nature + "|" + matchLine(bt.e.nature)]] : []).concat(eye.style ? [[eye.style.n, T.soft, eye.style.n + "|" + eye.style.d]] : [], eye.traits.map((t) => [t.n, T.blood, t.n + "|" + t.d]), bt.e.doujutsu && eye.lv >= 1 ? [["Sees through illusions", T.blood, "Dojutsu|Illusions do half as much, and seldom last."]] : [], eye.lv < 2 ? [["Hard to read", T.dim, "Hard to read|" + LEVELS[eye.lv] + " Intellect, a sensor's training and the right eyes all tell you more."]] : [])} />
+          <Fighter side="e" f={bt.e} name={bt.e.name} title={bt.e.title} col={T.blood} hpCol={T.blood} fx={{ shake: bt.shake, flash: bt.flash, crit: bt.crit, pop: bt.pop, word: bt.word }} cinema={bt.cinemaOn} mark={nineOf(bt.e) ? <BeastFace id={nineOf(bt.e)} size={52} /> : <Face look={lookOf(bt.e.look ? bt.e : { ...bt.e, team: "e", look: bt.e.key })} size={44} />} lv={eye.lv} onLook={() => game.look({ u: "boss" })} extra={(knowsNature(bt.p, bt.e, c, bt) && partsOf(bt.e.nature).length ? [[bt.e.nature.replace(" Release", "") + (weakTo(bt.e.nature).length ? ", weak to " + weakTo(bt.e.nature).join(" and ") : ""), inkOf(natureFx(bt.e.nature)), bt.e.nature + "|" + matchLine(bt.e.nature)]] : []).concat(eye.style ? [[eye.style.n, T.soft, eye.style.n + "|" + eye.style.d]] : [], eye.traits.map((t) => [t.n, T.blood, t.n + "|" + t.d]), bt.e.doujutsu && eye.lv >= 1 ? [["Sees through illusions", T.blood, "Dojutsu|Illusions do half as much, and seldom last."]] : [], eye.lv < 2 ? [["Hard to read", T.dim, "Hard to read|" + LEVELS[eye.lv] + " Intellect, a sensor's training and the right eyes all tell you more."]] : [])} />
           <Intent bt={bt} />
         </div>
 

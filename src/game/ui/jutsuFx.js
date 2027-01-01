@@ -112,7 +112,7 @@ function marks(C, x, y, s, p, roles) {
     else if (r === "sunder" || r === "crack") C.cut(zig(X - s * 0.12, Y - s * 0.16, X + s * 0.1, Y + s * 0.18, s * 0.03, 4, 4), "#fbf1dc", { a }); else if (r === "mark") { C.cut(crescent(x, y - s * 0.2, s * 0.6 * (1.2 - q * 0.3), s * 0.05, 0.8), "#d8504a", { a }); C.cut(crescent(x, y - s * 0.2, s * 0.6 * (1.2 - q * 0.3), s * 0.05, 3.9), "#d8504a", { a }); } });
 }
 /* how far some of them reach beyond the tiles that they cover, in pieces of s */
-const TALL = { kirin: 7.4, thunder: 7.4, fall: 8.4, rain: 7, bomb: 6.6, chibaku: 5.6, puppets: 6, lotus: 5.6, vortex: 5.4, giant: 5.4, dragon: 5 };
+const TALL = { frontlotus: 8.4, backlotus: 7.4, peacock: 5.2, airtiger: 6.4, elephant: 4.8, nightguy: 7.2, kirin: 7.4, thunder: 7.4, fall: 8.4, rain: 7, bomb: 6.6, chibaku: 5.6, puppets: 6, lotus: 5.6, vortex: 5.4, giant: 5.4, dragon: 5 };
 /* one moment. to: [[x, y, delay 0..1], …], from: [x, y]. still: somebody has asked for less motion, so only the result is
    shown. It is cut out on a sheet of its own first, so that the whole effect has one pale edge and one grain, like a person has */
 export function paint(g, sp, from, to, p, s, o) {

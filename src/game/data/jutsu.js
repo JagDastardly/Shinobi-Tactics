@@ -52,7 +52,8 @@ export const JUTSU = {
   Hydrification: [["Hydrification Jutsu", 3], ["Water Gun Jutsu", 3]],
   Shikotsumyaku: [["Dance of the Camellia", 3], ["Dance of the Larch", 4], ["Dance of the Seedling Fern", 5]],
   nin: [["Chakra Enhanced Barrage", 2], ["Rasengan", 4], ["Elemental Rasengan", 5]],
-  tai: [["Leaf Whirlwind", 1], ["Dancing Leaf Shadow", 2], ["Front Lotus", 3], ["Reverse Lotus", 4], ["Morning Peacock", 5]],
+  /* the techniques that need one of the Eight Gates are not here: they come with the Gate (data/gates.js) */
+  tai: [["Leaf Whirlwind", 1], ["Dancing Leaf Shadow", 2]],
   gen: [["Hell Viewing Illusion", 2], ["Sly Mind Affect", 3], ["Bringer of Darkness", 4], ["Infinite Embrace", 5]],
   med: [["Mystical Palm Jutsu", 2], ["Chakra Scalpel", 3], ["Poison Extraction", 3], ["Face of Youth", 3], ["Strength of a Hundred Seal", 5], ["Creation Rebirth", 5]],
   sen: [["Chakra Sensing", 1], ["Mind's Eye of the Kagura", 3], ["Barrier Detection Field", 4]],
@@ -99,6 +100,9 @@ export const MOVE_OVERRIDE = {
   "Version Two Transformation": { kind: "buff", eff: "sage", cost: 22 },
   "Almighty Push": { kind: "nin", pow: 70, cost: 30 },
   "Universal Pull": { kind: "nin", pow: 30, cost: 12, eff: "stun" },
+  "Front Lotus": { kind: "tai", tier: 3, pow: 57, cost: 25 }, "Reverse Lotus": { kind: "tai", tier: 4, pow: 72, cost: 32 }, "Morning Peacock": { kind: "tai", tier: 5, pow: 87, cost: 39 },
+  "Daytime Tiger": { kind: "tai", tier: 6, pow: 165, cost: 46, pierce: true, self: 26 },
+  "Evening Elephant": { kind: "tai", tier: 6, pow: 125, cost: 14 },
   "Night Guy": { kind: "tai", tier: 6, pow: 230, cost: 65, pierce: true, self: 55 },
   "Six Paths Sage Mode": { kind: "buff", tier: 6, eff: "sage", cost: 35 },
   "Tailed Beast Bomb Barrage": { kind: "nin", tier: 6, pow: 200, cost: 60, pierce: true },
@@ -120,7 +124,6 @@ export const MOVE_OVERRIDE = {
   "Tenseigan Chakra Mode": { kind: "buff", eff: "sage", cost: 28 },
   "Susanoo: Yasaka Beads": { kind: "nin", pow: 110, cost: 40 },
   "Six Paths: Tailed Beast Rasenshuriken": { kind: "nin", pow: 165, cost: 60 },
-  "Evening Elephant": { kind: "tai", pow: 80, cost: 25 },
 };
 
 
@@ -140,14 +143,14 @@ export const MOVES = {};
       MOVES[name] = { name, tier, kind: kindOf(pool), nature, pow: 12 + tier * 15, cost: 4 + tier * 7 };
     });
   });
-  const extras = ["Amaterasu", "Tsukuyomi", "Susanoo", "Perfect Susanoo", "Sage Mode", "Toad Sage Mode", "Snake Sage Mode", "Slug Sage Mode", "Six Paths Sage Mode", "Tailed Beast Bomb", "Tailed Beast Bomb Barrage", "Tailed Beast Mode", "Chakra Mode", "Chakra Arms", "Chakra Sharing", "Version One Cloak", "Version Two Transformation", "Almighty Push", "Universal Pull", "Chibaku Tensei", "Preta Path Absorption", "Outer Path: Rinne Rebirth", "Night Guy", "Evening Elephant", "Curse Mark: Second State", "Tenseigan Chakra Mode", "Truth-Seeking Orbs", "Baryon Mode", "Baryon Mode: Adamantine Fist", "Kurama Chakra Mode", "Lightning Release Chakra Mode", "Susanoo: Yasaka Beads", "Six Paths: Tailed Beast Rasenshuriken", "Blue Flame Cloak", "Fire Style: Cat Claw Blaze", "Sand Shield", "Wind Style: Drilling Air Bullet", "Magnet Style: Sand Binding Coffin", "Coral Palm", "Water Style: Shell Shockwave", "Lava Style: Molten Fist", "Lava Style: Scorching Torrent", "Boil Style: Steam Ram", "Boil Style: Pressure Burst", "Corrosive Slime Spray", "Acid Mist Barrier", "Scale Powder", "Wind Style: Wing Cutter", "Chakra Wings", "Ink Clone", "Lariat", "Tentacle Bind", "Nine-Tails Chakra Cloak", "Tailed Beast Rasengan", "Mini Tailed Beast Bomb", "Gate of Opening", "Gate of Healing", "Gate of Life", "Gate of Pain", "Gate of Limit", "Gate of View", "Gate of Wonder", "Gate of Death"];
+  const extras = ["Amaterasu", "Tsukuyomi", "Susanoo", "Perfect Susanoo", "Sage Mode", "Toad Sage Mode", "Snake Sage Mode", "Slug Sage Mode", "Six Paths Sage Mode", "Tailed Beast Bomb", "Tailed Beast Bomb Barrage", "Tailed Beast Mode", "Chakra Mode", "Chakra Arms", "Chakra Sharing", "Version One Cloak", "Version Two Transformation", "Almighty Push", "Universal Pull", "Chibaku Tensei", "Preta Path Absorption", "Outer Path: Rinne Rebirth", "Night Guy", "Evening Elephant", "Daytime Tiger", "Curse Mark: Second State", "Tenseigan Chakra Mode", "Truth-Seeking Orbs", "Baryon Mode", "Baryon Mode: Adamantine Fist", "Kurama Chakra Mode", "Lightning Release Chakra Mode", "Susanoo: Yasaka Beads", "Six Paths: Tailed Beast Rasenshuriken", "Blue Flame Cloak", "Fire Style: Cat Claw Blaze", "Sand Shield", "Wind Style: Drilling Air Bullet", "Magnet Style: Sand Binding Coffin", "Coral Palm", "Water Style: Shell Shockwave", "Lava Style: Molten Fist", "Lava Style: Scorching Torrent", "Boil Style: Steam Ram", "Boil Style: Pressure Burst", "Corrosive Slime Spray", "Acid Mist Barrier", "Scale Powder", "Wind Style: Wing Cutter", "Chakra Wings", "Ink Clone", "Lariat", "Tentacle Bind", "Nine-Tails Chakra Cloak", "Tailed Beast Rasengan", "Mini Tailed Beast Bomb", "Gate of Opening", "Gate of Healing", "Gate of Life", "Gate of Pain", "Gate of Limit", "Gate of View", "Gate of Wonder", "Gate of Death"];
   extras.forEach((n) => { if (!MOVES[n]) MOVES[n] = { name: n, tier: 4, kind: "nin", nature: null, pow: 62, cost: 26 }; });
   Object.entries(MOVE_OVERRIDE).forEach(([n, o]) => {
     const base = MOVES[n] || { name: n, tier: 4, nature: null, pow: 55, cost: 25, kind: "nin" };
     MOVES[n] = { ...base, ...o, name: n };
   });
   ["Gate of Opening", "Gate of Healing", "Gate of Life", "Gate of Pain", "Gate of Limit", "Gate of View", "Gate of Wonder", "Gate of Death"].forEach((g, i) => {
-    MOVES[g] = { name: g, tier: 3 + Math.floor(i / 3), kind: "buff", eff: "gate", nature: null, pow: 0, cost: 10 + i * 4 };
+    MOVES[g] = { name: g, tier: 3 + Math.floor(i / 3), kind: "buff", eff: "gate", nature: null, pow: 0, cost: 0, seals: 0 };
   });
   ["Lariat", "Coral Palm", "Gentle Fist", "Front Lotus", "Reverse Lotus", "Morning Peacock", "Dance of the Camellia"].forEach((n) => { if (MOVES[n]) MOVES[n].kind = "tai"; });
   /* One price for power, whoever wrote the technique down. A blow costs less chakra than a weaving: blades and
@@ -163,7 +166,7 @@ export const MOVES = {};
     const t = m.tier || 2;
     let seals = t <= 2 ? 0 : t === 3 ? 3 : t === 4 ? 4 : t === 5 ? 5 : 6;
     if (m.kind === "tai" || m.kind === "ken" || m.kind === "wep") seals = 0;
-    if (m.kind === "heal" || m.kind === "buff") seals = Math.min(seals, 2);
+    if (m.kind === "heal" || m.kind === "buff") seals = Math.min(seals, 2); if (m.eff === "gate") seals = 0; /* nobody needs their hands for a Gate */
     m.seals = seals;
   });
 })();

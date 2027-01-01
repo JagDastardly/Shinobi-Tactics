@@ -28,6 +28,10 @@ import { canRest } from "../ui/eyeArt.js";
 import { kgMoves } from "../clans/founding.js";
 import { holds } from "../systems/nindo.js";
 import { isMatch } from "../systems/toll.js";
+import { GATE } from "../data/gates.js";
+import { closeGates, duelWave, gateCut, gateOf, mayOpen, openGates } from "../combat/gates.js";
+import { openOn } from "../tactics/gates.js";
+import { gateMoves } from "../systems/gates.js";
 import { eyesNow, settleFates, willFall } from "../systems/fallNow.js";
 import { PERFECTS, filled, practice, quality, remembers, stepLine, stepOf } from "../core/seals.js";
 
@@ -111,12 +115,15 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   if (showIntro) setTimeout(() => setBt((prev) => (prev && prev.showIntro ? { ...prev, showIntro: false } : prev)), 2700);
 }
 
-export function enterForm(game, key) {
+/* n: which of the Eight Gates. key "shut" closes them. id: which of your people on the field, if it is not you */
+export function enterForm(game, key, n, id) {
   const { enterForm, setBt, c } = game;
   setBt((b0) => {
     if (!b0) return b0;
-    const b = b0.mode === "grid" ? Grid.openGrid(b0) : clone(b0); const p = b.p; const lg = b.log;
-    const fm = FORMS[key]; if (!fm) return b0; if (fm.last && isMatch(b.ctx)) { lg.push({ t: "Nobody opens the eighth Gate in a fight that both sides want to walk away from.", k: "n" }); return b; }
+    const b = b0.mode === "grid" ? Grid.openGrid(b0) : clone(b0); const p = (id && b.units && b.units.find((q) => q.id === id)) || b.p; const lg = b.log;
+    if (key === "shut") { if (closeGates(b, p, "own") && b.mode === "grid") Grid.float(b, p, "GATES SHUT", "word"); return b; }
+    if (key === "gates") { const no = mayOpen(b, p, n, isMatch(b.ctx)); if (no) { lg.push({ t: (p === b.p ? "You" : p.name) + " cannot open the " + ((GATE[n] || {}).word || "next") + " Gate: " + no + ".", k: "n" }); return b; } if (b.mode === "grid") { openOn(b, p, n); Grid.judge(b); } else { const r = openGates(b, p, n); duelWave(b, p, r.wave); gateCut(b, p, n); } return b; }
+    const fm = FORMS[key]; if (!fm) return b0;
     if (p.form === key) { lg.push({ t: "You are already holding it.", k: "n" }); return b; }
     if (p.weak > 0) { lg.push({ t: "You are still shaking from the last one. Not yet.", k: "b" }); return b; }
     if ((fm.enter || 0) > p.ck) { lg.push({ t: fm.n + " needs " + fm.enter + " chakra to open and you have " + p.ck + ".", k: "b" }); return b; }
@@ -127,8 +134,6 @@ export function enterForm(game, key) {
       return b;
     }
     p.form = key; p.formLeft = fm.turns; { const y = (fm.exhaust || {}).lifespan; if (y) b.tolls = { ...(b.tolls || {}), [fm.n]: ((b.tolls || {})[fm.n] || 0) + y }; }
-    /* the eighth Gate: everything comes back at once, and hardly anybody lives through it (systems/toll.js) */
-    if (fm.last) { p.hp = p.max; p.ck = p.ckMax; p.poise = 0; p.weak = 0; ["stun", "pin", "held", "bleed", "bleedN", "poison", "burn", "blind", "fear", "seal"].forEach((k) => { if (p.fx[k]) p.fx[k] = 0; }); b.fatalUse = key; lg.push({ t: fm.line, k: "e" }); return b; }
     lg.push({ t: fm.line + " " + fm.n + ": " + fm.turns + " turns, " + (fm.upkeep ? fm.upkeep + " chakra a turn" : "no chakra cost") + (fm.hpTick ? " and " + fm.hpTick + " HP a turn" : "") + ".", k: "e" });
     return b;
   });
@@ -139,6 +144,7 @@ export function playerMoves(game) {
   const { c, sealsNeeded } = game;
   const list = [STRIKE];
   movesOf(c).filter((m) => !m.op || (game.bt && game.bt.mode === "grid")).forEach((m) => { m.full = m.seals || 0; m.seals = sealsNeeded(m); list.push(m); });
+  /* what an open Gate brings with it */ { const n = game.bt ? gateOf(game.bt.p) : 0; if (n) gateMoves(c, n).forEach((m) => { m.full = m.seals = 0; if (!list.some((q) => q.name === m.name)) list.push(m); }); }
   if (c.eye) list.push({ name: c.eye.t + " (focus)", kind: "buff", eff: "acc", cost: 8, pow: 0, seals: 0 });
   [].concat(ask("keepMoves", c, game.bt) || [], ask("oathMoves", c) || []).forEach((m) => list.push(m)); /* what the clan keeps */
   if (c.curse) list.push({ name: "Curse Mark", kind: "buff", eff: "atk", cost: 14, pow: 0, seals: 0 });

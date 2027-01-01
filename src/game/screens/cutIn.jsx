@@ -17,11 +17,12 @@ import { heartOf } from "../systems/feelings.js";
 import { likeOf } from "../core/where.js";
 import { Figure } from "../ui/look.jsx";
 import { natureFx } from "../battle/engine.jsx";
+import { GateCut, gateTime } from "./gateCut.jsx";
 
 export function CutIn({ game }) {
-  const { bt, setBt, c } = game, x = bt && !bt.over && !bt.showIntro ? bt.cut : null, key = x ? x.side + x.st : "", go = () => setBt((b) => (b && b.cut ? { ...b, cut: null } : b));
-  useEffect(() => { if (!x) return undefined; const t = setTimeout(go, pics.get() === "all" ? 7600 : 4200); return () => clearTimeout(t); }, [key]);
-  if (!x) return null; const me = x.side === "p", e = bt.e, by = me ? null : ask("bynameOf", c, e.name), look = me ? lookOfLife(c, true) : lookOf(e.look ? e : { ...e, team: "e", look: e.key }), col = me ? T.gold : natureFx(e.nature) || T.bad, who = me ? c.name : e.name;
+  const { bt, setBt, c } = game, x = bt && !bt.over && !bt.showIntro ? bt.cut : null, key = x ? x.side + x.st + (x.gate || "") + (x.who || "") : "", go = () => setBt((b) => (b && b.cut ? { ...b, cut: null } : b));
+  useEffect(() => { if (!x) return undefined; const t = setTimeout(go, x.gate ? (pics.get() === "all" ? gateTime(c, x) * 1000 : 2600) : pics.get() === "all" ? 7600 : 4200); return () => clearTimeout(t); }, [key]);
+  if (!x) return null; if (x.gate) return <GateCut game={game} x={x} go={go} />; const me = x.side === "p", e = bt.e, by = me ? null : ask("bynameOf", c, e.name), look = me ? lookOfLife(c, true) : lookOf(e.look ? e : { ...e, team: "e", look: e.key }), col = me ? T.gold : natureFx(e.nature) || T.bad, who = me ? c.name : e.name;
   /* nobody smiles by accident in a moment like this */ const M = mindOf(heartOf(c, me ? null : { name: e.name, temper: e.temper, rogue: true, lvl: e.lvl }, 0.5), x.st > 2 ? "angry" : me ? "brave" : "cold");
   /* the first time it is what their clan can do, and the second time what they have found on the road. You: what has woken up in you */
   const film = pics.get() === "all" && (me || big(e.lvl)) ? () => { const p = { name: e.name, clan: e.clan, kg: e.kg, nature: e.nature, temper: e.temper, rogue: true, lvl: e.lvl }, own = x.k || (me ? (c.spike || {}).k : spikeOf(c, { ...p, id: e.id })), first = signOn(c, me ? null : p, null, "fight"), S = me || x.st > 2 || first.sign === "Civilian-born" ? signOn(c, me ? null : p, own, "fight") : first; return { cut: "sign", short: 1, mode: "hold", like: likeOf(c, (bt.ctx || {}).vid || c.village), time: x.st > 2 ? "night" : "evening", ...S, ...mindOf(heartOf(c, me ? null : p, 0.5), ["friend", "kin", "pupil", "sensei"].includes((e.stages || {}).tie) ? (x.st > 2 ? "grief" : "sad") : x.st > 2 ? "angry" : me ? "brave" : null), seed: (c.year || 0) + x.st, tune: { sign: S.sign, who1: me ? c.name : e.name }, wear: me ? wearing(c) : undefined, host: me && c.beast ? c.beast.id : undefined, who: [{ L: look }], foes: [me ? lookOf(e.look ? e : { ...e, team: "e", look: e.key }) : lookOfLife(c, true)], hearts: [me ? { ...heartOf(c, p, 0.5), fear: fearIn(c, p) } : { ...heartOf(c, null, 0.5), fear: fearIn(c, null, null, p) }] }; } : null;

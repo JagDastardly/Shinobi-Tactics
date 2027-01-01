@@ -121,6 +121,7 @@ falkor:*|light|2|power
 teach:*|warm|2|teaching
 beast:*|tense|3|power
 seal:*|tense|2|power
+gatelife|dark|3|self
 risk:*|dark|3|power
 fam:*|tense|2|family
 talk*|warm|1|friends

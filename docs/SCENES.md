@@ -100,6 +100,9 @@ Where the parts are, and what to add for something new:
 | `data/hunterArms.js`, `ui/hunterReady.js` | what the hunter-nin of each village have in their hands, and the two last pictures of their scene | one entry in `AURA_OF` |
 | `ui/opener.js` | what somebody does who does not wait: the Great Fireball, and a genjutsu that tears | one function in `OPENERS`, and one line in `OPENS` (`data/hunterArms.js`) |
 | `ui/hands.js`, `ui/handSigns.js` | hands from close by, and hand seals | one entry in `SEALS` |
+| `ui/gateLook.js`, `ui/gateShots.js` | one of the Eight Gates opens: what it does to a body (skin, eyes, hair, and the light around it), and the short film for it. Both follow from the number of the Gate | the colors are in `GLOW`, everything else in a row of `data/gates.js` |
+| `ui/lastShots.js`, `ui/lastWho.js` | the eighth Gate and the Reaper Death Seal: a film when it begins, and another one when it is over. They are put together from parts (`planLast`): who you think of, your face, the place afterward, the morning with the people who have come, the enemy who stays for a while, or somebody who comes out of the dust | one function in `PARTS`, and a place for it in `planLast` |
+| `ui/acts.js`, `ui/actsOwn.js`, `ui/actsGates.js` | how a technique happens on the field. In some of them people are in the air, and then their place on the ground is empty (`AWAY`) | one function in `ACTS`, and one line in `ui/actList.js` |
 | `data/nerve.js`, `systems/nerve.js` | how hard somebody takes it when it becomes dangerous, and the face for it | one entry in `NERVE_FACES` |
 | `data/clanGifts.js` | what is always on in a fight for a clan | one entry, then `npm run balance gifts` |
 | `data/bynames.js` | what a missing-nin has done, and what people call them for it | one entry in `DEEDS`, `OF_CLAN` or `OF_SPIKE` |
@@ -110,6 +113,7 @@ How they are told:
 
 - One beat in which nothing happens comes before the strike. Without it the strike is only loud.
 - We see the others: before, how they look at it, and after, what it did to them. Nobody dies in the picture.
+- When somebody has died, the picture shows what is left: a headband on a post, and the people who came because of it. There is no body, and nobody is hurt in it.
 - What it is comes from the clan, and how it feels comes from the reason. The same fire is angry, or keeps somebody safe.
 - No scene, pose, pattern or line from the series is copied. The clans are recognized by what they can do.
 - Under `prefers-reduced-motion`, and when pictures stand still, one good moment of it is shown.

@@ -10,6 +10,8 @@ import "../core/helpers.js";
 import { calcDmg } from "./core.js";
 import { edge } from "../data/natures.js";
 import { breakFree, groundMult, hit, multHere, say, settle } from "./rules.js";
+import { gateNo } from "../data/gates.js";
+import { duelWave, gateCut, gateOf, gatesOfFoe, openGates } from "./gates.js";
 
 const attack = (m) => ["tai", "nin", "gen"].includes(m.kind);
 const pickW = (list) => { const t = list.reduce((a, x) => a + x[1], 0); let r = Math.random() * t; for (const x of list) { r -= x[1]; if (r <= 0) return x[0]; } return list[list.length - 1][0]; };
@@ -34,7 +36,7 @@ export function plan(b) {
     if (r.includes("first") && p.poise <= 0) w *= 1.6;
     if (m.kind === "gen" && (p.doujutsu || p.fx.held >= 3)) w *= seesThrough(p, e, m) ? 0.12 : 0.3;
     if (m.kind === "guard") w *= hpE < 0.4 ? 1.6 : b.turn === 1 ? 0.4 : 0.8;
-    if (m.kind === "buff") w *= e.fx.atk > 0 ? 0.05 : b.turn < 3 ? 1.3 : 0.7;
+    if (m.kind === "buff") w *= e.fx.atk > 0 || (gateNo(m.name) && (gateOf(e) || e.weak > 0)) ? 0.05 : b.turn < 3 ? 1.3 : 0.7;
     if (m.kind === "evade") w *= e.fx.evade > 0 || e.fx.pin > 0 ? 0 : 1;
     if (m.kind === "heal") w *= hpE < 0.5 ? 2 : 0.05;
     if (m.kind === "tai" && e.traits.includes("berserk")) w *= 1.2;
@@ -87,6 +89,8 @@ export function act(b) {
   if (i.act === "release") { if (!e.weaving) { say(b, e.name + " has lost the technique that they were forming.", "g"); return; } e.weaving = null; go(m, { woven: true }); return; }
   if (i.act === "weave") { e.weaving = { move: m }; say(b, e.name + " begins " + m.name + ", which takes a long row of seals. You have one turn to stop it.", "b"); return; }
   if (i.act === "guard") { e.guard = true; e.fx.def = Math.max(e.fx.def, 1); settle(e, 14); say(b, e.name + " uses " + m.name + ", and is on guard now.", "n"); return; }
+  /* whoever can open Gates begins with the first three, and keeps the others for when it gets serious (combat/traits.js) */
+  if (i.act === "buff" && gateNo(m.name) && !gateOf(e)) { const n = Math.min(3, gatesOfFoe(e)), r = openGates(b, e, n); duelWave(b, e, (r || {}).wave); gateCut(b, e, n); return; }
   if (i.act === "buff") { e.fx.atk = 3; settle(e, 10); say(b, e.name + " uses " + m.name + ", and hits harder for some turns.", "b"); return; }
   if (i.act === "evade") { e.fx.evade = 2; e.evadeUses = (e.evadeUses || 0) + 1; say(b, e.name + " is hard to see now. Your attacks miss more often.", "n"); return; }
   if (i.act === "heal" || i.act === "mend") { e.mends = (e.mends || 0) + 1; const h = Math.round(e.max * 0.13); e.hp = Math.min(e.max, e.hp + h); e.fx.bleed = e.fx.bleedN = 0; e.fx.poison = 0; say(b, e.name + " heals the wound. +" + h + " HP.", "b"); return; }

@@ -3,6 +3,8 @@
 import { AGES } from "../data/ages.js";
 import { about, yearsOf } from "../core/youth.js";
 import { FORMS } from "../battle/forms.js";
+import { GATE } from "../data/gates.js";
+import { gateAtk, gateOf, strain } from "./gates.js";
 import { PLANS } from "../tactics/plans.js";
 import { STYLES, TRAITS } from "../data/fighters.js";
 import { grade } from "../core/grades.js";
@@ -21,7 +23,8 @@ const FX = {
 const turns = (n) => (n === 1 ? "1 turn" : n + " turns");
 export function statusOf(u) {
   const x = u.fx || {}, o = []; const add = (k, n, d, good, left) => o.push({ k, n, d, good: !!good, left: left || "" });
-  if (u.form) add("form", (FORMS[u.form] || {}).n || u.form, (FORMS[u.form] || {}).d || "", 1, u.formLeft ? turns(u.formLeft) : "");
+  const gn = gateOf(u); if (gn) add("form", GATE[gn].word.replace(/^./, (q) => q.toUpperCase()) + " Gate open", "Hands and feet hit " + (u.side === "e" ? "much harder" : Math.round((gateAtk(u, gn) - 1) * 100) + "% harder") + ". " + (GATE[gn].last ? "Nothing can bring them down until it is over." : "It costs " + strain(u, gn) + " HP every turn."), 1, GATE[gn].last ? turns(u.formLeft) : "");
+  else if (u.form) add("form", (FORMS[u.form] || {}).n || u.form, (FORMS[u.form] || {}).d || "", 1, u.formLeft ? turns(u.formLeft) : "");
   if (u.weaving) add("weave", "Forming " + u.weaving.move.name, "It lands on their next turn, unless something stops it.", 1);
   if (u.guard) add("guard", "Guarding", "Takes less than half from anything that is not an illusion. Some techniques break it.", 1);
   if (u.shield > 0) add("shield", "Shield " + u.shield, "Soaks up the next " + u.shield + " damage.", 1);

@@ -43,7 +43,10 @@ The game has a new look, every technique does something of its own, whoever leav
 - **Techniques do what their names say.** Mist hides you, a Water Prison holds somebody, fire blows up ash, and lightning runs through water.
 - **Techniques take new forms.** While you master one, you choose a form for it twice. The dragon in the picture is a form of the Fireball.
 - **Hidden Techniques have a story,** with a teacher, a price, and a day when you need them.
+- **The Eight Gates open one after another,** in the middle of a fight. Every Gate changes how you look and how you move, and brings techniques of its own. The eighth can be opened once in a life.
 - **When a companion goes down,** you see at that moment whether they survive. An Uchiha can awaken the Sharingan because of it.
+
+![Four people open one of the Eight Gates: the third and the sixth with a green light around them, the seventh with a blue one, and the eighth with a red one](docs/screens/gates-24.jpg)
 
 ### The people around you
 
@@ -58,7 +61,7 @@ The game has a new look, every technique does something of its own, whoever leav
 
 ![Four scenes: a memory of a day with a teacher, a Sharingan that opens behind an enemy, the Great Fireball, and a shark made of water](docs/screens/scenes-24.jpg)
 
-- **About 180 animated cutscenes.** Every clan and every rare power has scenes of its own, and people's faces show what they feel.
+- **About 190 animated cutscenes.** Every clan and every rare power has scenes of its own, and people's faces show what they feel.
 - **A film about your village** begins a new game: the country, how the village began, a day in it, and the night you are born. You can skip it.
 - **Music in the largest moments,** written for this game and played with recorded instruments.
 

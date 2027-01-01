@@ -13,8 +13,10 @@ import { ROLES, rolesOf } from "../data/skillRoles.js";
 import { FORMS, lasting } from "../battle/forms.js";
 import { isMatch } from "../systems/toll.js";
 import { FormBtn, deadly, tollOf } from "../ui/lastGate.jsx";
+import { GateLadder } from "../ui/gateLadder.jsx";
+import { gateOf } from "../combat/gates.js";
 import { CAT_ORDER, catInfo, catOf } from "../battle/skills.js";
-import { restsNow } from "../data/rests.js";
+import { restsNow, shutNow } from "../data/rests.js";
 import { FOCUS, isBig, kaiChance, rulesOf } from "../combat/fight.js";
 import { readLevel } from "../combat/foe.js";
 import { LEVELS, known, knowsNature, statusOf } from "../combat/insight.js";
@@ -98,8 +100,8 @@ export function Tactics({ game }) {
     const l = playerMoves().filter((m) => m.kind !== "range").map((m) => (m.kind === "buff" && m.eff === "evade" ? { ...m, base: m.cost, cost: evadeCost(u, m.cost || 0) } : m)); l.splice(1, 0, THROW); return l;
   }, [bt, c]);
   const why = (m) => {
-    if (bt.acted) return "you have acted"; if ((m.cost || 0) > u.ck) return "low chakra"; if (!u.hero) return restsNow(u, m) ? u.cool[m.name] + " turn" + (u.cool[m.name] === 1 ? "" : "s") : null;
-    if (m.cornered && u.hp > u.max / 2) return "only when hurt"; const r = rulesOf(m); const no = blocked(bt, u, m); if (no) return no.toLowerCase(); const kd = ["ken", "wep"].includes(m.kind) ? "tai" : m.kind; if (bt.rules && (bt.rules.ban || []).includes(kd)) return "not in this trial"; if (!r) return null;
+    if (bt.acted) return "you have acted"; if ((m.cost || 0) > u.ck) return "low chakra"; if (!u.hero) return shutNow(u, m) ? "needs a Gate" : restsNow(u, m) ? u.cool[m.name] + " turn" + (u.cool[m.name] === 1 ? "" : "s") : null;
+    if (m.gate && gateOf(u) < m.gate) return "needs a Gate"; if (m.cornered && u.hp > u.max / 2) return "only when hurt"; const r = rulesOf(m); const no = blocked(bt, u, m); if (no) return no.toLowerCase(); const kd = ["ken", "wep"].includes(m.kind) ? "tai" : m.kind; if (bt.rules && (bt.rules.ban || []).includes(kd)) return "not in this trial"; if (!r) return null;
     if (r.once && (u.used[m.name] || 0) >= r.once + (m.more || 0)) return "spent"; if (r.cd && u.cool[m.name] > 0) return u.cool[m.name] + " turn" + (u.cool[m.name] === 1 ? "" : "s"); if (r.needsForm && !r.needsForm.includes(u.form)) return "needs form"; return null;
   };
 
@@ -191,7 +193,7 @@ export function Tactics({ game }) {
   const skillBtn = (m) => { const no = why(m), a = aimOf(m, u), col = m.nature ? NC[m.nature] || T.gold : null; const D = deedOf(m), words = [isBig(m) ? "takes time" : null].concat(shortOf(D).slice(0, 3), m.kind === "gen" ? ["illusion"] : [], (m.quiet ? [] : m.roles || rolesOf(m)).slice(0, D ? 1 : 3).map((r) => ROLES[r].t)).filter(Boolean); const sn = u.hero && seenOf({ recent: u.recent || [] }, m); return (
     <div key={m.name} className="bt-skill" data-skill={MOVES[m.base || m.name] ? m.base || m.name : undefined} data-move={MOVES[m.base || m.name] ? JSON.stringify(m) : undefined} data-hint={MOVES[m.base || m.name] ? undefined : m.name + "|" + (m.thrown ? "Thrown steel. Little damage, and it reaches." : m.aid ? "Patch somebody up, or get them back on their feet." : "Whatever is in your hands. No chakra.")}><button className={"bt-skill-b" + (no ? " is-off" : "")} aria-disabled={!!no} aria-pressed={!!(pick && pick.m && pick.m.name === m.name)} onClick={() => { if (!no) choose({ m }); }} style={{ background: pick && pick.m && pick.m.name === m.name ? accent + "30" : T.panel, color: no ? T.dim : T.text, border: "1px solid " + (pick && pick.m && pick.m.name === m.name ? accent : no ? T.line : col ? col + "77" : T.line), borderLeft: "3px solid " + (no ? T.line : col || accent) }}>
       <span className="bt-skill-n">{m.name}</span><span className="bt-skill-s" style={{ color: T.soft }}>{m.cost ? m.cost + " chakra · " : ""}{shapeText(a).replace(/\.$/, "").toLowerCase()}{no ? <b style={{ color: T.bad }}> · {no}</b> : sn ? <b style={{ color: T.bad }}> · seen</b> : null}{!no && u.hero && tollOf(m) ? <b data-toll style={{ color: T.bad }}> · wears you down</b> : null}{no ? null : <Versus m={m} e={(() => { const q = seen && seen.team === "e" ? seen : bt.e; return knowsNature(bt.p, q, c, bt) ? q : null; })()} />}</span>{words.length > 0 && <span className="bt-skill-t" style={{ color: THEME.light ? T.gold : col || T.gold }}>{words.join(" · ")}</span>}</button></div>); };
-  const forms = u && u.hero ? Object.keys(FORMS).filter((k) => { try { return FORMS[k].needs(c); } catch (e) { return false; } }) : []; const items = Object.entries(c.items || {}).filter(([, n]) => n > 0);
+  const forms = u && u.hero ? Object.keys(FORMS).filter((k) => { try { return !FORMS[k].ladder && FORMS[k].needs(c); } catch (e) { return false; } }) : []; const items = Object.entries(c.items || {}).filter(([, n]) => n > 0);
   const cats = CAT_ORDER.map((k) => ({ ...catInfo(k), list: list.filter((m) => catOf(m).k === k) })).filter((q) => q.list.length); const cur = tab && cats.find((q) => q.k === tab);
   const tile = hover && at(bt, hover.x, hover.y); const face = (d) => (d - rot + 8) % 4;
 
@@ -232,9 +234,10 @@ export function Tactics({ game }) {
         {u.carry && btn("drop", "Put them down", "costs nothing", () => plain("drop"), false, "Put them down|On the nearest free tile.")}
         {canBind(bt, u).slice(0, 2).map((q) => btn("bind-" + q.id, "Tie up " + firstName(q.name), bindOdds(u, q) + "%", () => plain("bind", q.id), bt.acted, "Tie them up|Out of the fight, and alive. Bounties and missions pay more for that. It is easier when they are badly hurt, or their composure is broken.", T.good))}
       </div>
-      <div className="tc-tabs" role="tablist">{[["", "Best"]].concat(cats.map((q) => [q.k, q.n]), forms.length ? [["form", "Transform"]] : [], items.length && !(bt.rules && (bt.rules.ban || []).includes("item")) ? [["item", "Items"]] : []).map(([k, n]) => <button key={k} role="tab" data-tab={k || "best"} aria-selected={(tab || "") === k} onClick={() => setTab(k || null)} style={{ color: (tab || "") === k ? T.text : T.soft, background: (tab || "") === k ? accent + "2e" : "transparent", border: "1px solid " + ((tab || "") === k ? accent : T.line) }}>{n}</button>)}</div>
+      <div className="tc-tabs" role="tablist">{[["", "Best"]].concat(cats.map((q) => [q.k, q.n]), u.gates ? [["gates", "Gates"]] : [], forms.length ? [["form", "Transform"]] : [], items.length && !(bt.rules && (bt.rules.ban || []).includes("item")) ? [["item", "Items"]] : []).map(([k, n]) => <button key={k} role="tab" data-tab={k || "best"} aria-selected={(tab || "") === k} onClick={() => setTab(k || null)} style={{ color: (tab || "") === k ? T.text : T.soft, background: (tab || "") === k ? accent + "2e" : "transparent", border: "1px solid " + ((tab || "") === k ? accent : T.line) }}>{n}</button>)}</div>
       <div className="bt-grid">
-        {tab === "form" ? forms.map((k) => { const f = FORMS[k], on = u.form === k, no = f.last && isMatch(bt.ctx) ? "not in a match" : f.last && bt.fatalUse ? "it has been opened" : null, off = !on && (!!no || (!f.last && u.weak > 0) || (f.enter || 0) > u.ck); return <div key={k} className="bt-skill" data-form={k}><FormBtn k={k} f={f} on={on} off={off} left={u.formLeft} note={no} go={() => enterForm(k)} /></div>; })
+        {tab === "gates" && u.gates ? <GateLadder f={u} match={isMatch(bt.ctx)} open={(n) => { setPick(null); enterForm("gates", n, u.id); }} shut={() => { setPick(null); enterForm("shut", 0, u.id); }} />
+          : tab === "form" ? forms.map((k) => { const f = FORMS[k], on = u.form === k, no = gateOf(u) ? "not with a Gate open" : null, off = !on && (!!no || u.weak > 0 || (f.enter || 0) > u.ck); return <div key={k} className="bt-skill" data-form={k}><FormBtn k={k} f={f} on={on} off={off} left={u.formLeft} note={no} go={() => enterForm(k)} /></div>; })
           : tab === "item" ? items.map(([id, n]) => { const it = ITEM_DEF[id]; if (!it) return null; const off = bt.acted; return <div key={id} className="bt-skill" data-hint={it.n + "|" + it.d}><button className={"bt-skill-b" + (off ? " is-off" : "")} data-item={id} aria-disabled={off} onClick={() => { if (!off) choose({ item: id }); }} style={{ background: T.panel, border: "1px solid " + T.gold + "66", color: off ? T.dim : T.text }}><span className="bt-skill-n">{it.n} ×{n}</span><span className="bt-skill-s" style={{ color: T.soft }}>{it.d}</span></button></div>; })
             : (cur ? cur.list : list.filter((m) => !why(m) && !lasting(m)).sort((p, q) => (q.pow || 30) - (p.pow || 30)).slice(0, 5).concat(list.filter((m) => m === THROW || m.name === "Strike")).filter((m, i, a) => a.findIndex((q) => q.name === m.name) === i)).map(skillBtn)}
         {!cur && !tab && bt.acted && <p className="tc-note" style={{ color: T.soft }}>You have acted.{bt.moved ? "" : " You can still move."} Then choose which way to face, and end the turn.</p>}

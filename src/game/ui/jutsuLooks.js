@@ -175,6 +175,8 @@ Pressure Point Strike|chakra|needles|#8fd8ff
 Front Lotus|thread|lotus|#f4ead8
 Reverse Lotus|thread|lotus|#6ea84f
 Morning Peacock|fire|hawk
+Daytime Tiger|wind|tiger|#8fc4ff
+Evening Elephant|explosion|-|#e0483a
 Night Guy|beast|dragon|#c8102e
 Evening Elephant|explosion|boar|#8fb0c0
 Gentle Fist|chakra|hand|#cfe4ff

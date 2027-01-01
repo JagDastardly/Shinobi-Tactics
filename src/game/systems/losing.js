@@ -6,6 +6,7 @@ import { gainYears, loseYears, lostTo } from "../core/years.js";
 import { MOVES } from "../data/jutsu.js";
 import { BEASTS, BEAST_STAGES } from "../data/villages.js";
 import { newsItem } from "../data/shinobi.js";
+import { GATE } from "../data/gates.js";
 import { fit } from "../core/know.js";
 import { chron } from "../world/chronicle.js";
 import { needWork, trails } from "./paths.js";
@@ -18,7 +19,7 @@ const forget = (c, names) => { c.jutsu = (c.jutsu || []).filter((n) => !names.in
 export const LOSE = {
   beast: (c, L) => { const b = BEASTS.find((x) => x.id === c.beast.id) || {}; forget(c, BEAST_STAGES.flatMap((s) => s.j).concat(b.j || [])); c.once = { ...(c.once || {}), beast: { id: b.id, rel: c.beast.rel, y: c.year } }; c.beast = null; c.beastsSealed = (c.beastsSealed || []).filter((n) => n !== b.name); if (c.world && c.world.hosts) c.world.hosts[b.id] = { name: null, alive: false, loose: true, village: b.v }; if (c.world) c.world.loose = [...new Set((c.world.loose || []).concat([b.id]))]; c.health = Math.max(5, c.health - 40); back(c, "beast", 0.55); P(L, "They needed a whole day and a night to pull " + b.name + " out of you. You survived it, which hardly anybody does. The beast is free again, and it has not forgotten you.", "b"); newsItem(c, "A host has been found alive without the beast. The medics have written to three universities about it.", "THE BEASTS", true); },
   curse: (c, L) => { c.curse = 0; c.unmarked = 1; forget(c, ["Curse Mark: Second State"]); c.stats.nin = cl(st(c, "nin") - 5); c.health = cl(c.health + 18); c.standing = cl((c.standing || 0) + 5); P(L, "The curse marks have been washed off, one after the other. You no longer have the mark, or what it gave you.", "e"); },
-  gates: (c, L) => { const n = c.gates; c.gates = Math.max(3, n - 1); forget(c, n >= 7 ? ["Gate of Wonder"] : n >= 6 ? ["Gate of View"] : n >= 5 ? ["Gate of Limit"] : ["Gate of Pain"]); back(c, n > 4 ? "gates7" : "gates", 0.8); P(L, "You cannot open the highest Gate anymore. The ones below it still work, and your arm has healed.", "n"); },
+  gates: (c, L) => { const n = c.gates; c.gates = Math.max(3, n - 1); /* and what needs that Gate goes with it */ forget(c, (GATE[n] || {}).arts || []); forget(c, n >= 7 ? ["Gate of Wonder"] : n >= 6 ? ["Gate of View"] : n >= 5 ? ["Gate of Limit"] : ["Gate of Pain"]); back(c, n > 4 ? "gates7" : "gates", 0.8); P(L, "You cannot open the highest Gate anymore. The ones below it still work, and your arm has healed.", "n"); },
   sage: (c, L) => { forget(c, [c.sageType || "Sage Mode"]); c.sage = false; back(c, "sage", 0.7); P(L, "You tried to gather nature chakra, and nothing happened. The animals have ended the contract with you.", "b"); },
   blood: (c, L) => { c.once = { ...(c.once || {}), kg: c.kg }; const kg = c.kg; c.kg = null; c.natures = (c.natures || []).filter((n) => n !== kg); c.jutsu = (c.jutsu || []).filter((n) => fit(c, n) > 0 || !(MOVES[n] || {}).nature || MOVES[n].nature !== kg); const t = trails(c); t.leads.blood = { y: c.year, kg, known: 1 }; t.w.blood = needWork("blood") * 0.6; delete t.gone.blood; P(L, "Somebody attacked you and took your blood while you were unconscious. Your " + kg + " does not work anymore. It is being kept in a laboratory, and you know where that is.", "b"); },
 };

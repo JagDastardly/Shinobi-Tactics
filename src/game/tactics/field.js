@@ -5,6 +5,7 @@ import { TERRAIN, alive, at, dist, free, near, stand } from "./board.js";
 import { cl, roll } from "../core/helpers.js";
 import { aimAt } from "../data/aims.js";
 import { firstName } from "../core/text.js";
+import { gateMove } from "../combat/gates.js";
 
 const note = (b, t, k) => b.log.push({ t, k: k || "n" });
 const pop = (b, u, text) => { b.seq += 1; b.fx.push({ n: b.seq, id: u.id, x: u.x, y: u.y, text, kind: "word" }); };
@@ -38,7 +39,7 @@ export function wade(b, u) {
 /* ---------- carrying ---------- */
 const beasty = (u) => ["beast", "puppet", "clone"].includes(u.kind) || u.look === "beast" || u.look === "beastRaw" || u.look === "puppet" || u.ghost;
 export const canLift = (b, u) => (beasty(u) || u.carry || u.kind === "civil" ? [] : b.units.filter((d) => d.team === u.team && d.down && !d.gone && !d.held && dist(u, d) === 1));
-export const moveOf = (b, u) => Math.max(2, u.move - (u.carry || u.load ? 1 : 0));
+export const moveOf = (b, u) => Math.max(2, u.move + gateMove(u) - (u.carry || u.load ? 1 : 0));
 export function lift(b, u, d) { u.carry = d.id; d.held = u.id; d.x = u.x; d.y = u.y; b.acted = true; pop(b, u, "I HAVE YOU"); note(b, (u.hero ? "You get " : u.name + " gets ") + who(d) + " across " + (u.hero ? "your" : "their") + " shoulders." + (d.hero ? " You are not going to die here yet." : ""), "g"); }
 export function setDown(b, u) {
   const d = b.units.find((q) => q.id === u.carry); u.carry = null; if (!d) return; const c = near(b, u.x, u.y, 4, (x, y) => free(b, x, y)).sort((p, q) => (dist(u, { x: p[0], y: p[1] }) - dist(u, { x: q[0], y: q[1] })))[0]; d.held = null; if (c) { d.x = c[0]; d.y = c[1]; }

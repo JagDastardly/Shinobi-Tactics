@@ -10,7 +10,7 @@ import { AH, lvlOf } from "../world/calendar.js";
 import "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { LEGENDS, canPursue } from "../data/lore.js";
-import { EIGHTH } from "../data/gates.js";
+import { GateTable } from "../ui/gateLadder.jsx";
 import { cl, money, power } from "../core/helpers.js";
 import { DOJUTSU_PATHS, otsuAvailable } from "../life/starts.js";
 import { FORBIDDEN, KIN_COST, RITUALS, forbiddenOpen } from "../battle/forms.js";
@@ -160,7 +160,8 @@ export function artParts(game) {
       {c.curse === 1 && <Row label="Embrace the Curse Mark" sub="The second state. It makes you much stronger, and changes you." onClick={() => eyeAction("curse2")} />}
     </React.Fragment>,
     gates: !((c.gates || 0) > 0) && !c.gatesShut ? null : <React.Fragment key="gates">
-      <Row label={c.gatesShut ? "Your Gates have burned shut" : c.gates + " of 8 Gates open"} sub={c.gatesShut ? "You opened the eighth one in " + AH(c.gatesShut) + ", and lived. You will never open a Gate again." : c.gates >= 7 ? (EIGHTH ? "You know how the eighth one is opened. You can do it in a fight, once, and hardly anybody has ever survived it." : "Opening the sixth or the seventh in a fight wears your body down. Hardly anybody has ever survived the eighth, and nobody opens it to train.") : c.gates === 6 ? "You can use more strength than a body should have, and the sixth Gate wears it down." : "You can use all the strength of your body for a short time. It hurts, and it does not make your life any shorter."} disabled plain tone={T.epic} />
+      {c.gatesShut ? <Row label="Your Gates have burned shut" sub={"You opened the eighth one in " + AH(c.gatesShut) + ", and lived. You will never open a Gate again."} disabled plain tone={T.epic} /> : <>
+        <p className="gt-say" style={{ color: T.soft }}>Limits inside the body that stop it from hurting itself. In a fight you open them one after another. Every one makes you stronger and faster, and costs you health for as long as it is open.{c.gates >= 7 ? " You know how the eighth one is opened as well. Hardly anybody has ever survived it." : c.gates === 6 ? " The sixth also takes something off your life." : " The first five do not make your life any shorter."}</p><GateTable c={c} /></>}
     </React.Fragment>,
     eyes: !c.eye ? null : <React.Fragment key="eyes">
       {E.t === "Byakugan" && <Row label={E.tenseigan ? "Tenseigan" : "Byakugan, " + BYAKUGAN[stepOf(c) - 1].n.toLowerCase()} right={E.tenseigan ? undefined : stepOf(c) + " of 3"} sub={E.tenseigan ? "The eyes of the moon clan." : BYAKUGAN[stepOf(c) - 1].d + " " + BYAKUGAN[stepOf(c) - 1].s + "." + (BYAKUGAN[stepOf(c)] ? " The next step needs Control " + grade(BYAKUGAN[stepOf(c)].con) + " and age " + BYAKUGAN[stepOf(c)].age + "." : "")} disabled plain tone={T.ck} />}

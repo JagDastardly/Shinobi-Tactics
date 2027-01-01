@@ -55,7 +55,7 @@ export function treatInjury(c, L, id, how) {
   const ok = roll(how === "prosthetic" ? 85 : 60);
   if (!ok) { P(L, "You paid " + money(price) + " for three months of treatment, and it did not help. The medic apologized.", "b"); return; }
   x.treated = c.year;
-  Object.entries(I.fx).forEach(([k, v]) => { if (v < 0 && c.stats[k] != null) c.stats[k] = cl(c.stats[k] - Math.round(v * 0.7)); });
+  Object.entries(I.fx).forEach(([k, v]) => { if (v < 0 && c.stats[k] != null) c.stats[k] = cl(c.stats[k] - Math.round(v * (x.half ? 0.3 : 0.7))); });
   P(L, how === "prosthetic" ? "You have a prosthetic now. It is not the same as before, but after a year you hardly notice it." : "The medic treated you for a season, and it has healed almost completely.", "g");
 }
 

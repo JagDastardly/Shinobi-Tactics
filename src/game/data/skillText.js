@@ -2,6 +2,7 @@
    What it does in numbers is worked out from the rules in battle/skills.js, so this file
    never has to be right about power, cost or odds. A technique with no line here still gets
    a generated one. Add yours as  "Name": "What it looks like.", */
+import { GATE } from "./gates.js";
 const TXT = `
 Transformation Jutsu|You take the shape of somebody on the other side, and their friends take you for one of their own.
 Clone Jutsu|Hollow copies of you scatter, and they swing at the wrong one.
@@ -138,11 +139,12 @@ Chakra Enhanced Strength|One punch, with all your chakra released at the instant
 Leaf Whirlwind|A high kick, then a low one.
 Dancing Leaf Shadow|You appear underneath them in mid-air.
 Shadow of the Dancing Leaf|You follow them up into the air like their own shadow.
-Front Lotus|You wrap them, spin them, and bring them down head first.
-Reverse Lotus|The Lotus with the gates open. They do not touch the ground until you let them.
-Morning Peacock|Punches so fast that the air catches fire.
-Evening Elephant|A punch that throws the air like a cannon.
-Night Guy|The last kick. Space bends around it and it burns you to throw it.
+Front Lotus|You kick them into the air, hold them with your bandages, and come down with them head first, spinning.
+Reverse Lotus|You kick them into the air and hit them from every side before they can fall. The last blow sends them into the ground.
+Morning Peacock|You hit so fast that the air catches fire. The burning blows spread out in front of you like the tail of a peacock.
+Daytime Tiger|You press the air together between your hands and let it go. It rushes at them in the shape of a tiger, and bursts.
+Evening Elephant|Every blow of yours throws the air at them like a cannon ball. Five of them come one after the other.
+Night Guy|A single kick, with everything that your body has. Red steam goes with you in the shape of a dragon.
 Iron Fist Combination|A chain of short, heavy hand strikes.
 Falling Heaven Kick|A heel brought down from height. It breaks the ground.
 Whirlwind Heel Drop|A spin that ends in a dropped heel.
@@ -343,7 +345,5 @@ Cursed Seal Application|A bite, and a mark that never stops wanting.
 `;
 export const SKILL_TEXT = {};
 TXT.trim().split("\n").forEach((l) => { const i = l.lastIndexOf("|"); SKILL_TEXT[l.slice(0, i)] = l.slice(i + 1); });
-["The first Gate. Your muscles can use all of their strength.", "The second Gate. You do not feel tired anymore.", "The third Gate. Your skin turns red.", "The fourth Gate. You are so fast that your muscles tear.",
-  "The fifth Gate. You are faster and stronger than any body should be.", "The sixth Gate. Your fists are so fast that the air burns.", "The seventh Gate. Your sweat turns into blue steam.", "The eighth Gate. You are stronger than anybody alive, and hardly anybody has ever survived it."]
-  .forEach((t, i) => { SKILL_TEXT["Gate of " + ["Opening", "Healing", "Life", "Pain", "Limit", "View", "Wonder", "Death"][i]] = t; });
+GATE.slice(1).forEach((G) => { SKILL_TEXT[G.g] = "The " + G.word + " of the Eight Gates. " + G.body; });
 SKILL_TEXT.Strike = "Fist, foot or blade. It costs nothing and it is always there.";

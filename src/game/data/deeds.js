@@ -87,6 +87,8 @@ export const FAMILY = {
   /* ---- bodies and blades ---- */
   silent: { n: "Silent Killing", mult: 0.9, ambush: [1.4, 1.45, 1.5, 1.6, 1.7, 1.85], needs: "Somebody who cannot see you", ends: "At once", with: ["mist", "ash", "mole"] },
   blow: { n: "Heavy Blow", mult: 1, prey: { held: [1.1, 1.1, 1.15, 1.2, 1.25, 1.3] }, crackground: [0, 0, 1, 1, 1, 1], needs: "To be next to them", ends: "At once", with: ["grip", "shadow", "tomb"] },
+  /* air that has been hit so hard that it hits somebody itself: what the two highest Gates are good for */
+  pressure: { n: "Pressure", mult: 1, carry: [2, 2, 3, 3, 4, 4], raze: 1, drop: 1, needs: "A Gate that is open", ends: "At once", with: ["grip", "spikes"] },
   combo: { n: "Many Blows", mult: 0.98, streak: [0.05, 0.06, 0.08, 0.1, 0.12, 0.15], needs: "To stay on the same person", ends: "You hit somebody else", with: ["grip"] },
   lotus: { n: "Lotus", mult: 0.97, prey: { held: [1.2, 1.25, 1.3, 1.35, 1.4, 1.5] }, slam: 1, needs: "Somebody who cannot get away", ends: "At once. It hurts you as well", with: ["web", "shadow", "whirl"] },
   leap: { n: "Leap", mult: 0.95, hop: [0, 0, 1, 1, 1, 1], needs: "A free tile next to them", ends: "At once", with: ["mist", "shadow"] },
@@ -342,7 +344,8 @@ const L = {
   mirrors: "Ice Style: Demonic Mirrors;House of Mirrors",
   giant: "Earth Style: Golem;Wood Style: True Thousand Hands;Naraka Path: King of Hell;Susanoo: Great Spear",
   silent: "Silent Killing;Nobody in the Room;Swallowed Sword;Before the Bell;Swift Style: Passing Cut;Swift Style: Shadowless Flight;Bandit's Ambush;Flying Thunder God;Kamui: Ambush",
-  blow: "Chakra Enhanced Strength;Evening Elephant;Body Weapon Strike;Earth Style: Rock Fist;Giant's Palm;Partial Expansion;Human Boulder;Antler Crown;Antler Charge;Steel Style: Hardening Fist;Baryon Mode: Adamantine Fist;Ring of the Hammer;Grown Arm;Thunder Fist;Rage, on a Leash;Butterfly Wings;A Tool of the Trade;Monkey Staff;Curse Mark: Second State;Chakra Arms;Nine-Tails Chakra Cloak;Night Guy;Fury",
+  pressure: "Daytime Tiger;Evening Elephant",
+  blow: "Chakra Enhanced Strength;Body Weapon Strike;Earth Style: Rock Fist;Giant's Palm;Partial Expansion;Human Boulder;Antler Crown;Antler Charge;Steel Style: Hardening Fist;Baryon Mode: Adamantine Fist;Ring of the Hammer;Grown Arm;Thunder Fist;Rage, on a Leash;Butterfly Wings;A Tool of the Trade;Monkey Staff;Curse Mark: Second State;Chakra Arms;Nine-Tails Chakra Cloak;Night Guy;Fury",
   combo: "Morning Peacock;Iron Fist Combination;Four Hands;Coral Palm;Somebody From Your Table;Pressure Point Strike;Swift Style: Afterimage;Hundred Hawks;Seven Doors",
   lotus: "Front Lotus;Reverse Lotus;Falling Heaven Kick;Shadow of the Dancing Leaf",
   leap: "Dancing Leaf Shadow;Sarutahiko",

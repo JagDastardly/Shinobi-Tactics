@@ -23,7 +23,7 @@ import { fit } from "./know.js";
 import { keepRule } from "./relblood.js";
 import { settleGenes, settleKin } from "./kin.js";
 import { mendAges } from "../world/ages.js";
-import { EIGHTH } from "../data/gates.js";
+import { GATE } from "../data/gates.js";
 
 const arr = (c, ...ks) => ks.forEach((k) => { if (!Array.isArray(c[k])) c[k] = []; });
 const obj = (c, k, d) => { if (!c[k] || typeof c[k] !== "object") c[k] = d; };
@@ -131,7 +131,9 @@ function mendYears(save) {
   if (c.alive === false && String(c.cause || "").startsWith(DROPPED)) { c.alive = true; delete c.cause; if (Array.isArray(save.log)) { save.log = save.log.filter((x) => !(x && String(x.txt || "").includes(DROPPED))); save.log.push({ txt: "You were in bed with a fever for a month, and everybody feared the worst. Then it was over, and you got up again.", k: "g", age: c.age }); } }
   if (c.lifespan < 0 && !c.lostTo) { const was = (c.gates || 0) >= 7 ? 3 : (c.gates || 0) >= 4 ? 2 : 0; c.lifespan = Math.min(0, c.lifespan + was) || 0; c.lostTo = (c.gates || 0) >= 7 && c.lifespan < 0 ? { "the Gates": Math.min(3, -c.lifespan) } : {}; }
   /* the eighth Gate used to be a day of training. It is opened in a fight now, and hardly anybody lives through it */
-  if (EIGHTH && c.gates === 8) c.gates = 7; if (EIGHTH) arts.forEach((k) => { if (Array.isArray(c[k]) && c[k].includes("Gate of Death")) c[k] = c[k].filter((n) => n !== "Gate of Death"); });
+  /* the techniques that need a Gate come with it now. Whoever has the Gate has them */
+  for (let k = 1; k <= Math.min(7, c.gates || 0); k++) GATE[k].arts.forEach((n) => { if (!(c.jutsu || []).includes(n)) c.jutsu = (c.jutsu || []).concat([n]); });
+  if (c.gates === 8) c.gates = 7; arts.forEach((k) => { if (Array.isArray(c[k]) && c[k].includes("Gate of Death")) c[k] = c[k].filter((n) => n !== "Gate of Death"); });
 }
 function bring(save) {
   if (!save || !save.c) return save;

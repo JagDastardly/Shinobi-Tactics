@@ -7,6 +7,8 @@ import { NC } from "../data/jutsu.js";
 import { FORMS, lasting } from "../battle/forms.js";
 import { isMatch } from "../systems/toll.js";
 import { DIES, FormBtn, deadly, tollOf } from "../ui/lastGate.jsx";
+import { GateLadder } from "../ui/gateLadder.jsx";
+import { gateOf } from "../combat/gates.js";
 import { calcDmg } from "../combat/core.js";
 import { knowsNature } from "../combat/insight.js";
 import { Versus } from "../ui/natures.jsx";
@@ -23,7 +25,7 @@ import { Sure } from "../ui/pieces.jsx";
 
 /* a button that asks once more, or an ordinary one */
 const Btn1 = ({ onSure, ask, ...x }) => (onSure ? <Sure onSure={onSure} ask={ask} {...x} /> : <button {...x} />);
-const CAT_ICON = { nin: "jutsu", tai: "train", gen: "powers", sup: "rule", med: "people", form: "live", move: "compass", item: "shop" };
+const CAT_ICON = { nin: "jutsu", tai: "train", gen: "powers", sup: "rule", med: "people", form: "live", gates: "powers", move: "compass", item: "shop" };
 
 /* why a skill cannot be used right now, or null */
 function blockedBy(m, bt) {
@@ -42,7 +44,7 @@ function blockedBy(m, bt) {
 
 /* the short words on a button; the full story is in its label */
 function tagsOf(m) {
-  if (m.kind === "buff") return [{ evade: "dodge", atk: "attack up", def: "guard and shield", acc: "aim and reading up", sage: "all up", ckback: "chakra back", grow: "attack and guard up", red: "all in, may kill you", baryon: "all in", gate: "attack up, costs HP", izanagi: "refuse death" }[m.eff || "atk"] || "power up"];
+  if (m.kind === "buff") return [{ evade: "dodge", atk: "attack up", def: "guard and shield", acc: "aim and reading up", sage: "all up", ckback: "chakra back", grow: "attack and guard up", red: "all in, may kill you", baryon: "all in", izanagi: "refuse death" }[m.eff || "atk"] || "power up"];
   { const D = m.fitted && m.quiet ? deedOf(m) : null; if (D) return D.guise ? ["you look like them", "dodge"] : shortOf(D).slice(0, 3); }
   if (m.kind === "heal") return ["heals " + (m.pow >= 900 ? "all" : m.pow || 20), "stops bleeding"];
   const f = rolesOf(m).map((r) => ROLES[r].t);
@@ -68,7 +70,7 @@ export function BattleMenu({ game }) {
   const all = battleMoves(game);
   const skills = all.filter((m) => m.kind !== "range");
   const moves = all.filter((m) => m.kind === "range");
-  const forms = Object.keys(FORMS).filter((k) => { try { return FORMS[k].needs(c); } catch (e) { return false; } });
+  const forms = Object.keys(FORMS).filter((k) => { try { return !FORMS[k].ladder && FORMS[k].needs(c); } catch (e) { return false; } });
   const items = Object.entries(c.items || {}).filter(([, n]) => n > 0);
   const fav = c.fav || [];
   const strip = (m) => { const { base, ...r } = m; return base === undefined ? r : { ...r, cost: base }; };
@@ -154,6 +156,7 @@ export function BattleMenu({ game }) {
         <div className="bt-lab" style={{ color: T.text, marginTop: 12 }}>Choose a Skill</div>
         <div className="bt-cats">
           {cats.filter((x) => x.list.length || ["nin", "gen", "sup"].includes(x.k)).map((x) => cat({ ...x, count: x.list.length, off: !x.list.length }))}
+          {bt.p.gates > 0 && cat({ k: "gates", n: "Gates", d: "Open the limits of your body, one after another.", word: gateOf(bt.p) ? gateOf(bt.p) + " open" : "shut" })}
           {forms.length > 0 && cat({ k: "form", n: "Transform", d: "States you hold, and pay for.", count: forms.length })}
           {cat({ k: "move", n: "Movement", d: "Change the distance between you.", word: bt.p.range === "far" ? "long" : bt.p.range })}
           {items.length > 0 && !ban("item") && cat({ k: "item", n: "Items", d: "Pills, bombs and tags.", count: items.reduce((a, [, n]) => a + n, 0) })}
@@ -166,7 +169,7 @@ export function BattleMenu({ game }) {
   }
 
   /* ---------- inside a category ---------- */
-  const special = { form: ["Transform", "States you hold, and pay for. Opening one does not use your turn."], move: ["Movement", "Changing the distance uses your turn."], item: ["Items", bt.p.spec === "wep" || (bt.p.gp && bt.p.gp.quick) ? "Your first each turn is free." : "Using one takes your turn."] }[btCat];
+  const special = { gates: ["The Eight Gates", "They stay open until you close them. Opening one does not use your turn."], form: ["Transform", "States you hold, and pay for. Opening one does not use your turn."], move: ["Movement", "Changing the distance uses your turn."], item: ["Items", bt.p.spec === "wep" || (bt.p.gp && bt.p.gp.quick) ? "Your first each turn is free." : "Using one takes your turn."] }[btCat];
   const info = special ? { n: special[0], d: special[1] } : catInfo(btCat);
   const list = special ? [] : skills.filter((m) => catOf(m).k === btCat).sort((a, b) => (a.tier || 0) - (b.tier || 0) || (a.pow || 0) - (b.pow || 0));
   const nats = [...new Set(list.map((m) => m.nature || "Chakra"))];
@@ -188,8 +191,9 @@ export function BattleMenu({ game }) {
         return <div className="bt-skill" key={m.to} data-skill={m.base || m.name} data-move={JSON.stringify(m)}><button className={"bt-skill-b" + (off ? " is-off" : "")} aria-disabled={off} onClick={() => { if (!off) act(m); }} style={{ background: T.panel, border: "1px solid " + (here ? T.gold : T.line), color: off ? T.dim : T.text }}>
           <span className="bt-skill-n">{m.name}</span><span className="bt-skill-s" style={{ color: T.soft }}>{here ? "you are here" : bt.p.fx.pin > 0 ? "you are held" : cost + " chakra"}</span><span className="bt-skill-t" style={{ color: T.gold }}>{m.to === "close" ? "taijutsu range" : m.to === "far" ? "ninjutsu range" : "between"}</span></button></div>;
       })}</div>}
+      {btCat === "gates" && <div className="bt-grid"><GateLadder duel f={bt.p} match={isMatch(bt.ctx)} open={(n) => enterForm("gates", n)} shut={() => enterForm("shut")} /></div>}
       {btCat === "form" && <div className="bt-grid">{forms.map((k) => {
-        const fm = FORMS[k]; const on = bt.p.form === k; const no = fm.last && isMatch(bt.ctx) ? "not in a match" : fm.last && bt.fatalUse ? "it has been opened" : !fm.last && bt.p.weak > 0 ? "too shaken" : null, off = !on && (!!no || (fm.enter || 0) > bt.p.ck);
+        const fm = FORMS[k]; const on = bt.p.form === k; const no = gateOf(bt.p) ? "not with a Gate open" : bt.p.weak > 0 ? "too shaken" : null, off = !on && (!!no || (fm.enter || 0) > bt.p.ck);
         return <div className="bt-skill" key={k} data-form={k}><FormBtn k={k} f={fm} on={on} off={off} left={bt.p.formLeft} note={no} go={() => enterForm(k)} sub={<span className="bt-skill-t" style={{ color: T.epic }}>×{fm.atk} attack</span>} /></div>;
       })}</div>}
       {btCat === "item" && <div className="bt-grid">{items.map(([id, n]) => {

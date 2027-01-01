@@ -1,6 +1,7 @@
 /* The effects engine on a page: one picture of a technique, and the stage laid over a duel */
 import { useLost } from "./canvases.js";
 import React, { useEffect, useRef } from "react";
+import { AWAY } from "./actsGates.js";
 import { paint, specOf } from "./jutsuFx.js";
 import { drawBeast } from "./beasts.js";
 import { FORMS_OF } from "./jutsuForms.js";
@@ -50,7 +51,7 @@ export function FxStage({ shows }) {
   const ref = useRef(null), seen = useRef(null), live = useRef([]), raf = useRef(0); const list = shows || [];
   useEffect(() => {
     const newest = list.length ? list[list.length - 1].n : 0; if (seen.current === null) { seen.current = newest; return; }
-    const fresh = list.filter((q) => q.n > seen.current); if (!fresh.length) return; seen.current = newest; const now = performance.now(); fresh.slice(-2).forEach((q, i) => live.current.push({ ...q, t: now + i * 420, sp: specOf(q.m), run: specOf(q.m).sign ? 1900 : q.m.tier >= 6 ? 1500 : q.m.tier >= 5 ? 1150 : 850 }));
+    const fresh = list.filter((q) => q.n > seen.current); if (!fresh.length) return; seen.current = newest; const now = performance.now(); fresh.slice(-2).forEach((q, i) => live.current.push({ ...q, t: now + i * 420, sp: specOf(q.m), run: specOf(q.m).sign ? 1900 : AWAY[(specOf(q.m).act || {}).k] ? specOf(q.m).run : q.m.tier >= 6 ? 1500 : q.m.tier >= 5 ? 1150 : 850 }));
     const frame = (t) => {
       const cv = ref.current; if (!cv) return; const { g, w, h } = fit(cv); g.clearRect(0, 0, w, h); live.current = live.current.filter((q) => t - q.t < q.run);
       const box = (side) => { const el = cv.parentElement && cv.parentElement.querySelector(".bt-fighter.is-" + side); if (!el) return [side === "p" ? w * 0.25 : w * 0.75, h * 0.4]; const a = el.getBoundingClientRect(), b = cv.getBoundingClientRect(); return [a.left - b.left + a.width / 2, a.top - b.top + a.height * 0.5]; };

@@ -11,7 +11,7 @@ import { sensesOf } from "./senses.js";
 import { luckOf } from "../core/luck.js";
 import { foeGift, giftGp, giftOf } from "./clanGifts.js";
 import { cl, gearPerks, gearVal, maxCK, maxHP, power, randName } from "../core/helpers.js";
-import { FORMS } from "../battle/forms.js";
+import { formGuard, formHit } from "./gates.js";
 import { armorLeft } from "./effects.js";
 import { STYLES, STYLE_BY_KEY, TRAITS_OF } from "../data/fighters.js";
 import { fxOf } from "../core/growth.js";
@@ -55,7 +55,7 @@ export function playerFighter(c) {
     shield: Math.round((max * Math.min(12, VF.shield || 0)) / 100) + (c.specialty === "fuin" ? Math.round(max * 0.14) : 0) + (gp.ward ? Math.round(max * 0.08 * gp.ward) : 0),
     gp, pas: H.on, gift: (({ id, k } = giftOf(c) || {}) => (id ? { id, k } : null))(), gm: {}, rate: power(c), fx: NOFX(), form: null, formLeft: 0, weak: 0, weaving: null, guard: false,
     manual: c.perks.includes("manual"), range: "mid", momentum: 0,
-    frail: c.myClan && c.clan === c.myClan.name && c.myClan.kg && c.myClan.kg.cost === "weak" ? c.myClan.kg.weakTo || "Lightning" : null, tender: tenderIn(c), steps: ask("stepsKnown", c) || [], puppetLv: ask("puppetLevel", c) || 0, boned: c.kg === "Shikotsumyaku", swift: VF.first || 0,
+    frail: c.myClan && c.clan === c.myClan.name && c.myClan.kg && c.myClan.kg.cost === "weak" ? c.myClan.kg.weakTo || "Lightning" : null, tender: tenderIn(c), steps: ask("stepsKnown", c) || [], ...(ask("gatesKnown", c) || {}), puppetLv: ask("puppetLevel", c) || 0, boned: c.kg === "Shikotsumyaku", swift: VF.first || 0,
     /* from traits: stronger reactions, effects that last longer, or that do not last on you, and one more breath */
     counters: (c.counters || []).slice(), react: gearVal(c, "react"), long: gearVal(c, "long"), tough: gearVal(c, "tough"), second: gearVal(c, "second"),
   };
@@ -167,12 +167,10 @@ export function calcDmg(a, d, kind, pow, nature, pierce, luck) {
   if (["tai", "ken", "wep"].includes(kind) && a.side === "p") base *= 1 - 0.11 * cl(((a.atk || 0) - 88) / 16, 0, 1); if (kind === "gen" && a.side === "p") base *= 0.91 + 0.18 * cl(((a.gen || 0) - 92) / 14, 0, 1);
   /* momentum: the one pressing the fight hits harder */
   base *= 1 + Math.max(-0.18, Math.min(0.28, (a.momentum || 0) * 0.04));
-  const fm = a.form && FORMS[a.form] ? FORMS[a.form] : null;
   base *= 1 + (a.fx.atk || 0) * 0.30;
-  if (fm) base *= fm.atk;
+  base *= formHit(a, kind);
   if (a.weak > 0) base *= 0.58;
-  const dfm = d.form && FORMS[d.form] ? FORMS[d.form] : null;
-  if (dfm) base /= dfm.def;
+  base /= formGuard(d);
   if (a.manual) base *= 1.18;
   if (kind === "gen") {
     base *= 1.12;

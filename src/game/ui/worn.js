@@ -2,20 +2,21 @@
    chakra of a tailed beast. Cut from tissue rather than paper, so that whoever is inside can still be seen. There is always
    a sheet behind them and a thinner one in front.
      drawWorn(g, W, x, y, u, t, side, f)   u: how tall the person is   side: "back" | "front"   f: { up, right }
-     W: { k: "susanoo" | "v1" | "v2" | "tbm" | "baryon", glow, arm, whole, id }   wornOf(look, form) makes one, or null
+     W: { k: "susanoo" | "v1" | "v2" | "tbm" | "baryon" | "gates", glow, arm, whole, id, n: which Gate }   wornOf(look, form) makes one, or null
    Points are in heights of the person: feet at 0, the top of the head at -1. Everybody faces right. */
 import { GLOWS } from "../data/mangekyo.js";
 import { drawBeast } from "./beasts.js";
+import { gateBack, gateFront } from "./gateLook.js";
 import { cloud, dk, limb, lock, lt, oval, rimOn, scissors, sheetOf, smooth, toothOver } from "./paper.js";
 
 const S = Math.sin, K = Math.cos, INK = "#1d1220"; const rn = (i, k) => { const v = S(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
 const at = (p, x, y, k, r) => { const c = K(r || 0) * (k || 1), n = S(r || 0) * (k || 1); return p.map(([a, b, q]) => [x + a * c - b * n, y + a * n + b * c, q]); };
 const flip = (p) => p.map(([a, b, q]) => [-a, b, q]);
-const FORMS = ["susanoo", "v1", "v2", "tbm", "baryon"];
+const FORMS = ["susanoo", "v1", "v2", "tbm", "baryon", "gates"];
 /* how much room it takes, in heights: [half its width, how tall, how much below the feet] */
-export const ROOM = { susanoo: [2.15, 3.5, 0.2], v1: [1.25, 1.85, 0.2], v2: [1.5, 1.9, 0.2], tbm: [2.0, 2.4, 0.25], baryon: [1.5, 2.0, 0.2] };
+export const ROOM = { susanoo: [2.15, 3.5, 0.2], v1: [1.25, 1.85, 0.2], v2: [1.5, 1.9, 0.2], tbm: [2.0, 2.4, 0.25], baryon: [1.5, 2.0, 0.2], gates: [1.5, 2.75, 0.25] };
 export const isHuge = (form) => form === "susanoo" || form === "tbm";
-export const wornOf = (L, form) => (FORMS.includes(form) ? { k: form, glow: L.glow || "violet", arm: L.arm || "sword", whole: !!L.whole, id: L.host || 9 } : null);
+export const wornOf = (L, form) => (FORMS.includes(form) ? { k: form, glow: L.glow || "violet", arm: L.arm || "sword", whole: !!L.whole, id: L.host || 9, n: L.gate || 1 } : null);
 
 /* flames cut in one sheet, along the ground or along an arm */
 const fire = (C, x, y, w, h, n, t, cs, o) => { for (let i = 0; i < n; i++) { const p = n === 1 ? 0.5 : i / (n - 1), X = x + (p - 0.5) * w, k = h * (0.7 + rn(i, 3) * 0.45) * (0.62 + 0.5 * S(p * 3.14)), b = S(t * 3 + i * 1.7) * w * 0.05; C.cut(lock(X, y, X + (p - 0.5) * w * 0.22 + b, y - k, Math.min((w / n) * 1.9, k * 0.52), i % 2 ? 0.12 : -0.12), cs[i % cs.length], o); } };
@@ -98,6 +99,8 @@ const bubbles = (C, n, t, cs) => { for (let i = 0; i < n; i++) { const p = (t * 
 export const hue = (id) => (id === 9 ? "#f0a024" : { 1: "#d9ab5c", 2: "#4f9be6", 3: "#5fa898", 4: "#e0603a", 5: "#e6dcc6", 6: "#9aa8ea", 7: "#8fbf4a", 8: "#a86ab0" }[id] || "#f0a024");
 const RED = ["#c9402c", "#ee7a3c", "#f7ab5a"], DARK = ["#7d1c22", "#b03028", "#4c1018"];
 const LAYER = {
+  /* the Eight Gates: t goes from 0 to 1 and begins again */
+  gates: { back: (C, W, t) => gateBack(C, W.n, t), front: (C, W, t) => gateFront(C, W.n, t) },
   v1: { back: (C, W, t) => { spread(C, W.id, 1, 1.05, 0.13, RED, t); (EARS[W.id] || EARS[9])(C, RED[0], RED[1]); fire(C, 0, 0.03, 0.9, 0.36, 7, t, [RED[1], RED[0]]); C.cut(smooth(SHROUD), RED[0]); nails(C, "#ffe9c8"); }, front: (C, W, t) => { C.cut(smooth(SHROUD), RED[1], { flat: 1, hold: 0 }); bubbles(C, 13, t, [RED[2], RED[0]]); fire(C, 0, 0.07, 0.8, 0.2, 7, t + 1, [RED[2], RED[1]]); } },
   v2: { back: (C, W, t) => { spread(C, W.id, Math.min(4, W.id), 1.22, 0.14, DARK, t); (EARS[W.id] || EARS[9])(C, DARK[0], DARK[1]); }, front: (C, W, t, up) => { const c = DARK; fire(C, 0, 0.05, 1.0, 0.34, 7, t, [c[1], c[0]]); C.cut(smooth(SHROUD), c[0]); C.inside(smooth(SHROUD), () => { [[0, -0.98, 0.17, 0.05], [0.2, -0.64, 0.13, 0.05], [-0.2, -0.64, 0.13, 0.05], [0, -0.52, 0.16, 0.12], [0.18, -0.1, 0.06, 0.12], [-0.18, -0.1, 0.06, 0.12]].forEach(([x, y, a, b], i) => C.cut(cloud(x, y, a, b, 8, 0.24), i % 2 ? c[1] : c[2], { flat: 1, a: 0.8 })); [-0.3, -0.1, 0.12, 0.3].forEach((x, i) => C.cut(limb([[x, -0.72 + rn(i, 2) * 0.1], [x + 0.03, -0.5], [x - 0.02, -0.3]], [0.008, 0.02, 0.006]), "#ef5a3a", { flat: 1 })); }); nails(C, "#f6e8d0");
       if (up) return; [[-1, -0.075], [1, 0.1]].forEach(([m, x]) => C.cut(smooth([[x - m * 0.045, -0.9, 1], [x, -0.945], [x + m * 0.07, -0.965, 1], [x + m * 0.03, -0.895]]), "#fff4d6", { flat: 1 })); C.cut(smooth([[-0.1, -0.84, 1], [0.015, -0.815], [0.13, -0.84, 1], [0.08, -0.765], [0.015, -0.755], [-0.05, -0.765]]), "#fff0d0", { flat: 1 }); [-0.05, 0.0, 0.05, 0.09].forEach((x) => C.cut([[x - 0.018, -0.835, 1], [x + 0.018, -0.835, 1], [x, -0.78, 1]], c[2], { flat: 1 })); } },
@@ -105,7 +108,7 @@ const LAYER = {
   baryon: { back: (C, W, t) => { const cs = ["#d23c2c", "#ff8a4e", "#ffd0a0"]; spread(C, W.id, Math.max(3, W.id), 1.3, 0.1, cs, t); fire(C, 0, 0.03, 0.9, 1.35, 9, t, [cs[0], cs[1]]); (EARS[W.id] || EARS[9])(C, "#e8583a", cs[2]); C.cut(smooth(SHROUD), cs[1]); }, front: (C, W, t) => { C.cut(smooth(SHROUD), "#ff9a5e", { flat: 1, hold: 0 }); fire(C, 0, 0.07, 0.95, 0.36, 9, t + 1, ["#fff0d8", "#ff8a4e", "#d23c2c"]); bubbles(C, 6, t, ["#fff0d8"]); } },
 };
 /* how much of whoever is inside can be seen: [the sheet behind, the one in front] */
-const SEEN = { susanoo: [0.86, 0.6], v1: [0.94, 0.4], v2: [0.96, 0.95], tbm: [0.95, 0.3], baryon: [0.94, 0.32] };
+const SEEN = { susanoo: [0.86, 0.6], v1: [0.94, 0.4], v2: [0.96, 0.95], tbm: [0.95, 0.3], baryon: [0.94, 0.32], gates: [0.94, 0.8] };
 
 export function drawWorn(g, W, x, y, u, t, side, f) {
   const [hw, tall, low] = ROOM[W.k], back = side === "back", up = !!(f && f.up), F = f && f.right === false ? -1 : 1; const m = g.getTransform(), z = Math.hypot(m.a, m.b) || 1, w = Math.ceil(hw * 2 * u * z), h = Math.ceil((tall + low) * u * z); if (!(w > 2 && h > 2)) return;

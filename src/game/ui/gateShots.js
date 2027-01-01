@@ -1,0 +1,46 @@
+/* Short films for the Eight Gates (ui/shots.js): what one sees when somebody opens one, and what the last one is like.
+     { cut: "gate", n, who: [{ L }], left, back, tint, t, still }      a Gate opens, in two and a half seconds. left: the one who opens it stands on the right and looks to the left. L: how they look without it
+     OPENS(n)   how long it takes, in seconds
+   Two pictures: they gather themselves in the dark, and then it breaks out of them. Everything one sees afterward stands still for as long as somebody wants to look at it */
+import { actOf } from "./figureActs.js";
+import { bars, between, canvas, cl, drift, edge, film, impact, ink, out, put, scene, soft, white } from "./aura.js";
+import { GLOW, gateLook, gateTop } from "./gateLook.js";
+import { GATE } from "../data/gates.js";
+import { dk, lt, mix, rnd } from "./paper.js";
+import { ROOM, drawWorn, wornOf } from "./worn.js";
+
+const TAU = Math.PI * 2, me = (K, k, f) => K[k] || (K[k] = f());
+export const light = (g, x, y, r, c, a) => { if (a <= 0) return; g.save(); g.globalCompositeOperation = "lighter"; const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, c); G.addColorStop(1, "rgba(0,0,0,0)"); g.globalAlpha = a; g.fillStyle = G; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore(); };
+/* what stands around somebody with a Gate open, in eight pictures that come round again. size: how large they are drawn, as in film() of ui/aura.js */
+export function wrap(K, id, L, size, n) {
+  const u = size, W = wornOf(gateLook(L, n), "gates"), [hw, tall, low] = ROOM.gates, N = 8, l = {};
+  return me(K, "wrap" + id, () => ({ draw(g, x, y, k, side, f, left) { const i = ((Math.floor(f) % N) + N) % N, key = side + i; const c = l[key] || (l[key] = (() => { const z = Math.min(1.7, 1000 / (u * tall)), a = canvas(hw * 2 * u * z, (tall + low) * u * z), q = a.getContext("2d"); q.scale(z, z); drawWorn(q, W, hw * u, tall * u, u, i / N, side, { up: false, right: !left }); return a; })()); g.drawImage(c, x - hw * u * k, y - tall * u * k, hw * 2 * u * k, (tall + low) * u * k); } }));
+}
+/* the old sign of a Gate, as if somebody had painted it with a large brush. q: how much of it is there */
+export function sign(g, K, ch, x, y, s, c, q, a) {
+  if (q <= 0 || a <= 0) return; const C = me(K, "sign" + ch + c, () => { const S = 420, k = canvas(S, S), z = k.getContext("2d"); z.fillStyle = c; z.textAlign = "center"; z.textBaseline = "middle"; z.font = '700 ' + S * 0.86 + 'px "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "Noto Serif CJK JP", "MS Mincho", serif'; z.fillText(ch, S / 2, S * 0.53); z.globalCompositeOperation = "destination-out"; /* where the brush was dry */ for (let i = 0; i < 90; i++) { const X = rnd(i, 3) * S, Y = rnd(i, 5) * S, l = S * (0.05 + rnd(i, 7) * 0.2), t = -0.5 + rnd(i, 9) * 0.3; z.globalAlpha = 0.25 + rnd(i, 11) * 0.5; z.lineWidth = 0.8 + rnd(i, 13) * 2.2; z.beginPath(); z.moveTo(X, Y); z.lineTo(X + Math.cos(t) * l, Y + Math.sin(t) * l); z.stroke(); } return k; });
+  g.save(); g.translate(x, y); g.rotate(-0.05); g.globalAlpha = a; /* it is written from above */ const h = s * soft(cl(q)); g.beginPath(); g.rect(-s / 2, -s / 2, s, h); g.clip(); g.drawImage(C, -s / 2, -s / 2, s, s); g.restore();
+}
+/* the ground breaks around a point, and light comes out of it */
+export function broken(g, x, y, r, n, col, hot, sd) { if (r < 3) return; g.save(); g.lineCap = "round"; for (let i = 0; i < n; i++) { const A = (i / n) * TAU + rnd(i, sd) * 0.5, R = r * (0.45 + rnd(i, sd + 1) * 0.6), p = []; for (let j = 0; j <= 5; j++) { const q = A + (rnd(i * 7 + j, sd + 2) - 0.5) * 0.4 * (j ? 1 : 0), d = (R * j) / 5; p.push([x + Math.cos(q) * d, y + Math.sin(q) * d * 0.2]); } const line = (w, c, al) => { g.strokeStyle = c; g.globalAlpha = al; for (let j = 0; j < 5; j++) { g.lineWidth = Math.max(0.6, w * (1 - j / 5.6)); g.beginPath(); g.moveTo(...p[j]); g.lineTo(...p[j + 1]); g.stroke(); } }; line(r * 0.03, col, hot); line(r * 0.014, "#0a0608", 1); } g.restore(); }
+/* stones that the ground has lost. q: how far they have risen */
+/* gap: nothing of it is so near to x, so that no face is hidden */
+export function rubble(g, x, y, w, h, m, t, q, c, sd, gap) { for (let i = 0; i < m; i++) { const u = (t * (0.1 + rnd(i, sd) * 0.16) + rnd(i, sd + 1)) % 1, r0 = (rnd(i, sd + 2) - 0.5) * w, X = x + r0 + Math.sign(r0) * (gap || 0), Y = y - u * h * q, z = (0.008 + rnd(i, sd + 3) * 0.026) * h * cl(q * 1.4) * (1 - u * 0.4), a = t * (0.6 + rnd(i, sd + 4)) + i; g.save(); g.globalAlpha = cl((1 - u) * 4) * cl(u * 9); g.translate(X, Y); g.rotate(a); g.fillStyle = dk(c, 0.35); g.beginPath(); g.moveTo(-z, -z * 0.3); g.lineTo(-z * 0.1, -z); g.lineTo(z, -z * 0.45); g.lineTo(z * 0.7, z * 0.7); g.lineTo(-z * 0.5, z * 0.8); g.fill(); g.fillStyle = lt(c, 0.16); g.beginPath(); g.moveTo(-z, -z * 0.3); g.lineTo(-z * 0.1, -z); g.lineTo(z, -z * 0.45); g.lineTo(0, 0); g.fill(); g.restore(); } g.globalAlpha = 1; }
+const rays = (g, x, y, r, n, c, a, t) => { g.save(); g.translate(x, y); g.rotate(t * 0.05); g.fillStyle = c; for (let i = 0; i < n; i++) { const A = (i / n) * TAU + rnd(i, 4) * 0.12, d = 0.01 + rnd(i, 8) * 0.03; g.globalAlpha = a * (0.4 + rnd(i, 6) * 0.6); g.beginPath(); g.moveTo(Math.cos(A) * r * 0.22, Math.sin(A) * r * 0.22); g.lineTo(Math.cos(A - d) * r, Math.sin(A - d) * r); g.lineTo(Math.cos(A + d) * r, Math.sin(A + d) * r); g.fill(); } g.restore(); g.globalAlpha = 1; };
+
+const DARK = 0.62, FLASH = 0.1; export const OPENS = (n) => (n > 5 ? 3 : 2.6);
+export function gateShot(g, w, h, o, K, t0) {
+  const n = o.n || 3, c = GLOW(n), L0 = o.who[0].L, t = o.still ? 9 : t0, left = !!o.left, x = w * (left ? 0.7 : 0.3), F = { up: false, right: !left }, night = mix(c[0], "#050308", 0.82), G = GATE[n], was = gateLook(L0, o.was || 0), is = gateLook(L0, n);
+  if (t < DARK) { /* gathered, close, and in the dark. Only the outline is lit */
+    const q = t / DARK, s = h * 1.36, S = me(K, "a", () => film(was, s, 4, F, () => ({ ...actOf("brace"), wind: 0.05, mood: { mouth: "firm", brow: 0.05, knit: 1, shut: 1 } }))), R = me(K, "ar", () => ink(S, c[1])), D = me(K, "ad", () => ink(S, "#060308")), y = h * (1.6 - q * 0.03), z = 1 + soft(q) * 0.1;
+    scene(g, w, h, o, "#040207", 0.9, 1.25); g.save(); g.translate(x, h * 0.5); g.scale(z, z); g.translate(-x, -h * 0.5); sign(g, K, G.mark, w * (left ? 0.32 : 0.68), h * 0.5, h * 1.02, c[0], q * 1.15, 0.85); light(g, x, h * 0.66, h * (0.5 + q * 0.3), c[1], 0.34 * q); g.globalAlpha = q; put(g, R, t * 6, x - h * 0.01, y - h * 0.006); put(g, R, t * 6, x + h * 0.009, y - h * 0.007); g.globalAlpha = 1; put(g, S, t * 6, x, y); g.globalAlpha = 0.66 - q * 0.3; put(g, D, t * 6, x, y); g.restore(); g.globalAlpha = 1; rubble(g, x, h * 1.02, w * 0.5, h * 0.8, 12, t, q, "#4a4044", 5); edge(g, w, h, 0.85); bars(g, w, h, 1); return;
+  }
+  const s = t - DARK, q = cl(s / 0.5), size = h * (n > 7 ? 0.5 : 0.62) * Math.min(1, 1.5 / Math.max(1.2, gateTop(n) * 0.92)), y = h * 0.868, S = me(K, "b", () => film(is, size, 8, F, (i, a) => ({ ...actOf("chain"), feet: [-0.17, 0.17], crouch: 0.03, wind: 0.12 + Math.sin(a) * 0.1, mood: { mouth: n > 5 ? "grit" : "firm", brow: 0.054, knit: 1, lid: 0.12 } }))), A = wrap(K, "g", L0, size, n), fr = Math.floor(t * 24), calm = Math.exp(-s * 1.7), jolt = o.still ? 0 : h * 0.036 * calm, zoom = 1.06 + 0.5 * calm;
+  g.save(); g.translate(x + (rnd(fr, 3) - 0.5) * jolt, h * 0.6 + (rnd(fr, 5) - 0.5) * jolt); g.rotate(-0.05 * calm * (left ? -1 : 1)); g.scale(zoom, zoom); g.translate(-x, -h * 0.6);
+  scene(g, w, h, o, night, 0.74, 1.3); rays(g, x, y - size * 0.5, w, 46, c[1], 0.34 + calm * 0.4, t); sign(g, K, G.mark, w * (left ? 0.33 : 0.67), h * 0.47, h * (1.02 + calm * 0.3), c[1], 1, 0.3 + calm * 0.5); light(g, x, y - size * 0.55, h * 1.15, c[1], 0.62 + calm * 0.4); g.fillStyle = mix(night, "#000000", 0.3); g.globalAlpha = 0.8; g.fillRect(-w, y - h * 0.008, w * 3, h); g.globalAlpha = 1; broken(g, x, y + h * 0.012, h * 1.25 * out(q), 15 + n, c[1], 0.75, 3);
+  for (let i = 0; i < (n > 5 ? 3 : 2); i++) { const v = out(cl(s * 1.5 - i * 0.24)); if (v > 0 && v < 0.995) { g.globalAlpha = (1 - v) * 0.95; g.strokeStyle = i % 2 ? "#ffffff" : c[2]; g.lineWidth = h * 0.05 * (1 - v) + 1; g.beginPath(); g.ellipse(x, y, h * (0.16 + v * 1.5), h * (0.03 + v * 0.3), 0, 0, 7); g.stroke(); } } g.globalAlpha = 1;
+  const k = 0.55 + 0.45 * out(q * 1.5), f = t * (9 + n * 0.5); A.draw(g, x, y, k, "back", f, left); put(g, S, t * 8, x, y); A.draw(g, x, y, k, "front", f, left);
+  /* dust that is pressed away along the ground */ for (let i = 0; i < 16; i++) { const d = i % 2 ? 1 : -1, v = out(cl(s * 1.1 - rnd(i, 3) * 0.1)), X = x + d * h * (0.16 + v * (0.5 + rnd(i, 5) * 1.1)), r = h * (0.03 + v * 0.07) * (0.6 + rnd(i, 7)); g.globalAlpha = (1 - v * 0.82) * 0.7; g.fillStyle = i % 3 ? mix(c[0], "#cdb894", 0.6) : "#e8dcc4"; g.beginPath(); g.ellipse(X, y - r * 0.35, r * 1.35, r * 0.8, 0, 0, 7); g.fill(); } g.globalAlpha = 1;
+  rubble(g, x, y, h * 2.1, h * 0.95, 20 + n * 3, t, out(q), "#54484a", 11, h * 0.2); g.restore();
+  drift(g, w, h, t, [c[2], c[3]], 24 + n * 5, 0.3, 0.005, 0.05); edge(g, w, h, 0.66); bars(g, w, h, 1); if (!o.still) { impact(g, w, h, s < FLASH ? 0.9 : 0); white(g, w, h, 0.95 - (s - FLASH) / 0.2, c[3]); } void between;
+}

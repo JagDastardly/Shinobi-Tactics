@@ -44,8 +44,8 @@ export const WIDER = { iris: 1, large: 1.24, whole: 1 };
 /* what shows on the skin around an eye: [color, how strong]. A sage has it all the time */
 export const rimOf = (e) => (!e ? null : e.k === "sage" ? "#d9651f" : e.k === "made" && e.on && e.round === "paint" ? e.c2 : e.k === "made" && e.on && e.round === "shade" ? "#1d1220" : null);
 /* veins stand out beside the eyes while they are used */
-export const veined = (e) => !!e && !!e.on && (["byakugan", "tenseigan"].includes(e.k) || (e.k === "made" && e.round === "veins"));
-export const scleraOf = (e) => (!e ? null : e.k === "made" ? whiteOf(e) : e.k === "byakugan" ? "#fdfcff" : e.k === "jogan" && e.on ? "#39435a" : null);
+export const veined = (e) => !!e && !!e.on && (["byakugan", "tenseigan", "blank"].includes(e.k) || (e.k === "made" && e.round === "veins"));
+export const scleraOf = (e) => (!e ? null : e.k === "made" ? whiteOf(e) : e.k === "byakugan" ? "#fdfcff" : e.k === "blank" ? "#fffdf6" : e.k === "jogan" && e.on ? "#39435a" : null);
 /* an eye that is something else from corner to corner. R: half of its width */
 export function drawWhole(x, cx, cy, R, e, t) {
   const made = e.k === "made", red = e.k === "rinne", C = red ? ["#f4493c", "#c8141d", "#8a0a12", "#2a0507"] : made ? [lt(e.c, 0.42), lt(e.c, 0.08), dk(e.c, 0.3), e.c2 || dk(e.c, 0.6)] : ["#e8e1fa", "#bdb0e4", "#9484c4", "#3d2f60"], small = R < 9; x.save(); x.translate(cx, cy);
@@ -59,6 +59,7 @@ export function drawWhole(x, cx, cy, R, e, t) {
 }
 export function drawIris(x, cx, cy, r, e, t) {
   if (e.k === "made") { drawMade(x, cx, cy, r, e, t); return; }
+  /* somebody with a Gate open: the pupil is so small that nobody can see it (ui/gateLook.js) */ if (e.k === "blank") { x.save(); x.fillStyle = (e.n || 3) > 7 ? "rgba(220,60,40,.34)" : "rgba(150,120,104,.2)"; x.beginPath(); x.arc(cx, cy, r * 0.74, 0, 7); x.fill(); x.fillStyle = "#fffdf6"; x.beginPath(); x.arc(cx, cy, r * 0.56, 0, 7); x.fill(); x.restore(); return; }
   const c = e.k === "own" ? [lt(e.c, 0.45), e.c, dk(e.c, 0.5)] : IRIS[e.k]; const s = r / 88; x.save(); x.translate(cx, cy); x.scale(s, s); const spin = (t || 0) * 0.35; const small = r < 5;
   /* bare: only the pattern, for the awakening screens, which have an iris of their own */
   if (!e.bare) { const g = x.createRadialGradient(0, 0, 0, 0, 0, 90); g.addColorStop(0, c[0]); g.addColorStop(0.55, c[1]); g.addColorStop(1, c[2]); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 90, 0, 7); x.fill(); }
@@ -103,4 +104,4 @@ export const clanEyes = (name, lvl) => { const w = String(name || "").split(" ")
 /* techniques that need the eye. The first one that somebody uses in a fight opens it, and it stays open */
 const NEEDS = /Sharingan|Copy Wheel|Mirror Heaven|Susanoo|Izanagi|Izanami|Amaterasu|Tsukuyomi|Kamui|Kotoamatsukami/;
 export const opensEye = (m, extra) => !!m && (NEEDS.test(m.name || "") || (extra || []).includes(m.name));
-export const EYE_NAMES = { own: "The eyes of your clan", made: "The eyes of your clan", sharingan: "Sharingan", mangekyo: "Mangekyo Sharingan", rinnegan: "Rinnegan", rinne: "Rinne Sharingan", byakugan: "Byakugan", tenseigan: "Tenseigan", jogan: "Jogan", sage: "Sage eyes", beast: "The beast's eyes", baryon: "The beast's eyes" };
+export const EYE_NAMES = { own: "The eyes of your clan", made: "The eyes of your clan", sharingan: "Sharingan", mangekyo: "Mangekyo Sharingan", rinnegan: "Rinnegan", rinne: "Rinne Sharingan", byakugan: "Byakugan", tenseigan: "Tenseigan", jogan: "Jogan", blank: "Eyes with a Gate open", sage: "Sage eyes", beast: "The beast's eyes", baryon: "The beast's eyes" };

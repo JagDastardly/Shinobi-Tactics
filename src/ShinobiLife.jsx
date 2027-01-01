@@ -108,6 +108,7 @@ import * as BattleA from "./game/actions/battle.js";
 import * as PowersA from "./game/actions/powers.js";
 import * as BattleOutcomeA from "./game/actions/battleOutcome.js";
 import * as ExamsA from "./game/actions/exams.js";
+import * as LastS from "./game/modals/last.jsx";
 import * as CutS from "./game/modals/cut.jsx";
 import { asLines, hasPlate } from "./game/core/cut.js";
 import * as VillageFilmS from "./game/modals/villageFilm.jsx";
@@ -1276,7 +1277,7 @@ export default function ShinobiLife() {
       {OverlaysS.uiOverlay(game)}
       <PageSaid />
       {OverlaysS.killFlashOverlay(game)}
-      {OverlaysS.arrivalOverlay(game)}{VillageFilmS.villageFilm(game)}{CutS.cutOverlay(game)}{FLY}
+      {OverlaysS.arrivalOverlay(game)}{VillageFilmS.villageFilm(game)}{CutS.cutOverlay(game)}{LastS.lastOverlay(game)}{FLY}
       {OverlaysS.yearFlashOverlay(game)}
       <div style={{ position: "relative", zIndex: 1 }}>
       <div style={{ height: 2, background: "linear-gradient(90deg," + accent + "," + skin.key2 + " 45%, transparent 78%)" }} />

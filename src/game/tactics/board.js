@@ -1,5 +1,6 @@
 /* The ground: how far, how high, what is in the way. Nothing here knows about techniques. */
 import { strideOf } from "../combat/effects.js";
+import { gateMove } from "../combat/gates.js";
 
 /* cost to step onto it, whether anything can stand there, and how tall whatever is on it is */
 export const TERRAIN = {
@@ -27,7 +28,7 @@ export function buildBoard(map, flip) {
 /* everywhere a unit can walk to: { "x,y": { x, y, c, from } }. Anybody trained can cross deep water */
 export function reach(b, u, budget) {
   const K = u.steps || [], flow = K.includes("Hozuki:B1"), dry = K.includes("Control:0") || K.includes("Trapper:B2"), door = u.team === "e" && b.units.find((q) => q.hero && q.guard && !q.gone && !q.down && (q.steps || []).includes("Strength:B2"));
-  const max = budget === undefined ? (u.fx && u.fx.pin > 0 ? 0 : Math.max(2, u.move + strideOf(u) - ((u.carry && !K.includes("Strength:B1")) || u.load ? 1 : 0))) : budget; const out = { [u.x + "," + u.y]: { x: u.x, y: u.y, c: 0, from: null } }; const q = [out[u.x + "," + u.y]];
+  const max = budget === undefined ? (u.fx && u.fx.pin > 0 ? 0 : Math.max(2, u.move + strideOf(u) + gateMove(u) - ((u.carry && !K.includes("Strength:B1")) || u.load ? 1 : 0))) : budget; const out = { [u.x + "," + u.y]: { x: u.x, y: u.y, c: 0, from: null } }; const q = [out[u.x + "," + u.y]];
   while (q.length) {
     q.sort((a, c) => a.c - c.c); const n = q.shift(); const here = at(b, n.x, n.y);
     DIRS.forEach(([dx, dy]) => {

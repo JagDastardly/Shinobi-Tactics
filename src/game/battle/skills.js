@@ -6,7 +6,7 @@ import { restOf } from "../data/rests.js";
 import { MOVES, NC } from "../data/jutsu.js";
 import { SKILL_TEXT } from "../data/skillText.js";
 import { FORMS, RITUALS, ULT_RULES } from "./forms.js";
-import { EIGHTH, GATE_FX } from "../data/gates.js";
+import { GATE, gateNo } from "../data/gates.js";
 import { costWord, yearsWord } from "../core/years.js";
 import { ROLES, groundOf, rolesOf } from "../data/skillRoles.js";
 import { calcDmg, natMult, RANGE_LABEL } from "../combat/core.js";
@@ -98,7 +98,7 @@ export function skillFacts(name0, move, ctx) {
     if (E === "red") { does.push("Everything rises as far as it can, and all of your chakra comes back."); warn.push("It can kill you after the fight. The chance is on your clan page."); }
     if (E === "sage") does.push("Attack, guard and aim all rise for the next two turns.");
     if (E === "baryon") does.push("Attack and aim up sharply. It burns 8% of your health every turn for five turns.");
-    if (E === "gate") { const G = GATE_FX[m.base || name0] || GATE_FX["Gate of Life"]; does.push("The " + G.word + " of the Eight Gates. Attack up " + (G.atk - 1) * 30 + "% on your next turn, fading over " + (G.atk === 3 ? "one more" : ["", "", "", "", "two", "three", "four", "five"][G.atk] + " more") + "."); if (G.heal) does.push("You get " + Math.round(G.heal * 100) + "% of your health back."); if ((G.more || {}).quick) does.push("You are harder to hit, and move one tile more."); if (G.hp) warn.push("Costs " + G.hp + " HP."); }
+    if (E === "gate") gateFacts(gateNo(m.base || name0), does, warn);
     if (E === "izanagi") does.push("If you are killed after this, you decide that you were not. Works once.");
   } else if (m.kind === "range") does.push("Moves the fight to " + (RANGE_LABEL[m.to] || m.to).toLowerCase() + ". " + (m.to === "close" ? "Taijutsu hits hardest here." : m.to === "far" ? "Ninjutsu hits hardest here, and it is easier to withdraw." : "Nothing is at its best and nothing is at its worst."));
   const who = whoLine(ctx && ctx.c ? ctx.c : null, m.base || name0); if (who) does.push(who); if (m.weak) warn.push("Without the blood for it, it does " + Math.round((1 - m.weak) * 100) + "% less.");
@@ -108,23 +108,32 @@ export function skillFacts(name0, move, ctx) {
   if (r) {
     if (r.once) warn.push((r.once === 1 ? "Once" : r.once === 2 ? "Twice" : r.once + " times") + " a fight.");
     if (r.cd && r.cd < 90) warn.push("Then " + plural(r.cd, "turn") + " before you can use it again.");
-    if (r.needsForm) { const o = (FORMS[r.needsForm[0]] || {}).open; warn.push(o ? "Only while " + o + "." : "Only while you are in " + listOr(r.needsForm.map((f) => (FORMS[f] || {}).n || f)) + "."); }
+    if (r.needsForm) { warn.push("Only while you are in " + listOr(r.needsForm.map((f) => (FORMS[f] || {}).n || f)) + "."); }
     const c2 = r.cost2 || {};
     if (c2.hp) warn.push("Takes " + c2.hp + " HP from you.");
     if (c2.blind) warn.push("Costs you some of your sight for good.");
     if (c2.eye) warn.push("The eye you use goes blind.");
     if (c2.lifespan) warn.push("Takes " + costWord(c2.lifespan) + ". Old age begins that much earlier.");
-    if (c2.fatal) warn.push(EIGHTH ? "You die of it as soon as the fight is over, and nobody can stop that." : "Using it kills you.");
+    if (c2.fatal) warn.push("You die of it as soon as the fight is over, and nobody can stop that.");
   }
   if (m.self) warn.push("Takes " + m.self + " HP from you when it lands.");
   return { name, cat, nature: m.nature || null, col: m.nature ? NC[m.nature] || null : null, tier: m.tier || null, text: skillText(name, m), does, cost: cost.join(" · "), warn };
 }
 
+/* one of the Eight Gates, for its label. In a fight the buttons say what it costs this very body (ui/gateLadder.jsx) */
+const PC = (n) => Math.round(n * 1000) / 10 + "%", FEW = ["", "a turn", "two turns", "three turns", "four turns"];
+function gateFacts(n, does, warn) {
+  const G = GATE[n]; if (!G) return; if (n > 1) does.push("It opens " + (n === 2 ? "the first one" : "the " + ["", "", "", "two", "three", "four", "five", "six", "seven"][n] + " before it") + " as well, and does not use up your turn.");
+  does.push("Your hands and feet hit " + (G.atk >= 2 ? Math.round(G.atk * 10) / 10 + " times as hard" : Math.round((G.atk - 1) * 100) + "% harder") + ". Blades and ninjutsu get less of that, and illusions nothing."); if (G.new) does.push(G.new); if (G.arts.length) does.push("It lets you use " + listOr(G.arts).replace(" or ", " and ") + ".");
+  if (G.last) { warn.push("After four turns you fall, and if somebody is still standing then, you have lost."); warn.push("When the fight is over, your body gives out. Hardly anybody has ever lived through it."); return; }
+  warn.push("It costs " + (G.cost ? PC(G.cost) + " of your health at once, and " : "") + PC(G.turn) + (G.cost ? "" : " of your health") + " every turn for as long as it is open."); warn.push("When it closes, you are weak for " + FEW[G.shut[1]] + ".");
+  if (G.years) warn.push("Takes " + costWord(G.years) + ". Old age begins that much earlier.");
+}
 export function formFacts(k) {
   const f = FORMS[k]; const x = f.exhaust || {};
+  if (f.ladder) return { name: f.n, cat: { k: "form", n: "Transformation" }, text: f.d, does: ["You open them one after another or several at once, and it does not use up your turn.", "The higher the Gate, the harder your hands and feet hit, and some techniques only work with a certain Gate open."], cost: "No chakra", warn: ["Every open Gate costs health each turn. When your body cannot hold them anymore, they close and you are weak for some turns."] };
   const does = ["You hit " + f.atk + "× as hard" + (f.def > 1 ? " and take " + Math.round((1 - 1 / f.def) * 100) + "% less" : f.def < 1 ? ", and take " + Math.round((1 / f.def - 1) * 100) + "% more" : "") + ", for " + plural(f.turns, "turn") + ".", "Opening it does not use up your turn."];
   const warn = [];
-  if (f.last) { does.push("All of your health and chakra come back."); return { name: f.n, cat: { k: "form", n: "Transformation" }, text: f.d, does, cost: "Once in a life", warn: ["After " + plural(f.turns, "turn") + " you fall, and if somebody is still standing then, you have lost.", "When the fight is over, your body gives out. Hardly anybody has ever lived through it."] }; }
   if (f.upkeep || f.hpTick) warn.push("Every turn costs " + [f.upkeep ? f.upkeep + " chakra" : null, f.hpTick ? f.hpTick + " HP" : null].filter(Boolean).join(" and ") + ".");
   warn.push("When it ends you are weak for " + plural(x.turnsWeak || 2, "turn") + (x.hp ? " and lose " + x.hp + " HP" : "") + (x.lifespan ? ". It takes " + yearsWord(x.lifespan) + " off your life" : "") + ".");
   return { name: f.n, cat: { k: "form", n: "Transformation" }, text: f.d, does, cost: (f.enter || 0) + " chakra to open", warn };

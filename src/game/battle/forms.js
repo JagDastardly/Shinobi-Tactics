@@ -1,7 +1,6 @@
 /* Forms, ultimates, rituals, kinjutsu */
 import "../life/starts.js"; /* load order: keep this line first */
 import { MOVES } from "../data/jutsu.js";
-import { EIGHTH } from "../data/gates.js";
 import { power } from "../core/helpers.js";
 
 
@@ -34,14 +33,9 @@ export const FORMS = {
     atk: 1.8, def: 2.6, turns: 5, upkeep: 14, hpTick: 8, enter: 36,
     needs: (c) => c.eye && c.eye.mangekyo && (!c.eye.seed || (c.jutsu || []).includes("Susanoo")), exhaust: { hp: 26, turnsWeak: 2, blind: 8 },
     line: "A giant of chakra stands up around you and protects you." },
-  gates: { n: "The Gates", d: "You open the first Gates of your body, one after the other. You become much stronger, and it hurts you.",
-    atk: 2.7, def: 0.85, turns: 3, upkeep: 0, hpTick: 26, enter: 0,
-    needs: (c) => (c.gates || 0) >= 3, exhaust: { hp: 45, turnsWeak: 4 },
-    line: "You opened the Gates, and the ground broke under your feet." },
-  /* last: it is opened once, it fills you up again, and when its turns are over you fall. What becomes of you then is decided after the fight (systems/toll.js) */
-  gate8: { n: "The Eighth Gate", last: 1, open: "the eighth Gate is open", d: "You open all eight Gates. For four turns nobody is as strong as you are, and nothing hurts. Then your body gives out, and hardly anybody has ever lived through that.",
-    atk: 4.2, def: 1.9, turns: 4, upkeep: 0, hpTick: 0, enter: 0, needs: (c) => EIGHTH && (c.gates || 0) >= 7,
-    line: "You open the eighth Gate. Your blood turns into red steam, and nothing hurts anymore. You have four turns." },
+  /* the Eight Gates are opened one after another, and each of them has its own numbers: data/gates.js and combat/gates.js */
+  gates: { n: "The Eight Gates", ladder: 1, d: "Limits inside the body that stop it from hurting itself. Every one that you open makes you stronger and faster, and costs you health as long as it is open.",
+    turns: 0, needs: (c) => (c.gates || 0) >= 1 && !c.gatesShut },
   baryon: { n: "Baryon Mode", d: "You burn your own chakra and that of the beast. Nothing hits harder, and it takes years off your life.",
     atk: 3.2, def: 1.8, turns: 3, upkeep: 20, hpTick: 34, enter: 50,
     needs: (c) => c.beast && (c.beast.stage || 0) >= 4 && (c.beast.rel || 0) >= 90, exhaust: { hp: 60, turnsWeak: 5, lifespan: 3 },
@@ -80,9 +74,8 @@ export const ULT_RULES = {
   "Baryon Mode": { once: 1, cost2: { lifespan: 3 } },
   "Body Revival Technique": { once: 1, cost2: { lifespan: 1 } },
   "Fury": { once: 1, cost2: { lifespan: 2 } },
-  "Gate of View": { once: 1, cost2: { lifespan: 0.25 } },
-  "Gate of Wonder": { once: 1, cost2: { lifespan: 0.5 } },
-  ...(EIGHTH ? { "Night Guy": { once: 1, needsForm: ["gate8"] } } : {}),
+  "Daytime Tiger": { once: 1, cost2: { hp: 26 } },
+  "Night Guy": { once: 1 },
 };
 /* what takes something from you that does not come back. Nobody but the player decides about that: the automatic fight leaves it alone, and it is never suggested */
 export const lasting = (m) => { const k = (ULT_RULES[(m && (m.base || m.name)) || m] || {}).cost2 || {}; return !!(k.lifespan || k.fatal || k.eye); };

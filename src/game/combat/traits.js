@@ -5,6 +5,7 @@ import { roll } from "../core/helpers.js";
 import { PHASE_LINE } from "../data/fighters.js";
 import { bossTurn, ownWake } from "./boss.js";
 import { skillTurn } from "./foeSkills.js";
+import { duelWave, gateCut, gatesOfFoe, openGates } from "./gates.js";
 
 const say = (b, t, k) => b.log.push({ t, k: k || "n" });
 const T = (e, k) => e.traits && e.traits.includes(k);
@@ -54,14 +55,13 @@ export function eachTurn(b) {
   }
   if (T(e, "pack") && !(b.gap > 5) /* a dog does not run across the whole field */ && t % 3 === 0 && !(e.fx.stun > 0)) { const d = Math.max(3, Math.round(e.lvl * 0.16)); p.hp = Math.max(1, p.hp - d); say(b, e.name + "'s dog comes at you from the other side. " + d + " damage.", "b"); }
   if (T(e, "giant") && !e.grown && e.hp < e.max / 2) { e.grown = true; e.fx.atk = 4; e.shield = Math.max(e.shield || 0, Math.round(e.max * 0.12)); say(b, e.name + " swallows something green and grows to three times their size.", "b"); }
-  if (T(e, "gates") && e.gated) e.hp -= Math.round(e.max * 0.045);
 }
 
 /* half health: the fight they were not going to show you */
 export function phase(b) {
   const { e } = b;
   if (!b.grid) ownWake(b, b.p); if (e.hp <= 0) return; const staged = bossTurn(b);
-  if (T(e, "gates") && !e.gated && e.hp < e.max * 0.5) { e.gated = true; e.phase = 2; e.atk = Math.round(e.atk * 1.35); e.fx.stun = 0; e.steady = 4; say(b, e.name + " opens the gates, and is much stronger now. It is killing them.", "b"); return; }
+  if (T(e, "gates") && !e.gated && e.hp < e.max * 0.5) { e.gated = true; e.phase = 2; e.fx.stun = 0; e.steady = 4; const n = gatesOfFoe(e), r = openGates(b, e, n); if (!r) return; say(b, "They are much stronger now, and it wears them down. When their body cannot hold the Gates any longer, they are weak.", "n"); gateCut(b, e, n); if (b.grid) b.pushed = r.wave; else duelWave(b, e, r.wave); return; }
   if (T(e, "beast") && !e.beastOut && e.hp < e.max * 0.5) { e.beastOut = true; e.phase = 2; ["atk", "nin", "gen"].forEach((k) => { e[k] = Math.round(e[k] * 1.18); }); e.hp = Math.min(e.max, e.hp + Math.round(e.max * 0.1)); e.poise = 0; say(b, "The tailed beast in " + e.name + " takes over, and hits much harder.", "b"); return; }
   if (staged) return;
   const need = e.phase === 1 && e.lvl >= 66 ? 0.5 : e.phase === 2 && e.lvl >= 95 && e.named ? 0.22 : 0;

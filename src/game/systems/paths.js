@@ -10,7 +10,7 @@ import { hasTime, spendTime } from "../core/time.js";
 import { POWERS } from "../data/gifts.js";
 import { grade } from "../core/grades.js";
 import { JUTSU, MOVES, NC } from "../data/jutsu.js";
-import { GATES, SAGE_TYPES, SUMMONS } from "../data/lore.js";
+import { SAGE_TYPES, SUMMONS } from "../data/lore.js";
 import { EXTRA_KG } from "../data/missions.js";
 import { HINTS, PATHS, SECRETS, THEMES } from "../data/paths.js";
 import { mangekyoOpen, rinneganOpen, tenseiganOpen, totaGrant } from "../powers/eyes.js";
@@ -19,6 +19,7 @@ import { newsItem } from "../data/shinobi.js";
 import { addTitle } from "../world/kagelines.js";
 import { ask, onHeir, onYear, provide } from "./registry.js";
 import { queueScene, scenes } from "./scenes.js";
+import { learnGates } from "./gates.js";
 import { causeOf, conflictNow, hasTale, tale, tell, victory } from "./sagas.js";
 
 /* how far off each kind is. from: the youngest it can start. pw: strength asked at the trial. look: chance in a year of
@@ -33,7 +34,7 @@ export const KINDS = {
 const has5 = (c, ...n) => n.every((x) => (c.natures || []).includes(x)); const eye = (c) => c.eye || {};
 const list = (pool, top) => (JUTSU[pool] || []).filter(([n, t]) => MOVES[n] && t <= top).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
 const up = (c, o) => Object.entries(o).forEach(([k, n]) => { c.stats[k] = cl(c.stats[k] + n); });
-const gate = (c, L, n) => { while ((c.gates || 0) < n) { const g = c.gates || 0; c.gates = g + 1; up(c, { tai: rr(3, 6), spd: rr(2, 5) }); learn(c, L, GATES[g], "You can open the " + GATES[g] + "."); } };
+const gate = learnGates;
 /* can: is it possible for this body at all. near: how much likelier it is to hear about it by chance. gift: what a finished
    step gives. grant: the power itself, false if it would not go in */
 export const ROADS = {

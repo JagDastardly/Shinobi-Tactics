@@ -39,6 +39,8 @@ import { recipeOf, suit } from "../core/outfits.js";
 import { whoFights, whoIs, whoMe } from "../core/wearer.js";
 import { NAMED } from "../data/shinobi.js";
 import { foldsOver, sewOn } from "./sewn.js";
+import { gateOf } from "../combat/gates.js";
+import { gateLook } from "./gateLook.js";
 import { VESTS } from "../data/outfits.js";
 import { vestBehind, vestCap, vestOn } from "./figureVests.js";
 import { roughGear } from "../core/accessories.js";
@@ -61,9 +63,9 @@ const names = new WeakMap(), ids = new Map(); export const numberOf = (L) => { l
 /* a unit on the board, or anybody with a name */
 /* somebody who has taken the shape of another person looks like them, for as long as it lasts (tactics/guise.js). Eyes of yours that see through it see who it is */
 const shapeOf = (u) => (u.guise && u.guise.src && !u.guise.plain && !u.form && (u.fx || {}).guise > 0 ? u.guise : null);
-export function lookOf(u) { const G = shapeOf(u), as = G ? G.as : 0; let l = own.get(u); if (!l || l.woke !== !!u.awake || l.as !== as) { l = { ...lookUp(G ? G.src : u), woke: !!u.awake, as }; own.set(u, l); } return l; }
+export function lookOf(u) { const G = shapeOf(u), as = G ? G.as : 0; let l = own.get(u); if (!l || l.woke !== !!u.awake || l.as !== as || (l.gate || 0) !== gateOf(u)) { l = { ...lookUp(G ? G.src : u), woke: !!u.awake, as }; own.set(u, l); } return l; }
 /* what a cut-out is kept under. Everything that changes the picture has to be in here */
-export const labelOf = (u, f, pose, r) => ["u", numberOf(lookOf(u)), f.up ? 1 : 0, f.right ? 1 : 0, pose, u.form || "", u.team, u.kind === "clone" ? "c" : "", u.look === "beastRaw" ? "b" : "", r].join();
+export const labelOf = (u, f, pose, r) => ["u", numberOf(lookOf(u)), f.up ? 1 : 0, f.right ? 1 : 0, pose, u.form || "", u.gate || "", u.team, u.kind === "clone" ? "c" : "", u.look === "beastRaw" ? "b" : "", r].join();
 const AKA = new Set("akatsuki itachi kisame deidara sasori hidan kakuzu pain pein nagato konan zetsu tobi yahiko".split(" "));
 /* Nobody from the story has a face of their own here. Whoever is not one of yours is drawn as a wanted poster shows somebody: a hood or a hat, and cloth over the mouth. Older lives keep the faces they have */
 const COVER = [["hood", "cloth"], ["hood", "scarf"], ["straw", "scarf"], ["hood", "wraps"], ["hood", "cloth"], ["straw", "cloth"]], covered = (id) => { const [hat, mask] = COVER[String(id).split("").reduce((n, q) => (n * 31 + q.charCodeAt(0)) % 997, 7) % COVER.length]; return { hat, mask, glasses: "none" }; };
@@ -74,7 +76,7 @@ const timeFor = (u) => (yearNow() ? stageFor(yearNow(), VILLAGE_FOUNDED[u.band] 
 function lookUp(u0) {
   /* the same person with open eyes, once they have used them */
   const u = u0.awake && u0.lookAwake ? { ...u0, lookData: u0.lookAwake } : u0;
-  const k = [u.id || "", u.shape || "", u.name, u.look || "", u.form || "", u.team || "", u.kind || "", u.boss ? 1 : 0, u.lvl || 0].join("|") + (u.lookData ? JSON.stringify(u.lookData) : "") + (u.young ? "y" : "") + (u.band || "") + (u.cut ? "x" : "") + (u.garb ? "h" + u.garb.vid + u.garb.kind : "") + (u.awake ? "!" : "") + "@" + (homeNow() || "") + artNow() + timeFor(u) + (BORN_YEAR[u.look] !== undefined ? yearNow() : "") + "f" + facesNow(); if (memo[k]) return memo[k]; const F = !u.lookData && !u.shape && u.look !== "beastRaw" ? ownFace(u.look, u.name) : null; if (F) return (memo[k] = { ...agedLook(mend(F), ageThen(u.look, yearNow()) || 30), body: "ninja", band: u.band, slash: !!u.cut });
+  const k = [u.id || "", u.shape || "", u.name, u.look || "", u.form || "", u.gate || "", u.team || "", u.kind || "", u.boss ? 1 : 0, u.lvl || 0].join("|") + (u.lookData ? JSON.stringify(u.lookData) : "") + (u.young ? "y" : "") + (u.band || "") + (u.cut ? "x" : "") + (u.garb ? "h" + u.garb.vid + u.garb.kind : "") + (u.awake ? "!" : "") + "@" + (homeNow() || "") + artNow() + timeFor(u) + (BORN_YEAR[u.look] !== undefined ? yearNow() : "") + "f" + facesNow(); if (memo[k]) return memo[k]; const F = !u.lookData && !u.shape && u.look !== "beastRaw" ? ownFace(u.look, u.name) : null; if (F) return (memo[k] = gateLook({ ...agedLook(mend(F), ageThen(u.look, yearNow()) || 30), body: "ninja", band: u.band, slash: !!u.cut }, gateOf(u)));
   const body = u.shape || u.look === "beast" || u.kind === "beast" || u.look === "beastRaw" ? "beast" : u.look === "puppet" || u.kind === "puppet" ? "puppet" : "ninja"; let l = u.lookData ? { ...mend(u.lookData), band: u.lookData.band || u.band, /* nobody can choose the mask of a hunter-nin, so mend() does not know it */ ...(isHunt(u.lookData.mask) ? { mask: u.lookData.mask } : {}) } : personLook(u.name, { rank: u.lvl >= 58 ? 4 : 2, civil: u.kind === "civil", vid: u.band });
   if (!u.lookData && u.team === "e" && !(homeNow() && DRESS[u.band] && !["bandit", "thug", "samurai", "classmate"].includes(u.look))) { /* somebody from another village wears what is worn there */ const F = FOES[(u.name || "").length % FOES.length]; l = { ...l, topC: F[0], legsC: F[1], overC: shade(F[0], -0.38), overT: shade(F[1], 0.18), underC: "#a9a096", coatC: shade(F[0], -0.3), bandC: "#5a2420" }; if (u.look === "samurai") l = { ...l, under: "none", over: "none", top: "armor", topC: "#7d322c", hat: "none", mask: "none", helm: true, legs: "wide" }; if (["bandit", "thug"].includes(u.look)) l = { ...l, hat: ["none", "straw", "beanie"][(u.name || "").length % 3], top: l.top === "vest" ? "open" : l.top }; if (u.look === "classmate") l = { ...l, under: "none", over: "none", top: "tee", height: "short", coat: "none" }; if (u.look === "classmate" || u.kind === "civil") l = unbound(l); if (u.boss && u.lvl >= 85 && l.coat === "none") l = { ...l, coat: ["cloak", "haori", "high", "cape"][(u.name || "").length % 4] }; }
   if (!u.lookData) l = u.band && !["bandit", "thug"].includes(u.look) ? { ...l, band: u.band, slash: !!u.cut } : unbound(l); /* no village, no headband */
@@ -89,7 +91,7 @@ function lookUp(u0) {
   if (u.form && eyesOf({}, true, u.form)) l = { ...l, eyeKind: eyesOf({}, true, u.form) };
   if (u.young || ["classmate", "genin"].includes(u.look)) l = shave(l, { gender: "m", age: 12 });
   if (l.eyeKind === undefined) l = { ...l, eyeKind: ((e) => (e && ["sharingan", "mangekyo"].includes(e.k) && !u.awake ? null : e))(clanEyes(u.name, u.lvl || 0)) };
-  return (memo[k] = { ...l, body, big: u.boss && u.lvl >= 85 });
+  return (memo[k] = gateLook({ ...l, body, big: u.boss && u.lvl >= 85 }, gateOf(u)));
 }
 /* what the giant or the beast would look like on them: ui/worn.js */
 export const wearing = (c) => { const e = c.eye || {}, p = e.mangekyo ? EYE_POWERS.concat(OLD_POWERS).find((q) => q.id === e.power) : null; return { ...(e.glow ? { glow: e.glow } : {}), ...(p && p.arm ? { arm: p.arm } : {}), ...(e.eternal || (e.mangekyo && (c.jutsu || []).includes("Perfect Susanoo")) ? { whole: 1 } : {}), ...(c.beast && c.beast.id ? { host: c.beast.id } : {}) }; };
@@ -376,5 +378,5 @@ function beast(g, u0, L, f, P) {
   F(smooth([[0.18, -0.62], [0.24, -0.88], [0.44, -0.93], [0.6, -0.78], [0.56, -0.56], [0.36, -0.46]]), c); F([[0.22, -0.82], [0.2, -1.1], [0.37, -0.91]], d); F([[0.42, -0.92], [0.53, -1.13], [0.57, -0.83]], d); if (up) return; F([[0.25, -0.86], [0.24, -1.0], [0.32, -0.91]], "#d98f7a", { hold: 0.3 }); F(smooth([[0.42, -0.72], [0.6, -0.74], [0.76, -0.62], [0.72, -0.53], [0.5, -0.5]]), l); F(oval(0.745, -0.625, 0.035, 0.028), "#1d1220", { hold: 0.4 }); F([[0.58, -0.545], [0.62, -0.545], [0.6, -0.48]], "#fdf6e6", { hold: 0.3 }); F(smooth([[0.38, -0.76, 1], [0.45, -0.81], [0.51, -0.76, 1], [0.45, -0.735]]), raw ? "#ff5a3c" : "#ffd76a", { hold: 0.3 }); F(lock(0.45, -0.81, 0.452, -0.735, 0.018, 0), "#1d1220", { flat: 1 }); S.strip([[0.36, -0.82], [0.53, -0.78]], 0.022, d);
 }
 /* fire made of paper, behind somebody who is more than themselves for the moment */
-export const AURA = { sage: ["#e08a3a", "#f2c45a"], gates: ["#3fae6a", "#a8f0b0"], tenseigan: ["#3a9fd0", "#b0f0ff"] };
+export const AURA = { sage: ["#e08a3a", "#f2c45a"], tenseigan: ["#3a9fd0", "#b0f0ff"] };
 export const auraOf = (form, t) => { const [a, b] = AURA[form] || ["#e08a3a", "#f6cc72"]; return (S) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 9 - j * 2; i++) { const n = 8 - j * 2, x = (i / n - 0.5) * (0.62 - j * 0.16), h = (0.55 + rnd(i, j) * 0.42 + (1 - Math.abs(i / n - 0.5) * 2) * 0.35) * (j ? 0.78 : 1), w = Math.sin((t || 0) * 5 + i * 1.7 + j) * 0.03; S.cut(lock(x * 0.8, -0.02, x * 1.35 + w, -h, 0.15 - j * 0.03, i % 2 ? 0.08 : -0.08), j ? b : a, { a: 0.92 }); } }; };

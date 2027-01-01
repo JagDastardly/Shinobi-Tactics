@@ -1,6 +1,7 @@
 /* A fight from the first look to the last. begin() makes one, step() plays one of your turns and the
    answer to it. Everything a screen, a test or a simulation needs is here, and nothing else is. */
-import { GATE_FX } from "../data/gates.js";
+import { GATE, gateNo } from "../data/gates.js";
+import { duelWave, gateOf, gateTurn, mayOpen, openGates } from "./gates.js";
 import { yearsWord } from "../core/years.js";
 import { giftTurn } from "./clanGifts.js";
 import { FORMS, ULT_RULES } from "../battle/forms.js";
@@ -49,7 +50,7 @@ export function applyBuff(b, f, eff, name) {
   if (eff === "sage") { f.fx.atk = 3; f.fx.def = 2; f.fx.acc = 3; settle(f, 20); say(b, "You gather your strength. You attack, guard and notice things better for some turns.", "e"); }
   if (eff === "izanagi") { f.fx.izanagi = true; say(b, "You use Izanagi. If you are killed in this fight, it will not have happened, and it will cost you one eye.", "e"); }
   if (eff === "baryon") { f.fx.baryon = 5; f.fx.atk = 3; f.fx.acc = 3; say(b, "You enter Baryon Mode. Every attack hits much harder now.", "e"); }
-  if (eff === "gate") { const G = GATE_FX[name] || GATE_FX["Gate of Life"]; f.fx.atk = Math.max(f.fx.atk || 0, G.atk); f.hp = Math.max(1, f.hp - G.hp); const h = G.heal ? Math.min(f.max - f.hp, Math.round(f.max * G.heal)) : 0; f.hp += h; Object.entries(G.more || {}).forEach(([k, n]) => { f.fx[k] = Math.max(f.fx[k] || 0, n); }); settle(f, 12 + G.n * 4); say(b, You + (f.side === "p" ? " open the " : " opens the ") + G.word + " Gate, the " + (GATE_FX[name] ? name : "Gate of Life") + ". " + (h ? "You do not feel tired anymore. +" + h + " HP." : f.side === "p" ? (G.n >= 5 ? "You are faster and stronger than a body should be, and it hurts you." : "You are much stronger now, and it hurts your body.") : "They are much stronger now."), "e"); }
+  if (eff === "gate") { const no = mayOpen(b, f, gateNo(name)); if (no) say(b, "You cannot open the " + name + " now: " + no + ".", "b"); else duelWave(b, f, (openGates(b, f, gateNo(name)) || {}).wave); }
 }
 
 export function tick(b, f) {
@@ -63,12 +64,12 @@ export function tick(b, f) {
   settle(f, P ? 5 : 4 + f.lvl * 0.02);
   giftTurn(b, f);
   if (f.weak > 0) f.weak -= 1;
-  if (f.form) {
+  if (gateOf(f)) { gateTurn(b, f); if (f.hp <= 0) return; }
+  else if (f.form) {
     const fm = FORMS[f.form]; f.formLeft -= 1;
     if (fm.upkeep) f.ck = Math.max(0, (f.ck || 0) - fm.upkeep);
     if (fm.hpTick) { f.hp -= fm.hpTick; say(b, F + " keep up the form, and it costs health. −" + fm.hpTick + " HP.", g); }
     const dry = fm.upkeep && (f.ck || 0) <= 0;
-    if (fm.last && f.formLeft <= 0) { f.form = null; f.hp = 0; say(b, F + (P ? " have" : " has") + " burned up everything there was. " + (P ? "Your" : "Their") + " legs give way.", g); return; }
     if (f.formLeft <= 0 || dry) { const ex = fm.exhaust || {}; f.form = null; f.weak = ex.turnsWeak || 2; if (ex.hp) f.hp -= ex.hp; say(b, dry ? "You have no chakra left, and the form is over. You are weak for some turns." : "The form is over. You are weak for some turns.", g); }
   }
   if (f.fx.held > 0) {
@@ -113,6 +114,7 @@ export function answer(b, env) {
 export const rulesOf = (m) => m.rule || ULT_RULES[m.name] || restOf(m);
 export function limitOf(b, m) {
   if (m.cornered && b.p.hp > b.p.max / 2) return m.name + " only works when you are below half of your health.";
+  if (m.gate && gateOf(b.p) < m.gate) return "The " + GATE[m.gate].word + " Gate has to be open for " + m.name + ".";
   const r = rulesOf(m); if (!r) return null;
   if (r.once && (b.used[m.name] || 0) >= r.once + (m.more || 0)) return "You have already spent that technique in this fight.";
   if (r.cd && (b.cool[m.name] || 0) > 0) return m.name + " needs " + (b.cool[m.name] === 1 ? "one more turn" : b.cool[m.name] + " more turns") + " before you can use it again.";

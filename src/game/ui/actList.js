@@ -4,6 +4,7 @@
 import { lookOf } from "../data/deeds.js";
 import { ACTS, Q, S, cl } from "./acts.js";
 import "./actsOwn.js";
+import "./actsGates.js";
 import { MATTER, matterOf } from "./actMatter.js";
 import { scissors } from "./paper.js";
 
@@ -14,11 +15,12 @@ Whirlwind Heel Drop|strike|wind/rock|kick,crack
 Falling Heaven Kick|strike|force/rock|kick,crack
 Dancing Leaf Shadow|thrust|leaves
 Shadow of the Dancing Leaf|strike|force/leaves|kick
-Front Lotus|lotus|force/leaves
-Reverse Lotus|lotus|force/leaves|two
-Morning Peacock|strike|fire|few=10,many=34,soft
-Evening Elephant|strike|force/rock|many=5,wave,crack
-Night Guy|beast|red|form=dragon,r=1.9,fly
+Front Lotus|frontlotus|leaves
+Reverse Lotus|backlotus|leaves
+Morning Peacock|peacock|fire
+Daytime Tiger|airtiger|blue
+Evening Elephant|elephant|red
+Night Guy|nightguy|red
 Chakra Enhanced Strength|strike|force/rock|crack
 Iron Fist Combination|strike|force|few=4,many=10
 Pressure Point Strike|strike|chakra|few=2,many=5,soft
@@ -625,6 +627,6 @@ const late = (to, mid, sh) => { if (sh !== "burst" && sh !== "wall") { const lo 
 export function play(g, rim, sp, from, to, p, s, O) {
   const a = sp.act, act = ACTS[a.k], lv = Math.max(1, Math.min(6, sp.lv || (sp.tier >= 5 ? 4 : sp.tier >= 4 ? 3 : sp.tier <= 1 ? 1 : 2))), z = s * (sp.k2 || 1); const X = scissors(g, s * 2, { rough: 1, rim }); const self = !from, foot = O.foot === undefined ? s * 0.5 : O.foot; const A = from || [to[0][0], to[0][1] + foot - s * 0.9], n = to.length, end = to[n - 1], mid = to.reduce((q, t) => [q[0] + t[0] / n, q[1] + t[1] / n], [0, 0]); let W = 0, H = 0; to.forEach(([x, y]) => { W = Math.max(W, Math.abs(x - mid[0])); H = Math.max(H, Math.abs(y - mid[1])); });
   const ring = sp.sh === "ring" || sp.sh === "self", hit = ring && n > 1 ? [mid[0] + (to[0][0] - mid[0]) * 0.8, to[0][1]] : n > 3 ? mid : n > 1 && sp.sh === "line" ? to[Math.floor(n / 2)] : end, dx = (n > 1 && ring ? to[0][0] : mid[0]) - A[0], dy = (n > 1 && ring ? to[0][1] : mid[1]) - A[1], dir = self || (Math.abs(dx) < 1 && Math.abs(dy) < 1) ? 0 : Math.atan2(dy, dx);
-  const K = { C: X, g, sp, s: z, p: O.still ? act.still || 0.56 : p, t: O.still ? 0.8 : (O.clock === undefined ? p * act.run / 1000 : O.clock), lv, from: A, to: late(to, mid, sp.sh), mid, end, hit: [hit[0], hit[1]], W: W + s * 1.1, H: H + s * 0.55, dir, right: Q(dir) < -0.02 ? -1 : 1, nx: -S(dir), ny: Q(dir) * 0.8, foot, shape: sp.sh, n: (u, v) => Math.max(0, Math.round(u + (v - u) * ((lv - 1) / 4))), M: matterOf(a.m, sp.tint, sp.tint2), N: a.n ? matterOf(a.n) : null };
+  const K = { C: X, g, sp, s: z, p: O.still ? act.still || 0.56 : p, t: O.still ? 0.8 : (O.clock === undefined ? p * act.run / 1000 : O.clock), lv, from: A, to: late(to, mid, sp.sh), mid, end, hit: [hit[0], hit[1]], W: W + s * 1.1, H: H + s * 0.55, dir, right: Q(dir) < -0.02 ? -1 : 1, nx: -S(dir), ny: Q(dir) * 0.8, foot, shape: sp.sh, n: (u, v) => Math.max(0, Math.round(u + (v - u) * ((lv - 1) / 4))), M: matterOf(a.m, sp.tint, sp.tint2), N: a.n ? matterOf(a.n) : null, man: O.man || null };
   void cl; act.draw(K, a.o);
 }

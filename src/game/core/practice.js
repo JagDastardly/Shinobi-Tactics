@@ -13,6 +13,7 @@ import { ULT_RULES } from "../battle/forms.js";
 import { ANSWER, FIELDS } from "../data/discoveries.js";
 import { ROOMS, levelOf as roomOf, strLevel } from "../data/house.js";
 import { destinyOf } from "./growth.js";
+import { GATE, gateNo } from "../data/gates.js";
 
 export const LEVELS = ["", "Learned", "Practiced", "Skilled", "Mastered", "Perfected", "Unrivaled"], TOP = 5, BEYOND = 6; /* the sixth is only for somebody with a gift for that very technique */
 /* practice that each level takes, for a technique of an ordinary rank. One training is SESSION, one fight in which you use it is one or two */
@@ -62,6 +63,10 @@ export const UP = {
   wide: { n: "Wider", d: "It covers more tiles, and hits each of them a little less hard.", ok: (m) => { const a = aimOf(m); return ["nin", "gen"].includes(m.kind) ? ["one", "burst", "cone", "ring"].includes(a.a) && !a.dash && a.r !== 1 && (a.s || 0) < 3 : a.a === "ring" && a.s < 2; }, go: (m) => { const a = aimOf(m); m.aim = a.a === "one" ? { ...a, a: "burst", s: 1 } : a.a === "cone" ? { ...a, r: a.r + 1, s: a.s + 1 } : { ...a, s: a.s + 1 }; if (m.pow) m.pow = Math.round(m.pow * 0.9); } },
   heal: { n: "Heals More", d: "It gives back a good deal more health.", ok: (m) => m.kind === "heal", go: (m) => { m.pow = Math.round(m.pow * 1.2); } },
   again: { n: "Once More", d: "You can use it one more time in a fight.", ok: (m) => !!rule(m).once, go: (m) => { m.more = (m.more || 0) + 1; } },
+  /* what somebody can do about one of the Eight Gates (combat/gates.js) */
+  gentle: { n: "Easier to Hold", d: "It costs you almost a third less health every turn.", ok: (m) => gateNo(m.name) > 0 && gateNo(m.name) < 8, go: () => {} },
+  harder: { n: "More Strength", d: "Your hands and feet hit a little harder while it is the highest Gate that is open.", ok: (m) => gateNo(m.name) > 0 && gateNo(m.name) < 8, go: () => {} },
+  brief: { n: "Back on Your Feet", d: "When it closes, you are weak for one turn less.", ok: (m) => gateNo(m.name) > 0 && gateNo(m.name) < 8 && GATE[gateNo(m.name)].shut[1] > 1, go: () => {} },
   soon: { n: "Ready Sooner", d: "You can use it again one turn earlier.", ok: (m) => (rule(m).cd || 0) > 1 && rule(m).cd < 90, go: (m) => { m.soon = (m.soon || 0) + 1; } },
 };
 /* an effect that it did not have. Its words come from data/skillRoles.js */

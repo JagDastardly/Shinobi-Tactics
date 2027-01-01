@@ -390,7 +390,7 @@ if (MOVES["Storm Style: Guiding Light"]) MOVES["Storm Style: Guiding Light"].aim
 /* how many hand seals. Counted last, for everything, so that no list can miss it: fists and blades need none, and
    what keeps you alive never needs more than two */
 export const sealsFor = (m) => { const t = m.tier || 2; if (["tai", "ken", "wep"].includes(m.kind)) return 0; const n = t <= 2 ? 0 : t === 3 ? 3 : t === 4 ? 4 : t === 5 ? 5 : 6; return ["buff", "heal"].includes(m.kind) ? Math.min(n, 2) : n; };
-Object.values(MOVES).forEach((m) => { if (m.seals === 0 && m.tier >= 6) return; m.seals = sealsFor(m); });
+Object.values(MOVES).forEach((m) => { if ((m.seals === 0 && m.tier >= 6) || m.eff === "gate") return; m.seals = sealsFor(m); });
 
 /* ============================ WHO CAN USE IT ============================ */
 const EYE = (e) => ({ only: true, eye: e });

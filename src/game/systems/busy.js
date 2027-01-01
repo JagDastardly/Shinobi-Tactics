@@ -4,7 +4,7 @@ import { currentScene } from "./scenes.js";
 
 export function busy(game) {
   const c = game.c || {}, some = (l) => (l || []).length > 0;
-  return !!(game.bt || game.quest || game.arrival || game.film || game.wayAsk || game.attackAsk || (game.yearFlash !== null && game.yearFlash !== undefined)
+  return !!(c.last || game.bt || game.quest || game.arrival || game.film || game.wayAsk || game.attackAsk || (game.yearFlash !== null && game.yearFlash !== undefined)
     || c.contractRun || c.hunt || c.trial || c.raid || c.hit || c.chunin || c.dilemma || c.scene || c.sceneOut || currentScene(c) || some(c.cuts)
     || c.investiture || c.eyeAwake || c.tsuku || c.bornAsk || some(c.temperAsk) || c.tourAsk);
 }

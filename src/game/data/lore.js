@@ -1,6 +1,5 @@
 /* Legends, stories, names and word lists */
 import "./changelog.js"; /* load order: keep this line first */
-import { EIGHTH } from "./gates.js";
 import { JUTSU, MOVES, NC } from "./jutsu.js";
 import { eraIndex } from "./shinobi.js";
 import { power } from "../core/helpers.js";
@@ -40,7 +39,7 @@ export const LEGENDS = [
   { j: "Baryon Mode", d: "You burn your own chakra together with that of the beast. Nothing in the world hits harder, and it takes three years off your life every time.", req: (c) => c.beast && c.beast.stage >= 5 && power(c) >= 80, rq: "Perfect Jinchuriki (beast stage 5) + power S", st: ["cha", "con"] },
   { j: "Six Paths Sage Mode", d: "You use sage chakra and the chakra of the beast at the same time.", req: (c) => c.sage && (c.sixPaths || (c.beast && c.beast.stage >= 4)) && power(c) >= 75, rq: "Sage Mode + Tailed Beast Mode + power S", st: ["con", "cha"] },
   { j: "Tailed Beast Bomb Barrage", d: "Many Tailed Beast Bombs at once.", req: (c) => c.beast && c.beast.stage >= 5, rq: "Perfect Jinchuriki (beast stage 5)", st: ["cha", "nin"] },
-  { j: "Night Guy", d: EIGHTH ? "One kick with the strength of all eight Gates. You can only use it while the eighth Gate is open." : "One kick, with everything that a body can give. It burns you as well.", req: (c) => c.gates >= 7, rq: "Seven Gates opened", st: ["tai", "spd"] },
+  { j: "Night Guy", d: "One kick with the strength of all eight Gates. You can only use it while the eighth Gate is open.", req: (c) => c.gates >= 7, rq: "Seven Gates opened", st: ["tai", "spd"] },
   { j: "Flying Thunder God", d: "You jump to any place that you have marked, in an instant. Nobody is fast enough to get out of the way.", req: (c) => c.stats.int >= 75 && c.stats.con >= 75, rq: "Intellect and Control at S", st: ["int", "con"] },
   { j: "Chibaku Tensei", d: "You pull rocks out of the ground, until your enemy is buried in the middle of a huge ball.", req: (c) => c.eye && c.eye.rinnegan, rq: "Rinnegan", st: ["nin", "cha"] },
   { j: "Perfect Susanoo", d: "A giant in full armor, made of your chakra. Hardly anything can get through it.", req: (c) => c.eye && (c.eye.eternal || c.eye.rinnegan), rq: "Eternal Mangekyo Sharingan", st: ["gen", "cha"] },
@@ -113,8 +112,6 @@ export const CRIME_STORIES = {
 export const SUMMONS = ["Toads of Mount Myoboku", "Snakes of Ryuchi Cave", "Slugs of Shikkotsu Forest", "War Hawks", "Ninken Hounds", "Monkeys of the Deep Valley", "Crows of the Black Pine", "Weasels of the Blade Wind", "Ox of the Iron Plain", "Spiders of the Hollow"];
 
 export const SAGE_TYPES = { "Toads of Mount Myoboku": "Toad Sage Mode", "Snakes of Ryuchi Cave": "Snake Sage Mode", "Slugs of Shikkotsu Forest": "Slug Sage Mode" };
-
-export const GATES = ["Gate of Opening", "Gate of Healing", "Gate of Life", "Gate of Pain", "Gate of Limit", "Gate of View", "Gate of Wonder", "Gate of Death"];
 
 export { F_NAMES, M_NAMES } from "./names.js";
 

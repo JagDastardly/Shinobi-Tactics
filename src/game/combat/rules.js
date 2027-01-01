@@ -13,6 +13,7 @@ import { actsAs, edge, isOwn, partsOf } from "../data/natures.js";
 import { effectMult, effectTick, lay, meet, reactionOf, slipOf } from "./effects.js";
 import { giftAim, giftBack, giftInto, giftLanded, giftOut, giftSave, giftSeen } from "./clanGifts.js";
 import { fallen, onHitBy, onStruck } from "./traits.js";
+import { gateBreaks, gateBurns, gateFirm, gateHolds, gateSlip } from "./gates.js";
 
 export const say = (b, t, k) => b.log.push({ t, k: k || "n" });
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1); /* “a handful of shuriken” begins a sentence now and then */
@@ -54,7 +55,7 @@ export function fadeGround(b) {
    hits them harder, and then nothing can break them again for a while. */
 export const BREAK_REST = 3;
 export function rattle(b, f, n, why) {
-  if (f.steady > 0 || f.fx.stun > 0 || n <= 0 || f.hp <= 0) return false;
+  if (f.steady > 0 || f.fx.stun > 0 || n <= 0 || f.hp <= 0 || gateFirm(f)) return false;
   if (f.side === "e" && f.traits.includes("plated")) n *= 0.55;
   if (b.field && b.field.k === "charge") n *= 1.3;
   f.poise = Math.min(f.poiseMax, f.poise + Math.round(n));
@@ -91,7 +92,7 @@ export function hurt(b, f, d, opt) {
   }
   /* somebody who trusts you with their life gets in the way of the one that would have ended yours. Once */
   if (f.side === "p" && f === b.p && !o.inside && f.hp - d <= 0 && !b.shielded) { const near = al && al.up && al.shield ? al : b.units ? b.units.find((q) => q.team === "p" && q.shield2 && q.hp > 0 && !q.down && Math.abs(q.x - f.x) + Math.abs(q.y - f.y) <= 3) : null; if (near) { b.shielded = near.n || near.name; near.hp = 0; if (near === al) al.up = false; say(b, b.shielded + " steps in front of you and is hit instead. It would have killed you.", "b"); return 0; } }
-  f.hp -= d;
+  f.hp -= d; gateHolds(f);
   /* once in a fight, somebody whose luck is with them is left standing by what should have finished them. And
      somebody whose luck is not finds that the other one is still on their feet */
   if (f.hp <= 0 && !f.spared && d < f.max * 1.5) { const l = f.luck || 0, against = f.side === "e" && !f.minor && b.p ? -(b.p.luck || 0) : 0; const odds = Math.max(0, Math.max(l, against) - 0.4) * 14; if (odds > 0 && roll(odds)) { f.spared = true; f.hp = 1; say(b, is(f, "That would have beaten anybody else. You are still standing.", "That should have finished " + f.name + ". " + f.name + " is still standing."), good(f)); } }
@@ -107,7 +108,7 @@ export function hurt(b, f, d, opt) {
 /* ---------- the hit itself ---------- */
 /* the chance of missing here and now, for the engine and for the labels */
 export function missHere(b, a, d, kind) {
-  let m = missChance(a, d, kind) + slipOf(d) + habitMiss(a, kind) - giftAim(a, kind); if (d.fx.mark > 0) return 1;
+  let m = missChance(a, d, kind) + slipOf(d) + gateSlip(d) + habitMiss(a, kind) - giftAim(a, kind); if (d.fx.mark > 0) return 1;
   if (a.fx.blind > 0) m += 28;
   if (b && b.field && b.field.k === "mist" && !(a.fx.acc > 0) && !clearEyes(a)) m += 13;
   if (b && b.field && b.field.k === "earth") m -= 7;
@@ -185,7 +186,7 @@ function strikeAt(b, a, m, o) {
   if (opt.acc !== undefined) total *= cl(0.55 + opt.acc * 0.53, 0.55, 1.16);
   let guarded = false;
   if (d.guard && m.kind !== "gen") {
-    if (has("crack") || m.pierce) { say(b, m.name + is(d, " comes straight through your guard.", " goes straight through the guard."), good(a)); }
+    if (has("crack") || m.pierce || gateBreaks(a, m)) { say(b, m.name + is(d, " comes straight through your guard.", " goes straight through the guard."), good(a)); }
     else { guarded = true; total *= d.gp && d.gp.wall ? 0.34 : 0.45; }
   }
   total = Math.max(mine ? 2 : 1, Math.round(total));
@@ -227,6 +228,7 @@ function strikeAt(b, a, m, o) {
   /* and what else it does */
   /* somebody who knows a technique by heart takes the hit and nothing else */
   if (!(mine && seenOf(b, m) > 1)) { land(b, a, d, m, roles, { guarded, total, react: met }); giftLanded(b, a, d, m); }
+  if (gateBurns(a, m) && d.hp > 0 && !(d.fx.soak > 0) && !(d.fx.burn > 1)) { d.fx.burn = 2; say(b, is(d, "The heat of it sets you on fire.", "The heat of it sets " + d.name + " on fire."), good(a)); }
   if (guarded && phys && d.hp > 0 && !b.apart) {
     if (d.side === "p" && (d.spec === "ken" || (d.gp && d.gp.riposte)) || d.side === "e" && d.traits.includes("parry")) {
       const r = Math.max(4, Math.round(calcDmg(d, a, "tai", 14, null, true) * 0.6));
@@ -294,7 +296,7 @@ export function breakFree(b, f, trained) {
 export function down(b) {
   const { p, e } = b;
   if (e.hp <= 0 && !fallen(b)) return "e";
-  if (p.hp <= 0) {
+  if (p.hp <= 0 && !gateHolds(p)) {
     if (p.fx.izanagi) {
       p.fx.izanagi = false; p.fx.izanagiSpent = true; p.hp = Math.max(1, Math.round(p.max * 0.45));
       say(b, "You were killed, and Izanagi undid it. You are standing where you were a moment ago, and one of your eyes is blind forever.", "e"); return null;
