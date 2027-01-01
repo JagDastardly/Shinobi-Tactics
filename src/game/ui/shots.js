@@ -8,6 +8,8 @@
 import { moonOver } from "./rush.js";
 import { gateShot } from "./gateShots.js";
 import { lastShot } from "./lastShots.js";
+import { beastShot } from "./beastShots.js";
+import { cloakShot } from "./cloakShots.js";
 import { AURAS, film, ink, put as set, soldier } from "./aura.js";
 import { actOf } from "./figureActs.js";
 import { cue } from "./cue.js";
@@ -72,5 +74,5 @@ function stand(g, w, h, o, K, t) {
   if (!o.still) { g.globalAlpha = 0.8; streaks(g, w, h, t, { n: 12, v: 0.34, light, dark, big: 1.4 }); g.globalAlpha = 1; } vignette(g, w, h, 0.5); if (!o.still) { const at = 2.6; if (t > at && t < at + 1.7) closeUp(g, w, h, o, K, t, dark, light, { at, i: 0, stay: 1.7, key: "stand" }); }
 }
 
-export const SHOTS = { burst, stand, blows: drawBlows, hunters: drawHunters, ...AURAS, eye: eyeShot, sign: signShot, move: moveShot, bond: bondShot, gate: gateShot, last: lastShot };
+export const SHOTS = { burst, stand, blows: drawBlows, hunters: drawHunters, ...AURAS, eye: eyeShot, sign: signShot, move: moveShot, bond: bondShot, gate: gateShot, last: lastShot, beast: beastShot, cloak: cloakShot };
 export function drawShot(g, w, h, o, keep) { const f = SHOTS[o.cut]; if (!f) return; cue(o, keep); g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); f(g, w, h, o, keep, o.still ? (o.cut === "eye" ? 6.6 : 5) : o.t); g.restore(); }

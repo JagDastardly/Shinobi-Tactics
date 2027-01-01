@@ -20,7 +20,9 @@ const BY = {
   /* one piece from the first memory to the last picture. Every way to awaken has a beginning of its own, and what it holds rings on into the piece that starts with the eye */
   eye: (o, M) => [...(M.way && M.pre > 0 ? [{ k: "pre_" + M.way, at: 0 }] : []), { k: "eye_" + EYE(o, M), at: M.pre }],
   /* the evening on which somebody meets Falkor (ui/luckFilm.js): the quiet beginning of the same piece */ luck: (o, M) => [{ k: "village", at: 0, till: M.stop, v: 0.75, fade: 2.6 }],
-  opening: (o, M) => [{ k: "village", at: 0, till: M.stop, fade: 0.8 }],
+  opening: (o, M) => [{ k: "village", at: -(M.from || 0), till: M.stop, fade: 0.8 }],
+  /* something breaks out of somebody. If they have thought of somebody else before it, it begins softly */ outbreak: (o, M) => { const at = M.down - DOWN; return [...before({ dear: M.sad }, at), { k: "strike" + tuneOf(o), at, till: M.stop, fade: 1.2 }]; }, passing: () => [{ k: "grief", at: 0 }],
+  /* tailed beasts: a seal shuts, it waits, it falls */ shut: (o, M) => [...before(o, M.down), { k: "grief", at: M.down }], waits: () => [{ k: "pre_deep", at: 0 }, { k: "omen", at: 3.6 }], fallen: (o, M) => [{ k: "stab", at: M.hit }, { k: "omen", at: M.hit + 1.1 }],
   memory: () => [{ k: "grief", at: 0 }], hand: () => [{ k: "farewell", at: 0 }], home: () => [{ k: "farewell", at: 0 }], farewell: () => [{ k: "farewell", at: 0 }],
   /* it ends with the leap: one blow, and then it is quiet while somebody decides. For somebody dear the piece is played to its end */ chase: (o, M) => (M.dear ? [{ k: "dear", at: 0 }] : [{ k: "chase", at: 0, till: M.leap + 0.02, fade: 0.12 }, { k: "stab", at: M.leap + 0.05 }]),
 };

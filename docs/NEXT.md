@@ -19,7 +19,7 @@ Rules for what belongs in the game are in [PHILOSOPHY.md](PHILOSOPHY.md).
 | 29. What It Costs (suggested) | Tailed beasts, special eyes and other rare powers: living with one, being hunted for it, giving it up |
 | 30. A Meridian Cleansing | |
 | 31. The first great dangers (suggested) | See below. They need nations that can work together, a village that decides, large fields, and rare powers that cost something |
-| 32. Beyond the Walls (suggested) | Exile, the underworld, organizations, travel and the small villages |
+| 32. Beyond the Walls (suggested) | Living as a missing-nin as a way to play of its own, from birth if one wants to (see below), the underworld, organizations, travel and the small villages |
 | 33. A Meridian Cleansing | |
 
 **The rule: after every two updates with new content comes a Meridian Cleansing.** It adds no new part of the world. It asks of everything that exists: does it still follow [PHILOSOPHY.md](PHILOSOPHY.md)? Does it have a cause, and does something follow from it? Does it look like the newest page? Does its text follow [WRITING.md](WRITING.md)? Whatever fails gets repaired, joined with something else, or removed. The two updates before it are measured with whole simulated lives, and what players reported is worked through.
@@ -57,6 +57,22 @@ What is missing:
 3. **Something that he can make himself.** The memories are the first scenes made entirely from parts (`systems/tales.js`). The same tool can put together a rumor, a visit or a threat from what has happened in this life.
 4. **Numbers from real lives.** `tests/storyteller.cjs` compares them over lives in which every question is answered. How they feel has to be played.
 
+## A way to play of its own: missing-nin
+
+Today somebody who leaves a village goes on with a life that is mostly missing things. It is going to be a way to play of its own: harder, without a safe place, and with more freedom. This is what has been decided about it so far.
+
+- **One can be born into it.** Somebody whose parents are both missing-nin is born without a village, without an Academy and without papers. Whoever grows up like that is treated as a criminal from the beginning, and it is harder than any other childhood.
+- **Training is worth more there.** It is more dangerous, and what somebody learns on their own on the road is worth more than a lesson. The small games have places of their own for it, which follow from the country in which somebody is at the moment (`train/places.js`).
+- **There can be a way in.** If the parents die, a town or a village can take the child in. That is an event with a reason, not a button.
+- **It is a life on the road,** in the way of the wandering adventurers in large strategy games: a camp, people who travel with you, contracts, a name that grows, and no land.
+- **Contracts have two sides.** They work for a village or against one, and the other side remembers it.
+- **Somebody is always looking.** Hunter-nin come for a reason, as they do now, and more often the larger the name is.
+- **Nothing is simply for sale.** Black markets, and ways into villages in which one is not allowed to be: in another shape, at night, or with help from inside.
+
+What it can build on: the Road and its places (`data/wilds.js`), hunts and what makes somebody dangerous (`systems/hunt.js`, `data/spikes.js`), the twelve ways of the hunter-nin (`data/hunterWays.js`), work without a village (`systems/darkCalls.js`), prices and rooms (`systems/price.js`), the Transformation Jutsu in a fight (`tactics/guise.js`), clothes and masks (`data/outfits.js`, `data/masks.js`).
+
+What it needs first: a year that is not built around a village. Much of what happens in a year still asks `c.village`, and answers with the village somebody has left.
+
 ## Weak spots found while 24.0 was checked
 
 Ranked by how much a player notices. Each of them has something in the game already that it can be connected with. `npm run stages` counts how much comes by itself at each time of a life.
@@ -65,11 +81,11 @@ Ranked by how much a player notices. Each of them has something in the game alre
 2. **Being Kage is still mostly buttons that move a number.** Hosting the Chunin Exams brings money and standing, and no exam takes place, although the game has one. Pardoning somebody has no person in it. Assigning squads, buildings, and Defense and Morale change little that anybody can meet. Of what comes to a Kage by itself, one question in eight is about being Kage.
 3. **The life of a missing-nin is the thinnest one.** Apart from hunts, something comes by itself every second year (0.6 questions a year; a Jonin has 1.3), of 28 kinds where a Jonin has more than 60, and almost none of it is about living without a village. The way home is a roll of the dice.
 4. **The council is decoration.** Its members have opinions that are shown once, and the twelve posts do not decide anything. This is the first thing for 25.
-5. **Training, border patrols and the duties of a rank** are used every year, and end in a sentence and a number. They have neither a face nor a consequence. The daimyo's seat has both now.
+5. **Border patrols and the duties of a rank** are used every year, and end in a sentence and a number. They have neither a face nor a consequence. Training has faces now, and the daimyo's seat has both.
 6. **The Iron Scales and the Iron Vault stand alone.** About 230 KB of rules, a book of rules with 15,000 letters, and hardly a line that other parts of the game read.
 7. **Attacks on a village** are a list with "Damage +16". Whoever burns an Academy meets nobody there.
 8. **Nothing belongs to old age.** From 55 on everything that comes by itself is what a Jonin of 40 gets as well.
-9. **Only the Sharingan has awakenings with a reason of their own.** The Byakugan, a Rinnegan, a bloodline that shows for the first time, a tailed beast and Sage Mode have their scenes, but not yet several ways, memories, and people that they are about.
+9. **Only the Sharingan has awakenings with a reason of their own.** The Byakugan, a Rinnegan, a bloodline that shows for the first time and Sage Mode have their scenes, but not yet several ways, memories, and people that they are about.
 10. **What happens at the moment somebody falls is only known on the field.** A duel, a war and a raid decide it afterward, the old way.
 11. **Enemies do not awaken anything.** Somebody whose brother you have killed in front of them stays the same person in that fight.
 12. **Nobody but the player learns to use their eyes against mist** or prepares for it. Whoever has fought you before could bring wind.

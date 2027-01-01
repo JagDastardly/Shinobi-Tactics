@@ -7,6 +7,7 @@ import { createChakraEngine, createDropLayer } from "./ChakraEngine.js";
 /* the whole game, in load order */
 import "./game/core/save.js";
 import { ERA_SKIN, FS, SERIF, T, THEME, UI, applyTheme, setSkin } from "./game/core/theme.js";
+import { ART } from "./game/data/art.js";
 import { BEASTS, CLANS, CLAN_LORE, VILLAGES, clansIn, tailed } from "./game/data/villages.js";
 import { SPECIALTIES } from "./game/data/jutsu.js";
 import { NAMED, TT, eraOf } from "./game/data/shinobi.js";
@@ -109,8 +110,12 @@ import * as PowersA from "./game/actions/powers.js";
 import * as BattleOutcomeA from "./game/actions/battleOutcome.js";
 import * as ExamsA from "./game/actions/exams.js";
 import * as LastS from "./game/modals/last.jsx";
+import * as BeastFilmS from "./game/modals/beastFilm.jsx";
+import * as BeastsS from "./game/modals/beasts.jsx";
+import { DROP, pagesOf } from "./game/ui/guard.jsx";
 import * as CutS from "./game/modals/cut.jsx";
 import { asLines, hasPlate } from "./game/core/cut.js";
+import * as DrillS from "./game/modals/drill.jsx";
 import * as VillageFilmS from "./game/modals/villageFilm.jsx";
 import { LuckFlight } from "./game/ui/luck.jsx";
 import * as IntroS from "./game/screens/intro.jsx";
@@ -146,6 +151,7 @@ import { softGains } from "./game/core/grades.js";
 import { RULES, worn } from "./game/core/growth.js";
 import { after } from "./game/systems/nature.js";
 import { hasTime, spendTime } from "./game/core/time.js";
+import { gameOf } from "./game/data/training.js";
 import { YearCtx, tellTime } from "./game/ui/timebar.jsx";
 import { nudge } from "./game/ui/nudge.js";
 import { entered, heard, listen, sound } from "./game/ui/sounds.js";
@@ -208,7 +214,7 @@ export default function ShinobiLife() {
   const [review, setReview] = useState(null);
   /* every life, and every relative who plays on, starts at Home */
   useEffect(() => { if (screen === "play") { setDest("home"); setReview(null); setOpenPlace(null); setInl(null); } }, [screen]);
-  const [arrival, setArrival] = useState(null), [film, setFilm] = useState(null) /* the film that opens a new game (modals/villageFilm.jsx) */, [luck, setLuck] = useState(null) /* the Luck Dragon is flying past (ui/luck.jsx) */, [opening, setOpening] = useState(() => INITIAL_PREFS.opening !== false);
+  const [arrival, setArrival] = useState(null), [film, setFilm] = useState(null) /* the film that opens a new game (modals/villageFilm.jsx) */, [luck, setLuck] = useState(null) /* the Luck Dragon is flying past (ui/luck.jsx) */, [opening, setOpening] = useState(() => INITIAL_PREFS.opening !== false), [minis, setMinis] = useState(() => INITIAL_PREFS.minis !== false), [drill, setDrill] = useState(null) /* the small game of a training (modals/drill.jsx) */;
   const [arrivalLeaving, setArrivalLeaving] = useState(false);
   function dismissArrival() {
     if (!arrival) return;
@@ -289,8 +295,8 @@ export default function ShinobiLife() {
   const dropLife = () => { hadLife.current = false; cRef.current = null; setC(null); setLog([]); setBt(null); setQuest(null); };
   useEffect(() => { setInLife(screen === "play" || screen === "dead"); }, [screen]);
 
-  useEffect(() => { writePrefs({ next, dress, paper, bare, themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, warnAttack, tourAsk, sealMode, sealFull, city, opening, v13: true }); },
-    [next, dress, paper, bare, themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, warnAttack, tourAsk, sealMode, sealFull, city, opening]);
+  useEffect(() => { writePrefs({ next, dress, paper, bare, themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, warnAttack, tourAsk, sealMode, sealFull, city, opening, minis, v13: true }); },
+    [next, dress, paper, bare, themeId, bgMode, layout, ui, touchFx, traitFade, motion, cinema, engineMode, textSize, startAge, longNotes, warnAttack, tourAsk, sealMode, sealFull, city, opening, minis]);
   const [setupStep, setSetupStep] = useState(0);
   const [benchCase, setBenchCase] = useState(null);
   const [benchRiders, setBenchRiders] = useState([]);
@@ -553,6 +559,7 @@ export default function ShinobiLife() {
   function ageUp(...a) { return LifecycleA.ageUp(game, ...a); }
   function die(...a) { return LifecycleA.die(game, ...a); }
   provide("dieOf", (c2, L2, cause) => die(c2, L2, cause));
+  /* a training with its small game, if there is one and they are switched on */ function train(reg) { if (minis && gameOf(reg, c.drills) && hasTime(c, "own")) { setDrill({ id: reg.id }); setModal(null); } else doTrain(reg); }
   function doTrain(...a) { return TrainingA.doTrain(game, ...a); }
   function doDuty(...a) { return TrainingA.doDuty(game, ...a); }
   function buy(...a) { return TrainingA.buy(game, ...a); }
@@ -949,7 +956,6 @@ export default function ShinobiLife() {
   function emigrate(...a) { guard("village", () => RogueA.emigrate(game, ...a)); }
   function seekPardon(...a) { return RogueA.seekPardon(game, ...a); }
   function foundVillage(...a) { return VillageA.foundVillage(game, ...a); }
-  function enterSeal(...a) { return PowersA.enterSeal(game, ...a); }
   function akHunt(...a) { return PowersA.akHunt(game, ...a); }
   function madaraChoose(...a) { return PowersA.madaraChoose(game, ...a); }
   function madaraSleep(...a) { return PowersA.madaraSleep(game, ...a); }
@@ -963,14 +969,7 @@ export default function ShinobiLife() {
   }
   function wayUi(kind, arg) { commit((c2, L) => { if (kind === "choose") wayChoose(c2, L, arg); if (kind === "leave") { c2.way = null; P(L, "You have given up your path.", "n"); } if (kind === "claim" && c2.way && wayReady(c2) && !strongestAlive(c2)) { c2.way.top = { id: null, name: null, y: c2.year }; wayFinish(c2, L, "strongest", null); } }); }
   function totaUi(name) { commit((c2, L) => { if (!spend(c2, "own")) { P(L, "You have no training left this year.", "n"); return; } totaForge(c2, L, name); }); setModal(null); }
-  function huntBeast(id) {
-    const b = BEASTS.find((x) => x.id === id);
-    startBattle("beastRaw", { type: "mission", key: "S", beastId: id, story: { t: "Sealing " + b.name, pay: [200000, 500000] } }, 0,
-      "You found " + b.name + ", the " + tailed(b.tails) + ": " + b.t + ". " + (beastWhere(c, b).k === "host" ? "Its host is in " + vNameOf(beastWhere(c, b).vid) + ", and you attack the beast itself." : ""),
-      /* it is the beast standing there, with the beast's own name and tails */
-      { name: b.name, title: b.tails + "-Tails" });
-    setModal(null);
-  }
+  function fightHost(...a) { return PowersA.fightHost(game, ...a); }
   function eyeAction(...a) { return PowersA.eyeAction(game, ...a); }
   function socialize(...a) { return PeopleA.socialize(game, ...a); }
   function chooseSpecialty(id) {
@@ -980,7 +979,7 @@ export default function ShinobiLife() {
   /* ============================ RENDER ============================ */
   /* whose mark is on a headband when a picture does not say where somebody is from */
   speakOf(c); /* in which words the pages speak */
-  world(c || { cult: { vid: draft.village } }); /* what strangers look like */
+  world(c || { cult: { vid: draft.village }, art: ART }); /* what strangers look like. Before a life begins, as they will look in it */
   wearFaces(c);
   setHome(c ? bandOf(c) : eraOf({ era: draft.era }).hideVillages ? "blank" : draft.village);
   function Headband({ size = 40, slashed }) {
@@ -1020,14 +1019,14 @@ export default function ShinobiLife() {
     sealsNeeded, orderAlly, startProving, armTab, setArmTab, reanimUpkeep, openSealQTE, bt, sealQTE, evadeCost, 
     setSealQTE, answerSealQTE, sealQTETimer, guard, wayAsk, answerWay, surrender, takeWay, charTab, setCharTab, textSize, setTextSize, startAge, setStartAge, longNotes, setLongNotes, warnAttack, setWarnAttack, goAfter, attackAsk, answerAttack, tourAsk, setTourAsk, act, setTsukuFx, ITEM_DEF, flee, finishBattle, 
     killedBy, finishExam, quest, promote, joninOdds, defect, emigrate, seekPardon, 
-    foundVillage, vName, setVName, enterSeal, akHunt, madaraChoose, 
+    foundVillage, vName, setVName, akHunt, madaraChoose, 
     madaraSleep, eyeAction, socialize, setupStep, chakraCanvas, dropSheet, engineOn, setSetupStep, 
     setDraft, setPreview, clanOptions, rollPreview, Headband, skin, watchOut, namedHeir, setWatchSkip, 
     motion, watchTheWorld, watchSkip, setWatchAll, watchAll, playRelative, studyJutsu, bgMode, city, setCityLook, theme, 
-    arrival, arrivalLeaving, dismissArrival, film, setFilm, cut, setCut, askLeave, luck, setLuck, opening, setOpening, screen, yearFlash, owner, ownerTap, setOwner, ironTaps, ripple, 
+    arrival, arrivalLeaving, dismissArrival, film, setFilm, cut, setCut, askLeave, luck, setLuck, opening, setOpening, minis, setMinis, drill, setDrill, train, screen, yearFlash, owner, ownerTap, setOwner, ironTaps, ripple, 
     feedRef, setStrikeSel, openExam, log, review, huntBounty, inl, setInl, dest, openPlace, setOpenPlace, seenPlace, setSeenPlace,
     startCrime, roadDo, setChronTab, btRef, closeSealQTE, castMove, sealMode, setSealMode, sealFull, setSealFull, choose, modal, totaUi, 
-    setScrollTab, setEyeReplay, huntBeast, wayUi, wayFight, raidStage, raidFight, cheat, 
+    setScrollTab, setEyeReplay, fightHost, wayUi, wayFight, raidStage, raidFight, cheat, 
     warSwitch, duelClanHead, clearUi, indictScopeOf, openIndict, openVault, amnestyFor, huntNamed, 
     setOpenFile, openFile, huntRemnant, secretWork, eventId, setChronBrowse, placeId, setPlaceId, setMapMode, 
     mapMode, wrFront, setWarTab, warTab, setBvFront, bvFront, setWrFront, peaceSel, setPeaceSel, hub, 
@@ -1043,12 +1042,13 @@ export default function ShinobiLife() {
   });
 
   now.game = game; /* for a report (ui/report.jsx) */
+  const page = pagesOf(game); /* a window that cannot be drawn says so, and nothing else stops (ui/guard.jsx) */
   const FLY = luck ? <LuckFlight done={() => SystemS.luckLands(game)} /> : null;
   if (screen === "title") return <>{TitleS.titleScreen(game)}{FLY}</>;
   if (screen === "intro") return IntroS.introScreen(game);
 
   /* ---------- DEATH ---------- */
-  if (screen === "dead" && c) return DeathS.deadScreen(game);
+  if (screen === "dead" && c) return <>{DeathS.deadScreen(game)}{page(BeastFilmS.beastFilm, DROP.films9)}</>;
   if (!c) return null;
 
   /* ---------- PLAY ---------- */
@@ -1230,32 +1230,32 @@ export default function ShinobiLife() {
       <NudgeLayer />
       {c && screen === "play" && !bt && <NameLayer game={game} />}
       <HintPop c={c} modal={modal} dest={dest} bt={bt} busy={!!(sealQTE || arrival || film || yearFlash || eyeReplay || tsukuFx || review || (bt && bt.showIntro))} />
-      {SavesS.saveBanner(game)}
-      {SavesS.savesModal(game)}
-      {CutsS.cutsModal(game)}
-      {HuntS.huntModal(game)}
-      {SceneS.sceneModal(game)}
-      {WaysS.waysOverlay(game)}
-      {CultureS.cultureModal(game)}
-      {TreesS.treesModal(game)}
-      {MindS.mindModal(game)}
-      {PeersS.peersModal(game)}
-      {LandsS.landsModal(game)}
-      {BingoS.warnModal(game)}
-      {ContractS.contractModal(game)}
-      {DiscoverS.discoverModal(game)}
-      {SquadS.mateModal(game)}
-      {PartyS.partyModal(game)}
-      {PartyS.kitModal(game)}
-      {FeudsS.feudsModal(game)}
+      {page(SavesS.saveBanner)}
+      {page(SavesS.savesModal)}
+      {page(CutsS.cutsModal, DROP.cuts)}
+      {page(HuntS.huntModal, DROP.hunt)}
+      {page(SceneS.sceneModal, DROP.scene)}
+      {page(WaysS.waysOverlay)}
+      {page(CultureS.cultureModal)}
+      {page(TreesS.treesModal)}
+      {page(MindS.mindModal)}
+      {page(PeersS.peersModal)}
+      {page(LandsS.landsModal)}
+      {page(BingoS.warnModal)}
+      {page(ContractS.contractModal)}
+      {page(DiscoverS.discoverModal)}
+      {page(SquadS.mateModal)}
+      {page(PartyS.partyModal)}
+      {page(PartyS.kitModal)}
+      {page(FeudsS.feudsModal)}
       <TourS.Tour game={game} />
       <LeadS.Lead game={game} />
-      {TourS.tourModal(game)}
-      {LeadS.timeModal(game)}
-      {ChuninS.chuninModal(game)}
+      {page(TourS.tourModal)}
+      {page(LeadS.timeModal)}
+      {page(ChuninS.chuninModal, DROP.chunin)}
       {chakraCanvas}
         {dropSheet}
-      {OverlaysS.bgModeOverlay(game)}
+      {page(OverlaysS.bgModeOverlay)}
       {bgMode !== "none" && !theme.flat && (
       <div className="sl-atmos" style={{ position: "fixed", inset: "-8%", pointerEvents: "none", zIndex: 0,
         background: "radial-gradient(1200px 560px at 50% -10%," + skin.glow + ", transparent 62%), radial-gradient(760px 440px at 92% 104%," + skin.glow + ", transparent 70%), radial-gradient(600px 380px at 4% 40%," + skin.key2 + "22, transparent 68%)" }} />
@@ -1263,8 +1263,8 @@ export default function ShinobiLife() {
       {!theme.flat && <div className="sl-grain" style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0, opacity: .5 }} />}
       {!theme.flat && <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0,
         background: THEME.light ? "radial-gradient(120% 90% at 50% 45%, transparent 60%, rgba(90,70,40,.20) 100%)" : "radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%)" }} />}
-      {OverlaysS.investitureOverlay(game)}
-      {OverlaysS.eyeFlashOverlay(game)}
+      {page(OverlaysS.investitureOverlay, DROP.investiture)}
+      {page(OverlaysS.eyeFlashOverlay)}
       {c.scene && c.scene.beat && <MadaraScene key={c.scene.beat + c.scene.y} s={c.scene} c={c} onChoose={madaraChoose} />}
       {c.tsuku && <TsukuyomiScene full onDone={() => commit((c2, L) => { c2.tsuku = null; P(L, "Everybody in the world is asleep under a red moon. Only you are awake, and somebody is standing behind you.", "e"); madaraTick(c2, L); })} />}
       {tsukuFx && !c.tsuku && <TsukuyomiScene key={tsukuFx} />}
@@ -1272,13 +1272,13 @@ export default function ShinobiLife() {
         <EyeAwakening key={(c.eyeAwake || eyeReplay).stage + "-" + (c.eyeAwake || eyeReplay).y + (eyeReplay && !c.eyeAwake ? "r" : "")} a={c.eyeAwake || eyeReplay} c={c}
           onChoose={(side) => { if (!c.eyeAwake) { setEyeReplay(null); return; } commit((c2, L) => { eyeChoose(c2, L, side); madaraTick(c2, L); }); }} />
       )}
-      {OverlaysS.momentOverlay(game)}
+      {page(OverlaysS.momentOverlay)}
       {/* in the new interface a small thing gets a small notice; only the biggest kills still take the screen */}
-      {OverlaysS.uiOverlay(game)}
+      {page(OverlaysS.uiOverlay)}
       <PageSaid />
-      {OverlaysS.killFlashOverlay(game)}
-      {OverlaysS.arrivalOverlay(game)}{VillageFilmS.villageFilm(game)}{CutS.cutOverlay(game)}{LastS.lastOverlay(game)}{FLY}
-      {OverlaysS.yearFlashOverlay(game)}
+      {page(OverlaysS.killFlashOverlay)}
+      {page(OverlaysS.arrivalOverlay, DROP.arrival)}{page(VillageFilmS.villageFilm, DROP.film)}{page(DrillS.drillPage, DROP.drill)}{page(CutS.cutOverlay, DROP.cut)}{page(LastS.lastOverlay, DROP.last)}{page(BeastFilmS.beastFilm, DROP.films9)}{FLY}
+      {page(OverlaysS.yearFlashOverlay)}
       <div style={{ position: "relative", zIndex: 1 }}>
       <div style={{ height: 2, background: "linear-gradient(90deg," + accent + "," + skin.key2 + " 45%, transparent 78%)" }} />
       {DossierS.dossierPart(game)}
@@ -1301,10 +1301,10 @@ export default function ShinobiLife() {
       {BattleS.battleScreen(game)}
 
       {/* ---------- QUEST BRIEF ---------- */}
-      {QuestS.questModal(game)}
+      {page(QuestS.questModal, DROP.quest)}
 
       {/* ---------- EXAM ---------- */}
-      {TrialS.trialModal(game)}
+      {page(TrialS.trialModal, DROP.trial)}
 
       {/* ---------- SPECIALTY ---------- */}
       {c.pending === "specialty" && (
@@ -1320,172 +1320,172 @@ export default function ShinobiLife() {
       {/* ---------- MODALS ---------- */}
       {modal === "history" && <Modal wide title="FULL HISTORY" accent={accent} onClose={() => setModal(null)}>{feed(log)}</Modal>}
 
-      {TrainingS.trainModal(game)}
+      {page(TrainingS.trainModal)}
 
-      {MissionsS.missionModal(game)}
+      {page(MissionsS.missionModal)}
 
       {/* ---------- THE SUMMIT: a board of targets, not a single fight ---------- */}
-      {LawS.summitraidModal(game)}
+      {page(LawS.summitraidModal)}
 
-      {SystemS.shopModal(game)}
+      {page(SystemS.shopModal)}
 
-      {ArmoryS.armoryModal(game)}
-      {ThingsS.thingsModal(game)}
-      {roomModal(game)}
-      {RegisterS.registerModal(game)}
+      {page(ArmoryS.armoryModal)}
+      {page(ThingsS.thingsModal)}
+      {page(roomModal)}
+      {page(RegisterS.registerModal)}
 
-      {ProvingS.provingModal(game)}
-      {FightHelpS.fightHelpModal(game)}
+      {page(ProvingS.provingModal)}
+      {page(FightHelpS.fightHelpModal)}
 
-      {LoadoutS.loadoutModal(game)}
-      {InspectS.inspectModal(game)}
-      {AffairS.affairModal(game)}
-      {MirrorS.mirrorModal(game)}
-      {theirLookModal(game)}
+      {page(LoadoutS.loadoutModal)}
+      {page(InspectS.inspectModal)}
+      {page(AffairS.affairModal)}
+      {page(MirrorS.mirrorModal)}
+      {page(theirLookModal)}
 
-      {TrainingS.scrollsModal(game)}
-
-
-      {MissionsS.huntModal(game)}
-
-      {RogueS.madaraModal(game)}
-
-      {MissionsS.akhuntModal(game)}
-
-      {PeopleS.peopleModal(game)}
-
-      {RuleS.allegianceModal(game)}
-      {newHomeModal(game)}
-      {RuleS.hostileModal(game)}
-      {CharacterS.charModal(game)}
-      {CharacterS.recordModal(game)}
-      {CharacterS.bodyModal(game)}
-      {CharacterS.casesModal(game)}
-      {CharacterS.nindoModal(game)}
-      {WaysS.guideModal(game)}
+      {page(TrainingS.scrollsModal)}
 
 
-      {SystemS.ownerModal(game)}
+      {page(BeastsS.nineModal)}
+
+      {page(RogueS.madaraModal)}
+
+      {page(MissionsS.akhuntModal)}
+
+      {page(PeopleS.peopleModal)}
+
+      {page(RuleS.allegianceModal)}
+      {page(newHomeModal)}
+      {page(RuleS.hostileModal)}
+      {page(CharacterS.charModal)}
+      {page(CharacterS.recordModal)}
+      {page(CharacterS.bodyModal)}
+      {page(CharacterS.casesModal)}
+      {page(CharacterS.nindoModal)}
+      {page(WaysS.guideModal)}
 
 
-      {WarS.warModal(game)}
+      {page(SystemS.ownerModal)}
 
-      {WorldS.bingoModal(game)}
 
-      {PeopleS.clansModal(game)}
+      {page(WarS.warModal)}
 
-      {WorldS.recordsModal(game)}
+      {page(WorldS.bingoModal)}
 
-      {MissionsS.anbuModal(game)}
-      {hunterModal(game)}
+      {page(PeopleS.clansModal)}
 
-      {WorldS.eventModal(game)}
+      {page(WorldS.recordsModal)}
 
-      {MissionsS.boardModal(game)}
+      {page(MissionsS.anbuModal)}
+      {page(hunterModal)}
 
-      {WorldS.mapModal(game)}
+      {page(WorldS.eventModal)}
 
-      {WorldS.storyModal(game)}
+      {page(MissionsS.boardModal)}
 
-      {WarS.warroomModal(game)}
+      {page(WorldS.mapModal)}
 
-      {WorldS.hubModal(game)}
+      {page(WorldS.storyModal)}
 
-      {WorldS.newsModal(game)}
+      {page(WarS.warroomModal)}
+
+      {page(WorldS.hubModal)}
+
+      {page(WorldS.newsModal)}
 
       {/* its own id: this and the life-log feed were both keyed on "history",
            so opening either one rendered both of them on top of each other */}
 
-      {WorldS.landsModal(game)}
+      {page(WorldS.landsModal)}
 
-      {WorldS.chronicleModal(game)}
+      {page(WorldS.chronicleModal)}
 
-      {WorldS.historiesModal(game)}
+      {page(WorldS.historiesModal)}
 
 
 
-      {TrainingS.otsuModal(game)}
+      {page(TrainingS.otsuModal)}
 
-      {TrainingS.ritualsModal(game)}
+      {page(TrainingS.ritualsModal)}
 
-      {SystemS.lookModal(game)}
+      {page(SystemS.lookModal)}
 
-      {SystemS.changelogModal(game)}
+      {page(SystemS.changelogModal)}
 
-      {WorldS.reanimModal(game)}
+      {page(WorldS.reanimModal)}
 
-      {MissionsS.terrorModal(game)}
+      {page(MissionsS.terrorModal)}
 
-      {MissionsS.bountyModal(game)}
+      {page(MissionsS.bountyModal)}
 
-      {RuleS.settlementModal(game)}
+      {page(RuleS.settlementModal)}
 
-      {PeopleS.myclanModal(game)}
+      {page(PeopleS.myclanModal)}
 
-      {PeopleS.myclanModal2(game)}
+      {page(PeopleS.myclanModal2)}
 
-      {ClanS.clanModal(game)}
-      {RealmS.realmModal(game)}
-      {FamilyS.familyModal(game)}
+      {page(ClanS.clanModal)}
+      {page(RealmS.realmModal)}
+      {page(FamilyS.familyModal)}
 
       {/* the floating one: always within reach, never covering the feed. The
            Scroll carries its own age-up seal, so this would be a second one
            sitting on top of it. */}
-      {DossierS.dossierPart2(game)}
+      {page(DossierS.dossierPart2)}
 
-      {QuestS.dilemmaModal(game)}
+      {page(QuestS.dilemmaModal, DROP.dilemma)}
 
-      {MissionsS.canonmissionModal(game)}
+      {page(MissionsS.canonmissionModal)}
 
-      {TrainingS.beastModal(game)}
+      {page(BeastsS.beastModal)}
 
-      {RogueS.akatsukiModal(game)}
+      {page(RogueS.akatsukiModal)}
 
-      {LawS.vaultModal(game)}
+      {page(LawS.vaultModal)}
 
-      {LawS.rulebookModal(game)}
+      {page(LawS.rulebookModal)}
 
-      {LawS.indictModal(game)}
+      {page(LawS.indictModal)}
 
-      {IronS.ironModal(game)}
-      {PrisonS.prisonModal(game)}
+      {page(IronS.ironModal)}
+      {page(PrisonS.prisonModal)}
 
-      {BenchS.benchModal(game)}
+      {page(BenchS.benchModal)}
 
-      {LawS.courtModal(game)}
+      {page(LawS.courtModal)}
 
-      {PeopleS.villagerollModal(game)}
+      {page(PeopleS.villagerollModal)}
 
-      {StudentsS.studentsModal(game)}
-      {schoolModal(game)}
+      {page(StudentsS.studentsModal)}
+      {page(schoolModal)}
 
-      {TrainingS.studyModal(game)}
-      {inventModal(game)}{handModal(game)}
+      {page(TrainingS.studyModal)}
+      {page(inventModal)}{page(handModal)}
 
-      {LawS.summitModal(game)}
+      {page(LawS.summitModal)}
 
-      {WorldS.broadcastModal(game)}
+      {page(WorldS.broadcastModal, DROP.broadcast)}
 
-      {WarS.spoilsModal(game)}
+      {page(WarS.spoilsModal)}
 
-      {RuleS.ruleModal(game)}
+      {page(RuleS.ruleModal)}
 
-      {WarS.fieldModal(game)}
+      {page(WarS.fieldModal)}
 
-      {MissionsS.patrolModal(game)}
+      {page(MissionsS.patrolModal)}
 
-      {WalkS.folkModal(game)}
+      {page(WalkS.folkModal)}
       <TellerView game={game} />
 
       {/* ---------- MORE: every screen in the game, in one organized place ---------- */}
-      {SystemS.moreModal(game)}
+      {page(SystemS.moreModal)}
 
-      {MissionsS.strikeModal(game)}
+      {page(MissionsS.strikeModal)}
 
-      {MissionsS.hitModal(game)}
-      {MissionsS.raidModal(game)}
+      {page(MissionsS.hitModal, DROP.hit)}
+      {page(MissionsS.raidModal, DROP.raid)}
 
-      {PeopleS.profileModal(game)}
+      {page(PeopleS.profileModal)}
       </div>
       </YearCtx.Provider>
       </NextNav.Provider>

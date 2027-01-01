@@ -2,27 +2,29 @@
 import { Techniques } from "./techniques.jsx";
 import React from "react";
 import { SERIF, T } from "../core/theme.js";
-import { BEASTS, BEAST_STAGES, GREAT_VILLAGES, VILLAGES, tailed } from "../data/villages.js";
+import { GREAT_VILLAGES, VILLAGES } from "../data/villages.js";
+import { BeastPart } from "./beasts.jsx";
 import { MOVES, SPECIALTIES } from "../data/jutsu.js";
-import { regimensFor, small, trainGain, trainMult } from "../data/training.js";
+import { bySkill, regimensFor, small, trainGain, trainMult } from "../data/training.js";
 import { NAMED, TT } from "../data/shinobi.js";
 import { AH, lvlOf } from "../world/calendar.js";
 import "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
 import { LEGENDS, canPursue } from "../data/lore.js";
 import { GateTable } from "../ui/gateLadder.jsx";
-import { cl, money, power } from "../core/helpers.js";
+import { STAT_KEYS, cl, money, power } from "../core/helpers.js";
 import { DOJUTSU_PATHS, otsuAvailable } from "../life/starts.js";
 import { FORBIDDEN, KIN_COST, RITUALS, forbiddenOpen } from "../battle/forms.js";
 import { chanceNow, painWord } from "../systems/eyeHeart.js";
 import { EYE_DRILLS, EYE_GEN_AT, KEKKEI_TOTA, MANGEKYO_POWERS, RINNEGAN_PATHS, TOMOE, beastsHeld, eyeHeartWord, eyeNext, natureLine, rinneReady, totaOdds, totaTeacher } from "../powers/eyes.js";
-import { BEAST_ACTS, BEAST_BOND, SCROLL_PRICE, SCROLL_TABS, beastStageName, scrollList, scrollTag } from "../powers/arts.js";
+import { SCROLL_PRICE, SCROLL_TABS, scrollList, scrollTag } from "../powers/arts.js";
 import { Bar, glass } from "../ui/art.jsx";
 import { SharinganEye } from "../ui/scenes.jsx";
 import { BENTS } from "../data/mangekyo.js";
 import { BYAKUGAN, stepOf } from "../systems/byakugan.js";
 import { eyePower, sidesOf } from "../systems/mangekyo.js";
 import { Modal, Row, Lbl } from "../ui/pieces.jsx";
+import { Switch } from "../ui/tips.jsx";
 import { gainWord, tired, worked } from "../data/training.js";
 import "../core/growth.js";
 import { grade, lacks } from "../core/grades.js";
@@ -34,7 +36,7 @@ import { CLAN_ARTS } from "../data/who.js";
 import { there } from "../world/incidents.js";
 
 export function trainModal(game) {
-  const { modal, c, accent, setModal, doTrain, totaUi } = game;
+  const { modal, c, accent, setModal, train, totaUi } = game;
   return (modal === "train" && (() => {
     const avail = regimensFor(c).filter((r) => (!r.team || (c.team && c.team.some((t) => t.alive))));
     const mine = avail.filter((r) => r.spec && r.spec === c.specialty);
@@ -45,6 +47,7 @@ export function trainModal(game) {
     return (
       <Modal title={small(c) ? "PLAY" : "TRAINING"} accent={accent} onClose={() => setModal(null)}>
         <TimeLeft />
+        <div className="ts-l mb-3" data-set="minis"><Switch id="minis" on={game.minis !== false} n="Mini-Games" d={game.minis !== false ? "You play a short game for a training, and the better it goes, the more you learn." : "You learn the usual amount, and your Destiny changes it a little."} set={game.setMinis} /></div>
         <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-4">
           Each of these takes one Training action. The closer a skill is to its limit, the more slowly it grows.{trainMult(c, { s: {} }) > 1 ? " Gear bonus: +" + Math.round((trainMult(c, { s: {} }) - 1) * 100) + "%." : ""}
         </p>
@@ -53,7 +56,7 @@ export function trainModal(game) {
           <>
             <Lbl c={accent}>Your Path · {sp.n}</Lbl>
             <div style={{ color: T.dim }} className="text-xs mb-2">Your skills grow faster here than with anything else.</div>
-            {mine.map((r) => <Row key={r.id} label={r.n} sub={r.d} right={line(r)} time="own" onClick={() => doTrain(r)} tone={accent} />)}
+            {mine.map((r) => <Row key={r.id} label={r.n} sub={r.d} right={line(r)} time="own" onClick={() => train(r)} tone={accent} />)}
           </>
         )}
         {c.eye && c.eye.t === "Sharingan" && !c.eye.blindDone && (() => {
@@ -63,13 +66,13 @@ export function trainModal(game) {
             <div className="sl-eyedrills">
               <Lbl c={T.blood}>Your Eyes {"\u00b7"} Sharingan</Lbl>
               <div style={{ color: T.dim }} className="text-xs mb-2">{eyeNext(c)}</div>
-              {dr.map((r) => <Row key={r.id} label={r.n} sub={r.d} right={line(r)} time="own" onClick={() => doTrain(r)} tone={T.blood} />)}
+              {dr.map((r) => <Row key={r.id} label={r.n} sub={r.d} right={line(r)} time="own" onClick={() => train(r)} tone={T.blood} />)}
             </div>
           );
         })()}
         {!c.specialty && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">You have not chosen a specialty yet. Pass {TT(c, "grad")} and you will be asked.</div>}
-        <Lbl>Core Training</Lbl>
-        {core.map((r) => <Row key={r.id} label={r.n} sub={r.nature ? r.d + " " + natureLine(c) : r.d} right={line(r)} time="own" onClick={() => doTrain(r)} />)}
+        {/* one of each skill fits into one list. With more than that, they are divided by what they are about */}
+        {(core.length > 9 ? bySkill(core) : [[small(c) ? "play" : "all", core]]).map(([k, l]) => <div key={k} data-skill={k}><Lbl>{{ all: "Training", play: "What You Can Do", nature: "A New Release" }[k] || (STAT_KEYS.find((q) => q[0] === k) || [k, k])[1]}</Lbl>{l.map((r) => <Row key={r.id} label={r.n} sub={r.nature ? r.d + " " + natureLine(c) : r.d} right={line(r)} time="own" onClick={() => train(r)} />)}</div>)}
         {c.tota && <div className="sl-tota">
           <Lbl c={T.gold}>Kekkei Tota {"\u00b7"} Three Releases at Once</Lbl>
           {KEKKEI_TOTA.map((k) => {
@@ -86,7 +89,7 @@ export function trainModal(game) {
             <Lbl>Cross-Training</Lbl>
             <div style={{ color: T.dim }} className="text-xs mb-2">This belongs to another specialty. You learn 60% less from it.</div>
             <div style={{ opacity: .78 }}>
-              {other.map((r) => <Row key={r.id} label={r.n} sub={SPECIALTIES.find((x) => x.id === r.spec).n} right={line(r)} time="own" onClick={() => doTrain(r)} />)}
+              {other.map((r) => <Row key={r.id} label={r.n} sub={SPECIALTIES.find((x) => x.id === r.spec).n} right={line(r)} time="own" onClick={() => train(r)} />)}
             </div>
           </>
         )}
@@ -134,27 +137,10 @@ export function scrollsModal(game) {
 /* what can be done about each rare power, by the part of Hidden Arts it is shown in (modals/special.jsx). null where
    somebody has nothing to do with it */
 export function artParts(game) {
-  const { accent, setModal, c, enterSeal, reanimUpkeep, pw, setEyeReplay, eyeAction, learnForbidden } = game; void accent;
+  const { setModal, c, reanimUpkeep, setEyeReplay, eyeAction, learnForbidden } = game;
   const grown = c.rank >= 2 || c.rogue; const E = c.eye || {};
   return {
-    beast: !c.beast ? null : <React.Fragment key="beast">
-      {c.beast && (() => {
-        const bd = BEASTS.find((x) => x.id === c.beast.id);
-        return (
-          <>
-            <div style={{ background: T.panel2, border: "1px solid " + T.line, borderRadius: "var(--rad, 8px)" }} className="p-3 mb-3">
-              <BeastPicture id={c.beast.id} h={190} />
-              <div className="text-sm font-bold" style={{ color: T.epic }}>{c.beast.name} · {c.beast.tails}-Tails</div>
-              <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mt-1">{bd.t}</div>
-              <div className="mt-2"><Bar v={c.beast.rel} max={100} col={T.epic} h={5} /></div>
-              <div style={{ color: T.dim }} className="text-xs mt-1">{BEAST_STAGES[c.beast.stage].n}: {BEAST_STAGES[c.beast.stage].d}</div>
-            </div>
-            <Row label="Enter the seal" sub="You talk to the beast. You may come closer to each other, or lose control." right={"Stage " + c.beast.stage + "/5"} onClick={enterSeal} disabled={c.age < 8 || c.beast.stage >= 5} />
-          </>
-        );
-      })()}
-      <Row label="Talk to the beast" sub="The beast that is sealed inside you, and how well the two of you know each other." right="Go in" onClick={() => setModal("beast")} tone={T.epic} />
-    </React.Fragment>,
+    beast: !c.beast ? null : <BeastPart key="beast" game={game} />,
     curse: !c.curse ? null : <React.Fragment key="curse">
       <Row label={"Curse Mark, " + (c.curse > 1 ? "second" : "first") + " state"} sub={c.curse > 1 ? "It covers your body when you use it." : "A mark on your shoulder. It makes you stronger when you are losing a fight."} disabled plain tone={T.epic} />
       {c.curse === 1 && <Row label="Embrace the Curse Mark" sub="The second state. It makes you much stronger, and changes you." onClick={() => eyeAction("curse2")} />}
@@ -305,10 +291,7 @@ export function artParts(game) {
         </>
       )}
     </React.Fragment>,
-    hunt: !grown || pw < 70 ? null : <React.Fragment key="hunt">
-      {pw >= 70 && c.year >= 900 && <Row label="Hunt a tailed beast" sub="You have to find one, beat it in a fight, and seal it." right={c.beastsSealed.length + "/9 held"} onClick={() => setModal("hunt")} />}
-      {pw >= 70 && c.year < 900 && <Row label="Hunt a tailed beast" sub="The nine beasts still live in freedom, and nobody knows how to seal one of them into a person. The Kage divide them among the villages in 900 AH." right="Not yet" disabled />}
-    </React.Fragment>,
+    hunt: !grown ? null : <Row key="hunt" label="The tailed beasts" sub={c.year < 900 ? "The nine still live in freedom, and nobody knows how to seal one of them into a person. The Kage divide them among the villages in 900 AH." : "Where the nine are, who carries them, and how to go after one that is free."} right="Open" onClick={() => setModal("nine")} />,
     celestial: !otsuAvailable(c) ? null : <Row key="celestial" label="The Celestial" sub="The powers of the Otsutsuki that you have." right="Open" onClick={() => setModal("otsu")} tone={T.epic} />,
     legends: !grown ? null : <Legends key="legends" game={game} />,
   };
@@ -463,48 +446,6 @@ export function ritualsModal(game) {
       )}
     </Modal>
   ));
-}
-
-export function beastModal(game) {
-  const { modal, c, setModal, beastAct } = game;
-  return (modal === "beast" && c.beast && (() => {
-    const b = c.beast;
-    const bd = BEASTS.find((x) => x.id === b.id);
-    const st = Math.min(b.stage || 0, 4);
-    return (
-      <Modal wide title={(b.named && bd ? bd.name.toUpperCase() : "THE " + (bd ? bd.tails : "?") + "-TAILS")} accent={T.epic} onClose={() => setModal(null)}>
-        <div style={{ ...glass(T.epic) }} className="p-4 mb-3">
-          <div className="flex items-start justify-between gap-3 flex-wrap">
-            <div>
-              <div style={{ fontFamily: SERIF, fontSize: 24, lineHeight: 1 }} className="font-bold">{b.named && bd ? bd.name : "the " + tailed(bd && bd.tails) + ""}</div>
-              <div style={{ color: T.epic, fontSize: 12, marginTop: 4, fontWeight: 700 }}>{beastStageName(c)}</div>
-            </div>
-            <div className="text-right">
-              <div style={{ color: T.dim, fontSize: 12 }}>Bond</div>
-              <b style={{ color: b.rel >= 60 ? T.good : b.rel >= 25 ? T.gold : T.bad, fontSize: 18 }}>{b.rel}</b>
-            </div>
-          </div>
-          <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mt-2">{(BEAST_BOND[st] || BEAST_BOND[0]).d}</p>
-          <div className="flex gap-1.5 mt-3">
-            {BEAST_BOND.map((sg, i) => (
-              <div key={sg.n} style={{ flex: 1, textAlign: "center", padding: "5px 2px", borderRadius: "var(--rad, 8px)", fontSize: 12, fontWeight: 700,
-                background: i <= st ? T.epic + "22" : "rgba(255,255,255,.03)",
-                border: "1px solid " + (i === st ? T.epic : i < st ? T.epic + "44" : "rgba(255,255,255,.07)"),
-                color: i <= st ? T.text : T.dim }}>{sg.n}</div>
-            ))}
-          </div>
-          {b.rel <= 15 && <div style={{ color: T.bad, fontSize: 13.5, lineHeight: 1.45 }} className="mt-2">Your bond is so weak that the beast can take over your body whenever it wants to, and people near you die when it does.</div>}
-        </div>
-        {BEAST_ACTS.map((a) => {
-          const locked = a.needs !== undefined && st < a.needs;
-          return <Row key={a.id} label={a.n} sub={locked ? "Not until you are further along than " + BEAST_BOND[st].n + "." : a.d}
-            right={a.rel[0] < 0 ? a.rel[0] + " bond" : "+" + a.rel[0] + " to " + a.rel[1]}
-            onClick={() => beastAct(a.id)} time="own" disabled={locked}
-            tone={a.rel[0] < 0 ? T.blood : locked ? null : T.epic} />;
-        })}
-      </Modal>
-    );
-  })());
 }
 
 /* what the house teaches, and what it is still keeping back. The rest of the window offers what is open */

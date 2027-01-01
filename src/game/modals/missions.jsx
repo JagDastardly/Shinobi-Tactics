@@ -26,7 +26,8 @@ import { lookOfLife } from "../ui/figures.js";
 import { maskOf } from "../ui/decisionPic.jsx";
 import { everybody } from "../systems/people.js";
 import { P, STAT_KEYS, cl, money } from "../core/helpers.js";
-import { beastWhere } from "../powers/eyes.js";
+import { beastWhere } from "../world/hosts.js";
+import { akWaits } from "../actions/powers.js";
 import { patrolEnc, patrolOdds, patrolSum } from "../adventure/patrol.js";
 import { STRIKE_HOW, akPartnerUp, stNamed, stageLvl, strikeAlive, strikeEscorts, strikeGroups, strikeTargets } from "../adventure/strikes.js";
 import { CANON_MISSIONS, RANK_MIN, missionOpen } from "../data/missions.js";
@@ -77,30 +78,12 @@ export function missionModal(game) {
   ));
 }
 
-export function huntModal(game) {
-  const { modal, accent, setModal, c, huntBeast } = game;
-  return (modal === "hunt" && (
-    <Modal wide title="TAILED BEASTS" accent={accent} onClose={() => setModal(null)}>
-      <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">You have to find one and beat it in a fight. Then you can hold it for a while. Where it is sealed after that is up to you.</p>
-      <div className="bn-grid">{BEASTS.map((b) => {
-        const w = beastWhere(c, b), held = w.k === "yours", gone = w.k === "statue", off = held || gone;
-        return <button key={b.id} className="bn" data-beast={b.id} disabled={off} onClick={() => huntBeast(b.id)} style={{ background: T.panel, border: "1px solid " + (held ? T.gold : T.line), color: T.text, opacity: gone ? 0.5 : 1 }}><BeastPicture id={b.id} h={132} /><b style={{ fontFamily: SERIF }}>{tailed(b.tails)} {"\u00b7"} {b.name}</b><span style={{ color: T.soft }}>{b.t.replace(/^./, (x) => x.toUpperCase())}.</span><em style={{ color: held ? T.gold : gone ? T.dim : T.blood }}>{held ? "Already yours" : gone ? "Sealed in the Akatsuki's statue" : w.t}</em></button>;
-      })}</div>
-    </Modal>
-  ));
-}
-
 export function akhuntModal(game) {
   const { modal, setModal, c, akHunt } = game;
   return (modal === "akhunt" && (
     <Modal title="HUNT A JINCHURIKI" accent={T.epic} onClose={() => setModal("akatsuki")}>
-      <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">Pick the beast. The file says where it is and who is carrying it.</p>
-      {BEASTS.map((b) => {
-        const w = beastWhere(c, b);
-        const off = w.k === "statue" || w.k === "yours";
-        return <Row key={b.id} label={tailed(b.tails) + " \u00b7 " + b.name} sub={w.k === "statue" ? "Already in the statue." : w.k === "yours" ? "Inside you. The organization has noticed." : w.t}
-          right={w.k === "statue" ? "Sealed" : w.k === "yours" ? "Yours" : "Hunt"} onClick={() => akHunt(b.id)} disabled={off || c.actions < 1} tone={off ? null : T.blood} />;
-      })}
+      <p style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }} className="mb-3">Pick the beast. The file says where it is and who is carrying it. Whoever carries one does not survive it when it is taken.</p>
+      {BEASTS.map((b) => { const w = beastWhere(c, b), no = akWaits(c, b); return <Row key={b.id} label={tailed(b.tails) + ", " + b.name} sub={no || w.t + "."} right={w.k === "statue" ? "In the statue" : w.k === "yours" ? "Yours" : no ? "Not yet" : "Hunt"} onClick={() => akHunt(b.id)} disabled={!!no || c.actions < 1} tone={no ? null : T.blood} />; })}
     </Modal>
   ));
 }

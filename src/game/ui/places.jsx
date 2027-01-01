@@ -1,5 +1,6 @@
 /* Pictures of places, cut from paper: the room you wake up in, and the small ones beside the places on the road.
    The hills and the sky are the ones the battles are fought in front of (stage.js); what stands in front is cut here */
+import { safe } from "./guard.jsx";
 import { useLost } from "./canvases.js";
 import React, { useEffect, useRef } from "react";
 import { sheets } from "./stage.js";
@@ -47,7 +48,7 @@ export const homeSky = (c) => (c.rogue || c.missing ? "night" : HOME[c.village] 
 /* place: one of FRONT. sky: which hills are behind it */
 /* each village builds its own way: tiles, walls, and what stands in the middle */
 const BUILD = { day: ["#a8503e", "#ead2a4"], sand: ["#b9834e", "#f0d8a4"], mist: ["#4c6a78", "#c4d2d4"], snow: ["#5a6f9a", "#e8eef2"], stone: ["#7d4f3e", "#d8b284"] };
-export function PlacePicture({ place, sky, faces, className, style }) { const lost = useLost();
+function PlacePictureIn({ place, sky, faces, className, style }) { const lost = useLost();
   const ref = useRef(null), who = faces ? faces.map((l) => JSON.stringify(l)).join() : "", men = useRef(null); men.current = faces || [];
   useEffect(() => {
     const cv = ref.current; if (!cv) return undefined; let last = ""; const go = () => { const w = cv.clientWidth, h = cv.clientHeight; if (w < 8 || h < 8) return; const z = Math.min(1.5, window.devicePixelRatio || 1), key = [w, h, sky, place].join(); if (key === last) return; last = key; cv.width = Math.round(w * z); cv.height = Math.round(h * z); const g = cv.getContext("2d"); g.setTransform(z, 0, 0, z, 0, 0); const S = sheets(w, h, sky || SKY[place] || "day", z); S.list.forEach((q) => g.drawImage(q, -S.pad, 0, w + S.pad * 2, h)); if (FRONT[place]) FRONT[place](scissors(g, Math.max(h, 170)), w, h, BUILD[sky] || BUILD.day, sky, g, men.current); };
@@ -56,7 +57,7 @@ export function PlacePicture({ place, sky, faces, className, style }) { const lo
   return <canvas ref={ref} className={className} aria-hidden style={{ display: "block", width: "100%", height: "100%", ...(style || {}) }} />;
 }
 /* a village, or a room in it, as core/building.js describes it. room: 1 for the inside, land: 1 for the country alone. faces: the mountain over Konohagakure */
-export function TownPicture({ built, room, land, faces, className, style }) { const lost = useLost();
+function TownPictureIn({ built, room, land, faces, className, style }) { const lost = useLost();
   const ref = useRef(null), men = useRef(null), key = JSON.stringify([built, room ? 1 : land ? 2 : 0, faces || 0]); men.current = [built, faces];
   useEffect(() => {
     const cv = ref.current; if (!cv) return undefined; let last = ""; const go = () => { const w = cv.clientWidth, h = cv.clientHeight; if (w < 8 || h < 8) return; const z = Math.min(1.5, window.devicePixelRatio || 1), k = w + "," + h; if (k === last) return; last = k; cv.width = Math.round(w * z); cv.height = Math.round(h * z); const g = cv.getContext("2d"); g.setTransform(z, 0, 0, z, 0, 0); (room ? drawRoom : land ? drawLand : drawTown)(g, w, h, { ...men.current[0], faces: men.current[1] || [] }); };
@@ -64,3 +65,5 @@ export function TownPicture({ built, room, land, faces, className, style }) { co
   }, [key, lost]); // eslint-disable-line
   return <canvas ref={ref} className={className} aria-hidden style={{ display: "block", width: "100%", height: "100%", ...(style || {}) }} />;
 }
+/* if it cannot be drawn, only its place stays empty (ui/guard.jsx) */
+export const PlacePicture = safe(PlacePictureIn), TownPicture = safe(TownPictureIn);

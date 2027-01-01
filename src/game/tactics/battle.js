@@ -41,6 +41,7 @@ import { canCopy, given } from "./guise.js";
 import { GATE, gateNo } from "../data/gates.js";
 import { gateHolds, gateOf, gatePace, gatesOfFoe, mayOpen } from "../combat/gates.js";
 import { openOn, waveOn } from "./gates.js";
+import { carried } from "./cloaks.js";
 
 export { alive };
 const WAITS = (u, m) => waitOf(u, m);
@@ -71,16 +72,16 @@ export function allyFighter(o) {
   const gates = Math.min(5, Math.max(0, ...(o.moves || []).map(gateNo))); const s = { blade: [1.3, 0.8, 1.1], medic: [0.9, 1, 1], caster: [0.85, 1.3, 0.95], scout: [1.1, 0.9, 0.9], civil: [0.5, 0.5, 0.95], beast: [1.45, 0.8, 1.5], puppet: [1.25, 1, 1], clone: [1, 1, 0.3] }[o.k] || [1, 1, 1];
   const max = Math.round((70 + l * 2.7) * s[2]);
   const own = (o.moves && o.moves.length ? o.moves : o.k === "caster" ? KIT.caster[nature] : KIT[o.k] || []).filter((n) => MOVES[n] && !gateNo(n)), kit = o.kit || own.concat(GATE.slice(1, gates + 1).flatMap((q) => q.arts).filter((n) => !own.includes(n))).map(mv);
-  return { ...(gates ? { gates } : {}), name: o.n, kind: o.k, lvl: Math.round(l), hp: max, max, ck: 60 + Math.round(l), ckMax: 60 + Math.round(l), atk: Math.round((14 + l * 1.05) * s[0]), nin: Math.round((14 + l * 1.05) * s[1]), gen: Math.round(10 + l * 0.7), def: Math.round(l * 0.4), eva: Math.round(8 + l * 0.32), spd: Math.round(26 + l * 0.5 + (o.k === "scout" ? 16 : 0)), nature: o.k === "caster" ? nature : null,
+  return { ...(gates ? { gates } : {}), ...(o.host ? { host: o.host, bond: o.bond } : {}), name: o.n, kind: o.k, lvl: Math.round(l), hp: max, max, ck: 60 + Math.round(l), ckMax: 60 + Math.round(l), atk: Math.round((14 + l * 1.05) * s[0]), nin: Math.round((14 + l * 1.05) * s[1]), gen: Math.round(10 + l * 0.7), def: Math.round(l * 0.4), eva: Math.round(8 + l * 0.32), spd: Math.round(26 + l * 0.5 + (o.k === "scout" ? 16 : 0)), nature: o.k === "caster" ? nature : null,
     poise: 0, poiseMax: Math.round(40 + l * 0.6), steady: 0, shield: 0, gp: {}, traits: [], style: o.k === "caster" ? "caster" : o.k === "scout" ? "trickster" : "duelist", form: null, formLeft: 0, weak: 0, weaving: null, guard: false, momentum: 0, range: "mid",
     fx: { evade: 0, atk: 0, def: 0, stun: 0, burn: 0, acc: 0, sage: 0, baryon: 0, held: 0, bleed: 0, bleedN: 0, poison: 0, blind: 0, fear: 0, seal: 0, pin: 0, open: 0 },
     kit: o.k === "civil" ? [] : [STRIKE].concat(["beast", "puppet"].includes(o.k) ? [] : [THROW], kit, ["beast", "puppet", "clone"].includes(o.k) ? [] : [AID]), young: !!o.young, shield2: !!o.shield, pair: o.pair || null, slow: !!o.slow, mate: !!o.mate, lookData: o.lookData, ai: !!o.ai || !!o.slow, ghost: !!o.ghost, rel: o.rel };
 }
-const SQUAD = ["mission", "incident", "canon", "patrol", "folk", "warfront", "crime", "field"];
+const SQUAD = ["mission", "incident", "canon", "patrol", "folk", "warfront", "crime", "field", "hosthunt"];
 /* who comes with you. Later updates can push more: (c, ctx) => [{ n, k, lvl }] */
 export const COMPANIONS = [
   /* the ones you chose, or your squad. A sensei fights by themselves, and stays near the back */
-  (c, ctx) => (SQUAD.includes(ctx.type) ? comingOf(c).map((p) => { const a = allyOf(c, p); return { ...a, ai: a.sensei, young: ageOfMate(c, p) < 16, lookData: faceFor(c, p) }; }) : []),
+  (c, ctx) => (SQUAD.includes(ctx.type) ? comingOf(c).map((p) => { const a = allyOf(c, p); return { ...a, ai: a.sensei, young: ageOfMate(c, p) < 16, lookData: faceFor(c, p), ...carried(p, ageOfMate(c, p)) }; }) : []),
   (c) => (c.guardBattles > 0 ? [{ n: "Your hired sword", k: "blade", lvl: 52 }] : []),
   (c) => (c.reanimated || []).filter((id) => NAMED[id]).slice(0, 2).map((id) => ({ n: NAMED[id].name, k: "blade", lvl: lvlOf(c, id) * 0.72, ai: true })),
   (c) => (c.specialty === "pup" ? [{ n: "Your puppet", k: "puppet", lvl: power(c) * 0.6 + 8 + (habitsOf(c).includes("pup_string") ? 8 : 0) }] : []),
@@ -397,7 +398,7 @@ export function endTurn(b) {
   const u = unit(b, b.active); if (!u) return; u.ct = 40 - (b.moved ? 20 : 0) - (b.acted ? 20 : 0) - (u.late ? 45 : 0); u.late = false; u.wrong = false; b.active = null; tidyCasts(b);
   if (u.team === "e" && alive(u)) {
     const near1 = team(b, "p").filter((q) => !q.ghost).sort((p, q) => dist(u, p) - dist(u, q))[0]; if (near1) {
-      const v = view(b, near1, u); v.field = null; eachTurn(v); phase(v); if (v.cut) { b.cut = v.cut.gate ? { ...v.cut, who: u.id } : v.cut; float(b, u, v.cut.gate ? v.cut.n.toUpperCase() : v.cut.st > 2 ? "LAST STAND" : "AWAKE", "word"); delete v.cut; } const pushed = v.pushed; delete v.pushed; if (v.field) paint(b, near(b, u.x, u.y, 2, () => true).concat([[u.x, u.y]]), v.field.k, 36); stash(b, v); v.log.forEach((l) => b.log.push(l)); if (v.log.some((l) => /pens the gates|not them|this stance|starts? to|laughs|stops playing/.test(l.t))) float(b, u, "!", "word"); if (pushed) waveOn(b, u, pushed);
+      const v = view(b, near1, u); v.field = null; eachTurn(v); phase(v); if (v.cut) { b.cut = v.cut.gate || v.cut.cloak ? { ...v.cut, who: u.id } : v.cut; float(b, u, v.cut.gate || v.cut.cloak ? v.cut.n.toUpperCase() : v.cut.st > 2 ? "LAST STAND" : "AWAKE", "word"); delete v.cut; } const pushed = v.pushed; delete v.pushed; if (v.field) paint(b, near(b, u.x, u.y, 2, () => true).concat([[u.x, u.y]]), v.field.k, 36); stash(b, v); v.log.forEach((l) => b.log.push(l)); if (v.log.some((l) => /pens the gates|not them|this stance|starts? to|laughs|stops playing/.test(l.t))) float(b, u, "!", "word"); if (pushed) waveOn(b, u, pushed);
       if (u.traits.includes("clay") && u.turns % 3 === 1) { b.casts.push({ kind: "bomb", u: u.id, x: near1.x, y: near1.y, d: Math.round(u.lvl * 0.6), left: 9, m: { name: "Clay" } }); say(b, "A small clay figure has landed next to " + (near1.hero ? "you" : near1.name) + ", and will explode.", "b"); }
       settleFallen(b, near1, u); settleFallen(b, u, near1);
     }

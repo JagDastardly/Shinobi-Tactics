@@ -3,6 +3,7 @@
      fade    how many seconds a new picture takes to come up over the old one. Without it the new one is simply there, and it is drawn at once
      next    the one that will be asked for after this one. onNext(age): it is ready
    With fade the page never waits for a drawing: it is made in small steps, and until it is ready the old picture stays, or the same one that was drawn for another page */
+import { safe } from "./guard.jsx";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AGES, agePainter } from "./ages.js";
 import { onLost, useLost } from "./canvases.js";
@@ -25,7 +26,7 @@ function Sheet({ q }) {
   const ref = useRef(null); useLayoutEffect(() => { const cv = ref.current; cv.width = q.c.width; cv.height = q.c.height; cv.getContext("2d").drawImage(q.c, 0, 0); }, [q.c]);
   return <canvas ref={ref} aria-hidden data-age={q.age} className={q.fade ? "ag-in" : undefined} style={{ position: "absolute", inset: 0, display: "block", width: "100%", height: "100%", ...(q.fade ? { animationDuration: q.fade + "s" } : {}) }} />;
 }
-export function AgePicture({ age, under, fade, next, onNext }) {
+function AgePictureIn({ age, under, fade, next, onNext }) {
   const box = useRef(null), lost = useLost(), n = useRef(0), had = useRef(""), [size, setSize] = useState(null), [list, setList] = useState([]);
   useLayoutEffect(() => {
     const e = box.current; if (!e) return undefined; let wait = 0, seen = false;
@@ -46,3 +47,5 @@ export function AgePicture({ age, under, fade, next, onNext }) {
   useEffect(() => { if (!next || !size) return undefined; let stop = () => 0; const id = setTimeout(() => { stop = bySteps(next, size, () => onNext && onNext(next), true); }, 4000); return () => { clearTimeout(id); stop(); }; }, [next, size, lost]); // eslint-disable-line
   return <div ref={box} aria-hidden style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>{list.map((q) => <Sheet key={q.n} q={q} />)}</div>;
 }
+/* if it cannot be drawn, only its place stays empty (ui/guard.jsx) */
+export const AgePicture = safe(AgePictureIn);

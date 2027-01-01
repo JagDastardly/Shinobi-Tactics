@@ -18,7 +18,7 @@ import { AG, h12, instVillages, lineNames12, liveVillages12, planTick, planWhere
 import { CREEDS, INST12, KNOW12, genTick, genVoice, instChange, instOf, instTick, knowOf, knowTick, postTick,
   succOpen, vacuumOpen, vacuumTick } from "./institutions.js";
 import { prisonerTick } from "../clans/clanwar.js";
-import { AGELESS, KAGE_LINE, VILLAGE_FOUNDED, cap, handOverSeat, kageWordFor, lifespanOf, livingAge, villageExists } from "./kagelines.js";
+import { AGELESS, KAGE_LINE, VILLAGE_FOUNDED, cap, handOverSeat, lifespanOf, livingAge, villageExists } from "./kagelines.js";
 import { ORG_HOME } from "./news.js";
 import { BATTLE_SITES, joinList, liveFoes } from "../war/greatwars.js";
 import { vName2 } from "./incidents.js";
@@ -274,7 +274,7 @@ export function distTick(c) {
 
 /* ============================ 14. CIVIL WARS ============================ */
 export const CIVIL_KINDS = {
-  council: { n: (c, vid) => "The Council against the " + kageWordFor(c, vid), a: "the council", b: "the Kage's office", aWin: [["council", 1]], bWin: [["council", 0]] },
+  /* the name has to be right for the Kage of that village as well, who may be you */ council: { n: () => "The Revolt of the Council", a: "the council", b: "the Kage's office", aWin: [["council", 1]], bWin: [["council", 0]] },
   anbu: { n: () => "The Revolt of ANBU", a: "ANBU", b: "the Kage's office", aWin: [["anbu", 2], ["intel", 0]], bWin: [["anbu", 0], ["police", 1]] },
   /* ANBU has won once, and still does what it wants */
   masks: { n: () => "The Rising against ANBU", a: "the clans and the police", b: "ANBU", aWin: [["anbu", 0], ["police", 1]], bWin: [["anbu", 2], ["press", 0]] },

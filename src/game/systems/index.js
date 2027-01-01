@@ -64,6 +64,8 @@ import "./homecoming.js";
 import "./falkor.js";
 import "./teachers.js";
 import "./sealing.js";
+import "./jinchuriki.js";
+import "./beastHunt.js";
 import "./losing.js";
 import "./gates.js";
 import "./toll.js";

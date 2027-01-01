@@ -4,6 +4,7 @@
      waistOf(T)                   what is tied round the waist: sash, rope, obi, pelt, charms
      stripes(T, on, from, to)     a striped guard on an arm or a leg. on(q): a point on it, q from 0 to 1 */
 import { dk, limb, lock, lt, oval, smooth } from "./paper.js";
+import { ropeOn } from "./figureBone.js";
 
 const near = (e) => ({ hold: 0.5, ...(e || {}) });
 export function overOf(k, T, c, tr) {
@@ -23,7 +24,7 @@ export function overOf(k, T, c, tr) {
   void bar; return false;
 }
 export function waistOf(T) {
-  const { F, L, hw, hip, up } = T, k = L.waist, c = L.neckC, c2 = L.trimC; if (!k || k === "none" || ["dress"].includes(L.top)) return; const ring = (y, w, col, x) => F(limb([[-hw * (x || 1.06), hip + y], [0, hip + y + 0.008], [hw * (x || 1.06), hip + y]], [w, w, w]), col, near());
+  const { F, L, hw, hip, up } = T, k = L.waist, c = L.neckC, c2 = L.trimC; if (!k || k === "none" || ["dress"].includes(L.top)) return; if (k === "kg-rope") { ropeOn(T); return; } const ring = (y, w, col, x) => F(limb([[-hw * (x || 1.06), hip + y], [0, hip + y + 0.008], [hw * (x || 1.06), hip + y]], [w, w, w]), col, near());
   if (k === "sash") { ring(-0.03, 0.062, c); ring(-0.044, 0.01, c2); ring(-0.018, 0.01, c2); if (!up) { [[-0.62, 0.17, 0], [-0.44, 0.13, 1]].forEach(([a, l, i]) => { F([[hw * a - 0.02, hip - 0.02, 1], [hw * a + 0.02, hip - 0.02, 1], [hw * a + 0.026, hip + l, 1], [hw * a - 0.024, hip + l, 1]], i ? dk(c, 0.1) : c, near()); [0.05, 0.09].forEach((q) => F([[hw * a - 0.021, hip + q - 0.004, 1], [hw * a + 0.021, hip + q - 0.004, 1], [hw * a + 0.022, hip + q + 0.007, 1], [hw * a - 0.022, hip + q + 0.007, 1]], c2, { flat: 1 })); }); F(oval(-hw * 0.54, hip - 0.026, 0.026, 0.03), dk(c, 0.05), near()); } }
   if (k === "rope") { const R = L.ropeC || "#cdb98f"; [-0.04, -0.006].forEach((y, j) => { ring(y, 0.038, j ? dk(R, 0.05) : R, 1.1); for (let i = 0; i < 9; i++) { const x = -hw * 1.0 + (hw * 2.0 * i) / 8; F(limb([[x - 0.01, hip + y - 0.014], [x + 0.01, hip + y + 0.016]], [0.006, 0.006]), dk(R, 0.32), { flat: 1, plain: 1 }); } }); if (up) { [-1, 1].forEach((m) => F(oval(m * 0.055, hip - 0.03, 0.05, 0.036, m * 0.5), R, near())); F(oval(0, hip - 0.024, 0.026, 0.028), dk(R, 0.12), near()); } else { /* tied at the side, with two loose ends */ const X = -hw * 0.66; [[-0.034, 0.13], [0.012, 0.095]].forEach(([x, l]) => { F(limb([[X + x * 0.3, hip], [X + x, hip + l]], [0.02, 0.016]), R, near()); F([[X + x - 0.01, hip + l - 0.004], [X + x + 0.01, hip + l - 0.004], [X + x + 0.016, hip + l + 0.036], [X + x - 0.016, hip + l + 0.036]], dk(R, 0.12), near()); }); F(oval(X, hip - 0.022, 0.026, 0.028), R, near()); } }
   if (k === "obi") { ring(-0.05, 0.115, c, 1.05); ring(-0.05, 0.018, c2, 1.06); if (up) { [-1, 1].forEach((m) => F(smooth([[0, hip - 0.055], [m * hw * 0.95, hip - 0.12, 1], [m * hw * 0.98, hip + 0.012, 1]]), lt(c, 0.06), near())); F(oval(0, hip - 0.052, 0.034, 0.04), dk(c, 0.08), near()); } }

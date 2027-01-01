@@ -74,9 +74,9 @@ if (MOVES["Copy Wheel Eye"]) MOVES["Copy Wheel Eye"] = { ...MOVES["Copy Wheel Ey
 
 /* the eye can be trained like a muscle, and genjutsu is what feeds it when nothing is going wrong */
 export const EYE_DRILLS = [
-  { id: "eyewatch", n: "Clan Eye Drills", d: "The children of the clan learn to watch: falling leaves, thrown kunai, the hands of the elders. The eyes do not wake up from it yet.", s: { gen: 3, int: 2 }, min: 1, eye: 0 },
-  { id: "eyeread", n: "Read the Spin", d: "Your sensei throws a kunai, and you say how it is spinning before it lands. Then with two at once, and then with ten in the dark.", s: { gen: 5, spd: 2 }, min: 1, eye: 1 },
-  { id: "eyecast", n: "Cast Through the Eye", d: "You put an elder of the clan under a genjutsu only by looking at each other, and then break the one that the elder puts on you.", s: { gen: 7, int: 3, con: 2 }, min: 2, eye: 2 },
+  { id: "eyewatch", n: "Clan Eye Drills", d: "The children of the clan learn to watch: falling leaves, thrown kunai, the hands of the elders. The eyes do not wake up from it yet.", s: { gen: 3, int: 2 }, min: 1, eye: 0, game: ["ahead"] },
+  { id: "eyeread", n: "Read the Spin", d: "Your sensei throws a kunai, and you say how it is spinning before it lands. Then with two at once, and then with ten in the dark.", s: { gen: 5, spd: 2 }, min: 1, eye: 1, game: ["ahead"] },
+  { id: "eyecast", n: "Cast Through the Eye", d: "You put an elder of the clan under a genjutsu only by looking at each other, and then break the one that the elder puts on you.", s: { gen: 7, int: 3, con: 2 }, min: 2, eye: 2, game: ["wrong"] },
 ];
 
 /* Madara's eyes keep to his story: nothing opens before the chapter that opens it */
@@ -456,14 +456,7 @@ export function rinneOpen(c, L, force) {
 export const vNameOf = (vid) => (VILLAGES.find((v) => v.id === vid) || {}).name || "no village";
 
 
-/* where a beast is right now: in a person, loose, in the statue, or in you */
-export function beastWhere(c, b) {
-  if (yoursBeast(c, b.id) || (c.beastsSealed || []).includes(b.name)) return { k: "yours", t: "Yours" };
-  if (c.world && (c.world.akTaken || []).includes(b.id)) return { k: "statue", t: "In the Akatsuki's statue" };
-  const h = c.world && c.world.hosts ? c.world.hosts[b.id] : null;
-  if (h && h.alive !== false && h.name && !h.loose) return { k: "host", t: vNameOf(h.village || b.v) + " · host: " + h.name, host: h.name, vid: h.village || b.v };
-  return { k: "loose", t: "Free, somewhere in the " + ((VILLAGES.find((v) => v.id === b.v) || {}).land || "wild"), vid: b.v };
-}
+export { beastWhere } from "../world/hosts.js";
 
 
 /* ============================ YOUR WAY ============================

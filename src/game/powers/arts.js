@@ -141,58 +141,6 @@ export const VILLAGE_JUTSU = {
 });
 
 
-/* ============================ THE THING IN THE SEAL ============================ */
-/* it is a person. it has been in cages for a thousand years and it has opinions about that. */
-export const BEAST_BOND = [
-  { n: "Sealed", d: "The beast is furious with you. You can only take its chakra by force." },
-  { n: "Bargaining", d: "The beast talks to you, and wants something in return for everything." },
-  { n: "Named", d: "The beast has told you its name. Nobody had asked it for that in four hundred years." },
-  { n: "Partner", d: "You fight together now, and the beast gives you its chakra of its own free will." },
-  { n: "Complete", d: "The two of you trust each other completely, and you can use everything that the beast can do." },
-];
-
-export const BEAST_ACTS = [
-  { id: "meditate", n: "Sit down in front of the bars", d: "You sit down in front of the cage and talk to the beast, without asking for anything. It hates it at first.", rel: [6, 14] },
-  { id: "pull", n: "Pull chakra out of it", d: "It always works, and the beast will hate you more for it.", rel: [-14, -6], power: true },
-  { id: "argue", n: "Argue with it about the villages", d: "The beast says that every village has lied to the children who had to carry one of them. It is not wrong.", rel: [4, 12], int: true },
-  { id: "name", n: "Ask it what it is called", d: "Nobody ever asks. It will only answer if it trusts you.", rel: [10, 20], needs: 1 },
-  { id: "share", n: "Offer it something of yours", d: "A memory, the name of somebody you love, or the reason why you do not give up.", rel: [12, 22], needs: 2 },
-  { id: "sync", n: "Train the transformation", d: "You learn to fight as one. It takes years, and it is dangerous.", rel: [6, 12], needs: 3, power: true },
-];
-
-export const beastStageName = (c) => (c.beast ? (BEAST_BOND[Math.min(c.beast.stage || 0, 4)] || BEAST_BOND[0]).n : "");
-
-export function beastTick(c, L) {
-  if (!c.beast) return;
-  const b = c.beast;
-  if (b.rel === undefined) b.rel = 5;
-  if (b.stage === undefined) b.stage = 0;
-  const bd = BEASTS.find((x) => x.id === b.id);
-  /* the relationship decides the stage, not the other way round */
-  const want = b.rel >= 92 ? 4 : b.rel >= 72 ? 3 : b.rel >= 48 ? 2 : b.rel >= 24 ? 1 : 0;
-  if (want > b.stage) {
-    b.stage = want;
-    const st = BEAST_BOND[b.stage];
-    P(L, "The beast trusts you more than before. " + st.n + ": " + st.d, "e");
-    if (b.stage === 2 && bd) { b.named = true; revealBeast(c, bd.id); P(L, "It told you its name. It is " + bd.name + ". Nobody has called it that since before there were villages.", "e"); newsItem(c, c.name + " talks to the " + tailed(bd.tails) + ", and calls it by its own name.", "THE BEASTS", true); }
-    if (b.stage === 3) learn(c, L, "Tailed Beast Rasengan", "You and the beast have made this technique together.");
-    if (b.stage === 4) { addTitle(c, "Perfect Jinchuriki"); newsItem(c, c.name + " and the tailed beast fight as one. That has hardly ever happened before.", "THE BEASTS", true); }
-  } else if (want < b.stage && b.rel < 20) {
-    b.stage = want;
-    P(L, "The beast does not trust you anymore, and does not talk to you.", "b");
-  }
-  /* a bad relationship is dangerous to everybody near you */
-  if (b.rel <= 15 && c.age >= 8 && roll(9)) {
-    const tails = Math.min(4, 1 + Math.floor((20 - b.rel) / 6));
-    c.health = cl(c.health - rr(8, 20));
-    c.standing = cl(c.standing - rr(5, 14));
-    c.kills += rr(0, 3);
-    P(L, "You lost control in the middle of the village, with " + tails + " tails, and you do not remember any of it. Nobody knows yet how many people are dead.", "b");
-    newsItem(c, "A tailed beast has broken out of " + c.name + " in " + homeName(c) + " and " + rr(2, 14) + " people are dead.", "THE BEASTS", true);
-  }
-}
-
-
 /* ============================ WHAT THEY CALL YOU ============================ */
 /* a name people use when they are not using your name. earned, never chosen. */
 export const EPITHETS = [

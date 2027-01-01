@@ -1,5 +1,7 @@
 /* When something happens in a large moment, in seconds from its first picture. The music is written toward these times.
      marksOf(o)   o: what ui/shots.js or ui/chase.js is asked to draw. { kind, ...times }, or null for a moment without music
+   outbreak down: something breaks loose, and the first beat of the band is there. passing: somebody is gone
+   shut     down: a seal shuts, and it is quiet afterward. waits: something is there, and nobody does anything. fallen: hit: something large falls down
    strike   enter: somebody arrives. look: the strip with their eyes. build: it grows. hush: everything stops. pick: it breaks loose. hit: the strike. down: the first beat afterward. end: what is left. stop */
 import { LEAP } from "../ui/leap.js";
 import { HIT } from "../ui/blows.js";
@@ -9,6 +11,10 @@ import { MOVE_T } from "../ui/moves.js";
 import { EYE_T } from "../ui/eyeShots.js";
 import { planEye } from "../ui/awaken.js";
 import { BOND_T } from "../ui/bondShots.js";
+import { OPENS } from "../ui/gateShots.js";
+import { LEAD } from "../ui/lastShots.js";
+import { BEATS, beastTime } from "../ui/beastShots.js";
+import { cloakBreaks, cloakTime } from "../ui/cloakShots.js";
 
 const strike = (m) => ({ kind: "strike", enter: 0, look: null, build: 0, ...m });
 const BY_CUT = {
@@ -20,7 +26,11 @@ const BY_CUT = {
   /* it hurries along with them, and after the last blow it is quiet */ blows: (o) => ({ kind: "chase", dear: isDear(o), leap: HIT, stop: HIT + 6 }),
   hunters: (o) => { const P = huntPlan(o.way, o.take, o.opener); return { kind: "arrive", land: P.land, down: P.down, stop: P.end + 2, from: P.from, hit: P.hit, dream: P.dream }; },
   /* somebody meets Falkor */ luck: (o) => ({ kind: "luck", stop: (o.plan || []).reduce((a, q) => a + q.d, 0) }),
-  /* a new game begins */ village: (o) => ({ kind: "opening", stop: (o.plan || []).reduce((a, q) => a + q.d, 0) }),
+  /* a new game begins. A shorter film starts in the middle of the piece */ village: (o) => ({ kind: "opening", from: ((o.plan || [])[0] || {}).m || 0, stop: (o.plan || []).reduce((a, q) => a + q.d, 0) }),
+  /* somebody opens a Gate: it breaks out of them after less than a second */ gate: (o) => ({ kind: "outbreak", down: 0.66, stop: OPENS(o.n) + 0.6 }),
+  /* the eighth one, and what becomes of them */ last: (o) => (o.step === "open" ? { kind: "outbreak", sad: !!o.tie, down: LEAD(o) + 0.05, stop: LEAD(o) + 4.4 } : { kind: o.lives ? "home" : "passing", stop: 9 }),
+  /* a tailed beast. It comes out, or has been found: the band is there when it opens its mouth. It is put into somebody: everything grows until the seal shuts, and then it is quiet */ beast: (o) => (o.step === "sealed" ? { kind: "shut", down: BEATS.sealed(o), stop: BEATS.sealed(o) + 9 } : o.step === "wakes" ? { kind: "waits", stop: 8 } : o.step === "down" ? { kind: "fallen", hit: BEATS.down(o), stop: 8 } : { kind: "arrive", land: 1, down: BEATS[o.step === "found" ? "found" : "free"](o), hit: BEATS[o.step === "found" ? "found" : "free"](o), stop: beastTime(o) + 5 }),
+  /* somebody lets it out */ cloak: (o) => ({ kind: "outbreak", down: cloakBreaks(o) + 0.05, stop: cloakTime(o) + (o.long ? 5 : 0.7) }),
   after: () => strike({ hush: 1.25, pick: 1.5, hit: 1.62, down: 1.92, end: 3.9, stop: 5.5 }),
   smoke: () => strike({ hush: 2.7, pick: 3.05, hit: 3.35, down: 3.5, end: 5.6, stop: 7 }),
   look: () => strike({ hush: 1.9, pick: 2.1, hit: 2.35, down: 2.45, end: 5, stop: 6.5 }),

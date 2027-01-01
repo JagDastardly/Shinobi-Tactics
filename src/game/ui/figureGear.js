@@ -27,11 +27,12 @@ const size = (T) => (T.kid >= 2 ? 0.8 : T.kid ? 0.88 : 1);
 const PLACED = {
   staves: [0.015, -0.03, -0.92, 1.12, 1], contract: [0, 0.115, -0.05, 1.02, 0], ringstaff: [0.045, 0.045, -1.17, 1, 1], biwa: [0.03, -0.02, -0.93, 1.28, 1], windmill: [0.01, -0.045, 0.52, 0.98, 1], club: [-0.04, 0.07, -1.0, 1.12, 1], hammer: [0.05, 0.0, -1.08, 1.12, 1], maps: [0.035, -0.02, -0.93, 1.2, 1], brush: [0.055, -0.04, -1.03, 1.08, 1],
   puppet: [0.05, -0.1, 0.2, 1.0, 2], medchest: [0, -0.01, 0, 1.1, 2], rope: [0, -0.165, 0, 1.06, 0], tank: [0.055, -0.045, 0.24, 1.12, 2], hoop: [0, -0.03, 0.2, 1.0, 1],
+  "kg-blade": [0.13, -0.13, 2.16, 1, 1], "kg-pair": [0, -0.02, 0, 1, 2],
   shortsword: [0.098, 0.088, 2.96, 1, 0], broadblade: [0.115, -0.05, 2.5, 1, 1], harpoon: [0.045, 0.045, -1.18, 1, 1], pick: [0.075, -0.05, -1.12, 1.02, 1], blowpipe: [0.05, -0.02, -1.13, 1, 1], bow: [-0.115, -0.03, -0.16, 0.9, 1],
   "jar-gourd": [0.035, -0.015, 0.56, 1.2, 2], "jar-amphora": [0.035, -0.02, 0.56, 1.2, 2], "jar-falcon": [0.05, -0.035, 0.52, 1.2, 2], "jar-urn": [0.03, -0.03, 0.5, 1.2, 2], "jar-hourglass": [0.05, -0.04, 0.46, 1.14, 2], "jar-twins": [0, 0.055, 0, 1.06, 2], "jar-bottle": [0.035, -0.015, 0.56, 1.2, 2], "jar-mended": [0.035, -0.02, 0.56, 1.2, 2],
 };
 /* seen from the side (ui/sideRun.js) it lies behind the back, and the wider it is, the more of it can be seen there */
-export const behindBy = (L) => { const k = put(L, "back"); return !k ? 0.045 : isJar(k) ? 0.15 : { medchest: 0.17, rope: 0.1, windmill: 0.14, tank: 0.15, hoop: 0.12, puppet: 0.11, bow: 0.12, contract: 0.03, shortsword: 0.03 }[k] || 0.05; };
+export const behindBy = (L) => { const k = put(L, "back"); return !k ? 0.045 : isJar(k) ? 0.15 : { medchest: 0.17, rope: 0.1, windmill: 0.14, tank: 0.15, hoop: 0.12, puppet: 0.11, bow: 0.12, contract: 0.03, shortsword: 0.03, "kg-blade": 0.05, "kg-pair": 0.06 }[k] || 0.05; };
 export function gearBack(T) {
   const k = put(T.L, "back"); if (!k || !PLACED[k]) return; const [x, y, r, z] = PLACED[k], m = T.up ? -1 : 1, s = size(T), y0 = T.mid + y * s, o = colors(T);
   if (k === "bow") ITEMS.quiver(penOn(T, m * 0.045, T.mid - 0.03, { r: m * -1.04, k: 1.12 * s, flip: T.up }), o);
@@ -41,7 +42,7 @@ export function gearBack(T) {
 /* ---------- at the belt ---------- */
 /* [x: times the width of the hips, y: down from the belt, turned by, how large, both sides] */
 const HIPS = {
-  nunchaku: [0.86, 0.0, 0.14, 1], knuckles: [1.06, 0.002, 1.46, 1, 1], scrolls: [0.9, 0.004, 0.06, 1], bells: [0.84, 0.0, 0, 1.08], flute: [0.55, 0.0, 2.02, 1.16], incense: [0.92, 0.0, 0, 1.04], pills: [0.86, 0.0, 0, 1.12], medkit: [0.86, 0.004, 0.05, 1.06], axe: [1.08, 0.03, -1.44, 1.05], sickle: [1.1, 0.036, -1.5, 1.04], notebook: [0.84, 0.004, 0.05, 1.08], warfan: [0.96, 0.0, 0.12, 1.04], khopesh: [0.98, -0.004, 1.78, 1.04], handdrum: [0.98, 0.062, 0.16, 1.06], lantern: [1.06, 0.006, 0, 1],
+  nunchaku: [0.86, 0.0, 0.14, 1], knuckles: [1.06, 0.002, 1.46, 1, 1], scrolls: [0.9, 0.004, 0.06, 1], bells: [0.84, 0.0, 0, 1.08], flute: [0.55, 0.0, 2.02, 1.16], incense: [0.92, 0.0, 0, 1.04], pills: [0.86, 0.0, 0, 1.12], medkit: [0.86, 0.004, 0.05, 1.06], axe: [1.08, 0.03, -1.44, 1.05], sickle: [1.1, 0.036, -1.5, 1.04], notebook: [0.84, 0.004, 0.05, 1.08], warfan: [0.96, 0.0, 0.12, 1.04], khopesh: [0.98, -0.004, 1.78, 1.04], "kg-sword": [0.98, -0.012, 2.2, 0.88], handdrum: [0.98, 0.062, 0.16, 1.06], lantern: [1.06, 0.006, 0, 1],
 };
 export function gearHip(T) {
   const { L, hw, hip, up } = T, k = put(L, "hip"); if (!k) return; const o = colors(T), m = up ? 1 : -1, s = size(T); if (BODY[k]) { if (BODY[k].on) BODY[k].on(T, o); return; }

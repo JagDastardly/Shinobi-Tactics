@@ -100,6 +100,8 @@ const STEPS = [
   (c, log) => { late("sibLives", c, log); late("oldSquad", c, log); },
   /* 15: 23.1. Nobody is married before they are grown up (systems/grownTies.js) */
   (c, log) => { late("grownTies", c, log); },
+  /* 16: 24.0. Some families have eyes that nobody could choose, and a look that was written down showed ordinary ones instead. Now they can be chosen. In a life that has begun before, these people go on looking as everybody knows them */
+  (c) => { const ODD = ["calm", "keen", "bright", "elegant"], seen = new Set(), walk = (o, d) => { if (!o || typeof o !== "object" || d > 9 || seen.has(o)) return; seen.add(o); if (typeof o.eyes === "string" && o.hairF && ODD.includes(o.eyes)) o.eyes = "open"; Object.values(o).forEach((v) => walk(v, d + 1)); }; walk(c, 0); },
 ];
 export const SAVE_STEP = STEPS.length;
 

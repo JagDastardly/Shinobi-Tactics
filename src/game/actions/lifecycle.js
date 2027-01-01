@@ -40,7 +40,8 @@ import { P, RANKS, STAT_KEYS, assignNature, cl, clone, fullName, loss, money, ne
 import { CANON_KIN, CANON_STARTS, SQUADS, otsutsukiTick, relationTick } from "../life/starts.js";
 import { eyeTick, wayTick } from "../powers/eyes.js";
 import { madaraDie, madaraTick } from "../story/madara.js";
-import { beastTick, bingoTick, bountyTick, checkEpithet } from "../powers/arts.js";
+import { bingoTick, bountyTick, checkEpithet } from "../powers/arts.js";
+import { bondTick } from "../systems/bond.js";
 import { fieldEnd } from "../war/field.js";
 import { folkTick } from "../life/folk.js";
 import "../data/missions.js";
@@ -59,7 +60,9 @@ import { begun } from "../systems/nature.js";
 import { newYear, timeOf } from "../core/time.js";
 import { RETIREMENTS } from "../life/wholelife.js";
 import { kidBirth, showBirth } from "../core/affinity.js";
-import { isOpen, openStart } from "../systems/openings.js";
+import { boneless, isOpen, openStart } from "../systems/openings.js";
+import { RELEASE, swordOf, withSword } from "../data/kaguya.js";
+import { GEAR } from "../data/accessories.js";
 import { saves } from "../systems/owed.js";
 import { broodOf, eyeOf, heirLook, kinAfter, settleGenes, sibAge } from "../core/kin.js";
 import { tollTick } from "../world/doings.js";
@@ -72,8 +75,9 @@ export function begin(game) {
   const { begin, preview, draft, setC, setLog, setScreen, setModal, setArrival, setArrivalLeaving } = game;
   const ok = preview && preview.clanChoice === draft.clan && preview.village === draft.village && preview.era === draft.era && preview.gender === draft.gender && preview.otsuEyeChoice === draft.otsuEye;
   const ch = ok ? clone(preview) : newChar(draft.name.trim(), draft.gender, draft.village, draft.clan, draft.era, draft.otsuEye);
+  /* who was rolled on the last page is somebody of this life from here on: without it, a face that nobody has chosen was drawn as in the first versions */ world(ch);
   if (draft.name.trim()) { ch.name = fullName(draft.name, ch.clan, draft.single); if (draft.canon === "own" && inStory(ch.name)) ch.name = ownName(ch.name); /* somebody who happens to be called like one of the histories is not that person */ if (!ch.name.includes(" ")) ch.family = ch.clan !== "Civilian-born" ? ch.clan : String(((ch.parents || {}).f || {}).name || "").split(" ").pop() || null; }
-  if (ch.clan === "Hyuga" && draft.house) ch.houseWish = draft.house;
+  if (ch.clan === "Hyuga" && draft.house) ch.houseWish = draft.house; /* learns the dances with a sword (data/kaguya.js) */ if (boneless(draft) && ch.clan === "Kaguya" && (!draft.canon || draft.canon === "own")) ch.kg = null;
   if (draft.noStory && draft.canon === "own") ch.noStory = draft.noStory === 2 ? 2 : 1; ch.combat = draft.combat || "grid"; ch.look = draft.look ? mend(draft.look) : null;
   const made = draft.canon === "own" ? worldFor(draft.world) : null, own = (CLANS.find((x) => x.n === ch.clan) || {}).made || null; if (made) { if (made.people !== true) ch.noStory = made.people === "kage" ? 2 : 1; ch.madeWorld = made; ch.extinct = made.gone.slice(); if (made.sim !== "chronicle") ch.simMode = made.sim; }
   const away = draft.canon === "own" && elsewhere(ch.village, made, ch.noStory !== 1, eraSpan(ch.era).from - 12).find((k) => k.n === ch.clan); if (away) { ch.risen = movedHere(ch.clan, ch.village); ch.cameFrom = away.from; }
@@ -352,7 +356,7 @@ export function ageUp(game) {
     }
     ask("ruleYear", c, L);
     transmigrantTick(c, L);
-    beastTick(c, L);
+    bondTick(c, L);
     relationTick(c, L);
     greatWarTick(c, L);
     karaTick(c, L);
@@ -503,7 +507,7 @@ export function die(game, c, L, cause) {
     return;
   }
   if (saves(c, L, cause)) return; /* somebody who owed you something (systems/owed.js) */
-  c.alive = false; c.cause = cause; P(L, c.name + " " + cause + (/,/.test(cause) ? "," : "") + " at " + c.age + ".", "b"); setTimeout(() => setScreen("dead"), 500);
+  c.alive = false; c.cause = cause; /* what is sealed inside somebody does not die with them (systems/jinchuriki.js) */ try { ask("hostEnds", c, L, cause); } catch (e) { console.error("the beast of somebody who has died", e); } P(L, c.name + " " + cause + (/,/.test(cause) ? "," : "") + " at " + c.age + ".", "b"); setTimeout(() => setScreen("dead"), 500);
 }
 
 export function stepDown(game, mode) {
@@ -659,6 +663,7 @@ export function nextGeneration(game, forcedName, kidIdx, live) {
     if (kid && old.kg && roll(60)) { nc.kg = old.kg; if (old.eye) nc.eye = { ...clone(old.eye), mangekyo: false, eternal: false, rinnegan: false, blind: 0, lv: 0, power: null, powerName: null, blindDone: false, heart: 0, edge: 0, hist: [], lastAt: null, mkAt: null }; }
     /* what the child was born with was decided on the day of the birth, and a bloodline can come from the other side as well */
     if (kid && kid.genes) { nc.genes = clone(kid.genes); if (kid.kg !== undefined && !old.myClan && old.clan !== "Otsutsuki") { if (nc.kg !== kid.kg) { nc.kg = kid.kg; nc.eye = eyeOf(kid.kg); } nc.carries = kid.carries || null; } }
+    /* an heir of the Kaguya without the release has a sword of bone from the day they are a shinobi */ if (nc.clan === "Kaguya" && nc.look && nc.kg !== RELEASE) nc.look = nc.age >= 12 ? withSword(nc.look, swordOf(nc.name), (id) => !!(GEAR[id] || {}).arm) : { ...nc.look, bone: "none" };
     /* the first release they had, and whatever runs in the blood of a clan of your own */
     { const b = kidBirth(old, kid || { name: nm, relative: 1 }); nc.inborn = b.nats.slice(); nc.yy = b.lean; if (kid && kid.blood) nc.blood = { ...kid.blood }; if (kid && kid.cameOf) nc.cameOf = kid.cameOf.slice(); nc.natures = []; if (nc.age >= 8) showBirth(nc); }
     /* THE SEAT IS NOT INHERITED. a village names the strongest hand available, not the dead Kage's teenager. */

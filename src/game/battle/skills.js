@@ -6,6 +6,7 @@ import { restOf } from "../data/rests.js";
 import { MOVES, NC } from "../data/jutsu.js";
 import { SKILL_TEXT } from "../data/skillText.js";
 import { FORMS, RITUALS, ULT_RULES } from "./forms.js";
+import { formAs } from "../combat/cloak.js";
 import { GATE, gateNo } from "../data/gates.js";
 import { costWord, yearsWord } from "../core/years.js";
 import { ROLES, groundOf, rolesOf } from "../data/skillRoles.js";
@@ -129,8 +130,9 @@ function gateFacts(n, does, warn) {
   warn.push("It costs " + (G.cost ? PC(G.cost) + " of your health at once, and " : "") + PC(G.turn) + (G.cost ? "" : " of your health") + " every turn for as long as it is open."); warn.push("When it closes, you are weak for " + FEW[G.shut[1]] + ".");
   if (G.years) warn.push("Takes " + costWord(G.years) + ". Old age begins that much earlier.");
 }
-export function formFacts(k) {
-  const f = FORMS[k]; const x = f.exhaust || {};
+/* bond: how well somebody gets along with their beast, 0 to 4 (combat/cloak.js) */
+export function formFacts(k, bond) {
+  const f = bond === undefined ? FORMS[k] : formAs(k, bond); const x = f.exhaust || {};
   if (f.ladder) return { name: f.n, cat: { k: "form", n: "Transformation" }, text: f.d, does: ["You open them one after another or several at once, and it does not use up your turn.", "The higher the Gate, the harder your hands and feet hit, and some techniques only work with a certain Gate open."], cost: "No chakra", warn: ["Every open Gate costs health each turn. When your body cannot hold them anymore, they close and you are weak for some turns."] };
   const does = ["You hit " + f.atk + "× as hard" + (f.def > 1 ? " and take " + Math.round((1 - 1 / f.def) * 100) + "% less" : f.def < 1 ? ", and take " + Math.round((1 / f.def - 1) * 100) + "% more" : "") + ", for " + plural(f.turns, "turn") + ".", "Opening it does not use up your turn."];
   const warn = [];

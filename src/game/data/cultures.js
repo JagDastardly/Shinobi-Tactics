@@ -4,6 +4,7 @@
 import { isRare } from "./forms.js";
 import { wearMore } from "../core/genesMore.js";
 import { withVest } from "../core/outfits.js";
+import { dressKaguya } from "./kaguya.js";
 import { VESTS } from "./outfits.js";
 import { EYES, SKINS, HAIRS, dice, randomLook, mend, layerColors, unbound } from "./looks.js";
 
@@ -94,6 +95,8 @@ export function cultureLook(seed, o) {
   if (o.clan && FAMILY[o.clan]) { const K = now && NEWER[o.clan] || o.art >= 5 && NEWEST[o.clan] ? { ...FAMILY[o.clan], ...(now && NEWER[o.clan]), ...(o.art >= 5 && NEWEST[o.clan]) } : FAMILY[o.clan]; if (K.hair) l.hairC = rf.of(K.hair); if (K.odd) l.skin = K.odd; else if (K.skin) l.skin = SKINS[K.skin[0] + rf.n(K.skin[1] - K.skin[0] + 1)]; if (K.eye) l.eyeL = l.eyeR = rf.of(K.eye); if (K.front && rf.p(70)) { l.hairF = rf.of(K.front); if (l.hairB === "locs") l.hairB = "nape"; } if (K.back && rf.p(m ? 60 : 85)) l.hairB = rf.of(K.back); if (K.mark) l.mark = K.mark; if (K.markC) l.markC = K.markC; if (K.streak) { l.hairM = "streak"; l.hairC2 = K.streak; } if (K.build) l.build = K.build; if (K.glasses) l.glasses = K.glasses;
     ["head", "eyes", "mouth", "brow", "nose", "ears", "height", "top", "coat", "mask", "hat", "hands", "feet", "waist", "neck", "carry"].forEach((k) => { if (K[k] && rf.p(75) && !(k === "mouth" && m && l[k] === "painted")) l[k] = rf.of(K[k]); }); if (K.topC && rf.p(80)) l.topC = rf.of(K.topC); if (K.bare) l.over = l.coat = l.mask = l.neck = "none"; if (m && K.beard && rf.p(55)) l.beard = rf.of(K.beard); if (m && l.mouth === "painted") l.mouth = "flat"; }
   if (l.legs === "guards" && ["boots", "tall"].includes(l.feet)) l.feet = "sandals"; if (l.coat !== "none") l.over = "none"; if (l.mask !== "none" && l.beard !== "none") l.beard = "stubble"; Object.assign(l, layerColors(l, r)); /* the vest of the village: data/outfits.js */ if (o.rank >= 3 && VESTS[o.vid] && o.vid !== "yu" && r.p(75)) Object.assign(l, withVest(o.vid, o.rank >= 4 ? 4 : 3));
+  /* they wear nothing but their own clothes, and core/outfits.js decides who puts the vest of the village over them */
+  if (o.clan === "Kaguya" && o.art >= 6) { const rk = dice("dance of:" + o.vid + seed); delete l.vest; Object.assign(l, dressKaguya(l, rk, m, { civil: o.civil, rank: o.rank }), { skin: SKINS[rk.p(64) ? 0 : 1] }); }
   if (l.hat === "hood" && ["cat"].includes(l.mask)) l.mask = "none"; if (l.mark === "shade" && ["wide", "large", "round", "open", "lashes"].includes(l.eyes)) l.eyes = "tired"; l.band = o.vid; let out = { ...mend(l), band: MARKED[o.vid] || o.vid };
   { const K = o.clan && ((now && NEWER[o.clan]) || FAMILY[o.clan]), B = K && K.beast; if (B) { const rb = dice("blood of:" + o.clan + seed), much = B.much ? (rb.p(88) ? 1 : 0) : rb.p(60) ? 0 : -1; if (much >= 0) out = wearMore(out, { art: o.art, beast: { k: B.k, much, color: Array.isArray(B.color) ? rb.of(B.color) : B.color } }, out.skin, seed); } } return o.civil ? unbound(out) : out;
 }

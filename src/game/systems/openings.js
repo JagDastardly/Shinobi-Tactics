@@ -22,9 +22,10 @@ export const OPENED = {
 };
 /* { n, d, by, y, need } of the clan that is being chosen, or null */
 export function openTo(d) { const D = OPENED[d.clan], o = D && openings()[d.clan]; return D && o ? { ...D, id: d.clan, by: o.by, y: o.y, no: D.need ? D.need(d) : null } : null; }
+export const boneless = (d) => d.clan === "Kaguya" && !!d.boneless;
 export const isOpen = (d) => { const o = openTo(d); return !!o && !o.no && !!(d.opened || {})[d.clan]; };
-/* the clan as it counts for the points: whoever the Senju took in has no bloodline to pay for */
-export const clanOfDraft = (d) => { const x = CLANS.find((q) => q.n === d.clan); return x && d.clan === "Senju" && isOpen(d) ? { ...x, kg: null } : x; };
+/* the clan as it counts for the points: whoever the Senju took in has no bloodline to pay for, and neither has a Kaguya who was born without the release */
+export const clanOfDraft = (d) => { const x = CLANS.find((q) => q.n === d.clan); return x && ((d.clan === "Senju" && isOpen(d)) || boneless(d)) ? { ...x, kg: null } : x; };
 export function openStart(c, d) { if (!d || !isOpen(d) || c.clan !== d.clan) return; c.opened = { ...(c.opened || {}), [c.clan]: c.year }; const D = OPENED[c.clan]; if (D.begin) D.begin(c); }
 provide("keepOpened", (c) => { const D = (c.opened || {})[c.clan] && OPENED[c.clan]; if (D && D.keep && c.keep) D.keep(c); });
 onHeir("what was open to the family", (old, nc) => { if (!old.opened || nc.clan !== old.clan) return; nc.opened = { ...old.opened }; const D = OPENED[nc.clan]; if (D && nc.keep && ["Inuzuka", "Akimichi"].includes(nc.clan)) D.keep(nc); });

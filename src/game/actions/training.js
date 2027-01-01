@@ -9,7 +9,7 @@ import { cellOf } from "../systems/cell.js";
 import { BAG_MAX, bag } from "../systems/craft.js";
 import { BEASTS, VILLAGES } from "../data/villages.js";
 import { MOVES } from "../data/jutsu.js";
-import { trainGain } from "../data/training.js";
+import { shareOf, trainGain } from "../data/training.js";
 import { NAMED, newsItem } from "../data/shinobi.js";
 import { settleFoe } from "../world/pulse.js";
 import { VILLAGE_FOUNDED, addTitle, cap } from "../world/kagelines.js";
@@ -18,11 +18,12 @@ import { calledNow, incidentNames, revealBeast, vName2, worldEnsure } from "../w
 import { SUMMONS } from "../data/lore.js";
 import { P, STAT_KEYS, cl, learn, money, pick, power, roll, rr, trainNature } from "../core/helpers.js";
 import { FORBIDDEN } from "../battle/forms.js";
-import { BEAST_ACTS, SCROLL_PRICE, scrollList, scrollTag } from "../powers/arts.js";
+import { SCROLL_PRICE, scrollList, scrollTag } from "../powers/arts.js";
+import { bondAct } from "../systems/bond.js";
 import { choose, studyNeed, upgrade } from "../core/practice.js";
 import { aim, drill, readScroll, sellScroll, studyOn } from "../systems/practice.js";
 import { gainWord, ready } from "../data/training.js";
-import { lucky, unlucky } from "../core/luck.js";
+import { luckOf, lucky, unlucky } from "../core/luck.js";
 import { owes } from "../systems/beaten.js";
 import { isLike } from "../systems/nature.js";
 import { namedVillage } from "../world/named.js";
@@ -31,24 +32,26 @@ import { rememberVillage } from "../world/memory.js";
 import { open } from "../core/know.js";
 import { noDesk } from "../core/leads.js";
 /* ---------- training ---------- */
-export function doTrain(game, reg) {
-  const { doTrain, commit, spend, setModal } = game;
+/* play: how the small game of this training went (modals/drill.jsx): { n: how many of the three rounds worked }. Without it, it is the usual amount, and Destiny moves that a little */
+const WENT = ["None of the three rounds worked, so you learned much less than usual.", "One of the three rounds worked, so you learned a little less than usual.", "Two of the three rounds worked, so you learned more than usual.", "All three rounds worked, so you learned much more than usual."];
+export function doTrain(game, reg, play) {
+  const { commit, spend, setModal } = game;
   commit((c, L) => {
     if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; } c.yr = c.yr || {}; c.yr.work = (c.yr.work || 0) + 1;
     if (reg.nature) { trainNature(c, L); return; }
-    const breakthrough = lucky(c, 12);
+    const breakthrough = lucky(c, 12), n = play ? play.n : null, part = shareOf(n, luckOf(c));
     const parts = [];
     Object.entries(reg.s).forEach(([k]) => {
-      const g = trainGain(c, reg, k) * (breakthrough ? 2 : 1);
+      const g = trainGain(c, reg, k, part) * (breakthrough ? 2 : 1);
       c.stats[k] = cl(c.stats[k] + g);
       if (g > 0) parts.push(gainWord(c, k, g));
     });
-    c.yr.reg = c.yr.reg || {}; c.yr.reg[reg.id] = (c.yr.reg[reg.id] || 0) + 1;
+    c.yr.reg = c.yr.reg || {}; c.yr.reg[reg.id] = (c.yr.reg[reg.id] || 0) + 1; c.drills = (c.drills || 0) + 1;
     c.health = cl(c.health - (reg.risky ? rr(1, 4) : rr(0, 1)));
     const onPath = reg.spec && reg.spec === c.specialty;
     if (!parts.length) { P(L, reg.n + ": you were too tired to learn anything from it. Practicing a technique would still work.", "n"); return; }
-    P(L, reg.n + ": " + parts.join(", ") + (breakthrough ? ". You had a breakthrough, and it counts twice." : onPath ? " This is what you are best at, so it goes faster." : ""), breakthrough ? "e" : "g");
-    if (reg.risky && unlucky(c, 8)) { const d = rr(5, 12); c.health = cl(c.health - d); P(L, "You trained with a live blade and were wounded. −" + d + " health.", "b"); }
+    P(L, reg.n + ": " + parts.join(", ") + "." + (n === null ? "" : " " + WENT[n]) + (breakthrough ? " You had a breakthrough, and it counts twice." : onPath ? " This is what you are best at, so it goes faster." : ""), breakthrough ? "e" : "g");
+    if (reg.risky && unlucky(c, n === 3 ? 4 : 8)) { const d = rr(5, 12); c.health = cl(c.health - d); P(L, "You trained with a live blade and were wounded. −" + d + " health.", "b"); }
   });
   setModal(null);
 }
@@ -376,32 +379,4 @@ export function learnForbidden(game, name) {
   setModal(null);
 }
 
-export function beastAct(game, id) {
-  const { beastAct, commit, spend, setModal } = game;
-  commit((c2, L2) => {
-    if (!spend(c2, "own")) { P(L2, "You had no Training actions left this year.", "n"); return; }
-    const b = c2.beast; if (!b) return;
-    const act = BEAST_ACTS.find((a) => a.id === id); if (!act) return;
-    const bd = BEASTS.find((x) => x.id === b.id);
-    const nm = b.named && bd ? bd.name : "it";
-    if (act.needs !== undefined && (b.stage || 0) < act.needs) { P(L2, "It will not give you that yet.", "b"); return; }
-    const delta = rr(act.rel[0], act.rel[1]);
-    b.rel = cl((b.rel || 5) + delta);
-    if (act.power) { const k = pick(["cha", "nin", "con"]); c2.stats[k] = cl(c2.stats[k] + rr(2, 5)); }
-    if (act.int) c2.stats.int = cl(c2.stats.int + 1);
-    if (id === "meditate") P(L2, pick([
-      "You sat in front of the seal every night for a season and said nothing. " + cap(nm) + " called you a coward, but did not stop watching you.",
-      "You went in every night for a year. Around the eighth month " + nm + " started answering.",
-      "You sat down where it could reach you, and did not move. After a while it stopped trying to hurt you.",
-    ]), "g");
-    else if (id === "pull") { c2.health = cl(c2.health - rr(4, 12)); P(L2, "You took the chakra that you needed, and it could not stop you. The seal held. Bond " + b.rel + ".", "b"); }
-    else if (id === "argue") P(L2, pick([
-      "You argued about the villages for hours. " + cap(nm) + " has seen every village lie to a child about the thing that was sealed inside them.",
-      "It asked you what you would call it if somebody locked you up inside a person. You did not have an answer.",
-    ]), "g");
-    else if (id === "name") { if (bd) { b.named = true; revealBeast(c2, bd.id); P(L2, "It told you. " + bd.name + ". It watched your face while you repeated it.", "e"); } }
-    else if (id === "share") P(L2, "You told it something that you have never told anybody. It did not laugh.", "e");
-    else if (id === "sync") { c2.health = cl(c2.health - rr(6, 16)); P(L2, "You practiced together in a canyon where you could not hurt anybody, for months, until it worked. Bond " + b.rel + ".", "e"); }
-  });
-  setModal(null);
-}
+export function beastAct(game, id) { game.commit((c, L) => { bondAct(c, L, id); }); }

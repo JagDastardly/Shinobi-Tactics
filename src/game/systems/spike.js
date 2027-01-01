@@ -65,10 +65,10 @@ provide("mySpike", mySpike);
 /* a life that has just gone the other way: the scene comes at once (src/ShinobiLife.jsx, commit) */
 provide("leftNow", (was, c) => { if (!c.rogue || c.spike || c.canonId || c.watching || c.madara || c.alive === false || c.age < 12 || (c.scenes || []).some((s) => s.k === "rogue:power")) return; if (!was.rogue) return; (c.scenes = c.scenes || []).unshift({ k: "rogue:power", y: c.year }); });
 /* is this one of the fights that have stages? Asked by actions/battle.js for every fight */
-const STAGED = ["bitter", "bounty", "book", "named", "org", "hit", "field", "ambush", "akhunt", "clearname"];
+const STAGED = ["bitter", "bounty", "book", "named", "org", "hit", "field", "ambush", "akhunt", "hosthunt", "clearname"];
 provide("bossIn", (c, e, x, id) => {
   if (!e || !x || x.act === "spar") return null; /* anybody of S rank and above, whoever they are, does not show everything at once */
-  if (!STAGED.includes(x.type)) return (e.rated || e.lvl) >= 75 && !["proving", "chunin", "spar", "register", "beast"].includes(x.type) && !/beast|puppet|classmate/i.test(e.key || "") ? bossFor(c, { name: e.name, g: x.g, id: id || "x", vid: e.band }, { strong: 1 }) : null; const know = !!x.known; if (id) return ["named", "bitter", "org", "akhunt"].includes(x.type) ? bossFor(c, (c.foes || []).find((q) => q.id === id) || { name: e.name, id, vid: e.band }, { known: know }) : null;
+  if (!STAGED.includes(x.type)) return (e.rated || e.lvl) >= 75 && !["proving", "chunin", "spar", "register", "beast"].includes(x.type) && !/beast|puppet|classmate/i.test(e.key || "") ? bossFor(c, { name: e.name, g: x.g, id: id || "x", vid: e.band }, { strong: 1 }) : null; const know = !!x.known; if (id) return ["named", "bitter", "org", "akhunt", "hosthunt"].includes(x.type) ? bossFor(c, (c.foes || []).find((q) => q.id === id) || { name: e.name, id, vid: e.band }, { known: know }) : null;
   const p = [].concat(everyPeer(c), c.foes || [], c.strays || [], c.gone || [], c.team || [], Object.values(c.notable || {}).flat(), c.wantedL || []).find((q) => q && q.name === e.name); if (!p) return x.type === "bounty" ? bossFor(c, { name: e.name, g: x.g, vid: x.vid, lvl: e.lvl, rogue: true }, { known: know }) : null;
   if (p.rv && !p.rv.over) return bossFor(c, p, { known: know }); if (x.type === "bounty" || p.rogue || x.st === "rogue") return bossFor(c, p.rogue ? p : { ...p, rogue: true }, { known: know }); return x.st === "hunter" || x.st === "war" || x.st === "watch" ? bossFor(c, p, { known: know, hunter: x.st === "hunter", k: "nature" }) : null;
 });

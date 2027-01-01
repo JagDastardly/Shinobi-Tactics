@@ -12,10 +12,11 @@ import { NEVER_IN_FIGHT, ULT_RULES } from "../battle/forms.js";
 import { fit } from "../core/know.js";
 import { leveled } from "../core/practice.js";
 import { gateFor, gateNo } from "../data/gates.js";
+import { CLOAK_ARTS } from "../data/beastBond.js";
 
 /* a Gate is opened and not brought along, and its techniques come with it (systems/gates.js): neither of them takes a place */
 const withGate = (c, n) => gateNo(n) > 0 || (gateFor(n) > 0 && (gateFor(n) >= 7 || (c.gates || 0) >= gateFor(n)));
-export const fightable = (c) => [...new Set(c.jutsu || [])].filter((n) => MOVES[n] && !NEVER_IN_FIGHT.includes(n) && fit(c, n) > 0 && !withGate(c, n));
+export const fightable = (c) => [...new Set(c.jutsu || [])].filter((n) => MOVES[n] && !NEVER_IN_FIGHT.includes(n) && fit(c, n) > 0 && !withGate(c, n) && !(c.beast && CLOAK_ARTS.includes(n)));
 const group = (m) => (["tai", "ken", "wep"].includes(m.kind) ? "tai" : m.kind);
 
 export function bestLoad(c, start) {

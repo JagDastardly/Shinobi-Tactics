@@ -6,7 +6,7 @@ import { Book } from "./bingo.jsx";
 import { here } from "../world/figures.js";
 import React from "react";
 import { SERIF, T, inkOf, onGold } from "../core/theme.js";
-import { VILLAGES } from "../data/villages.js";
+import { VILLAGES, tailed } from "../data/villages.js";
 import { ERAS, NAMED, eraOf } from "../data/shinobi.js";
 import { isDead } from "../world/named.js";
 import { AH, TIMELINE, lvlOf } from "../world/calendar.js";
@@ -620,6 +620,7 @@ export function hubModal(game) {
             <Door n="The Bingo Book" sub="Everybody who is wanted, and what is known about them." on={() => setModal("bingo")} />
             {c.akatsuki && <Door n="Akatsuki" sub={"Ring " + c.akatsuki.ring} on={() => setModal("akatsuki")} tone={T.blood} />}
             {c.beast && <Door n="Your Tailed Beast" sub="The beast that is sealed inside you." on={() => setModal("beast")} tone={T.epic} />}
+            {c.year >= 900 && <Door n="The Tailed Beasts" sub="Where the nine are, who carries them, and which of them are free." on={() => setModal("nine")} tone={T.epic} />}
             <Door n="Hidden Arts" sub="Bloodlines, tailed beasts, curse marks, Sage Mode and forbidden techniques." on={() => setModal("special")} />
           </>
         )}
@@ -1470,11 +1471,11 @@ export function historiesModal(game) {
         {histTab === "beasts" && historyBeasts(c).map((b) => (
           <div key={b.id} className="py-2.5" style={{ borderBottom: "1px solid rgba(255,255,255,.05)" }}>
             <div className="flex justify-between items-baseline gap-2 flex-wrap">
-              <span style={{ fontSize: 14, lineHeight: 1.45 }}>{b.tails}-Tails · {b.name}</span>
-              <span style={{ color: b.now === "loose" ? T.epic : T.dim, fontSize: 12 }}>{b.now === "you" ? "sealed in you" : b.now === "taken" ? "taken" : b.now === "loose" ? "loose" : "carried by " + b.now}</span>
+              <span style={{ fontSize: 14, lineHeight: 1.45 }}>{/^the /.test(b.name) ? b.name.replace(/^the /, "") : b.name + ", " + tailed(b.tails)}</span>
+              <span style={{ color: b.where.k === "free" ? T.epic : T.dim, fontSize: 12 }}>{b.where.t}</span>
             </div>
             <div style={{ color: T.soft, fontSize: 14, marginTop: 2, lineHeight: 1.45 }}>
-              {b.hosts.length ? "Carried by " + b.hosts.map((h) => h.n + " (" + h.from + (h.to && c.year >= h.to ? "–" + h.to : "–") + ")").join(", ") + "." : "No recorded host."}
+              {b.hosts.length ? "Carried by " + b.hosts.map((h) => h.n + " (" + (h.from ? h.from + " to " : "until ") + h.to + ")").join(", ") + "." : "Nobody has carried it before."}
             </div>
           </div>
         ))}

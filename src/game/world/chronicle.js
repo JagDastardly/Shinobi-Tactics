@@ -373,7 +373,7 @@ export const DEEDS = [
   /* hidden: until somebody in the family has done it there is only the name, and a line that may help */
   { id: "twobands", n: "Two Headbands", hint: "A shinobi can serve more than one village in a lifetime.", d: "Become a Jonin in two different villages.", ok: (c) => (c.joninIn || []).length >= 2 },
   { id: "hatontable", n: "The Hat on the Table", hint: "Not every Kage leaves the seat by dying.", d: "Step down as Kage by choice.", ok: (c) => !!c.leftHat },
-  { id: "beastname", n: "A Name for the Beast", hint: "What is sealed inside a person may be willing to talk.", d: "Reach the deepest bond there is with a tailed beast.", ok: (c) => !!(c.beast && c.beast.stage >= 5) },
+  { id: "beastname", n: "A Name for the Beast", hint: "What is sealed inside a person may be willing to talk.", d: "Reach the deepest bond there is with a tailed beast.", ok: (c) => !!(c.beast && c.beast.stage >= 4) },
   { id: "lastlesson", n: "The Last Lesson", hint: "One day you may have to fight someone you once trained.", d: "Defeat somebody who once fought beside you or learned from you.", ok: (c) => !!c.beatOwn },
   { id: "settled", n: "Nothing Left to Settle", hint: "Vengeance does not have to end with a death.", d: "Swear vengeance, find them, and forgive them.", ok: (c) => !!c.forgave },
   { id: "nottoday", n: "Not Today", hint: "Some fights are won when they should have been lost.", d: "Win four fights at the edge of death in one life.", ok: (c) => (c.brinks || 0) >= 4 },

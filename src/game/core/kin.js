@@ -14,6 +14,7 @@ import { DEPTHS, OLD, clanDepth, couldHave, relOfChild } from "./relblood.js";
 import { cross, express, founder as founder0, hairWord, isRed, lookFrom as from0, parentsOf as before0 } from "./genes.js";
 import { crossMore, expressMore, founderMore, parentsMore, wearMore } from "./genesMore.js";
 import { drawn } from "../data/forms.js";
+import { inRobes } from "../data/kaguya.js";
 import { firstName } from "./text.js";
 
 /* beards, ears, the blood of an animal and the eyes of a clan somebody has founded lie beside the old genes as g.x (genesMore.js) */
@@ -22,7 +23,7 @@ export const moreOf = (g, seed) => g.x || (g.x = founderMore({}, "late:" + seed,
 const pair = (a, b, seed, trained) => { const g = cross(a, b, seed); g.x = crossMore(moreOf(a, seed + "a"), moreOf(b, seed + "b"), seed, trained); return g; };
 const parentsOf = (g, seed) => { const l = before0(g, seed), x = parentsMore(moreOf(g, seed), seed); return l.map((p, i) => ({ ...p, x: x[i] })); };
 /* somebody from genes, in the style of this life. A beard comes from the genes as well */
-const lookFrom = (c, g, name, o, like) => { const l = from0(g, name, o, like); if (!c || !(c.art >= 2)) return l; const m = expressMore(moreOf(g, name), name), age = (o || {}).years || 30, base = wearMore(l, { ...m, art: c.art }, l.skin, name); return drawn(base, { gender: (o || {}).gender === "f" ? "f" : "m", name, age, land: (c.cult || {}).vid, art: c.art, grow: m.grow, gray: m.gray, tx: express(g, name).tx }); };
+const lookFrom = (c, g, name, o, like) => { const l = from0(g, name, o, like); if (!c || !(c.art >= 2)) return l; const m = expressMore(moreOf(g, name), name), age = (o || {}).years || 30, base = inRobes(wearMore(l, { ...m, art: c.art }, l.skin, name), (o || {}).robes || (o || {}).clan, c.art, name, (o || {}).gender !== "f", !!(o || {}).grown && !(o || {}).robes); return drawn(base, { gender: (o || {}).gender === "f" ? "f" : "m", name, age, land: (c.cult || {}).vid, art: c.art, grow: m.grow, gray: m.gray, tx: express(g, name).tx }); };
 const ownEyes = (c) => (c.myClan && c.myClan.kg && c.myClan.kg.kind === "dojutsu" ? c.myClan.kg.name : 0), landOf = (c) => (c.cult || {}).vid;
 export const clanBlood = (n) => (CLANS.find((x) => x.n === n) || {}).kg || null;
 const F = (n) => firstName(n || ""), tag = (c) => c.name + (c.birthYear || 0);
@@ -39,7 +40,7 @@ export function kidGenes(c, k) {
   if (k.genes) return k.genes; if (k.look) return founder(k.look, "kid:" + k.name, { clan: c.clan }); const me = k.relative ? siblingGenes(c) : selfGenes(c), it = k.relative ? other(k) : spouseGenes(c) || other(k), mother = k.relative ? (c.sibling || {}).g !== "m" : c.gender === "f";
   return pair(mother ? me : it, mother ? it : me, k.name + (c.birthYear || 0) + (k.relative ? "" : (c.spouse || {}).name || ""));
 }
-export function kidLook(c, k) { if (k.look) return mend(k.look); return lookFrom(c, kidGenes(c, k), k.name, { gender: k.gender }, k.relative ? [] : [lookFor(c), spouseLook(c)]); }
+export function kidLook(c, k) { if (k.look) return mend(k.look); /* robes: what the clan wears. The clan itself would change the dice of a face */ return lookFrom(c, kidGenes(c, k), k.name, { gender: k.gender, robes: c.clan }, k.relative ? [] : [lookFor(c), spouseLook(c)]); }
 /* what an heir keeps when they become you */
 export const heirLook = (c, k, name, gender) => (k && k.look ? mend(k.look) : kidLook(c, k ? { ...k, name } : { name, gender }));
 /* The brothers and sisters of whoever you play on as: the other children of the life before, as they are. The one closest in age is

@@ -23,13 +23,13 @@ const HOUSE = {
   Kurogane: { nature: "Lightning" }, Gansaku: { nature: "Earth", trait: "clay", at: 4 }, Akabane: { nature: "Fire" }, Kanagi: { nature: "Earth", trait: "plated", at: 4 }, Kazama: { nature: "Wind", trait: "flash", at: 4 }, Doroki: { nature: "Earth" }, Suisho: { nature: "Earth", trait: "plated", at: 4 }, Kamizuru: { nature: "Earth", trait: "venom", at: 3 },
 };
 /* the special powers: [the lowest grade that has it, the highest it is still news for, how common, what it does in a fight, levels it is worth, what is said, who can have it] */
-export const SPECIAL = {
+export const SPECIAL = { /* there are only nine hosts in the world, and who they are is world/hosts.js. Anybody else can only have the chakra of a beast in them */
   curse1:   { from: 4, to: 5, w: 3, traits: ["unbroken"], worth: 3, say: "There is a Curse Mark on the side of their neck.", n: "Curse Mark" },
   gates4:   { from: 4, to: 5, w: 2, traits: ["gates"], worth: 3, say: "They can open the first four of the Eight Gates.", n: "Four Gates" },
   curse2:   { from: 5, to: 6, w: 4, traits: ["unbroken", "regen"], worth: 5, say: "Their Curse Mark has reached its second state.", n: "Curse Mark, second state" },
   sage:     { from: 5, to: 6, w: 3, traits: ["regen", "plated"], worth: 5, say: "They have learned Sage Mode.", n: "Sage Mode", move: ["Sage Art: Goemon", "nin"] },
   gates6:   { from: 5, to: 6, w: 2, traits: ["gates"], worth: 4, say: "They can open six of the Eight Gates.", n: "Six Gates" },
-  host:     { from: 5, to: 7, w: 1, traits: ["beast"], worth: 5, say: "Something has been sealed inside them.", n: "Jinchuriki" },
+  host:     { from: 5, to: 7, w: 1, traits: ["beast"], worth: 5, say: "They have some of the chakra of a tailed beast in them, although none is sealed there.", n: "Beast Chakra" },
   tota:     { from: 6, to: 6, w: 1, traits: ["dust"], worth: 5, say: "They have Dust Release.", n: "Dust Release", nature: "Dust Release" },
   mangekyo: { from: 6, to: 7, w: 9, traits: ["copy", "crows"], worth: 6, say: "They have the Mangekyo Sharingan.", n: "Mangekyo Sharingan", clan: "Uchiha" },
   tenseigan:{ from: 7, to: 7, w: 5, traits: ["points", "absorb"], worth: 7, say: "They have the Tenseigan.", n: "Tenseigan", clan: "Hyuga" },

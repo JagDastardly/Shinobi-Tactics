@@ -9,6 +9,7 @@
      gateCut(b, f, n)            the short film for it
      aiGates(b, f, foes)         which one somebody opens who is not played by you: 0 to leave it as it is, -1 to close them
    Nobody dies of the first seven: they close by themselves before that. The eighth is the other way round */
+import { isCloak, tailHit } from "./cloak.js";
 import { GATE, GATES_OF, gateFor } from "../data/gates.js";
 import { FORMS } from "../battle/forms.js";
 import { cleanse } from "./effects.js";
@@ -20,8 +21,8 @@ export const formNow = (f) => (!f || !f.form ? null : gateOf(f) ? GATE[gateOf(f)
 const PART = { tai: 1, ken: 0.65, wep: 0.65, nin: 0.35, gen: 0 }, FOE = 0.45;
 const ups = (f, n) => (f.gateUps || {})[n] || [];
 export const gateAtk = (f, n) => GATE[n].atk + (ups(f, n).includes("harder") ? 0.15 : 0);
-export function formHit(f, kind) { const F = formNow(f), n = gateOf(f); return !F ? 1 : !n ? F.atk : 1 + (gateAtk(f, n) - 1) * (PART[kind] === undefined ? 1 : PART[kind]) * (f.side === "e" ? FOE : 1); }
-export const formGuard = (f) => (formNow(f) || {}).def || 1;
+export function formHit(f, kind) { const F = formNow(f), n = gateOf(f); return !F ? 1 : !n ? (f.side === "e" && isCloak(f.form) ? 1 : F.atk * tailHit(f)) : 1 + (gateAtk(f, n) - 1) * (PART[kind] === undefined ? 1 : PART[kind]) * (f.side === "e" ? FOE : 1); }
+export const formGuard = (f) => (f && f.side === "e" && isCloak(f.form) ? 1 : (formNow(f) || {}).def || 1);
 export const gateSlip = (f) => (gateOf(f) ? Math.round(GATE[gateOf(f)].slip * (f.side === "e" ? 0.6 : 1)) : 0);
 export const gateMove = (f) => (gateOf(f) ? GATE[gateOf(f)].move : 0);
 export const gatePace = (f) => (gateOf(f) ? GATE[gateOf(f)].pace * (f.side === "e" ? 0.4 : 1) * 0.25 : 0);

@@ -10,7 +10,8 @@ import { benchTick } from "../law/tribunal.js";
 import { vaultAdmit, vaultTick, warrantAlive } from "../law/vault.js";
 import { ironInit, ironPeace, ironTick, staffOf, treatyHolds } from "../law/scales.js";
 import { calmHolds, clanRelOf, legacyTick, setClanRel } from "../world/chronicle.js";
-import { beastsTick, doingsTick, seatsTick } from "../world/doings.js";
+import { doingsTick, seatsTick } from "../world/doings.js";
+import { hostsTick } from "../world/hosts.js";
 import { papersTick } from "../world/papers.js";
 import { safeTick, world2Tick } from "../world/organizations.js";
 import { wholeLifeTick } from "../life/wholelife.js";
@@ -239,7 +240,7 @@ export function worldTick(c, L) {
 
   /* --- the tailed beasts, what villages do, and who leads them (world/doings.js) --- */
   syncBeasts(c);
-  safeTick(beastsTick, c, L); safeTick(doingsTick, c, L); safeTick(seatsTick, c, L);
+  safeTick(hostsTick, c, L); safeTick(doingsTick, c, L); safeTick(seatsTick, c, L);
 
   /* --- the Akatsuki, or whoever else is about --- */
   if (roll(12)) {

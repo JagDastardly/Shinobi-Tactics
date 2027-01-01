@@ -30,6 +30,7 @@ import { holds } from "../systems/nindo.js";
 import { isMatch } from "../systems/toll.js";
 import { GATE } from "../data/gates.js";
 import { closeGates, duelWave, gateCut, gateOf, mayOpen, openGates } from "../combat/gates.js";
+import { don, formAs } from "../combat/cloak.js";
 import { openOn } from "../tactics/gates.js";
 import { gateMoves } from "../systems/gates.js";
 import { eyesNow, settleFates, willFall } from "../systems/fallNow.js";
@@ -62,13 +63,15 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   /* an unknown template used to leave the button looking dead — fall back rather than throw */
   let tpl = ENEMIES[enemyKey] || (NAMED[enemyKey] ? { ...NAMED[enemyKey], lvl: lvlOf(c, enemyKey) } : null);
   if (!tpl) { enemyKey = "hunter"; tpl = ENEMIES.hunter; }
-  const cx = ctx || {};
+  let cx = ctx || {};
   /* somebody who has sworn never to take a life is asked before going into a fight that is meant to end in one */
   if (holds(c, "life") && !cx.sworn && deadly(cx)) { game.guard("life", () => startBattle({ ...game, c: game.cRef.current }, enemyKey, { ...cx, sworn: true }, adv, opener, forced, carry)); return; }
   if (cx.type === "war" && c.war && c.war.intel) adv = Math.max(adv, 1);
   if (!forced && !NAMED[enemyKey] && cx.type === "war" && c.war && c.war.foeClan) {
     forced = { name: clanName(roll(50) ? "m" : "f", c.war.foeClan), title: null };
   }
+  /* there are nine hosts, and no others: an enemy who is called one is one of them, if you could meet one now (systems/beastHunt.js) */
+  if (enemyKey === "jin" && !forced && cx.type !== "proving") { const H = ask("strayHost", c, cx); if (H) { forced = H.forced; if (H.id) cx = { ...cx, beast: H.id, stray: 1 }; } }
   if (cx.lvl) tpl = { ...tpl, lvl: cx.lvl };
   /* the desk does not send somebody on their first B-rank against the worst of what is out there */
   const green = ctx && ["mission", "contract"].includes(ctx.type) && !ctx.beastId ? { C: Math.min(1, 0.92 + (c.missions || 0) * 0.01), B: Math.min(1, 0.84 + Math.max(0, (c.missions || 0) - 4) * 0.009), A: Math.min(1, 0.86 + Math.max(0, (c.missions || 0) - 12) * 0.006) }[ctx.key] || 1 : 1;
@@ -82,6 +85,7 @@ export function startBattle(game, enemyKey, ctx, adv, opener, forced, carry) {
   if (who.traits && who.traits.length) e.traits = who.traits; if (who.tpl.rated) e.rated = who.tpl.rated; if (who.special) e.special = who.special;
   /* what is on their headband, and whether they have put a scratch through it */
   { const h = homeOf(c, enemyKey, cx, near, e.name); e.band = h.band; e.cut = h.cut; }
+  /* which of the nine somebody lets out */ if (cx.beast) e.host = cx.beast;
   const p = playerFighter(c); { const S = ask("mySpike", c); if (S && cx.type !== "proving") p.spike = { ...S }; }
   /* a nemesis, a rival, or somebody without a village: a fight in stages (combat/boss.js) */
   { const B = cx.boss || ask("bossIn", c, e, cx, NAMED[enemyKey] ? enemyKey : null); if (B && !(cx.rules && cx.rules.turns)) makeBoss(e, B, c.combat === "grid");
@@ -123,7 +127,7 @@ export function enterForm(game, key, n, id) {
     const b = b0.mode === "grid" ? Grid.openGrid(b0) : clone(b0); const p = (id && b.units && b.units.find((q) => q.id === id)) || b.p; const lg = b.log;
     if (key === "shut") { if (closeGates(b, p, "own") && b.mode === "grid") Grid.float(b, p, "GATES SHUT", "word"); return b; }
     if (key === "gates") { const no = mayOpen(b, p, n, isMatch(b.ctx)); if (no) { lg.push({ t: (p === b.p ? "You" : p.name) + " cannot open the " + ((GATE[n] || {}).word || "next") + " Gate: " + no + ".", k: "n" }); return b; } if (b.mode === "grid") { openOn(b, p, n); Grid.judge(b); } else { const r = openGates(b, p, n); duelWave(b, p, r.wave); gateCut(b, p, n); } return b; }
-    const fm = FORMS[key]; if (!fm) return b0;
+    const fm = formAs(key, c.beast ? c.beast.stage || 0 : undefined); if (!fm) return b0;
     if (p.form === key) { lg.push({ t: "You are already holding it.", k: "n" }); return b; }
     if (p.weak > 0) { lg.push({ t: "You are still shaking from the last one. Not yet.", k: "b" }); return b; }
     if ((fm.enter || 0) > p.ck) { lg.push({ t: fm.n + " needs " + fm.enter + " chakra to open and you have " + p.ck + ".", k: "b" }); return b; }
@@ -133,7 +137,7 @@ export function enterForm(game, key, n, id) {
       lg.push({ t: fm.fail || "It went wrong.", k: "b" });
       return b;
     }
-    p.form = key; p.formLeft = fm.turns; { const y = (fm.exhaust || {}).lifespan; if (y) b.tolls = { ...(b.tolls || {}), [fm.n]: ((b.tolls || {})[fm.n] || 0) + y }; }
+    p.form = key; p.formLeft = fm.turns; if (c.beast && ["v1", "v2", "tbm", "baryon"].includes(key)) don(b, p, key, c.beast.id, c.beast.stage || 0); { const y = (fm.exhaust || {}).lifespan; if (y) b.tolls = { ...(b.tolls || {}), [fm.n]: ((b.tolls || {})[fm.n] || 0) + y }; }
     lg.push({ t: fm.line + " " + fm.n + ": " + fm.turns + " turns, " + (fm.upkeep ? fm.upkeep + " chakra a turn" : "no chakra cost") + (fm.hpTick ? " and " + fm.hpTick + " HP a turn" : "") + ".", k: "e" });
     return b;
   });

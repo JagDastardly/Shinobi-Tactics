@@ -19,6 +19,7 @@ import { basic, endTurn, forecast, hero, optionsFor, perform, team, walk } from 
 import { gateNo } from "../data/gates.js";
 import { gateMove, gateOf } from "../combat/gates.js";
 import { gatesByThemselves } from "./gates.js";
+import { beastByItself } from "./cloaks.js";
 
 const LIKES = { brawler: 1, duelist: 1, berserker: 1, guardian: 2, tactician: 3, trickster: 2, caster: 4, illusionist: 4 };
 /* What experience changes (Update 22). A Genin runs at whoever is nearest. Somebody who has been through a war looks at who could hit them there, attacks
@@ -80,7 +81,7 @@ export function takeTurn(b, u, o) {
   const E = o || {};
   /* taken over half way through a turn: what has been done is done */
   if (b.acted && b.active === u.id) { b.plan = null; endTurn(b); return "acted"; }
-  if (!b.plan) gatesByThemselves(b, u); if (!b.plan) { const all = b.units.reduce((n, q) => n + Math.max(0, q.hp), 0); if (b.sum !== undefined && all < b.sum) b.still = 0; else b.still = (b.still || 0) + 1; b.sum = all; }
+  if (!b.plan) { gatesByThemselves(b, u); beastByItself(b, u); } if (!b.plan) { const all = b.units.reduce((n, q) => n + Math.max(0, q.hp), 0); if (b.sum !== undefined && all < b.sum) b.still = 0; else b.still = (b.still || 0) + 1; b.sum = all; }
   if (!b.plan || b.plan.id !== u.id) { const t = think(b, u, E.list, false) || { to: { x: u.x, y: u.y }, act: null }; b.plan = { id: u.id, ...t }; if (t.why && !String(u.said || "").includes(t.kind)) { const q = t.kind === "hunt" && unitAt(b, t.act.x, t.act.y); if (t.kind !== "hunt" || q) { u.said = (u.said || "") + t.kind; b.log.push({ t: u.name + (t.kind === "hunt" ? " picks " + (q.hero ? "you" : q.name) + ", " : t.kind === "back" ? " steps back, " : " moves ") + t.why + ".", k: u.team === "e" ? "b" : "g" }); } } if (t.to.x !== u.x || t.to.y !== u.y) { walk(b, u, t.to.x, t.to.y); b.walkedBy = u.id; return "moved"; } }
   const a = b.plan.act; b.plan = null;
   /* something that costs no action is done first, and then they think again */

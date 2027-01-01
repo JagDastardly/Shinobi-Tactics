@@ -16,4 +16,4 @@ const Frame = ({ game, q }) => {
   </div></Stage>;
 };
 /* somebody who has just left scratches through their headband first (modals/cut.jsx). The pictures after that show it */
-export function cutsModal(game) { const { c, bt, quest, yearFlash } = game, q = c && !c.last && !game.cut && !c.cutAsk && !bt && !quest && yearFlash == null && !c.dilemma && c.alive !== false && (c.cuts || [])[0]; return q ? <Frame key={q.k + q.y + q.i + q.t} game={game} q={q} /> : null; }
+export function cutsModal(game) { const { c, bt, quest, yearFlash } = game, q = c && !c.last && !(c.films9 || []).length && !game.cut && !c.cutAsk && !bt && !quest && yearFlash == null && !c.dilemma && c.alive !== false && (c.cuts || [])[0]; return q ? <Frame key={q.k + q.y + q.i + q.t} game={game} q={q} /> : null; }

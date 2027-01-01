@@ -1,13 +1,14 @@
 /* A person, on the page: a whole figure, the head and shoulders, or just the face */
 import { useLost } from "./canvases.js";
 import React, { useEffect, useRef } from "react";
+import { safe } from "./guard.jsx";
 import { drawLook, headOf, heightOf, homeBand } from "./figures.js";
 import { stageFor } from "./stage.js";
 import { personLook } from "../data/looks.js";
 import { drawFalkor } from "./falkor.js";
 
 /* crop: body | bust | face | eyes, or two heights such as [0.75, 0.1]: everything between them, with the ground at 0 and somebody of average height 1 tall. live: they breathe and blink */
-export function Figure({ look: L0, scene, w, h, crop, up, left, live, pose, label, className, style }) { const lost = useLost();
+function FigureIn({ look: L0, scene, w, h, crop, up, left, live, pose, label, className, style }) { const lost = useLost();
   /* the plate of a headband says where somebody is from. Whoever comes without a village is from yours */
   const look = L0.band === undefined ? { ...L0, band: homeBand() } : L0;
   const cv = useRef(null); const now = useRef({}); now.current = { look, scene, up, left, pose, crop, w, h };
@@ -35,3 +36,5 @@ export function Dog({ stage, down, w, h, live, label }) { const lost = useLost()
     if (!live) { paint(0); return undefined; } const go = (ts) => { if (ts - last > 80) { last = ts; paint(ts / 1000 + 0.001); } id = requestAnimationFrame(go); }; id = requestAnimationFrame(go); return () => cancelAnimationFrame(id); }, [stage, down, w, h, live, lost]);
   return <canvas ref={cv} role="img" aria-label={label} style={{ width: w, height: h, maxWidth: "100%", display: "block" }} />;
 }
+/* somebody whose look is broken leaves an empty place, and not an empty page */
+export const Figure = safe(FigureIn);

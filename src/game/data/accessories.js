@@ -3,7 +3,7 @@
      s, g      the skill it belongs to and the grade that is needed for it (core/grades.js: 1 is D, 5 is S)
      like      who is likely to have it, among all the people who could: temperaments and traits (data/gifts.js). A + is twice as likely again. not: who hardly ever has it
      y         the year in which somebody first made it
-     clan      families that are known for it          of: the only village that makes it          arm: how somebody fights with it (systems/readied.js)
+     clan      families that are known for it          of: the only village that makes it          blood: the only family that makes it          arm: how somebody fights with it (systems/readied.js)
    FREE: what anybody may carry without having learned anything for it. more: villages where many people do
    core/accessories.js decides who carries what, ui/gearPieces.js draws each of them, and ui/figureGear.js puts them on somebody.
    A new one: a line here and an entry in ITEMS. The wardrobe, everybody in the world and all scenes know it then, and tests/accessories.cjs checks it */
@@ -99,6 +99,12 @@ export const SAND_JARS = [
   T("jar-bottle", "back", 0, "Glass Jar", "Green glass in a net, filled with the sand of five oases. Each of them has a color of its own.", { like: l("curious") }),
   T("jar-mended", "back", 0, "Mended Jar", "It has been broken. Somebody put it together again and filled the cracks with gold.", { like: l("blunt") }),
 ];
+/* what only one family makes (blood). The Kaguya carve swords out of bone, for everybody among them who was born without the release. s and g do not matter: whoever belongs to them may carry one, and core/accessories.js gives one to all the others */
+export const OF_BLOOD = [
+  T("kg-sword", "hip", 0, "Bone Sword", "Short, slender and light. The guard is carved like an open flower, and the grip is bound with red cord.", { s: "tai", blood: "Kaguya", arm: "blade" }),
+  T("kg-pair", "back", 0, "Pair of Bone Swords", "Two that were carved from the same bone, one for each hand. Most of their dances are for two swords.", { s: "tai", blood: "Kaguya", arm: "blade" }),
+  T("kg-blade", "back", 0, "Long Bone Sword", "As long as a leg and hardly wider than a finger. There are three holes in the blade, and it hums when somebody dances with it.", { s: "tai", blood: "Kaguya", arm: "blade" }),
+];
 /* what has always been in the wardrobe. s and g only matter for everybody else in the world: whoever has never learned it does not carry a great scroll around */
 export const FREE = [
   T("sword", "back", 1, "Sword on the back", "A long sword. You draw it over your shoulder.", { s: "tai", more: { kumo: 3.6, kiri: 2, yuki: 1.4 }, like: l("loyal proud blunt"), clan: l("Hatake Hozuki"), arm: "blade" }),
@@ -115,12 +121,12 @@ export const FREE = [
 /* what robbers have with them: whatever was lying around */
 export const ROUGH = ["axe", "hip", "staff", "axe", "sickle", "coil", "club", "pouch"];
 Object.entries(BY_SKILL).forEach(([s, L]) => L.forEach((x) => { x.s = s; })); FREE.forEach((x) => { x.free = 1; });
-export const GEAR = Object.fromEntries([].concat(...Object.values(BY_SKILL), REGIONAL, SAND_JARS, FREE).map((x) => [x.id, x]));
+export const GEAR = Object.fromEntries([].concat(...Object.values(BY_SKILL), REGIONAL, SAND_JARS, OF_BLOOD, FREE).map((x) => [x.id, x]));
 export const isJar = (id) => /^jar-/.test(id || "");
 /* the key that opens it in the wardrobe (UNLOCKS in data/looks.js) */
-export const needOf = (x) => (isJar(x.id) ? "sand" : "g-" + x.id);
+export const needOf = (x) => (isJar(x.id) ? "sand" : x.blood ? x.blood.toLowerCase() : "g-" + x.id);
 /* have you learned enough for it, and are you from the only place where it is made */
-export const mayUse = (c, x) => !isJar(x.id) && gradeIdx(((c.stats || {})[x.s]) || 0) >= x.g && !(x.y && (c.year || 999) < x.y) && (!x.of || [c.village, c.homeland].includes(x.of));
+export const mayUse = (c, x) => !isJar(x.id) && (!x.blood || c.clan === x.blood) && gradeIdx(((c.stats || {})[x.s]) || 0) >= x.g && !(x.y && (c.year || 999) < x.y) && (!x.of || [c.village, c.homeland].includes(x.of));
 /* Sand that somebody has under control, and what it is made of: 1 the sand of the desert, "iron" or "gold". The last of these techniques that they have learned decides */
 const SAND = /Sand|Gold Dust|^Magnet Style|^Gourd/, KIND = (n) => (/Gold Dust/.test(n) ? "gold" : /Iron Sand/.test(n) ? "iron" : 1);
 export const sandOf = (c) => { const L = (c.jutsu || []).filter((n) => SAND.test(n)); return L.length ? KIND(L[L.length - 1]) : null; };

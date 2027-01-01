@@ -5,62 +5,88 @@ import { ITEM_STOCK } from "./items.js";
 
 
 /* ============================ TRAINING ============================ */
+/* Every skill has one training at every rank, and all trainings of one rank give the same number of points, so that no skill is easier to train than another one:
+     from the Academy on 5 and 3, from Genin on 6 and 4, from Chunin on 7 and 5. Each skill is the main one three times and the second one three times.
+     What a small child does all day gives 5 and 4. The three trainings of a specialty give 6 and 4, then 7, 4 and 2, then 8, 5 and 3.
+   game: the small game that belongs to it (train/list.js). With several of them it is another one every time.
+   How much of it somebody gets depends on how the game went (GAME_PAYS). Without the games it is the usual amount, and Destiny moves it by up to a tenth */
+const core = (min, id, n, d, main, sec, game, more) => { const [a, b] = min >= 3 ? [7, 5] : min >= 2 ? [6, 4] : [5, 3]; return { id, n, d, s: { [main]: a, [sec]: b }, min, game: [].concat(game), ...(more || {}) }; };
+const SHARE = { nin: ["nin", "cha", "con"], tai: ["tai", "spd", "str"], gen: ["gen", "int", "con"], med: ["con", "int", "cha"], sen: ["int", "cha", "gen"], sum: ["cha", "nin", "str"], fuin: ["int", "con", "nin"], ken: ["spd", "tai", "str"], pup: ["con", "nin", "int"], wep: ["str", "spd", "tai"] };
+const own = (spec, step, id, n, d, game, more) => ({ id, n, d, s: Object.fromEntries([[6, 4], [7, 4, 2], [8, 5, 3]][step - 1].map((v, i) => [SHARE[spec][i], v])), min: step, spec, game: [].concat(game), ...(more || {}) });
+const child = (id, n, d, a, b, game) => ({ id, n, d, s: { [a]: 5, [b]: 4 }, min: 0, kid: true, game: [].concat(game) });
 export const REGIMENS = [
-  /* core — everyone benefits, no specialty penalty */
   /* what a child of four or five does all day. core/helpers and the training window show these and nothing else until six */
-  { id: "chase", n: "Chasing", d: "You run after the neighbor's dog with the other children of your street.", s: { spd: 6, str: 3 }, min: 0, kid: true },
-  { id: "climbing", n: "Climbing Things", d: "You climb up walls, trees and the kitchen cupboard.", s: { str: 5, tai: 5 }, min: 0, kid: true },
-  { id: "leaf", n: "The Leaf Trick", d: "You make a leaf stick to your forehead with chakra, for as long as you can.", s: { con: 6, cha: 4 }, min: 0, kid: true },
-  { id: "pretend", n: "Pretending", d: "You play that you are the Kage and have to fight a dragon.", s: { gen: 6, nin: 3 }, min: 0, kid: true },
-  { id: "stories", n: "Stories at Bedtime", d: "Your parents read you stories, and you always ask for one more.", s: { int: 7, gen: 2 }, min: 0, kid: true },
-  { id: "medit", n: "Meditation", d: "Sit until the chakra settles.", s: { cha: 4, con: 3 }, min: 0 },
-  { id: "study", n: "Archive Study", d: "Tactics, anatomy, seal theory.", s: { int: 5, gen: 2 }, min: 0 },
-  { id: "weights", n: "Weighted Laps", d: "Ankle weights, five hundred laps.", s: { spd: 5, str: 5 }, min: 0 },
-  { id: "forge", n: "Forge and Anvil Work", d: "You work for a smith for a season, and your back becomes strong.", s: { str: 7, con: 2 }, min: 0 },
-  { id: "boulder", n: "Boulder Hauling", d: "Carry it up the ridge. Carry it back down. Again.", s: { str: 6, cha: 3, con: 2 }, min: 1 },
-  { id: "climb", n: "Cliff Ascent", d: "No ropes, no chakra, wet rock.", s: { str: 4, spd: 4, cha: 2 }, min: 1 },
-  { id: "range", n: "Shuriken Range", d: "Moving targets. Then blindfolded.", s: { spd: 4, con: 3 }, min: 0 },
-  { id: "handseals", n: "Hand Seal Drills", d: "The twelve seals in every order, until you no longer think about it.", s: { nin: 5, con: 3 }, min: 1 },
-  { id: "release", n: "Release Practice", d: "Shape your chakra into fire, water or whatever it is, small first and then large.", s: { nin: 6, cha: 4 }, min: 2 },
-  { id: "seethrough", n: "Seeing Through Illusions", d: "Somebody puts you under a weak genjutsu, and you find the way out.", s: { gen: 5, int: 3 }, min: 1 },
+  child("chase", "Chasing", "You run after the other children of your street until you have caught one of them.", "spd", "tai", "cat"),
+  child("climbing", "Climbing Things", "You climb up walls, trees and the kitchen cupboard.", "str", "con", "cliff"),
+  child("leaf", "The Leaf Trick", "You make a leaf stick to your forehead with chakra, for as long as you can.", "cha", "con", "leaf"),
+  child("pretend", "Pretending", "You play that you are the Kage and have to fight a dragon.", "nin", "gen", "dragon"),
+  child("stories", "Stories at Bedtime", "You are told a story, and you always ask for one more.", "int", "gen", "story"),
+  /* for everybody, without a penalty for the wrong specialty */
+  core(0, "forge", "Forge Work", "You work for a smith, and your arms and your back become strong.", "str", "spd", "anvil"),
+  core(0, "basics", "Basic Forms", "Stance, step and strike, slowly and then fast. Everybody learns them.", "tai", "str", "kata"),
+  core(0, "weights", "Weighted Laps", "You run over the roofs with weights on your legs, until the day when they come off.", "spd", "tai", "roofs"),
+  core(0, "handseals", "Hand Seal Drills", "The twelve seals in every order, until you no longer have to think about them.", "nin", "con", "seals"),
+  core(0, "seethrough", "Breaking Genjutsu", "Somebody puts you under a genjutsu, and you find the way out.", "gen", "int", "wrong"),
+  core(0, "medit", "Meditation", "You sit by the water and breathe until your chakra is calm.", "cha", "nin", "breath"),
+  core(0, "tree", "Tree Climbing", "You run up a tree with chakra in the soles of your feet, and without your hands.", "con", "cha", "tree"),
+  core(0, "study", "Archive Study", "You read how old battles were won, and find the move that decided them.", "int", "gen", ["shogi", "archive"]),
+  core(2, "boulder", "Boulder Hauling", "You push a boulder up the ridge that is larger than you.", "str", "tai", "boulder"),
+  core(2, "spar", "Squad Sparring", "You fight against one of your squad after the other, and then against your teacher.", "tai", "spd", "spar"),
+  core(2, "range", "Shuriken Range", "Moving targets, and then the same targets with a blindfold.", "spd", "int", "range"),
+  core(2, "release", "Release Practice", "You shape your chakra into a release that is exactly as large as you want it.", "nin", "cha", "flame"),
+  core(2, "hold", "Genjutsu Casting", "You hide among your own illusions, while somebody tries to hit you.", "gen", "con", "casting"),
+  core(2, "fall", "Waterfall Training", "You stand under a waterfall and shield yourself with your chakra.", "cha", "str", "fall"),
+  core(2, "water", "Water Walking", "You walk on water. You have to adjust your chakra all the time, or you sink.", "con", "nin", "water"),
+  core(2, "ambush", "Ambush Tactics", "You learn where everybody has to stand, and then you give the sign.", "int", "gen", "stood"),
+  core(3, "climb", "Cliff Ascent", "No rope, no chakra and wet rock.", "str", "int", "cliff"),
+  core(3, "three", "Encirclement Drills", "Three people attack you from three sides.", "tai", "spd", "three"),
+  core(3, "flicker", "Body Flicker Practice", "You learn to be somewhere else before anybody has seen you move.", "spd", "cha", "flicker"),
+  core(3, "combo", "Combination Ninjutsu", "You and somebody else release at the same moment, and it becomes one technique.", "nin", "con", "combo"),
+  core(3, "fightill", "Genjutsu Dueling", "You fight against your own reflection, and it does not only do what you do.", "gen", "tai", "mirror"),
+  core(3, "paths", "Chakra Flow Training", "You send your chakra through your whole body at once.", "cha", "str", "paths"),
+  core(3, "upside", "Inverted Combat", "You both hang by your feet, and fight.", "con", "nin", "upside"),
+  core(3, "code", "Codebreaking", "You read a message that was not meant for you, before it burns.", "int", "gen", "cipher"),
   { id: "nature", n: "Nature Transformation", d: "Learn a chakra release that you were not born with. It can take years.", s: { nin: 4, cha: 3 }, min: 2, nature: true },
-  { id: "tree", n: "Tree Climbing", d: "Chakra to the soles. No hands.", s: { con: 5, cha: 2 }, min: 0 },
-  { id: "water", n: "Water Walking", d: "You have to adjust your chakra all the time, or you sink.", s: { con: 4, cha: 3, int: 2 }, min: 2 },
-  { id: "fall", n: "Waterfall Endurance", d: "You stand under a cold waterfall until you stop shaking.", s: { str: 5, cha: 5 }, min: 2 },
-  { id: "spar", n: "Spar with Your Squad", d: "You fight against your own squad, and get a little better at everything.", s: { tai: 3, spd: 3, nin: 3, gen: 2 }, min: 2, team: true },
-  /* specialty — huge on your own path, near worthless off it */
-  { id: "mold", n: "Chakra Molding", d: "Push nature chakra through a leaf until it cuts.", s: { nin: 5, cha: 3 }, min: 1, spec: "nin" },
-  { id: "clones", n: "Shadow Clone Mass Training", d: "Your clones train all day, and in the evening you know everything that they have learned.", s: { nin: 8, cha: 5, con: 3 }, min: 3, spec: "nin" },
-  { id: "elements", n: "Element Drills", d: "You aim your chakra release at one target after another, also against the wind.", s: { nin: 7, cha: 4, con: 2 }, min: 2, spec: "nin" },
-  { id: "basics", n: "Basic Forms", d: "Stance, step and strike, slowly and then fast. Everybody learns them.", s: { tai: 5, str: 2 }, min: 0 },
-  { id: "kata", n: "Kata Drills", d: "The same strike, ten thousand times.", s: { tai: 5, spd: 2 }, min: 0, spec: "tai" },
-  { id: "laps", n: "Laps on Your Hands", d: "You run around the village on your hands. If you fall, you do a thousand push-ups.", s: { tai: 7, spd: 4, str: 2 }, min: 2, spec: "tai" },
-  { id: "weightfight", n: "Fighting with Weights", d: "A fight with weights on your arms and legs, and then the same fight without them.", s: { tai: 8, spd: 5, str: 3 }, min: 3, spec: "tai" },
-  { id: "illusion", n: "Illusion Drills", d: "You break out of an illusion, and then cast it back.", s: { gen: 5, int: 3 }, min: 1, spec: "gen" },
-  { id: "layers", n: "Layered Illusions", d: "One illusion inside another, so that whoever breaks the first one thinks that it is over.", s: { gen: 7, int: 4, con: 2 }, min: 2, spec: "gen" },
-  { id: "mirror", n: "Mirror Duel", d: "Fight your own genjutsu until you cannot tell which side you are standing on.", s: { gen: 8, int: 5, con: 3 }, min: 3, spec: "gen" },
-  { id: "surgery", n: "Surgery Drills", d: "You cut with a blade of chakra, and may not make a mistake.", s: { con: 6, int: 4 }, min: 1, spec: "med" },
-  { id: "ward", n: "A Year on the Ward", d: "Real patients, and a teacher who only looks at the result.", s: { con: 7, int: 4, cha: 2 }, min: 2, spec: "med" },
-  { id: "revive", n: "Fish Revival Training", d: "You bring a fish back to life, and then a larger one.", s: { con: 8, int: 5, cha: 3 }, min: 3, spec: "med" },
-  { id: "blind", n: "Blind Sensing", d: "Blindfolded in a forest full of moving chakra signatures.", s: { int: 6, con: 4, cha: 2 }, min: 1, spec: "sen" },
-  { id: "crowd", n: "One in a Crowd", d: "Find one person in a full market with your eyes closed.", s: { int: 7, con: 4, cha: 2 }, min: 2, spec: "sen" },
-  { id: "reach", n: "Long-Range Sweep", d: "Hold a sensing field over a whole valley until your head aches.", s: { int: 8, cha: 5, con: 3 }, min: 3, spec: "sen" },
-  { id: "commune", n: "Contract Communion", d: "You spend days with the animals of your contract, and learn their language.", s: { cha: 6, nin: 4, con: 2 }, min: 1, spec: "sum" },
-  { id: "together", n: "Fighting Side by Side", d: "You and your summon learn to move without a word.", s: { cha: 7, nin: 4, con: 2 }, min: 2, spec: "sum" },
-  { id: "reverse", n: "Reverse Summoning", d: "Your summoning animals pull you into their world and test you there.", s: { cha: 8, nin: 5, con: 3 }, min: 3, spec: "sum" },
-  { id: "calli", n: "Seal Calligraphy", d: "If one stroke is wrong, the seal explodes.", s: { int: 6, con: 5 }, min: 1, spec: "fuin" },
-  { id: "tags", n: "Tags Under Pressure", d: "Write a seal that works while somebody throws things at you.", s: { int: 7, con: 4, cha: 2 }, min: 2, spec: "fuin" },
-  { id: "array", n: "Barrier Array Practice", d: "You draw eight seals within one breath.", s: { int: 8, con: 6, cha: 3 }, min: 3, spec: "fuin" },
-  { id: "iaido", n: "Iaido Drills", d: "Draw, cut, sheathe. Under one second.", s: { spd: 5, tai: 4 }, min: 1, spec: "ken" },
-  { id: "cutting", n: "Cutting Practice", d: "Straw, bamboo and then falling leaves.", s: { spd: 7, tai: 4, str: 2 }, min: 2, spec: "ken" },
-  { id: "duel", n: "Live Blade Duels", d: "You fight with sharp blades. You learn quickly, and you can be wounded.", s: { tai: 8, spd: 6, nin: 2 }, min: 3, spec: "ken", risky: true },
-  { id: "rig", n: "Puppet Rigging", d: "You move a puppet with a hundred threads.", s: { con: 6, int: 4, nin: 3 }, min: 1, spec: "pup" },
-  { id: "two", n: "Two Puppets at Once", d: "You move two puppets. One attacks, and the other protects you.", s: { con: 7, int: 4, nin: 2 }, min: 2, spec: "pup" },
-  { id: "ten", n: "Ten-Puppet Control", d: "One on each finger, all moving differently, all at once.", s: { con: 8, int: 5, nin: 4 }, min: 3, spec: "pup" },
-  { id: "scrolls", n: "Scroll Sealing Drills", d: "Draw steel out of a scroll mid-air and hit something with it.", s: { spd: 5, con: 4, str: 3 }, min: 1, spec: "wep" },
-  { id: "draw", n: "Quick Change", d: "From one weapon to the next without a pause.", s: { spd: 7, con: 4, str: 2 }, min: 2, spec: "wep" },
-  { id: "rain", n: "Steel Rain Practice", d: "You throw a hundred blades out of two scrolls, and try to hit with every one.", s: { spd: 8, con: 5, tai: 4 }, min: 3, spec: "wep" },
+  /* for a specialty: much better on your own path, and worth half outside it */
+  own("nin", 1, "mold", "Chakra Molding", "You burst a water balloon with your chakra, then a rubber ball. Then you do it without a ball.", "balloon"),
+  own("nin", 2, "elements", "Element Drills", "You answer every release with the one that beats it.", "nature"),
+  own("nin", 3, "clones", "Shadow Clone Training", "Your clones train all day, and in the evening you know everything that they have learned.", "layers"),
+  own("tai", 1, "kata", "Kata Drills", "The same strike, ten thousand times.", "kata"),
+  own("tai", 2, "laps", "Handstand Laps", "You go around the village on your hands. If you fall, you do a thousand push-ups.", "hands"),
+  own("tai", 3, "weightfight", "Weighted Sparring", "A fight with weights on your arms and legs, and then the same fight without them.", "spar"),
+  own("gen", 1, "illusion", "Illusion Drills", "You break out of an illusion, and then cast it back.", "wrong"),
+  own("gen", 2, "layers", "Layered Illusions", "One illusion inside another, so that whoever breaks the first one thinks that it is over.", "layers"),
+  own("gen", 3, "mirror", "Mirror Duel", "You fight against your own genjutsu, until you no longer know which side you are standing on.", "mirror"),
+  own("med", 1, "surgery", "Surgery Drills", "You cut with a blade of chakra, and may not make a mistake.", "steady"),
+  own("med", 2, "ward", "Hospital Rounds", "Real patients, and a teacher who only looks at the result.", "ward"),
+  own("med", 3, "revive", "Revival Training", "You bring a fish back to life, and then a larger one.", "pulse"),
+  own("sen", 1, "blind", "Blind Sensing", "You find somebody with a blindfold on, only by their chakra.", "sense"),
+  own("sen", 2, "crowd", "Crowd Sensing", "You find one person in a full street with your eyes closed.", "crowd"),
+  own("sen", 3, "reach", "Long-Range Sweep", "You feel for everybody in a whole valley, until your head aches.", "sense"),
+  own("sum", 1, "commune", "Summoning Bond", "The animal of your contract tries to throw you off. You stay on its back until the sun is down.", "ride"),
+  own("sum", 2, "together", "Fighting Side by Side", "You and your animal learn to arrive at the same moment.", "pair"),
+  own("sum", 3, "reverse", "Reverse Summoning", "Your summoning animals pull you into their world and test you there.", "trust"),
+  own("fuin", 1, "calli", "Seal Calligraphy", "Every stroke has its place. If one is wrong, the seal breaks.", "brush"),
+  own("fuin", 2, "tags", "Explosive Tag Drills", "You write a seal that works while somebody throws things at you.", "tags"),
+  own("fuin", 3, "array", "Barrier Practice", "You draw a whole barrier with a single line.", "oneline"),
+  own("ken", 1, "iaido", "Iaido Drills", "Draw, cut and sheathe, in less than a second.", "iai"),
+  own("ken", 2, "cutting", "Cutting Practice", "Straw, then bamboo, and then falling leaves.", "cuts"),
+  own("ken", 3, "duel", "Live Blade Duels", "You fight with sharp blades. You learn quickly, and you can be wounded.", "blades", { risky: true }),
+  own("pup", 1, "rig", "Chakra Thread Practice", "One thread of chakra for every arm and leg of a puppet.", "strings"),
+  own("pup", 2, "two", "Dual Puppetry", "You move two puppets at the same time.", "twin"),
+  own("pup", 3, "ten", "Ten-Puppet Control", "One puppet on every finger, and all of them move differently.", "fingers"),
+  own("wep", 1, "scrolls", "Weapon Scroll Drills", "You pull your weapons out of two scrolls and hit everything that you have marked.", "steel"),
+  own("wep", 2, "draw", "Weapon Switching", "From one weapon to the next one without a pause.", "switching"),
+  own("wep", 3, "rain", "Steel Rain", "A hundred blades at once, and every one of them has to hit.", "steel"),
 ];
+/* what a training gives when its game has been played: by how many of the three rounds have worked */
+export const GAME_PAYS = [0.6, 0.9, 1.2, 1.5], USUAL = 0.1;
+/* how much of a training somebody gets. n: how many rounds worked, or nothing if there was no game. luck: -1 to 1 (core/luck.js) */
+export const shareOf = (n, luck) => (n === undefined || n === null ? 1 + USUAL * (luck || 0) : GAME_PAYS[Math.max(0, Math.min(3, n))]);
+/* which of its games it is this time. times: how often it has been trained */
+export const gameOf = (reg, times) => { const l = (reg || {}).game || []; return l.length ? l[(times || 0) % l.length] : null; };
+/* the skill that a training is about, and the order in which they stand on the page */
+export const SKILL_ORDER = ["str", "tai", "spd", "nin", "gen", "cha", "con", "int"], mainOf = (r) => Object.keys(r.s).reduce((a, k) => (r.s[k] > r.s[a] ? k : a), Object.keys(r.s)[0]), bySkill = (l) => SKILL_ORDER.map((k) => [k, l.filter((r) => !r.nature && mainOf(r) === k)]).filter(([, q]) => q.length).concat([["nature", l.filter((r) => r.nature)]].filter(([, q]) => q.length));
 /* the ones open to this person this year */
 export const small = (c) => (c.age || 0) < 6 && (c.rank || 0) < 1;
 export const regimensFor = (c) => REGIMENS.filter((r) => (small(c) ? r.kid : !r.kid) && c.rank >= r.min);
@@ -86,9 +112,9 @@ const LEANS = { nin: "nin", tai: "tai", gen: "gen", ken: "tai", wep: "spd", heal
 export const wants = (n) => { const m = MOVES[n]; if (!m) return null; const need = [0, 0, 0, 30, 45, 60, 75][m.tier || 2] || 0; return need ? [LEANS[m.kind] || "nin", need] : null; };
 export const ready = (c, n) => { const w = wants(n); return !w || (c.stats[w[0]] || 0) >= w[1]; };
 
-export function trainGain(c, reg, k) {
+export function trainGain(c, reg, k, part) {
   const iron = c.perks.includes("iron") && (k === "str" || k === "tai") ? 1.35 : 1;
-  return Math.max(worked(c) >= 2 ? 0 : 1, Math.round(reg.s[k] * trainMult(c, reg) * iron * tired(c, reg) * (1 - c.stats[k] / 150)));
+  return Math.max(worked(c) >= 2 ? 0 : 1, Math.round(reg.s[k] * trainMult(c, reg) * iron * tired(c, reg) * (part === undefined ? 1 : part) * (1 - c.stats[k] / 150)));
 }
 
 

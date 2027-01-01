@@ -6,7 +6,7 @@ import React, { useState } from "react";
 import { T } from "../core/theme.js";
 import { STAT_KEYS } from "../core/helpers.js";
 import { GRADES, gradeIdx } from "../core/grades.js";
-import { BY_SKILL, FREE, GEAR, PLACE_NAME, REGIONAL, SAND_JARS, SLOT, isJar, needOf } from "../data/accessories.js";
+import { BY_SKILL, FREE, GEAR, OF_BLOOD, PLACE_NAME, REGIONAL, SAND_JARS, SLOT, isJar, needOf } from "../data/accessories.js";
 import { NEEDS } from "../data/looks.js";
 import { vName2 } from "../world/incidents.js";
 import { Gr } from "../ui/grade.jsx";
@@ -14,7 +14,7 @@ import { Figure } from "../ui/look.jsx";
 
 const NAME = Object.fromEntries(STAT_KEYS), LETTER = (g) => (GRADES[g] || GRADES[0])[0];
 /* what only one village makes is on the page of its skill, after the other five */
-const pagesOf = (c, got) => { const home = c ? [c.village, c.homeland] : []; return [["By Skill", STAT_KEYS.map(([k, n]) => ({ k, n, l: BY_SKILL[k].concat(REGIONAL.filter((x) => x.s === k && home.includes(x.of))) }))], ["Other", [{ k: "all", n: "Everyday", l: FREE }].concat(got.includes("sand") ? [{ k: "sand", n: "Jars for Sand", l: SAND_JARS }] : [])]]; };
+const pagesOf = (c, got) => { const home = c ? [c.village, c.homeland] : []; return [["By Skill", STAT_KEYS.map(([k, n]) => ({ k, n, l: BY_SKILL[k].concat(REGIONAL.filter((x) => x.s === k && home.includes(x.of))) }))], ["Other", [{ k: "all", n: "Everyday", l: FREE }].concat(got.includes("sand") ? [{ k: "sand", n: "Jars for Sand", l: SAND_JARS }] : [], [...new Set(OF_BLOOD.map((x) => x.blood))].filter((b) => got.includes(b.toLowerCase())).map((b) => ({ k: "blood", n: "Made by the " + b, l: OF_BLOOD.filter((x) => x.blood === b) })))]]; };
 /* how much of somebody is in the picture: the part of the body where it is worn */
 const CROP = { back: [1.2, -0.03], hip: [0.76, 0.14], leg: [0.5, -0.03], chest: [0.94, 0.3], small: [0.78, 0.24] }, cropOf = (x) => (x.id === "radio" ? [1.04, 0.66] : CROP[x.at]);
 const bestOf = (c) => (c && c.stats ? STAT_KEYS.map(([k]) => k).sort((a, b) => (c.stats[b] || 0) - (c.stats[a] || 0))[0] : "all");
@@ -29,7 +29,7 @@ export function GearPage({ c, l, set, got, accent, draw }) {
     {skill && <p className="gg-t" style={{ color: T.soft }}>{((v) => { const next = BY_SKILL[skill].find((x) => gradeIdx(v) < x.g); return !c ? "These open during a life, one at every grade." : next ? "The next one opens when your " + NAME[skill] + " is at grade " + LETTER(next.g) + "." : "You have learned enough for all of them."; })(c ? c.stats[skill] || 0 : 0)}</p>}
     <div className="lk-grid is-sets">{page.l.map((x) => { const ok = open(x), s = SLOT[x.at], on = now[s] === x.id; return <button key={x.id} className="lk-opt lk-set" data-gear={x.id} aria-pressed={on} aria-disabled={!ok} onClick={() => press(x)} style={{ background: on ? accent + "30" : T.panel, border: "1px solid " + (on ? accent : T.line) }}>
       <Figure look={{ ...draw({ ...l, [s]: x.id }), ...(ok ? {} : { skin: "#4a4a52", hairC: "#33333a", topC: "#3d3d45", underC: "#4a4a52", overC: "#2d2d35", legsC: "#33333a", trimC: "#55555e", coatC: "#2d2d35", eyeL: "#222228", eyeR: "#222228" }) }} w={172} h={206} crop={cropOf(x)} up={x.at === "back"} />
-      <b style={{ color: T.text }}>{x.n}</b><em style={{ color: T.dim }}>{PLACE_NAME[x.at] + (x.free || isJar(x.id) ? "" : ", grade " + LETTER(x.g)) + (x.of ? ", only in " + vName2(x.of) : "")}</em><span style={{ color: T.soft }}>{x.d}</span>{on ? <i style={{ color: T.good }}>With you</i> : !ok ? <i style={{ color: T.gold }}>🔒 {x.id === "cleaver" ? NEEDS.legend : NAME[x.s] + " at grade " + LETTER(x.g)}</i> : null}</button>; })}</div>
+      <b style={{ color: T.text }}>{x.n}</b><em style={{ color: T.dim }}>{PLACE_NAME[x.at] + (x.free || x.blood || isJar(x.id) ? "" : ", grade " + LETTER(x.g)) + (x.of ? ", only in " + vName2(x.of) : "")}</em><span style={{ color: T.soft }}>{x.d}</span>{on ? <i style={{ color: T.good }}>With you</i> : !ok ? <i style={{ color: T.gold }}>🔒 {x.id === "cleaver" ? NEEDS.legend : NAME[x.s] + " at grade " + LETTER(x.g)}</i> : null}</button>; })}</div>
     {note && <p className="lk-note" role="status" style={{ color: T.gold }}>{note}</p>}
   </div>;
 }

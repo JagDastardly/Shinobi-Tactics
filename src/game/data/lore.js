@@ -36,9 +36,9 @@ ROGUE_MOVES.forEach((m) => {
 
 
 export const LEGENDS = [
-  { j: "Baryon Mode", d: "You burn your own chakra together with that of the beast. Nothing in the world hits harder, and it takes three years off your life every time.", req: (c) => c.beast && c.beast.stage >= 5 && power(c) >= 80, rq: "Perfect Jinchuriki (beast stage 5) + power S", st: ["cha", "con"] },
-  { j: "Six Paths Sage Mode", d: "You use sage chakra and the chakra of the beast at the same time.", req: (c) => c.sage && (c.sixPaths || (c.beast && c.beast.stage >= 4)) && power(c) >= 75, rq: "Sage Mode + Tailed Beast Mode + power S", st: ["con", "cha"] },
-  { j: "Tailed Beast Bomb Barrage", d: "Many Tailed Beast Bombs at once.", req: (c) => c.beast && c.beast.stage >= 5, rq: "Perfect Jinchuriki (beast stage 5)", st: ["cha", "nin"] },
+  { j: "Baryon Mode", d: "You burn your own chakra together with that of the beast. Nothing in the world hits harder, and it takes three years off your life every time.", req: (c) => c.beast && c.beast.stage >= 4 && power(c) >= 80, rq: "A complete bond with your beast + power S", st: ["cha", "con"] },
+  { j: "Six Paths Sage Mode", d: "You use sage chakra and the chakra of the beast at the same time.", req: (c) => c.sage && (c.sixPaths || (c.beast && c.beast.stage >= 3)) && power(c) >= 75, rq: "Sage Mode + Tailed Beast Mode + power S", st: ["con", "cha"] },
+  { j: "Tailed Beast Bomb Barrage", d: "Many Tailed Beast Bombs at once.", req: (c) => c.beast && c.beast.stage >= 4, rq: "A complete bond with your beast", st: ["cha", "nin"] },
   { j: "Night Guy", d: "One kick with the strength of all eight Gates. You can only use it while the eighth Gate is open.", req: (c) => c.gates >= 7, rq: "Seven Gates opened", st: ["tai", "spd"] },
   { j: "Flying Thunder God", d: "You jump to any place that you have marked, in an instant. Nobody is fast enough to get out of the way.", req: (c) => c.stats.int >= 75 && c.stats.con >= 75, rq: "Intellect and Control at S", st: ["int", "con"] },
   { j: "Chibaku Tensei", d: "You pull rocks out of the ground, until your enemy is buried in the middle of a huge ball.", req: (c) => c.eye && c.eye.rinnegan, rq: "Rinnegan", st: ["nin", "cha"] },

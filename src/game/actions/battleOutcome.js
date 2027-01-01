@@ -108,6 +108,7 @@ export function finishBattle(game) {
       } else if (b.fled) { c.standing = cl(c.standing - 5); c.health = cl(c.health - rr(3, 8)); P(L, ctx.story.t + ": you broke the mission off and got out alive.", "b"); }
       else {
         const d = rr(18, 40); c.health = cl(c.health - d); c.standing = cl(c.standing - 8);
+        if (ctx.beastId) ask("beastLost", c, ctx.beastId);
         P(L, ctx.beastId
           ? ctx.story.t + ": failed. " + b.e.name + " was stronger than the seal, threw you through a rock wall and got away. It is still free. −" + d + " health."
           : ctx.story.t + ": failed. " + (b.how === "lost" ? questSaid(b) + "." : b.e.name + pick([" beat you, left you on the ground and walked away.", " beat you, and did not stay to kill you.", " broke through your guard twice and got away before help came.", " was stronger than you. You crawled as far as the road, where somebody found you."])) + " −" + d + " health. It will not look good in your file.", "b");
@@ -577,14 +578,17 @@ export function finishBattle(game) {
         }
       }
     }
+    if (ctx.stray && b.win && !(b.e && (b.e.bound || b.e.left))) ask("strayFell", c, L, ctx.beast);
+    /* somebody who carries a beast: systems/beastHunt.js */
+    if (ctx.type === "hosthunt") { spend(c); ask("hostFought", c, L, b, ctx, die); }
     if (ctx.type === "akhunt") {
       spend(c);
       if (b.win) {
         const bd = BEASTS.find((x) => x.id === ctx.beast);
-        c.kills += 1; c.infamy = cl(c.infamy + 22); c.ryo += rr(300000, 700000);
+        c.infamy = cl(c.infamy + 22); c.ryo += rr(300000, 700000);
         if (c.akatsuki && !(bd && (c.akatsuki.taken || []).some((t) => t.startsWith(bd.tails + "-")))) c.akatsuki.taken = (c.akatsuki.taken || []).concat([bd ? tailed(bd.tails) + " (" + bd.name + ", " + vNameOf(ctx.vid || bd.v) + ")" : "a beast"]);
         if (bd && c.world) {
-          c.world.akTaken = (c.world.akTaken || []).concat([bd.id]).filter((x, i, a) => a.indexOf(x) === i);
+          const H0 = (c.world.hosts || {})[bd.id] || {}, who = !H0.loose && H0.alive !== false ? H0.name : null, id9 = who && H0.named; ask("intoStatue", c, bd.id, "was killed by " + c.name); ctx.host9 = who; if (who) c.kills += 1; if (id9) killNamed(c, id9, L, "was killed by " + c.name);
           if (c.world.akTaken.length >= 9) {
             addTitle(c, "Completed the collection");
             P(L, "That was the ninth beast. The statue has opened its eyes, and the people you work for no longer answer your questions.", "e");
@@ -594,8 +598,7 @@ export function finishBattle(game) {
           }
         }
         addTitle(c, "Took the " + (bd ? tailed(bd.tails) + "" : "beast"));
-        if (c.world && c.world.hosts && bd) { const h = c.world.hosts[bd.id]; if (h && !h.you) { h.alive = false; } }
-        P(L, "The host is dead, and the beast is sealed in a jar. Your partner has not said a word for two days.", "e");
+        P(L, ctx.host9 ? ctx.host9 + " is dead, and the beast is inside the statue now. Your partner has not said a word for two days." : "It took all of you nine days to get the beast into the statue. Your partner has not said a word since then.", "e");
         newsItem(c, "A jinchuriki has been taken. The " + (bd ? tailed(bd.tails) + "" : "beast") + " is gone and the village it belonged to is not saying which one it was.", "THE BEASTS", true);
       } else {
         const d = rr(25, 50); c.health = cl(c.health - d);

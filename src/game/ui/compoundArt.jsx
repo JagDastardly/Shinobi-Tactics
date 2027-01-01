@@ -4,13 +4,11 @@ import React, { createContext, useContext } from "react";
 import { CLOTHS, CRESTS, crestOf } from "../data/blood.js";
 import { ROOMS } from "../data/house.js";
 import { dk, lt, mix } from "./paper.js";
+import { BACK, LAY } from "./crestPaint.js";
 import { AIR } from "./lands.js";
 import { TownPicture } from "./places.jsx";
 import { NewBuilding, OldBuilding } from "./oldCompound.jsx";
 
-const BACK = { round: "M50 -4 A54 54 0 1 1 49.9 -4 Z", square: "M6 -2 L94 -2 Q102 -2 102 6 L102 94 Q102 102 94 102 L6 102 Q-2 102 -2 94 L-2 6 Q-2 -2 6 -2 Z", shield: "M2 -2 L98 -2 L98 48 C98 82 70 96 50 104 C30 96 2 82 2 48 Z", banner: "M8 -4 L92 -4 L92 104 L50 86 L8 104 Z", drop: "M50 -6 C92 18 104 52 92 78 C82 98 66 104 50 104 C34 104 18 98 8 78 C-4 52 8 18 50 -6 Z", none: "" };
-/* [x, y, size, turn] of each emblem */
-const LAY = { one: [[50, 50, 0.76, 0]], two: [[30, 50, 0.42, 0], [70, 50, 0.42, 0]], three: [[50, 29, 0.4, 0], [29, 66, 0.4, 0], [71, 66, 0.4, 0]], five: [0, 1, 2, 3, 4].map((i) => [50 + Math.sin((i * 2 * Math.PI) / 5) * 31, 51 - Math.cos((i * 2 * Math.PI) / 5) * 31, 0.31, i * 72]), ring: [[50, 50, 0.52, 0]] };
 /* a whole crest inside 100 by 100. id: see crestOf in data/blood.js */
 export function CrestArt({ id, col, bare }) {
   const k = crestOf(id), d = CRESTS[k.id][1], b = bare ? "" : BACK[k.back], l = LAY[k.lay]; return <>{b && <><path d={b} fill="rgba(18,8,28,.4)" transform="translate(2 4)" /><path d={b} fill={CLOTHS[k.cloth]} /></>}{k.lay === "ring" && <circle cx="50" cy="50" r="38" fill="none" stroke={col} strokeWidth="6" />}{l.map(([x, y, z, a], i) => <g key={i} transform={"translate(" + x + " " + y + ") rotate(" + a + ") scale(" + z + ") translate(-50 -50)"}><path d={d} fill="rgba(18,8,28,.35)" transform="translate(2 4)" /><path d={d} fill={col} /></g>)}</>;

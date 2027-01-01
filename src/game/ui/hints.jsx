@@ -16,7 +16,7 @@ export function factsOf(ds, bt) {
     if (ds.move) { try { mv = JSON.parse(ds.move); } catch (e) { mv = null; } }
     return skillFacts(ds.skill, mv, bt ? { p: bt.p, e: bt.e, b: bt } : null);
   }
-  if (ds.form) return formFacts(ds.form);
+  if (ds.form) return formFacts(ds.form, ds.bond);
   if (ds.stat && STAT_TEXT[ds.stat]) return { name: STAT_TEXT[ds.stat][0], text: STAT_TEXT[ds.stat][1], does: ["F, D, C, B, A, S, SS, SSS. Training takes it up to the next wall; what you do with your life takes it through."], warn: [] };
   if (ds.term && TERMS[ds.term]) { const t = TERMS[ds.term]; return { name: t.n, text: t.d, does: [t.up && "Goes up with: " + t.up, t.down && "Goes down with: " + t.down].filter(Boolean), warn: [] }; }
   if (ds.hint) { const [t, ...d] = ds.hint.split("|"); return { name: t, text: d.join("|"), does: [], warn: [] }; }

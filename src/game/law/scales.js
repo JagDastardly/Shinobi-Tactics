@@ -5,6 +5,7 @@ import { lvlOf } from "../world/calendar.js";
 import { BEASTS, GREAT_VILLAGES, VILLAGES } from "../data/villages.js";
 import { NAMED, eraIndex, eraOf, freshName, newsItem } from "../data/shinobi.js";
 import { chron, deed, echo } from "../world/chronicle.js";
+import { setFree } from "../world/hosts.js";
 import { kageDecide, remember, rememberVillage } from "../world/memory.js";
 import { addTitle, villageExists } from "../world/kagelines.js";
 import { beastLabel, revealBeast, vName2, there } from "../world/incidents.js";
@@ -1143,8 +1144,7 @@ export function ironRule(c, L, cs, arg, o = {}) {
   if (cs.kind === "beastright" && cs.beast != null && W.hosts && W.hosts[cs.beast]) {
     const bx = BEASTS.find((x) => x.id === cs.beast);
     if (arg === "fa" || arg === "ta") {
-      W.hosts[cs.beast].alive = false; W.hosts[cs.beast].released = true; big = true;
-      W.loose = (W.loose || []).concat([cs.beast]);
+      big = true; setFree(c, cs.beast, { how: "friend", from: W.hosts[cs.beast].name, v: W.hosts[cs.beast].village });
       ns.forEach((v) => (I.trust[v] = cl(I.trust[v] - 10)));
       addTitle(c, "Freed " + (bx ? bx.name : "a tailed beast"));
       P(L, "You ordered the beast to be freed. " + (bx ? bx.name : "The beast") + " broke through a wall and hurt nobody, and the jinchuriki is alive.", "e");

@@ -97,7 +97,7 @@ export function drawLand(g, w, h, o) { const C = scissors(g, Math.max(w, h), { e
 export function drawTown(g, w, h, o) {
   const C = scissors(g, Math.max(w, h), { edge: 0.6 }), A = AIR[o.air] || AIR.konoha, G = GROUND[o.ground] || GROUND.forest, U = Math.min(h, w * 0.72), seed = o.seed || 1, st = o.stage || "old", now = st === "now", late = st === "late" || now;
   const P0 = { tile: o.roof || A[6], wall: o.wall || "#ead2a4", lit: LIT, pane: "#fbf3dc", leaf: A[3], stone: o.air === "kumo" ? "#8f88b0" : o.air === "iwa" || o.air === "suna" ? dk(A[2], 0.08) : "#a8a49a", flag: o.flag || "#c4503c", snowy: o.ground === "snow", round: o.house === "drum" }, P = st === "young" ? fresh(P0) : P0;
-  const q = g.createLinearGradient(0, 0, 0, h * 0.75); A[0].forEach((c, i) => q.addColorStop(i, now ? mix(c, "#6a6fa8", 0.16) : c)); g.fillStyle = q; g.fillRect(0, 0, w, h); if (!["canyon", "lake", "wilds"].includes(o.ground)) C.cut(oval(w * 0.8, h * 0.17, U * 0.07), "#fff4cc", soft);
+  const q = g.createLinearGradient(0, 0, 0, h * 0.75); A[0].forEach((c, i) => q.addColorStop(i, now ? mix(c, "#6a6fa8", 0.16) : c)); g.fillStyle = q; g.fillRect(0, 0, w, h); if (!o.nosun && !["canyon", "lake", "wilds"].includes(o.ground)) C.cut(oval(w * 0.8, h * 0.17, U * 0.07), "#fff4cc", soft);
   G.back(C, w, h, U, A, st);
   if (now) skyline(C, w, h, U, P, A, { ...o, mid: w * (w > h * 2 ? 0.63 : 0.56) });
   C.cut(smooth([[-10, h - U * 0.3, 1], [w * 0.3, h - U * 0.325], [w * 0.7, h - U * 0.3], [w + 10, h - U * 0.32, 1], [w + 10, h + 10, 1], [-10, h + 10, 1]]), A[4]);

@@ -9,7 +9,7 @@ import { hasDefected, livingRoster, namedClan, namedVillage } from "./named.js";
 import { howDied, DEATH_YEAR, TIMELINE, isGone, namedAge, lvlOf } from "./calendar.js";
 import { GREAT_WARS, JUTSU_ORIGIN, namedName, namedTitle, villageExists } from "./kagelines.js";
 import { joinList } from "../war/greatwars.js";
-import { beastLabel, hostRows, vName2 } from "./incidents.js";
+import { beastLabel, vName2 } from "./incidents.js";
 import { ORDINALS } from "./village.js";
 import { power, randName, roll, rr } from "../core/helpers.js";
 import { FORBIDDEN, KIN_COST, RITUALS, ULT_RULES } from "../battle/forms.js";
@@ -82,15 +82,8 @@ export function historyJutsu(c) {
   return out.sort((a2, b2) => (a2.year || 9999) - (b2.year || 9999));
 }
 
-export function historyBeasts(c) {
-  return BEASTS.map((b) => {
-    const rows = hostRows(c, b.id);
-    const h = c.world && c.world.hosts ? c.world.hosts[b.id] : null;
-    return { id: b.id, tails: b.tails, name: beastLabel(c, b), village: b.v,
-      hosts: rows.filter((r2) => r2.from <= c.year).map((r2) => ({ n: r2.n, from: r2.from, to: r2.to })),
-      now: h && h.you ? "you" : h && h.taken ? "taken" : h && h.name ? h.name : "loose" };
-  });
-}
+/* the same as on the page of the nine (world/hosts.js) */
+export const historyBeasts = (c) => BEASTS.map((b) => ({ id: b.id, tails: b.tails, name: beastLabel(c, b), village: b.v, where: ask("beastWhere", c, b) || { k: "unknown", t: "" }, hosts: ask("beastLine", c, b.id) || [] }));
 
 
 /* ============================ THE VILLAGE ROLL ============================ *//* ============================ THE VILLAGE ROLL ============================ */

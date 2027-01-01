@@ -87,7 +87,7 @@ export const MOVES = { land, coat, shoulder, seals, catch: catching, flicker, dr
 export const MOVE_T = { land: 2.1, coat: 2.1, shoulder: 2.0, seals: 1.7, catch: 2.2, flicker: 1.7, draw: 2.0, rain: 2.4, rise: 2.4, between: 1.9 };
 const BY_KIND = { cruel: ["coat", "shoulder", "catch", "rain", "draw"], fire: ["land", "rise", "seals", "between", "catch"], sly: ["flicker", "shoulder", "coat", "seals"], cool: ["catch", "rain", "draw", "flicker", "shoulder"], warm: ["between", "rise", "land", "seals", "flicker"] };
 const BY_FEEL = { rage: ["rise", "land", "rain", "coat"], guard: ["between", "rise", "land", "catch"], calm: ["shoulder", "catch", "flicker", "draw", "seals"], grief: ["rain", "rise", "shoulder", "draw"], pride: ["coat", "land", "flicker", "seals", "catch"] };
-const BLADES = ["katana", "tanto", "shortsword", "broadblade", "khopesh", "cleaver"];
+const BLADES = ["katana", "tanto", "shortsword", "broadblade", "khopesh", "cleaver", "kg-sword", "kg-blade"];
 /* temper and feeling both have a say. Nobody steps in front of somebody who is not there, and nobody draws a blade they do not have, or catches one that nobody has thrust */
 export function moveFor(kind, feel, seed, has) { const q = has || {}, a = BY_KIND[kind] || BY_KIND.warm, b = BY_FEEL[feel] || BY_FEEL.calm, fits = (m) => !((m === "between" && !q.friend) || (m === "draw" && !q.blade) || (m === "catch" && q.foe === false)), both = a.filter((m) => b.includes(m) && fits(m)), one = both.concat(both, a.filter(fits), b.filter(fits)); if (q.friend && feel === "guard") one.push("between", "between"); return one[Math.abs(seed || 0) % one.length]; }
 export const hasBlade = (L) => BLADES.includes(weaponOf(L).k);

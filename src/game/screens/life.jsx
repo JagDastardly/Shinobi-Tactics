@@ -69,7 +69,7 @@ const Of = ({ e }) => (e.of ? <span style={{ color: T.dim }}>{e.of}. You chose â
 export function lifeScreen(game) {
   const { ui, c, acts, isLeader, V, setDest, setStrikeSel, setModal, owner, ownerTap, accent, ripple,
     canAcademy, openExam, canExam, openWarRoom, fieldUi, goTo, folkUi, patrolUi, openIron, ageUp, log, review,
-    doTrain, startCanonMission, startMission, doDuty, canAnbu, joinAnbu, pw, huntBounty, setLandsTab, setHub,
+    train, startCanonMission, startMission, doDuty, canAnbu, joinAnbu, pw, huntBounty, setLandsTab, setHub,
     setEventId, inl, setInl, Headband, dest, bt, setReview, skin, openPlace, setOpenPlace, seenPlace, setSeenPlace, startCrime, roadDo,
     seekPardon, hasPowers, socialize, setChronTab, itemCount, recent, feed, buy, canJonin, joninOdds, canElite, canKage } = game;
   return (ui === "life" && (() => {
@@ -185,7 +185,7 @@ export function lifeScreen(game) {
           const avail = regimensFor(c).filter((r) => (!r.team || (c.team && c.team.some((t) => t.alive))));
           return avail.filter((r) => r.spec && r.spec === c.specialty).concat(avail.filter((r) => !r.spec)).map((r) => ({
             k: r.id, l: r.n, s: r.nature ? natureLine(c) : r.d, tone: r.spec ? accent : null, dis: !hasTime(c, "own"),
-            r: hasTime(c, "own") ? Object.keys(r.s).map((k) => gainWord(c, k, trainGain(c, r, k))).join(" ") : "No Training actions left", cost: "own", on: () => doTrain(r) }));
+            r: hasTime(c, "own") ? Object.keys(r.s).map((k) => gainWord(c, k, trainGain(c, r, k))).join(" ") : "No Training actions left", cost: "own", on: () => train(r) }));
         },
         acts: [actOf("jutsu", "Study a technique"), { l: "All training", on: () => setModal("train") }] }),
       P2({ k: "academy", n: pre ? "The Clan Yard" : "The Academy", icon: "path", show: !c.rogue && c.rank <= 1, d: canAcademy ? (pre ? "The war band is waiting for you." : "Graduation is open to you this year.") : "Classes, and the exam that ends them. " + gradLine(c), acts: [canAcademy ? { l: pre ? "Your first battle" : "Take the graduation exam", on: () => openExam("academy") } : { l: "Career", on: () => setModal("path") }] }),

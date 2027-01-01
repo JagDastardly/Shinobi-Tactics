@@ -25,7 +25,7 @@ async function open(opts = {}) {
   await page.goto(URL, { waitUntil: 'load' });
   /* prefs: quiet visuals so tests are fast. opts.ui pins an interface; leaving it out
      lets the game choose, which is how a returning player sees it */
-  const prefs = { engineMode: 'off', motion: 'reduced', themeId: 'deep', bgMode: 'none', layout: 'stacked', cinema: 'off', touchFx: 'off', tourAsk: 'never', opening: false, next: !!process.env.NX, ...(opts.prefs || {}) };
+  const prefs = { engineMode: 'off', motion: 'reduced', themeId: 'deep', bgMode: 'none', layout: 'stacked', cinema: 'off', touchFx: 'off', tourAsk: 'never', opening: false, /* a click on a training trains at once. tests/drills.cjs plays the games */ minis: false, next: !!process.env.NX, ...(opts.prefs || {}) };
   if (opts.ui) { prefs.ui = opts.ui; prefs.v13 = true; }
   await page.evaluate((p) => { localStorage.clear(); localStorage.setItem('shinobiLife.prefs.v1', JSON.stringify(p)); }, prefs);
   /* hints would sit over whatever a suite wants to press. tests/qol.cjs turns them on */

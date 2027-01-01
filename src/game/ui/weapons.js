@@ -10,7 +10,7 @@ import { rnd } from "./paper.js";
 import { GEAR, SLOT } from "../data/accessories.js";
 import { ITEMS, penFree } from "./gearPieces.js";
 
-export const LENGTH = { kunai: 0.17, tanto: 0.27, katana: 0.5, staff: 0.46, cleaver: 0.56, senbon: 0.15, shuriken: 0.05, shortsword: 0.3, broadblade: 0.41, khopesh: 0.28, harpoon: 0.64, ringstaff: 0.66, club: 0.49, hammer: 0.45, pick: 0.37, brush: 0.42, axe: 0.24, sickle: 0.24, knuckles: 0.18 };
+export const LENGTH = { kunai: 0.17, tanto: 0.27, katana: 0.5, staff: 0.46, cleaver: 0.56, senbon: 0.15, shuriken: 0.05, shortsword: 0.3, broadblade: 0.41, khopesh: 0.28, harpoon: 0.64, ringstaff: 0.66, club: 0.49, hammer: 0.45, pick: 0.37, brush: 0.42, axe: 0.24, sickle: 0.24, knuckles: 0.18, "kg-sword": 0.34, "kg-blade": 0.55 };
 export const isLong = (k) => ["staff", "harpoon", "ringstaff", "brush"].includes(k), isHeavy = (k) => ["cleaver", "club", "hammer", "pick"].includes(k);
 const STEEL = "#c9d2de", LIGHT = "#f6f9fd", DARK = "#5a6474", WRAP = "#2a2028", path = (g, l) => { g.beginPath(); l.forEach(([x, y, q, r], i) => (!i ? g.moveTo(x, y) : q === undefined ? g.lineTo(x, y) : g.quadraticCurveTo(x, y, q, r))); g.closePath(); };
 /* paper has a thin dark edge, and so does steel */
@@ -26,10 +26,10 @@ const DRAW = {
   shuriken(g, s) { const R = s * 0.052, r = s * 0.016; const l = []; for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, q = i % 2 ? r : R; l.push([Math.cos(a) * q, Math.sin(a) * q]); } cut(g, l, DARK); for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; path(g, [[Math.cos(a) * R, Math.sin(a) * R], [Math.cos(a + 0.785) * r, Math.sin(a + 0.785) * r], [0, 0]]); g.fillStyle = LIGHT; g.fill(); } g.fillStyle = "#14101a"; g.beginPath(); g.arc(0, 0, s * 0.008, 0, 7); g.fill(); },
 };
 /* what people carry on their back or at the hip looks the same in their hand */
-["shortsword", "broadblade", "khopesh", "harpoon", "ringstaff", "club", "hammer", "pick", "brush", "axe", "sickle", "knuckles"].forEach((k) => { /* a short handle is held at its end */ const x = { axe: 0.13, sickle: 0.13 }[k] || 0; DRAW[k] = (g, s, o) => ITEMS[k](penFree(g, x * s, 0, s), { a: (o || {}).a || "#8f3a2f", b: "#d2b87e", bare: 1 }); });
+["shortsword", "broadblade", "khopesh", "harpoon", "ringstaff", "club", "hammer", "pick", "brush", "axe", "sickle", "knuckles", "kg-sword", "kg-blade"].forEach((k) => { /* a short handle is held at its end */ const x = { axe: 0.13, sickle: 0.13 }[k] || 0; DRAW[k] = (g, s, o) => ITEMS[k](penFree(g, x * s, 0, s), { a: (o || {}).a || "#8f3a2f", b: "#d2b87e", bare: 1 }); });
 export const weapon = (g, k, s, o) => { (DRAW[k] || DRAW.kunai)(g, s, o); if (o && o.glow) { g.globalCompositeOperation = "lighter"; g.globalAlpha *= 0.5; (DRAW[k] || DRAW.kunai)(g, s, o); g.globalAlpha /= 0.5; g.globalCompositeOperation = "source-over"; } };
 export function flying(g, k, x, y, s, a, o) { const q = o || {}; g.save(); g.translate(x, y); if (q.blur) { const n = Math.hypot(q.blur[0], q.blur[1]) || 1, nx = -q.blur[1] / n, ny = q.blur[0] / n, r = s * (k === "shuriken" ? 0.045 : 0.014); g.globalAlpha *= 0.55; g.fillStyle = q.c || "#fffdf4"; g.beginPath(); g.moveTo(nx * r, ny * r); g.lineTo(-q.blur[0], -q.blur[1]); g.lineTo(-nx * r, -ny * r); g.fill(); g.globalAlpha /= 0.55; } g.rotate(a); if (k !== "shuriken") g.translate(-(LENGTH[k] || 0.17) * s * 0.4, 0); weapon(g, k, s); g.restore(); }
-const HELD = { sword: "katana", hip: "katana", twin: "katana" };
+const HELD = { sword: "katana", hip: "katana", twin: "katana", "kg-pair": "kg-sword" };
 /* the back first, then the hip. A look from before 24 has a sword at the hip in the place for the back */
 export const weaponOf = (L) => { const at = ["back", "hip"].find((p) => (GEAR[L[SLOT[p]]] || {}).arm); if (!at) return { k: "kunai", at: null, L }; const id = L[SLOT[at]]; return { k: HELD[id] || id, at: id === "hip" ? "hip" : at, L: { ...L, [SLOT[at]]: "none" } }; };
 export function clang(g, x, y, r, q, dir, c) {

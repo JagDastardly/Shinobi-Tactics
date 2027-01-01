@@ -3,7 +3,7 @@
    point. The pieces are cut in boardPieces.js, the people in figures.js, and what hangs behind in stage.js. */
 import { onLost } from "./canvases.js";
 import { auraOf, drawLook, heightOf, labelOf, lookOf } from "./figures.js";
-import { ROOM, drawWorn, isHuge, wornOf } from "./worn.js";
+import { ROOM, clings, drawWorn, hides, hugOf, isHuge, redOf, turns, wornOf } from "./worn.js";
 import { TH, TW, TZ, boardTime, fireOf, keep, propOf, put, scrap, tileOf, wallOf } from "./boardPieces.js";
 import { stageFor } from "../data/builds.js";
 import { yearNow } from "../core/home.js";
@@ -110,21 +110,23 @@ export function makeBoard(cv, opt) {
   /* what they are wearing when they are more than themselves: ui/worn.js. Kept in three drawings, so that it moves */
   function worn(u, L, f, side, fr, r) {
     const w = wornOf(L, u.form), one = heightOf(L, 36), [hw, tall, low] = ROOM[w.k], p = 6;
-    return keep(["worn", side, w.k, w.k === "susanoo" ? [w.glow, w.arm, w.whole ? 1 : 0].join("-") : w.k === "gates" ? w.n : w.id, Math.round(one * 10), f.up ? 1 : 0, f.right ? 1 : 0, fr, r].join(), hw * 2 * one + p * 2, (tall + low) * one + p * 2, hw * one + p, tall * one + p, r, (g) => drawWorn(g, w, 0, 0, one, w.k === "gates" ? fr / 6 : 1 + fr * 0.17, side, f));
+    return keep(["worn", side, w.k, w.k === "susanoo" ? [w.glow, w.arm, w.whole ? 1 : 0].join("-") : w.k === "gates" ? w.n : w.id + "-" + w.n, Math.round(one * 10), f.up ? 1 : 0, f.right ? 1 : 0, fr, r].join(), hw * 2 * one + p * 2, (tall + low) * one + p * 2, hw * one + p, tall * one + p, r, (g) => drawWorn(g, w, 0, 0, one, turns(w.k) ? fr / 6 : 1 + fr * 0.17, side, clings(w.k) ? { ...f, near: 1 } : f));
   }
+  /* chakra that clings to them, and they themselves in the light of it. sp: the piece without it */
+  const hug = (u, L, f, pose, sp, fr, r) => { const w = wornOf(L, u.form), id = [labelOf(u, f, pose, r), w.k, w.id, fr].join(); return keep("hug" + id, 166, 160, 83, 122, r, (g) => { const A = hugOf(sp.c, heightOf(L, 36) * r, w, fr / 6); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(A.c, 18 * r - A.pad, 18 * r - A.pad); g.drawImage(redOf(sp.c, w), 18 * r, 18 * r); }); };
   function body(u, q, T, al, bare) {
     const [a, b] = q.at, T2 = still() ? 0 : beat(T), r = Math.min(4, res() * (S.flat ? 0.8 : 1)); let f = q.f, w = 1; if (q.turn !== undefined && q.turn < 1) { w = Math.abs(1 - q.turn * 2); if (q.turn < 0.5 && q.old) f = q.old; }
     const pose = u.bound ? "bound" : u.down ? "down" : q.lunge > 0.25 ? "lunge" : u.carry ? "carry" : u.guard || u.weaving ? "guard" : !still() && Math.sin(T * 0.9 + q.seed * 7) > 0.985 ? "blink" : "idle"; const sp = puppet(u, f, pose, r); x.save(); x.globalAlpha = Math.min(1, q.a * 1.6) * al; x.translate(a + (q.hit > 0 && !still() ? Math.sin(q.hit * 40) * 4 * q.hit * k : 0), b + (S.flat ? 9 * k : 0)); if (u.fx.evade > 0 && !(u.guise && u.fx.guise > 0)) x.globalAlpha *= 0.62; /* a copy of somebody has to look like them */
     const m = f.right ? 1 : -1; let tilt = still() || u.down ? 0 : Math.sin(T2 * 1.5 + q.seed * 1.9) * 0.022; const fast = gateOf(u); if (q.p < 1) tilt += fast > 2 ? Math.sin(Math.min(1, q.p * 1.1) * Math.PI) * 0.34 * m : Math.sin(q.p * Math.PI * 2 * Math.max(1, Math.min(4, q.d))) * 0.12 * m; /* too much strength for one body: it trembles */ if (fast > 4 && !still() && !u.down) x.translate(Math.sin(T * 61 + q.seed) * 0.32 * k * (fast - 4) * 0.5, 0); tilt += q.lunge * 0.13 * m - q.hit * 0.17 * m; if (!still()) x.translate(q.lunge * (7 + fast * 2.2) * k * m, q.lunge * (f.up ? -3 : 3) * k); x.rotate(tilt); x.scale(Math.max(0.06, w), u.gone ? Math.max(0.04, q.a) : 1); const z = k * (S.flat ? 0.78 : 1);
     /* it comes up around them when it begins */
-    if (q.form !== (u.form || null)) { q.form = u.form || null; q.formAt = T; } if (q.gateSeen !== (u.gate || 0)) { q.gateSeen = u.gate || 0; if (u.form === "gates") q.formAt = T; } const L = lookOf(u), on = !bare && u.form && wornOf(L, u.form), up = still() ? 1 : Math.min(1, (T - q.formAt) / 0.55), g0 = x.globalAlpha, n8 = gateOf(u), fr = still() ? 1 : n8 ? Math.floor(T * (8 + n8 * 0.5) + q.seed) % 6 : [0, 1, 2, 1][Math.floor(T * 5 + q.seed) % 4], ease = 1 - (1 - up) ** 3;
+    if (q.form !== (u.form || null)) { q.form = u.form || null; q.formAt = T; } if (q.gateSeen !== (u.gate || 0)) { q.gateSeen = u.gate || 0; if (u.form === "gates") q.formAt = T; } const L = lookOf(u), on = !bare && u.form && wornOf(L, u.form), up = still() ? 1 : Math.min(1, (T - q.formAt) / 0.55), g0 = x.globalAlpha, n8 = gateOf(u), fr = still() ? 1 : n8 ? Math.floor(T * (8 + n8 * 0.5) + q.seed) % 6 : on && turns(u.form) ? Math.floor(T * 9 + q.seed) % 6 : [0, 1, 2, 1][Math.floor(T * 5 + q.seed) % 4], ease = 1 - (1 - up) ** 3;
     const wrap = (side) => { x.globalAlpha = g0 * Math.min(1, up * 1.6); put2(worn(u, L, f, side, fr, r), z, 0.55 + 0.45 * ease, 0.12 + 0.88 * ease); x.globalAlpha = g0; };
-    if (on) wrap("back"); put(x, sp, 0, 0, z); if (on) wrap("front");
-    if (q.hit > 0.5) { x.globalCompositeOperation = "lighter"; x.globalAlpha = (q.hit - 0.5) * 1.5 * al; put(x, sp, 0, 0, z); x.globalCompositeOperation = "source-over"; } x.restore();
+    if (on) wrap("back"); if (!(on && hides(u.form))) put(x, on && clings(u.form) ? hug(u, L, f, pose, sp, fr, r) : sp, 0, 0, z); if (on) wrap("front");
+    if (q.hit > 0.5) { x.globalCompositeOperation = "lighter"; x.globalAlpha = (q.hit - 0.5) * 1.5 * al; put(x, on && hides(u.form) ? worn(u, L, f, "front", fr, r) : sp, 0, 0, z); x.globalCompositeOperation = "source-over"; } x.restore();
   }
   const put2 = (s, z, a, b) => { x.save(); x.scale(a, b); put(x, s, 0, 0, z); x.restore(); };
   /* how high over somebody's feet there is nothing of theirs in the way */
-  const TOP = { susanoo: 131, tbm: 104, v1: 80, v2: 84, baryon: 88 }; const topOf = (u) => (u.look === "beastRaw" ? 122 : gateOf(u) ? 62 + (gateTop(gateOf(u)) - 1) * 50 : TOP[u.form] || 66);
+  const TOP = { susanoo: 131, tbm: 104, v1: 84, v2: 76, baryon: 90 }; const topOf = (u) => (u.look === "beastRaw" ? 122 : gateOf(u) ? 62 + (gateTop(gateOf(u)) - 1) * 50 : TOP[u.form] || 66);
   function bars(u, q, only) {
     if (!q.at || q.veil || off[u.id] || (u.dug && !u.hero)) return; const T = now(); if (q.a > 0) { if (!only && !u.dug) body(u, q, T, 0.3); wearing(u, q.at[0], q.at[1], T, 1); } if (u.gone) return; const [a, b] = q.at; const top = b - (S.flat ? 44 + (topOf(u) - 66) * 0.78 * (u.look === "beastRaw" ? 0 : 1) : topOf(u)) * k, w = Math.max(28, 36 * k), hh = Math.max(4.4, 5 * k); x.save(); x.fillStyle = "rgba(18,8,30,.45)"; x.fillRect(a - w / 2 - 1, top + 0.6, w + 4, hh + 5); x.fillStyle = "#f8edd6"; x.fillRect(a - w / 2 - 2.4, top - 2, w + 4.8, hh + 5.4); x.fillStyle = "#3a2832"; x.fillRect(a - w / 2, top, w, hh + 1.6); x.fillStyle = u.team === "p" ? "#4fae72" : "#d5473a"; x.fillRect(a - w / 2, top, w * Math.max(0, u.hp / u.max), hh); x.fillStyle = "#e6b84e"; x.fillRect(a - w / 2, top + hh, w * (1 - (u.poise || 0) / (u.poiseMax || 1)), 1.6); x.restore();
     /* small paper badges, five at most, worst first. Rope says that somebody is tied up; it needs no sign */

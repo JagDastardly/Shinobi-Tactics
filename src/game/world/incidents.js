@@ -85,11 +85,10 @@ export function incidentTick(c, L) {
   if (c.akatsuki) {
     /* the others are working while you are. the count goes up without you. */
     if (roll(14) && c.world) {
-      const left = BEASTS.filter((b) => !(c.world.akTaken || []).includes(b.id) && !yoursBeast(c, b.id));
+      const left = BEASTS.filter((b) => !yoursBeast(c, b.id) && ask("mayTake", c, b.id));
       if (left.length) {
         const got = pick(left);
-        c.world.akTaken = (c.world.akTaken || []).concat([got.id]);
-        const h = c.world.hosts[got.id]; if (h && !h.you) h.alive = false;
+        ask("intoStatue", c, got.id);
         P(L, "Two other members have caught the jinchuriki of the " + tailed(got.tails) + ". The Akatsuki has " + c.world.akTaken.length + " of the nine now.", "n");
         newsItem(c, "The jinchuriki of the " + tailed(got.tails) + " has disappeared. " + (c.world.akTaken.length > 1 ? "It has happened to " + c.world.akTaken.length + " of the nine so far, and the villages believe that somebody is collecting them." : "Nobody knows who did it."), "THE BEASTS", true);
       }
@@ -113,9 +112,9 @@ export function incidentTick(c, L) {
 export const CANON_HOSTS = {
   /* who actually carried each beast, and until when. the ones the Akatsuki took during
      the hunt stop being hosts at that point rather than standing there forever. */
-  1: [{ n: "Bunpuku", from: 890, to: 946 }, { n: "a shinobi of Sunagakure", from: 946, to: 983 }, { n: "Gaara", from: 983, id: "gaara" }],
+  1: [{ n: "Bunpuku", from: 890, to: 946 }, { n: "a shinobi of Sunagakure", from: 946, to: 983 }, { n: "Gaara", from: 983, to: 1000, id: "gaara" }],
   2: [{ n: "Yugito Nii", from: 972, to: 1000 }],
-  3: [{ n: "Rin Nohara", from: 971, to: 972, id: "rin" }, { n: "Yagura Karatachi", from: 980, to: 992, id: "yagura" }],
+  3: [{ n: "Rin Nohara", from: 971, to: 972, id: "rin" }, { n: "Yagura Karatachi", from: 980, to: 992, id: "yagura", free: 1000 }],
   4: [{ n: "Roshi", from: 966, to: 1000 }],
   5: [{ n: "Han", from: 966, to: 1000 }],
   6: [{ n: "Utakata", from: 984, to: 1000 }],
@@ -127,7 +126,8 @@ export const CANON_HOSTS = {
 /* the same, in a world without the people of the story: somebody made up carries it in the same years. A world with a past of its own has no list at all */
 export function hostRows(c, bid) {
   const rows = CANON_HOSTS[bid] || []; if (!c || !c.noStory) return rows; if (ownPast(c)) return [];
-  return rows.map((r, i) => { if (r.id && lives(c, r.id)) return r; const d = dice("host:" + (c.birthYear || 0) + ":" + bid + ":" + i), w = d.p(50); return { n: d.of(w ? F_FIRST : M_FIRST) + " " + d.of(SURNAMES), from: r.from, to: r.to || 9999 }; });
+  /* nobody has collected them in such a world: whoever carries one in the year 1000 goes on doing it */
+  return rows.map((r0, i) => { const r = r0.to === 1000 ? { ...r0, to: undefined } : r0; if (r.id && lives(c, r.id)) return r; const d = dice("host:" + (c.birthYear || 0) + ":" + bid + ":" + i), w = d.p(50); return { n: d.of(w ? F_FIRST : M_FIRST) + " " + d.of(SURNAMES), from: r.from, to: r.to || 9999, ...(r.free ? { free: r.free } : {}) }; });
 }
 export function canonHost(c, bid) {
   const rows = hostRows(c, bid);
@@ -145,10 +145,11 @@ export function canonHost(c, bid) {
 }
 
 export function worldInit(c) {
-  const hosts = {};
+  const hosts = {}, loose = [];
   BEASTS.forEach((b) => {
     const mine = (c.beast && c.beast.id === b.id) || (c.beastsSealed || []).includes(b.name);
-    const canon = canonHost(c, b.id);
+    const canon = canonHost(c, b.id), rows = hostRows(c, b.id);
+    /* since the last of the great wars nobody carries most of them anymore */ if (!mine && !canon && rows.length && !c.noStory && c.year >= (rows[rows.length - 1].to || 9999) && !rows[rows.length - 1].free) { hosts[b.id] = { name: null, village: b.v, alive: false, loose: true, everTaken: true }; loose.push(b.id); return; }
     hosts[b.id] = mine
       ? { name: c.name, village: c.village, alive: true, you: true }
       : canon
@@ -156,7 +157,7 @@ export function worldInit(c) {
         : { name: randName(Math.random() < 0.5 ? "m" : "f"), village: b.v, alive: true, loose: false };
   });
   return {
-    hosts, loose: [], wars: [], firstUser: {}, known: {},
+    hosts, loose, wars: [], firstUser: {}, known: {},
     stability: VILLAGES.reduce((a, v) => { a[v.id] = rr(50, 78); return a; }, {}),
   };
 }
@@ -192,8 +193,10 @@ export function revealBeast(c, id) { if (!c.knownBeasts) c.knownBeasts = []; if 
 /* a beast you are holding is off the board — the world cannot kill its host or seal it into a child somewhere else */
 export const yoursBeast = (c, id) => {
   const n = +id;
-  if (c.beast && c.beast.id === n) return true;
-  const b = BEASTS.find((x) => x.id === n);
+  if ((c.beast && c.beast.id === n && !c.beast.ended) || (c.sealing && c.sealing.id === n) || (c.jars || []).some((j) => j.id === n)) return true;
+  const b = BEASTS.find((x) => x.id === n), h = ((c.world || {}).hosts || {})[n];
+  /* whoever you have sealed it into carries it, and not you */
+  if (h && (h.byYou || h.loose || h.gone)) return false;
   return !!(b && (c.beastsSealed || []).includes(b.name));
 };
 
@@ -201,7 +204,8 @@ export function claimBeast(c, id) {
   if (!c.world) return;
   const w = c.world;
   w.loose = (w.loose || []).filter((x) => x !== id);
-  w.hosts[id] = { name: c.name, village: c.village, alive: true, you: true };
+  const h = w.hosts[id] || {}; if (w.akTaken) w.akTaken = w.akTaken.filter((x) => +x !== +id); ["gone", "roam"].forEach((k) => { if (w[k]) delete w[k][id]; });
+  w.hosts[id] = { name: c.name, village: c.village, alive: true, you: true, since: h.you ? h.since : c.year, ...(h.line ? { line: h.line } : {}) };
 }
 
 /* keep the world's ledger honest about anything you are carrying, and about who the histories say holds the rest */
@@ -210,26 +214,29 @@ export function syncBeasts(c) {
   BEASTS.forEach((b) => {
     if (yoursBeast(c, b.id)) { claimBeast(c, b.id); return; }
     const h = c.world.hosts[b.id];
-    if (!h || h.you) return;
+    if (!h || h.you || h.byYou || h.wait) return;
+    const canon = canonHost(c, b.id);
+    /* it went with its host, and is not there for some years (world/hosts.js) */
+    if (h.gone && !(canon && (h.canon || h.everTaken === false))) return;
+    if ((c.world.akTaken || []).includes(b.id)) { h.taken = true; h.alive = false; h.loose = false; h.name = null; return; }
     /* a beast that is loose has no host. do not quietly put a name back on it. */
-    if (h.loose || (c.world.loose || []).includes(b.id) || h.alive === false) {
+    if (canon && (h.everTaken === false || (h.gone && h.canon)) && (h.gone || h.loose) && !(c.hunt9 && c.hunt9.id === b.id)) { /* the one that the histories name comes now */ } else if (h.loose || (c.world.loose || []).includes(b.id) || h.alive === false) {
       h.loose = true; h.alive = false; h.name = null;
       return;
     }
-    if ((c.world.akTaken || []).includes(b.id)) { h.taken = true; h.alive = false; h.name = null; return; }
-    const canon = canonHost(c, b.id);
     /* the hunt: once the histories say a host is gone and no successor is named,
        the beast is in the statue, not in somebody new */
     const rows = hostRows(c, b.id);
     const ended = rows.length && !canon && c.year >= (rows[rows.length - 1].to || 9999);
     if (ended && h.canon) {
-      h.taken = true; h.alive = false; h.name = null; h.canon = false;
-      if (c.world) c.world.akTaken = (c.world.akTaken || []).concat([b.id]).filter((x, i2, a2) => a2.indexOf(x) === i2);
+      const last = rows[rows.length - 1];
+      if (last.free && c.year < last.free) { const r = ask("setFree", c, b.id, { how: "lost", from: h.name, v: b.v }); if (r) { r.until = last.free; newsItem(c, h.name + " is dead, and the " + tailed(b.tails) + " is free. " + vName2(b.v) + " does not say how it happened.", "THE BEASTS", true); } return; }
+      ask("intoStatue", c, b.id);
       return;
     }
     if (canon && h.name !== canon.n && (h.canon || !h.everTaken)) {
-      const was = h.name;
-      c.world.hosts[b.id] = { name: canon.n, village: b.v, alive: true, loose: false, named: canon.id || null, canon: true };
+      const was = h.name, line = h.line; ["gone", "roam"].forEach((k) => { if (c.world[k]) delete c.world[k][b.id]; });
+      c.world.hosts[b.id] = { name: canon.n, village: b.v, alive: true, loose: false, named: canon.id || null, canon: true, ...(line ? { line } : {}) };
       c.world.loose = (c.world.loose || []).filter((x) => x !== b.id);
       if (was && was !== canon.n && c.year > (c.birthYear || 0) + 1 && canon.id !== "kushina") { /* it stands in the obituary of Mito already */
         newsItem(c, canon.id === "naruto" ? "The Nine-Tails has been sealed into a newborn child. In " + vName2(b.v) + " it is forbidden to talk about it when children can hear it." : (canon.id && NAMED[canon.id] ? NAMED[canon.id].name : canon.n) + " carries the " + tailed(b.tails) + " for " + vName2(b.v) + " now.", "THE BEASTS", true);

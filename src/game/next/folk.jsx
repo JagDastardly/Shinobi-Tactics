@@ -3,6 +3,7 @@
    Everybody is drawn once, as a strip of pictures for one whole step, while there is nothing else to do. After that they are only moved.
    How far somebody goes from one picture to the next follows from their size, so a foot that stands on the ground stays where it is.
    They stop, look around, turn and go on. Two who meet may talk for a while, and children run now and then */
+import { safe } from "../ui/guard.jsx";
 import React, { useEffect, useRef } from "react";
 import { onLost, useLost } from "../ui/canvases.js";
 import { REACH, STEP, crowdOf, strip } from "../ui/stroll.js";
@@ -14,7 +15,7 @@ const dens = () => Math.min(2, window.devicePixelRatio || 1), RATE = { walk: 0.9
 const strips = new Map(), MOST = 48; let heard = 0; const kept = (key, pic) => { if (!heard) { heard = 1; onLost(() => strips.clear()); } if (pic) { strips.set(key, pic); if (strips.size > MOST) strips.delete(strips.keys().next().value); } return strips.get(key); };
 const calm = () => document.body.classList.contains("sl-motion-off") || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-export function Folk({ c, w, h, q, pad = 0, seed = 0, n }) {
+function FolkIn({ c, w, h, q, pad = 0, seed = 0, n }) {
   const box = useRef(null), lost = useLost(), W = w - pad, size = Math.max(22, q * 0.25), many = n || Math.max(6, Math.min(16, Math.round(W / 150))), band = Math.ceil(size * 1.75), sig = [c.village, c.year, c.name, many, seed].join();
   useEffect(() => {
     if (!box.current || W < 200) return undefined; const z = dens(), cvs = [...box.current.querySelectorAll("canvas")], gs = cvs.map((cv) => { cv.width = Math.round(w * z); cv.height = Math.round(band * z); const g = cv.getContext("2d"); g.setTransform(z, 0, 0, z, 0, 0); g.imageSmoothingQuality = "high"; return g; });
@@ -35,3 +36,5 @@ export function Folk({ c, w, h, q, pad = 0, seed = 0, n }) {
   }, [w, h, pad, band, sig, lost]); // eslint-disable-line
   return <div ref={box} aria-hidden style={{ display: "contents" }}>{[1, 2, 3, 4].map((t) => <canvas key={t} className="tn-w" style={{ left: 0, top: Math.round(h * FOOT[t] - size * 1.52), width: w, height: band, zIndex: t * 2 + 1 }} />)}</div>;
 }
+/* if it cannot be drawn, only its place stays empty (ui/guard.jsx) */
+export const Folk = safe(FolkIn);

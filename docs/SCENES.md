@@ -86,6 +86,7 @@ Where the parts are, and what to add for something new:
 |---|---|---|
 | `ui/figureActs.js` | poses of somebody who strikes, is struck, kneels or gives up | one entry in `ACTS` |
 | `ui/signs.js` | what every clan and power does, two pictures each | one entry in `SIGNS`: color, stage (`side`, `back`, `hero`), pose, what becomes of the others, and `f`, which draws it |
+| `ui/clanSigns.js` | the same for a clan that somebody has made: fourteen looks of a power, in the color and with the emblem, the eyes or the animal of the family. `own` in place of `sign` | one function in `LOOK`, and one line in `LOOKS` (`data/clanFilm.js`) |
 | `ui/signature.js` | how such a moment is told: it grows, everything stops, it breaks loose, two pictures without color, what is left of it. Five endings, by feeling | |
 | `ui/moves.js` | ten ways to arrive, chosen by temper and feeling | one function, one line in `BY_KIND` |
 | `ui/eyeShots.js` | what an eye sees when it opens | one entry in `WORLD` |
@@ -99,9 +100,12 @@ Where the parts are, and what to add for something new:
 | `systems/readied.js`, `ui/readied.js` | what somebody gets ready with before a fight: a blade, a kunai, needles, paper seals, hand seals, fists or open hands. The pose for a whole figure, and the hands very close | one entry in `HOLDS` and one in `CLOSE`, and a line in `systems/readied.js` that says who fights like that |
 | `data/hunterArms.js`, `ui/hunterReady.js` | what the hunter-nin of each village have in their hands, and the two last pictures of their scene | one entry in `AURA_OF` |
 | `ui/opener.js` | what somebody does who does not wait: the Great Fireball, and a genjutsu that tears | one function in `OPENERS`, and one line in `OPENS` (`data/hunterArms.js`) |
-| `ui/hands.js`, `ui/handSigns.js` | hands from close by, and hand seals | one entry in `SEALS` |
+| `ui/hands.js`, `ui/handSigns.js` | hands from close by, and the twelve hand seals. No two of them may look alike (`tests/seals.cjs`) | one entry in `SIGN` |
 | `ui/gateLook.js`, `ui/gateShots.js` | one of the Eight Gates opens: what it does to a body (skin, eyes, hair, and the light around it), and the short film for it. Both follow from the number of the Gate | the colors are in `GLOW`, everything else in a row of `data/gates.js` |
 | `ui/lastShots.js`, `ui/lastWho.js` | the eighth Gate and the Reaper Death Seal: a film when it begins, and another one when it is over. They are put together from parts (`planLast`): who you think of, your face, the place afterward, the morning with the people who have come, the enemy who stays for a while, or somebody who comes out of the dust | one function in `PARTS`, and a place for it in `planLast` |
+| `ui/beastFace.js`, `ui/beastStage.js`, `ui/beastShots.js`, `ui/beastCast.js` | the films with a tailed beast: it breaks free, it is sealed into somebody, somebody notices it for the first time, it is found, it is beaten. Every one of the nine has a head from the front, a country, a way of coming out (`OUT`) and a last picture (`STAND`) of its own | a step is a list of parts in `PLAN`. What one of them looks like is one function in `OUT` or `STAND` with its number |
+| `ui/cloakLook.js`, `ui/cloakShots.js` | somebody puts on the chakra of a beast: the first version with its tails, the second version, and the whole beast. The first is laid over the person as they are, so it fits every hair, hat and coat | colors in `CHAKRA`, what belongs to one beast alone in `OWN` |
+| `ui/filmPage.jsx` | a film over the whole page, with its words. Used for the eighth Gate and for tailed beasts | `side` if somebody stands in the middle of the last picture: then it moves aside, and the words get the free half |
 | `ui/acts.js`, `ui/actsOwn.js`, `ui/actsGates.js` | how a technique happens on the field. In some of them people are in the air, and then their place on the ground is empty (`AWAY`) | one function in `ACTS`, and one line in `ui/actList.js` |
 | `data/nerve.js`, `systems/nerve.js` | how hard somebody takes it when it becomes dangerous, and the face for it | one entry in `NERVE_FACES` |
 | `data/clanGifts.js` | what is always on in a fight for a clan | one entry, then `npm run balance gifts` |
@@ -127,6 +131,8 @@ A new life begins with a film of 66 seconds about the place where it begins. It 
 **The past** is a painted scroll, two pictures wide: on the left what it was like before, and on the right how the village began (`data/villagePasts.js`, `ui/filmPast.js`). Everything in it is ink, so people are only a dark shape with a red one across from them.
 
 **The culture of a village** is what makes the film worth seeing, so three pictures are made for one village only: its daily life, how children grow up, and its festival (`data/villageScenes.js`). They follow from the same customs that the rest of the game uses (`data/customs.js`). A scene is a few lines: a place and an hour, things, people with a pose, a mood and something in their hands, what moves, and where the camera goes. The words that can be used are at the top of `ui/filmScene.js`, and each of them is one small function. Whoever is born into a clan sees that clan instead of the best-known one, and one of their own parents is the one who fights.
+
+**A family that somebody has made** has two pictures of its own in this film, chosen in the step called Opening when the clan is made: `home` takes the place of the festival, and `fight` shows its power. What there is to choose stands in `data/clanFilm.js`: where they are (`PLACES`), at what hour (`HOURS`), what they do (`DOES`, a scene like those of the villages), what their power looks like (`LOOKS`, with the pictures in `ui/clanSigns.js`), and for some of these an animal (`ANIMALS`). Color, emblem, eyes and people come from the design, so nothing in these files belongs to one family. Whatever somebody does not choose follows from what the family can do (`mendFilm`). `ui/clanFilm.js` puts the real people of the life into the scene, and people as they would look while the clan is still being made. In a world or a village that somebody has made, where the film has nothing to say about the place, these pictures are the whole film. Something new: one line in one of these lists, and for a look one function in `ui/clanSigns.js`. `tests/clanfilm.cjs` draws every choice in every village.
 
 **The hunter-nin** have no picture of their own, and nobody says a word about them. They stand on a roof in the night, in the masks of their village, and are gone before one has looked twice (`NIGHTS`). `near` puts one house of the village close to the camera, and `onroof` puts somebody behind the edge of its roof, wherever that is.
 
@@ -156,6 +162,12 @@ They are drawn on everybody, in every pose and in every film. So after every new
 2. `node tests/clothes.cjs` and `node tests/accessories.cjs` look for pieces that nobody can get, that have no picture, or that cover a face.
 3. Between people who are close nobody wears a mask (`seen` in `ui/bondShots.js`), and somebody who is remembered as a child wears nothing that came later (`young`, `backTo`).
 4. A mask has to be a face or an animal at first glance. If it is only a pattern, it is not finished.
+
+5. `node tests/births.cjs` begins a life in every clan, in every era and in every village, and in clans and villages that somebody has made. It asks whether everybody has a whole face and whole clothes, plays films, and puts somebody of every clan into the large scenes. `ALL=1` draws all of them.
+
+**Clothes that belong to one clan** have `need` in `data/looks.js`, and nobody else can see or wear them. The Kaguya are the example: what they look like is in `data/kaguya.js`, and what changes about their clothes when bone comes out of them is in `ui/figureBone.js`.
+
+**If something cannot be drawn,** only its own place stays empty (`safe` in `ui/guard.jsx`), and the rest of the page goes on. A test still has to find it: the error is written to the console.
 
 ### What kind of moment it is
 

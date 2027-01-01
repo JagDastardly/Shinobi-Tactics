@@ -4,11 +4,13 @@ import { P, cl, power, roll, rr } from "../core/helpers.js";
 import { spendTime } from "../core/time.js";
 import { gainYears, loseYears, lostTo } from "../core/years.js";
 import { MOVES } from "../data/jutsu.js";
-import { BEASTS, BEAST_STAGES } from "../data/villages.js";
+import { BEASTS } from "../data/villages.js";
+import { bondArts } from "../data/beastBond.js";
 import { newsItem } from "../data/shinobi.js";
 import { GATE } from "../data/gates.js";
 import { fit } from "../core/know.js";
 import { chron } from "../world/chronicle.js";
+import { setFree } from "../world/hosts.js";
 import { needWork, trails } from "./paths.js";
 import { onYear } from "./registry.js";
 import { queueScene, scenes } from "./scenes.js";
@@ -17,7 +19,7 @@ const st = (c, k) => (c.stats || {})[k] || 0; const chance = (c, k, extra) => Ma
 const forget = (c, names) => { c.jutsu = (c.jutsu || []).filter((n) => !names.includes(n)); }; const back = (c, id, part) => { const t = trails(c); t.leads[id] = { ...(t.leads[id] || {}), y: c.year }; t.w[id] = Math.max(t.w[id] || 0, needWork(id) * part); delete t.gone[id]; t.tries[id] = Math.max(1, t.tries[id] || 0); };
 /* what is taken, and what stays */
 export const LOSE = {
-  beast: (c, L) => { const b = BEASTS.find((x) => x.id === c.beast.id) || {}; forget(c, BEAST_STAGES.flatMap((s) => s.j).concat(b.j || [])); c.once = { ...(c.once || {}), beast: { id: b.id, rel: c.beast.rel, y: c.year } }; c.beast = null; c.beastsSealed = (c.beastsSealed || []).filter((n) => n !== b.name); if (c.world && c.world.hosts) c.world.hosts[b.id] = { name: null, alive: false, loose: true, village: b.v }; if (c.world) c.world.loose = [...new Set((c.world.loose || []).concat([b.id]))]; c.health = Math.max(5, c.health - 40); back(c, "beast", 0.55); P(L, "They needed a whole day and a night to pull " + b.name + " out of you. You survived it, which hardly anybody does. The beast is free again, and it has not forgotten you.", "b"); newsItem(c, "A host has been found alive without the beast. The medics have written to three universities about it.", "THE BEASTS", true); },
+  beast: (c, L) => { const b = BEASTS.find((x) => x.id === c.beast.id) || {}; forget(c, bondArts(b)); c.once = { ...(c.once || {}), beast: { id: b.id, rel: c.beast.rel, y: c.year } }; c.beast = null; c.beastsSealed = (c.beastsSealed || []).filter((n) => n !== b.name); if (c.world) setFree(c, b.id, { how: "away", from: c.name, v: c.rogue ? null : c.village }); c.health = Math.max(5, c.health - 40); back(c, "beast", 0.55); P(L, "They needed a whole day and a night to pull " + b.name + " out of you. You survived it, which hardly anybody does. The beast is free again, and it has not forgotten you.", "b"); newsItem(c, "A host has been found alive without the beast. The medics have written to three universities about it.", "THE BEASTS", true); },
   curse: (c, L) => { c.curse = 0; c.unmarked = 1; forget(c, ["Curse Mark: Second State"]); c.stats.nin = cl(st(c, "nin") - 5); c.health = cl(c.health + 18); c.standing = cl((c.standing || 0) + 5); P(L, "The curse marks have been washed off, one after the other. You no longer have the mark, or what it gave you.", "e"); },
   gates: (c, L) => { const n = c.gates; c.gates = Math.max(3, n - 1); /* and what needs that Gate goes with it */ forget(c, (GATE[n] || {}).arts || []); forget(c, n >= 7 ? ["Gate of Wonder"] : n >= 6 ? ["Gate of View"] : n >= 5 ? ["Gate of Limit"] : ["Gate of Pain"]); back(c, n > 4 ? "gates7" : "gates", 0.8); P(L, "You cannot open the highest Gate anymore. The ones below it still work, and your arm has healed.", "n"); },
   sage: (c, L) => { forget(c, [c.sageType || "Sage Mode"]); c.sage = false; back(c, "sage", 0.7); P(L, "You tried to gather nature chakra, and nothing happened. The animals have ended the contract with you.", "b"); },

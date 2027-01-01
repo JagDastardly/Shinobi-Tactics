@@ -14,7 +14,7 @@ Your lives are saved in that browser and nowhere else, so press **Save everythin
 
 ## New in 24.0: Fresh Ink
 
-The game has a new look, every technique does something of its own, whoever leaves a village is hunted, and the people around you have lives of their own.
+The game has a new look, training is played, every technique does something of its own, whoever leaves a village is hunted, and the people around you have lives of their own.
 
 ### A new look
 
@@ -25,6 +25,15 @@ The game has a new look, every technique does something of its own, whoever leav
 - **It is made for large screens.** The old look is still there, under Options.
 - **Clothes say who somebody is.** Every village has its own vests for Chunin and Jonin. Missing-nin wear clothes that nobody else has, and every country has eight masks that only they wear.
 - **There are things to carry for every skill,** such as a flute, a hammer or a case full of scrolls. The better you are, the more of them you can choose from.
+
+### Training
+
+![Four of the small games: hand seals have to match the animals on a scroll, a Genin runs up a tree with two teammates, somebody is trapped in a genjutsu, and two people stand across from each other with their blades](docs/screens/training-24.jpg)
+
+- **Every training has small games of its own,** and each of them takes less than half a minute. Run up a tree with the right amount of chakra, form hand seals in the order that a scroll shows, strike the real one in a genjutsu, or draw your blade first.
+- **You train with the people you know:** as a child with your class at the Academy, as a Genin with your squad and your sensei, and later with other Jonin.
+- **It happens where you live.** Every village has its own Academy and its own places to train.
+- **If you play well, you learn more.** You can also switch the games off, and then you learn about as much as an average player.
 
 ### Hunter-nin
 
@@ -48,6 +57,22 @@ The game has a new look, every technique does something of its own, whoever leav
 
 ![Four people open one of the Eight Gates: the third and the sixth with a green light around them, the seventh with a blue one, and the eighth with a red one](docs/screens/gates-24.jpg)
 
+### Tailed beasts
+
+![Four scenes: the Nine-Tails stands over a village at night, a child in front of a lamp has the shadow of the Two-Tails, somebody wears a cloak of red chakra with three tails, and somebody stands on the head of the Four-Tails](docs/screens/beasts-24.jpg)
+
+- **They outlive whoever carries them.** When a host dies at home, the beast is mostly sealed into somebody else. On a mission it mostly breaks free.
+- **A free one has to be found.** Then you can fight it, talk to it, or lead it away from people. Nobody can kill it for good.
+- **You decide who carries yours after you,** and your child learns what became of it.
+- **What you can do together follows from how well you get along:** two cloaks of its chakra, and later the whole beast.
+
+### Clans
+
+![Above, five Kaguya with white hair in the clothes of their clan. One carries a sword of bone, and bone comes out of the arms, the back and the shoulders of the others. Below, two pictures of a clan that somebody has made: the family in front of its memorial stone, and a great hawk of black chakra](docs/screens/clans-24.jpg)
+
+- **The Kaguya look like themselves.** All of them have white hair, and their clothes belong to this clan alone. Bone can come out of whoever was born with the release, and everybody else carries a sword made of it.
+- **A clan that you have made has an opening of its own.** You choose where the family is, what they are doing there, and what their power looks like. The people in it are your real parents and grandparents.
+
 ### The people around you
 
 ![Four scenes with the people of a life: an evening on which somebody remembers something, missing-nin at a fire, a wedding in your street, and a bad harvest at the court of a daimyo](docs/screens/people-24.jpg)
@@ -61,7 +86,7 @@ The game has a new look, every technique does something of its own, whoever leav
 
 ![Four scenes: a memory of a day with a teacher, a Sharingan that opens behind an enemy, the Great Fireball, and a shark made of water](docs/screens/scenes-24.jpg)
 
-- **About 190 animated cutscenes.** Every clan and every rare power has scenes of its own, and people's faces show what they feel.
+- **More than 250 animated cutscenes.** Every clan, every rare power and every tailed beast has scenes of its own, and people's faces show what they feel.
 - **A film about your village** begins a new game: the country, how the village began, a day in it, and the night you are born. You can skip it.
 - **Music in the largest moments,** written for this game and played with recorded instruments.
 

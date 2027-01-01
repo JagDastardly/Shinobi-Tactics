@@ -231,6 +231,10 @@ wed:own|me glad,p glad,a content,b content,sensei content
 wed:away|me content,p glad,w glad,man content,oldw content
 anbu:ask|me surprised,mask guarded
 beast:down|me tired
+beast:wish|me thinking,monk guarded,old2 worried
+beast:next|me worried,monk tired,chief worried
+beast:grown|me ashamed,n guarded
+beast:host|me resolved,n tired
 child:bird|me tender
 child:reach|mom worried,me glad
 child:word|mom glad,dad glad,me thinking
@@ -611,6 +615,10 @@ home|land market|day||me 350,woman 650 <|
 teach:offer|land train|day||me 350,m 650 <|
 teach:ask|land village|evening||me 370,n 630 <|
 beast|land wild|evening|tailed 690 408 250 0 {id}|me 230|
+beast:wish|hall|evening||me 250,monk 560 <,old2 720 <|candle 650 396 46
+beast:next|office|night||me 250,monk 560 < board,chief 720 <|
+beast:grown|office|day||me 250,n 650 <|
+beast:host|land wild|evening||me 290,n 620 < kneel|
 seal:after|hall|day||me 380|chest 640 404 90
 seal:told|home|evening||me 370,n 630 <|table 500 404 70
 seal:host|home|night||me 350,n 620 < kneel knees|candle 760 372 36

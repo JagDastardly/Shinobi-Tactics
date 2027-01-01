@@ -3,6 +3,9 @@
 import { makersModal } from "../modals/makers.jsx";
 import React from "react";
 import { fitBlood, freshLook } from "../core/home.js";
+import { boneless } from "../systems/openings.js";
+import { withSword } from "../data/kaguya.js";
+import { GEAR } from "../data/accessories.js";
 import { Studio } from "./creator.jsx";
 import { HintLayer } from "../ui/hints.jsx";
 import { NewStyles } from "../ui/styles.jsx";
@@ -18,6 +21,7 @@ import { DARK, STEPS, eraOfDraft, startOf, villageOfDraft } from "./create/parts
 import { StartAs } from "./create/start.jsx";
 import { Era } from "./create/era.jsx";
 import { Home } from "./create/home.jsx";
+import { SafePage } from "../ui/guard.jsx";
 import { Clan } from "./create/clan.jsx";
 import { Ready } from "./create/ready.jsx";
 
@@ -30,7 +34,7 @@ export function introScreen(game) {
   const set = (p, keep) => { setDraft((d) => ({ ...d, ...p })); if (!keep) setPreview(null); };
   /* the face belongs to a clan, a village and a gender. If one of them has changed since, a new one is drawn, or the one that somebody has worked on is fitted to the family */
   const whose = [draft.clan, draft.village, draft.gender].join(), who = { vid: draft.village, clan: draft.clan, gender: draft.gender, name: draft.name.trim() };
-  const faced = () => (draft.look && draft.lookOf === whose ? {} : { lookOf: whose, look: draft.look && draft.touched ? fitBlood(draft.look, who) : freshLook(draft.name.trim() || "face" + Math.random(), who) });
+  const faced = () => (draft.look && draft.lookOf === whose ? {} : { lookOf: whose, look: ((l) => (boneless(draft) ? withSword(l, "kg-sword", (id) => !!(GEAR[id] || {}).arm) : l))(draft.look && draft.touched ? fitBlood(draft.look, who) : freshLook(draft.name.trim() || "face" + Math.random(), who)) });
   const goFace = () => { const n = faced(); if (n.look) setDraft({ ...draft, ...n }); setSetupStep(5); };
   const goTo = (i) => { window.scrollTo(0, 0); if (i > 5 && draft.look && draft.lookOf !== whose) setDraft({ ...draft, ...faced() }); return i === 5 ? goFace() : i > 4 && !okay && !canon ? setSetupStep(4) : setSetupStep(i); };
   const next = () => goTo(ORDER[ORDER.indexOf(step) + 1] || LAST), stuck = step === 4 && !okay, [, ask, why] = STEPS[step];
@@ -39,14 +43,14 @@ export function introScreen(game) {
   const rail = <nav className="cr-rail" aria-label="Steps">{STEPS.map(([lb], i) => ORDER.includes(i) && <button key={lb} type="button" onClick={() => goTo(i)} data-step={i} aria-current={i === step ? "step" : undefined} aria-label={lb} style={{ color: i === step ? ON_DARK : DIM_DARK }}>
             <i style={{ background: i === step ? dSkin.key : i < step ? dSkin.key + "33" : "var(--pr-line, rgba(255,255,255,.06))", color: i === step ? "var(--pr-inkey, #06070c)" : i < step ? dSkin.key : DIM_DARK, borderColor: i <= step ? dSkin.key + "88" : "var(--pr-line, rgba(255,255,255,.14))" }}>{i < step ? "✓" : ORDER.indexOf(i) + 1}</i><span>{lb}</span></button>)}</nav>;
   const head = <header className="cr-ask-top" key={step}><h1 style={{ fontFamily: SERIF, color: ON_DARK }}>{ask}</h1><p style={{ color: SOFT_DARK }}>{why}</p></header>;
-  const steps = <>
+  const steps = <SafePage at={[step, draft.clan, draft.village, draft.era].join()} say="Go back one step, or choose something else there.">
           {step === 0 && <StartAs draft={draft} set={set} accent={dSkin.key} />}
           {step === 1 && <Era draft={draft} set={set} accent={dSkin.key} city={game.city} setCityLook={game.setCityLook} />}
           {step === 2 && <Home draft={draft} set={set} accent={dSkin.key} />}
           {step === 3 && <Clan front={game.next} draft={draft} set={set} accent={dSkin.key} options={clanOptions} open={(k) => game.setModal("makers:born" + (k ? ":" + k : ""))} />}
           {step === 4 && <div className="in-rise"><Gifts draft={draft} setDraft={setDraft} accent={dSkin.key} canon={canon} /></div>}
-          {step === 5 && draft.look && <div className="in-rise" style={{ color: T.text, ...glass(dSkin.key), padding: 14 }}><Studio art={3} vid={draft.village} look={draft.look} onChange={(look) => setDraft((d) => ({ ...d, look, touched: true }))} accent={dSkin.key} clan={draft.clan} firstEye={draft.otsuEye || "byakugan"} gender={draft.gender} still={motion === "reduced"} /></div>}
-          {step === LAST && <Ready draft={draft} set={set} accent={dSkin.key} goTo={goTo} game={game} okay={okay} />}</>;
+          {step === 5 && draft.look && <div className="in-rise" style={{ color: T.text, ...glass(dSkin.key), padding: 14 }}><Studio art={3} vid={draft.village} look={draft.look} onChange={(look) => setDraft((d) => ({ ...d, look, touched: true }))} accent={dSkin.key} clan={draft.clan} boneless={boneless(draft)} firstEye={draft.otsuEye || "byakugan"} gender={draft.gender} still={motion === "reduced"} /></div>}
+          {step === LAST && <Ready draft={draft} set={set} accent={dSkin.key} goTo={goTo} game={game} okay={okay} />}</SafePage>;
   const bar = <>
           {step > 0 && <button data-do="back" onClick={() => goTo(ORDER[ORDER.indexOf(step) - 1] || 0)} style={{ color: SOFT_DARK }}>Back</button>}
           <span className="cr-sofar" style={{ color: DIM_DARK }}>{soFar}</span>

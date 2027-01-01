@@ -12,6 +12,7 @@
 import { BY_SKILL, FREE, GEAR, NO_GEAR, REGIONAL, ROUGH, SAND_JARS, SLOT, isJar, mayUse } from "../data/accessories.js";
 import { gradeIdx } from "./grades.js";
 import { CLANS } from "../data/villages.js";
+import { RELEASE, swordOf } from "../data/kaguya.js";
 
 export const hash = (s) => { let h = 7; for (let i = 0; i < String(s).length; i++) h = (h * 31 + String(s).charCodeAt(i)) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489917) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
 const chance = (s) => (hash(s) % 1000) / 1000, KEYS = Object.keys(BY_SKILL);
@@ -37,9 +38,10 @@ const MANY = [0, 0, 1, 2, 3, 3, 3], LARGE = 46;
 const LONG = ["cloak", "high", "ragged", "trench", "toggle", "quilt", "kage", "r-tails", "r-mantle", "r-mourner", "r-adept", "r-gild", "r-vesper", "r-cowl"];
 export function gearFor(who, l) {
   const sk = skillsOf(who), out = {}, n = MANY[Math.min(6, who.rank || 0)] + (who.rogue && (who.lvl || 0) >= 45 ? 1 : 0), had = l ? [l.carry, l.side].filter((x) => x && x !== "none") : []; if (sandy(who)) out.carry = jarOf(who); if (!n) return out;
+  /* a Kaguya needs no other blade than bone: their own, or a sword that was carved from it */ const bone = who.clan === "Kaguya" && who.kg !== undefined; if (bone && who.kg !== RELEASE) { const s = GEAR[swordOf(who.name)]; if (!out[SLOT[s.at]]) out[SLOT[s.at]] = s.id; }
   const big = hash("large:" + who.name) % 100 < LARGE, best = {};
   ALL.forEach((x) => {
-    const g = gradeIdx(sk[x.s] || 0); if (x.g > g || !fromThere(x, who) || (x.y && who.year && who.year < x.y) || (x.at === "back" && (out.carry || (!big && !had.includes(x.id)))) || (who.light && ["back", "leg"].includes(x.at)) || (x.at === "leg" && l && (LONG.includes(l.coat) || l.waist === "r-knives" || l.top === "robe" || l.legs === "long"))) return; const s = SLOT[x.at], v = (sk[x.s] || 0) / 100;
+    const g = gradeIdx(sk[x.s] || 0); if (x.g > g || (bone && x.arm) || (out[SLOT[x.at]] && x.at !== "back") || !fromThere(x, who) || (x.y && who.year && who.year < x.y) || (x.at === "back" && (out.carry || (!big && !had.includes(x.id)))) || (who.light && ["back", "leg"].includes(x.at)) || (x.at === "leg" && l && (LONG.includes(l.coat) || l.waist === "r-knives" || l.top === "robe" || l.legs === "long"))) return; const s = SLOT[x.at], v = (sk[x.s] || 0) / 100;
     const w = Math.pow(v, 1.5) * (1 + x.g * 0.2) * taste(x, who) * (had.includes(x.id) ? 2.4 : 1) * (x.of ? x.usual || 3 : 1) * (0.3 + chance(x.id + ":" + who.name) * 1.4); if (!best[s] || w > best[s][1]) best[s] = [x.id, w];
   });
   /* the thing that fits best is always there. The next ones are there less and less often */

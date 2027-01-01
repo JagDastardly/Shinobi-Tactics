@@ -9,7 +9,8 @@ import { drawn, lines, plainLines } from "../data/forms.js";
 import { M_BY, F_BY } from "../data/cultureNames.js";
 import { CULTURE, VALUES } from "../data/customs.js";
 import { caresOf } from "./ethos.js";
-import { isWoman, lookFor, setCulture, setStyle } from "../data/looks.js";
+import { isWoman, lookFor, setCulture, setStyle, unclanned } from "../data/looks.js";
+import { WHITES } from "../data/kaguya.js";
 
 let vid = null, elder = {}, art = 1, year = 0;
 /* c.art: 2 for the faces of Update 22. A life from before has none, and everybody in it keeps the face they had. A player can change it for the whole life (setArt) */
@@ -35,7 +36,9 @@ setStyle((l, o, was) => ((was === undefined ? art : was) >= 2 && !l.fin ? drawn(
 /* somebody new for the creation screen and the button for a random look */
 export const freshLook = (seed, o) => drawn(cultureLook(seed, { vid: DRESS[o.vid] ? o.vid : "konoha", clan: o.clan, gender: o.gender, rank: o.rank, art: ART }), { gender: o.gender, name: seed, age: o.age || 25, land: o.vid, art: ART });
 /* a face that was made for another family: the blood of an animal goes, or comes, and everything else that somebody has chosen stays */
-export function fitBlood(look, o) { const like = freshLook(o.name || "you", o), l = look.beast || look.folk || look.toad ? asHuman(look) : look; return like.beast ? wearMore(l, { art: o.art || ART, beast: like.beast }, l.skin, o.name || "you") : l; }
+export function fitBlood(look, o) { const like = freshLook(o.name || "you", o), l = unclanned(look.beast || look.folk || look.toad ? asHuman(look) : look, o.clan, like); return hairOf(like.beast ? wearMore(l, { art: o.art || ART, beast: like.beast }, l.skin, o.name || "you") : l, o.clan === "Kaguya", like); }
+/* white hair comes with the Kaguya, and goes when somebody is made for another clan after all */
+const hairOf = (l, white, like) => { const was = !!(l.grows && l.grows.g >= 120), is = WHITES.includes(l.hairC); return white ? (is && was ? l : { ...l, ...(is ? {} : { hairC: like.hairC, hairM: "none" }), born: like.born, grows: { ...(l.grows || like.grows), g: 120 } }) : was ? { ...l, ...(is ? { hairC: like.hairC } : {}), born: like.born, grows: { ...l.grows, g: (like.grows || {}).g || 47 } } : l; };
 /* the style of a whole life. Only the lines of a face that is written down change, never the face */
 export function setArt(c, n) {
   const f = n >= 2 ? lines : (l) => plainLines(l), on = (p, g) => { if (p && p.look) p.look = f(p.look, g || p.gender || p.g || (isWoman(p.name) ? "f" : "m")); }; if (!c.look) c.look = lookFor({ ...c, art: 1 }); c.look = f(c.look, c.gender); c.art = n;

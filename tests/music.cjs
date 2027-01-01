@@ -20,6 +20,7 @@ const T = (n, ok, x) => { if (ok) pass += 1; else fail += 1; console.log(n + ': 
   for (const move of Object.keys(g.MOVES)) look({ cut: 'move', move, sign: 'Hatake', kind: 'cool', feel: 'calm', seed: 1, who });
   for (const why of ['loss', 'near', 'guard', 'kill', 'edge', 'mastery']) for (const feel of FEEL) for (const tie of [undefined, 'kin']) for (let i = 0; i < 24; i++) look({ cut: 'eye', e: { k: 'sharingan', n: 1 }, who, why, feel, tie, sig: 'x' + i, seed: i });
   for (const [why, how] of [['loss', 'front'], ['feared', 'lives'], ['feared', 'spared']]) for (const feel of FEEL) for (let i = 0; i < 24; i++) look({ cut: 'eye', e: { k: 'sharingan', n: 1 }, who, why, how, feel, tie: 'friend', sig: 'x' + i, seed: i });
+  for (const id of [1, 2, 3, 4, 5, 6, 7, 8, 9]) { for (const step of ['free', 'sealed', 'wakes', 'found', 'down']) for (const home of [0, 1]) look({ cut: 'beast', step, id, home, who }); for (const form of ['v1', 'v2', 'tbm']) for (const n of [1, 3]) look({ cut: 'cloak', form, id, n, who }); }
   T('MU5 every kind of moment has music, and every clip is used', n > 2000 && !bad.length && used.size === 32, { n, bad: bad.slice(0, 5), used: used.size });
   const C = (o) => g.scoreOf({ cut: 'split', who, ...o })[0]; T('MU6 a chase has an end, and it is another one if it is somebody dear', C({ dear: 1 }).k === 'dear' && C({}).k === 'chase' && !C({}).loop && C({}).till < long.chase && !C({ dear: 1 }).loop);
   /* the eyes that open (ui/awaken.js) */

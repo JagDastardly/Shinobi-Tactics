@@ -10,6 +10,10 @@
    A new clan needs one entry here, one in ui/signs.js for its pictures, and nothing else */
 const PHYS = ["tai", "ken", "wep"], fist = (m) => PHYS.includes(m.kind), roll = (n) => Math.random() * 100 < n;
 const once = (f, key) => { if (f.gm[key]) return false; f.gm[key] = 1; return true; };
+/* what somebody has in its place who was born into a clan without its release */
+export const WITHOUT = {
+  Kaguya: { n: "Sword Dance", d: "Every time in a row that you hit somebody with your fists or a weapon, the next hit of that kind does more damage, up to three times.", out: (b, f, d, m, k) => (fist(m) ? 1 + 0.05 * k * Math.min(3, f.gm.dance || 0) : 1), landed: (b, f, d, m) => { f.gm.dance = fist(m) ? (f.gm.dance || 0) + 1 : 0; return ""; } },
+};
 export const CLAN_GIFTS = {
   /* Konohagakure */
   Uchiha: { n: "Eyes That Learn", d: "Once you have been hit by a technique in a fight, it does much less to you for the rest of that fight.", into: (b, a, f, m, k) => { const s = f.gm.seen || (f.gm.seen = {}), was = s[m.name]; s[m.name] = 1; return was ? 1 - 0.18 * k : 1; } },

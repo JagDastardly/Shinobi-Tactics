@@ -17,6 +17,7 @@ import { TEMPERS, TRAITS } from "../data/gifts.js";
 import { CLOTHES, EXTRA_DYES, PARTS, hidden, jawMasked, mixHex, roadMasked } from "../data/looks.js";
 import { GEAR, NO_GEAR, isJar } from "../data/accessories.js";
 import { geared } from "./accessories.js";
+import { RELEASE, bonesOf, keepsOwn } from "../data/kaguya.js";
 
 const hash = (s) => { let h = 7; for (let i = 0; i < String(s).length; i++) h = (h * 31 + String(s).charCodeAt(i)) >>> 0; return h; };
 /* a throw for a name that does not depend on another throw for the same name */
@@ -77,10 +78,18 @@ export const wayOf = (l) => Object.keys(STYLES).find((k) => (STYLES[k].on.coat ?
 const HABIT = { konoha: 80, suna: 76, kiri: 84, kumo: 88, iwa: 84, ame: 82, taki: 66, kusa: 68, oto: 60, uzu: 74, yuki: 82, yu: 42 };
 const wears = (who) => hash("vest:" + who.name) % 100 < (HABIT[who.like] || HABIT[who.vid] || 76);
 /* the clothes first, and then what they carry over them (core/accessories.js) */
-export const suit = (l, who) => { const x = dressed(l, who); return x && who ? geared(x, who) : x; };
+export const suit = (l, who) => { const x = boned(dressed(l, who), who); return x && who ? geared(x, who) : x; };
+/* Bone that grows out of a Kaguya. You have chosen for yourself what you show, as long as you have the release. For everybody else their name decides */
+function boned(l, who) {
+  if (!l || !who || (l.body && l.body !== "ninja") || l.shape) return l; if (who.mine) return l.bone && l.bone !== "none" && who.kg !== RELEASE ? { ...l, bone: "none" } : l;
+  /* kg is not known in lives from before c.art 6, where nobody gets a new look (core/wearer.js) */ if (who.clan !== "Kaguya" || who.kg === undefined) return l; const b = bonesOf({ ...who, kid: who.plain && l.kid }); return { ...l, horn: l.horn && l.horn !== "none" ? l.horn : b.horn || "none", bone: b.bone || "none" };
+}
+/* the robes of a clan, which many of its people would rather wear than the vest of a village */
+const robed = (l, who) => who.clan === "Kaguya" && /^kg-/.test(l.top || "") && keepsOwn(who.name || "", !!who.rogue);
 function dressed(l, who) {
   if (!l || !who || (l.body && l.body !== "ninja") || l.shape) return l; const has = l.over === "vest" || l.top === "vest", x = vestFor(who);
   if (who.mine) { const q = who.rogue ? under(l) : tame(l), w = who.rogue ? wayOf(q) : null; if (!has) return w ? { ...q, feel: stare(q, w, 1) } : q; return x ? vested(q, { ...x, r: Math.min(x.r, q.vestR || x.r) }, q.over === "vest" && q.top !== "vest" && q.vestOpen !== 0) : plainOf(q); }
+  if (robed(l, who)) { const own = plainOf({ ...l, vest: undefined }); return who.rogue ? { ...own, feel: stare(l, styleFor(who.temper || "patient")) } : own; }
   if (who.rogue) { const w = who.temper ? who : { ...who, temper: TEMPERS[hash("way:" + who.name) % TEMPERS.length] }; return { ...wearing(plainOf(l), outlaw(w)), band: l.band, feel: stare(l, styleFor(w.temper)) }; }
   if (l.vest && x) return vested({ ...l, vest: undefined, over: "vest" }, x, hash("open:" + who.name) % 5 === 0); if (x && (has || wears(who))) return vested({ ...l, coat: "none" }, x, hash("open:" + who.name) % (has && l.over === "vest" ? 3 : 5) === 0); return has || l.vest ? plainOf({ ...l, vest: undefined }) : l;
 }

@@ -1,17 +1,19 @@
 /* The gift of a clan in a fight (data/clanGifts.js). f.gift: { id, k }, f.gm: what has happened to it in this fight */
-import { CLAN_GIFTS } from "../data/clanGifts.js";
+import { CLAN_GIFTS, WITHOUT } from "../data/clanGifts.js";
+import { RELEASE } from "../data/kaguya.js";
 import { clanFor } from "../data/clanOfBlood.js";
 const say = (b, t, k) => b.log.push({ t, k: k || "n" });
 
 const step = (rank, n) => (rank < 1 ? 0.5 : rank < 2 ? 0.75 : n >= 70 ? 1.25 : 1);
 /* yours. Somebody whose family has been founded in the game has the gift that fits their blood */
-export function giftOf(c) { const id = clanFor(c); if (!CLAN_GIFTS[id]) return null; const s = c.stats || {}, best = Math.max(s.nin || 0, s.tai || 0, s.gen || 0); return { id, k: step(c.rogue ? Math.max(2, c.rank || 0) : c.rank || 0, best), g: CLAN_GIFTS[id] }; }
+const gifts = (id) => CLAN_GIFTS[id] || WITHOUT[String(id).replace(" without", "")];
+export function giftOf(c) { const clan = clanFor(c), id = clan === "Kaguya" && c.clan === clan && c.kg !== RELEASE ? clan + " without" : clan; if (!gifts(id)) return null; const s = c.stats || {}, best = Math.max(s.nin || 0, s.tai || 0, s.gen || 0); return { id, k: step(c.rogue ? Math.max(2, c.rank || 0) : c.rank || 0, best), g: gifts(id) }; }
 export const giftFx = (c, stat) => { const q = giftOf(c); return q && (q.g.fx || {})[stat] ? Math.round(q.g.fx[stat] * q.k) : 0; };
 export const giftGp = (c) => { const q = giftOf(c); return (q && q.g.gp) || {}; };
 /* most opponents from a clan have a trait that does the same (combat/foes.js, CLAN). These have none, so they get the gift itself */
 const BARE = ["Kurogane", "Akabane", "Doroki"];
 export function foeGift(name, lvl, clan) { const id = clan || String(name || "").split(" ").pop(); return lvl >= 30 && BARE.includes(id) && CLAN_GIFTS[id] ? { id, k: lvl >= 75 ? 1.1 : lvl >= 50 ? 0.9 : 0.65 } : null; }
-const G = (f) => (f && f.gift && CLAN_GIFTS[f.gift.id]) || null, K = (f) => f.gift.k, M = (f) => { if (!f.gm) f.gm = {}; return f; };
+const G = (f) => (f && f.gift && gifts(f.gift.id)) || null, K = (f) => f.gift.k, M = (f) => { if (!f.gm) f.gm = {}; return f; };
 /* forecasts ask as well, so asking changes nothing. giftSeen is called once, when it really happens */
 const ghost = (f) => ({ ...f, gm: { ...(f.gm || {}), seen: { ...((f.gm || {}).seen || {}) } } });
 export const giftOut = (b, a, d, m) => { const g = G(a); return g && g.out ? g.out(b, ghost(a), d, m, K(a)) : 1; };

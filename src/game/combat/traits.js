@@ -6,6 +6,7 @@ import { PHASE_LINE } from "../data/fighters.js";
 import { bossTurn, ownWake } from "./boss.js";
 import { skillTurn } from "./foeSkills.js";
 import { duelWave, gateCut, gatesOfFoe, openGates } from "./gates.js";
+import { letOut } from "./cloak.js";
 
 const say = (b, t, k) => b.log.push({ t, k: k || "n" });
 const T = (e, k) => e.traits && e.traits.includes(k);
@@ -62,7 +63,7 @@ export function phase(b) {
   const { e } = b;
   if (!b.grid) ownWake(b, b.p); if (e.hp <= 0) return; const staged = bossTurn(b);
   if (T(e, "gates") && !e.gated && e.hp < e.max * 0.5) { e.gated = true; e.phase = 2; e.fx.stun = 0; e.steady = 4; const n = gatesOfFoe(e), r = openGates(b, e, n); if (!r) return; say(b, "They are much stronger now, and it wears them down. When their body cannot hold the Gates any longer, they are weak.", "n"); gateCut(b, e, n); if (b.grid) b.pushed = r.wave; else duelWave(b, e, r.wave); return; }
-  if (T(e, "beast") && !e.beastOut && e.hp < e.max * 0.5) { e.beastOut = true; e.phase = 2; ["atk", "nin", "gen"].forEach((k) => { e[k] = Math.round(e[k] * 1.18); }); e.hp = Math.min(e.max, e.hp + Math.round(e.max * 0.1)); e.poise = 0; say(b, "The tailed beast in " + e.name + " takes over, and hits much harder.", "b"); return; }
+  if (T(e, "beast") && !e.beastOut && e.hp < e.max * 0.5) { e.beastOut = true; e.phase = 2; ["atk", "nin", "gen"].forEach((k) => { e[k] = Math.round(e[k] * 1.18); }); e.hp = Math.min(e.max, e.hp + Math.round(e.max * 0.1)); e.poise = 0; letOut(b, e); say(b, "The tailed beast in " + e.name + " takes over. They hit much harder now.", "b"); return; }
   if (staged) return;
   const need = e.phase === 1 && e.lvl >= 66 ? 0.5 : e.phase === 2 && e.lvl >= 95 && e.named ? 0.22 : 0;
   if (!need || e.hp > e.max * need) return;

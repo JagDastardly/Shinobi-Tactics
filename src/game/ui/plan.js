@@ -13,6 +13,7 @@ import { fresh, glass } from "./newTown.js";
 import { block, skyline } from "./city.js";
 import { YARDS } from "./yards.js";
 import { paintMark } from "./clanMarks.jsx";
+import { paintCrest } from "./crestPaint.js";
 import { drawLook, heightOf } from "./figures.js";
 import { dk, limb, lt, mix, oval, rnd, scissors, smooth } from "./paper.js";
 
@@ -106,7 +107,7 @@ export function closeUp(g, w, h, k, o) {
   backdrop(g, w, h, o); const C = scissors(g, Math.max(w, h), { edge: 0.6 }), A = AIR[o.air] || AIR.konoha, P = tones(o), G = GROUND[o.ground] || GROUND.forest, W = w - o.pad, y = h * 0.8, q = Math.min(W / Math.min(1.7, (SLOTS[k] || [0, 0, 1.2])[2] + 0.1), h * 0.42), x = o.pad + W * 0.46, road = old(o) ? "#c9a97c" : now(o) ? "#aeabae" : "#e2cda0";
   C.cut(smooth([[-10, h * 0.46, 1], [o.pad + W * 0.4, h * 0.48], [w + 10, h * 0.455, 1], [w + 10, h + 10, 1], [-10, h + 10, 1]]), A[4]); for (let i = 0; i < 7; i++) { const a = o.pad + (W * (i + 0.2)) / 6; (i * 3 + seedOf(k)) % 4 === 0 ? G.plant(C, a, h * 0.52, q * 0.4, A, i, o.stage) : house(C, a, h * 0.53, q * 0.34, { ...P, wall: mix(P.wall, A[4], 0.25), tile: mix(P.tile, A[4], 0.28) }, i, now(o) ? { ...o, grown: 0 } : o); }
   C.cut(smooth([[-10, y - q * 0.12, 1], [x, y - q * 0.17], [w + 10, y - q * 0.12, 1], [w + 10, h + 10, 1], [-10, h + 10, 1]]), mix(A[4], A[5], 0.3)); C.cut(smooth([[-10, y + q * 0.02, 1], [x, y - q * 0.03], [w + 10, y + q * 0.02, 1], [w + 10, h + 10, 1], [-10, h + 10, 1]]), mix(road, A[4], 0.14), soft);
-  if (DRAW[k]) DRAW[k](C, x, y, q, P, o, seedOf(k)); if (k === "clan" && o.is.clan) paintMark(g, o.is.clan, x, y - q * 0.52, q * 0.2); if (k === "realm") (o.is.names || []).forEach((n, i) => paintMark(g, n, x + (i - 1) * q * 0.44, y - q * 0.28, q * 0.17)); fall(C, w, h, o.weather, 3);
+  if (DRAW[k]) DRAW[k](C, x, y, q, P, o, seedOf(k)); if (k === "clan" && o.is.crest) paintCrest(g, o.is.crest.id, o.is.crest.col, x, y - q * 0.52, q * 0.2, { bare: 1 }); else if (k === "clan" && o.is.clan) paintMark(g, o.is.clan, x, y - q * 0.52, q * 0.2); if (k === "realm") (o.is.names || []).forEach((n, i) => paintMark(g, n, x + (i - 1) * q * 0.44, y - q * 0.28, q * 0.17)); fall(C, w, h, o.weather, 3);
 }
 /* the home of a clan, large. o.is.clan says whose it is, and o the country and the age it stands in. It returns where the sign on the gate belongs */
 export function compound(g, w, h, o0) {

@@ -1,6 +1,6 @@
 /* actions/powers */
 import { ask } from "../systems/registry.js";
-import { BEASTS, BEAST_STAGES, GREAT_VILLAGES, VILLAGES, tailed } from "../data/villages.js";
+import { BEASTS, GREAT_VILLAGES, VILLAGES, tailed } from "../data/villages.js";
 import { NC } from "../data/jutsu.js";
 import { NAMED, freshName, newsItem } from "../data/shinobi.js";
 import { isGone, lvlOf } from "../world/calendar.js";
@@ -14,6 +14,8 @@ import { isPlayerNamed } from "../world/court.js";
 import { madaraScene } from "../ui/scenes.jsx";
 import { door, tried, worn } from "../core/growth.js";
 import { there } from "../world/incidents.js";
+import { hostAge, sealInto } from "../world/hosts.js";
+import { hostFoe, hostRule } from "../systems/beastHunt.js";
 
 /* entering a form is its own action: it costs up front, then costs every turn */
 /* ---------- the celestial clan ---------- */
@@ -154,8 +156,7 @@ export function ritual(game, id) {
       if (!loose.length) { P(L2, "No tailed beast is free, so there is nothing to seal.", "n"); return; }
       const bid = loose[0];
       const bd = BEASTS.find((x) => x.id === bid);
-      c2.world.loose = loose.filter((x) => x !== bid);
-      if (c2.world.hosts[bid]) c2.world.hosts[bid] = { name: freshName(c2, null), village: c2.village, alive: true, loose: false, everTaken: true };
+      sealInto(c2, bid, { name: freshName(c2, null), age: rr(17, 24) }, c2.village);
       c2.standing = cl(c2.standing + 20);
       c2.health = cl(c2.health - rr(20, 40));
       addTitle(c2, "Sealed the " + tailed(bd && bd.tails) + "");
@@ -167,37 +168,21 @@ export function ritual(game, id) {
   setModal(null);
 }
 
-export function enterSeal(game) {
-  const { enterSeal, commit, spend, die, setModal } = game;
-  commit((c, L) => {
-    if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; } const b = c.beast; const bd = BEASTS.find((x) => x.id === b.id);
-    if (roll(cl(25 + c.stats.con * 0.5 + c.stats.int * 0.3 + b.rel * 0.4 - b.stage * 6, 5, 90))) {
-      b.rel = cl(b.rel + rr(10, 25));
-      if (b.stage < 5 && b.rel > b.stage * 18 + 15) {
-        b.stage += 1; const st = BEAST_STAGES[b.stage];
-        P(L, st.n + ": " + st.d, "e"); st.j.forEach((j) => learn(c, L, j));
-        if (b.stage >= 3) { bd.j.forEach((j) => learn(c, L, j)); if (!c.natures.includes(bd.nat) && NC[bd.nat]) { c.natures.push(bd.nat); P(L, "You can use " + bd.nat + " now, because of " + b.name + ".", "e"); } }
-        c.stats.cha = cl(c.stats.cha + rr(6, 12));
-        if (b.stage === 5) { addTitle(c, "Perfect Jinchuriki"); P(L, "You and the tailed beast trust each other completely, and fight as one.", "e"); }
-      } else P(L, "You sat down in front of the cage and talked, and " + b.name + " listened. Bond " + b.rel + ".", "g");
-    } else { const d = rr(10, 25); c.health = cl(c.health - d); c.standing = cl(c.standing - rr(3, 10)); b.rel = cl(b.rel - rr(3, 8)); P(L, b.name + " took control of you, and you woke up in a crater. −" + d + " health.", "b"); if (c.health <= 0) die(c, L, "was consumed by the beast inside"); }
-  });
-  setModal(null);
-}
-
+/* a fight against somebody who carries a beast (systems/beastHunt.js). What happens to them afterward is a decision of its own */
+export function fightHost(game, id) { const { c, startBattle, setModal } = game, b = BEASTS.find((x) => x.id === id), R = b && hostRule(c, b); if (!R || !R.ok) return; const F = hostFoe(c, b), w = beastWhere(c, b); setModal(null); startBattle(F.key, { type: "hosthunt", beast: id, vid: w.vid, ...(R.war ? { war: 1 } : {}) }, 0, w.host + " has been expecting somebody like you for years. You can feel the beast before you can see anybody.", F.forced); }
+/* why the Akatsuki does not go after one right now, or null. It waits until a child has grown up: a seal that is too young breaks */
+export function akWaits(c, b) { const w = beastWhere(c, b), a = hostAge(c, b.id); return w.k === "statue" ? "It is in the statue already." : w.k === "yours" ? "It is inside you. The others have noticed it." : ["near", "jar", "bound"].includes(w.k) ? "You have it yourself." : w.k === "gone" ? "It went with its host. Nobody can catch it before it takes shape again." : w.k === "unknown" || w.k === "wait" ? "Nobody knows where it is." : w.k === "host" && a !== null && a < 16 ? w.host + " is only " + (a < 1 ? "a baby" : a + (a === 1 ? " year old" : " years old")) + ". The Akatsuki waits until the seal has grown." : null; }
 /* the Akatsuki's hunt: you pick the beast, and the file tells you where it is and who is carrying it */
 export function akHunt(game, id) {
   const { akHunt, c, startBattle, setModal } = game;
   const b = BEASTS.find((x) => x.id === id);
   if (!b) return;
-  const w = beastWhere(c, b);
-  if (w.k === "statue" || w.k === "yours") return;
-  const vn = vNameOf(w.vid || b.v);
-  startBattle("jin", { type: "akhunt", beast: id, vid: w.vid || b.v }, 0,
-    w.k === "host"
-      ? "The " + tailed(b.tails) + " is in " + vn + ", sealed inside " + w.host + ". Your partner takes the left. The town below does not know yet."
-      : "The " + tailed(b.tails) + " has no host. " + b.name + " is loose near " + vn + ", and it saw you first.",
-    w.k === "host" ? { name: w.host, title: tailed(b.tails) + " jinchuriki of " + vn } : { name: b.name, title: tailed(b.tails) + ", loose near " + vn });
+  const w = beastWhere(c, b), F = w.k === "host" ? hostFoe(c, b) : null;
+  if (akWaits(c, b)) return;
+  startBattle(F ? F.key : "beastRaw", { type: "akhunt", beast: id, vid: w.vid || w.at || b.v }, 0,
+    F ? "The " + tailed(b.tails) + " is in " + vNameOf(w.vid || b.v) + ", sealed inside " + w.host + ". Your partner takes the left side. Nobody in the town below knows that you are here."
+      : "The " + tailed(b.tails) + " has no host. " + b.name + " has seen you first.",
+    F ? F.forced : { name: b.name, title: "The " + tailed(b.tails) });
   setModal(null);
 }
 

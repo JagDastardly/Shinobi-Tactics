@@ -11,6 +11,7 @@ import { FS, SERIF, T, THEME } from "../core/theme.js";
 import { MOVES, NC } from "../data/jutsu.js";
 import { ROLES, rolesOf } from "../data/skillRoles.js";
 import { FORMS, lasting } from "../battle/forms.js";
+import { formAs } from "../combat/cloak.js";
 import { isMatch } from "../systems/toll.js";
 import { FormBtn, deadly, tollOf } from "../ui/lastGate.jsx";
 import { GateLadder } from "../ui/gateLadder.jsx";
@@ -237,7 +238,7 @@ export function Tactics({ game }) {
       <div className="tc-tabs" role="tablist">{[["", "Best"]].concat(cats.map((q) => [q.k, q.n]), u.gates ? [["gates", "Gates"]] : [], forms.length ? [["form", "Transform"]] : [], items.length && !(bt.rules && (bt.rules.ban || []).includes("item")) ? [["item", "Items"]] : []).map(([k, n]) => <button key={k} role="tab" data-tab={k || "best"} aria-selected={(tab || "") === k} onClick={() => setTab(k || null)} style={{ color: (tab || "") === k ? T.text : T.soft, background: (tab || "") === k ? accent + "2e" : "transparent", border: "1px solid " + ((tab || "") === k ? accent : T.line) }}>{n}</button>)}</div>
       <div className="bt-grid">
         {tab === "gates" && u.gates ? <GateLadder f={u} match={isMatch(bt.ctx)} open={(n) => { setPick(null); enterForm("gates", n, u.id); }} shut={() => { setPick(null); enterForm("shut", 0, u.id); }} />
-          : tab === "form" ? forms.map((k) => { const f = FORMS[k], on = u.form === k, no = gateOf(u) ? "not with a Gate open" : null, off = !on && (!!no || u.weak > 0 || (f.enter || 0) > u.ck); return <div key={k} className="bt-skill" data-form={k}><FormBtn k={k} f={f} on={on} off={off} left={u.formLeft} note={no} go={() => enterForm(k)} /></div>; })
+          : tab === "form" ? forms.map((k) => { const bond = c.beast ? c.beast.stage || 0 : undefined, f = formAs(k, bond), on = u.form === k, no = gateOf(u) ? "not with a Gate open" : null, off = !on && (!!no || u.weak > 0 || (f.enter || 0) > u.ck); return <div key={k} className="bt-skill" data-form={k} data-bond={bond}><FormBtn k={k} f={f} on={on} off={off} left={u.formLeft} note={no} go={() => enterForm(k)} /></div>; })
           : tab === "item" ? items.map(([id, n]) => { const it = ITEM_DEF[id]; if (!it) return null; const off = bt.acted; return <div key={id} className="bt-skill" data-hint={it.n + "|" + it.d}><button className={"bt-skill-b" + (off ? " is-off" : "")} data-item={id} aria-disabled={off} onClick={() => { if (!off) choose({ item: id }); }} style={{ background: T.panel, border: "1px solid " + T.gold + "66", color: off ? T.dim : T.text }}><span className="bt-skill-n">{it.n} ×{n}</span><span className="bt-skill-s" style={{ color: T.soft }}>{it.d}</span></button></div>; })
             : (cur ? cur.list : list.filter((m) => !why(m) && !lasting(m)).sort((p, q) => (q.pow || 30) - (p.pow || 30)).slice(0, 5).concat(list.filter((m) => m === THROW || m.name === "Strike")).filter((m, i, a) => a.findIndex((q) => q.name === m.name) === i)).map(skillBtn)}
         {!cur && !tab && bt.acted && <p className="tc-note" style={{ color: T.soft }}>You have acted.{bt.moved ? "" : " You can still move."} Then choose which way to face, and end the turn.</p>}

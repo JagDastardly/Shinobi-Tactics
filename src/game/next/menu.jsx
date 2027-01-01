@@ -1,6 +1,7 @@
 /* What there is in the game, sorted once: every category with its groups, and every entry with how things stand right now.
    The drop-downs of the roof and the list on each page are both made from it, so that something always has the same name, the same place and the same order.
    An entry: { id, n, d: how it stands, on, now: why it matters at this moment, badge, dis: why it is not open yet, own: the windows that belong to it, a: attributes that the tutorial and the suggestions look for } */
+import { tailed } from "../data/villages.js";
 import { thingsIn } from "../systems/room.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -18,7 +19,7 @@ import { FRONT } from "./nav.js";
 export const NAV = [["home", "Home"], ["explore", "Places"], ["character", "You"], ["people", "People"], ["world", "World"], ["chronicle", "Story"]];
 export const pageName = (c, k) => (k === "explore" && c.rogue ? "The Road" : (NAV.find((x) => x[0] === k) || NAV[0])[1]);
 /* the windows that belong to a category without being an entry of it */
-const OWN = { character: "trees mind forms nindo mirror things body loadout armory train study jutsu scrolls powers path allegiance myclan compound beast self spoils rituals invent fighthelp look school iron ritual otsu char iv", people: "theirlook family party peers students feuds inspect profile prof mate kin bonds teacher child", world: "war warroom news board bingo villageroll akatsuki akhunt realm lands map culture discover friction clans indict", chronicle: "chronicle history record records story histories register", explore: "mission shop market proving bounty hospital court bench prison patrol summit summitraid hostile strike raid tower rule rulebook vault cases contract place" };
+const OWN = { character: "trees mind forms nindo mirror things body loadout armory train study jutsu scrolls powers path allegiance myclan compound beast self spoils rituals invent fighthelp look school iron ritual otsu char iv", people: "theirlook family party peers students feuds inspect profile prof mate kin bonds teacher child", world: "nine war warroom news board bingo villageroll akatsuki akhunt realm lands map culture discover friction clans indict", chronicle: "chronicle history record records story histories register", explore: "mission shop market proving bounty hospital court bench prison patrol summit summitraid hostile strike raid tower rule rulebook vault cases contract place" };
 const HUBS = { people: "people", politics: "world", society: "world", world: "world", power: "world", law: "world", records: "chronicle" };
 /* the building that a window belongs to: it stays in the picture while you are inside */
 const DOOR = { realm: "realm", students: "students", bench: "tribunal", court: "court", school: "school", register: "register", hostile: "hostile", strike: "hostile", raid: "hostile", prison: "prison", bounty: "bounty", bountydone: "bounty", proving: "proving", shop: "market", armory: "market", scrolls: "market", mission: "desk", rule: "tower", anbu: "anbu", myclan: "clan", compound: "clan" };
@@ -77,7 +78,7 @@ export function menuOf(game, d, cat) {
       { id: "bingo", n: "The Bingo Book", d: "Everybody who is wanted", dis: c.rank < 2 && !c.rogue ? "as a Genin" : null, on: W("bingo"), own: "bingo akhunt" },
       { id: "roll", n: "The Village Roll", d: "Rank and strength in your village", on: W("villageroll"), own: "villageroll" },
       c.akatsuki && { id: "akatsuki", n: "The Ring " + c.akatsuki.ring, d: "Your place in the Akatsuki", on: W("akatsuki"), own: "akatsuki" },
-      c.beast && { id: "powers", n: "The Tailed Beasts", d: "Who carries which", on: () => h("power"), here: hub("power") },
+      { id: "nine", n: "The Tailed Beasts", d: c.hunt9 ? "You are looking for the " + tailed(c.hunt9.id) : "Who carries them, and which are free", dis: c.year < 900 ? "from 900 AH" : null, on: W("nine"), own: "nine hunt" },
       { id: "realm", n: "Clans", d: "How they stand with each other", on: W("realm"), own: "realm clans" },
       { id: "orgs", n: "Organizations", d: "Their members and goals", on: land("orgs"), here: game.modal === "lands" && game.landsTab === "orgs" }].filter(Boolean) },
     { t: "How people live", l: [

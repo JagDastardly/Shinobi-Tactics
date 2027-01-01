@@ -1,6 +1,6 @@
 /* The largest moment somebody has: they arrive in their own way (ui/moves.js), let out what their clan or their power can do (ui/signs.js), and it ends the way they feel.
      signShot(g, w, h, o, keep, t)
-       o.sign   a clan or a power, a key of SIGNS          o.alt   which of its pictures, 0 or 1
+       o.sign   a clan or a power, a key of SIGNS          o.alt   which of its pictures, 0 or 1          o.own   in place of both, for a clan that somebody has made: what its power looks like (signParts in ui/clanSigns.js)
        o.kind   cruel, fire, sly, cool, warm               o.feel  rage, guard, calm, grief, pride
        o.who    [the one it is about, somebody they are close to]      o.foes  [look, look, look]
        o.mode   hold: they have let it out, and nothing has struck yet, because somebody still has to decide      after: it begins with the strike
@@ -16,6 +16,7 @@ import { closeUp } from "./chase.js";
 import { HAND_AT, actOf } from "./figureActs.js";
 import { MOVES, MOVE_T, facesFor, hasBlade, moveFor } from "./moves.js";
 import { SIGNS } from "./signs.js";
+import { ownSign } from "./clanSigns.js";
 import { dk, lt, mix, rnd } from "./paper.js";
 
 const STRIP = 0.62, BUILD = 2.1, HIT = 0.2, AFTER = 1.75, END = 2.1;
@@ -57,7 +58,7 @@ export function moveShot(g, w, h, o0, K, t) { const o = K.o || (K.o = { ...o0, c
   /* and once they are there, one feels it: the air glows, and small things rise from the ground */ const s = o.still ? T + 1 : t, q = between(s, T * 0.55, T + 0.7), c = o.color; if (q > 0) { const G = g.createLinearGradient(0, h, 0, h * 0.35); G.addColorStop(0, c); G.addColorStop(1, "rgba(0,0,0,0)"); g.globalAlpha = 0.34 * q; g.fillStyle = G; g.fillRect(0, 0, w, h); g.globalAlpha = 1; flames(g, -20, w + 20, h * 1.02, h * (0.16 + 0.16 * q), s, mix(c, "#120a18", 0.35), 17, 3, 0.4 * q); flames(g, -20, w + 20, h * 1.03, h * 0.12, s * 1.3, lt(c, 0.25), 25, 11, 0.4 * q); drift(g, w, h, s, ["#141019", lt(c, 0.35)], 30, 0.2, 0.007, 0); bars(g, w, h, 1); } }
 
 export function signShot(g, w, h, o0, K, t0) {
-  let t = t0; const list = SIGNS[o0.sign] || SIGNS["Civilian-born"], sg = list[(o0.alt || 0) % list.length], o = K.o || (K.o = { ...o0, color: o0.color || sg.c, face: facesFor(o0.kind, o0.feel) }), P = K.plan || (K.plan = planOf(o)); Object.assign(o, { back: o0.back, tint: o0.tint }); const L = o.who[0].L, c = o.color, sea = !!(L.folk && L.folk.ears === "fin"), wildOne = sea && L.fin !== "f" && !L.kid, mood = wildOne ? { ...o.face[1], mouth: o.feel === "grief" ? o.face[1].mouth : "grin" } : o.face[1], solo = o.mode === "solo", how = o.mode === "mercy" ? "bow" : sg.how, act = sg.act || ["gather", "thrust"];
+  let t = t0; const list = o0.own ? [ownSign(o0.own)] : SIGNS[o0.sign] || SIGNS["Civilian-born"], sg = list[(o0.alt || 0) % list.length], o = K.o || (K.o = { ...o0, color: o0.color || sg.c, face: facesFor(o0.kind, o0.feel) }), P = K.plan || (K.plan = planOf(o)); Object.assign(o, { back: o0.back, tint: o0.tint }); const L = o.who[0].L, c = o.color, sea = !!(L.folk && L.folk.ears === "fin"), wildOne = sea && L.fin !== "f" && !L.kid, mood = wildOne ? { ...o.face[1], mouth: o.feel === "grief" ? o.face[1].mouth : "grin" } : o.face[1], solo = o.mode === "solo", how = o.mode === "mercy" ? "bow" : sg.how, act = sg.act || ["gather", "thrust"];
   if (o.mode === "after" || o.mode === "mercy") t = t0 + P.hit - 0.42; const real = t; if (o.mode === "hold") t = Math.min(t, P.hit - 0.01); if (o.still) t = real > P.hit && o.mode === "hold" ? t : Math.max(P.after + 0.62, 0);
   if (P.m && t < P.look) { breath(g, w, h, t, () => MOVES[P.m](g, w, h, o, K.m || (K.m = {}), t, t / P.look)); return; }
   if (t < P.build) { /* a strip with the eyes, before it begins */ const s = t - P.look; scene(g, w, h, o, "#050308", 0.88, 1.2); closeUp(g, w, h, { ...o, who: [{ L, moods: sea ? [{ ...mood, mouth: o.face[1].mouth }, { ...mood, mouth: "grit", brow: Math.max(0.03, mood.brow || 0), knit: 1 }] : [mood] }] }, K.cu || (K.cu = {}), t, mix(c, "#0a0610", 0.78), lt(c, 0.55), { at: P.look, i: 0, stay: STRIP + 0.05, key: "sig", glow: glows(o) ? c : null, /* the eyes, and then the teeth */ jaw: sea ? 0.24 : 0 }); bars(g, w, h, 1); white(g, w, h, 0.4 - s / 0.14); return; }

@@ -36,16 +36,6 @@ export const BEASTS = [
   { id: 9, name: "Kurama", tails: 9, v: "konoha", nat: "Chakra", j: ["Nine-Tails Chakra Cloak", "Tailed Beast Rasengan", "Mini Tailed Beast Bomb"], t: "the nine-tailed fox, oldest grudge in the world" },
 ];
 
-export const BEAST_STAGES = [
-  { n: "Sealed", d: "It's in there. You've never spoken to it.", j: [] },
-  { n: "Leaking", d: "Anger opens the seal. One tail of red chakra.", j: ["Version One Cloak"] },
-  { n: "Version Two", d: "The cloak takes shape. You are not fully driving.", j: ["Version Two Transformation"] },
-  { n: "Partnership", d: "You know its name and it knows yours.", j: ["Chakra Mode", "Chakra Arms"] },
-  { n: "Tailed Beast Mode", d: "Full transformation, fully in control.", j: ["Tailed Beast Mode", "Tailed Beast Bomb"] },
-  { n: "Perfect Jinchuriki", d: "The beast and its host act as one.", j: ["Tailed Beast Bomb Barrage", "Chakra Sharing"] },
-];
-
-
 /* the clans somebody from there can be born into. The Uzumaki of the whirlpools moved to the Leaf, and some of them stayed */
 /* clans that are gone in the world that is open (core/made.js). Nobody can be born into them */
 export const SHUT = new Set();

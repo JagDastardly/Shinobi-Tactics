@@ -3,6 +3,7 @@
      head  small line above the title           t     title        (c, s, p) or text
      d     what is happening   (c, s, p)        a     [{ t, s, can, e }] the choices
      ok    (c, s) whether it can be shown at all. Left out, it always can
+     shot  (c, s) => the last picture of a film (ui/shots.js) instead of the small picture above the text
      faces (c, s) => [names] of the people whose faces stand beside the title, when it is not s.name
      who   false if nobody in particular; otherwise s.name must still be alive
      urgent  true for a warning, and for news that cannot wait. It comes even when the year is full, and something ordinary makes room for it

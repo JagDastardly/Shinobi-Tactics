@@ -21,7 +21,7 @@ export function attire(l, st, o) {
   if (st === "camp") {
     const q = plate(l, "armor"); if (x.own) return { ...q, band: null }; const w = swap(q, BEFORE); if (w.top === "armor" && w.over === "armor") w.over = "shoulder";
     /* who goes to war has something of iron on */
-    if (x.fighter && !w.kid && w.top !== "armor" && w.over === "none" && !["robe", "bare", "bind"].includes(w.top)) { const n = [...String(w.topC || "") + (w.hairF || "") + (w.hairB || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % 4; if (n < 3) w.over = n === 1 ? "shoulder" : "armor"; } return { ...w, band: null };
+    if (x.fighter && !w.kid && w.top !== "armor" && w.over === "none" && !["robe", "bare", "bind"].includes(w.top) && !/^kg-/.test(w.top || "")) { const n = [...String(w.topC || "") + (w.hairF || "") + (w.hairB || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % 4; if (n < 3) w.over = n === 1 ? "shoulder" : "armor"; } return { ...w, band: null };
   }
   /* until the New Era the world walks on sandals */
   if (!x.own && st !== "now" && l.feet === "shoes") l = { ...l, feet: "sandals" };

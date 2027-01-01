@@ -4,6 +4,7 @@ import { AtMenu, Paper } from "../next/sheet.jsx";
 import "./scenes.jsx"; /* load order: keep this line first */
 import { NONE, useSpent } from "./timebar.jsx";
 import React, { useEffect, useRef } from "react";
+import { SafePage } from "./guard.jsx";
 import { MOVES } from "../data/jutsu.js";
 import { FS, SKIN, T, THEME, readable } from "../core/theme.js";
 import { HAND_SEALS, SealHands } from "../battle/engine.jsx";
@@ -119,7 +120,7 @@ function Said({ box }) {
 /* a window that asks for an answer. In the new look it is a scroll on two cords (next/skins.jsx, .is-roll), and the words move inside its edges */
 export const roll = () => (FRONT.on ? " is-roll" : "");
 export const Inside = ({ children }) => (FRONT.on ? <><i className="sn-rule" aria-hidden /><div className="sn-in sl-scroll">{children}</div></> : children);
-export function Modal(p) { return React.useContext(InTab) ? <div className="in-tab">{p.children}</div> : <Sheet {...p} />; }
+export function Modal(p) { const inside = <SafePage onClose={p.onClose}>{p.children}</SafePage>; return React.useContext(InTab) ? <div className="in-tab">{inside}</div> : <Sheet {...p}>{inside}</Sheet>; }
 function Sheet({ title, accent, onClose, children, wide, huge }) {
   const key = accent || SKIN.key, ref = useDialog(onClose), menu = React.useContext(AtMenu);
   if (FRONT.on || menu) return <Paper title={title} onClose={onClose} wide={wide} huge={huge} box={ref} said={<Said box={ref} />}>{children}</Paper>;

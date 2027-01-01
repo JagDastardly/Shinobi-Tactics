@@ -1,7 +1,8 @@
 /* screens/dossier */
 import React from "react";
 import { SERIF, T, THEME, inkOf } from "../core/theme.js";
-import { BEASTS, BEAST_STAGES, VILLAGES, tailed } from "../data/villages.js";
+import { BEASTS, VILLAGES, tailed } from "../data/villages.js";
+import { beastStageName } from "../systems/bond.js";
 import { NC, SPECIALTIES } from "../data/jutsu.js";
 import { NAMED, TT, eraOf } from "../data/shinobi.js";
 import { AH } from "../world/calendar.js";
@@ -293,7 +294,7 @@ export function dossierPart(game) {
         {c.sage && <div style={{ color: T.epic }}>{c.sageType}</div>}
         {c.gates > 0 && <div><span style={{ color: T.dim }}>Gates </span>{c.gates}/8</div>}
         {c.curse > 0 && <div><span style={{ color: T.dim }}>Curse Mark </span>stage {c.curse}</div>}
-        {c.beast && <div><span style={{ color: T.dim }}>Sealed </span><span style={{ color: T.epic }}>{c.beast.name} ({c.beast.tails}-Tails) · {BEAST_STAGES[c.beast.stage].n}</span></div>}
+        {c.beast && <div><span style={{ color: T.dim }}>Sealed </span><span style={{ color: T.epic }}>{c.beast.name}, the {tailed(c.beast.tails)}. {beastStageName(c)}</span></div>}
         {c.bingo && <div><span style={{ color: T.dim }}>Bingo Book </span><span style={{ color: T.blood }}>{c.bingo}-rank</span></div>}
         {c.gear.weapon && <div><span style={{ color: T.dim }}>Weapon </span>{c.gear.weapon.n}</div>}
         {c.gear.armor && <div><span style={{ color: T.dim }}>Armor </span>{c.gear.armor.n}</div>}
@@ -489,8 +490,8 @@ export function dossierPart(game) {
           <div className="text-xs space-y-1.5">
             <div className="flex justify-between"><span style={{ color: T.dim }}>Great Ninja Wars fought</span><b>{greatWarsFought(c.year)} of 4</b></div>
             <div className="flex justify-between"><span style={{ color: T.dim }}>Wars burning right now</span><b style={{ color: c.world.wars.length ? T.blood : T.good }}>{c.world.wars.length}</b></div>
-            <div className="flex justify-between"><span style={{ color: T.dim }}>Tailed beasts</span><b>{c.year < 900 ? "undivided" : 9 - c.world.loose.length + " / 9 sealed"}</b></div>
-            {c.world.loose.length > 0 && <div style={{ color: T.epic, fontSize: 12 }}>Loose: {c.world.loose.map((id) => { const bb = BEASTS.find((b) => b.id === id); return bb ? beastLabel(c, bb) : null; }).filter(Boolean).join(", ")}</div>}
+            <div className="flex justify-between"><span style={{ color: T.dim }}>Tailed beasts</span><b>{c.year < 900 ? "undivided" : c.world.loose.length + " of 9 free"}</b></div>
+            {c.world.loose.length > 0 && <div style={{ color: T.epic, fontSize: 12 }}>Free: {c.world.loose.map((id) => { const bb = BEASTS.find((b) => b.id === id); return bb ? beastLabel(c, bb) : null; }).filter(Boolean).join(", ")}</div>}
           </div>
           <div style={{ borderTop: "1px solid " + T.line, margin: "8px 0" }} />
           <div style={{ color: T.dim, fontSize: 12 }} className="mb-2 font-bold">{c.year < 900 ? "The Nine, Still Wild" : "Jinchuriki of the Age"}</div>
@@ -505,7 +506,7 @@ export function dossierPart(game) {
                       : c.year < 900 ? "unsealed"
                       : h.taken ? "taken"
                       : h.alive && h.name ? firstName(h.name) + " of " + ((VILLAGES.find((v) => v.id === h.village) || {}).short || "?")
-                      : "loose"}
+                      : h.gone ? "gone" : h.wait ? "held" : "free"}
                   </span>
                 </div>
               );

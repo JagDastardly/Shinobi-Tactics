@@ -1,4 +1,4 @@
-/* Forms, ultimates, rituals, kinjutsu */
+/* Forms, ultimates, rituals, kinjutsu. What a cloak of a tailed beast costs depends on the bond: formAs in combat/cloak.js */
 import "../life/starts.js"; /* load order: keep this line first */
 import { MOVES } from "../data/jutsu.js";
 import { power } from "../core/helpers.js";
@@ -17,15 +17,15 @@ export const FORMS = {
     needs: (c) => c.sage, exhaust: { hp: 10, turnsWeak: 2 },
     line: "You stood still for a moment and took in the energy of nature. You see everything on the field now.",
     fail: "You took in too much of the energy of nature, and your arm has turned to stone as far as the elbow." },
-  v1: { n: "One-Tail Cloak", d: "A cloak of red chakra comes out of the seal and fights with you.",
+  v1: { n: "Version One", d: "A cloak of the beast's chakra lies over your skin, and grows a tail at a time. The better you get along with the beast, the less it burns you.",
     atk: 1.45, def: 1.15, turns: 6, upkeep: 6, hpTick: 5, enter: 18,
     needs: (c) => c.beast, exhaust: { hp: 16, turnsWeak: 2 },
-    line: "Red chakra comes out of the seal. The air around you is so hot that it hurts." },
-  v2: { n: "Version Two", d: "Four tails. The beast is stronger than you now, and you are hardly in control.",
+    line: "The chakra of the beast comes out of the seal. The air around you is so hot that it hurts." },
+  v2: { n: "Version Two", d: "The cloak covers all of you, and takes the shape of the beast. If the two of you do not get along, it costs a lot of health.",
     atk: 1.9, def: 1.25, turns: 4, upkeep: 12, hpTick: 14, enter: 30,
-    needs: (c) => c.beast && (c.beast.stage || 0) >= 2, exhaust: { hp: 34, turnsWeak: 3 },
+    needs: (c) => c.beast && (c.beast.stage || 0) >= 1, exhaust: { hp: 34, turnsWeak: 3 },
     line: "The cloak covers your whole body, and it is burning your skin." },
-  tbm: { n: "Tailed Beast Mode", d: "The beast and you fight together, as one.",
+  tbm: { n: "Tailed Beast Mode", d: "The beast stands there with its whole body, and you fight as one.",
     atk: 2.4, def: 1.6, turns: 4, upkeep: 18, hpTick: 0, enter: 45,
     needs: (c) => c.beast && (c.beast.stage || 0) >= 3, exhaust: { hp: 24, turnsWeak: 3 },
     line: "The beast lends you all of its power, and you fight as one." },

@@ -5,6 +5,7 @@ import { T, THEME } from "../core/theme.js";
 import { clone } from "../core/helpers.js";
 import { NC } from "../data/jutsu.js";
 import { FORMS, lasting } from "../battle/forms.js";
+import { formAs } from "../combat/cloak.js";
 import { isMatch } from "../systems/toll.js";
 import { DIES, FormBtn, deadly, tollOf } from "../ui/lastGate.jsx";
 import { GateLadder } from "../ui/gateLadder.jsx";
@@ -193,8 +194,8 @@ export function BattleMenu({ game }) {
       })}</div>}
       {btCat === "gates" && <div className="bt-grid"><GateLadder duel f={bt.p} match={isMatch(bt.ctx)} open={(n) => enterForm("gates", n)} shut={() => enterForm("shut")} /></div>}
       {btCat === "form" && <div className="bt-grid">{forms.map((k) => {
-        const fm = FORMS[k]; const on = bt.p.form === k; const no = gateOf(bt.p) ? "not with a Gate open" : bt.p.weak > 0 ? "too shaken" : null, off = !on && (!!no || (fm.enter || 0) > bt.p.ck);
-        return <div className="bt-skill" key={k} data-form={k}><FormBtn k={k} f={fm} on={on} off={off} left={bt.p.formLeft} note={no} go={() => enterForm(k)} sub={<span className="bt-skill-t" style={{ color: T.epic }}>×{fm.atk} attack</span>} /></div>;
+        const bond = c.beast ? c.beast.stage || 0 : undefined, fm = formAs(k, bond); const on = bt.p.form === k; const no = gateOf(bt.p) ? "not with a Gate open" : bt.p.weak > 0 ? "too shaken" : null, off = !on && (!!no || (fm.enter || 0) > bt.p.ck);
+        return <div className="bt-skill" key={k} data-form={k} data-bond={bond}><FormBtn k={k} f={fm} on={on} off={off} left={bt.p.formLeft} note={no} go={() => enterForm(k)} sub={<span className="bt-skill-t" style={{ color: T.epic }}>×{fm.atk} attack</span>} /></div>;
       })}</div>}
       {btCat === "item" && <div className="bt-grid">{items.map(([id, n]) => {
         const it = ITEM_DEF[id] || {}; const d = it.d || "";

@@ -2,6 +2,7 @@
    answer to it. Everything a screen, a test or a simulation needs is here, and nothing else is. */
 import { GATE, gateNo } from "../data/gates.js";
 import { duelWave, gateOf, gateTurn, mayOpen, openGates } from "./gates.js";
+import { formAs, growTail, tailCost } from "./cloak.js";
 import { yearsWord } from "../core/years.js";
 import { giftTurn } from "./clanGifts.js";
 import { FORMS, ULT_RULES } from "../battle/forms.js";
@@ -65,10 +66,10 @@ export function tick(b, f) {
   giftTurn(b, f);
   if (f.weak > 0) f.weak -= 1;
   if (gateOf(f)) { gateTurn(b, f); if (f.hp <= 0) return; }
-  else if (f.form) {
-    const fm = FORMS[f.form]; f.formLeft -= 1;
+  else if (f.form && f.side !== "e") {
+    const fm = formAs(f.form, f.bond), more = growTail(b, f), pay = (fm.hpTick || 0) + tailCost(f); f.formLeft -= 1; if (more) say(b, "Another tail of chakra comes out. " + F + " hit harder now, and it costs more health.", g);
     if (fm.upkeep) f.ck = Math.max(0, (f.ck || 0) - fm.upkeep);
-    if (fm.hpTick) { f.hp -= fm.hpTick; say(b, F + " keep up the form, and it costs health. −" + fm.hpTick + " HP.", g); }
+    if (pay) { f.hp -= pay; say(b, F + " keep up the form, and it costs health. −" + pay + " HP.", g); }
     const dry = fm.upkeep && (f.ck || 0) <= 0;
     if (f.formLeft <= 0 || dry) { const ex = fm.exhaust || {}; f.form = null; f.weak = ex.turnsWeak || 2; if (ex.hp) f.hp -= ex.hp; say(b, dry ? "You have no chakra left, and the form is over. You are weak for some turns." : "The form is over. You are weak for some turns.", g); }
   }

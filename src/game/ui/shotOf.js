@@ -9,6 +9,8 @@ import { CLAN_OF_KG as KG_SIGN } from "../data/clanOfBlood.js";
 import { NATURE_SIGN, SIGNS, signOf } from "./signs.js";
 import { kindOf } from "../data/runFaces.js";
 import { eyesOf } from "./eyeArt.js";
+import { ownClan } from "../data/clanFilm.js";
+import { signParts } from "./clanSigns.js";
 
 /* powers that go by another name somewhere else, and what missing-nin have found on the road (data/spikes.js). A dot and a number: always this picture. 0: whatever their clan can do */
 const SAME = { gates7: "gates", susanoo: "mangekyo", eyes: "mangekyo", seal: "curse", chakra: "beast", sword: "Hoshigaki.0", poison: "Kazekari.1", puppet: "Kazekari.0", pack: "Inuzuka.1", heart: "dark", still: "sage", hate: 0, pills: 0, scroll: 0, nature: 0 };
@@ -22,8 +24,10 @@ export function signFor(c, who, want) {
 /* a clan that somebody has founded has its own color */
 export const colorFor = (c, who) => (!who && c.myClan && c.clan === c.myClan.name && c.myClan.kg ? c.myClan.kg.color || undefined : undefined);
 export const altFor = (c, who, k) => (sum((who ? who.name || who.n : c.name) + (k || "")) + Math.floor((c.year || 0) / 2)) % 2;
-/* both at once: { sign, alt } */
-export const signOn = (c, who, want, k) => { const fix = String(SAME[want] || "").split(".")[1]; return { sign: signFor(c, who, want), alt: fix === undefined ? altFor(c, who, k) : +fix }; };
+/* a family that somebody has made shows what its power looks like, as it was chosen with the clan (data/clanFilm.js). What the text is about comes first */
+const ownFor = (c, who, want) => { const K = ownClan({ ...c, clan: (c.myClan || {}).name }), w = SAME[want] === undefined ? want : String(SAME[want] || "").split(".")[0]; return K && (who ? who.clan : c.clan) === K.name && !(w && w !== "blood" && SIGNS[w]) ? signParts(K) : null; };
+/* both at once: { sign, alt }, and own: for the clan that somebody has made */
+export const signOn = (c, who, want, k) => { const fix = String(SAME[want] || "").split(".")[1], own = ownFor(c, who, want); return { sign: signFor(c, who, want), alt: fix === undefined ? altFor(c, who, k) : +fix, ...(own ? { own } : {}) }; };
 const FEEL = { angry: "rage", grief: "grief", sad: "grief", ashamed: "grief", pain: "rage", afraid: "guard", worried: "guard", brave: "guard", tender: "guard", warm: "guard", glad: "pride", sly: "pride", content: "calm", cold: "calm", rest: "calm", thinking: "calm", relieved: "calm" };
 export function mindOf(heart, mood, near) { const h = heart || {}; return { kind: kindOf(h), feel: FEEL[mood] || (near ? "guard" : ["reckless", "charming", "jealous"].includes(h.temper) ? "pride" : "calm") }; }
 export function eyeOf(code, c) {

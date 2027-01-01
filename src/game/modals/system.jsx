@@ -10,7 +10,8 @@ import React from "react";
 import { smithStock } from "../systems/spoils.js";
 import { Piece } from "./armory.jsx";
 import { SERIF, T, THEMES, onGold } from "../core/theme.js";
-import { BEASTS, BEAST_STAGES } from "../data/villages.js";
+import { BEASTS } from "../data/villages.js";
+import { bondArts } from "../data/beastBond.js";
 import { ADVANCED, JUTSU, MOVES, NATURES, NC } from "../data/jutsu.js";
 import { SHOP } from "../data/training.js";
 import { eraOf, rankLabel } from "../data/shinobi.js";
@@ -119,10 +120,9 @@ export function ownerModal(game) {
       <div className="flex flex-wrap gap-2 mb-2">
         {BEASTS.map((b) => (
           <button key={b.id} onClick={() => cheat((c, L) => {
-            c.beast = { id: b.id, name: b.name, tails: b.tails, nat: b.nat, stage: 5, rel: 100 };
+            c.beast = { id: b.id, name: b.name, tails: b.tails, nat: b.nat, stage: 4, rel: 100, named: true };
             claimBeast(c, b.id);
-            b.j.forEach((j) => learn(c, L, j));
-            BEAST_STAGES.forEach((st) => st.j.forEach((j) => learn(c, L, j)));
+            bondArts(b).forEach((j) => learn(c, L, j));
             if (!c.natures.includes(b.nat) && NC[b.nat]) c.natures.push(b.nat);
             P(L, b.name + " is yours, at perfect synchronisation.", "e");
           })} style={{ background: c.beast && c.beast.id === b.id ? T.epic : T.panel, color: c.beast && c.beast.id === b.id ? onGold() : T.soft, border: "1px solid " + T.line, borderRadius: 99 }} className="px-3 py-1.5 text-xs font-semibold">{b.tails}· {b.name}</button>
@@ -132,15 +132,15 @@ export function ownerModal(game) {
         <Btn onClick={() => cheat((c, L) => {
           c.beastsSealed = BEASTS.map((b) => b.name);
           const k = BEASTS[8];
-          c.beast = { id: k.id, name: k.name, tails: k.tails, nat: k.nat, stage: 5, rel: 100 };
+          c.beast = { id: k.id, name: k.name, tails: k.tails, nat: k.nat, stage: 4, rel: 100, named: true };
           syncBeasts(c);
           BEASTS.forEach((b) => b.j.forEach((j) => learn(c, L, j)));
-          BEAST_STAGES.forEach((st) => st.j.forEach((j) => learn(c, L, j)));
+          bondArts(k).forEach((j) => learn(c, L, j));
           c.sixPaths = true; addTitle(c, "Six Paths", "Ten-Tails Jinchuriki");
           ["Six Paths Sage Mode", "Truth-Seeking Orbs", "Six Paths: Tailed Beast Rasenshuriken"].forEach((j) => learn(c, L, j));
           P(L, "All nine beasts answer to you. The Six Paths markings spread across your body.", "e");
         })}>Seal all nine + Six Paths</Btn>
-        <Btn onClick={() => cheat((c, L) => { if (c.beast) { c.beast.stage = 5; c.beast.rel = 100; BEAST_STAGES.forEach((st) => st.j.forEach((j) => learn(c, L, j))); P(L, "Perfect synchronisation reached.", "e"); } })}>Max beast bond</Btn>
+        <Btn onClick={() => cheat((c, L) => { if (c.beast) { c.beast.stage = 4; c.beast.rel = 100; c.beast.named = true; bondArts(BEASTS.find((x) => x.id === c.beast.id)).forEach((j) => learn(c, L, j)); P(L, "Perfect synchronisation reached.", "e"); } })}>Max beast bond</Btn>
       </div>
 
       <Lbl>Modes & Awakenings</Lbl>
@@ -187,6 +187,8 @@ function Options({ game }) {
       {[["0", "Birth", "The first four years pass one moment at a time."], ["4", "Age 4", "The first years are answered for you and written into your Personal History. You start by choosing a temperament."]].map(([id, n2, d2]) => <Choice key={id} label={n2} sub={d2} on={startAge === id} onClick={() => setStartAge(id)} />)}
       <Lbl>Opening Scene</Lbl>
       <div data-set="opening">{[[true, "On", "A new game begins with a short film about your village and how people live there."], [false, "Off", "A new game begins right away."]].map(([on, n2, d2]) => <Choice key={n2} label={n2} sub={d2} on={game.opening === on} onClick={() => game.setOpening(on)} />)}</div>
+      <Lbl>Training</Lbl>
+      <div data-set="minis">{[[true, "With mini-games", "A training is a short game of three rounds, half a minute at most. The better it goes, the more you learn."], [false, "Without", "You learn the usual amount, and your Destiny changes it a little."]].map(([on, n2, d2]) => <Choice key={n2} label={n2} sub={d2} on={(game.minis !== false) === on} onClick={() => game.setMinis(on)} />)}</div>
       <Lbl>Playing on as your heir</Lbl>
       <div data-set="playon">{[["off", "At the end", "You choose who comes next when a life is over."], ["on", "From 45 on", "You can become an elder of the family and go on as one of your children. You find it under Relationships."]].map(([id, n2, d2]) => <Choice key={id} label={n2} sub={d2} on={(playOn() || "off") === id} onClick={() => { setPlayOn(id); redraw((q) => q + 1); }} />)}</div>
       {c && <BattleOptions game={game} />}

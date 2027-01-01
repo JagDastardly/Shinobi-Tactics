@@ -10,6 +10,7 @@ import { hunterMask, isHunt, overHair } from "./hunterMask.js";
 import { isJaw, isRoadMask, roadMask } from "./roadMasks.js";
 import { EMBLEMS, plateMark } from "../data/emblems.js";
 import { artEye } from "./eyeStyles.js";
+import { paint } from "./figureBone.js";
 
 /* the lower lip of a mouth that goes up on one side */
 const LOWER = { smirk: [[-0.05, 0.03, 1], [-0.004, 0.038], [0.056, 0.016, 1], [0.036, 0.044], [-0.022, 0.055]], wry: [[-0.052, 0.016, 1], [0, 0.022], [0.056, 0.006, 1], [0.032, 0.036], [-0.028, 0.044]] };
@@ -83,7 +84,7 @@ export function faceOf(R) {
     /* a seal that protects the eyes (data/eyeSeals.js): { where, c }. On the neck nobody sees it from the front */
     const ES = L.eyeSeal, wk = 0.017; if (ES && ES.where === "brow") { C(limb([[0.05, -0.222], [0.004, -0.165], [0.05, -0.108], [0.096, -0.165], [0.05, -0.222]], [wk, wk, wk, wk, wk]), ES.c, { hold: 0.35 }); [[-0.09, -0.028], [0.128, 0.19]].forEach(([q, w]) => C(limb([[q, -0.165], [w, -0.165]], [wk, wk]), ES.c, { hold: 0.35 })); }
     if (ES && ES.where === "lid") [-0.115, 0.215].forEach((q) => [[0, 0.158, 0, 0.24, 0.021], [-0.05, 0.152, -0.062, 0.2, 0.016], [0.05, 0.152, 0.062, 0.2, 0.016]].forEach(([a, b, d, e, w]) => C(limb([[q + a, b], [q + d, e]], [w, 0.004]), ES.c, { hold: 0.3 })));
-    if (m === "brow") C([[0.05, -0.25], [0.105, -0.155], [0.05, -0.06], [-0.005, -0.155]], mc, { hold: 0.4 }); if (m === "crest") C(limb([[0.09, -0.225], [0.038, -0.218], [0.008, -0.17], [0.036, -0.122], [0.09, -0.112]], [0.004, 0.034, 0.05, 0.034, 0.004]), mc, { hold: 0.35 }); if (m === "dots") [-0.012, 0.112].forEach((a) => C(oval(a, -0.12, 0.03, 0.03), mc, { hold: 0.3 }));
+    if (m === "brow") C([[0.05, -0.25], [0.105, -0.155], [0.05, -0.06], [-0.005, -0.155]], mc, { hold: 0.4 }); if (m === "crest") C(limb([[0.09, -0.225], [0.038, -0.218], [0.008, -0.17], [0.036, -0.122], [0.09, -0.112]], [0.004, 0.034, 0.05, 0.034, 0.004]), mc, { hold: 0.35 }); if (m === "dots") [-0.012, 0.112].forEach((a) => C(oval(a, -0.12, 0.03, 0.03), mc, { hold: 0.3 })); if (/^kg-/.test(m || "")) paint(m, { C, bar, X1, X2, Y, c: mc });
     const g = L.glasses, pR = g === "patchR", pL = g === "patchL"; const cv = up ? 0 : covered(L.hat); if (!pL && cv !== -1) (OWN.eye || eye)(X1, L.eyeL, -1, H); if (!pR && cv !== 1) (OWN.eye || eye)(X2, L.eyeR, 1, H);
     if (KX && L.eyes !== "shut") { if (KX.blind > 25 && KX.k !== "made") [X1, X2].forEach((a) => bar([[a, Y + 0.09], [a - 0.008, Y + 0.1 + Math.min(0.24, KX.blind * 0.0028)]], [0.03, 0.012], "#9c1f1c")); }
     /* nose, mouth, beard */

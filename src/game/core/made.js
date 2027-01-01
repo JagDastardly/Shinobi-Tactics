@@ -24,6 +24,7 @@ import { DISPUTES, GOODS } from "../data/disputes.js";
 import { BLOOD_COLORS, IRISES, crestOf, crestWord, PRICES, pricesFor } from "../data/blood.js";
 import { mendEye, setEyesOf } from "../data/ownEyes.js";
 import { EMBLEMS, plateMark } from "../data/emblems.js";
+import { chosen, mendFilm } from "../data/clanFilm.js";
 import { firstName } from "./text.js";
 
 export const KEY = "shinobiLife.makers.v1", MOST = { clans: 12, villages: 8, worlds: 8 }, INSIDE = 4;
@@ -69,7 +70,7 @@ export function bloodParts(k, kind) {
 export function mendClan(k) {
   if (!k || typeof k !== "object") return null; const kind = has(KINDS, k.kind) ? k.kind : "dojutsu", good = some(k.good, SKILLS, 2); SKILLS.forEach((s) => { if (good.length < 2 && !good.includes(s)) good.push(s); });
   let name = word(k.name, 24); if (!name || nameTaken(name)) name = (name || "New") + " House"; name = name.split(" ").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ").slice(0, 24);
-  return { id: idOf(k.id, "c"), name, blood: word(k.blood, 40) || name + " Art", kind, power: KINDS[kind].includes(k.power) ? k.power : KINDS[kind][0], good, ...mendRel(k, k.old, kind), crest: typeof k.crest === "string" ? crestWord(crestOf(k.crest)) : "moon", color: BLOOD_COLORS.includes(k.color) ? k.color : BLOOD_COLORS[0], iris: has(IRISES, k.iris) ? k.iris : "petal", ...(kind === "dojutsu" && k.eye ? { eye: mendEye(k.eye) } : {}), old: [0, 2, 4].includes(k.old) ? k.old : 0, kin: mendKin(k.kin, name), ...bloodParts(k, kind) };
+  const o = { id: idOf(k.id, "c"), name, blood: word(k.blood, 40) || name + " Art", kind, power: KINDS[kind].includes(k.power) ? k.power : KINDS[kind][0], good, ...mendRel(k, k.old, kind), crest: typeof k.crest === "string" ? crestWord(crestOf(k.crest)) : "moon", color: BLOOD_COLORS.includes(k.color) ? k.color : BLOOD_COLORS[0], iris: has(IRISES, k.iris) ? k.iris : "petal", ...(kind === "dojutsu" && k.eye ? { eye: mendEye(k.eye) } : {}), old: [0, 2, 4].includes(k.old) ? k.old : 0, kin: mendKin(k.kin, name), ...bloodParts(k, kind) }; const film = chosen(k.film); return film ? { ...o, film } : o;
 }
 export function mendVillage(v) {
   if (!v || typeof v !== "object") return null; const like = BASE.villages.includes(v.like) ? v.like : "konoha"; let name = word(v.name, 20).replace(/ /g, "") || "Tsukigakure"; name = name.charAt(0).toUpperCase() + name.slice(1); if (BASE.names.some((n) => n.toLowerCase() === name.toLowerCase())) name = "New" + name.toLowerCase();
@@ -173,7 +174,7 @@ export const placeIn = (c, vid) => ((worldOf(c) || {}).villages || []).find((v) 
 /* a new life in a clan that somebody has made. Call it when the people of the clan are there */
 export function adopt(ch, d, cost, stage) {
   const l = (ch.clanMembers || {})[d.name] || [], head = (ch.clanHeads || {})[d.name] || (l[0] || {}).name;
-  ch.myClan = { name: d.name, founded: ch.birthYear - 9 - d.old * 26, land: ch.land, good: d.good.slice(), crest: d.crest, heirs: d.old + 1, headIsYou: false, regent: head, members: l, kin: mendKin(d.kin, d.name), kg: bloodOf(d, cost, stage) };
+  ch.myClan = { name: d.name, founded: ch.birthYear - 9 - d.old * 26, land: ch.land, good: d.good.slice(), crest: d.crest, heirs: d.old + 1, headIsYou: false, regent: head, members: l, kin: mendKin(d.kin, d.name), kg: bloodOf(d, cost, stage), film: mendFilm(d.film, d) };
   if (d.rel) ch.blood = { [d.rel]: d.old ? 1 + d.old / 2 : 0 }; ch.clan = d.name; ch.kg = d.blood; ch.eye = null; ch.family = d.name; if (d.old) ch.house = { rooms: d.old > 2 ? { hearth: 2, library: 1, dojo: 1, shrine: 1 } : { hearth: 1, dojo: 1 }, log: [], gen: 0, own: true, y0: ch.myClan.founded };
 }
 export const homeAtFirst = (n) => BASE.home[n];

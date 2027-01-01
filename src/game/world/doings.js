@@ -1,19 +1,18 @@
-/* What villages, clans and the tailed beasts do in a year, apart from wars (world/friction.js) and disasters (world/consequences.js). Nothing here happens without a reason that can be found in the world,
+/* What villages and clans do in a year, apart from wars (world/friction.js), disasters (world/consequences.js) and the tailed beasts (world/hosts.js). Nothing here happens without a reason that can be found in the world,
    and everything leaves something behind that other systems read: friction and trust, how well a land lives, who is in the Bingo Book, who leads.
      DEEDS   { k, w: how likely next to the others, when(c, v, W) → what it is about, or null, go(c, L, v, x, W) → [text, section, big] }
    What the papers write about without anything changing is world/papers.js */
-import { BEASTS, CLANS, tailed } from "../data/villages.js";
+import { CLANS } from "../data/villages.js";
 import { NAMED, killNamed, newsItem } from "../data/shinobi.js";
 import { namedVillage } from "./named.js";
 import { cl, money, pick, roll, rr } from "../core/helpers.js";
 import { alive, fighting, frictionOf, leanOfVillage, minds, press, reasonsFor } from "./friction.js";
-import { beastLabel, vName2, yoursBeast } from "./incidents.js";
-import { cap, kageOrdinal, kageWordFor, villageExists } from "./kagelines.js";
+import { vName2 } from "./incidents.js";
+import { kageOrdinal, kageWordFor, villageExists } from "./kagelines.js";
 import { landAt, landOf } from "./lands.js";
 import { notables, tierOf } from "./book.js";
 import { ask } from "../systems/registry.js";
 import { townOf } from "../core/facts.js";
-import { knowOf } from "./institutions.js";
 import { leftIn } from "../core/text.js";
 import { lordOf } from "../core/leads.js";
 const st = (W, v) => (W.stability || {})[v] === undefined ? 50 : W.stability[v], steady = (W, v, n) => { if (W.stability) W.stability[v] = cl(st(W, v) + n); };
@@ -87,20 +86,6 @@ export function seatsTick(c, L) {
   ln.past.push({ ...ln.current, to: c.year, left: how }); ln.current = { id: null, name: p.name, from: c.year, term: rr(12, 26), player: false }; c.kages[v.id] = { named: null, name: p.name, title: kageOrdinal(ln) + " " + kageWordFor(c, v.id) };
   newsItem(c, old + (title ? ", the " + title + " of " + v.name + "," : " of " + v.name) + " " + how + ". The new leader is " + p.name + ", who " + p.did + ".", "OBITUARIES", true);
 }
-
-/* the tailed beasts. Nobody from the story dies here: what happens to them is told elsewhere */
-export function beastsTick(c, L) {
-  const W = c.world; if (c.year < 900 || !W.hosts) return;
-  if (roll(9)) {
-    const l = Object.entries(W.hosts).filter(([id, h]) => h.alive && h.name && !h.you && !h.canon && !h.named && !yoursBeast(c, id) && villageExists(c, h.village) && c.year - (h.since || 0) >= 8);
-    if (l.length) { const [id, h] = pick(l), b = BEASTS.find((x) => x.id === +id), foe = alive(c).find((o) => fighting(c, h.village, o.id)); h.alive = false; h.loose = true; const who = h.name; h.name = null; (W.loose = W.loose || []).push(+id); steady(W, h.village, -rr(8, 18)); newsItem(c, who + ", who carried the " + tailed(b.tails) + " for " + vName2(h.village) + ", " + (foe ? "was killed in the war against " + foe.name : "has died") + ". The seal broke, and the beast got away.", "THE BEASTS", true); }
-  }
-  W.loose = (W.loose || []).filter((x) => !yoursBeast(c, x)); if (!W.loose.length || !roll(22)) return; const id = pick(W.loose), b = BEASTS.find((x) => x.id === id); if (!b) return;
-  /* it is caught by whoever knows most about seals */
-  if (roll(55)) { const v = alive(c).filter((q) => !Object.values(W.hosts).some((h) => h.alive && h.village === q.id)).map((q) => [q, knowOf(c, q.id).sealing + Math.random() * 1.5]).sort((p, q) => q[1] - p[1])[0]; if (!v) return; W.loose = W.loose.filter((x) => x !== id); W.hosts[id] = { village: v[0].id, alive: true, loose: false, everTaken: true, since: c.year }; W.hosts[id].name = pick(notables(c, v[0].id)).name; newsItem(c, v[0].name + " has caught the " + tailed(b.tails) + " and sealed it. It is said that " + W.hosts[id].name + " carries it now.", "THE BEASTS", true); }
-  else { const v = pick(alive(c)); if (!v) return; steady(W, v.id, -rr(5, 14)); const l = landAt(c, v.id); if (l) l.prosper = cl(l.prosper - 4); newsItem(c, cap(beastLabel(c, b)) + " has destroyed a border town in the " + v.land + ". " + v.name + " is asking for sealers.", "THE BEASTS", true); }
-}
-
 
 /* People die in wars, and on the trail of somebody who is wanted. It meets those whom the papers write about and who are not from the story. Nobody from the story dies by chance:
    only where the world has been let loose from it (simMode "sandbox") can a war take them as well */

@@ -2,6 +2,7 @@
      <SceneView c scene={ data/examScenes.js } host={village} team={{ a, b }} rivals={{ v, names }} clan art seed label />
      who: other people than those of the scene, as { id, x, tall, left, y, look, k, form }. form: what they are more than themselves (ui/worn.js), drawn behind them and in front of them. look: how they look, k: a word that changes when they do
    It is drawn once, and again when the width changes */
+import { safe } from "./guard.jsx";
 import { useLost } from "./canvases.js";
 import { TINTS, drawChase } from "./chase.js";
 import { rushOf } from "./rush.js";
@@ -28,7 +29,7 @@ import { drawScene, weatherOf } from "./sceneMaker.js";
 import { drawMoment, glance, turned } from "./moments.js";
 import { readScene } from "../systems/feelings.js";
 import { mix, oval, rnd, scissors } from "./paper.js";
-import { ROOM, drawWorn, wornOf } from "./worn.js";
+import { ROOM, clings, drawWorn, hides, hugOf, overOf, turns, wornOf } from "./worn.js";
 import { suit } from "../core/outfits.js";
 import { TEMPERS } from "../data/gifts.js";
 import { NO_GEAR } from "../data/accessories.js";
@@ -39,8 +40,14 @@ const serving = (l, c, v, k, tag, x, age) => suit(l, { name: "scene " + tag, vid
 /* somebody who lives there. nin: a shinobi of the village, with its headband. loose: in their own clothes, without a vest */
 /* what somebody is wrapped in, in six pictures that come round again. They are cut once and kept */
 function wrapped(g, keep, p, side, t) {
-  const W = wornOf(p.L, p.form); if (!W) return; const fr = still() ? 2 : Math.floor(t * 9) % 6, id = ["wrap", p.n, p.form, W.n, side, fr].join(), u = (p.tall / heightOf({}, 1)) * heightOf(p.L, 1), [hw, tall, low] = ROOM[W.k], z = Math.min(2, Math.hypot(g.getTransform().a, g.getTransform().b) || 1); let s = keep[id];
-  if (!s) { s = keep[id] = document.createElement("canvas"); s.width = Math.ceil(hw * 2 * u * z); s.height = Math.ceil((tall + low) * u * z); const x = s.getContext("2d"); x.scale(z, z); drawWorn(x, W, hw * u, tall * u, u, W.k === "gates" ? fr / 6 : 1 + fr * 0.17, side, { up: false, right: !p.left }); } g.drawImage(s, p.x - hw * u, p.y - tall * u, hw * 2 * u, (tall + low) * u);
+  const W = wornOf(p.L, p.form); if (!W) return; const fr = still() ? 2 : Math.floor(t * 9) % 6, id = ["wrap", p.n, p.form, W.n, W.id, side, fr].join(), u = (p.tall / heightOf({}, 1)) * heightOf(p.L, 1), [hw, tall, low] = ROOM[W.k], z = Math.min(2, Math.hypot(g.getTransform().a, g.getTransform().b) || 1); let s = keep[id];
+  if (!s) { s = keep[id] = document.createElement("canvas"); s.width = Math.ceil(hw * 2 * u * z); s.height = Math.ceil((tall + low) * u * z); const x = s.getContext("2d"); x.scale(z, z); drawWorn(x, W, hw * u, tall * u, u, turns(W.k) ? fr / 6 : 1 + fr * 0.17, side, { up: false, right: !p.left, near: clings(W.k) }); } g.drawImage(s, p.x - hw * u, p.y - tall * u, hw * 2 * u, (tall + low) * u);
+}
+/* chakra that clings to them: behind them, and a thin sheet of it over them. Also in six pictures, made from themselves as they stand there */
+function hugged(g, keep, p, over, t) {
+  const W = wornOf(p.L, p.form), fr = still() ? 2 : Math.floor(t * 9) % 6, z = Math.min(2, Math.hypot(g.getTransform().a, g.getTransform().b) || 1), u = (p.tall / heightOf({}, 1)) * heightOf(p.L, 1), w = p.tall * 1.8, h = p.tall * 1.5, id = ["hug", p.n, p.form, W.id, fr, Math.round(p.tall), JSON.stringify(p.pose || 0).slice(0, 90)].join(); let s = keep[id];
+  if (!s) { const c = document.createElement("canvas"); c.width = Math.ceil(w * z); c.height = Math.ceil(h * z); const x = c.getContext("2d"); x.scale(z, z); x.translate(w / 2, h * 0.92); drawLook(x, p.L, p.tall / heightOf({}, 1), { up: false, right: !p.left }, { ...p.pose, t: fr * 0.66 + p.n, mood: p.face }); s = keep[id] = { a: hugOf(c, u * z, W, fr / 6), o: overOf(c, W) }; }
+  const q = over ? { c: s.o, pad: 0 } : s.a; g.save(); if (over) g.globalAlpha *= 0.3; g.drawImage(q.c, p.x - w / 2 - q.pad / z, p.y - h * 0.92 - q.pad / z, q.c.width / z, q.c.height / z); g.restore();
 }
 function local(c, v, tag, o) {
   const x = o || {}, k = like(c, v), g = x.g || "mf"[(tag.length + tag.charCodeAt(0)) % 2], age = x.age || 30, l0 = cultureLook("scene " + tag, { vid: k, gender: g, clan: x.clan, rank: x.nin && age > 20 ? 3 : 2, art: c.art }), { band, ...l } = (c.art || 1) >= 2 ? drawn(l0, { gender: g, art: c.art, name: "scene " + tag, age, land: k }) : l0; void band;
@@ -92,7 +99,7 @@ export function useMoving(ref, w, h, draw, deps, fast) {
     const V = !window.IntersectionObserver ? null : new window.IntersectionObserver((l) => { on = l[0].isIntersecting; }); if (V) V.observe(cv); const off = onBeat(go, fast); return () => { off(); if (R) R.disconnect(); if (V) V.disconnect(); };
   }, deps); // eslint-disable-line
 }
-export function SceneView({ c, scene, host, team, rivals, clan, seed, label, who, band }) { const lost = useLost();
+function SceneViewIn({ c, scene, host, team, rivals, clan, seed, label, who, band }) { const lost = useLost();
   const ref = useRef(null), key = JSON.stringify([scene, host, clan, seed, c.year, builtOf(c, host).stage, who ? who.map((p) => [p.k || p.id, p.face, p.pose, p.x, p.beats]) : 0]), W = 1000, H = 430, top = band ? H - band : 0;
   const all = () => {
     const built = builtOf(c, host), air = airFor(c, host), cast = who || scene.who.concat(clan && !scene.who.some((p) => p.id === "hunter") ? [{ id: "clan:" + clan.clan, x: 925, tall: 225, left: true }] : []);
@@ -117,10 +124,12 @@ export function SceneView({ c, scene, host, team, rivals, clan, seed, label, who
       /* two who fight with their hands and feet */ if (scene.shot === "blows" && o) { const as2 = (p) => ({ L: p.L, heart: p.heart, moods: [0, 1].map((b) => tuned(runFace("hunt", p.heart, b), p.heart)) }); drawShot(g, W, H - top, { ...T, tint: tone, cut: "blows", night, base: T.road, color: scene.glow, back: keep.back, rush: rushOf(scene.place, scene.like), rain: scene.weather === "rain" || scene.like === "ame", seed: seed || 0, how: scene.how, who: [as2(me), as2(o)], tune: scene.tune, ...X.m, t: keep.t0 ? Math.max(0, t - keep.t0) : 0, still: still() }, keep.shot || (keep.shot = {})); return; }
       const who = ["sign", "eye", "move"].includes(scene.shot) ? [me, X.pal].filter(Boolean).map(as) : [me, o].filter(Boolean).map(as); drawShot(g, W, H - top, { ...T, tint: tone, cut: scene.shot, color: scene.glow, back: keep.back, who: scene.shot === "eye" ? [who[0], who[1] || { L: X.foes[0] }, { L: X.foes[0] }] : who, foes: scene.how === "solo" ? [] : X.foes, hearts: X.hearts, ...(scene.shot === "move" && mine && mine !== me && me.id !== "me" ? { duel: { me: { ...as(mine), nerve: scene.nerve || noticed(mine.heart, "enemy"), arms: armsOf(c, mine.L) }, who: [{ ...as(me), arms: armsOfThem({ name: scene.boss || "", nature: scene.nature }, me.L) }] }, base: T.road, rush: rushOf(scene.place, scene.like) } : {}), sign: scene.sign, nature: scene.nature, tune: scene.tune, move: scene.move, alt: scene.alt, mode: scene.how, ...X.m, seed: seed || 0, wear: me.id === "me" ? wearing(c) : undefined, host: me.id === "me" && c.beast ? c.beast.id : undefined, ...(scene.eye || {}), why: scene.why, t: keep.t0 ? Math.max(0, t - keep.t0) : 0, still: still() }, keep.shot || (keep.shot = {})); return; }
     if (!keep.t0 && t !== 1) keep.t0 = t; const since = still() ? 99 : keep.t0 ? Math.max(0, t - keep.t0) : 0; part("back"); part("front", keep.warm); lay(keep.back); g.save(); g.translate(0, -top); const S = scissors(g, W, { edge: 0.6 });
-    q.people.forEach((p0) => { const p = turned({ ...p0, blink: blinks(t, p0.n) }, since); S.cut(oval(p.x, p.y + 2, p.tall * 0.17, p.tall * 0.03), "rgba(20,10,30,.24)", { flat: 1, plain: 1 }); if (p.form && !p.flat) wrapped(g, keep, p, "back", t); g.save(); g.translate(p.x + (p.shake ? Math.sin(t * 31) * 0.7 * p.shake : 0), p.y); if (!p.flat) g.scale(1, 1 + Math.sin(t * 1.6 + p.n * 1.7) * 0.0035); drawLook(g, p.L, p.tall / heightOf({}, 1), { up: false, right: !p.left }, { t: t + p.n, ...p.pose, mood: glance(p.face, t, p.n), blink: p.blink }); g.restore(); if (p.form && !p.flat) wrapped(g, keep, p, "front", t); });
+    q.people.forEach((p0) => { const p = turned({ ...p0, blink: blinks(t, p0.n) }, since); S.cut(oval(p.x, p.y + 2, p.tall * 0.17, p.tall * 0.03), "rgba(20,10,30,.24)", { flat: 1, plain: 1 }); const F = p.flat ? null : p.form, hug = F && clings(F), gone = F && hides(F); if (F) wrapped(g, keep, p, "back", t); if (hug) hugged(g, keep, p, false, t); if (!gone) { g.save(); g.translate(p.x + (p.shake ? Math.sin(t * 31) * 0.7 * p.shake : 0), p.y); if (!p.flat) g.scale(1, 1 + Math.sin(t * 1.6 + p.n * 1.7) * 0.0035); drawLook(g, p.L, p.tall / heightOf({}, 1), { up: false, right: !p.left }, { t: t + p.n, ...p.pose, mood: glance(p.face, t, p.n), blink: p.blink }); g.restore(); } if (hug) hugged(g, keep, p, true, t); if (F) wrapped(g, keep, p, "front", t); });
     g.restore(); lay(keep.front);
   }, [key, lost], !!(scene && (scene.shot || scene.chase)));
   return <canvas ref={ref} role="img" aria-label={label} data-scene={(scene || {}).stage} style={{ display: "block", width: "100%", aspectRatio: "1000 / " + (band || 430), borderRadius: "var(--rad, 12px)", border: "1px solid " + T.line }} />;
 }
 /* a room with a bed in it (ui/moments.js) */
-export function MomentView({ m, label, sig }) { const lost = useLost(), ref = useRef(null); useMoving(ref, 1000, 430, (g, t, keep) => { if (!keep.t0 && t !== 1) keep.t0 = t; drawMoment(g, 1000, 430, { ...m, people: m.people.map((p) => ({ ...p, blink: blinks(t, p.n || 0) })), bed: m.bed ? { ...m.bed, blink: !m.bed.face.shut && blinks(t, 4) } : null }, t, still() ? 99 : keep.t0 ? Math.max(0, t - keep.t0) : 0, keep); }, [sig, lost]); return <canvas ref={ref} role="img" aria-label={label} data-scene={m.place} style={{ display: "block", width: "100%", aspectRatio: "1000 / 430", borderRadius: "var(--rad, 12px)", border: "1px solid " + T.line }} />; }
+function MomentViewIn({ m, label, sig }) { const lost = useLost(), ref = useRef(null); useMoving(ref, 1000, 430, (g, t, keep) => { if (!keep.t0 && t !== 1) keep.t0 = t; drawMoment(g, 1000, 430, { ...m, people: m.people.map((p) => ({ ...p, blink: blinks(t, p.n || 0) })), bed: m.bed ? { ...m.bed, blink: !m.bed.face.shut && blinks(t, 4) } : null }, t, still() ? 99 : keep.t0 ? Math.max(0, t - keep.t0) : 0, keep); }, [sig, lost]); return <canvas ref={ref} role="img" aria-label={label} data-scene={m.place} style={{ display: "block", width: "100%", aspectRatio: "1000 / 430", borderRadius: "var(--rad, 12px)", border: "1px solid " + T.line }} />; }
+/* if it cannot be drawn, only its place stays empty (ui/guard.jsx) */
+export const SceneView = safe(SceneViewIn), MomentView = safe(MomentViewIn);
