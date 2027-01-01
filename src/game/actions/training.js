@@ -3,6 +3,7 @@ import { handOver } from "../systems/wonWars.js";
 import { ask } from "../systems/registry.js";
 import { lvlOf } from "../world/calendar.js";
 import { lift, studentAge } from "../core/grown.js";
+import { loseYears, yearsWord } from "../core/years.js";
 import { dies } from "../systems/cellScenes.js";
 import { cellOf } from "../systems/cell.js";
 import { BAG_MAX, bag } from "../systems/craft.js";
@@ -356,7 +357,7 @@ export function learnForbidden(game, name) {
       learn(c2, L2, name, "You have learned a technique that is forbidden. " + name + ".");
       c2.forbidden = (c2.forbidden || []).concat([name]);
       c2.infamy = cl(c2.infamy + (f.cost === "dark" ? 14 : 6));
-      if (f.cost === "life") { c2.lifespan = (c2.lifespan || 0) - rr(3, 8); P(L2, "You learned it without a teacher, and it has cost you years of your life.", "b"); }
+      if (f.cost === "life") { const n = rr(2, 4); loseYears(c2, n, name); P(L2, "You learned it without a teacher, and it has taken " + yearsWord(n) + " off your life. Old age begins that much earlier for you.", "b"); }
       if (f.cost === "self") { c2.stats.cha = cl(c2.stats.cha - rr(3, 8)); P(L2, "It has damaged your body, and you have not been well since.", "b"); }
       if (f.cost === "health") { c2.health = cl(c2.health - rr(8, 18)); }
       if (f.cost === "eye" && c2.eye) { c2.eye.blind = cl((c2.eye.blind || 0) + 20); }

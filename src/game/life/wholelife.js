@@ -28,13 +28,15 @@ export const INJURIES = [
   { id: "scar", n: "A scar across the face", fx: { cha: 4 }, heal: null, seen: "Children stare at the scar, and ask you whether it hurt.", line: "A blade cut you across the face, a finger away from the eye. There will be a scar." },
   { id: "hearing", n: "Hearing loss", fx: { int: -3, spd: -2 }, heal: "medic", seen: "You look at people's mouths when they talk, so that you understand them.", line: "An explosion next to you has taken most of the hearing in one ear, and there is a ringing in it." },
   { id: "leg", n: "A bad leg", fx: { spd: -8 }, heal: "prosthetic", seen: "You take the stairs one at a time.", line: "Your leg was broken and has healed crooked. You can walk on it, but running hurts." },
+  /* only: it does not happen by chance. This one is left by the eighth Gate (systems/toll.js) */
+  { id: "gate", only: 1, n: "Burned by the eighth Gate", fx: { spd: -16, tai: -10, str: -10 }, heal: "medic", seen: "You sit down after every flight of stairs. Nobody who knows why says a word about it.", line: "Every muscle in your legs and your back is burned, and you have to learn to walk again." },
   { id: "lungs", n: "Scarred lungs", fx: { con: -6 }, heal: "medic", seen: "On cold mornings you stand still for a while, until you can breathe properly.", line: "You breathed in poisoned smoke, and it has scarred your lungs. You are out of breath after every hill now." },
 ];
 
 export function injure(c, L, why) {
   if (!c.injuries) c.injuries = [];
   const have = c.injuries.map((x) => x.id);
-  const I = pick(INJURIES.filter((x) => !have.includes(x.id)));
+  const I = pick(INJURIES.filter((x) => !x.only && !have.includes(x.id)));
   if (!I) return;
   Object.entries(I.fx).forEach(([k, v]) => { if (c.stats[k] != null) c.stats[k] = cl(c.stats[k] + v); });
   c.injuries.push({ id: I.id, y: c.year, treated: null }); scarOn(c, I.id);

@@ -9,6 +9,7 @@ import { NINDO } from "../data/nindo.js";
 import { GRADES, gradeIdx, gradeTop } from "./grades.js";
 import { aheadOf, riseAt, skillAt } from "./grown.js";
 import { leanFx } from "./affinity.js";
+import { bodyAge } from "./years.js";
 
 export const KEYS = ["nin", "tai", "gen", "cha", "con", "spd", "str", "int"];
 /* what a clan has said it is for */
@@ -46,7 +47,7 @@ export const ALONE = 0.62;
 /* how far a stat goes before it stops coming naturally */
 export function potential(c, k, fx) {
   const f = fx || fxOf(c); const blood = Math.min(16, bloodOf(c, k) * 0.9) - Math.round(COMMON.reach * common(c));
-  return Math.round(Math.max(18, Math.min(100, APT[aptOf(c, k)][2] + blood + (f.pot.all || 0) + (f.pot[k] || 0) + (aptOf(c, k) <= 0 ? f.under : 0) + (c.kin && c.kin.pot ? c.kin.pot : 0) - Math.min(24, Math.max(0, (c.age || 0) - primeEnds(c, k, f)) * 0.7))));
+  return Math.round(Math.max(18, Math.min(100, APT[aptOf(c, k)][2] + blood + (f.pot.all || 0) + (f.pot[k] || 0) + (aptOf(c, k) <= 0 ? f.under : 0) + (c.kin && c.kin.pot ? c.kin.pot : 0) - Math.min(24, Math.max(0, bodyAge(c) - primeEnds(c, k, f)) * 0.7))));
 }
 /* ---- age ----
    The body goes first, then the well, and the mind last of all. Work, a strong constitution and old blood
@@ -55,7 +56,7 @@ const AGE = { tai: 40, spd: 38, str: 42, nin: 54, cha: 56, con: 64, gen: 64, int
 export const primeEnds = (c, k, fx) => AGE[k] + (LONG[c.clan] || 0) + Math.max(-6, Math.min(6, Math.round(((fx || fxOf(c)).heal || 0) * 1.5)));
 /* points a year this stat loses at this age, living like this */
 export function fading(c, k, fx) {
-  const f = fx || fxOf(c), over = (c.age || 0) - primeEnds(c, k, f); if (over < 0) return 0; const y = c.yr || {}; let d = Math.min(2.2, 0.35 + over * 0.055); d *= 0.55 + (c.stats[k] || 0) / 110;
+  const f = fx || fxOf(c), over = bodyAge(c) - primeEnds(c, k, f); if (over < 0) return 0; const y = c.yr || {}; let d = Math.min(2.2, 0.35 + over * 0.055); d *= 0.55 + (c.stats[k] || 0) / 110;
   if (((y.t || {})[k] || 0) >= 3) d *= 0.45; else if (!y.work && (y.left === undefined || y.left >= 3)) d *= 1.35; if (c.health < 45) d *= 1.2; return d;
 }
 /* one year of it. Returns the stats that fell a grade */

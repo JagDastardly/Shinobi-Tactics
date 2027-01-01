@@ -59,20 +59,45 @@ What is missing:
 
 ## Weak spots found while 24.0 was checked
 
-Ranked by how much a player notices. Each of them has something in the game already that it can be connected with.
+Ranked by how much a player notices. Each of them has something in the game already that it can be connected with. `npm run stages` counts how much comes by itself at each time of a life.
 
-1. **Being Kage is still mostly buttons that move a number.** Hosting an exam, assigning squads, pardoning somebody, buildings, and Defense and Morale change little that anybody can meet. The Chunin Exams, sieges, the school, and people who leave a village are there and could use all of it.
-2. **The council is decoration.** Its members have opinions that are shown once, and the twelve posts do not decide anything. This is the first thing for 25.
-3. **War is played on tables.** The war room and the great wars have about 140 KB of rules and hardly any people. The new scenes of battles, hunts and first battles stop at its door.
-4. **Border patrols and the duties of a rank** end in a sentence and a number. They have neither a face nor a consequence. The daimyo's seat has both now.
-5. **Only the Sharingan has awakenings with a reason of their own.** The Byakugan, a Rinnegan, a bloodline that shows for the first time, a tailed beast and Sage Mode have their scenes, but not yet several ways, memories, and people that they are about.
-6. **What happens at the moment somebody falls is only known on the field.** A duel, a war and a raid decide it afterward, the old way.
-7. **Enemies do not awaken anything.** Somebody whose brother you have killed in front of them stays the same person in that fight.
-8. **Nobody but the player learns to use their eyes against mist** or prepares for it. Whoever has fought you before could bring wind.
-9. **Leaving a village quietly, retirement, and serving the clan you were born into** have texts that promise more than happens.
-10. **The old look and the new one are two sets of pages** that both have to be kept alive. A decision is needed for how long.
-11. **Two scenes a year are often used up by the same few stories.** A long story of a teammate can take one of the two places for years if nobody answers it. The storyteller is the answer to that.
-12. **Only the nine people of your street are looked after like this.** The people at the court, in the council and at the tribunal have names and opinions, but no families and no past that anybody tells.
+1. **War is played on tables.** The war room and the great wars have about 140 KB of rules and hardly any people. The war room is eleven tabs with lines, will and exhaustion in numbers, and a map in the old look. The new scenes of battles, hunts and first battles stop at its door.
+2. **Being Kage is still mostly buttons that move a number.** Hosting the Chunin Exams brings money and standing, and no exam takes place, although the game has one. Pardoning somebody has no person in it. Assigning squads, buildings, and Defense and Morale change little that anybody can meet. Of what comes to a Kage by itself, one question in eight is about being Kage.
+3. **The life of a missing-nin is the thinnest one.** Apart from hunts, something comes by itself every second year (0.6 questions a year; a Jonin has 1.3), of 28 kinds where a Jonin has more than 60, and almost none of it is about living without a village. The way home is a roll of the dice.
+4. **The council is decoration.** Its members have opinions that are shown once, and the twelve posts do not decide anything. This is the first thing for 25.
+5. **Training, border patrols and the duties of a rank** are used every year, and end in a sentence and a number. They have neither a face nor a consequence. The daimyo's seat has both now.
+6. **The Iron Scales and the Iron Vault stand alone.** About 230 KB of rules, a book of rules with 15,000 letters, and hardly a line that other parts of the game read.
+7. **Attacks on a village** are a list with "Damage +16". Whoever burns an Academy meets nobody there.
+8. **Nothing belongs to old age.** From 55 on everything that comes by itself is what a Jonin of 40 gets as well.
+9. **Only the Sharingan has awakenings with a reason of their own.** The Byakugan, a Rinnegan, a bloodline that shows for the first time, a tailed beast and Sage Mode have their scenes, but not yet several ways, memories, and people that they are about.
+10. **What happens at the moment somebody falls is only known on the field.** A duel, a war and a raid decide it afterward, the old way.
+11. **Enemies do not awaken anything.** Somebody whose brother you have killed in front of them stays the same person in that fight.
+12. **Nobody but the player learns to use their eyes against mist** or prepares for it. Whoever has fought you before could bring wind.
+13. **Leaving a village quietly, retirement, and serving the clan you were born into** have texts that promise more than happens.
+14. **Numbers where the rule is grades.** The scroll shop ("tier 1, power 27, 11 chakra"), the duties, the war and the attacks on a village.
+15. **Two scenes a year are often used up by the same few stories.** A long story of a teammate can take one of the two places for years if nobody answers it. The storyteller is the answer to that.
+16. **Only the nine people of your street are looked after like this.** The people at the court, in the council and at the tribunal have names and opinions, but no families and no past that anybody tells.
+
+## What is left of the code from before Update 14
+
+Measured with `git blame` against the last version before it: about a ninth of the code has not been touched since. In an ordinary year one line in twelve that is read comes from it, and half of these lines are about war.
+
+| Part | Untouched | What it does not know |
+|---|---|---|
+| War: war room, great wars, battles of a war (`war/`) | 60 % | Who the people in it are, what they remember, and everything in `castFor`, `remember` and `moved` |
+| Wars between clans (`clans/clanwar.js`) | 78 % | The same |
+| Ruling, hosting, promoting (`actions/village.js`) | 45 % | The Chunin Exams, the council, the school |
+| The turn of the year (`actions/lifecycle.js`) | 53 % | The storyteller: most of what happens here has dice of its own |
+| The end of a fight (`actions/battleOutcome.js`) | 51 % | What the field knows about the moment somebody falls |
+| Tribunal and prison (`law/`) | 36 %, the vault 59 % | Nearly everything outside of itself |
+| Training (`actions/training.js`) | 36 % | Teachers, students, places, and what somebody is like |
+
+Four things in the way it is built come from that time, and each of them costs something in every update:
+
+- **Two kinds of people.** Those of the story are names in a list (`NAMED`), everybody else is a person with memories. Code that was written for one of them forgets the other. This was the reason why a fight against a captured Kage could begin again and again.
+- **Two ways to fight.** The classic duel and the field have rules of their own, and every technique, trait and ending has to be made for both.
+- **One number for what everybody thinks.** Standing and infamy are changed in more than 500 places. Who thinks it, and why, is only known where a newer system asks.
+- **The old look and the new one** are two sets of pages that both have to be kept alive. A decision is needed for how long.
 
 ## Ideas from the last review of 24.0
 

@@ -4,7 +4,9 @@ import { canYield } from "../actions/battle.js";
 import { T, THEME } from "../core/theme.js";
 import { clone } from "../core/helpers.js";
 import { NC } from "../data/jutsu.js";
-import { FORMS, ULT_RULES } from "../battle/forms.js";
+import { FORMS, lasting } from "../battle/forms.js";
+import { isMatch } from "../systems/toll.js";
+import { DIES, FormBtn, deadly, tollOf } from "../ui/lastGate.jsx";
 import { calcDmg } from "../combat/core.js";
 import { knowsNature } from "../combat/insight.js";
 import { Versus } from "../ui/natures.jsx";
@@ -19,6 +21,8 @@ import { CAT_ORDER, catInfo, catOf } from "../battle/skills.js";
 import { Icon } from "../ui/art.jsx";
 import { Sure } from "../ui/pieces.jsx";
 
+/* a button that asks once more, or an ordinary one */
+const Btn1 = ({ onSure, ask, ...x }) => (onSure ? <Sure onSure={onSure} ask={ask} {...x} /> : <button {...x} />);
 const CAT_ICON = { nin: "jutsu", tai: "train", gen: "powers", sup: "rule", med: "people", form: "live", move: "compass", item: "shop" };
 
 /* why a skill cannot be used right now, or null */
@@ -76,7 +80,7 @@ export function BattleMenu({ game }) {
     const col = m.nature ? NC[m.nature] || T.gold : null;
     return (
       <div key={m.name} className="bt-skill" data-skill={m.base || m.name} data-move={JSON.stringify(m)}>
-        <button onClick={() => { if (!no) use(m); }} aria-disabled={!!no} className={"bt-skill-b" + (no ? " is-off" : "")}
+        <Btn1 {...(!no && deadly(m) ? { onSure: () => use(m), ask: DIES } : { onClick: () => { if (!no) use(m); } })} aria-disabled={!!no} className={"bt-skill-b" + (no ? " is-off" : "")}
           style={{ color: no ? T.dim : T.text, background: T.panel, border: "1px solid " + (no ? T.line : m.tier >= 6 ? T.gold + "99" : col ? col + "66" : T.line), borderLeft: "3px solid " + (no ? T.line : col || (m.tier >= 6 ? T.gold : accent)) }}>
           <span className="bt-skill-n">{m.name}</span>
           <span className="bt-skill-s" style={{ color: T.soft }}>
@@ -84,7 +88,8 @@ export function BattleMenu({ game }) {
             {no ? <b style={{ color: T.bad }}> · {no}</b> : seenOf(bt, m) ? <b style={{ color: T.bad }}> · seen</b> : null}{no ? null : <Versus m={m} e={knowsNature(bt.p, bt.e, c, bt) ? bt.e : null} />}
           </span>
           {tagsOf(m).length > 0 && <span className="bt-skill-t" style={{ color: THEME.light ? T.gold : col || T.gold }}>{tagsOf(m).join(" · ")}</span>}
-        </button>
+          {!no && tollOf(m) && <span className="bt-skill-t" data-toll style={{ color: T.bad }}>{tollOf(m)}</span>}
+        </Btn1>
         {star && <button className="bt-star" aria-pressed={fav.includes(m.name)} aria-label={(fav.includes(m.name) ? "Take " : "Keep ") + m.name + (fav.includes(m.name) ? " out of quick skills" : " in quick skills")}
           onClick={() => setFav(m.name)} style={{ color: fav.includes(m.name) ? T.gold : T.dim }}>{fav.includes(m.name) ? "\u2605" : "\u2606"}</button>}
       </div>
@@ -129,7 +134,7 @@ export function BattleMenu({ game }) {
     const est = (m) => (["buff", "heal"].includes(m.kind) ? 0 : calcDmg(bt.p, bt.e, m.kind, m.pow || 0, m.nature, m.pierce, 0.5) * multHere(bt, bt.p, bt.e, m, rolesOf(m), {}) * (bt.e.guard && m.kind !== "gen" && !m.pierce && !rolesOf(m).includes("crack") ? 0.45 : 1) * (isBig(m) ? 0.75 : 1));
     const ready = skills.filter((m) => !blockedBy(m, bt));
     const picked = fav.map((n) => skills.find((m) => m.name === n)).filter(Boolean);
-    const best = ready.filter((m) => m.name !== "Strike" && !(ULT_RULES[m.name] && (ULT_RULES[m.name].cost2 || {}).fatal) && est(m) > 0).sort((a, b) => est(b) - est(a)).slice(0, 3);
+    const best = ready.filter((m) => m.name !== "Strike" && !lasting(m) && est(m) > 0).sort((a, b) => est(b) - est(a)).slice(0, 3);
     const quick = picked.length ? picked : [skills.find((m) => m.name === "Strike")].concat(best).filter(Boolean);
     const cats = CAT_ORDER.map((k) => ({ ...catInfo(k), list: skills.filter((m) => catOf(m).k === k) }));
     const cat = ({ k, n, d, count, off, word }) => (
@@ -184,11 +189,8 @@ export function BattleMenu({ game }) {
           <span className="bt-skill-n">{m.name}</span><span className="bt-skill-s" style={{ color: T.soft }}>{here ? "you are here" : bt.p.fx.pin > 0 ? "you are held" : cost + " chakra"}</span><span className="bt-skill-t" style={{ color: T.gold }}>{m.to === "close" ? "taijutsu range" : m.to === "far" ? "ninjutsu range" : "between"}</span></button></div>;
       })}</div>}
       {btCat === "form" && <div className="bt-grid">{forms.map((k) => {
-        const fm = FORMS[k]; const on = bt.p.form === k; const off = !on && (bt.p.weak > 0 || (fm.enter || 0) > bt.p.ck);
-        return <div className="bt-skill" key={k} data-form={k}><button className={"bt-skill-b" + (off ? " is-off" : "")} aria-disabled={on || off} onClick={() => { if (!on && !off) enterForm(k); }} style={{ background: on ? T.epic + "26" : T.panel, border: "1px solid " + T.epic + (on ? "" : "66"), color: off ? T.dim : T.text }}>
-          <span className="bt-skill-n">{fm.n}</span>
-          <span className="bt-skill-s" style={{ color: T.soft }}>{on ? bt.p.formLeft + " turn" + (bt.p.formLeft === 1 ? "" : "s") + " left" : bt.p.weak > 0 ? "too shaken" : (fm.enter || 0) + " ck · " + fm.turns + " turns"}</span>
-          <span className="bt-skill-t" style={{ color: T.epic }}>×{fm.atk} attack</span></button></div>;
+        const fm = FORMS[k]; const on = bt.p.form === k; const no = fm.last && isMatch(bt.ctx) ? "not in a match" : fm.last && bt.fatalUse ? "it has been opened" : !fm.last && bt.p.weak > 0 ? "too shaken" : null, off = !on && (!!no || (fm.enter || 0) > bt.p.ck);
+        return <div className="bt-skill" key={k} data-form={k}><FormBtn k={k} f={fm} on={on} off={off} left={bt.p.formLeft} note={no} go={() => enterForm(k)} sub={<span className="bt-skill-t" style={{ color: T.epic }}>×{fm.atk} attack</span>} /></div>;
       })}</div>}
       {btCat === "item" && <div className="bt-grid">{items.map(([id, n]) => {
         const it = ITEM_DEF[id] || {}; const d = it.d || "";

@@ -22,6 +22,7 @@ import { MAP_POS } from "../world/news.js";
 import { allyEntry, committedAllies, foeWill, joinList, knockFoeOut, liveFoes, lowerName } from "./greatwars.js";
 import { vName2, there } from "../world/incidents.js";
 import { P, cl, pick, roll, rr } from "../core/helpers.js";
+import { loseYears } from "../core/years.js";
 import { isPlayerNamed } from "../world/court.js";
 
 
@@ -252,10 +253,10 @@ export function opCheck(c, L, op, ev) {
 export const ASSETS = [
   { id: "beast", n: (c) => "Release the " + tailed((BEASTS.find((b) => c.beast && b.id === c.beast.id) || {}).tails), ok: (c) => !!c.beast, push: [18, 26], kill: [6000, 14000], fear: 16, blame: 8, t: "a tailed beast", self: (c, L) => { c.health = cl(c.health - rr(10, 25)); P(L, "You let it take over, and do not remember most of what it did.", "b"); } },
   { id: "edo", n: () => "Raise the dead with Edo Tensei", ok: (c) => (c.jutsu || []).includes("Edo Tensei"), push: [14, 22], kill: [4000, 9000], fear: 14, blame: 10, t: "Edo Tensei", self: (c) => { c.darkDeeds = (c.darkDeeds || 0) + 2; } },
-  { id: "gates", n: () => "Open the Eight Gates", ok: (c) => (c.jutsu || []).some((j) => /^Gate of/.test(j)), push: [10, 16], kill: [1500, 4000], fear: 8, blame: 0, t: "the Eight Gates", self: (c, L) => { c.health = cl(c.health - rr(20, 40)); if (roll(35) && typeof injure === "function") injure(c, L, "The gates have done lasting damage to your body."); } },
+  { id: "gates", n: () => "Open your Gates", ok: (c) => (c.gates || 0) >= 4, push: [10, 16], kill: [1500, 4000], fear: 8, blame: 0, t: "the Gates", self: (c, L) => { c.health = cl(c.health - rr(20, 40)); if (roll(35) && typeof injure === "function") injure(c, L, "The gates have done lasting damage to your body."); } },
   { id: "forbidden", n: () => "Use a forbidden technique", ok: (c) => (c.jutsu || []).some((j) => MOVES[j] && MOVES[j].tier >= 6 && j !== "Edo Tensei"), push: [12, 20], kill: [3000, 8000], fear: 10, blame: 6, t: "a forbidden technique", self: (c) => { c.health = cl(c.health - rr(5, 15)); } },
   { id: "summon", n: (c) => "Call your summons to the front", ok: (c) => !!c.summon, push: [8, 13], kill: [800, 2500], fear: 5, blame: 0, t: "a legendary summoning" },
-  { id: "baryon", n: () => "Baryon Mode", ok: (c) => (c.jutsu || []).includes("Baryon Mode"), push: [20, 28], kill: [5000, 12000], fear: 12, blame: 2, t: "Baryon Mode", self: (c, L) => { c.health = cl(c.health - 35); P(L, "This power burns up your own life. You have lost years of it.", "b"); } },
+  { id: "baryon", n: () => "Baryon Mode", ok: (c) => (c.jutsu || []).includes("Baryon Mode"), push: [20, 28], kill: [5000, 12000], fear: 12, blame: 2, t: "Baryon Mode", self: (c, L) => { c.health = cl(c.health - 35); loseYears(c, 3, "Baryon Mode"); P(L, "This power burns up your own life. It has taken three years of it, and old age begins that much earlier for you.", "b"); } },
   { id: "strike", n: (c) => (preVillage(c) ? "Send the clan's strongest as a strike team" : "Send a Kage-level strike team"), ok: (c) => warRole(c) === "kage", push: [8, 12], kill: [1000, 3000], fear: 6, blame: 0, t: "a Kage-level strike" },
 ];
 

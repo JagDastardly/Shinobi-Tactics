@@ -22,6 +22,7 @@ import { V11_HUBS } from "../world/news.js";
 import { claimBeast, syncBeasts } from "../world/incidents.js";
 import { CHANGELOG } from "../data/changelog.js";
 import { GATES, SUMMONS, WANDERING } from "../data/lore.js";
+import { EIGHTH } from "../data/gates.js";
 import { P, RANKS, STAT_KEYS, cl, learn, makeTeam, money, pick } from "../core/helpers.js";
 
 import { eyeCheatNext } from "../powers/eyes.js";
@@ -151,7 +152,7 @@ export function ownerModal(game) {
         <Btn onClick={() => cheat((c, L) => eyeCheatNext(c, L))}>Sharingan: next stage</Btn>
         <Btn onClick={() => cheat((c, L) => { c.kg = "Sharingan"; c.eye = { t: "Sharingan", lv: 3, mangekyo: true, eternal: true, rinnegan: true, blind: 0 }; ["Copy Wheel Eye", "Amaterasu", "Tsukuyomi", "Susanoo", "Perfect Susanoo", "Susanoo: Yasaka Beads", "Almighty Push", "Universal Pull", "Chibaku Tensei", "Preta Path Absorption", "Outer Path: Rinne Rebirth"].forEach((j) => learn(c, L, j)); addTitle(c, "Rinnegan"); P(L, "Sharingan to Eternal Mangekyo to Rinnegan, all at once.", "e"); })}>Rinnegan (full line)</Btn>
         <Btn onClick={() => cheat((c, L) => { c.kg = "Byakugan"; c.eye = { t: "Byakugan", lv: 1, mangekyo: false, eternal: false, tenseigan: true, blind: 0 }; ["Gentle Fist", "Eight Trigrams Palm Rotation", "Eight Trigrams Sixty-Four Palms", "Eight Trigrams Vacuum Palm", "Tenseigan Chakra Mode", "Truth-Seeking Orbs"].forEach((j) => learn(c, L, j)); addTitle(c, "Tenseigan"); P(L, "Byakugan awakened and turned. Tenseigan.", "e"); })}>Byakugan → Tenseigan</Btn>
-        <Btn onClick={() => cheat((c, L) => { c.gates = 8; GATES.forEach((g) => learn(c, L, g)); ["Evening Elephant", "Night Guy", "Morning Peacock"].forEach((j) => learn(c, L, j)); addTitle(c, "Opened the Eighth Gate"); P(L, "All eight gates, open, with no cost.", "e"); })}>All Eight Gates</Btn>
+        <Btn onClick={() => cheat((c, L) => { c.gates = EIGHTH ? 7 : 8; delete c.gatesShut; GATES.slice(0, c.gates).forEach((g) => learn(c, L, g)); ["Evening Elephant", "Night Guy", "Morning Peacock"].forEach((j) => learn(c, L, j)); P(L, EIGHTH ? "You can open seven Gates, and the eighth one in a fight." : "All eight gates, open, with no cost.", "e"); })}>All Eight Gates</Btn>
         <Btn onClick={() => cheat((c, L) => { c.curse = 2; learn(c, L, "Curse Mark: Second State"); P(L, "Curse Mark, second state.", "e"); })}>Curse Mark II</Btn>
         <Btn onClick={() => cheat((c, L) => { c.kg = "Wood Release"; if (!c.natures.includes("Wood Release")) c.natures.push("Wood Release"); (JUTSU["Wood Release"] || []).forEach(([j]) => learn(c, L, j)); P(L, "Wood Release awakened.", "e"); })}>Wood Release</Btn>
         <Btn onClick={() => cheat((c, L) => { c.summon = pick(SUMMONS); learn(c, L, "Summoning: Great Beast"); P(L, "Signed with the " + c.summon + ".", "e"); })}>Reroll summon contract</Btn>

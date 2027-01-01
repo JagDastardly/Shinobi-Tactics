@@ -14,14 +14,14 @@ export const THEMES = {
 };
 export const PATHS = {
   gates: { n: "The First Four Gates", theme: "body", d: "Limits inside the body that stop it from hurting itself. Opening one makes you stronger and faster for a short time, and damages you.",
-    price: "It wears the body out. You lose two years at the end of your life.",
+    price: "It hurts every time, and you can only hold it for a few moments. It does not make your life any shorter.",
     lead: "Somebody at the hot springs has scars around both arms. They come from opening the Gates inside the body, and whoever has them is looking for a student who trains hard enough.",
     follow: "{T} wants to teach you. The first lesson is tomorrow morning.",
     steps: [["Learn where the Gates are", "{T} pressed eight places on your back, your head and your stomach. Those are the Gates. You can feel the first two of them yourself now."], ["Train until you cannot stand anymore", "You ran up the same hill until your legs gave way. One of the Gates opened for a second, and you broke a tree by leaning on it."], ["Hold one open", "You can hold the third Gate open for a few seconds now. {T} says that {T.he} needed ten years for that."]],
     trial: { t: "Open the fourth", d: "The fourth Gate is the first one that really hurts the body. {T} has asked somebody to come with a stretcher.", ways: [["fight", "Open it in a fight with {T}", "It goes quickly, and {T.he} will not hold back.", "tai", 4, 22], ["still", "Open it alone, sitting down", "It takes longer, and needs control more than strength.", "con", 0, 12]] },
     fail: "The Gate opened and closed again at once, and you hurt your shoulder. {T} says that you were nearly there." },
-  gates7: { n: "The Seventh Gate", theme: "body", d: "The next three Gates. The eighth one would kill you.",
-    price: "Your body never fully recovers. You lose four years at the end of your life.",
+  gates7: { n: "The Seventh Gate", theme: "body", d: "The next three Gates. After them only the eighth is left, and hardly anybody has ever survived that one.",
+    price: "Learning to open the sixth Gate takes a year off your life, and the seventh two more. In a fight it is a year for every four times you open the sixth, and for every two times you open the seventh. Old age begins that much earlier.",
     lead: "There is a name carved into the back of a shrine in the mountains, with a date and the words “opened seven, walked home”. Somebody has opened the seventh Gate and lived.",
     follow: "You wrote the name down. The family still lives in the village at the bottom of the mountain.",
     steps: [["Find out how it was done", "The granddaughter gave you a notebook. Most of it is about food and sleep, because the body needs years to get used to it."], ["Get your body used to it", "You hurt yourself in training again and again, and a medic looks after you every month. Your body can take more now."], ["Open the fifth and the sixth", "You opened the fifth Gate, and then the sixth. Your skin turned red, and you were so fast that you ran across a lake."]],

@@ -2,6 +2,7 @@
    The tabs are built from the same pieces the windows use (ui/pieces.jsx, InTab), so nothing exists twice.
    To add something: put it in the tab where somebody who knew its name would look for it first. */
 import { early } from "../core/oldwords.js";
+import { LostYears } from "../ui/lostYears.jsx";
 import { lifeOf } from "../systems/siblings.js";
 import { sibAge, sibsOf } from "../core/kin.js";
 import { BeastCard } from "../modals/beastCard.jsx";
@@ -91,7 +92,8 @@ function Overview({ game }) {
     <Card t="Shinobi Overview" tone={accent}><StatWeb stats={c.stats} could={Object.fromEntries(STAT_KEYS.map(([k]) => [k, potential(c, k)]))} col={accent} /><p className="ch-note" style={{ color: T.dim }}>The dashed line is how far each skill comes naturally.</p></Card>
     <Card t="Traits" term="trait"><div className="self-traits is-one">{(c.traits || []).map((t) => TRAITS[t.id] && <TraitCard key={t.id} id={t.id} lv={t.lv} more from={t.from} note={traitNote(t)} />)}<BeastCard c={c} /></div>{c.age < 4 && <p className="ch-note" style={{ color: T.dim }}>At four you choose a temperament.</p>}{c.age >= 4 && !temperOf(c) && <p className="ch-note" style={{ color: T.dim }}>No temperament yet.</p>}</Card>
     <Card t="Lasting Injuries" term="injury" right={inj.length ? <B l="Treat them" on={open} k="injuries" /> : null}>{inj.length ? inj.map((x) => <KV key={x.id} k={x.n} v={x.treated ? "Treated" : Object.entries(x.fx || {}).map(([k, v]) => (v > 0 ? "+" : "") + v + " " + k).join(", ")} col={x.treated ? T.soft : T.bad} />) : <p className="ch-note" style={{ color: T.soft }}>None.</p>}
-      <div className="ch-sub" style={{ color: T.dim }}>Age</div><p className="ch-note" style={{ color: T.soft }}>{cap(st)}. {AGE_STAGES[st]} {c.age >= 45 ? "Speed, strength and taijutsu slip a little every year." : ""}</p></Card>
+      <div className="ch-sub" style={{ color: T.dim }}>Age</div><p className="ch-note" style={{ color: T.soft }}>{cap(st)}. {AGE_STAGES[st]} {c.age >= 45 ? "Speed, strength and taijutsu slip a little every year." : ""}</p>
+      <LostYears c={c} /></Card>
     <Card t="Titles and Record" right={<B l="See all" on={() => setModal("record")} k="record" />}><KV k="Missions" v={c.missions + (c.sMissions ? " (" + c.sMissions + " S-rank)" : "")} /><KV k="Battles won" v={c.wins} /><KV k="Titles" v={c.titles.length ? c.titles.slice(-2).join(", ") : "None yet"} />{c.child && c.child.kind && <KV k="As a child" v={cap(CHILD_KINDS[c.child.kind].n.replace(/^an? | child$/g, ""))} hint={"As a child|You were " + CHILD_KINDS[c.child.kind].n + ". " + CHILD_KINDS[c.child.kind].d} />}{(c.heirlooms || []).map((h, i) => <KV key={i} k="Left to you" v={h.n} col={T.gold} hint={h.n + "|" + ((KEEPSAKES[h.k] || {}).d || "") + " From " + h.from + "."} />)}{c.oath && <KV k={c.oath.kept ? "Promise kept" : "Promise to " + firstName(c.oath.from)} v={c.oath.t} col={c.oath.kept ? T.good : T.text} />}{vowsOf(c).map((v, i) => <KV key={"v" + i} k={"Your word to " + firstName(v.to)} v={"Due in " + v.due} />)}</Card>
   </div>;
 }

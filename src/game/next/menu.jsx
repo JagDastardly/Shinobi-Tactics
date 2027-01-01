@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { cap } from "../world/kagelines.js";
 import { shortTxt, situationOf } from "../world/memory.js";
 import { TIME, timeOf } from "../core/time.js";
+import { lostYears, yearsWord } from "../core/years.js";
 import { mind, leaning } from "../core/mind.js";
 import { NINDO } from "../data/nindo.js";
 import { NATURES } from "../data/natures.js";
@@ -48,7 +49,7 @@ export function menuOf(game, d, cat) {
         { id: "combat", n: "For the Fight", d: "What you bring, habits, equipment", dis: late("combat", "a little later"), a: tab("combat"), on: at("combat"), k: "combat", own: "loadout fighthelp" },
         { id: "arts", n: "Hidden Arts", d: c.beast ? "You carry a tailed beast" : c.eye ? "Your eyes" : "Rare powers, and the paths to them", dis: late("arts", "a little later"), a: tab("arts"), on: at("arts"), k: "arts", own: "powers rituals ritual beast otsu" },
         { id: "things", n: "Things", d: "Worn, carried, and the workbench", a: { "data-do": "things" }, on: W("things"), own: "things armory spoils" },
-        { id: "body", n: "Body", d: hurt ? "Something has not healed" : "You are in one piece", now: hurt ? hurt + (hurt === 1 ? " injury" : " injuries") : "", on: W("body"), own: "body" }] },
+        { id: "body", n: "Body", d: hurt ? "Something has not healed" : lostYears(c) ? "It has lost " + yearsWord(lostYears(c)) : "You are in one piece", now: hurt ? hurt + (hurt === 1 ? " injury" : " injuries") : "", on: W("body"), own: "body" }] },
       { t: "Where you belong", l: [
         { id: "clan", n: clan ? "The " + c.clan : "Your House", d: clan ? "Its year, its art, its grounds" : "Land and a name of your own", dis: late("clan", "from the age of fourteen"), a: tab("clan"), on: at("clan"), k: "clan", own: "myclan compound" },
         { id: "room", n: "Your Room", d: (c.rogue ? "It is still standing in your old village" : thingsIn(c).length ? thingsIn(c).length + (thingsIn(c).length === 1 ? " thing of your own" : " things of your own") : "Things from every country to put in it"), dis: c.age < 8 ? "from the age of eight" : null, a: { "data-do": "room" }, on: W("room"), own: "room" },

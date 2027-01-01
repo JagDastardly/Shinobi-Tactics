@@ -1,5 +1,6 @@
 /* What a finished fight changes */
 import { overBounty } from "../world/wanted.js";
+import { EIGHTH } from "../data/gates.js";
 import { moved } from "../core/mind.js";
 import { heard } from "../systems/book.js";
 import { commandOf } from "../world/figures.js";
@@ -57,9 +58,10 @@ import { firstName } from "../core/text.js";
 /* the teammates who were there for it */
 const hereWith = (c, b) => { const n = b.units ? b.units.filter((u) => u.team === "p" && !u.hero).map((u) => u.name) : b.ally ? [b.ally.n] : []; return circle(c).map((m) => m.p).filter((p) => n.includes(p.name)); };
 export function finishBattle(game) {
-  const { finishBattle, bt, commit, spend, availableJutsu, die, endWar, setModal, startBattle, removeFromRoll,
+  const { finishBattle, bt, commit, spend, availableJutsu, endWar, setModal, startBattle, removeFromRoll,
     V, stageInvestiture, killedBy, setC, setBt } = game;
   const b = bt; const ctx = b.ctx;
+  /* whoever has opened the eighth Gate or called the Reaper dies of that, and of nothing else (systems/toll.js) */ const die = EIGHTH && b.fatalUse ? () => {} : game.die;
   /* a bloodline that asks for temper: every third fight in which it is used leaves something behind */
   if (b.temper && ctx.type !== "proving") commit((c, L) => { c.heat = (c.heat || 0) + 1; if (c.heat % 3) return; const k = roll(60) ? "kind" : "wait"; moved(c, k, -0.8, "You used the power of your family in several fights"); if (c.heat === 3) P(L, "You have used the power of your family in three fights now, and you get angry faster than before. Under Inner Mind you can work against it.", "n"); });
   if (ctx.type === "proving") {
@@ -897,6 +899,7 @@ export function finishBattle(game) {
       }
     }
     if (c.alive !== false) { if (left) spoils(c, L, b); ask("fightOver", c, L, b, { die }); ask("huntFought", c, L, b, ctx); }
+    ask("toll", c, L, b, ctx);
     if (ctx.type === "chunin") chuninFought(c, b.win);
     if (ctx.type === "exam") trialFought(c, L, b.win);
   });

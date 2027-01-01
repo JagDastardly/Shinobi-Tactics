@@ -970,7 +970,6 @@ export default function ShinobiLife() {
       { name: b.name, title: b.tails + "-Tails" });
     setModal(null);
   }
-  function openGate(...a) { return PowersA.openGate(game, ...a); }
   function eyeAction(...a) { return PowersA.eyeAction(game, ...a); }
   function socialize(...a) { return PeopleA.socialize(game, ...a); }
   function chooseSpecialty(id) {
@@ -1021,7 +1020,7 @@ export default function ShinobiLife() {
     setSealQTE, answerSealQTE, sealQTETimer, guard, wayAsk, answerWay, surrender, takeWay, charTab, setCharTab, textSize, setTextSize, startAge, setStartAge, longNotes, setLongNotes, warnAttack, setWarnAttack, goAfter, attackAsk, answerAttack, tourAsk, setTourAsk, act, setTsukuFx, ITEM_DEF, flee, finishBattle, 
     killedBy, finishExam, quest, promote, joninOdds, defect, emigrate, seekPardon, 
     foundVillage, vName, setVName, enterSeal, akHunt, madaraChoose, 
-    madaraSleep, openGate, eyeAction, socialize, setupStep, chakraCanvas, dropSheet, engineOn, setSetupStep, 
+    madaraSleep, eyeAction, socialize, setupStep, chakraCanvas, dropSheet, engineOn, setSetupStep, 
     setDraft, setPreview, clanOptions, rollPreview, Headband, skin, watchOut, namedHeir, setWatchSkip, 
     motion, watchTheWorld, watchSkip, setWatchAll, watchAll, playRelative, studyJutsu, bgMode, city, setCityLook, theme, 
     arrival, arrivalLeaving, dismissArrival, film, setFilm, cut, setCut, askLeave, luck, setLuck, opening, setOpening, screen, yearFlash, owner, ownerTap, setOwner, ironTaps, ripple, 

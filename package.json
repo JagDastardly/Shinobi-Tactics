@@ -40,6 +40,7 @@
     "test": "node tests/run.cjs",
     "destiny": "node tools/destiny.mjs",
     "people": "node tools/people.mjs",
+    "stages": "node tools/stages.cjs",
     "release": "node tools/release.mjs",
     "launcher": "node launcher/build.mjs",
     "icon": "node tools/icon.mjs",

@@ -64,6 +64,7 @@ import "./falkor.js";
 import "./teachers.js";
 import "./sealing.js";
 import "./losing.js";
+import "./toll.js";
 import "./ripening.js";
 import "./strength.js";
 import "./youth.js";

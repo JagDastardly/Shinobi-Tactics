@@ -9,7 +9,8 @@ import { NAMED, TT } from "../data/shinobi.js";
 import { AH, lvlOf } from "../world/calendar.js";
 import "../world/kagelines.js";
 import { joinList } from "../war/greatwars.js";
-import { GATES, LEGENDS, canPursue } from "../data/lore.js";
+import { LEGENDS, canPursue } from "../data/lore.js";
+import { EIGHTH } from "../data/gates.js";
 import { cl, money, power } from "../core/helpers.js";
 import { DOJUTSU_PATHS, otsuAvailable } from "../life/starts.js";
 import { FORBIDDEN, KIN_COST, RITUALS, forbiddenOpen } from "../battle/forms.js";
@@ -133,7 +134,7 @@ export function scrollsModal(game) {
 /* what can be done about each rare power, by the part of Hidden Arts it is shown in (modals/special.jsx). null where
    somebody has nothing to do with it */
 export function artParts(game) {
-  const { accent, setModal, c, enterSeal, reanimUpkeep, pw, openGate, setEyeReplay, eyeAction, learnForbidden } = game; void accent;
+  const { accent, setModal, c, enterSeal, reanimUpkeep, pw, setEyeReplay, eyeAction, learnForbidden } = game; void accent;
   const grown = c.rank >= 2 || c.rogue; const E = c.eye || {};
   return {
     beast: !c.beast ? null : <React.Fragment key="beast">
@@ -158,8 +159,8 @@ export function artParts(game) {
       <Row label={"Curse Mark, " + (c.curse > 1 ? "second" : "first") + " state"} sub={c.curse > 1 ? "It covers your body when you use it." : "A mark on your shoulder. It makes you stronger when you are losing a fight."} disabled plain tone={T.epic} />
       {c.curse === 1 && <Row label="Embrace the Curse Mark" sub="The second state. It makes you much stronger, and changes you." onClick={() => eyeAction("curse2")} />}
     </React.Fragment>,
-    gates: !((c.gates || 0) > 0) ? null : <React.Fragment key="gates">
-      <Row label={c.gates >= 8 ? "All eight gates opened" : c.gates === 7 ? "Open the " + GATES[7] : c.gates + " of 8 Gates open"} sub={c.gates === 7 ? "The Eighth Gate makes you stronger than anybody for a short time, and then kills you." : "You can use all the strength of your body for a short time."} onClick={c.gates === 7 ? openGate : undefined} disabled={c.gates !== 7} plain={c.gates !== 7} tone={T.epic} />
+    gates: !((c.gates || 0) > 0) && !c.gatesShut ? null : <React.Fragment key="gates">
+      <Row label={c.gatesShut ? "Your Gates have burned shut" : c.gates + " of 8 Gates open"} sub={c.gatesShut ? "You opened the eighth one in " + AH(c.gatesShut) + ", and lived. You will never open a Gate again." : c.gates >= 7 ? (EIGHTH ? "You know how the eighth one is opened. You can do it in a fight, once, and hardly anybody has ever survived it." : "Opening the sixth or the seventh in a fight wears your body down. Hardly anybody has ever survived the eighth, and nobody opens it to train.") : c.gates === 6 ? "You can use more strength than a body should have, and the sixth Gate wears it down." : "You can use all the strength of your body for a short time. It hurts, and it does not make your life any shorter."} disabled plain tone={T.epic} />
     </React.Fragment>,
     eyes: !c.eye ? null : <React.Fragment key="eyes">
       {E.t === "Byakugan" && <Row label={E.tenseigan ? "Tenseigan" : "Byakugan, " + BYAKUGAN[stepOf(c) - 1].n.toLowerCase()} right={E.tenseigan ? undefined : stepOf(c) + " of 3"} sub={E.tenseigan ? "The eyes of the moon clan." : BYAKUGAN[stepOf(c) - 1].d + " " + BYAKUGAN[stepOf(c) - 1].s + "." + (BYAKUGAN[stepOf(c)] ? " The next step needs Control " + grade(BYAKUGAN[stepOf(c)].con) + " and age " + BYAKUGAN[stepOf(c)].age + "." : "")} disabled plain tone={T.ck} />}
@@ -288,7 +289,7 @@ export function artParts(game) {
         <>
           <details className="sp-later" data-later="scroll"><summary style={{ color: T.soft }}>The Forbidden Scroll: {FORBIDDEN.filter((f) => !c.jutsu.includes(f.n)).length} techniques you could learn</summary>
           <div style={{ color: T.soft, fontSize: 13.5, lineHeight: 1.45 }} className="mb-3">
-            You pay the price that is written below it, whether it works or not.
+            It takes a Training action to learn one, and if it does not work, it hurts you badly. Below each of them stands what it costs.
             {(c.forbidden || []).length ? " You have " + c.forbidden.length + " of them." : ""}
           </div>
           {FORBIDDEN.filter((f) => !c.jutsu.includes(f.n)).map((f) => {

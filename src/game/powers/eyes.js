@@ -305,10 +305,11 @@ export function eyeTick(c, L) {
       e.blind = cl((e.blind || 0) + (e.heart >= 25 ? rr(3, 7) : e.heart <= -25 ? rr(1, 5) : rr(2, 6)));
       if (e.blind >= 40 && e.blind < 70 && roll(40)) P(L, "You do not see as well as before, because you have used your Mangekyo so often. You have to turn your head now to see what is next to you.", "b");
       if (e.blind >= 70) { c.stats.gen = cl(c.stats.gen - 2); if (roll(30)) P(L, "You are going blind, as everybody does who uses the Mangekyo for a long time. Only the eyes of another Uchiha can stop it.", "b"); }
-      if (e.blind >= 100 && !e.blindDone) { e.blindDone = true; c.stats.gen = cl(c.stats.gen - (e.trained ? 6 : 20)); addTitle(c, "Went blind"); P(L, "You are blind now. You can still fight, because you have learned to listen, but you cannot use the power of your eyes anymore.", "b"); }
+      goBlind(c, L);
     }
   }
 }
+export function goBlind(c, L) { const e = c.eye; if (!e || (e.blind || 0) < 100 || e.blindDone) return; e.blindDone = true; c.stats.gen = cl(c.stats.gen - (e.trained ? 6 : 20)); addTitle(c, "Went blind"); P(L, "You are blind now. You can still fight, because you have learned to listen, but you cannot use the power of your eyes anymore.", "b"); }
 
 
 /* ============================ ALL FIVE, AND THREE AT ONCE ============================

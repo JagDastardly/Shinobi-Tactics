@@ -23,6 +23,7 @@ import { fit } from "./know.js";
 import { keepRule } from "./relblood.js";
 import { settleGenes, settleKin } from "./kin.js";
 import { mendAges } from "../world/ages.js";
+import { EIGHTH } from "../data/gates.js";
 
 const arr = (c, ...ks) => ks.forEach((k) => { if (!Array.isArray(c[k])) c[k] = []; });
 const obj = (c, k, d) => { if (!c[k] || typeof c[k] !== "object") c[k] = d; };
@@ -122,6 +123,16 @@ function mendBuildings(c) {
 }
 /* beards, gray hair, ears, eyes and Toad people in the genes of everybody who has some (core/genesMore.js) */
 function mendGenes(c) { const on = (p) => { if (p && p.genes && p.genes.x) { const x = mendMore(p.genes.x); if (x) p.genes.x = x; else delete p.genes.x; } }; on(c); [c.spouse, c.sibling, c.mate0, (c.parents || {}).m, (c.parents || {}).f].forEach(on); [c.kids, c.sibs, c.team].forEach((l) => (Array.isArray(l) ? l : []).forEach(on)); }
+/* Until the first downloads of 24.0 the years that a technique had taken off a life were a chance to fall over dead, every year from thirty on and whatever the health was.
+   Now they only make old age begin earlier (core/years.js), and the first five Gates take none. Whoever died of it in the life that is open lives on */
+const DROPPED = "died young, because forbidden techniques";
+function mendYears(save) {
+  const c = save.c, arts = ["jutsu", "load"];
+  if (c.alive === false && String(c.cause || "").startsWith(DROPPED)) { c.alive = true; delete c.cause; if (Array.isArray(save.log)) { save.log = save.log.filter((x) => !(x && String(x.txt || "").includes(DROPPED))); save.log.push({ txt: "You were in bed with a fever for a month, and everybody feared the worst. Then it was over, and you got up again.", k: "g", age: c.age }); } }
+  if (c.lifespan < 0 && !c.lostTo) { const was = (c.gates || 0) >= 7 ? 3 : (c.gates || 0) >= 4 ? 2 : 0; c.lifespan = Math.min(0, c.lifespan + was) || 0; c.lostTo = (c.gates || 0) >= 7 && c.lifespan < 0 ? { "the Gates": Math.min(3, -c.lifespan) } : {}; }
+  /* the eighth Gate used to be a day of training. It is opened in a fight now, and hardly anybody lives through it */
+  if (EIGHTH && c.gates === 8) c.gates = 7; if (EIGHTH) arts.forEach((k) => { if (Array.isArray(c[k]) && c[k].includes("Gate of Death")) c[k] = c[k].filter((n) => n !== "Gate of Death"); });
+}
 function bring(save) {
   if (!save || !save.c) return save;
   const c = save.c;
@@ -129,7 +140,7 @@ function bring(save) {
   if (c.dilemma === "hardq" && (c.dilemmaCtx || {}).is !== 23) { c.dilemma = null; c.dilemmaCtx = null; }
   /* in 24.0 a hunt did not hear that somebody with a name of their own had been taken alive, and began the same fight again */
   { const e = c.hunt && c.hunt.e; if (e && e.id && ((c.held || []).includes(e.id) || (c.dead || []).includes(e.id))) c.hunt = null; }
-  shape(c); mendNumbers(c); mendBuildings(c); mendGenes(c); mendPractice(c, c.load);
+  mendYears(save); shape(c); mendNumbers(c); mendBuildings(c); mendGenes(c); mendPractice(c, c.load);
   for (let v = c.sv || 0; v < STEPS.length; v++) {
     try { STEPS[v](c, save.log); c.sv = v + 1; } catch (e) { console.warn("save step " + (v + 1) + " failed", e); break; }
   }

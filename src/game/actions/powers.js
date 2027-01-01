@@ -6,6 +6,7 @@ import { NAMED, freshName, newsItem } from "../data/shinobi.js";
 import { isGone, lvlOf } from "../world/calendar.js";
 import { addTitle, cap } from "../world/kagelines.js";
 import { P, cl, learn, pick, power, roll, rr } from "../core/helpers.js";
+import { loseYears } from "../core/years.js";
 import { DOJUTSU_PATHS } from "../life/starts.js";
 import { RINNEGAN_PATHS, beastWhere, eyeShow, natureAll, rinneOpen, vNameOf } from "../powers/eyes.js";
 import { madaraNext, madaraResurrect, madaraSkipTo, madaraTick } from "../story/madara.js";
@@ -140,11 +141,11 @@ export function ritual(game, id) {
       return;
     }
     if (id === "rinne") {
-      c2.lifespan = (c2.lifespan || 0) - 10;
+      loseYears(c2, 10, "Rinne Rebirth");
       c2.health = cl(c2.health - 30);
       c2.standing = cl(c2.standing + 30);
       addTitle(c2, "Gave a decade back to the dead");
-      P(L2, "Everybody who had been killed in this place is alive again. It has cost you ten years of your life.", "e");
+      P(L2, "Everybody who had been killed in this place is alive again. It has taken ten years off your life. Old age begins that much earlier for you.", "e");
       newsItem(c2, "People who had been killed are alive again. Nobody knows the technique.", "THE VILLAGES", true);
       return;
     }
@@ -234,13 +235,6 @@ export function madaraSleep(game) {
     P(L, "You slept next to the statue for " + n + " years.", "n");
     madaraTick(c2, L);
   });
-  setModal(null);
-}
-
-/* the eighth. The first seven are paths: systems/paths.js */
-export function openGate(game) {
-  const { commit, spend, setModal } = game;
-  commit((c, L) => { if (c.gates !== 7) return; if (!spend(c, "own")) { P(L, "You had no Training actions left this year.", "n"); return; } c.gates = 8; addTitle(c, "Opened the Eighth Gate"); learn(c, L, "Evening Elephant"); learn(c, L, "Night Guy"); c.health = 12; P(L, "You opened the Gate of Death. For a few minutes you were stronger than anybody alive. It has destroyed your body, and nobody has ever survived it for long.", "e"); });
   setModal(null);
 }
 

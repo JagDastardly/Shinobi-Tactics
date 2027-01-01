@@ -1,5 +1,6 @@
 /* Legends, stories, names and word lists */
 import "./changelog.js"; /* load order: keep this line first */
+import { EIGHTH } from "./gates.js";
 import { JUTSU, MOVES, NC } from "./jutsu.js";
 import { eraIndex } from "./shinobi.js";
 import { power } from "../core/helpers.js";
@@ -25,7 +26,7 @@ export const ROGUE_MOVES = [
   { name: "Butcher's Cleaver", tier: 4, kind: "wep", pow: 88, cost: 22, eff: null, d: "A blade so heavy that nobody can block it." },
   { name: "Bounty Hunter's Snare", tier: 3, kind: "wep", pow: 54, cost: 12, eff: "stun", d: "You catch people alive. It is harder, and it pays better." },
   { name: "Black Market Detonation", tier: 4, kind: "nin", pow: 96, cost: 28, eff: "burn", d: "More explosive tags than anybody is allowed to own." },
-  { name: "Forbidden: Life Transfer", tier: 5, kind: "heal", pow: 90, cost: 40, eff: null, d: "You take years of life from somebody else. You heal yourself with them." },
+  { name: "Forbidden: Life Transfer", tier: 5, kind: "heal", pow: 90, cost: 40, eff: null, d: "You turn years of your own life into strength, and heal yourself with them." },
   { name: "Name-Taking", tier: 5, kind: "gen", pow: 78, cost: 32, eff: "stun", d: "You take the face and the voice of somebody the guards know." },
 ];
 
@@ -36,10 +37,10 @@ ROGUE_MOVES.forEach((m) => {
 
 
 export const LEGENDS = [
-  { j: "Baryon Mode", d: "You burn your own chakra together with that of the beast. Nothing in the world hits harder, and it costs you years of your life.", req: (c) => c.beast && c.beast.stage >= 5 && power(c) >= 80, rq: "Perfect Jinchuriki (beast stage 5) + power S", st: ["cha", "con"] },
+  { j: "Baryon Mode", d: "You burn your own chakra together with that of the beast. Nothing in the world hits harder, and it takes three years off your life every time.", req: (c) => c.beast && c.beast.stage >= 5 && power(c) >= 80, rq: "Perfect Jinchuriki (beast stage 5) + power S", st: ["cha", "con"] },
   { j: "Six Paths Sage Mode", d: "You use sage chakra and the chakra of the beast at the same time.", req: (c) => c.sage && (c.sixPaths || (c.beast && c.beast.stage >= 4)) && power(c) >= 75, rq: "Sage Mode + Tailed Beast Mode + power S", st: ["con", "cha"] },
   { j: "Tailed Beast Bomb Barrage", d: "Many Tailed Beast Bombs at once.", req: (c) => c.beast && c.beast.stage >= 5, rq: "Perfect Jinchuriki (beast stage 5)", st: ["cha", "nin"] },
-  { j: "Night Guy", d: "You open the eighth Gate for one single punch. It will probably kill you.", req: (c) => c.gates >= 7, rq: "Seven Gates opened", st: ["tai", "spd"] },
+  { j: "Night Guy", d: EIGHTH ? "One kick with the strength of all eight Gates. You can only use it while the eighth Gate is open." : "One kick, with everything that a body can give. It burns you as well.", req: (c) => c.gates >= 7, rq: "Seven Gates opened", st: ["tai", "spd"] },
   { j: "Flying Thunder God", d: "You jump to any place that you have marked, in an instant. Nobody is fast enough to get out of the way.", req: (c) => c.stats.int >= 75 && c.stats.con >= 75, rq: "Intellect and Control at S", st: ["int", "con"] },
   { j: "Chibaku Tensei", d: "You pull rocks out of the ground, until your enemy is buried in the middle of a huge ball.", req: (c) => c.eye && c.eye.rinnegan, rq: "Rinnegan", st: ["nin", "cha"] },
   { j: "Perfect Susanoo", d: "A giant in full armor, made of your chakra. Hardly anything can get through it.", req: (c) => c.eye && (c.eye.eternal || c.eye.rinnegan), rq: "Eternal Mangekyo Sharingan", st: ["gen", "cha"] },

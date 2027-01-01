@@ -27,6 +27,7 @@ import { yearReview } from "../life/road.js";
 import { warRoomYear } from "../war/warroom.js";
 import { v12Heir } from "../world/legacy.js";
 import { lucky, luckyPick, unlucky } from "../core/luck.js";
+import { bodyAge, lostTo, lostYears, yearsWord } from "../core/years.js";
 import { historicOf, KAGE_LINE, VILLAGE_FOUNDED, addTitle, advanceLines, buildLine, eraAtYear, eraSpan, kageOrdinal, kageWordFor, rollDaimyo, seedBackIssues, seedHistoricDeaths, villageExists } from "../world/kagelines.js";
 import { beginWar, committedAllies, enemyReinforce, focusFoe, freeSites, joinList, knockFoeOut, liveFoes, reportWithdrawals, warYear } from "../war/greatwars.js";
 import { vName2, worldEnsure, there } from "../world/incidents.js";
@@ -473,18 +474,17 @@ export function ageUp(game) {
        likely to die than a young one in the same state — 7% against 8%.
        Age and frailty are separate risks now, and whichever is worse wins. */
     /* the statue keeps Madara breathing in the cave, and the dead do not age */
-    const ageRisk = c.madara && c.madara.phase !== "life" ? 0 : c.age > 85 ? 45 : c.age > 70 ? 18 : c.age > 58 ? 7 : 0;
+    const atAge = (a) => (c.madara && c.madara.phase !== "life" ? 0 : a > 85 ? 45 : a > 70 ? 18 : a > 58 ? 7 : 0), body = bodyAge(c), early = atAge(body) > atAge(c.age);
+    /* years that the high Gates or a forbidden technique have taken only make old age begin earlier (core/years.js), and nobody dies of it in the year in which they hear about it */
+    const told = early && !c.wornSaid; if (told) { c.wornSaid = c.year; P(L, "You are " + c.age + ", and the medics say that your body is as old as that of somebody of " + body + ". " + wornBy(c) + " From now on any year could be your last one.", "b"); }
+    const ageRisk = told ? atAge(c.age) : atAge(body);
     const frailRisk = c.health > 0 && c.health < 25 ? 8 : 0;
-    let dc = 0, cause = "died of old age";
+    let dc = 0, cause = early ? "died of old age, far too early" : "died of old age";
     if (c.cheats.god) dc = 0;
     else if (c.health <= 0) { dc = 100; cause = "succumbed to untreated wounds"; }
     else {
       dc = Math.max(ageRisk, frailRisk);
       if (frailRisk > ageRisk) cause = "died of wounds that were never given time to close";
-    }
-    if (c.lifespan && c.lifespan < 0 && c.age >= 30 && unlucky(c, Math.min(30, -c.lifespan))) {
-      die(c, L, "died young, because forbidden techniques had ruined the body");
-      return;
     }
     if (unlucky(c, dc)) die(c, L, cause);
   });
@@ -492,6 +492,7 @@ export function ageUp(game) {
   if (yearL && cRef.current) { const q = cRef.current, rv = yearReview(yearL, q), none = !rv.items.length && !rv.world.length && !(rv.because || []).length; setReview(none && ((q.scenes || []).length || q.dilemma) ? null : rv); if (ui === "life") setDest("home"); }
 }
 
+const wornBy = (c) => { const l = lostTo(c), n = l.map(([of]) => of), all = n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0]; return all.charAt(0).toUpperCase() + all.slice(1) + (n.length > 1 || /s$/.test(n[0]) ? " have" : " has") + " taken " + yearsWord(lostYears(c)) + " from you."; };
 export function die(game, c, L, cause) {
   const { die, setScreen } = game;
   if (c.canonId === "madara" && c.madara) {
@@ -502,7 +503,7 @@ export function die(game, c, L, cause) {
     return;
   }
   if (saves(c, L, cause)) return; /* somebody who owed you something (systems/owed.js) */
-  c.alive = false; c.cause = cause; P(L, c.name + " " + cause + " at " + c.age + ".", "b"); setTimeout(() => setScreen("dead"), 500);
+  c.alive = false; c.cause = cause; P(L, c.name + " " + cause + (/,/.test(cause) ? "," : "") + " at " + c.age + ".", "b"); setTimeout(() => setScreen("dead"), 500);
 }
 
 export function stepDown(game, mode) {
@@ -600,7 +601,7 @@ export function nextGeneration(game, forcedName, kidIdx, live) {
     nc.cases = clone((old.cases || []).map((x) => (x.done || x.cold ? x : { ...x, cold: old.year }))); nc.caseNo = old.caseNo || 0;
     if (old.orgs) { nc.orgs = clone(old.orgs); nc.orgs.forEach((o) => { if (o.leader === old.name && !o.own) { o.leader = freshName(nc, null); chron(nc, { y: old.year, cat: "villages", txt: o.n + " chooses " + o.leader + " to succeed " + old.name + "." }); } }); }
     const deathId = live ? chron(nc, { y: old.year, cat: "people", line: old.name, big: true, txt: old.name + " hands the family over to " + nm + ", and " + (RETIREMENTS.find((r) => r.id === live.ret) || RETIREMENTS[4]).n.toLowerCase().replace(/^teach/, "will teach").replace(/^open/, "will open").replace(/^sit/, "will sit").replace(/^advise/, "will advise").replace(/^farm/, "will farm").replace(/^research/, "will do research") + "." }) : chron(nc, { y: old.year, cat: "deaths", line: old.name, big: true, kind: "life",
-      txt: old.name + ", " + (old.rankName || "shinobi") + " of " + rec.village + ", " + (old.cause || "died") + " at " + old.age + ". Known for: " + rec.knownFor + "." });
+      txt: old.name + ", " + (old.rankName || "shinobi") + " of " + rec.village + ", " + (old.cause || "died") + (/,/.test(old.cause || "") ? "," : "") + " at " + old.age + ". Known for: " + rec.knownFor + "." });
     if (rec.impact !== "Minor") echo(nc, "legend", rr(35, 60), { name: old.name, entry: deathId });
     /* a bloodline you founded is the whole point of founding one — it goes to your heir */
     if (old.polymath) nc.polymath = true;

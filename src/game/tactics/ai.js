@@ -6,6 +6,7 @@ import { rolesOf } from "../data/skillRoles.js";
 import { deedOf } from "../data/deeds.js";
 import { groundMult } from "../combat/rules.js";
 import { isBig, limitOf } from "../combat/fight.js";
+import { lasting } from "../battle/forms.js";
 import { TERRAIN, alive, at, canStop, dist, flood, near, reach, stand, unitAt } from "./board.js";
 import { aimOf, covers, inRange } from "./shapes.js";
 import { canLift, questPull } from "./field.js";
@@ -27,7 +28,7 @@ const isHit = (m) => ["tai", "nin", "gen", "ken", "wep"].includes(m.kind);
 
 export function think(b, u, list, calm) {
   const PL = LEAN[u.plan] || {}, W0 = (STYLES[u.style] || STYLES.tactician).w, W = u.plan ? { ...W0, guard: (W0.guard || 1) * (PL.guard || 1), buff: (W0.buff || 1) * (PL.buff || 1) } : W0; const own = u.wrong ? (u.team === "p" ? "e" : "p") : u.team, /* somebody on the other side looks like one of ours, and now it is the real one who is attacked */ odd = mixed(b, u), all = team(b, own === "p" ? "e" : "p").filter((q) => q !== u && seesYou(u, q) && !taken(b, u, q)).concat(odd || []), seen = b.air ? all.filter((q) => !unseen(b, u, q)) : all, foes = seen.length ? seen : all, /* nobody in sight: they go and look where they think that somebody is */ lost = b.air && !seen.length ? new Set(all) : null, pals = b.units.filter((q) => q.team === u.team && !q.gone && q !== u); if (!foes.length) return null;
-  const r = reach(b, u); const spots = Object.values(r).filter((n) => canStop(b, u, n) && !(b.moved && b.active === u.id && (n.x !== u.x || n.y !== u.y))); /* whoever has walked already stays where they are */ const kit = (list || optionsFor(u)).filter((m) => (m.cost || 0) <= u.ck && !(m.free && (u.freed || notYet(b, u, m))));
+  const r = reach(b, u); const spots = Object.values(r).filter((n) => canStop(b, u, n) && !(b.moved && b.active === u.id && (n.x !== u.x || n.y !== u.y))); /* whoever has walked already stays where they are */ const kit = (list || optionsFor(u)).filter((m) => !(u.team === "p" && lasting(m)) && (m.cost || 0) <= u.ck && !(m.free && (u.freed || notYet(b, u, m))));
   /* nobody has been touched for a while. Two careful people at opposite ends of a field would stand there for ever, so
      the longer it goes on, the less waiting is worth and the more it matters to be nearer */
   const dull = Math.min(12, Math.max(0, (b.still || 0) - 2 * b.units.filter((q) => alive(q)).length - 2)), wait = 1 - dull / 12;

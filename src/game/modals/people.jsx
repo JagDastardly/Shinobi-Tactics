@@ -18,6 +18,7 @@ import { MOVES, NC } from "../data/jutsu.js";
 import { NAMED, TT } from "../data/shinobi.js";
 import { isDead } from "../world/named.js";
 import { AH } from "../world/calendar.js";
+import { LostYears } from "../ui/lostYears.jsx";
 import { AGE_STAGES, CAREERS, CAREER_LEVELS, INJURIES, RETIREMENTS, ageStage, careerLevel } from "../life/wholelife.js";
 import { Inquiries } from "./inquiries.jsx";
 import "../war/warroom.js";
@@ -148,6 +149,7 @@ export function lifeModal(game, one) {
                 {c.age >= 40 ? "Your Intellect goes up. " : ""}{c.age >= 50 && !c.rogue ? "Your standing goes up a little every year." : ""}
               </div>
             </div>
+            <LostYears c={c} />
             <H col={G}>Lasting Injuries</H>
             {!inj.length && <div style={{ color: T.soft, fontSize: 14.5, lineHeight: 1.45 }}>You have none. A very hard fight, or a year that you end with little health, can leave one.</div>}
             {inj.map((x) => {

@@ -27,6 +27,7 @@ import { faceFor, lookOfLife } from "../ui/figures.js";
 import { canRest } from "../ui/eyeArt.js";
 import { kgMoves } from "../clans/founding.js";
 import { holds } from "../systems/nindo.js";
+import { isMatch } from "../systems/toll.js";
 import { eyesNow, settleFates, willFall } from "../systems/fallNow.js";
 import { PERFECTS, filled, practice, quality, remembers, stepLine, stepOf } from "../core/seals.js";
 
@@ -115,7 +116,7 @@ export function enterForm(game, key) {
   setBt((b0) => {
     if (!b0) return b0;
     const b = b0.mode === "grid" ? Grid.openGrid(b0) : clone(b0); const p = b.p; const lg = b.log;
-    const fm = FORMS[key]; if (!fm) return b0;
+    const fm = FORMS[key]; if (!fm) return b0; if (fm.last && isMatch(b.ctx)) { lg.push({ t: "Nobody opens the eighth Gate in a fight that both sides want to walk away from.", k: "n" }); return b; }
     if (p.form === key) { lg.push({ t: "You are already holding it.", k: "n" }); return b; }
     if (p.weak > 0) { lg.push({ t: "You are still shaking from the last one. Not yet.", k: "b" }); return b; }
     if ((fm.enter || 0) > p.ck) { lg.push({ t: fm.n + " needs " + fm.enter + " chakra to open and you have " + p.ck + ".", k: "b" }); return b; }
@@ -125,7 +126,9 @@ export function enterForm(game, key) {
       lg.push({ t: fm.fail || "It went wrong.", k: "b" });
       return b;
     }
-    p.form = key; p.formLeft = fm.turns;
+    p.form = key; p.formLeft = fm.turns; { const y = (fm.exhaust || {}).lifespan; if (y) b.tolls = { ...(b.tolls || {}), [fm.n]: ((b.tolls || {})[fm.n] || 0) + y }; }
+    /* the eighth Gate: everything comes back at once, and hardly anybody lives through it (systems/toll.js) */
+    if (fm.last) { p.hp = p.max; p.ck = p.ckMax; p.poise = 0; p.weak = 0; ["stun", "pin", "held", "bleed", "bleedN", "poison", "burn", "blind", "fear", "seal"].forEach((k) => { if (p.fx[k]) p.fx[k] = 0; }); b.fatalUse = key; lg.push({ t: fm.line, k: "e" }); return b; }
     lg.push({ t: fm.line + " " + fm.n + ": " + fm.turns + " turns, " + (fm.upkeep ? fm.upkeep + " chakra a turn" : "no chakra cost") + (fm.hpTick ? " and " + fm.hpTick + " HP a turn" : "") + ".", k: "e" });
     return b;
   });

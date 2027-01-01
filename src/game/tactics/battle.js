@@ -133,11 +133,11 @@ export function view(b, a, d) {
   const v = { ...(e.mem || {}), ...((h && h.mem) || {}), p, e, ally: null, field: t && t.g ? { k: t.g.k, left: 2 } : t && t.a && t.a.k === "mist" ? { k: "mist", left: 2 } : null, log: [], turn: e.turns || 1, grid: true, rules: { ground: true }, used: p.used || {}, cool: p.cool || {}, recent: p.recent || [], apart: dist(a, d) > 1, gap: dist(a, d) };
   a.range = d.range = band(dist(a, d)); return v;
 }
-const CORE = ["p", "e", "ally", "field", "log", "turn", "grid", "rules", "recent", "apart", "gap", "shake", "flash", "pop", "crit", "burstNature", "shakeP", "flashP", "popP", "critP", "burstNatureP", "echo", "met", "word", "wordP", "eyeCost", "eyeGone", "lifeCost", "fatalUse", "over", "win"];
+const CORE = ["p", "e", "ally", "field", "log", "turn", "grid", "rules", "recent", "apart", "gap", "shake", "flash", "pop", "crit", "burstNature", "shakeP", "flashP", "popP", "critP", "burstNatureP", "echo", "met", "word", "wordP", "eyeCost", "eyeGone", "tolls", "fatalUse", "over", "win"];
 export function stash(b, v) {
   const E = {}, H = {}; Object.keys(v).forEach((k) => { if (CORE.includes(k)) return; (HERO_KEYS.includes(k) ? H : E)[k] = v[k]; });
   if (v.e) v.e.mem = E; if (v.p && v.p.hero) { v.p.mem = { ...v.p.mem, ...H }; delete v.p.mem.used; delete v.p.mem.cool; v.p.used = v.used; v.p.cool = v.cool; v.p.recent = v.recent; }
-  ["eyeCost", "lifeCost"].forEach((k) => { if (v[k]) b[k] = (b[k] || 0) + v[k]; }); if (v.eyeGone) b.eyeGone = true; if (v.fatalUse) b.fatalUse = v.fatalUse;
+  if (v.eyeCost) b.eyeCost = (b.eyeCost || 0) + v.eyeCost; if (v.tolls) { b.tolls = { ...(b.tolls || {}) }; Object.entries(v.tolls).forEach(([k, n]) => { b.tolls[k] = (b.tolls[k] || 0) + n; }); } if (v.eyeGone) b.eyeGone = true; if (v.fatalUse) b.fatalUse = v.fatalUse;
 }
 
 /* ---------- saying what changed ---------- */
@@ -296,7 +296,7 @@ function buff(b, u, m, x, y, tiles) {
   flash(b, [[u.x, u.y]], colorOf(m), "one", null, m);
   if (u.team === "e" && m.fitted && ["evade", "def", "acc"].includes(E)) { if (E === "evade") u.fx.evade = 1; else if (E === "acc") u.fx.acc = 4; else { u.fx.def = 2; u.guard = true; } say(b, u.name + " uses " + m.name + (E === "evade" ? ". The next attack on them will probably miss." : E === "def" ? ", and is much harder to hurt." : ", and sees everything."), "b"); float(b, u, { evade: "READY TO SLIP", def: "GUARD", acc: "READING" }[E], "word"); return; }
   if (u.team === "e") { u.fx.atk = 3; u.poise = Math.max(0, u.poise - 10); say(b, u.name + " uses " + m.name + ", and hits harder for some turns.", "b"); float(b, u, "STRONGER", "word"); return; }
-  if (u.hero) { applyBuff(v, u, E); v.log.forEach((l) => b.log.push(l)); stash(b, v); } else { if (E === "evade") u.fx.evade = 1; else if (E === "acc") u.fx.acc = 4; else if (E === "def") { u.fx.def = 2; u.guard = true; } else u.fx.atk = 3; say(b, u.name + " uses " + m.name + ".", "g"); }
+  if (u.hero) { applyBuff(v, u, E, m.base || m.name); v.log.forEach((l) => b.log.push(l)); stash(b, v); } else { if (E === "evade") u.fx.evade = 1; else if (E === "acc") u.fx.acc = 4; else if (E === "def") { u.fx.def = 2; u.guard = true; } else u.fx.atk = 3; say(b, u.name + " uses " + m.name + ".", "g"); }
   Deeds.stood(b, u, m, null);
   float(b, u, { evade: "READY TO SLIP", atk: "STRONGER", def: "GUARD", acc: "READING", sage: "STRONGER", gate: "STRONGER", ckback: "CHAKRA", grow: "GIANT", red: "ALL IN" }[E] || "READY", "word");
 }

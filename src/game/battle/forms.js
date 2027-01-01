@@ -1,6 +1,7 @@
 /* Forms, ultimates, rituals, kinjutsu */
 import "../life/starts.js"; /* load order: keep this line first */
 import { MOVES } from "../data/jutsu.js";
+import { EIGHTH } from "../data/gates.js";
 import { power } from "../core/helpers.js";
 
 
@@ -33,14 +34,18 @@ export const FORMS = {
     atk: 1.8, def: 2.6, turns: 5, upkeep: 14, hpTick: 8, enter: 36,
     needs: (c) => c.eye && c.eye.mangekyo && (!c.eye.seed || (c.jutsu || []).includes("Susanoo")), exhaust: { hp: 26, turnsWeak: 2, blind: 8 },
     line: "A giant of chakra stands up around you and protects you." },
-  gates: { n: "The Gates", d: "You open the Gates that limit your body, one after the other. You become stronger, and it hurts you.",
+  gates: { n: "The Gates", d: "You open the first Gates of your body, one after the other. You become much stronger, and it hurts you.",
     atk: 2.7, def: 0.85, turns: 3, upkeep: 0, hpTick: 26, enter: 0,
     needs: (c) => (c.gates || 0) >= 3, exhaust: { hp: 45, turnsWeak: 4 },
     line: "You opened the Gates, and the ground broke under your feet." },
-  baryon: { n: "Baryon Mode", d: "You burn your own chakra and that of the beast. Nothing hits harder, and it kills you slowly.",
+  /* last: it is opened once, it fills you up again, and when its turns are over you fall. What becomes of you then is decided after the fight (systems/toll.js) */
+  gate8: { n: "The Eighth Gate", last: 1, open: "the eighth Gate is open", d: "You open all eight Gates. For four turns nobody is as strong as you are, and nothing hurts. Then your body gives out, and hardly anybody has ever lived through that.",
+    atk: 4.2, def: 1.9, turns: 4, upkeep: 0, hpTick: 0, enter: 0, needs: (c) => EIGHTH && (c.gates || 0) >= 7,
+    line: "You open the eighth Gate. Your blood turns into red steam, and nothing hurts anymore. You have four turns." },
+  baryon: { n: "Baryon Mode", d: "You burn your own chakra and that of the beast. Nothing hits harder, and it takes years off your life.",
     atk: 3.2, def: 1.8, turns: 3, upkeep: 20, hpTick: 34, enter: 50,
-    needs: (c) => c.beast && (c.beast.stage || 0) >= 4 && (c.beast.rel || 0) >= 90, exhaust: { hp: 60, turnsWeak: 5, lifespan: 6 },
-    line: "You and the beast are burning your chakra. Every turn costs both of you years of life." },
+    needs: (c) => c.beast && (c.beast.stage || 0) >= 4 && (c.beast.rel || 0) >= 90, exhaust: { hp: 60, turnsWeak: 5, lifespan: 3 },
+    line: "You and the beast burn your chakra together. It takes three years off your life." },
 };
 
 /* ---- ULTIMATES: limits, so nothing can be pressed every turn ---- */
@@ -61,7 +66,7 @@ export const ULT_RULES = {
   "Almighty Push": { cd: 3 },
   "Planetary Devastation": { once: 1, charge: 2 },
   "Kirin": { once: 1, charge: 2 },
-  "Dead Demon Consuming Seal: Release": { once: 1, cost2: { fatal: true } },
+  "Dead Demon Consuming Seal: Release": { once: 1, cost2: { lifespan: 3 } },
   "Reaper Death Seal": { once: 1, cost2: { fatal: true } },
   "Eight Trigrams Sixty-Four Palms": { cd: 2 },
   "Front Lotus": { cd: 3, cost2: { hp: 14 } },
@@ -71,8 +76,16 @@ export const ULT_RULES = {
   "Dust Style: Detachment of the Primitive World": { once: 1, charge: 2 },
   "Storm Style: Laser Circus": { cd: 2 },
   "Dead Man's Switch": { once: 1, cost2: { hp: 30 } },
-  "Forbidden: Life Transfer": { once: 1, cost2: { lifespan: 4 } },
+  "Forbidden: Life Transfer": { once: 1, cost2: { lifespan: 2 } },
+  "Baryon Mode": { once: 1, cost2: { lifespan: 3 } },
+  "Body Revival Technique": { once: 1, cost2: { lifespan: 1 } },
+  "Fury": { once: 1, cost2: { lifespan: 2 } },
+  "Gate of View": { once: 1, cost2: { lifespan: 0.25 } },
+  "Gate of Wonder": { once: 1, cost2: { lifespan: 0.5 } },
+  ...(EIGHTH ? { "Night Guy": { once: 1, needsForm: ["gate8"] } } : {}),
 };
+/* what takes something from you that does not come back. Nobody but the player decides about that: the automatic fight leaves it alone, and it is never suggested */
+export const lasting = (m) => { const k = (ULT_RULES[(m && (m.base || m.name)) || m] || {}).cost2 || {}; return !!(k.lifespan || k.fatal || k.eye); };
 
 /* ---- RITUALS: legendary techniques that are not attacks and never were ---- */
 export const RITUALS = [
@@ -83,8 +96,8 @@ export const RITUALS = [
     d: "You bring back the dead, who have to fight for you. A living person has to be sacrificed for each of them.",
     warn: "It costs a life every time, and you will be in the Bingo Book for it." },
   { id: "rinne", n: "Outer Path: Rinne Rebirth", needs: (c) => c.jutsu.includes("Outer Path: Rinne Rebirth"),
-    d: "You bring back everybody who was killed in this place. It costs you all of the years that you had left.",
-    warn: "Costs a decade of your own life." },
+    d: "You bring back everybody who was killed in this place. It takes ten years off your life.",
+    warn: "Old age begins ten years earlier for you." },
   { id: "seal", n: "Eight Trigrams Sealing Style", needs: (c) => c.jutsu.includes("Eight Trigrams Sealing Style"),
     d: "You seal a free tailed beast inside a person. Somebody has to give their life for it.",
     warn: "Somebody dies holding it." },
@@ -95,11 +108,11 @@ export const RITUALS = [
 /* forbidden not because they are strong but because of what they take.
    every one of these is on a list somewhere with a line through it. */
 export const FORBIDDEN = [
-  { n: "Reaper Death Seal", t: 6, k: "nin", p: 168, c: 60, e: "stun", cost: "life",
+  { n: "Reaper Death Seal", t: 6, k: "nin", p: 168, c: 60, e: "stun", cost: "death",
     d: "The Reaper takes the soul of whoever you want, and yours as well. You will die." },
   { n: "Impure World Reincarnation", t: 6, k: "nin", p: 0, c: 55, e: null, cost: "soul",
     d: "The dead fight for you. A living person has to be sacrificed for each of them." },
-  { n: "Eight Trigrams Sealing Style", t: 6, k: "buff", p: 0, c: 50, e: "def", cost: "life",
+  { n: "Eight Trigrams Sealing Style", t: 6, k: "buff", p: 0, c: 50, e: "def", cost: "soul",
     d: "You seal a tailed beast inside a person. Somebody has to give their life for it." },
   { n: "Multi-Shadow Clone Jutsu", t: 5, k: "nin", p: 108, c: 40, e: null, cost: "chakra",
     d: "Hundreds of clones at once. It is forbidden because it needs so much chakra that most people die of it." },
@@ -114,7 +127,7 @@ export const FORBIDDEN = [
   { n: "Human Sacrifice Ritual", t: 5, k: "heal", p: 96, c: 30, e: null, cost: "dark",
     d: "You sacrifice one life for another." },
   { n: "Dead Demon Consuming Seal: Release", t: 6, k: "nin", p: 182, c: 66, e: "burn", cost: "life",
-    d: "It kills whatever it touches, and your own hand as well." },
+    d: "It kills whatever it touches, and it takes years off your own life." },
   { n: "Chakra Draining Seal", t: 5, k: "nin", p: 88, c: 26, e: null, cost: "health",
     d: "You take the chakra of another shinobi for good. They stay alive, and never get it back." },
   { n: "Body Revival Technique", t: 5, k: "heal", p: 118, c: 44, e: null, cost: "life",
@@ -135,7 +148,8 @@ export const FORBIDDEN = [
 ];
 
 export const KIN_COST = {
-  life: { n: "Costs you years", d: "Every use makes your life shorter." },
+  death: { n: "Costs you your life", d: "Whoever uses it dies of it." },
+  life: { n: "Costs you years", d: "Every use takes years off your life. Old age begins that much earlier." },
   soul: { n: "Costs somebody else", d: "A living person has to be sacrificed every time." },
   chakra: { n: "Costs more than you have", d: "If you do not have enough chakra for it, it can kill you." },
   self: { n: "Costs who you are", d: "You change a little every time, and it cannot be undone." },

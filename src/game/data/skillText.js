@@ -344,6 +344,6 @@ Cursed Seal Application|A bite, and a mark that never stops wanting.
 export const SKILL_TEXT = {};
 TXT.trim().split("\n").forEach((l) => { const i = l.lastIndexOf("|"); SKILL_TEXT[l.slice(0, i)] = l.slice(i + 1); });
 ["The first Gate. Your muscles can use all of their strength.", "The second Gate. You do not feel tired anymore.", "The third Gate. Your skin turns red.", "The fourth Gate. You are so fast that your muscles tear.",
-  "The fifth Gate. You are faster and stronger than any body should be.", "The sixth Gate. Your fists are so fast that the air burns.", "The seventh Gate. Your sweat turns into blue steam.", "The eighth Gate. You are stronger than anybody alive, and it will probably kill you."]
+  "The fifth Gate. You are faster and stronger than any body should be.", "The sixth Gate. Your fists are so fast that the air burns.", "The seventh Gate. Your sweat turns into blue steam.", "The eighth Gate. You are stronger than anybody alive, and hardly anybody has ever survived it."]
   .forEach((t, i) => { SKILL_TEXT["Gate of " + ["Opening", "Healing", "Life", "Pain", "Limit", "View", "Wonder", "Death"][i]] = t; });
 SKILL_TEXT.Strike = "Fist, foot or blade. It costs nothing and it is always there.";

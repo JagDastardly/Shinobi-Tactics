@@ -1,5 +1,7 @@
 /* A fight from the first look to the last. begin() makes one, step() plays one of your turns and the
    answer to it. Everything a screen, a test or a simulation needs is here, and nothing else is. */
+import { GATE_FX } from "../data/gates.js";
+import { yearsWord } from "../core/years.js";
 import { giftTurn } from "./clanGifts.js";
 import { FORMS, ULT_RULES } from "../battle/forms.js";
 import { cl, roll } from "../core/helpers.js";
@@ -35,7 +37,7 @@ export function begin(p, e, o) {
 export const isBig = (m) => !!m && !!m.big && !!m.made || !!m && (m.kind === "nin" || m.kind === "gen") && !((m.roles || []).includes("snap")) && (!!((ULT_RULES[m.name] || {}).charge) || ((m.tier || 0) >= 6 && (m.pow || 0) >= 150));
 export const FOCUS = (p) => Math.max(30, Math.round(p.ckMax * 0.24)) + (p.gp && p.gp.breath ? 10 * p.gp.breath : 0);
 
-export function applyBuff(b, f, eff) {
+export function applyBuff(b, f, eff, name) {
   const You = f.side === "p" ? "You" : f.name;
   if (eff === "evade") { f.evadeUses = (f.evadeUses || 0) + 1; f.fx.evade = f.fx.pin > 0 ? 0 : 1; const u = f.evadeUses; say(b, f.fx.pin > 0 ? "You are held, and cannot use the substitution." : u <= 1 ? "You are ready for a substitution when the next attack comes." : u === 2 ? "You are ready for a substitution again. They expect it now, so it will work less often." : "You try the same substitution again, and they know it by now. It will hardly work.", u <= 2 && !(f.fx.pin > 0) ? "g" : "b"); }
   if (eff === "atk") { f.fx.atk = 3; say(b, You + " gather strength, and your attacks are harder for some turns.", "g"); }
@@ -46,8 +48,8 @@ export function applyBuff(b, f, eff) {
   if (eff === "red") { f.fx.atk = 5; f.fx.def = 3; f.fx.acc = 3; f.ck = f.ckMax; f.hp = Math.min(f.max, f.hp + Math.round(f.max * 0.3)); settle(f, 40); say(b, "Wings of chakra open behind you. You are much stronger for a few turns.", "e"); }
   if (eff === "sage") { f.fx.atk = 3; f.fx.def = 2; f.fx.acc = 3; settle(f, 20); say(b, "You gather your strength. You attack, guard and notice things better for some turns.", "e"); }
   if (eff === "izanagi") { f.fx.izanagi = true; say(b, "You use Izanagi. If you are killed in this fight, it will not have happened, and it will cost you one eye.", "e"); }
-  if (eff === "baryon") { f.fx.baryon = 5; f.fx.atk = 3; f.fx.acc = 3; say(b, "You enter Baryon Mode. Every attack hits much harder now, and it costs you years of your life.", "e"); }
-  if (eff === "gate") { f.fx.atk = 4; f.hp = Math.max(1, f.hp - 10); settle(f, 25); say(b, "You open a Gate. You are much stronger now, and it hurts your body.", "e"); }
+  if (eff === "baryon") { f.fx.baryon = 5; f.fx.atk = 3; f.fx.acc = 3; say(b, "You enter Baryon Mode. Every attack hits much harder now.", "e"); }
+  if (eff === "gate") { const G = GATE_FX[name] || GATE_FX["Gate of Life"]; f.fx.atk = Math.max(f.fx.atk || 0, G.atk); f.hp = Math.max(1, f.hp - G.hp); const h = G.heal ? Math.min(f.max - f.hp, Math.round(f.max * G.heal)) : 0; f.hp += h; Object.entries(G.more || {}).forEach(([k, n]) => { f.fx[k] = Math.max(f.fx[k] || 0, n); }); settle(f, 12 + G.n * 4); say(b, You + (f.side === "p" ? " open the " : " opens the ") + G.word + " Gate, the " + (GATE_FX[name] ? name : "Gate of Life") + ". " + (h ? "You do not feel tired anymore. +" + h + " HP." : f.side === "p" ? (G.n >= 5 ? "You are faster and stronger than a body should be, and it hurts you." : "You are much stronger now, and it hurts your body.") : "They are much stronger now."), "e"); }
 }
 
 export function tick(b, f) {
@@ -66,6 +68,7 @@ export function tick(b, f) {
     if (fm.upkeep) f.ck = Math.max(0, (f.ck || 0) - fm.upkeep);
     if (fm.hpTick) { f.hp -= fm.hpTick; say(b, F + " keep up the form, and it costs health. −" + fm.hpTick + " HP.", g); }
     const dry = fm.upkeep && (f.ck || 0) <= 0;
+    if (fm.last && f.formLeft <= 0) { f.form = null; f.hp = 0; say(b, F + (P ? " have" : " has") + " burned up everything there was. " + (P ? "Your" : "Their") + " legs give way.", g); return; }
     if (f.formLeft <= 0 || dry) { const ex = fm.exhaust || {}; f.form = null; f.weak = ex.turnsWeak || 2; if (ex.hp) f.hp -= ex.hp; say(b, dry ? "You have no chakra left, and the form is over. You are weak for some turns." : "The form is over. You are weak for some turns.", g); }
   }
   if (f.fx.held > 0) {
@@ -158,7 +161,7 @@ export function step(b, a, env) {
   if (isBig(m) && !E.oneShot) { p.weaving = { move: m, acc: a.acc, paid: cost }; say(b, "You begin " + m.name + ". It needs another turn, and they can see you doing it.", "e"); answer(b, E); return true; }
   pay(b, m);
   /* one that hits nobody on the field does not hit anybody here either */ const quiet = m.fitted && m.quiet && !m.pow0;
-  if (m.kind === "buff" || quiet) { show(b, "p", m); if (quiet) duelAfter(b, p, b.e, m, false); else applyBuff(b, p, m.eff || "atk"); setGround(b, m.eff === "def" && /earth|mud|rock/i.test(m.name) ? "earth" : /mist/i.test(m.name) ? "mist" : null); answer(b, E); return true; }
+  if (m.kind === "buff" || quiet) { show(b, "p", m); if (quiet) duelAfter(b, p, b.e, m, false); else applyBuff(b, p, m.eff || "atk", m.base || m.name); setGround(b, m.eff === "def" && /earth|mud|rock/i.test(m.name) ? "earth" : /mist/i.test(m.name) ? "mist" : null); answer(b, E); return true; }
   if (m.kind === "heal") {
     show(b, "p", m); const h = Math.min(Math.round((m.pow || 20) * (0.6 + Math.min(1, a.acc === undefined ? 1 : a.acc) * 0.4) * (p.spec === "med" ? 1.5 : 1)), p.max - p.hp); p.hp += h;
     const cured = p.fx.bleed || p.fx.poison; p.fx.bleed = p.fx.bleedN = 0; p.fx.poison = 0; p.fx.mend = 2; say(b, m.name + ". +" + h + " HP." + (cured ? " The bleeding stops." : ""), "g"); answer(b, E); return true;
@@ -178,8 +181,8 @@ export function pay(b, m) {
   if (x.hp) { p.hp -= x.hp; say(b, "The technique costs you " + x.hp + " health.", "b"); }
   if (x.blind) { b.eyeCost = (b.eyeCost || 0) + x.blind; say(b, "Your eyesight has become worse.", "b"); }
   if (x.eye) { b.eyeGone = true; say(b, "That eye is blind now.", "b"); }
-  if (x.lifespan) b.lifeCost = (b.lifeCost || 0) + x.lifespan;
-  if (x.fatal) { b.fatalUse = m.name; say(b, "You will die of this technique when the fight is over.", "b"); }
+  if (x.lifespan) { const k = m.base || m.name; b.tolls = { ...(b.tolls || {}), [k]: ((b.tolls || {})[k] || 0) + x.lifespan }; say(b, x.lifespan >= 1 ? "It takes " + yearsWord(x.lifespan) + " off your life." : "No body is made for this, and yours wears down.", "b"); }
+  if (x.fatal) { b.fatalUse = m.base || m.name; say(b, "You will die of this technique when the fight is over.", "b"); }
 }
 export function after(b, m, a) {
   const { p, e } = b; if (e.hp <= 0) return;
