@@ -27,11 +27,11 @@ export function Figure({ look: L0, scene, w, h, crop, up, left, live, pose, labe
 }
 /* a round likeness. who: a look, or a name */
 export function Face({ look, name, size, ring, bg, className }) { const n = size || 44; return <span className={"lk-face " + (className || "")} aria-hidden style={{ width: n, height: n, borderColor: ring, ...(bg ? { background: bg } : {}) }}><Figure look={look || personLook(name)} w={n - 4} h={n - 4} crop="face" /></span>; }
-/* Falkor by himself. stage: 0 to 2, down: asleep on his back */
+/* Falkor by himself. stage: 0 to 2, down: asleep */
 export function Dog({ stage, down, w, h, live, label }) { const lost = useLost();
   const cv = useRef(null);
-  useEffect(() => { const el = cv.current; if (!el) return undefined; const d = Math.min(2, window.devicePixelRatio || 1); el.width = w * d; el.height = h * d; const g = el.getContext("2d"), u = h * (down ? 0.68 : 0.76); let id = 0, last = 0;
-    const paint = (t) => { g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.translate(w / 2 + u * (down ? 0.13 : -0.05), h * 0.925); g.fillStyle = "rgba(18,8,28,.3)"; g.beginPath(); g.ellipse(u * (down ? -0.12 : 0.04), 1, u * (down ? 0.82 : 0.58), u * 0.032, 0, 0, 7); g.fill(); drawFalkor(g, u, { stage, asleep: down, t, blink: !!t && Math.sin(t * 0.8) > 0.985 }); };
+  useEffect(() => { const el = cv.current; if (!el) return undefined; const d = Math.min(2, window.devicePixelRatio || 1); el.width = w * d; el.height = h * d; const g = el.getContext("2d"), u = h * (down ? 0.71 : 0.76); let id = 0, last = 0;
+    const paint = (t) => { g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.translate(w / 2 + u * (down ? (stage ? 0 : 0.07) : -0.05), h * 0.925); /* the ears of the older two need the whole width */ g.fillStyle = "rgba(18,8,28,.3)"; g.beginPath(); g.ellipse(u * (down ? -0.05 : 0.04), 1, u * (down ? 0.86 : 0.58), u * 0.032, 0, 0, 7); g.fill(); drawFalkor(g, u, { stage, asleep: down, t, blink: !!t && Math.sin(t * 0.8) > 0.985 }); };
     if (!live) { paint(0); return undefined; } const go = (ts) => { if (ts - last > 80) { last = ts; paint(ts / 1000 + 0.001); } id = requestAnimationFrame(go); }; id = requestAnimationFrame(go); return () => cancelAnimationFrame(id); }, [stage, down, w, h, live, lost]);
   return <canvas ref={cv} role="img" aria-label={label} style={{ width: w, height: h, maxWidth: "100%", display: "block" }} />;
 }

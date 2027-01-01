@@ -68,6 +68,7 @@ export const ENDS = {
   gave: ["{n} listens to the end, and then lays down everything {they} has: two blades, a wire, a letter. “I'm tired,” {they} says. “I've been tired for years.”", "“And if I come with you, they'll let me sit down?” asks {n}. You say yes. {They} holds out both hands, and you tie them."],
   home: ["{n} thinks about it for a long time. Then {they} takes the old headband out of a pocket, with the scratch through it, and gives it to you. {They} will come home with you.", "“They'll never forget it,” says {n}. “No,” you say. “But they'll let you in.” You walk home side by side, and nobody is tied up."],
   letgo: ["You put your weapon away, and step aside. {n} cannot believe it at first, and then {they} runs.", "“I didn't find you,” you say. {n} looks at you for a moment, nods, and is gone."],
+  spared: ["{n} is beaten, and both of you know it. You step back, and let {them} get up again.", "{n} is on the ground, and waits for the last strike. “Get up,” you say, and put your weapon away."],
   talked: ["{n} takes off the mask and rubs {their} eyes. “I'll write that you drowned,” {they} says. “Don't let anybody see you for a while.”"],
 };
 /* somebody of yours. then: what you see for a moment before you say anything (the picture shows the two of you years ago). hand, taken, road, last: how it ends, one more picture. Read in systems/hunt.js */

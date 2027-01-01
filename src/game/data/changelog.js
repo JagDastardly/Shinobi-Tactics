@@ -70,7 +70,7 @@ export const CHANGELOG = [
     "THE MANGEKYO is rarer. It takes a loss or a deed that you do not get over, and many people with a Sharingan never have it.",
     "Fixed: wide eyes look frightened now, and not merely surprised.",
     "Fixed: hair covers the whole head, also when somebody runs in the wind.",
-    "Fixed: a hunt ends in the country it is in. A fight in the desert no longer takes place on a quay.",
+    "Fixed: a hunt ends in the country it is in. A fight in the desert no longer takes place on a quay. And if you take somebody everybody knows alive, or let them live, the hunt is over, and you no longer have to fight them again.",
     "A FILM ABOUT YOUR VILLAGE. A new game begins with a minute about the place where you are born: the country, what it was like before the village, how the village began, a day in it, a festival, what people there are afraid of, and the night in which you are born. Every village of the story has its own scenes and its own past. If you are born into a clan, you see what your clan can do, and one of your parents does it. If you look closely, you see somebody on a roof. It is shown once for a new game, and not again when you go on as your heir. You can skip it, or turn it off under Options.",
     "SOMEBODY DOES NOT WAIT. Now and then one of the hunter-nin begins before anybody has said a word, or you do. Somebody who fights with fire runs at the other side, makes seven hand seals in less than a second, and sets everything on fire. Somebody who is good at genjutsu lets the whole world run down like wet paint, until it tears. It depends on what they can do, and nobody does it who is afraid.",
     "HAND SEALS are drawn anew. They are so fast now that you only see some of them.",

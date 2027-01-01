@@ -127,6 +127,8 @@ function bring(save) {
   const c = save.c;
   /* a question of the village from before 23 says nothing about where it comes from. It is asked again when there is a reason */
   if (c.dilemma === "hardq" && (c.dilemmaCtx || {}).is !== 23) { c.dilemma = null; c.dilemmaCtx = null; }
+  /* in 24.0 a hunt did not hear that somebody with a name of their own had been taken alive, and began the same fight again */
+  { const e = c.hunt && c.hunt.e; if (e && e.id && ((c.held || []).includes(e.id) || (c.dead || []).includes(e.id))) c.hunt = null; }
   shape(c); mendNumbers(c); mendBuildings(c); mendGenes(c); mendPractice(c, c.load);
   for (let v = c.sv || 0; v < STEPS.length; v++) {
     try { STEPS[v](c, save.log); c.sv = v + 1; } catch (e) { console.warn("save step " + (v + 1) + " failed", e); break; }

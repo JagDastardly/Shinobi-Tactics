@@ -5,7 +5,7 @@ import { heard } from "../systems/book.js";
 import { commandOf } from "../world/figures.js";
 import { sigOf, witness } from "../systems/shown.js";
 import { ask } from "../systems/registry.js";
-import { hidden } from "../data/looks.js";
+import { hidden, isWoman } from "../data/looks.js";
 import { questSaid } from "../tactics/field.js";
 import { spoils } from "../systems/spoils.js";
 import { challenged } from "../systems/register.js";
@@ -71,6 +71,7 @@ export function finishBattle(game) {
     return;
   }
   commit((c, L) => {
+    let left = true; /* whether anything is left on the field: whoever gets up again takes it with them */
     const kills0 = c.kills || 0; battleNote(c, b); fromFight(c, L, b); fought(c, L, b, ctx); settleFates(c, L, b); ask("keepUsed", c, L, b.mode === "grid" ? (b.units.find((u) => u.hero) || {}).used || {} : b.used || {}, b); if (b.shielded) { const q = circle(c).map((m) => m.p).find((x) => x.name === b.shielded); if (q) fallen(c, L, q, ctx.story ? ctx.story.t : "a fight that was yours", "lost"); }
     if (c.guardBattles > 0 && (b.mode === "grid" ? (b.units || []).some((u) => u.name === "Your hired sword" || u.n === "Your hired sword") : b.ally && b.ally.n === "Your hired sword")) c.guardBattles -= 1; /* he is paid for the fights he was in */
     /* on the board there is more than one way for it to end */
@@ -792,11 +793,12 @@ export function finishBattle(game) {
     }
     if (ctx.type === "named") {
       if (!ctx.hunt) spend(c);
-      const nm = NAMED[ctx.id];
-      heard(c, L, { id: ctx.id, n: nm.name, vid: namedVillage(ctx.id), lvl: lvlOf(c, ctx.id), st: hasDefected(c, ctx.id) ? "rogue" : "free" }, ctx.duel ? "duel" : !b.win ? "lost" : c.captureThem ? "take" : "kill"); delete c.bookHow;
+      const nm = NAMED[ctx.id], mercy = c.captureThem ? "take" : c.spareThem ? "spare" : null; c.captureThem = false; c.spareThem = false; /* it was meant for this fight, and not for the next one */
+      heard(c, L, { id: ctx.id, n: nm.name, vid: namedVillage(ctx.id), lvl: lvlOf(c, ctx.id), st: hasDefected(c, ctx.id) ? "rogue" : "free" }, ctx.duel ? "duel" : !b.win ? "lost" : mercy === "take" ? "take" : "kill"); delete c.bookHow;
+      /* no way out of here with "return": everybody who waits for the end of a fight is told at the bottom, and a hunt that does not hear of it begins the same fight again */
       if (b.win) {
-        if (c.captureThem) {
-          c.captureThem = false; c.wins += 1;
+        if (mercy === "take") {
+          c.wins += 1;
           c.defeated.push(nm.name);
           const vid = namedVillage(ctx.id);
           const seat = vid && c.kages && c.kages[vid] && c.kages[vid].named === ctx.id;
@@ -807,11 +809,9 @@ export function finishBattle(game) {
           if (c.rogue) c.infamy = cl(c.infamy + 14); else c.standing = cl(c.standing + 18);
           addTitle(c, "Took " + nm.name + " alive");
           c.health = cl(c.health - rr(6, 20));
-          P(L, "You did not kill " + nm.name + ", although it would have been easier. They were sealed and brought to the Iron prison. +" + money(pay), "e");
-          return;
-        }
-        if (c.spareThem) {
-          c.spareThem = false; c.wins += 1;
+          P(L, "You did not kill " + nm.name + ", although it would have been easier. " + (isWoman(nm.name) ? "She" : "He") + " was sealed and brought to the Iron prison. +" + money(pay), "e");
+        } else if (mercy === "spare") {
+          c.wins += 1; left = false;
           c.defeated.push(nm.name);
           if (c.rogue) c.infamy = cl(c.infamy + 8); else c.standing = cl(c.standing + 8);
           const k2 = pick(STAT_KEYS)[0]; c.stats[k2] = cl(c.stats[k2] + rr(2, 5));
@@ -819,8 +819,7 @@ export function finishBattle(game) {
           sigOf(c, L, ctx.id, nm.name, 45);
           P(L, "You had beaten " + namedName(c, ctx.id) + " and let them get up again. Neither of you said anything.", "e");
           newsItem(c, killedBy(c) + " fought " + namedName(c, ctx.id) + " to a standstill and walked away without finishing it. The bounty offices are asking why.", "BINGO BOOK", true);
-          return;
-        }
+        } else {
         const ask1 = !c.canonId && !ctx.ambush && !c.dilemma && !c.watching; if (!ask1) { killNamed(c, ctx.id, L, ctx.ambush ? "was killed trying to collect a bounty" : "was killed in a duel with " + killedBy(c)); killFeat(c, L, ctx.id); c.kills += 1; } c.wins += 1;
         const pay = rr(200000, 900000); c.ryo += pay;
         addTitle(c, "Beat " + nm.name);
@@ -829,6 +828,7 @@ export function finishBattle(game) {
         c.health = cl(c.health - rr(5, 18));
         P(L, nm.name + " is dead, and will be taken out of the Bingo Book. +" + money(pay), "e");
         if (c.canonId) sigOf(c, L, ctx.id); if (ask1) beaten(c, L, { id: ctx.id, how: "was killed in a duel with " + killedBy(c) });
+        }
       } else if (b.fled) {
         const d = rr(4, 12); c.health = cl(c.health - d); if (!c.rogue) c.standing = cl(c.standing - 2);
         P(L, "You broke off the fight against " + nm.name + " and got away. −" + d + " health.", "n");
@@ -896,7 +896,7 @@ export function finishBattle(game) {
         }
       }
     }
-    if (c.alive !== false) { spoils(c, L, b); ask("fightOver", c, L, b, { die }); ask("huntFought", c, L, b, ctx); }
+    if (c.alive !== false) { if (left) spoils(c, L, b); ask("fightOver", c, L, b, { die }); ask("huntFought", c, L, b, ctx); }
     if (ctx.type === "chunin") chuninFought(c, b.win);
     if (ctx.type === "exam") trialFought(c, L, b.win);
   });
